@@ -1,0 +1,50 @@
+import GlobalHeader from "carbon-react/lib/components/global-header";
+import Box from "carbon-react/lib/components/box";
+import Divider from "carbon-react/lib/components/divider";
+import { Menu, MenuItem, MenuDivider } from "carbon-react/lib/components/menu";
+
+export default function GlobalNav() {
+  return (
+    <GlobalHeader
+      navigationType="black"
+      position="fixed"
+      style={{ height: "40px" }}
+      logo={
+        <a href="/" aria-label="Sage home">
+          <img src="/sage-logo.svg" alt="Sage" width={40} height={23} style={{ position: "relative", top: "2px" }} />
+        </a>
+      }
+    >
+      <Divider type="vertical" variant="prominent" inverse h={24} p={0} mx="8px" aria-hidden />
+      <Menu menuType="black">
+        <MenuItem href="/">Design Playground</MenuItem>
+      </Menu>
+      <Box flexGrow={1} />
+      <Menu menuType="black">
+        <MenuItem icon="alert" href="#notifications">
+          Notifications
+        </MenuItem>
+        <MenuItem submenu="Profile">
+          <MenuItem href="#my-profile">My profile</MenuItem>
+          <MenuItem href="#settings">Settings</MenuItem>
+        </MenuItem>
+        <MenuItem submenu="Leda Construction">
+          <MenuItem href="#switch-business">Switch business</MenuItem>
+        </MenuItem>
+        <MenuItem submenu="Help">
+          <MenuItem href="#support">Support</MenuItem>
+          <MenuItem href="#docs">Documentation</MenuItem>
+        </MenuItem>
+      </Menu>
+      <Divider type="vertical" variant="prominent" inverse h={24} p={0} mx="8px" aria-hidden />
+      <Menu menuType="black">
+        <MenuItem submenu={<span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}><img src="/copilot-logo.svg" alt="" width={24} height={24} />Copilot</span>}>
+          <MenuItem href="#chat">Chat</MenuItem>
+          <MenuItem href="#insights">Insights</MenuItem>
+          <MenuDivider />
+          <MenuItem href="#copilot-settings" icon="filter_new">Copilot settings</MenuItem>
+        </MenuItem>
+      </Menu>
+    </GlobalHeader>
+  );
+}

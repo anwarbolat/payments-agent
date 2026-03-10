@@ -1,0 +1,263 @@
+/* Sage design tokens */
+@import url("@sage/design-tokens/css/base.css");
+
+:root {
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+#root {
+  min-height: 100%;
+}
+
+/* ─── Global focus ring (matches Carbon's add-focus-styling) ─── */
+
+:focus {
+  outline: transparent 3px solid;
+}
+
+:focus-visible {
+  outline: transparent 3px solid;
+  box-shadow:
+    0px 0px 0px var(--borderWidth300) var(--colorsSemanticFocus500),
+    0px 0px 0px var(--borderWidth600) var(--colorsUtilityYin090);
+}
+
+/* ─── App shell ─────────────────────────────────────────── */
+
+nav[data-component="global-header"] {
+  padding-left: 40px !important;
+}
+
+nav[data-component="global-header"] [data-element="global-header-logo-wrapper"] {
+  margin-left: 0 !important;
+  margin-right: var(--spacing200) !important;
+}
+
+nav[data-component="global-header"] [data-role="divider-content"] {
+  height: 24px;
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+nav[data-component="global-header"] button,
+nav[data-component="global-header"] a[data-component="menu-item"] {
+  height: 40px !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  box-sizing: border-box;
+}
+
+.appBody {
+  margin-top: 40px;
+}
+
+.sidebarWrapper {
+  position: sticky;
+  top: 40px;
+  align-self: flex-start;
+  height: calc(100vh - 40px);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.mainContent {
+  background: var(--colorsUtilityMajor010, #f9f9f9);
+  min-height: calc(100vh - 40px);
+}
+
+/* ─── Page content ──────────────────────────────────────── */
+
+.pageContent {
+  max-width: 1014px;
+  margin: 0 auto;
+  padding: var(--spacing600, 48px) var(--spacing300, 24px) var(--spacing600, 48px);
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.pageIntro {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.pageIntro h1 {
+  margin: 0 0 16px;
+}
+
+.pageIntro p {
+  margin: 0;
+}
+
+/* Carbon-style links inside page content */
+.pageContent a:not(.componentCard__link):not([class*="gnav"]) {
+  color: var(--colorsActionMajor500);
+  text-decoration: underline;
+  font-weight: 400;
+}
+.pageContent a:not(.componentCard__link):not([class*="gnav"]):hover {
+  color: var(--colorsActionMajor600);
+}
+
+/* ─── Component directory ───────────────────────────────── */
+
+.componentGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.componentGroup h2 {
+  margin: 0 0 8px;
+}
+
+.componentGroupDesc {
+  margin: 0 0 16px !important;
+  color: var(--colorsUtilityYin065);
+}
+
+.componentGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+/* ── Card shell ── */
+.componentCard {
+  background: #fff;
+  border: 1px solid var(--colorsUtilityYin030);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 160ms ease;
+}
+.componentCard:hover {
+  border-color: var(--colorsActionMajor500);
+}
+
+/* ── Preview area ── */
+.componentCard__preview {
+  flex: 1;
+  min-height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--colorsUtilityMajor010, #f9f9f9);
+  overflow: hidden;
+}
+
+/* Stretch form-field based inputs to fill the preview card width */
+.componentCard__preview [data-component="form-field"],
+.componentCard__preview [class*="FormField"],
+.componentCard__preview [class*="form-field"] {
+  width: 100%;
+}
+
+/* ── Footer: name + docs link ── */
+.componentCard__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-top: 1px solid var(--colorsUtilityYin030);
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.componentCard__name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--colorsUtilityYin090);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.componentCard__link {
+  font-size: 12px;
+  color: var(--colorsActionMajor500);
+  text-decoration: none;
+  white-space: nowrap;
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+.componentCard__link:hover {
+  text-decoration: underline;
+}
+
+.preview-box-demo {
+  padding: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+}
+
+/* ─── Card grid ─────────────────────────────────────────── */
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+/* ── Link cards (Storybook / Figma) ── */
+.home-link-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: #fff;
+  border: 1px solid var(--colorsUtilityYin030);
+  border-radius: 8px;
+  padding: 24px 32px 24px;
+  text-decoration: none !important;
+  color: inherit;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+  box-sizing: border-box;
+}
+.home-link-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+.home-link-card:focus-visible {
+  outline: transparent 3px solid;
+  box-shadow:
+    0px 0px 0px var(--borderWidth300) var(--colorsSemanticFocus500),
+    0px 0px 0px var(--borderWidth600) var(--colorsUtilityYin090);
+}
+
+.home-link-card__header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.home-link-card__header h2 {
+  margin: 0;
+  padding-top: 2px;
+}
+.home-link-card__img-icon {
+  flex-shrink: 0;
+  display: block;
+}
+
+.home-link-card__desc {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+}
+
+.playground-card {
+  background: #ffffff;
+  border: 1px solid var(--colorsUtilityYin030);
+  border-radius: 8px;
+  height: 180px;
+}
+
