@@ -5,10 +5,8 @@ import { Menu, MenuItem, MenuDivider } from "carbon-react/lib/components/menu";
 
 export default function GlobalNav() {
   return (
+    <div style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 1000, height: "40px" }}>
     <GlobalHeader
-      navigationType="black"
-      position="fixed"
-      style={{ height: "40px" }}
       logo={
         <a href="/" aria-label="Sage home">
           <img src="/sage-logo.svg" alt="Sage" width={40} height={23} style={{ position: "relative", top: "2px" }} />
@@ -46,5 +44,6 @@ export default function GlobalNav() {
         </MenuItem>
       </Menu>
     </GlobalHeader>
+    </div>
   );
 }

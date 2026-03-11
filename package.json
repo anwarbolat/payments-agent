@@ -3,7 +3,13 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "packageManager": "npm@10.9.2",
+  "engines": {
+    "node": ">=20.19 <24"
+  },
   "scripts": {
+    "setup": "npm install",
+    "predev": "node scripts/ensure-deps.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
