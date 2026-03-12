@@ -7,42 +7,30 @@ Design + prototyping sandbox for Sage designers, powered by **Carbon by Sage** a
 - Testing interaction flows with realistic UI primitives
 - Sharing runnable examples designers can iterate on
 
-## Designer workflow in VS Code
+---
 
-If you are using this repo as a designer, treat VS Code + GitHub Copilot Chat as your working environment.
+## Designer setup in VS Code
 
-### 1. Set up VS Code
-- Install VS Code.
-- Sign in to **GitHub** inside VS Code.
-- Confirm that **GitHub Copilot** is available in VS Code and that Copilot Chat opens successfully.
-- Open this repository folder in VS Code.
+This repo is built to work with VS Code and GitHub Copilot Chat. Before you start, make sure you've enrolled for a GitHub Copilot licence: https://sage365.sharepoint.com/sites/Intra-DevTools/SitePages/GitHub-Copilot.aspx
 
-### 2. Know which document to use
-- **Start here**: `README.md` for setup and prompt entry points.
-- **AI rules**: `AGENTS.md` for the instructions Copilot must follow before it suggests or writes code.
-- **Design system reference**: `docs/design-system.md` for Carbon usage, tokens, and import patterns.
-- **Prototype workflow**: `docs/prototyping-guidelines.md` for flow-first prototyping, mock data, routing, accessibility, and dependency guardrails.
+### 1. Install VS Code and sign in
+- Install [VS Code](https://code.visualstudio.com/)
+- Sign in to **GitHub** inside VS Code
+- Confirm **GitHub Copilot** is available and that Copilot Chat opens successfully
 
-## Getting started prompts
+### 2. Get oriented
 
-Use these prompts in VS Code Copilot Chat to get started.
-
-### Prompt: get started with this repo
-
+Use this prompt in Copilot Chat:
 ```text
 Open this repository:
 https://github.com/Sage/sbc.xd.design.playground
 
 Then read AGENTS.md, README.md, docs/design-system.md, and docs/prototyping-guidelines.md.
-
-Summarize:
-1. The setup steps I need to run locally.
-2. The design system rules and file locations.
-3. What AGENTS.md says about Carbon usage.
 ```
 
-### Prompt: guide me through app setup
+### 3. Run the app locally
 
+Use this prompt to let Copilot walk you through the install and start the dev server:
 ```text
 Inspect this repository and help me set it up locally in VS Code.
 
@@ -54,8 +42,16 @@ Please:
 5. If anything fails, troubleshoot using the instructions already in this repo before suggesting new tools or dependencies.
 ```
 
-### Prompt: create or update a prototype
+Or run the setup manually if you prefer:
+```bash
+nvm use
+npm run setup
+npm run dev
+```
 
+### 4. Start prototyping
+
+Use this prompt in Copilot Chat to create or update a prototype:
 ```text
 Before proposing or making any prototype changes, read AGENTS.md, docs/design-system.md, and docs/prototyping-guidelines.md.
 
@@ -68,20 +64,36 @@ When you create or update a prototype, follow AGENTS.md exactly:
 If any request conflicts with AGENTS.md, explain the conflict and follow AGENTS.md.
 ```
 
-## Manual setup
+### 5. Share a design from Figma
 
-If you prefer to set up the app without Copilot prompts:
+If you're working from an existing Figma design, you can pass the design context directly to Copilot using the Figma MCP. This lets the agent read your layout, components, and tokens before it writes any code.
 
-```bash
-nvm use
-npm run setup
-npm run dev
+First, copy the Figma node link for the frame or component you want to prototype (right-click the frame in Figma → Copy/Paste as → Copy link to selection).
+
+Then use this prompt in Copilot Chat:
+```text
+Fetch the design context from this Figma node:
+[paste your Figma node link here]
+
+Use the design context to build a prototype of this screen.
 ```
 
-If dependencies are missing, `npm run dev` now auto-runs `npm install` before starting Vite.
+---
 
-### Commands
+## Key files to know
 
+| File / folder | What it's for |
+|---|---|
+| `README.md` | Start here — setup and prompt entry points |
+| `AGENTS.md` | AI rules Copilot must follow before writing any code |
+| `docs/design-system.md` | Carbon usage, tokens, and import patterns |
+| `docs/prototyping-guidelines.md` | Flow-first prototyping, mock data, routing, and accessibility |
+| `src/pages/*` | Prototype screens |
+| `src/components/*` | Shared components built from Carbon primitives |
+
+---
+
+## Other commands
 ```bash
 npm run setup
 npm run lint
@@ -89,12 +101,7 @@ npm run build
 npm run preview
 ```
 
-## Where things live
-- **Pages**: `src/pages/*`
-- **Shared components**: `src/components/*` (compose Carbon primitives here)
-- **Design system reference**: `docs/design-system.md`
-- **Prototyping guidelines**: `docs/prototyping-guidelines.md`
-- **AI agent instructions**: `AGENTS.md`
+---
 
 ## Troubleshooting
 
@@ -129,9 +136,11 @@ npm run setup
 If you use Volta: run `volta pin node@$(cat .nvmrc)` once to pin it project-wide.
 
 ### `npm run dev` is slow on first run
-This is expected if dependencies were missing — it auto-runs `npm install` first. Subsequent `dev` starts will be fast.
+Expected if dependencies were missing — it auto-runs `npm install` first. Subsequent starts will be fast.
+
+---
 
 ## References
-- **Carbon Storybook**: `https://carbon.sage.com`
-- **Carbon GitHub**: `https://github.com/Sage/carbon`
-- **Design tokens**: `https://github.com/Sage/design-tokens`
+- **Carbon Storybook**: https://carbon.sage.com
+- **Carbon GitHub**: https://github.com/Sage/carbon
+- **Design tokens**: https://github.com/Sage/design-tokens
