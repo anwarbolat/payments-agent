@@ -7,12 +7,70 @@ Design + prototyping sandbox for Sage designers, powered by **Carbon by Sage** a
 - Testing interaction flows with realistic UI primitives
 - Sharing runnable examples designers can iterate on
 
-## Design system rules (important)
-- **Carbon + design tokens only**: use **`carbon-react`** for UI components and **`@sage/design-tokens`** for any custom styling (colors, spacing, typography). Do not hardcode style values.
-- **Never use `@carbon/react`** (IBM Carbon).
-- When unsure about a prop or a component, check Storybook: `https://carbon.sage.com`. For tokens, see `https://github.com/Sage/design-tokens`.
+## Designer workflow in VS Code
 
-## Getting started
+If you are using this repo as a designer, treat VS Code + GitHub Copilot Chat as your working environment.
+
+### 1. Set up VS Code
+- Install VS Code.
+- Sign in to **GitHub** inside VS Code.
+- Confirm that **GitHub Copilot** is available in VS Code and that Copilot Chat opens successfully.
+- Open this repository folder in VS Code.
+
+### 2. Know which document to use
+- **Start here**: `README.md` for setup and prompt entry points.
+- **AI rules**: `AGENTS.md` for the instructions Copilot must follow before it suggests or writes code.
+- **Design system reference**: `docs/design-system.md` for Carbon usage, tokens, and import patterns.
+- **Prototype workflow**: `docs/prototyping-guidelines.md` for flow-first prototyping, mock data, routing, accessibility, and dependency guardrails.
+
+## Getting started prompts
+
+Use these prompts in VS Code Copilot Chat to get started.
+
+### Prompt: get started with this repo
+
+```text
+Open this repository:
+https://github.com/Sage/sbc.xd.design.playground
+
+Then read AGENTS.md, README.md, docs/design-system.md, and docs/prototyping-guidelines.md.
+
+Summarize:
+1. The setup steps I need to run locally.
+2. The design system rules and file locations.
+3. What AGENTS.md says about Carbon usage.
+```
+
+### Prompt: guide me through app setup
+
+```text
+Inspect this repository and help me set it up locally in VS Code.
+
+Please:
+1. Confirm the correct install and run commands from the repo.
+2. Walk me through running the setup step.
+3. Walk me through starting the app.
+4. Tell me what URL to open once the dev server is running.
+5. If anything fails, troubleshoot using the instructions already in this repo before suggesting new tools or dependencies.
+```
+
+### Prompt: create or update a prototype
+
+```text
+Before proposing or making any prototype changes, read AGENTS.md, docs/design-system.md, and docs/prototyping-guidelines.md.
+
+When you create or update a prototype, follow AGENTS.md exactly:
+- Use carbon-react only.
+- Never use other UI libraries or @carbon/react.
+- Use @sage/design-tokens for any custom styling.
+- Keep prototype screens in src/pages and reusable patterns in src/components.
+
+If any request conflicts with AGENTS.md, explain the conflict and follow AGENTS.md.
+```
+
+## Manual setup
+
+If you prefer to set up the app without Copilot prompts:
 
 ```bash
 nvm use
@@ -22,7 +80,7 @@ npm run dev
 
 If dependencies are missing, `npm run dev` now auto-runs `npm install` before starting Vite.
 
-## Useful commands
+### Commands
 
 ```bash
 npm run setup
