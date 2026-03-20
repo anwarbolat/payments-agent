@@ -25,7 +25,7 @@ Use this prompt in Copilot Chat:
 Open this repository:
 https://github.com/Sage/sbc.xd.design.playground
 
-Then read AGENTS.md, README.md, docs/design-system.md, and docs/prototyping-guidelines.md.
+Then read AGENTS.md, README.md, docs/carbon-reference.md, and docs/prototyping-guidelines.md.
 ```
 
 ### 3. Run the app locally
@@ -53,13 +53,12 @@ npm run dev
 
 Use this prompt in Copilot Chat to create or update a prototype:
 ```text
-Before proposing or making any prototype changes, read AGENTS.md, docs/design-system.md, and docs/prototyping-guidelines.md.
+Before proposing or making any prototype changes, read AGENTS.md, docs/carbon-reference.md, and docs/prototyping-guidelines.md.
 
-When you create or update a prototype, follow AGENTS.md exactly:
-- Use carbon-react only.
-- Never use other UI libraries or @carbon/react.
-- Use @sage/design-tokens for any custom styling.
-- Keep prototype screens in src/pages and reusable patterns in src/components.
+Use each file for its intended purpose:
+- AGENTS.md for hard implementation rules
+- docs/carbon-reference.md for Carbon, tokens, and import reference
+- docs/prototyping-guidelines.md for flow, mock data, routing, accessibility, and prototype conventions
 
 If any request conflicts with AGENTS.md, explain the conflict and follow AGENTS.md.
 ```
@@ -85,9 +84,9 @@ Use the design context to build a prototype of this screen.
 | File / folder | What it's for |
 |---|---|
 | `README.md` | Start here — setup and prompt entry points |
-| `AGENTS.md` | AI rules Copilot must follow before writing any code |
-| `docs/design-system.md` | Carbon usage, tokens, and import patterns |
-| `docs/prototyping-guidelines.md` | Flow-first prototyping, mock data, routing, and accessibility |
+| `AGENTS.md` | Agent-only implementation rules and repo conventions |
+| `docs/carbon-reference.md` | Carbon, tokens, and import reference |
+| `docs/prototyping-guidelines.md` | Prototype workflow, UX quality, mock data, routing, and accessibility guidance |
 | `src/pages/*` | Prototype screens |
 | `src/components/*` | Shared components built from Carbon primitives |
 
