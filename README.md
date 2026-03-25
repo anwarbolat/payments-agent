@@ -32,7 +32,7 @@ Then read AGENTS.md, README.md, docs/carbon-reference.md, and docs/prototyping-g
 
 Use this prompt to let Copilot walk you through the install and start the dev server:
 ```text
-Inspect this repository and help me set it up locally in VS Code.
+Inspect this repository, run all of the steps to set it up locally in VS Code for me.
 
 Please:
 1. Confirm the correct install and run commands from the repo.
