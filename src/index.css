@@ -21,11 +21,11 @@ body {
 
 /* ─── Global focus ring (matches Carbon's add-focus-styling) ─── */
 
-:focus {
+:focus:not(:where([data-component] *)) {
   outline: transparent 3px solid;
 }
 
-:focus-visible {
+:focus-visible:not(:where([data-component] *)) {
   outline: transparent 3px solid;
   box-shadow:
     0px 0px 0px var(--borderWidth300) var(--colorsSemanticFocus500),
@@ -201,6 +201,13 @@ nav[data-component="global-header"] a[data-component="menu-item"] {
   padding: 16px;
   border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: 8px;
+}
+
+/* Stack DateRange inputs for small preview tiles */
+.dateRangePreviewStack [data-component="date-range"] {
+  flex-direction: column;
+  align-items: stretch;
+  row-gap: var(--spacing300);
 }
 
 /* ─── Card grid ─────────────────────────────────────────── */

@@ -19,6 +19,18 @@ import Switch from "carbon-react/lib/components/switch";
 import Textbox from "carbon-react/lib/components/textbox";
 import Textarea from "carbon-react/lib/components/textarea";
 import Search from "carbon-react/lib/components/search";
+import DateInput from "carbon-react/lib/components/date";
+import DateRange from "carbon-react/lib/components/date-range";
+import Decimal from "carbon-react/lib/components/decimal";
+import Number from "carbon-react/lib/components/number";
+import NumeralDate from "carbon-react/lib/components/numeral-date";
+import Password from "carbon-react/lib/components/password";
+import FileInput from "carbon-react/lib/components/file-input";
+import GroupedCharacter from "carbon-react/lib/components/grouped-character";
+import {
+  SimpleColorPicker,
+  SimpleColor,
+} from "carbon-react/lib/components/simple-color-picker";
 import {
   Select,
   Option,
@@ -65,8 +77,11 @@ import Loader from "carbon-react/lib/components/loader/__next__";
 import Message from "carbon-react/lib/components/message";
 
 // Overlays
+import Confirm from "carbon-react/lib/components/confirm";
 import Dialog from "carbon-react/lib/components/dialog";
+import DialogFullScreen from "carbon-react/lib/components/dialog-full-screen";
 import Drawer from "carbon-react/lib/components/drawer";
+import Sidebar from "carbon-react/lib/components/sidebar";
 import {
   ActionPopover,
   ActionPopoverItem,
@@ -130,13 +145,15 @@ function TextboxPreview() {
 function TextareaPreview() {
   const [val, setVal] = useState("");
   return (
-    <Textarea
-      label="Notes"
-      value={val}
-      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-        setVal(e.target.value)
-      }
-    />
+    <Box width="100%">
+      <Textarea
+        label="Notes"
+        value={val}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+          setVal(e.target.value)
+        }
+      />
+    </Box>
   );
 }
 
@@ -154,15 +171,17 @@ function SearchPreview() {
 function SelectPreview() {
   const [val, setVal] = useState("");
   return (
-    <Select
-      label="Choose one"
-      value={val}
-      onChange={(e) => setVal(e.target.value)}
-    >
-      <Option text="Option A" value="a" />
-      <Option text="Option B" value="b" />
-      <Option text="Option C" value="c" />
-    </Select>
+    <Box width="100%">
+      <Select
+        label="Choose one"
+        value={val}
+        onChange={(e) => setVal(e.target.value)}
+      >
+        <Option text="Option A" value="a" />
+        <Option text="Option B" value="b" />
+        <Option text="Option C" value="c" />
+      </Select>
+    </Box>
   );
 }
 
@@ -178,6 +197,135 @@ function RadioPreview() {
       <RadioButton id="r1" value="a" label="Option A" />
       <RadioButton id="r2" value="b" label="Option B" />
     </RadioButtonGroup>
+  );
+}
+
+function DatePreview() {
+  const [value, setValue] = useState("");
+  return (
+    <DateInput
+      label="Date"
+      value={value}
+      onChange={(ev) => setValue(ev.target.value.formattedValue)}
+    />
+  );
+}
+
+function DateRangePreview() {
+  const [value, setValue] = useState<string[]>(["", ""]);
+  return (
+    <div className="dateRangePreviewStack">
+      <DateRange
+        startLabel="Start"
+        endLabel="End"
+        value={value}
+        onChange={(ev) => {
+          const [start, end] = ev.target.value;
+          setValue([start.formattedValue, end.formattedValue]);
+        }}
+      />
+    </div>
+  );
+}
+
+function DecimalPreview() {
+  const [value, setValue] = useState("");
+  return (
+    <Decimal
+      label="Amount"
+      value={value}
+      precision={2}
+      onChange={(ev) => setValue(ev.target.value.formattedValue)}
+    />
+  );
+}
+
+function NumberPreview() {
+  const [value, setValue] = useState("10");
+  return (
+    <Number
+      label="Quantity"
+      value={value}
+      onChange={(ev) => setValue(ev.target.value)}
+    />
+  );
+}
+
+function NumeralDatePreview() {
+  const [value, setValue] = useState<{ dd?: string; mm?: string; yyyy?: string }>({
+    dd: "",
+    mm: "",
+    yyyy: "",
+  });
+  return (
+    <NumeralDate
+      label="Numeral date"
+      value={value}
+      onChange={(ev) => setValue(ev.target.value)}
+    />
+  );
+}
+
+function PasswordPreview() {
+  const [value, setValue] = useState("");
+  return (
+    <Password
+      label="Password"
+      value={value}
+      onChange={(ev) => setValue(ev.target.value)}
+    />
+  );
+}
+
+function FileInputPreview() {
+  const [fileCount, setFileCount] = useState(0);
+  return (
+    <Box display="flex" flexDirection="column" gap={1}>
+      <FileInput
+        label="Upload a file"
+        isVertical
+        minWidth="100%"
+        maxWidth="100%"
+        onChange={(files) => setFileCount(files.length)}
+      />
+      <Typography variant="small" as="span" color="blackOpacity55">
+        Selected: {fileCount}
+      </Typography>
+    </Box>
+  );
+}
+
+function GroupedCharacterPreview() {
+  const [value, setValue] = useState("");
+  return (
+    <GroupedCharacter
+      label="Reference"
+      value={value}
+      groups={[4, 4, 4]}
+      separator=" "
+      onChange={(ev) => setValue(ev.target.value.rawValue)}
+    />
+  );
+}
+
+function SimpleColorPickerPreview() {
+  const indigo = "var(--colorsActionMajor500)";
+  const info = "var(--colorsSemanticInfo500)";
+  const amber = "var(--colorsSemanticCaution500)";
+
+  const [value, setValue] = useState(indigo);
+  return (
+    <SimpleColorPicker
+      legend="Theme colour"
+      name="prev-simple-color"
+      value={value}
+      onChange={(ev) => setValue(ev.target.value)}
+      childWidth={40}
+    >
+      <SimpleColor id="c-major" value={indigo} aria-label="Major action" />
+      <SimpleColor id="c-info" value={info} aria-label="Info" />
+      <SimpleColor id="c-caution" value={amber} aria-label="Caution" />
+    </SimpleColorPicker>
   );
 }
 
@@ -251,6 +399,64 @@ function DialogPreview() {
           Dialog content goes here.
         </Typography>
       </Dialog>
+    </>
+  );
+}
+
+function ConfirmPreview() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open confirm</Button>
+      <Confirm
+        open={open}
+        title="Confirm action"
+        subtitle="This action can’t be undone."
+        onCancel={() => setOpen(false)}
+        onConfirm={() => setOpen(false)}
+      >
+        <Typography variant="p" as="p">
+          Are you sure you want to continue?
+        </Typography>
+      </Confirm>
+    </>
+  );
+}
+
+function DialogFullScreenPreview() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open full screen</Button>
+      <DialogFullScreen
+        open={open}
+        onCancel={() => setOpen(false)}
+        title="Full-screen dialog"
+      >
+        <Typography variant="p" as="p">
+          Full-screen dialog content.
+        </Typography>
+      </DialogFullScreen>
+    </>
+  );
+}
+
+function SidebarPreview() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open sidebar</Button>
+      <Sidebar
+        open={open}
+        onCancel={() => setOpen(false)}
+        header="Sidebar"
+        subHeader="Overlay component preview"
+        aria-label="Sidebar preview"
+      >
+        <Typography variant="p" as="p">
+          Sidebar content.
+        </Typography>
+      </Sidebar>
     </>
   );
 }
@@ -376,57 +582,47 @@ const GROUPS: GroupEntry[] = [
       {
         name: "Date",
         slug: "date",
-        preview: <AbstractPlaceholder label="Date picker" />,
+        preview: <DatePreview />,
       },
       {
         name: "Date Range",
         slug: "date-range",
-        preview: <AbstractPlaceholder label="Date range picker" />,
+        preview: <DateRangePreview />,
       },
       {
         name: "Decimal",
         slug: "decimal",
-        preview: <AbstractPlaceholder label="Decimal input" />,
+        preview: <DecimalPreview />,
       },
       {
         name: "Number",
         slug: "number",
-        preview: <AbstractPlaceholder label="Number input" />,
+        preview: <NumberPreview />,
       },
       {
         name: "Numeral Date",
         slug: "numeral-date",
-        preview: <AbstractPlaceholder label="Numeral date input" />,
+        preview: <NumeralDatePreview />,
       },
       {
         name: "Password",
         slug: "password",
-        preview: <AbstractPlaceholder label="Password input" />,
+        preview: <PasswordPreview />,
       },
       {
         name: "File Input",
         slug: "file-input",
-        preview: <AbstractPlaceholder label="File input" />,
+        preview: <FileInputPreview />,
       },
       {
         name: "Grouped Character",
         slug: "grouped-character",
-        preview: <AbstractPlaceholder label="Grouped character input" />,
+        preview: <GroupedCharacterPreview />,
       },
       {
         name: "Simple Color Picker",
         slug: "simple-color-picker",
-        preview: <AbstractPlaceholder label="Color picker" />,
-      },
-      {
-        name: "Advanced Color Picker",
-        slug: "advanced-color-picker",
-        preview: <AbstractPlaceholder label="Advanced color picker" />,
-      },
-      {
-        name: "Time",
-        slug: "time",
-        preview: <AbstractPlaceholder label="Time input" />,
+        preview: <SimpleColorPickerPreview />,
       },
     ],
   },
@@ -828,12 +1024,12 @@ const GROUPS: GroupEntry[] = [
       {
         name: "Confirm",
         slug: "confirm",
-        preview: <AbstractPlaceholder label="Confirm dialog" />,
+        preview: <ConfirmPreview />,
       },
       {
         name: "Dialog Full Screen",
         slug: "dialog-full-screen",
-        preview: <AbstractPlaceholder label="Full-screen dialog" />,
+        preview: <DialogFullScreenPreview />,
       },
       {
         name: "Modal",
@@ -853,7 +1049,7 @@ const GROUPS: GroupEntry[] = [
       {
         name: "Sidebar",
         slug: "sidebar",
-        preview: <AbstractPlaceholder label="Sidebar overlay" />,
+        preview: <SidebarPreview />,
       },
     ],
   },
