@@ -1,4 +1,3 @@
-import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import CarbonProvider from "carbon-react/lib/components/carbon-provider";
 import GlobalStyle from "carbon-react/lib/style/global-style";
@@ -8,13 +7,14 @@ import "./fonts.css";
 import "./index.css";
 import App from "./App";
 
+// NOTE: Keep StrictMode disabled here.
+// Carbon overlay components (e.g. Sidebar/Dialog/Confirm/ActionPopover)
+// fail to mount correctly in this playground when StrictMode is enabled.
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <CarbonProvider>
-      <GlobalStyle />
-      <TokensWrapper>
-        <App />
-      </TokensWrapper>
-    </CarbonProvider>
-  </StrictMode>
+  <CarbonProvider>
+    <GlobalStyle />
+    <TokensWrapper>
+      <App />
+    </TokensWrapper>
+  </CarbonProvider>
 )
