@@ -7,8 +7,20 @@ import {
 import GlobalNav from "./components/GlobalNav";
 import DesignPlaygroundPage from "./pages/DesignPlaygroundPage";
 import CarbonComponentsPage from "./pages/CarbonComponentsPage";
+import ExamplePage1 from "./pages/ExamplePage1";
+import ExamplePage2 from "./pages/ExamplePage2";
+import ExamplePage3 from "./pages/ExamplePage3";
+import ExamplePage4 from "./pages/ExamplePage4";
+import ExamplePage5 from "./pages/ExamplePage5";
 
-type Page = "home" | "carbon-components";
+type Page =
+  | "home"
+  | "carbon-components"
+  | "example-page-1"
+  | "example-page-2"
+  | "example-page-3"
+  | "example-page-4"
+  | "example-page-5";
 
 export default function App() {
   const [activePage, setActivePage] = useState<Page>("home");
@@ -35,16 +47,46 @@ export default function App() {
               active={activePage === "carbon-components"}
               onClick={() => setActivePage("carbon-components")}
             />
-            <VerticalMenuItem title="Example page 1" iconType="page" />
-            <VerticalMenuItem title="Example page 2" iconType="page" />
-            <VerticalMenuItem title="Example page 3" iconType="page" />
-            <VerticalMenuItem title="Example page 4" iconType="page" />
-            <VerticalMenuItem title="Example page 5" iconType="page" />
+            <VerticalMenuItem
+              title="Example page 1"
+              iconType="page"
+              active={activePage === "example-page-1"}
+              onClick={() => setActivePage("example-page-1")}
+            />
+            <VerticalMenuItem
+              title="Example page 2"
+              iconType="page"
+              active={activePage === "example-page-2"}
+              onClick={() => setActivePage("example-page-2")}
+            />
+            <VerticalMenuItem
+              title="Example page 3"
+              iconType="page"
+              active={activePage === "example-page-3"}
+              onClick={() => setActivePage("example-page-3")}
+            />
+            <VerticalMenuItem
+              title="Example page 4"
+              iconType="page"
+              active={activePage === "example-page-4"}
+              onClick={() => setActivePage("example-page-4")}
+            />
+            <VerticalMenuItem
+              title="Example page 5"
+              iconType="page"
+              active={activePage === "example-page-5"}
+              onClick={() => setActivePage("example-page-5")}
+            />
           </VerticalMenu>
         </Box>
         <Box as="main" flex={1} className="mainContent">
           {activePage === "home" && <DesignPlaygroundPage />}
           {activePage === "carbon-components" && <CarbonComponentsPage />}
+          {activePage === "example-page-1" && <ExamplePage1 />}
+          {activePage === "example-page-2" && <ExamplePage2 />}
+          {activePage === "example-page-3" && <ExamplePage3 />}
+          {activePage === "example-page-4" && <ExamplePage4 />}
+          {activePage === "example-page-5" && <ExamplePage5 />}
         </Box>
       </Box>
     </Box>
