@@ -1,7 +1,7 @@
 # Sage Design Playground — Agent Instructions
 
 Last updated: 2026-03-25
-Version: 3.0
+Version: 3.1
 
 This file defines the rules an agent must follow before proposing or making code changes in the Sage Design Playground. Rules include brief rationale so the agent can make informed decisions in edge cases.
 
@@ -206,6 +206,26 @@ The agent should actively prevent these common mistakes:
 - **Uncontrolled duplication.** If similar UI appears in multiple places, extract it into `src/components/*`. Prototypes should model the same reuse thinking that production code requires.
 - **Ignoring existing patterns.** Before building something from scratch, check `src/components/*` for existing composed patterns and `docs/carbon-reference.md` for Sage Carbon components that already solve the problem.
 - **Unbounded lists.** Never render a list of items without pagination or a reasonable cap. Use Carbon's pagination component for any dataset that could exceed a screenful.
+
+---
+
+## Quality checklist
+
+The agent must run the following checks before presenting any new screen, component, or significant update to the user. These are not optional — treat failures as bugs to fix before showing the work.
+
+### Numerical accuracy
+
+- **All numbers must add up.** If a view shows line items alongside a total, subtotal, tax amount, or summary figure, verify the arithmetic is correct. Do not rely on having set the values correctly the first time — recalculate and confirm before presenting.
+- **Right-align numerical values.** In tables, invoices, reports, and any financial context, numeric columns (amounts, quantities, totals, percentages) must be right-aligned. This is standard accounting convention — it allows users to scan and compare figures by decimal position. Labels and text columns remain left-aligned.
+
+### Formatting consistency
+
+- **Date formatting.** Pick one date format per prototype and apply it everywhere. Default to `DD MMM YYYY` (e.g. `25 Mar 2026`) unless the user specifies otherwise. Never mix formats within the same prototype (e.g. `25/03/2026` on one screen and `25 March 2026` on another).
+- **Number formatting.** Apply consistent thousand separators, decimal places, and currency symbols throughout. Default to UK formatting (e.g. `£1,250.00`). If a prototype includes percentages, be consistent about decimal places (e.g. always one decimal place, or always whole numbers — never a mix).
+
+### Visual accuracy
+
+- **Brand alignment.** Ensure colours, typography, and iconography come from Sage Carbon and `@sage/design-tokens`. If something looks "off brand", it probably is — check the token reference before moving on.
 
 ---
 

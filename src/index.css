@@ -78,9 +78,8 @@ nav[data-component="global-header"] a[data-component="menu-item"] {
 /* ─── Page content ──────────────────────────────────────── */
 
 .pageContent {
-  max-width: 1014px;
-  margin: 0 auto;
-  padding: var(--spacing600, 48px) var(--spacing300, 24px) var(--spacing600, 48px);
+  max-width: 100%;
+  margin: 40px;
   display: flex;
   flex-direction: column;
   gap: 40px;

@@ -34,7 +34,7 @@ export default function DesignPlaygroundPage() {
     <Box className="pageContent">
       <Box className="pageIntro">
         <Typography variant="h1" as="h1">
-          Hello, welcome the Design Playground
+          Hello, welcome the XD Carbon Playground
         </Typography>
         <Typography variant="p" as="p">
           You&apos;re all set! You can start prototyping and using components

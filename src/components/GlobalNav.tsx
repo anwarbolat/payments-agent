@@ -15,7 +15,7 @@ export default function GlobalNav() {
     >
       <Divider type="vertical" variant="prominent" inverse h={24} p={0} mx="8px" aria-hidden />
       <Menu menuType="black">
-        <MenuItem href="/">Design Playground</MenuItem>
+        <MenuItem href="/">XD Carbon Playground</MenuItem>
       </Menu>
       <Box flexGrow={1} />
       <Menu menuType="black">

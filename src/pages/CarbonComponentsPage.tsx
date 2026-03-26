@@ -789,11 +789,6 @@ const GROUPS: GroupEntry[] = [
         preview: <AbstractPlaceholder label="Form wrapper" />,
       },
       {
-        name: "Grid",
-        slug: "grid",
-        preview: <AbstractPlaceholder label="Grid layout" />,
-      },
-      {
         name: "Inline Inputs",
         slug: "inline-inputs",
         preview: <AbstractPlaceholder label="Inline inputs" />,
@@ -870,7 +865,7 @@ const GROUPS: GroupEntry[] = [
               indicator="1"
               status="complete"
             >
-              Step 1
+              Complete
             </StepSequenceItem>
             <StepSequenceItem
               aria-label="Step 2"
@@ -879,7 +874,7 @@ const GROUPS: GroupEntry[] = [
               indicator="2"
               status="current"
             >
-              Step 2
+              Current
             </StepSequenceItem>
             <StepSequenceItem
               aria-label="Step 3"
@@ -888,7 +883,7 @@ const GROUPS: GroupEntry[] = [
               indicator="3"
               status="incomplete"
             >
-              Step 3
+              Next
             </StepSequenceItem>
           </StepSequence>
         ),
@@ -1030,11 +1025,6 @@ const GROUPS: GroupEntry[] = [
         name: "Dialog Full Screen",
         slug: "dialog-full-screen",
         preview: <DialogFullScreenPreview />,
-      },
-      {
-        name: "Modal",
-        slug: "modal",
-        preview: <AbstractPlaceholder label="Modal base" />,
       },
       {
         name: "Popover Container",
