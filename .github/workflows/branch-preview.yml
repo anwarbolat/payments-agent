@@ -3,6 +3,9 @@ name: Branch Preview
 on:
   push:
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
