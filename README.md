@@ -63,6 +63,19 @@ Use each file for its intended purpose:
 If any request conflicts with AGENTS.md, explain the conflict and follow AGENTS.md.
 ```
 
+### Deploying your prototype
+
+Once you're happy with your prototype, push your branch to GitHub and it will automatically deploy to a shareable URL.
+
+1. Push your branch to GitHub:
+   `git push origin prototype/your-branch-name`
+2. Go to the repo Actions tab and wait for the workflow to complete (around 2-3 minutes)
+3. Your prototype will be live at:
+   `https://prototype-[your-branch-name]--sage-design-playground.netlify.app`
+4. Share that URL with your stakeholders
+
+Keep branch names short and URL-friendly. For example: `prototype/copilot-jd` rather than `prototype/copilot-main-navigation-redesign-v2`.
+
 ### 5. Share a design from Figma
 
 If you're working from an existing Figma design, you can pass the design context directly to Copilot using the Figma MCP. This lets the agent read your layout, components, and tokens before it writes any code.
