@@ -126,6 +126,8 @@ If you're not sure of the exact URL, check the workflow log in the **Actions** t
 
 Share that URL with your stakeholders. Anyone with the link can view it in a browser, no login needed.
 
+When you **delete the branch** on GitHub, the **Branch preview cleanup** workflow runs and removes the matching Netlify deploy(s), so the old preview link should stop working. 
+
 ---
 
 ## Key files to know
