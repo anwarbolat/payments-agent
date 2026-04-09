@@ -4,6 +4,10 @@ name: Branch preview cleanup
 on:
   delete:
 
+# Least privilege for GITHUB_TOKEN (CodeQL / supply-chain hygiene).
+permissions:
+  contents: read
+
 jobs:
   cleanup:
     if: github.event.ref_type == 'branch'
