@@ -9,28 +9,29 @@ Design + prototyping sandbox for Sage designers, powered by **Carbon by Sage** a
 
 ---
 
-## Designer setup in VS Code
+## Getting set up
 
-This repo is built to work with VS Code and GitHub Copilot Chat. Before you start, make sure you've enrolled for a GitHub Copilot licence: https://sage365.sharepoint.com/sites/Intra-DevTools/SitePages/GitHub-Copilot.aspx
+### 1. Install the tools you need
 
-### 1. Install VS Code and sign in
-- Install [VS Code](https://code.visualstudio.com/)
-- Sign in to **GitHub** inside VS Code
-- Confirm **GitHub Copilot** is available and that Copilot Chat opens successfully
+You'll need three things installed before you start:
 
-### 2. Get oriented
+- [VS Code](https://code.visualstudio.com/) — where you'll write prompts and run the app
+- [GitHub Desktop](https://desktop.github.com/) — a visual app for managing your work without needing the terminal
+- A GitHub Copilot licence — [request one here](https://sage365.sharepoint.com/sites/Intra-DevTools/SitePages/GitHub-Copilot.aspx) if you haven't already
 
-Use this prompt in Copilot Chat:
-```text
-Open this repository:
-https://github.com/Sage/sbc.xd.design.playground
+Once VS Code is installed, sign in to GitHub from within it and confirm that Copilot Chat opens successfully.
 
-Then read AGENTS.md, README.md, docs/carbon-reference.md, and docs/prototyping-guidelines.md.
-```
+### 2. Get the project onto your computer
 
-### 3. Run the app locally
+1. Open **GitHub Desktop**
+2. Go to **File → Clone Repository**
+3. Search for `sbc.xd.design.playground` and clone it to a folder on your machine
+4. Once cloned, click **Open in Visual Studio Code**
 
-Use this prompt to let Copilot walk you through the install and start the dev server:
+### 3. Start the app
+
+Open Copilot Chat in VS Code and paste this prompt. Copilot will handle the setup and get the app running:
+
 ```text
 Inspect this repository, run all of the steps to set it up locally in VS Code for me.
 
@@ -42,16 +43,28 @@ Please:
 5. If anything fails, troubleshoot using the instructions already in this repo before suggesting new tools or dependencies.
 ```
 
-Or run the setup manually if you prefer:
-```bash
-nvm use
-npm run setup
-npm run dev
-```
+Once it's running, you'll see a local URL to open in your browser — that's your live preview.
 
-### 4. Start prototyping
+### 4. Create a personal branch before you start
 
-Use this prompt in Copilot Chat to create or update a prototype:
+Think of a branch as your own private copy of the project. Working on a branch means your changes won't affect anyone else, and you'll get your own shareable preview URL when you're done.
+
+**To create a branch in GitHub Desktop:**
+
+1. Open **GitHub Desktop**
+2. Make sure you're on `main` (shown in the top bar)
+3. Click **Current Branch → New Branch**
+4. Give it a short, descriptive name — something like `copilot-navigation` or `invoice-flow`
+5. Click **Create Branch**
+
+That's it. Any changes you make from this point are saved to your branch only.
+
+> Keep branch names short and URL-safe (letters, numbers, hyphens). This becomes part of your shareable preview link later.
+
+### 5. Start prototyping
+
+Use this prompt in Copilot Chat whenever you want to create or update a screen:
+
 ```text
 Before proposing or making any prototype changes, read AGENTS.md, docs/carbon-reference.md, and docs/prototyping-guidelines.md.
 
@@ -63,13 +76,13 @@ Use each file for its intended purpose:
 If any request conflicts with AGENTS.md, explain the conflict and follow AGENTS.md.
 ```
 
-### 5. Share a design from Figma
+### 6. Working from a Figma design
 
-If you're working from an existing Figma design, you can pass the design context directly to Copilot using the Figma MCP. This lets the agent read your layout, components, and tokens before it writes any code.
+If you're building from an existing Figma frame, you can pass the design directly to Copilot using the Figma MCP. This lets the agent read your layout, components, and tokens before writing any code.
 
-First, copy the Figma node link for the frame or component you want to prototype (right-click the frame in Figma → Copy/Paste as → Copy link to selection).
+1. Right-click the frame in Figma → **Copy/Paste as → Copy link to selection**
+2. Use this prompt in Copilot Chat:
 
-Then use this prompt in Copilot Chat:
 ```text
 Fetch the design context from this Figma node:
 [paste your Figma node link here]
@@ -77,18 +90,41 @@ Fetch the design context from this Figma node:
 Use the design context to build a prototype of this screen.
 ```
 
-### 6. Deploying your prototype
+---
 
-Once you're happy with your prototype, push your branch to GitHub and it will automatically deploy to a shareable URL.
+## Sharing your prototype
 
-1. Push your branch to GitHub:
-   `git push origin prototype/your-branch-name`
-2. Go to the repo Actions tab and wait for the workflow to complete (around 2-3 minutes)
-3. Your prototype will be live at:
-   `https://prototype-[your-branch-name]--sage-design-playground.netlify.app`
-4. Share that URL with your stakeholders
+Once you're happy with your work, here's how to get a shareable link.
 
-Keep branch names short and URL-friendly. For example: `prototype/copilot-navigation` rather than `prototype/copilot-main-navigation-redesign-v2`.
+### 1. Save and push your changes
+
+In **GitHub Desktop**:
+
+1. You'll see your changed files listed on the left
+2. Add a short summary at the bottom (e.g. "Add invoice flow screens") and click **Commit to [your-branch-name]**
+3. Click **Push origin** to send your changes to GitHub
+
+### 2. Wait for the preview to build
+
+Go to the repo's **Actions** tab on GitHub. You'll see a workflow called **Branch Preview** running. It takes about 2–3 minutes.
+
+### 3. Open your preview link
+
+Your preview URL follows this pattern:
+
+```
+https://[your-branch-name]--sage-design-playground.netlify.app
+```
+
+For example, a branch called `copilot-navigation` becomes:
+
+```
+https://copilot-navigation--sage-design-playground.netlify.app
+```
+
+If you're not sure of the exact URL, check the workflow log in the **Actions** tab — it'll show the deploy link at the end.
+
+Share that URL with your stakeholders. Anyone with the link can view it in a browser, no login needed.
 
 ---
 
@@ -105,50 +141,19 @@ Keep branch names short and URL-friendly. For example: `prototype/copilot-naviga
 
 ---
 
-## Other commands
-```bash
-npm run setup
-npm run lint
-npm run build
-npm run preview
-```
-
----
-
 ## Troubleshooting
 
-### `vite: command not found` or blank `node_modules`
-Dependencies were not installed. Run:
-```bash
-npm run setup
-npm run dev
-```
-`npm run dev` also auto-installs if dependencies are missing.
+**The app won't start or shows a blank page**
+Ask Copilot Chat: *"The app isn't starting. Can you check the setup and fix it?"* — it'll diagnose and resolve most issues automatically.
 
-### Install fails with `ENOTFOUND` or `ETIMEDOUT`
-You may be on a network that requires a proxy. Set it before running install:
-```bash
-npm config set proxy http://<proxy-host>:<port>
-npm config set https-proxy http://<proxy-host>:<port>
-npm run setup
-```
-Remove the proxy config afterwards if it is not needed globally:
-```bash
-npm config delete proxy
-npm config delete https-proxy
-```
+**The app is slow to start the first time**
+That's expected. It's installing dependencies in the background. Subsequent starts will be much faster.
 
-### Wrong Node version warnings
-The project targets the version in `.nvmrc`. If you use nvm:
-```bash
-nvm install
-nvm use
-npm run setup
-```
-If you use Volta: run `volta pin node@$(cat .nvmrc)` once to pin it project-wide.
+**Wrong Node version warning**
+Ask Copilot Chat: *"I'm seeing a Node version warning. Can you fix this for me?"*
 
-### `npm run dev` is slow on first run
-Expected if dependencies were missing — it auto-runs `npm install` first. Subsequent starts will be fast.
+**Install fails with a network error**
+You may be on a network that requires a proxy. Ask Copilot: *"The install is failing with a network error. Can you help me configure a proxy and retry?"*
 
 ---
 
