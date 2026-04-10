@@ -3,9 +3,9 @@
 Design + prototyping sandbox for Sage designers, powered by **Carbon by Sage** and **Sage design tokens**.
 
 ## What this is for
-- Fast UI explorations and clickable prototypes
-- Testing interaction flows with realistic UI primitives
-- Sharing runnable examples designers can iterate on
+- Exploring ideas quickly with real UI components, not static mocks
+- Building clickable flows you can put in front of users or stakeholders
+- Creating a shared space where designers can build on each other's work
 
 ---
 
@@ -28,7 +28,23 @@ Once VS Code is installed, sign in to GitHub from within it and confirm that Cop
 3. Search for `sbc.xd.design.playground` and clone it to a folder on your machine
 4. Once cloned, click **Open in Visual Studio Code**
 
-### 3. Start the app
+### 3. Create a personal branch before you start
+
+Think of a branch as your own private copy of the project. Working on a branch means your changes won't affect anyone else, and you'll get your own shareable preview URL when you're done.
+
+**To create a branch in GitHub Desktop:**
+
+1. Open **GitHub Desktop**
+2. Make sure you're on `main` (shown in the top bar)
+3. Click **Current Branch → New Branch**
+4. Give it a short, descriptive name — something like `copilot-navigation` or `invoice-flow`
+5. Click **Create Branch**
+
+That's it. Any changes you make from this point are saved to your branch only.
+
+> Keep branch names short and URL-safe (letters, numbers, hyphens). This becomes part of your shareable preview link later.
+
+### 4. Start the app
 
 Open Copilot Chat in VS Code and paste this prompt. Copilot will handle the setup and get the app running:
 
@@ -44,22 +60,6 @@ Please:
 ```
 
 Once it's running, you'll see a local URL to open in your browser — that's your live preview.
-
-### 4. Create a personal branch before you start
-
-Think of a branch as your own private copy of the project. Working on a branch means your changes won't affect anyone else, and you'll get your own shareable preview URL when you're done.
-
-**To create a branch in GitHub Desktop:**
-
-1. Open **GitHub Desktop**
-2. Make sure you're on `main` (shown in the top bar)
-3. Click **Current Branch → New Branch**
-4. Give it a short, descriptive name — something like `copilot-navigation` or `invoice-flow`
-5. Click **Create Branch**
-
-That's it. Any changes you make from this point are saved to your branch only.
-
-> Keep branch names short and URL-safe (letters, numbers, hyphens). This becomes part of your shareable preview link later.
 
 ### 5. Start prototyping
 
@@ -133,7 +133,7 @@ Branch deploys and deploy previews are protected by a **browser password prompt*
 - **Username**: `user`
 - **Password**: `xombuh-vywkoR-8jexja`
 
-When you **delete the branch** on GitHub, the **Branch preview cleanup** workflow runs and removes the matching Netlify deploy(s), so the old preview link should stop working. 
+When you **delete the branch** on GitHub, the **Branch preview cleanup** workflow runs and removes the matching Netlify deploy(s), so the old preview link should stop working.
 
 ---
 
