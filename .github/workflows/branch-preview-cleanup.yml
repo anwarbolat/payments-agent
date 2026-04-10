@@ -35,4 +35,5 @@ jobs:
           bash scripts/delete-netlify-branch-deploys.sh \
             "${NETLIFY_SITE_ID}" \
             "${NETLIFY_AUTH_TOKEN}" \
+            "${BRANCH}" \
             "${ALIAS}"
