@@ -109,6 +109,13 @@ nav[data-component="global-header"] a[data-component="menu-item"] {
   color: var(--colorsActionMajor600);
 }
 
+/* Right-aligned figures for mock invoice / table-style content */
+.numericValue {
+  display: inline-block;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ─── Component directory ───────────────────────────────── */
 
 .componentGroup {

@@ -146,6 +146,7 @@ When you **delete the branch** on GitHub, the **Branch preview cleanup** workflo
 | `docs/carbon-reference.md` | Carbon, tokens, and import reference |
 | `docs/prototyping-guidelines.md` | Prototype workflow, UX quality, mock data, routing, and accessibility guidance |
 | `src/pages/*` | Prototype screens |
+| `src/data/*` | Shared mock data (named exports; see `AGENTS.md`) |
 | `src/components/*` | Shared components built from Carbon primitives |
 
 ---

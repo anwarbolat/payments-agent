@@ -1,21 +1,32 @@
+import { Link, useNavigate } from "react-router-dom";
 import GlobalHeader from "carbon-react/lib/components/global-header";
 import Box from "carbon-react/lib/components/box";
 import Divider from "carbon-react/lib/components/divider";
 import { Menu, MenuItem, MenuDivider } from "carbon-react/lib/components/menu";
 
 export default function GlobalNav() {
+  const navigate = useNavigate();
+
   return (
     <div style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 1000, height: "40px" }}>
     <GlobalHeader
       logo={
-        <a href="/" aria-label="Sage home">
+        <Link to="/" aria-label="Sage home">
           <img src="/sage-logo.svg" alt="Sage" width={40} height={23} style={{ position: "relative", top: "2px" }} />
-        </a>
+        </Link>
       }
     >
       <Divider type="vertical" variant="prominent" inverse h={24} p={0} mx="8px" aria-hidden />
       <Menu menuType="black">
-        <MenuItem href="/">XD Carbon Playground</MenuItem>
+        <MenuItem
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
+            navigate("/");
+          }}
+        >
+          XD Carbon Playground
+        </MenuItem>
       </Menu>
       <Box flexGrow={1} />
       <Menu menuType="black">
