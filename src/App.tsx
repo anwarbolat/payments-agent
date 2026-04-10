@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLocation, useNavigate, Routes, Route } from "react-router-dom";
 import Box from "carbon-react/lib/components/box";
 import {
   VerticalMenu,
@@ -12,18 +12,17 @@ import ExamplePage2 from "./pages/ExamplePage2";
 import ExamplePage3 from "./pages/ExamplePage3";
 import ExamplePage4 from "./pages/ExamplePage4";
 import ExamplePage5 from "./pages/ExamplePage5";
+import NotFoundPage from "./pages/NotFoundPage";
 
-type Page =
-  | "home"
-  | "carbon-components"
-  | "example-page-1"
-  | "example-page-2"
-  | "example-page-3"
-  | "example-page-4"
-  | "example-page-5";
+export const ROUTES = {
+  home: "/",
+  carbonComponents: "/carbon-components",
+  example: (n: 1 | 2 | 3 | 4 | 5) => `/example-page-${n}`,
+} as const;
 
 export default function App() {
-  const [activePage, setActivePage] = useState<Page>("home");
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   return (
     <Box display="flex" flexDirection="column" minHeight="100vh">
@@ -38,55 +37,61 @@ export default function App() {
             <VerticalMenuItem
               title="Home"
               iconType="home"
-              active={activePage === "home"}
-              onClick={() => setActivePage("home")}
+              active={pathname === ROUTES.home}
+              onClick={() => navigate(ROUTES.home)}
             />
             <VerticalMenuItem
               title="Carbon components"
               iconType="boxed_shapes"
-              active={activePage === "carbon-components"}
-              onClick={() => setActivePage("carbon-components")}
+              active={pathname === ROUTES.carbonComponents}
+              onClick={() => navigate(ROUTES.carbonComponents)}
             />
             <VerticalMenuItem
               title="Example page 1"
               iconType="page"
-              active={activePage === "example-page-1"}
-              onClick={() => setActivePage("example-page-1")}
+              active={pathname === ROUTES.example(1)}
+              onClick={() => navigate(ROUTES.example(1))}
             />
             <VerticalMenuItem
               title="Example page 2"
               iconType="page"
-              active={activePage === "example-page-2"}
-              onClick={() => setActivePage("example-page-2")}
+              active={pathname === ROUTES.example(2)}
+              onClick={() => navigate(ROUTES.example(2))}
             />
             <VerticalMenuItem
               title="Example page 3"
               iconType="page"
-              active={activePage === "example-page-3"}
-              onClick={() => setActivePage("example-page-3")}
+              active={pathname === ROUTES.example(3)}
+              onClick={() => navigate(ROUTES.example(3))}
             />
             <VerticalMenuItem
               title="Example page 4"
               iconType="page"
-              active={activePage === "example-page-4"}
-              onClick={() => setActivePage("example-page-4")}
+              active={pathname === ROUTES.example(4)}
+              onClick={() => navigate(ROUTES.example(4))}
             />
             <VerticalMenuItem
               title="Example page 5"
               iconType="page"
-              active={activePage === "example-page-5"}
-              onClick={() => setActivePage("example-page-5")}
+              active={pathname === ROUTES.example(5)}
+              onClick={() => navigate(ROUTES.example(5))}
             />
           </VerticalMenu>
         </Box>
         <Box as="main" flex={1} className="mainContent">
-          {activePage === "home" && <DesignPlaygroundPage />}
-          {activePage === "carbon-components" && <CarbonComponentsPage />}
-          {activePage === "example-page-1" && <ExamplePage1 />}
-          {activePage === "example-page-2" && <ExamplePage2 />}
-          {activePage === "example-page-3" && <ExamplePage3 />}
-          {activePage === "example-page-4" && <ExamplePage4 />}
-          {activePage === "example-page-5" && <ExamplePage5 />}
+          <Routes>
+            <Route path={ROUTES.home} element={<DesignPlaygroundPage />} />
+            <Route
+              path={ROUTES.carbonComponents}
+              element={<CarbonComponentsPage />}
+            />
+            <Route path="/example-page-1" element={<ExamplePage1 />} />
+            <Route path="/example-page-2" element={<ExamplePage2 />} />
+            <Route path="/example-page-3" element={<ExamplePage3 />} />
+            <Route path="/example-page-4" element={<ExamplePage4 />} />
+            <Route path="/example-page-5" element={<ExamplePage5 />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
         </Box>
       </Box>
     </Box>

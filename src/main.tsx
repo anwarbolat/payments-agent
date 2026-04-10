@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
 import CarbonProvider from "carbon-react/lib/components/carbon-provider";
 import GlobalStyle from "carbon-react/lib/style/global-style";
 import TokensWrapper from "carbon-react/lib/components/tokens-wrapper";
@@ -14,7 +15,9 @@ createRoot(document.getElementById('root')!).render(
   <CarbonProvider>
     <GlobalStyle />
     <TokensWrapper>
-      <App />
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
     </TokensWrapper>
   </CarbonProvider>
 )
