@@ -1,0 +1,8 @@
+[build]
+  # Build settings are intentionally not specified here.
+  # This file exists primarily to attach Edge Functions to routes.
+
+[[edge_functions]]
+  function = "basic-auth"
+  path = "/*"
+

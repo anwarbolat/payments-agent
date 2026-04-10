@@ -124,7 +124,14 @@ https://copilot-navigation--sage-design-playground.netlify.app
 
 If you're not sure of the exact URL, check the workflow log in the **Actions** tab — it'll show the deploy link at the end.
 
-Share that URL with your stakeholders. Anyone with the link can view it in a browser, no login needed.
+Share that URL with your stakeholders.
+
+#### Password prompt on branch previews
+
+Branch deploys and deploy previews are protected by a **browser password prompt** (HTTP Basic Auth) to reduce accidental sharing externally.
+
+- **Username**: `user`
+- **Password**: `xombuh-vywkoR-8jexja`
 
 When you **delete the branch** on GitHub, the **Branch preview cleanup** workflow runs and removes the matching Netlify deploy(s), so the old preview link should stop working. 
 
