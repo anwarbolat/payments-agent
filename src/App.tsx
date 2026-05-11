@@ -5,6 +5,7 @@ import {
   VerticalMenuItem,
 } from "carbon-react/lib/components/vertical-menu";
 import GlobalNav from "./components/GlobalNav";
+import RouteErrorBoundary from "./components/RouteErrorBoundary";
 import DesignPlaygroundPage from "./pages/DesignPlaygroundPage";
 import CarbonComponentsPage from "./pages/CarbonComponentsPage";
 import ExamplePage1 from "./pages/ExamplePage1";
@@ -83,7 +84,11 @@ export default function App() {
             <Route path={ROUTES.home} element={<DesignPlaygroundPage />} />
             <Route
               path={ROUTES.carbonComponents}
-              element={<CarbonComponentsPage />}
+              element={
+                <RouteErrorBoundary>
+                  <CarbonComponentsPage />
+                </RouteErrorBoundary>
+              }
             />
             <Route path="/example-page-1" element={<ExamplePage1 />} />
             <Route path="/example-page-2" element={<ExamplePage2 />} />

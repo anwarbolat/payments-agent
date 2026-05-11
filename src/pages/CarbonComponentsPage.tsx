@@ -103,6 +103,19 @@ import Profile from "carbon-react/lib/components/profile";
 import Icon from "carbon-react/lib/components/icon";
 import Help from "carbon-react/lib/components/help";
 
+import { Time } from "carbon-react/lib/components/time";
+import type { TimeValue } from "carbon-react/lib/components/time";
+import Divider from "carbon-react/lib/components/divider";
+import VerticalDivider from "carbon-react/lib/components/vertical-divider";
+import ButtonMinor from "carbon-react/lib/components/button-minor";
+import Pod from "carbon-react/lib/components/pod";
+import Heading from "carbon-react/lib/components/heading";
+import LoaderBar from "carbon-react/lib/components/loader-bar";
+import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
+import LoaderStar from "carbon-react/lib/components/loader-star";
+import { GridContainer, GridItem } from "carbon-react/lib/components/grid";
+import Tooltip from "carbon-react/lib/components/tooltip";
+
 // ─── Stateful preview wrappers ───────────────────────────────────────────────
 
 function CheckboxPreview() {
@@ -329,6 +342,80 @@ function SimpleColorPickerPreview() {
   );
 }
 
+function TimePreview() {
+  const [val, setVal] = useState<TimeValue>({ hours: "9", minutes: "30" });
+  return (
+    <Box width="100%">
+      <Time
+        label="Appointment time"
+        name="preview-time"
+        value={val}
+        onChange={(e) => setVal(e.target.value)}
+      />
+    </Box>
+  );
+}
+
+function TooltipPreview() {
+  return (
+    <Tooltip message="Additional context appears here.">
+      {/* Tooltip expects a DOM ref on its direct child; Box gives a stable host for listeners. */}
+      <Box as="span" display="inline-flex" alignItems="center">
+        <IconButton aria-label="Demo action" onClick={() => {}}>
+          <Icon type="add" />
+        </IconButton>
+      </Box>
+    </Tooltip>
+  );
+}
+
+function DividerPreview() {
+  return (
+    <Box width="100%">
+      <Typography variant="small" as="span">
+        Above the rule
+      </Typography>
+      <Divider type="horizontal" />
+      <Typography variant="small" as="span">
+        Below the rule
+      </Typography>
+    </Box>
+  );
+}
+
+function VerticalDividerPreview() {
+  return (
+    <Box display="flex" alignItems="stretch" gap={2} height="48px">
+      <Typography variant="small" as="span">
+        Left
+      </Typography>
+      <VerticalDivider />
+      <Typography variant="small" as="span">
+        Right
+      </Typography>
+    </Box>
+  );
+}
+
+function GridPreview() {
+  return (
+    <Box width="100%">
+      <GridContainer gridTemplateColumns="1fr 1fr" gridGap={2}>
+        <GridItem>
+          <Typography variant="small" as="span">
+            Left cell
+          </Typography>
+        </GridItem>
+        <GridItem>
+          <Typography variant="small" as="span">
+            Right cell
+          </Typography>
+        </GridItem>
+      </GridContainer>
+    </Box>
+  );
+}
+
 function ButtonTogglePreview() {
   const [val, setVal] = useState("a");
   return (
@@ -548,7 +635,7 @@ function ComponentCard({ comp }: { comp: ComponentEntry }) {
           className="componentCard__link"
           onClick={(e) => e.stopPropagation()}
         >
-          Docs ↗
+          Docs
         </a>
       </div>
     </div>
@@ -624,6 +711,11 @@ const GROUPS: GroupEntry[] = [
         slug: "simple-color-picker",
         preview: <SimpleColorPickerPreview />,
       },
+      {
+        name: "Time",
+        slug: "time",
+        preview: <TimePreview />,
+      },
     ],
   },
   {
@@ -653,7 +745,7 @@ const GROUPS: GroupEntry[] = [
       {
         name: "Button Minor",
         slug: "button-minor",
-        preview: <Button variantType="tertiary">Minor action</Button>,
+        preview: <ButtonMinor>Minor action</ButtonMinor>,
       },
       {
         name: "Button Toggle",
@@ -711,9 +803,11 @@ const GROUPS: GroupEntry[] = [
         name: "Pod",
         slug: "pod",
         preview: (
-          <Tile>
-            <TileContent>Pod title — Pod content</TileContent>
-          </Tile>
+          <Pod title="Expense policy" subtitle="Finance">
+            <Typography variant="p" as="p">
+              Review departmental spend limits before month end.
+            </Typography>
+          </Pod>
         ),
       },
       {
@@ -729,10 +823,12 @@ const GROUPS: GroupEntry[] = [
         name: "Heading",
         slug: "heading",
         preview: (
-          <Box display="flex" flexDirection="column" gap={1}>
-            <Typography variant="h1">Page title</Typography>
-            <Typography variant="h2">Subheader text</Typography>
-          </Box>
+          <Heading
+            title="Invoices"
+            subheader="Outstanding and paid"
+            headingType="h1"
+            divider
+          />
         ),
       },
       {
@@ -798,6 +894,31 @@ const GROUPS: GroupEntry[] = [
         slug: "settings-row",
         preview: <AbstractPlaceholder label="Settings row" />,
       },
+      {
+        name: "Divider",
+        slug: "divider",
+        preview: <DividerPreview />,
+      },
+      {
+        name: "Vertical Divider",
+        slug: "vertical-divider",
+        preview: <VerticalDividerPreview />,
+      },
+      {
+        name: "Grid",
+        slug: "grid",
+        preview: <GridPreview />,
+      },
+      {
+        name: "Content",
+        slug: "content",
+        preview: <AbstractPlaceholder label="Content wrapper" />,
+      },
+      {
+        name: "Detail",
+        slug: "detail",
+        preview: <AbstractPlaceholder label="Detail panel" />,
+      },
     ],
   },
   {
@@ -834,7 +955,7 @@ const GROUPS: GroupEntry[] = [
           <Box display="flex" flexDirection="column" gap={1}>
             <Link href="#">Internal link</Link>
             <Link href="#" target="_blank">
-              External link ↗
+              External link
             </Link>
           </Box>
         ),
@@ -918,6 +1039,16 @@ const GROUPS: GroupEntry[] = [
         slug: "vertical-menu",
         preview: <AbstractPlaceholder label="Vertical nav menu" />,
       },
+      {
+        name: "Global Header",
+        slug: "global-header",
+        preview: <AbstractPlaceholder label="Application header" />,
+      },
+      {
+        name: "Adaptive Sidebar",
+        slug: "adaptive-sidebar",
+        preview: <AbstractPlaceholder label="Adaptive sidebar" />,
+      },
     ],
   },
   {
@@ -969,6 +1100,25 @@ const GROUPS: GroupEntry[] = [
             <Loader loaderType="star" />
           </Box>
         ),
+      },
+      {
+        name: "Loader Bar",
+        slug: "loader-bar",
+        preview: (
+          <Box width="100%">
+            <LoaderBar />
+          </Box>
+        ),
+      },
+      {
+        name: "Loader Spinner",
+        slug: "loader-spinner",
+        preview: <LoaderSpinner size="medium" />,
+      },
+      {
+        name: "Loader Star",
+        slug: "loader-star",
+        preview: <LoaderStar />,
       },
       {
         name: "Alert",
@@ -1040,6 +1190,13 @@ const GROUPS: GroupEntry[] = [
         name: "Sidebar",
         slug: "sidebar",
         preview: <SidebarPreview />,
+      },
+      {
+        name: "Modal",
+        slug: "modal",
+        preview: (
+          <AbstractPlaceholder label="Legacy modal (prefer Dialog)" />
+        ),
       },
     ],
   },
@@ -1117,6 +1274,16 @@ const GROUPS: GroupEntry[] = [
         slug: "link-preview",
         preview: <AbstractPlaceholder label="Link preview card" />,
       },
+      {
+        name: "Tile Select",
+        slug: "tile-select",
+        preview: <AbstractPlaceholder label="Selectable tiles" />,
+      },
+      {
+        name: "Advanced Color Picker",
+        slug: "advanced-color-picker",
+        preview: <AbstractPlaceholder label="Advanced colour picker" />,
+      },
     ],
   },
   {
@@ -1141,13 +1308,18 @@ const GROUPS: GroupEntry[] = [
         name: "Help",
         slug: "help",
         preview: (
-          <Box display="flex" alignItems="center" gap={1}>
-            <Typography variant="p" as="span">
+          <Box display="inline-flex" alignItems="center" flexWrap="wrap" gap={2}>
+            <Typography variant="p" as="span" mb={0} mt={0}>
               Need help?
             </Typography>
             <Help>This is some helpful information about the feature.</Help>
           </Box>
         ),
+      },
+      {
+        name: "Tooltip",
+        slug: "tooltip",
+        preview: <TooltipPreview />,
       },
       {
         name: "Typography",
@@ -1225,7 +1397,7 @@ export default function CarbonComponentsPage() {
           Every component available in <code>carbon-react</code>, grouped by
           category — with live previews.
           <br />
-          Click <strong>Docs ↗</strong> on any card to open its full Storybook
+          Click <strong>Docs</strong> on any card to open its full Storybook
           documentation on{" "}
           <a href="https://carbon.sage.com" target="_blank" rel="noreferrer">
             carbon.sage.com

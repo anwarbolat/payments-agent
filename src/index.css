@@ -194,12 +194,13 @@ nav[data-component="global-header"] a[data-component="menu-item"] {
 .componentCard__link {
   font-size: 12px;
   color: var(--colorsActionMajor500);
-  text-decoration: none;
+  text-decoration: underline;
   white-space: nowrap;
   margin-left: 8px;
   flex-shrink: 0;
 }
 .componentCard__link:hover {
+  color: var(--colorsActionMajor600);
   text-decoration: underline;
 }
 
