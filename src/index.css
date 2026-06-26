@@ -210,6 +210,23 @@ nav[data-component="global-header"] a[data-component="menu-item"] {
   border-radius: 8px;
 }
 
+/* Card preview — Carbon Card ships with 25px margin; reset for gallery tiles */
+.cardPreviewDemo {
+  min-width: 0;
+  width: 100%;
+}
+
+.componentCard__preview .cardPreviewDemo [data-component="card"] {
+  margin: 0;
+  max-width: 100%;
+}
+
+.componentCard__preview .cardPreviewDemo p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Stack DateRange inputs for small preview tiles */
 .dateRangePreviewStack [data-component="date-range"] {
   flex-direction: column;
