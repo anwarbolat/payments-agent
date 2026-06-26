@@ -41,7 +41,7 @@ import {
 } from "carbon-react/lib/components/radio-button";
 
 // Layout
-import Card, { CardFooter } from "carbon-react/lib/components/card";
+import Card from "carbon-react/lib/components/card";
 import Hr from "carbon-react/lib/components/hr";
 import { Tile, TileContent } from "carbon-react/lib/components/tile";
 import DismissibleBox from "carbon-react/lib/components/dismissible-box";
@@ -115,6 +115,11 @@ import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import LoaderStar from "carbon-react/lib/components/loader-star";
 import { GridContainer, GridItem } from "carbon-react/lib/components/grid";
 import Tooltip from "carbon-react/lib/components/tooltip";
+import Toast from "carbon-react/lib/components/toast";
+import Alert from "carbon-react/lib/components/alert";
+import Image from "carbon-react/lib/components/image";
+import Fieldset from "carbon-react/lib/components/fieldset";
+import Form from "carbon-react/lib/components/form";
 
 // ─── Stateful preview wrappers ───────────────────────────────────────────────
 
@@ -597,6 +602,97 @@ function PagerPreview() {
   );
 }
 
+function ToastPreview() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Show toast</Button>
+      <Toast
+        open={open}
+        variant="success"
+        onDismiss={() => setOpen(false)}
+      >
+        Invoice saved successfully.
+      </Toast>
+    </>
+  );
+}
+
+function AlertPreview() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Show alert</Button>
+      <Alert
+        open={open}
+        title="Discard changes?"
+        onCancel={() => setOpen(false)}
+        footer={
+          <ButtonBar>
+            <Button onClick={() => setOpen(false)}>Keep editing</Button>
+            <Button variantType="primary" onClick={() => setOpen(false)}>
+              Discard
+            </Button>
+          </ButtonBar>
+        }
+      >
+        <Typography variant="p" as="p">
+          Unsaved changes will be lost.
+        </Typography>
+      </Alert>
+    </>
+  );
+}
+
+function FieldsetPreview() {
+  const [email, setEmail] = useState("");
+  return (
+    <Box width="100%">
+      <Fieldset legend="Contact details">
+        <Textbox
+          label="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      </Fieldset>
+    </Box>
+  );
+}
+
+function FormPreview() {
+  const [name, setName] = useState("");
+  return (
+    <Box width="100%">
+      <Form
+        fieldSpacing={2}
+        saveButton={<Button>Save</Button>}
+        onSubmit={(e) => e.preventDefault()}
+      >
+        <Textbox
+          label="Company name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </Form>
+    </Box>
+  );
+}
+
+function CardPreview() {
+  return (
+    <Box className="cardPreviewDemo" width="100%">
+      <Card width="100%" spacing="small" m={0}>
+        <Typography variant="strong" as="p" mb={0} mt={0}>
+          Meridian Ltd
+        </Typography>
+        <Typography variant="small" as="p" mb={0} color="blackOpacity55">
+          £1,250.00
+        </Typography>
+      </Card>
+    </Box>
+  );
+}
+
 // ─── Placeholder for system/abstract components ──────────────────────────────
 
 function AbstractPlaceholder({ label }: { label: string }) {
@@ -614,6 +710,53 @@ function AbstractPlaceholder({ label }: { label: string }) {
   );
 }
 
+// Storybook doc IDs differ from package folder names — especially for deprecated
+// components (moved under Deprecated/ in Storybook) and renamed inputs.
+const STORYBOOK_DOC_OVERRIDES: Record<string, string> = {
+  date: "date-input--docs",
+  decimal: "decimal-input--docs",
+  "dialog-full-screen": "dialog--docs",
+  "i18n-provider": "documentation-i18n--docs",
+};
+
+const DEPRECATED_COMPONENT_SLUGS = new Set([
+  "alert",
+  "button-bar",
+  "button-minor",
+  "confirm",
+  "content",
+  "detail",
+  "dismissible-box",
+  "duelling-picklist",
+  "grid",
+  "grouped-character",
+  "heading",
+  "hr",
+  "icon-button",
+  "inline-inputs",
+  "loader-bar",
+  "loader-spinner",
+  "loader-star",
+  "modal",
+  "number",
+  "pages",
+  "pod",
+  "settings-row",
+  "toast",
+  "tooltip",
+  "vertical-divider",
+]);
+
+function getStorybookDocId(slug: string): string {
+  if (STORYBOOK_DOC_OVERRIDES[slug]) return STORYBOOK_DOC_OVERRIDES[slug];
+  if (DEPRECATED_COMPONENT_SLUGS.has(slug)) {
+    if (slug === "number") return "deprecated-number-input--docs";
+    if (slug === "modal") return "dialog--docs";
+    return `deprecated-${slug}--docs`;
+  }
+  return `${slug}--docs`;
+}
+
 // ─── Component card ───────────────────────────────────────────────────────────
 
 type ComponentEntry = {
@@ -629,7 +772,7 @@ function ComponentCard({ comp }: { comp: ComponentEntry }) {
       <div className="componentCard__footer">
         <span className="componentCard__name">{comp.name}</span>
         <a
-          href={`https://carbon.sage.com/?path=/docs/${comp.slug}`}
+          href={`https://carbon.sage.com/?path=/docs/${getStorybookDocId(comp.slug)}`}
           target="_blank"
           rel="noreferrer"
           className="componentCard__link"
@@ -682,11 +825,6 @@ const GROUPS: GroupEntry[] = [
         preview: <DecimalPreview />,
       },
       {
-        name: "Number",
-        slug: "number",
-        preview: <NumberPreview />,
-      },
-      {
         name: "Numeral Date",
         slug: "numeral-date",
         preview: <NumeralDatePreview />,
@@ -700,11 +838,6 @@ const GROUPS: GroupEntry[] = [
         name: "File Input",
         slug: "file-input",
         preview: <FileInputPreview />,
-      },
-      {
-        name: "Grouped Character",
-        slug: "grouped-character",
-        preview: <GroupedCharacterPreview />,
       },
       {
         name: "Simple Color Picker",
@@ -733,33 +866,9 @@ const GROUPS: GroupEntry[] = [
         ),
       },
       {
-        name: "Button Bar",
-        slug: "button-bar",
-        preview: (
-          <ButtonBar>
-            <Button>Save</Button>
-            <Button>Cancel</Button>
-          </ButtonBar>
-        ),
-      },
-      {
-        name: "Button Minor",
-        slug: "button-minor",
-        preview: <ButtonMinor>Minor action</ButtonMinor>,
-      },
-      {
         name: "Button Toggle",
         slug: "button-toggle",
         preview: <ButtonTogglePreview />,
-      },
-      {
-        name: "Icon Button",
-        slug: "icon-button",
-        preview: (
-          <IconButton aria-label="Add" onClick={() => {}}>
-            <Icon type="add" />
-          </IconButton>
-        ),
       },
       {
         name: "Multi Action Button",
@@ -790,25 +899,7 @@ const GROUPS: GroupEntry[] = [
       {
         name: "Card",
         slug: "card",
-        preview: (
-          <Card>
-            <Typography variant="p" as="p">
-              Card content
-            </Typography>
-            <CardFooter>Footer</CardFooter>
-          </Card>
-        ),
-      },
-      {
-        name: "Pod",
-        slug: "pod",
-        preview: (
-          <Pod title="Expense policy" subtitle="Finance">
-            <Typography variant="p" as="p">
-              Review departmental spend limits before month end.
-            </Typography>
-          </Pod>
-        ),
+        preview: <CardPreview />,
       },
       {
         name: "Tile",
@@ -818,38 +909,6 @@ const GROUPS: GroupEntry[] = [
             <TileContent>Tile content</TileContent>
           </Tile>
         ),
-      },
-      {
-        name: "Heading",
-        slug: "heading",
-        preview: (
-          <Heading
-            title="Invoices"
-            subheader="Outstanding and paid"
-            headingType="h1"
-            divider
-          />
-        ),
-      },
-      {
-        name: "Hr",
-        slug: "hr",
-        preview: (
-          <Box width="100%">
-            <Typography variant="p" as="p">
-              Above the line
-            </Typography>
-            <Hr />
-            <Typography variant="p" as="p">
-              Below the line
-            </Typography>
-          </Box>
-        ),
-      },
-      {
-        name: "Dismissible Box",
-        slug: "dismissible-box",
-        preview: <DismissibleBoxPreview />,
       },
       {
         name: "Definition List",
@@ -877,47 +936,17 @@ const GROUPS: GroupEntry[] = [
       {
         name: "Fieldset",
         slug: "fieldset",
-        preview: <AbstractPlaceholder label="Fieldset / form group" />,
+        preview: <FieldsetPreview />,
       },
       {
         name: "Form",
         slug: "form",
-        preview: <AbstractPlaceholder label="Form wrapper" />,
-      },
-      {
-        name: "Inline Inputs",
-        slug: "inline-inputs",
-        preview: <AbstractPlaceholder label="Inline inputs" />,
-      },
-      {
-        name: "Settings Row",
-        slug: "settings-row",
-        preview: <AbstractPlaceholder label="Settings row" />,
+        preview: <FormPreview />,
       },
       {
         name: "Divider",
         slug: "divider",
         preview: <DividerPreview />,
-      },
-      {
-        name: "Vertical Divider",
-        slug: "vertical-divider",
-        preview: <VerticalDividerPreview />,
-      },
-      {
-        name: "Grid",
-        slug: "grid",
-        preview: <GridPreview />,
-      },
-      {
-        name: "Content",
-        slug: "content",
-        preview: <AbstractPlaceholder label="Content wrapper" />,
-      },
-      {
-        name: "Detail",
-        slug: "detail",
-        preview: <AbstractPlaceholder label="Detail panel" />,
       },
     ],
   },
@@ -1025,11 +1054,6 @@ const GROUPS: GroupEntry[] = [
         preview: <AbstractPlaceholder label="Navigation bar" />,
       },
       {
-        name: "Pages",
-        slug: "pages",
-        preview: <AbstractPlaceholder label="Page carousel" />,
-      },
-      {
         name: "Step Flow",
         slug: "step-flow",
         preview: <AbstractPlaceholder label="Step flow" />,
@@ -1102,30 +1126,6 @@ const GROUPS: GroupEntry[] = [
         ),
       },
       {
-        name: "Loader Bar",
-        slug: "loader-bar",
-        preview: (
-          <Box width="100%">
-            <LoaderBar />
-          </Box>
-        ),
-      },
-      {
-        name: "Loader Spinner",
-        slug: "loader-spinner",
-        preview: <LoaderSpinner size="medium" />,
-      },
-      {
-        name: "Loader Star",
-        slug: "loader-star",
-        preview: <LoaderStar />,
-      },
-      {
-        name: "Alert",
-        slug: "alert",
-        preview: <AbstractPlaceholder label="Alert dialog (modal)" />,
-      },
-      {
         name: "Note",
         slug: "note",
         preview: <AbstractPlaceholder label="Note / comment" />,
@@ -1134,11 +1134,6 @@ const GROUPS: GroupEntry[] = [
         name: "Preview",
         slug: "preview",
         preview: <AbstractPlaceholder label="Content preview skeleton" />,
-      },
-      {
-        name: "Toast",
-        slug: "toast",
-        preview: <AbstractPlaceholder label="Toast notification" />,
       },
     ],
   },
@@ -1167,11 +1162,6 @@ const GROUPS: GroupEntry[] = [
         ),
       },
       {
-        name: "Confirm",
-        slug: "confirm",
-        preview: <ConfirmPreview />,
-      },
-      {
         name: "Dialog Full Screen",
         slug: "dialog-full-screen",
         preview: <DialogFullScreenPreview />,
@@ -1190,13 +1180,6 @@ const GROUPS: GroupEntry[] = [
         name: "Sidebar",
         slug: "sidebar",
         preview: <SidebarPreview />,
-      },
-      {
-        name: "Modal",
-        slug: "modal",
-        preview: (
-          <AbstractPlaceholder label="Legacy modal (prefer Dialog)" />
-        ),
       },
     ],
   },
@@ -1260,14 +1243,16 @@ const GROUPS: GroupEntry[] = [
         preview: <AbstractPlaceholder label="Drag and drop" />,
       },
       {
-        name: "Duelling Picklist",
-        slug: "duelling-picklist",
-        preview: <AbstractPlaceholder label="Duelling picklist" />,
-      },
-      {
         name: "Image",
         slug: "image",
-        preview: <AbstractPlaceholder label="Image component" />,
+        preview: (
+          <Image
+            src="/icon-design-system.svg"
+            alt="Design system icon"
+            width="48px"
+            height="48px"
+          />
+        ),
       },
       {
         name: "Link Preview",
@@ -1317,11 +1302,6 @@ const GROUPS: GroupEntry[] = [
         ),
       },
       {
-        name: "Tooltip",
-        slug: "tooltip",
-        preview: <TooltipPreview />,
-      },
-      {
         name: "Typography",
         slug: "typography",
         preview: (
@@ -1362,6 +1342,176 @@ const GROUPS: GroupEntry[] = [
       },
     ],
   },
+  {
+    title: "Deprecated",
+    description:
+      "Legacy components still available in carbon-react but superseded by newer patterns. See the migration guide on carbon.sage.com before using these in new work.",
+    components: [
+      {
+        name: "Alert",
+        slug: "alert",
+        preview: <AlertPreview />,
+      },
+      {
+        name: "Button Bar",
+        slug: "button-bar",
+        preview: (
+          <ButtonBar>
+            <Button>Save</Button>
+            <Button>Cancel</Button>
+          </ButtonBar>
+        ),
+      },
+      {
+        name: "Button Minor",
+        slug: "button-minor",
+        preview: <ButtonMinor>Minor action</ButtonMinor>,
+      },
+      {
+        name: "Confirm",
+        slug: "confirm",
+        preview: <ConfirmPreview />,
+      },
+      {
+        name: "Content",
+        slug: "content",
+        preview: <AbstractPlaceholder label="Content wrapper" />,
+      },
+      {
+        name: "Detail",
+        slug: "detail",
+        preview: <AbstractPlaceholder label="Detail panel" />,
+      },
+      {
+        name: "Dismissible Box",
+        slug: "dismissible-box",
+        preview: <DismissibleBoxPreview />,
+      },
+      {
+        name: "Duelling Picklist",
+        slug: "duelling-picklist",
+        preview: <AbstractPlaceholder label="Duelling picklist" />,
+      },
+      {
+        name: "Grid",
+        slug: "grid",
+        preview: <GridPreview />,
+      },
+      {
+        name: "Grouped Character",
+        slug: "grouped-character",
+        preview: <GroupedCharacterPreview />,
+      },
+      {
+        name: "Heading",
+        slug: "heading",
+        preview: (
+          <Heading
+            title="Invoices"
+            subheader="Outstanding and paid"
+            headingType="h1"
+            divider
+          />
+        ),
+      },
+      {
+        name: "Hr",
+        slug: "hr",
+        preview: (
+          <Box width="100%">
+            <Typography variant="p" as="p">
+              Above the line
+            </Typography>
+            <Hr />
+            <Typography variant="p" as="p">
+              Below the line
+            </Typography>
+          </Box>
+        ),
+      },
+      {
+        name: "Icon Button",
+        slug: "icon-button",
+        preview: (
+          <IconButton aria-label="Add" onClick={() => {}}>
+            <Icon type="add" />
+          </IconButton>
+        ),
+      },
+      {
+        name: "Inline Inputs",
+        slug: "inline-inputs",
+        preview: <AbstractPlaceholder label="Inline inputs" />,
+      },
+      {
+        name: "Loader Bar",
+        slug: "loader-bar",
+        preview: (
+          <Box width="100%">
+            <LoaderBar />
+          </Box>
+        ),
+      },
+      {
+        name: "Loader Spinner",
+        slug: "loader-spinner",
+        preview: <LoaderSpinner size="medium" />,
+      },
+      {
+        name: "Loader Star",
+        slug: "loader-star",
+        preview: <LoaderStar />,
+      },
+      {
+        name: "Modal",
+        slug: "modal",
+        preview: (
+          <AbstractPlaceholder label="Legacy modal (prefer Dialog)" />
+        ),
+      },
+      {
+        name: "Number",
+        slug: "number",
+        preview: <NumberPreview />,
+      },
+      {
+        name: "Pages",
+        slug: "pages",
+        preview: <AbstractPlaceholder label="Page carousel" />,
+      },
+      {
+        name: "Pod",
+        slug: "pod",
+        preview: (
+          <Pod title="Expense policy" subtitle="Finance">
+            <Typography variant="p" as="p">
+              Review departmental spend limits before month end.
+            </Typography>
+          </Pod>
+        ),
+      },
+      {
+        name: "Settings Row",
+        slug: "settings-row",
+        preview: <AbstractPlaceholder label="Settings row" />,
+      },
+      {
+        name: "Toast",
+        slug: "toast",
+        preview: <ToastPreview />,
+      },
+      {
+        name: "Tooltip",
+        slug: "tooltip",
+        preview: <TooltipPreview />,
+      },
+      {
+        name: "Vertical Divider",
+        slug: "vertical-divider",
+        preview: <VerticalDividerPreview />,
+      },
+    ],
+  },
 ];
 
 // ─── Group section ────────────────────────────────────────────────────────────
@@ -1395,12 +1545,21 @@ export default function CarbonComponentsPage() {
         </Typography>
         <Typography variant="p" as="p">
           Every component available in <code>carbon-react</code>, grouped by
-          category — with live previews.
+          category — with live previews. Deprecated components are listed
+          separately at the bottom.
           <br />
-          Click <strong>Docs</strong> on any card to open its full Storybook
+          Click <strong>Docs</strong> on any card to open its Storybook
           documentation on{" "}
           <a href="https://carbon.sage.com" target="_blank" rel="noreferrer">
             carbon.sage.com
+          </a>
+          . For migration guidance, see the{" "}
+          <a
+            href="https://carbon.sage.com/?path=/docs/documentation-deprecation-migration--docs"
+            target="_blank"
+            rel="noreferrer"
+          >
+            deprecation guide
           </a>
           .
         </Typography>
