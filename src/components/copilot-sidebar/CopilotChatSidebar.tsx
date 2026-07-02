@@ -12,20 +12,22 @@ import { CopilotGettingStartedCanvas } from "./CopilotGettingStartedCanvas";
 import { CopilotDataCanvas } from "./CopilotDataCanvas";
 import { CopilotInvoiceCanvas } from "./CopilotInvoiceCanvas";
 import { useCopilotChat } from "./useCopilotChat";
-import type { CopilotVariant } from "./types";
+import type { CopilotVariant, CopilotChatScenario } from "./types";
 
 type CopilotChatSidebarProps = {
   open: boolean;
   onClose: () => void;
   variant?: CopilotVariant;
+  chatScenario?: CopilotChatScenario | null;
 };
 
 export function CopilotChatSidebar({
   open,
   onClose,
   variant = "v3",
+  chatScenario = null,
 }: CopilotChatSidebarProps) {
-  const chat = useCopilotChat(open);
+  const chat = useCopilotChat(open, chatScenario);
 
   const handleClose = () => {
     chat.closeChatSidebar();
@@ -170,6 +172,11 @@ export function CopilotChatSidebar({
               onSend={chat.handleSend}
               onChatScroll={chat.handleChatScroll}
               onOpenCanvas={chat.openCanvasForMessage}
+              chatScenario={chat.chatScenario}
+              quickPickOpen={chat.quickPickOpen}
+              activeQuickPick={chat.activeQuickPick}
+              isComposerInert={chat.isComposerInert}
+              onQuickPickExchange={chat.handleQuickPickExchange}
             />
           )}
 

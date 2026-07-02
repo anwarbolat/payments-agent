@@ -330,6 +330,42 @@
 }
 
 /*
+ * Quick Pick in the chat footer — in document flow below chat history, above the disclaimer.
+ * While open, the composer is replaced by the picker; messages stay visible above.
+ */
+.sage-copilot-chat-log--aboveQuickPick {
+  padding-bottom: var(--spacing400, 24px);
+}
+
+.sage-copilot-chat-footer--quickPick {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-s);
+  min-width: 0;
+  box-sizing: border-box;
+  /* 24px gap from chat history is provided by the log’s bottom padding */
+  padding: 0 var(--global-space-comp-l) var(--global-space-comp-l);
+  background-color: var(--mode-color-generic-bg-faint);
+}
+
+.sage-copilot-chat-footer--quickPick .sage-copilot-quick-pick {
+  position: static;
+  width: 100%;
+  max-width: none;
+  flex-shrink: 0;
+}
+
+.sage-copilot-quick-pick .choicePicker {
+  width: 100%;
+  max-width: none;
+  /* Softer than global-depth-lvl1 — sits above chat without feeling heavy */
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+/*
  * Copilot composer — Figma Kyle-playground nodes 453:7138 (default), 453:7055 (focus), 453:7171 (multiline).
  * Compact: single row with inline mic + send. Multiline (>2 lines): text area above, actions below.
  */

@@ -1,5 +1,20 @@
 export type CopilotVariant = "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
 
+/** Seeded chat state when opening Copilot from a Quick Pick demo page. */
+export type CopilotChatScenario = {
+  id: string;
+  title: string;
+  intro: string;
+  starterQuestion: string;
+};
+
+/** Inline quick pick shown in chat after a workflow step (e.g. invoice discount). */
+export type CopilotQuickPickConfig = {
+  id: string;
+  prompt?: string;
+  options?: import("../ChoicePicker").ChoiceOption[];
+};
+
 export type CopilotWorkflowId =
   | "outstanding-invoices-last-month"
   | "create-invoice-canny-cakes";
@@ -13,9 +28,12 @@ export type ActiveWorkflowState = {
 export type CopilotWorkflowStep = {
   id: string;
   opensCanvas?: boolean;
+  /** Opens a single-pick overlay after the assistant reply is shown */
+  opensQuickPick?: CopilotQuickPickConfig;
   /** When set, the user's message must match before this step runs */
   matchUserMessage?: (text: string) => boolean;
-  buildAssistantMessage: (userText: string) => Omit<CopilotMessage, "role">;
+  /** Omit when the step only opens a quick pick — no assistant bubble needed */
+  buildAssistantMessage?: (userText: string) => Omit<CopilotMessage, "role">;
 };
 
 export type CopilotWorkflowDefinition = {
@@ -72,6 +90,9 @@ export type InvoiceDocument = {
   deliveryFee?: string;
   vatRate: string;
   vatAmount: string;
+  discountLabel?: string;
+  /** Formatted negative amount, e.g. "-£52.31" */
+  discountAmount?: string;
   total: string;
   notes?: string;
 };

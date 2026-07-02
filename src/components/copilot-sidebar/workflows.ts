@@ -3,10 +3,16 @@
 import type {
   ActiveWorkflowState,
   CopilotMessage,
+  CopilotQuickPickConfig,
   CopilotWorkflowDefinition,
   CopilotWorkflowId,
   InvoiceDocument,
 } from "./types";
+import type { ThreadedChoiceQuestion } from "../ChoicePicker";
+import {
+  APPLY_DISCOUNT_FOLLOW_UP_LABEL,
+  EMAIL_INVOICE_FOLLOW_UP_LABEL,
+} from "./constants";
 
 /** Primary demo workflows — shown as welcome suggestion buttons */
 export const FEATURED_WORKFLOW_PROMPTS = [
@@ -69,6 +75,159 @@ const CANNY_CAKES_INVOICE: InvoiceDocument = {
   notes: "Payment due within 14 days. Please quote invoice number on transfer.",
 };
 
+const INVOICE_TOTAL_GBP = 523.14;
+
+export const INVOICE_DISCOUNT_TYPE_QUESTION: ThreadedChoiceQuestion = {
+  id: "discount-type",
+  prompt: "Would you like to apply a percentage off or a fixed amount?",
+  includeSomethingElse: false,
+  options: [
+    { id: "percentage-off", label: "Percentage off" },
+    { id: "fixed-amount", label: "Fixed amount" },
+  ],
+};
+
+export function getInvoiceDiscountValueQuestion(typeOptionId: string): ThreadedChoiceQuestion {
+  if (typeOptionId === "fixed-amount") {
+    return {
+      id: "discount-value",
+      prompt: "What amount would you like to discount?",
+      options: [
+        { id: "amount-25", label: "£25.00" },
+        { id: "amount-50", label: "£50.00" },
+        { id: "amount-100", label: "£100.00" },
+      ],
+    };
+  }
+
+  return {
+    id: "discount-value",
+    prompt: "What percentage discount would you like to apply?",
+    options: [
+      { id: "pct-5", label: "5%" },
+      { id: "pct-10", label: "10%" },
+      { id: "pct-15", label: "15%" },
+    ],
+  };
+}
+
+/** Opens the branched discount quick pick after Apply discount */
+export const INVOICE_DISCOUNT_QUICK_PICK: CopilotQuickPickConfig = {
+  id: "invoice-discount",
+};
+
+function parseDiscountAnswerBlocks(userBlock: string) {
+  return userBlock
+    .split("\n\n")
+    .map((block) => {
+      const answerLine = block.split("\n").find((line) => line.startsWith("A: "));
+      return answerLine?.slice(3).trim() ?? "";
+    })
+    .filter(Boolean);
+}
+
+function parseMoneyGBP(value: string): number {
+  return parseFloat(value.replace(/[£,\s]/g, "")) || 0;
+}
+
+function formatMoneyGBP(value: number): string {
+  return `£${value.toLocaleString("en-GB", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+export type ParsedInvoiceDiscount = {
+  discountLabel: string;
+  discountGbp: number;
+  newTotalGbp: number;
+  newVatGbp: number;
+};
+
+export function parseInvoiceDiscount(
+  userBlock: string,
+  invoiceTotalGbp = INVOICE_TOTAL_GBP,
+  invoiceVatGbp = parseMoneyGBP(CANNY_CAKES_INVOICE.vatAmount)
+): ParsedInvoiceDiscount | null {
+  if (userBlock.includes("A: No preference")) {
+    return null;
+  }
+
+  const [typeAnswer = "", valueAnswer = ""] = parseDiscountAnswerBlocks(userBlock);
+
+  const buildResult = (discountLabel: string, discountGbp: number): ParsedInvoiceDiscount => {
+    const newTotalGbp = Math.max(0, invoiceTotalGbp - discountGbp);
+    return {
+      discountLabel,
+      discountGbp,
+      newTotalGbp,
+      // PROTOTYPE: VAT line stays fixed; discount row reconciles the new total
+      newVatGbp: invoiceVatGbp,
+    };
+  };
+
+  if (typeAnswer === "Percentage off" || typeAnswer.includes("Percentage")) {
+    const percentMatch = valueAnswer.match(/^(\d+(?:\.\d+)?)\s*%?$/);
+    if (percentMatch) {
+      const percent = parseFloat(percentMatch[1]);
+      return buildResult(`${percent}% discount`, invoiceTotalGbp * (percent / 100));
+    }
+  }
+
+  if (typeAnswer === "Fixed amount" || typeAnswer.includes("Fixed")) {
+    const amountMatch = valueAnswer.match(/£?\s*(\d+(?:\.\d{2})?)/);
+    if (amountMatch) {
+      return buildResult("Discount", parseFloat(amountMatch[1]));
+    }
+  }
+
+  return null;
+}
+
+export function applyDiscountToInvoiceDocument(
+  invoice: InvoiceDocument,
+  userBlock: string
+): InvoiceDocument | null {
+  const parsed = parseInvoiceDiscount(
+    userBlock,
+    parseMoneyGBP(invoice.total),
+    parseMoneyGBP(invoice.vatAmount)
+  );
+  if (!parsed) {
+    return null;
+  }
+
+  return {
+    ...invoice,
+    discountLabel: parsed.discountLabel,
+    discountAmount: `-${formatMoneyGBP(parsed.discountGbp)}`,
+    vatAmount: formatMoneyGBP(parsed.newVatGbp),
+    total: formatMoneyGBP(parsed.newTotalGbp),
+  };
+}
+
+export function buildInvoiceDiscountAssistantReply(userBlock: string): string {
+  if (userBlock.includes("A: No preference")) {
+    return "No discount applied. Invoice SI-2847 remains at £523.14.";
+  }
+
+  const parsed = parseInvoiceDiscount(userBlock);
+  if (parsed) {
+    if (parsed.discountLabel.endsWith("% discount")) {
+      const percent = parsed.discountLabel.replace("% discount", "");
+      return `I've applied a ${percent}% discount (${formatMoneyGBP(parsed.discountGbp)}) to invoice SI-2847. The new total is ${formatMoneyGBP(parsed.newTotalGbp)}.`;
+    }
+    return `I've applied a ${formatMoneyGBP(parsed.discountGbp)} discount to invoice SI-2847. The new total is ${formatMoneyGBP(parsed.newTotalGbp)}.`;
+  }
+
+  const [, valueAnswer = ""] = parseDiscountAnswerBlocks(userBlock);
+  if (valueAnswer) {
+    return `I've noted your discount (${valueAnswer}) for invoice SI-2847. I'll update the invoice accordingly.`;
+  }
+
+  return `I've noted your discount preference for invoice SI-2847. I'll update the invoice accordingly.`;
+}
+
 const OUTSTANDING_INVOICES_LAST_MONTH: Omit<CopilotMessage, "role"> = {
   content:
     "There are 24 invoices from June 2026 that remain outstanding, totalling £18,420.",
@@ -115,7 +274,11 @@ function matchesCreateInvoiceCannyCakes(text: string) {
 }
 
 function matchesEmailInvoiceFollowUp(text: string) {
-  return normalizeMessage(text) === normalizeMessage("Email invoice");
+  return normalizeMessage(text) === normalizeMessage(EMAIL_INVOICE_FOLLOW_UP_LABEL);
+}
+
+function matchesApplyDiscountFollowUp(text: string) {
+  return normalizeMessage(text) === normalizeMessage(APPLY_DISCOUNT_FOLLOW_UP_LABEL);
 }
 
 /** Ordered workflow definitions — add steps to each array as the flows grow */
@@ -167,6 +330,11 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
           workflowStepId: "email-invoice",
         }),
       },
+      {
+        id: "apply-discount",
+        matchUserMessage: matchesApplyDiscountFollowUp,
+        opensQuickPick: INVOICE_DISCOUNT_QUICK_PICK,
+      },
     ],
   },
 ];
@@ -180,8 +348,9 @@ export function getWorkflowById(id: CopilotWorkflowId): CopilotWorkflowDefinitio
 }
 
 type WorkflowStepResult = {
-  assistantMessage: Omit<CopilotMessage, "role">;
+  assistantMessage?: Omit<CopilotMessage, "role">;
   opensCanvas: boolean;
+  opensQuickPick?: CopilotQuickPickConfig;
   nextWorkflowState: ActiveWorkflowState | null;
 };
 
@@ -195,24 +364,32 @@ export function resolveWorkflowStep(
     return null;
   }
 
-  const nextStepIndex = activeWorkflow.stepIndex + 1;
-  const step = workflow.steps[nextStepIndex];
-  if (!step) {
-    return null;
+  // Follow-up actions (e.g. Email invoice vs Apply discount) are not always sequential —
+  // scan remaining steps and run the first one that matches the user's message.
+  for (let stepIndex = activeWorkflow.stepIndex + 1; stepIndex < workflow.steps.length; stepIndex++) {
+    const step = workflow.steps[stepIndex];
+
+    if (step.matchUserMessage) {
+      if (!step.matchUserMessage(userText)) {
+        continue;
+      }
+    } else if (stepIndex !== activeWorkflow.stepIndex + 1) {
+      // Steps without a matcher only run as the immediate next step in a linear flow.
+      continue;
+    }
+
+    return {
+      assistantMessage: step.buildAssistantMessage?.(userText),
+      opensCanvas: step.opensCanvas ?? false,
+      opensQuickPick: step.opensQuickPick,
+      nextWorkflowState: {
+        workflowId: workflow.id,
+        stepIndex,
+      },
+    };
   }
 
-  if (step.matchUserMessage && !step.matchUserMessage(userText)) {
-    return null;
-  }
-
-  return {
-    assistantMessage: step.buildAssistantMessage(userText),
-    opensCanvas: step.opensCanvas ?? false,
-    nextWorkflowState: {
-      workflowId: workflow.id,
-      stepIndex: nextStepIndex,
-    },
-  };
+  return null;
 }
 
 /** Begin a workflow from the user's opening message */
@@ -226,8 +403,9 @@ export function startWorkflow(
   }
 
   return {
-    assistantMessage: step.buildAssistantMessage(userText),
+    assistantMessage: step.buildAssistantMessage?.(userText),
     opensCanvas: step.opensCanvas ?? false,
+    opensQuickPick: step.opensQuickPick,
     nextWorkflowState: {
       workflowId: workflow.id,
       stepIndex: 0,

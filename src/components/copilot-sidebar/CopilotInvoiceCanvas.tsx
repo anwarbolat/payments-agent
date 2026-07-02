@@ -1,7 +1,9 @@
+import { useEffect, useRef, useState } from "react";
 import Box from "carbon-react/lib/components/box";
 import Typography from "carbon-react/lib/components/typography";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import FileInput from "carbon-react/lib/components/file-input";
+import type { FileInputProps } from "carbon-react/lib/components/file-input/file-input.component";
 import Divider from "carbon-react/lib/components/divider";
 import { Tile, TileContent } from "carbon-react/lib/components/tile";
 import {
@@ -15,6 +17,17 @@ import {
 import Link from "carbon-react/lib/components/link";
 import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import type { CopilotMessage, InvoiceDocument } from "./types";
+import {
+  getStoredInvoiceAttachment,
+  INVOICE_ATTACHMENT_MAX_BYTES,
+  isAcceptedInvoiceAttachment,
+  readFileAsDataUrl,
+  removeStoredInvoiceAttachment,
+  saveStoredInvoiceAttachment,
+  type StoredInvoiceAttachment,
+} from "../../utils/invoiceAttachmentStorage";
+
+type InvoiceUploadStatus = NonNullable<FileInputProps["uploadStatus"]>;
 
 type InvoiceParty = InvoiceDocument["billTo"];
 
@@ -81,9 +94,131 @@ export function CopilotInvoiceCanvas({
   }
 
   const deliverTo = invoice.deliverTo ?? invoice.billTo;
+  const [uploadStatus, setUploadStatus] = useState<InvoiceUploadStatus | undefined>(undefined);
+  const uploadProgressTimerRef = useRef<number | null>(null);
 
-  const handleAttachmentChange = (_files: FileList) => {
-    // PROTOTYPE: file selection only — replace with real upload handling
+  const clearUploadProgressTimer = () => {
+    if (uploadProgressTimerRef.current !== null) {
+      window.clearInterval(uploadProgressTimerRef.current);
+      uploadProgressTimerRef.current = null;
+    }
+  };
+
+  const buildCompletedUploadStatus = (
+    attachment: StoredInvoiceAttachment,
+    status: "completed" | "previously"
+  ): InvoiceUploadStatus => ({
+    status,
+    filename: attachment.filename,
+    href: attachment.dataUrl,
+    iconType: attachment.mimeType === "application/pdf" ? "file_pdf" : "file_image",
+    onAction: () => {
+      removeStoredInvoiceAttachment(invoice.invoiceNumber);
+      setUploadStatus(undefined);
+    },
+  });
+
+  useEffect(() => {
+    clearUploadProgressTimer();
+
+    const storedAttachment = getStoredInvoiceAttachment(invoice.invoiceNumber);
+    if (storedAttachment) {
+      setUploadStatus(buildCompletedUploadStatus(storedAttachment, "previously"));
+      return;
+    }
+
+    setUploadStatus(undefined);
+  }, [invoice.invoiceNumber]);
+
+  useEffect(() => () => clearUploadProgressTimer(), []);
+
+  const handleAttachmentChange = (files: FileList) => {
+    const file = files[0];
+    if (!file) {
+      return;
+    }
+
+    clearUploadProgressTimer();
+
+    if (!isAcceptedInvoiceAttachment(file)) {
+      setUploadStatus({
+        status: "error",
+        filename: file.name,
+        message: "Use a PDF, PNG or JPG file.",
+        onAction: () => setUploadStatus(undefined),
+      });
+      return;
+    }
+
+    if (file.size > INVOICE_ATTACHMENT_MAX_BYTES) {
+      setUploadStatus({
+        status: "error",
+        filename: file.name,
+        message: "File is too large for this demo (max 2MB).",
+        onAction: () => setUploadStatus(undefined),
+      });
+      return;
+    }
+
+    setUploadStatus({
+      status: "uploading",
+      filename: file.name,
+      progress: 0,
+      onAction: () => {
+        clearUploadProgressTimer();
+        setUploadStatus(undefined);
+      },
+    });
+
+    let progress = 0;
+    uploadProgressTimerRef.current = window.setInterval(() => {
+      progress = Math.min(progress + 20, 90);
+      setUploadStatus({
+        status: "uploading",
+        filename: file.name,
+        progress,
+        onAction: () => {
+          clearUploadProgressTimer();
+          setUploadStatus(undefined);
+        },
+      });
+    }, 120);
+
+    void readFileAsDataUrl(file)
+      .then((dataUrl) => {
+        clearUploadProgressTimer();
+
+        const attachment: StoredInvoiceAttachment = {
+          id: `${invoice.invoiceNumber}-${Date.now()}`,
+          filename: file.name,
+          mimeType: file.type || "application/octet-stream",
+          dataUrl,
+          uploadedAt: new Date().toISOString(),
+        };
+
+        try {
+          saveStoredInvoiceAttachment(invoice.invoiceNumber, attachment);
+        } catch {
+          setUploadStatus({
+            status: "error",
+            filename: file.name,
+            message: "Could not save file in browser storage. Try a smaller file.",
+            onAction: () => setUploadStatus(undefined),
+          });
+          return;
+        }
+
+        setUploadStatus(buildCompletedUploadStatus(attachment, "completed"));
+      })
+      .catch(() => {
+        clearUploadProgressTimer();
+        setUploadStatus({
+          status: "error",
+          filename: file.name,
+          message: "Could not read this file. Try again.",
+          onAction: () => setUploadStatus(undefined),
+        });
+      });
   };
 
   const handleDownload = () => {
@@ -304,13 +439,14 @@ export function CopilotInvoiceCanvas({
                         <FileInput
                           id={`invoice-attachment-${invoice.invoiceNumber}`}
                           label="Attach files"
-                          inputHint="PDF, PNG or JPG up to 10MB"
+                          inputHint="PDF, PNG or JPG up to 2MB (saved locally for demo)"
                           buttonText="Select file"
                           dragAndDropText="or drag and drop your file"
                           accept=".pdf,.png,.jpg,.jpeg"
                           isVertical
                           minWidth="280px"
                           maxWidth="580px"
+                          uploadStatus={uploadStatus}
                           onChange={handleAttachmentChange}
                         />
                       </div>
@@ -327,6 +463,12 @@ export function CopilotInvoiceCanvas({
                                   <div>
                                     <dt>Delivery fee</dt>
                                     <dd>{invoice.deliveryFee}</dd>
+                                  </div>
+                                ) : null}
+                                {invoice.discountAmount ? (
+                                  <div>
+                                    <dt>{invoice.discountLabel ?? "Discount"}</dt>
+                                    <dd>{invoice.discountAmount}</dd>
                                   </div>
                                 ) : null}
                                 <div>

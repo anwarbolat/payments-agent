@@ -30,8 +30,14 @@ export const COPILOT_TEXTAREA_ID = "copilot-question-textarea";
 
 /** Follow-up actions shown after the create-invoice workflow response */
 export const EMAIL_INVOICE_FOLLOW_UP_LABEL = "Email invoice";
+export const APPLY_DISCOUNT_FOLLOW_UP_LABEL = "Apply discount";
 
 export const INVOICE_FOLLOW_UP_ACTIONS = [
   { label: EMAIL_INVOICE_FOLLOW_UP_LABEL, iconType: "email" as const },
-  { label: "Apply discount", iconType: "percentage_boxed" as const },
+  { label: APPLY_DISCOUNT_FOLLOW_UP_LABEL, iconType: "percentage_boxed" as const },
+];
+
+/** Shown on the assistant reply after a discount is applied */
+export const POST_DISCOUNT_FOLLOW_UP_ACTIONS = [
+  { label: EMAIL_INVOICE_FOLLOW_UP_LABEL, iconType: "email" as const },
 ];

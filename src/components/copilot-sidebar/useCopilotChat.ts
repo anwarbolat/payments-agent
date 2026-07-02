@@ -6,16 +6,23 @@ import {
 import { CANVAS_VIEWS, WELCOME_PROMPT_OPTIONS } from "./mockData";
 import {
   FEATURED_WORKFLOW_PROMPTS,
+  applyDiscountToInvoiceDocument,
+  buildInvoiceDiscountAssistantReply,
   findWorkflowForMessage,
+  parseInvoiceDiscount,
   resolveWorkflowStep,
   startWorkflow,
   workflowHasMoreSteps,
 } from "./workflows";
+import { QUICK_PICK_SCENARIO_IDS } from "./CopilotQuickPickOverlay";
 import { pickRandom, focusCopilotTextarea } from "./utils";
 import type { ButtonHandle } from "carbon-react/lib/components/button/__next__";
-import type { ActiveWorkflowState, CopilotMessage, OpenCanvasIndex } from "./types";
+import type { ActiveWorkflowState, CopilotChatScenario, CopilotMessage, CopilotQuickPickConfig, OpenCanvasIndex } from "./types";
 
-export function useCopilotChat(chatSidebarOpen: boolean) {
+export function useCopilotChat(
+  chatSidebarOpen: boolean,
+  chatScenario: CopilotChatScenario | null = null
+) {
   const [openCanvasIndex, setOpenCanvasIndex] = useState<OpenCanvasIndex>(null);
   const [isCanvasExpanded, setIsCanvasExpanded] = useState(false);
   const [isCanvasLoading, setIsCanvasLoading] = useState(false);
@@ -28,6 +35,13 @@ export function useCopilotChat(chatSidebarOpen: boolean) {
   const [welcomeSuggestionsKey, setWelcomeSuggestionsKey] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const [chatPosition, setChatPosition] = useState<"left" | "right">("left");
+  const isQuickPickScenario = Boolean(
+    chatScenario?.id && QUICK_PICK_SCENARIO_IDS.has(chatScenario.id)
+  );
+  const [quickPickOpen, setQuickPickOpen] = useState(
+    () => chatSidebarOpen && isQuickPickScenario
+  );
+  const [activeQuickPick, setActiveQuickPick] = useState<CopilotQuickPickConfig | null>(null);
 
   const latestOpenBtnRef = useRef<ButtonHandle>(null);
   const chatScrollRef = useRef<HTMLDivElement>(null);
@@ -106,6 +120,15 @@ export function useCopilotChat(chatSidebarOpen: boolean) {
   }, [chatSidebarOpen]);
 
   useEffect(() => {
+    if (chatSidebarOpen && isQuickPickScenario) {
+      setQuickPickOpen(true);
+      if (chatScenario?.starterQuestion) {
+        setQuestion(chatScenario.starterQuestion);
+      }
+    }
+  }, [chatSidebarOpen, chatScenario, isQuickPickScenario]);
+
+  useEffect(() => {
     const el = chatScrollRef.current;
     if (el) {
       el.scrollTop = el.scrollHeight;
@@ -150,6 +173,8 @@ export function useCopilotChat(chatSidebarOpen: boolean) {
     setOpenCanvasIndex(null);
     setIsCanvasExpanded(false);
     setWelcomeSuggestionsKey((k) => k + 1);
+    setQuickPickOpen(false);
+    setActiveQuickPick(null);
   };
 
   const openGettingStarted = () => {
@@ -219,35 +244,53 @@ export function useCopilotChat(chatSidebarOpen: boolean) {
 
       if (workflowResult) {
         setActiveWorkflow(workflowResult.nextWorkflowState);
-        setMessages((prev) => {
-          const newMessage: CopilotMessage = {
-            role: "assistant",
-            ...workflowResult.assistantMessage,
-          };
-          const next = [...prev, newMessage];
 
-          if (
-            workflowResult.opensCanvas &&
-            (newMessage.invoices != null ||
-              newMessage.profitChartData != null ||
-              newMessage.invoiceDocument != null)
-          ) {
-            const newCanvasIndex = next.length - 1;
-            window.setTimeout(() => {
-              setIsCanvasLoading(true);
-              setOpenCanvasIndex(newCanvasIndex);
-              window.setTimeout(() => setIsCanvasLoading(false), 2000);
-            }, 0);
-          }
+        if (workflowResult.assistantMessage) {
+          setMessages((prev) => {
+            const newMessage: CopilotMessage = {
+              role: "assistant",
+              ...workflowResult.assistantMessage!,
+            };
+            const next = [...prev, newMessage];
 
-          return next;
-        });
+            if (
+              workflowResult.opensCanvas &&
+              (newMessage.invoices != null ||
+                newMessage.profitChartData != null ||
+                newMessage.invoiceDocument != null)
+            ) {
+              const newCanvasIndex = next.length - 1;
+              window.setTimeout(() => {
+                setIsCanvasLoading(true);
+                setOpenCanvasIndex(newCanvasIndex);
+                window.setTimeout(() => setIsCanvasLoading(false), 2000);
+              }, 0);
+            }
+
+            return next;
+          });
+        }
+
+        if (workflowResult.opensQuickPick) {
+          setActiveQuickPick(workflowResult.opensQuickPick);
+          setQuickPickOpen(true);
+        }
         setIsWaitingForResponse(false);
         return;
       }
 
       if (workflowAtSend) {
         setActiveWorkflow(null);
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content:
+              "I couldn't match that to the current task. Use one of the suggested actions to continue.",
+          },
+        ]);
+        setIsWaitingForResponse(false);
+        return;
       }
 
       const dataResponseCount = messages.filter(
@@ -288,6 +331,71 @@ export function useCopilotChat(chatSidebarOpen: boolean) {
     window.setTimeout(() => setIsCanvasLoading(false), 2000);
   };
 
+  const handleQuickPickExchange = (userBlock: string, defaultAssistantReply: string) => {
+    let assistantReply = defaultAssistantReply;
+    const isInvoiceDiscount = activeQuickPick?.id === "invoice-discount";
+
+    if (isInvoiceDiscount) {
+      assistantReply = buildInvoiceDiscountAssistantReply(userBlock);
+    }
+
+    const discountApplied =
+      isInvoiceDiscount && parseInvoiceDiscount(userBlock) !== null;
+
+    setMessages((prev) => {
+      const updatedMessages = prev.map((message) => {
+        if (
+          message.role === "assistant" &&
+          message.workflowStepId === "show-created-invoice" &&
+          message.invoiceDocument &&
+          isInvoiceDiscount
+        ) {
+          const updatedInvoice = applyDiscountToInvoiceDocument(message.invoiceDocument, userBlock);
+          if (!updatedInvoice) {
+            return message;
+          }
+          return {
+            ...message,
+            invoiceDocument: updatedInvoice,
+            content: `I've created sales invoice SI-2847 for Canny Cakes Ltd. The total is ${updatedInvoice.total} including VAT.`,
+          };
+        }
+        return message;
+      });
+
+      return [
+        ...updatedMessages,
+        { role: "user", content: userBlock },
+        {
+          role: "assistant",
+          content: assistantReply,
+          ...(discountApplied
+            ? {
+                workflowId: "create-invoice-canny-cakes" as const,
+                workflowStepId: "apply-discount",
+              }
+            : {}),
+        },
+      ];
+    });
+
+    if (isInvoiceDiscount) {
+      const canvasIndex = openCanvasIndexRef.current;
+      if (typeof canvasIndex === "number") {
+        setIsCanvasLoading(true);
+        window.setTimeout(() => setIsCanvasLoading(false), 2000);
+      }
+    }
+
+    setQuickPickOpen(false);
+    setActiveQuickPick(null);
+    setQuestion("");
+    window.setTimeout(focusCopilotTextarea, 0);
+  };
+
+  const isComposerInert =
+    quickPickOpen && (isQuickPickScenario || activeQuickPick != null);
+
   return {
     openCanvasIndex,
     setOpenCanvasIndex,
@@ -318,5 +426,10 @@ export function useCopilotChat(chatSidebarOpen: boolean) {
     closeChatSidebar,
     handleSend,
     openCanvasForMessage,
+    chatScenario,
+    quickPickOpen,
+    activeQuickPick,
+    isComposerInert,
+    handleQuickPickExchange,
   };
 }

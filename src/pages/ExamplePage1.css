@@ -1,0 +1,196 @@
+.choiceDemo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing400);
+}
+
+.pageContent--qpbSized {
+  max-width: 980px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 2rem;
+  padding-right: 2rem;
+  box-sizing: border-box;
+}
+
+@media (max-width: 680px) {
+  .pageContent--qpbSized {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+.choiceDemo__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+  padding: var(--spacing350, 28px);
+  border-radius: var(--borderRadius400, 16px);
+  background: var(--colorsUtilityYang100);
+  border: 1px solid var(--colorsUtilityYin030);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+  animation: choiceDemoFadeUp 240ms cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+.choiceDemo__section + .choiceDemo__section .choiceDemo__sectionHeader {
+  padding-top: 8px;
+}
+
+.choiceDemo__sectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100, 8px);
+}
+
+.choiceDemo__sectionTitleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing200, 16px);
+}
+
+/* Keep the heading from stretching full width so the button sits directly after the title text */
+.choiceDemo__sectionTitleText {
+  flex: 0 1 auto;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.choiceDemo__sectionChatButton {
+  flex: 0 0 auto;
+}
+
+.choiceDemo__thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+  width: min(432px, 100%);
+  max-width: 432px;
+}
+
+.choiceDemo__bubble {
+  border: 1px solid var(--colorsUtilityYin030);
+  border-radius: var(--borderRadius300);
+  padding: var(--spacing400);
+  background: var(--colorsUtilityYang100);
+  animation: choiceDemoFadeUp 220ms cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+.choiceDemo__bubble--assistant {
+  align-self: flex-start;
+}
+
+.choiceDemo__bubble--user {
+  align-self: flex-end;
+  background: var(--colorsUtilityMajor010, #f9f9f9);
+}
+
+.choiceDemo__bubble--success {
+  border-color: color-mix(in srgb, var(--colorsSemanticPositive500, #2a7a4a) 24%, var(--colorsUtilityYin030));
+  background: var(--colorsUtilityYang100);
+  border-radius: var(--borderRadius400, 16px);
+}
+
+.choiceDemo__successHeader {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100, 8px);
+  margin-bottom: var(--spacing200);
+}
+
+.choiceDemo__successIcon {
+  width: var(--spacing200);
+  height: var(--spacing200);
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--colorsSemanticPositive500, #2a7a4a);
+}
+
+.choiceDemo__successIcon svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.choiceDemo__successLabel {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--colorsUtilityYin090);
+}
+
+.choiceDemo__bubble + .choiceDemo__bubble {
+  margin-top: var(--spacing200);
+}
+
+.choiceDemo__bubbleActions {
+  margin-top: var(--spacing200);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.choiceDemo__answerList {
+  list-style: none;
+  margin: var(--spacing300, 24px) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200, 16px);
+}
+
+.choiceDemo__answerList li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing050, 4px);
+  padding: var(--spacing150, 12px) var(--spacing200, 16px);
+  border: 1px solid var(--colorsUtilityYin030);
+  border-radius: var(--borderRadius300, 12px);
+  background: var(--colorsUtilityYang100);
+}
+
+.choiceDemo__answerList li span {
+  font-size: 12px;
+  color: var(--colorsUtilityYin065);
+  line-height: 1.4;
+}
+
+.choiceDemo__answerList li strong {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--colorsUtilityYin090);
+  line-height: 1.5;
+}
+
+.choiceDemo__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing200);
+  align-self: center;
+  /* The thread uses gap spacing between items; pull this row up so the
+     picker-to-help-text spacing is 8px. */
+  margin-top: calc(8px - var(--spacing200));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choiceDemo__section,
+  .choiceDemo__bubble {
+    animation: none;
+  }
+}
+
+@keyframes choiceDemoFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(var(--spacing100, 8px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+

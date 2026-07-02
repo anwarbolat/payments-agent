@@ -9,6 +9,7 @@ export type { SidebarMode } from "../../context/SidebarContext";
 export type {
   CopilotVariant,
   CopilotMessage,
+  CopilotChatScenario,
   CopilotSidebarsProps,
   CopilotChatComposerProps,
 } from "./types";

@@ -3,10 +3,11 @@ import Box from "carbon-react/lib/components/box";
 import Typography from "carbon-react/lib/components/typography";
 import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import sparkleIcon from "../../assets/sparkle-loading.png";
-import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL } from "./constants";
+import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL } from "./constants";
 import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
-import type { CopilotMessage, CopilotVariant, OpenCanvasIndex } from "./types";
+import { CopilotQuickPickOverlay } from "./CopilotQuickPickOverlay";
+import type { CopilotChatScenario, CopilotMessage, CopilotQuickPickConfig, CopilotVariant, OpenCanvasIndex } from "./types";
 
 type CopilotChatMessageListProps = {
   variant: CopilotVariant;
@@ -28,6 +29,11 @@ type CopilotChatMessageListProps = {
   onSend: (messageOverride?: string) => void;
   onChatScroll: () => void;
   onOpenCanvas: (messageIndex: number, canvasTitle?: string) => void;
+  chatScenario?: CopilotChatScenario | null;
+  quickPickOpen?: boolean;
+  activeQuickPick?: CopilotQuickPickConfig | null;
+  isComposerInert?: boolean;
+  onQuickPickExchange?: (userBlock: string, assistantReply: string) => void;
 };
 
 export function CopilotChatMessageList({
@@ -50,6 +56,11 @@ export function CopilotChatMessageList({
   onSend,
   onChatScroll,
   onOpenCanvas,
+  chatScenario = null,
+  quickPickOpen = false,
+  activeQuickPick = null,
+  isComposerInert = false,
+  onQuickPickExchange,
 }: CopilotChatMessageListProps) {
   if ((canvasOpen && isMobile) || isFullScreen) {
     return null;
@@ -57,23 +68,32 @@ export function CopilotChatMessageList({
 
   return (
     <div
+      className="sage-copilot-chat-column"
       style={{
         flex: canvasOpen && !isMobile ? `0 0 ${CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX}px` : "1",
         display: "flex",
         flexDirection: "column",
         minWidth: 0,
         minHeight: 0,
+        position: "relative",
       }}
     >
       <div
         ref={chatScrollRef}
+        className={
+          quickPickOpen
+            ? "sage-copilot-chat-log sage-copilot-chat-log--aboveQuickPick"
+            : "sage-copilot-chat-log"
+        }
         onScroll={onChatScroll}
         style={{
           flex: 1,
           minHeight: 0,
           overflow: "auto",
           padding: isMobile ? "16px" : "24px",
-          paddingBottom: isMobile ? "16px" : "24px",
+          ...(quickPickOpen
+            ? {}
+            : { paddingBottom: isMobile ? "16px" : "24px" }),
         }}
         role="log"
         aria-live="polite"
@@ -111,64 +131,68 @@ export function CopilotChatMessageList({
               >
                 What would you like me to do?
               </Typography>
-              <Box
-                display="flex"
-                flexDirection="column"
-                gap="12px"
-                width="100%"
-                maxWidth="560px"
-                marginBottom="24px"
-              >
-                <CopilotChatComposer
-                  question={question}
-                  setQuestion={setQuestion}
-                  onSend={() => onSend()}
-                  isWaitingForResponse={isWaitingForResponse}
-                  isCanvasLoading={isCanvasLoading}
-                  textareaId={COPILOT_TEXTAREA_ID}
-                  ariaLabelledBy="copilot-welcome-heading"
-                  defaultMultilineLayout
-                />
-              </Box>
-              <Box display="flex" flexDirection="column" gap="8px" width="100%" maxWidth="560px">
-                {featuredWorkflowPrompts.map((label) => (
-                  <ButtonNext
-                    key={label}
-                    variant="default"
-                    variantType="secondary"
-                    size="small"
-                    noWrap={false}
-                    onClick={() => onSend(label)}
-                    className="sage-copilot-welcome-suggestion"
+              {!isComposerInert ? (
+                <>
+                  <Box
+                    display="flex"
+                    flexDirection="column"
+                    gap="12px"
+                    width="100%"
+                    maxWidth="560px"
+                    marginBottom="24px"
                   >
-                    {label}
-                  </ButtonNext>
-                ))}
-                {welcomeSuggestions.map((label) => (
-                  <ButtonNext
-                    key={label}
-                    variant="default"
-                    variantType="secondary"
-                    size="small"
-                    noWrap={false}
-                    onClick={() => onSend(label)}
-                    className="sage-copilot-welcome-suggestion"
-                  >
-                    {label}
-                  </ButtonNext>
-                ))}
-                <ButtonNext
-                  variant="default"
-                  variantType="secondary"
-                  size="small"
-                  noWrap={false}
-                  onClick={() => onSend("Learn more about Sage Copilot")}
-                  aria-label="Learn more about Sage Copilot"
-                  className="sage-copilot-welcome-suggestion"
-                >
-                  Learn more about Sage Copilot
-                </ButtonNext>
-              </Box>
+                    <CopilotChatComposer
+                      question={question}
+                      setQuestion={setQuestion}
+                      onSend={() => onSend()}
+                      isWaitingForResponse={isWaitingForResponse}
+                      isCanvasLoading={isCanvasLoading}
+                      textareaId={COPILOT_TEXTAREA_ID}
+                      ariaLabelledBy="copilot-welcome-heading"
+                      defaultMultilineLayout
+                    />
+                  </Box>
+                  <Box display="flex" flexDirection="column" gap="8px" width="100%" maxWidth="560px">
+                    {featuredWorkflowPrompts.map((label) => (
+                      <ButtonNext
+                        key={label}
+                        variant="default"
+                        variantType="secondary"
+                        size="small"
+                        noWrap={false}
+                        onClick={() => onSend(label)}
+                        className="sage-copilot-welcome-suggestion"
+                      >
+                        {label}
+                      </ButtonNext>
+                    ))}
+                    {welcomeSuggestions.map((label) => (
+                      <ButtonNext
+                        key={label}
+                        variant="default"
+                        variantType="secondary"
+                        size="small"
+                        noWrap={false}
+                        onClick={() => onSend(label)}
+                        className="sage-copilot-welcome-suggestion"
+                      >
+                        {label}
+                      </ButtonNext>
+                    ))}
+                    <ButtonNext
+                      variant="default"
+                      variantType="secondary"
+                      size="small"
+                      noWrap={false}
+                      onClick={() => onSend("Learn more about Sage Copilot")}
+                      aria-label="Learn more about Sage Copilot"
+                      className="sage-copilot-welcome-suggestion"
+                    >
+                      Learn more about Sage Copilot
+                    </ButtonNext>
+                  </Box>
+                </>
+              ) : null}
             </Box>
           )}
 
@@ -359,9 +383,37 @@ export function CopilotChatMessageList({
                         onClick={() => {
                           if (label === EMAIL_INVOICE_FOLLOW_UP_LABEL) {
                             onSend(EMAIL_INVOICE_FOLLOW_UP_LABEL);
+                            return;
                           }
-                          // PROTOTYPE: other follow-up actions — replace with workflow steps
+                          if (label === APPLY_DISCOUNT_FOLLOW_UP_LABEL) {
+                            onSend(APPLY_DISCOUNT_FOLLOW_UP_LABEL);
+                          }
                         }}
+                        aria-label={label}
+                      >
+                        {label}
+                      </ButtonNext>
+                    ))}
+                  </Box>
+                ) : null}
+                {msg.role === "assistant" &&
+                msg.workflowStepId === "apply-discount" &&
+                !messages.slice(i + 1).some((m) => m.role === "user") ? (
+                  <Box
+                    className="sage-copilot-invoice-follow-up-actions"
+                    display="flex"
+                    flexWrap="wrap"
+                    role="group"
+                    aria-label="Invoice follow-up actions"
+                  >
+                    {POST_DISCOUNT_FOLLOW_UP_ACTIONS.map(({ label, iconType }) => (
+                      <ButtonNext
+                        key={label}
+                        variant="default"
+                        variantType="secondary"
+                        size="small"
+                        iconType={iconType}
+                        onClick={() => onSend(EMAIL_INVOICE_FOLLOW_UP_LABEL)}
                         aria-label={label}
                       >
                         {label}
@@ -396,7 +448,7 @@ export function CopilotChatMessageList({
         </div>
       </div>
 
-      {messages.length === 0 && !isWaitingForResponse && (
+      {messages.length === 0 && !isWaitingForResponse && !quickPickOpen && (
         <div className="sage-copilot-chat-footer">
           <div className="sage-copilot-chat-footer__disclaimer">
             <CopilotDisclaimer />
@@ -404,7 +456,21 @@ export function CopilotChatMessageList({
         </div>
       )}
 
-      {(messages.length > 0 || isWaitingForResponse) && (
+      {quickPickOpen && onQuickPickExchange ? (
+        <div className="sage-copilot-chat-footer sage-copilot-chat-footer--quickPick">
+          <CopilotQuickPickOverlay
+            open={quickPickOpen}
+            chatScenario={chatScenario}
+            quickPickConfig={activeQuickPick}
+            onExchange={onQuickPickExchange}
+          />
+          <Box className="sage-copilot-chat-footer__disclaimer">
+            <CopilotDisclaimer />
+          </Box>
+        </div>
+      ) : null}
+
+      {!quickPickOpen && (messages.length > 0 || isWaitingForResponse) && (
         <div
           className={`sage-copilot-chat-footer${
             chatScrolled ? " sage-copilot-chat-footer--scrolled" : ""

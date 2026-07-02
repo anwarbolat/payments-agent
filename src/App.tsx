@@ -9,7 +9,7 @@ import GlobalNav from "./components/GlobalNav";
 import RouteErrorBoundary from "./components/RouteErrorBoundary";
 import { CopilotSidebars } from "./components/copilot-sidebar";
 import { SidebarContext } from "./context/SidebarContext";
-import type { SidebarMode } from "./context/SidebarContext";
+import type { CopilotChatScenario, SidebarMode } from "./context/SidebarContext";
 import DesignPlaygroundPage from "./pages/DesignPlaygroundPage";
 import CarbonComponentsPage from "./pages/CarbonComponentsPage";
 import ExamplePage1 from "./pages/ExamplePage1";
@@ -22,6 +22,7 @@ import NotFoundPage from "./pages/NotFoundPage";
 export const ROUTES = {
   home: "/",
   carbonComponents: "/carbon-components",
+  choicePicker: "/choice-picker",
   example: (n: 1 | 2 | 3 | 4 | 5) => `/example-page-${n}`,
 } as const;
 
@@ -30,6 +31,7 @@ export default function App() {
   const { pathname } = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarMode, setSidebarMode] = useState<SidebarMode>(null);
+  const [chatScenario, setChatScenario] = useState<CopilotChatScenario | null>(null);
 
   return (
     <SidebarContext.Provider
@@ -38,6 +40,8 @@ export default function App() {
         setOpen: setSidebarOpen,
         sidebarMode,
         setSidebarMode,
+        chatScenario,
+        setChatScenario,
       }}
     >
     <Box display="flex" flexDirection="column" minHeight="100vh">
@@ -62,10 +66,12 @@ export default function App() {
               onClick={() => navigate(ROUTES.carbonComponents)}
             />
             <VerticalMenuItem
-              title="Example page 1"
+              title="Quick Pick UI"
               iconType="page"
-              active={pathname === ROUTES.example(1)}
-              onClick={() => navigate(ROUTES.example(1))}
+              active={
+                pathname === ROUTES.choicePicker || pathname === ROUTES.example(1)
+              }
+              onClick={() => navigate(ROUTES.choicePicker)}
             />
             <VerticalMenuItem
               title="Example page 2"
@@ -104,6 +110,7 @@ export default function App() {
                 </RouteErrorBoundary>
               }
             />
+            <Route path={ROUTES.choicePicker} element={<ExamplePage1 />} />
             <Route path="/example-page-1" element={<ExamplePage1 />} />
             <Route path="/example-page-2" element={<ExamplePage2 />} />
             <Route path="/example-page-3" element={<ExamplePage3 />} />

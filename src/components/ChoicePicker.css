@@ -1,0 +1,620 @@
+/* ─── Container (matches Figma node 104:5955) ───────────── */
+
+/* Quick Pick motion: one calm entrance + light list stagger (transform/opacity only). */
+.choicePicker {
+  --quick-pick-ease: cubic-bezier(0.25, 1, 0.5, 1);
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  max-width: 432px;
+  height: 270px;
+  /* Top/bottom stays ~24px; left/right tightened to ~8px. */
+  padding: var(--spacing300) var(--spacing100, 8px);
+  background: var(--colorsUtilityYang100);
+  border: 1px solid var(--container-standard-border-default);
+  border-radius: 24px;
+  /* Elevation: Sage global depth level 1 */
+  box-shadow: var(--global-depth-lvl1);
+  box-sizing: border-box;
+  position: relative;
+  animation: quickPickShellEnter 280ms var(--quick-pick-ease) both;
+}
+
+.choicePicker--autoHeight {
+  height: auto;
+}
+
+.choicePicker--threaded {
+  padding-top: var(--spacing250, 20px);
+}
+
+.choicePicker__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: var(--spacing100, 8px);
+}
+
+.choicePicker__closeWrap {
+  position: absolute;
+  top: var(--spacing200);
+  right: var(--spacing200);
+  z-index: 1;
+}
+
+.choicePicker__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing150, 12px);
+  padding: 0 var(--spacing200, 16px) var(--spacing100, 8px);
+  min-height: 24px;
+}
+
+.choicePicker__header .choicePicker__closeWrap {
+  position: static;
+  top: auto;
+  right: auto;
+}
+
+.choicePicker__close {
+  color: var(--colorsUtilityYin090);
+}
+
+.choicePicker__close:disabled {
+  opacity: 1;
+  color: var(--colorsUtilityYin090);
+}
+
+/* Typography (styled-components) can override padding, so we force this inset. */
+.choicePicker .choicePicker__prompt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0;
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.choicePicker .choicePicker__prompt--threaded {
+  padding: 0 var(--spacing200, 16px);
+  margin: 0 0 var(--spacing100, 8px) 0;
+}
+
+.choicePicker__threadedHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing150, 12px);
+  padding: 0 var(--spacing200, 16px) var(--spacing100, 8px);
+  min-height: 24px;
+}
+
+.choicePicker .choicePicker__prompt--threadedTopRow {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0;
+  margin: 0;
+}
+
+.choicePicker__threadedHeader .choicePicker__close {
+  align-self: center;
+}
+
+.choicePicker__threadedStepControls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing050, 4px);
+}
+
+.choicePicker__threadedFooter {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 0;
+}
+
+.choicePicker__threadedFooterBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--spacing050, 4px);
+  padding: var(--spacing100, 8px) var(--spacing200, 16px) 0;
+}
+
+.choicePicker__threadedStepLabel {
+  min-width: 52px;
+  text-align: center;
+}
+
+.choicePicker__stepChevron {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--colorsUtilityYin090);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.choicePicker__stepChevron:hover:not(:disabled) {
+  background: var(--colorsUtilityMajor020, #f4f5f6);
+  border-radius: 0;
+}
+
+.choicePicker__stepChevron:disabled {
+  color: var(--colorsUtilityYin045, #75838f);
+  cursor: default;
+}
+
+/* ─── Options list ──────────────────────────────────────── */
+
+.choicePicker__options {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choicePicker__row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing200);
+  height: 48px;
+  /* Row left/right padding tightened from ~24px to ~16px. */
+  padding: 0 var(--spacing200, 16px);
+  min-height: 48px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 0;
+  position: relative;
+  transition:
+    background 160ms cubic-bezier(0.25, 1, 0.5, 1),
+    transform 120ms cubic-bezier(0.25, 1, 0.5, 1);
+  box-sizing: border-box;
+}
+
+.choicePicker__row:active:not(:disabled) {
+  transform: scale(0.992);
+}
+
+.choicePicker__rowCheckbox {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  flex: 0 0 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.choicePicker__row:hover:not(:disabled),
+.choicePicker__row[data-choice-demo-hover="true"]:not(:disabled) {
+  background: var(--colorsUtilityMajor020, #f4f5f6);
+  border-radius: 0;
+}
+
+.choicePicker__row[data-choice-selected="true"] {
+  background: var(--colorsUtilityMajor020, #f4f5f6);
+}
+
+.choicePicker__row--threaded {
+  min-height: 52px;
+}
+
+.choicePicker__optionBlock {
+  display: flex;
+  flex-direction: column;
+  animation: quickPickRowReveal 220ms var(--quick-pick-ease) both;
+}
+
+.choicePicker__options > .choicePicker__optionBlock:nth-child(1) {
+  animation-delay: 0ms;
+}
+.choicePicker__options > .choicePicker__optionBlock:nth-child(2) {
+  animation-delay: 45ms;
+}
+.choicePicker__options > .choicePicker__optionBlock:nth-child(3) {
+  animation-delay: 90ms;
+}
+.choicePicker__options > .choicePicker__optionBlock:nth-child(4) {
+  animation-delay: 135ms;
+}
+.choicePicker__options > .choicePicker__optionBlock:nth-child(5) {
+  animation-delay: 180ms;
+}
+.choicePicker__options > .choicePicker__optionBlock:nth-child(6) {
+  animation-delay: 225ms;
+}
+.choicePicker__options > .choicePicker__optionBlock:nth-child(7) {
+  animation-delay: 265ms;
+}
+.choicePicker__options > .choicePicker__optionBlock:nth-child(8) {
+  animation-delay: 305ms;
+}
+
+/* Carbon Divider spacing to match Figma (~12px down) */
+.choicePicker__divider {
+  width: 100%;
+  /* Let the divider extend to the container padding (8px). */
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.choicePicker__dividerLine {
+  height: 1px;
+  width: 100%;
+  background: var(--colorsUtilityMajor020, #f4f5f6);
+  opacity: 1;
+  transition: opacity 0.12s ease;
+}
+
+.choicePicker__dividerLine[data-choice-divider-hidden="true"] {
+  opacity: 0;
+}
+
+.choicePicker__row:disabled {
+  cursor: default;
+}
+
+.choicePicker__row:focus-visible {
+  outline: transparent 3px solid;
+  box-shadow:
+    0px 0px 0px var(--borderWidth300) var(--colorsSemanticFocus500),
+    0px 0px 0px var(--borderWidth600) var(--colorsUtilityYin090);
+}
+
+/* ─── Number badge ──────────────────────────────────────── */
+
+/* Force the badge to stay 24×24 even in flex layouts */
+.choicePicker__row .choicePicker__rowIndex,
+.choicePicker__rankItem .choicePicker__rowIndex {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  flex: 0 0 24px;
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: var(--core-dimension-100, 8px);
+  border: 1px solid var(--container-standard-border-default, #a3adb5);
+  background: var(--container-standard-bg-default, #fff);
+  color: var(--colorsUtilityYin090);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+  transition:
+    background 160ms cubic-bezier(0.25, 1, 0.5, 1),
+    border-color 160ms cubic-bezier(0.25, 1, 0.5, 1),
+    color 160ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.choicePicker__row[data-choice-selected="true"][data-choice-something-else="false"] .choicePicker__rowIndex {
+  color: var(--colorsSemanticPositive500, #2a7a4a);
+}
+
+.choicePicker__rowLabel {
+  flex: 1;
+  min-width: 0;
+  color: var(--colorsUtilityYin090);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.choicePicker__advanceHint {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Use design token name if present, with safe fallback. */
+  color: var(--iconALT-default, var(--colorsUtilityYin065));
+  transform: translateX(calc(var(--spacing050, 4px) * -1));
+  opacity: 0;
+  transition: opacity 120ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.choicePicker__advanceHint svg {
+  width: 14px;
+  height: 14px;
+}
+
+.choicePicker__advanceHint[data-choice-visible="true"],
+.choicePicker__row--threaded:focus-visible .choicePicker__advanceHint {
+  opacity: 1;
+}
+
+.choicePicker__rowLabelWithAction {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing200);
+}
+
+.choicePicker__customAnswer {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing200);
+}
+
+.choicePicker__rowInput {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--colorsUtilityYin090);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  font-family: inherit;
+  white-space: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-overflow: clip;
+}
+
+.choicePicker__rowInput::placeholder {
+  color: var(--colorsUtilityYin065);
+}
+
+.choicePicker__customSubmit {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  padding: 0;
+  border-radius: var(--core-dimension-100, 8px);
+}
+
+.choicePicker__inlineSkip {
+  height: 24px;
+  min-width: 48px;
+  padding: 0 var(--spacing200);
+  border-radius: var(--core-dimension-100, 8px);
+  white-space: nowrap;
+}
+
+.choicePicker__multiFooter {
+  margin-top: 0;
+}
+
+.choicePicker__multiFooterBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--spacing200, 16px);
+  margin-top: 0;
+}
+
+.choicePicker__multiSelectedLabel {
+  min-width: 0;
+  margin-top: 16px;
+  /* Keep the existing offset and add an extra 8px top spacing. */
+  padding-top: calc(var(--spacing200) - 1px + var(--spacing100, 8px));
+}
+
+/* Override any default Typography margin styles in the empty "0 selected" state. */
+.choicePicker__multiFooterBar .choicePicker__multiSelectedLabel {
+  margin-top: 16px;
+}
+
+.choicePicker__multiFooterActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100, 8px);
+  padding-top: 16px;
+}
+
+/* (Chevron removed for this Figma variant) */
+
+/* ─── Footer ────────────────────────────────────────────── */
+
+.choicePicker__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing200);
+  padding: 0;
+  position: absolute;
+  right: var(--spacing300);
+  bottom: var(--spacing300);
+}
+
+.choicePicker__footerHint {
+  color: var(--colorsUtilityYin055);
+}
+
+.choicePicker__footerActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100, 8px);
+}
+
+.choicePicker__skip {
+  border-radius: var(--borderRadius200);
+}
+
+/* ─── Rank list ─────────────────────────────────────────── */
+
+.choicePicker__rankList {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choicePicker__rankList > div {
+  animation: quickPickRowReveal 220ms var(--quick-pick-ease) both;
+}
+
+.choicePicker__rankList > div:nth-child(1) {
+  animation-delay: 0ms;
+}
+.choicePicker__rankList > div:nth-child(2) {
+  animation-delay: 45ms;
+}
+.choicePicker__rankList > div:nth-child(3) {
+  animation-delay: 90ms;
+}
+.choicePicker__rankList > div:nth-child(4) {
+  animation-delay: 135ms;
+}
+.choicePicker__rankList > div:nth-child(5) {
+  animation-delay: 180ms;
+}
+.choicePicker__rankList > div:nth-child(6) {
+  animation-delay: 225ms;
+}
+.choicePicker__rankList > div:nth-child(7) {
+  animation-delay: 265ms;
+}
+.choicePicker__rankList > div:nth-child(8) {
+  animation-delay: 305ms;
+}
+
+.choicePicker__rankItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing200);
+  padding: var(--spacing200, 16px) var(--spacing300);
+  background: transparent;
+  border-radius: 0;
+  transition:
+    background 160ms cubic-bezier(0.25, 1, 0.5, 1),
+    transform 120ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.choicePicker__rankHandle {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--colorsUtilityYin055);
+  opacity: 0.8;
+}
+
+.choicePicker__rankHandle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.choicePicker__rankItem[aria-disabled="true"] {
+  cursor: default;
+}
+
+.choicePicker__rankItem[data-drag-over="true"] {
+  background: var(--colorsUtilityMajor020, #e6e6e6);
+  border-radius: 0;
+}
+
+.choicePicker__rankItem:not([aria-disabled="true"]):hover {
+  background: var(--colorsUtilityMajor020, #f4f5f6);
+  border-radius: 0;
+}
+
+.choicePicker__rankItem:not([aria-disabled="true"]):active {
+  transform: translateY(1px);
+}
+
+.choicePicker__rankItem[data-drag-over="true"] {
+  transform: translateY(-1px);
+}
+
+.choicePicker__rankItem:not([aria-disabled="true"]):hover .choicePicker__rankHandle {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choicePicker {
+    animation: none;
+  }
+
+  .choicePicker__options > .choicePicker__optionBlock,
+  .choicePicker__rankList > div {
+    animation: none !important;
+  }
+
+  .choicePicker__row,
+  .choicePicker__row .choicePicker__rowIndex,
+  .choicePicker__rankItem .choicePicker__rowIndex,
+  .choicePicker__rankItem {
+    transition: none;
+  }
+
+  .choicePicker__row:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+@keyframes quickPickShellEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--spacing100, 8px), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes quickPickRowReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.choicePicker__rankFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing200);
+  margin-top: var(--spacing100, 8px);
+  padding: 0 var(--spacing200);
+}
+
+.choicePicker__lockedHint {
+  color: var(--colorsUtilityYin065);
+  margin-top: var(--spacing200);
+  padding: 0 var(--spacing200);
+}
