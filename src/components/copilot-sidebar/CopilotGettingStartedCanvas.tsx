@@ -98,35 +98,38 @@ export function CopilotGettingStartedCanvas({
             {!isMobile && (
               <Box display="flex" alignItems="center" gap="8px">
                 {isFullScreen ? (
-                  <Button
-                    buttonType="tertiary"
+                  <ButtonNext
+                    variant="default"
+                    variantType="subtle"
                     size="small"
                     iconType="minimise"
                     aria-label="Minimise canvas"
                     onClick={onMinimise}
                   >
                     Minimise
-                  </Button>
+                  </ButtonNext>
                 ) : (
-                  <Button
-                    buttonType="tertiary"
+                  <ButtonNext
+                    variant="default"
+                    variantType="subtle"
                     size="small"
                     iconType="expand"
                     aria-label="Expand canvas to full screen"
                     onClick={onExpand}
                   >
                     Expand
-                  </Button>
+                  </ButtonNext>
                 )}
-                <Button
-                  buttonType="tertiary"
+                <ButtonNext
+                  variant="default"
+                  variantType="subtle"
                   size="small"
                   iconType="box_arrow_right"
                   onClick={onHide}
                   aria-label="Hide canvas"
                 >
                   Hide
-                </Button>
+                </ButtonNext>
               </Box>
             )}
           </Box>

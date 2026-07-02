@@ -1,10 +1,9 @@
 import type { RefObject } from "react";
 import Box from "carbon-react/lib/components/box";
 import Typography from "carbon-react/lib/components/typography";
-import Button from "carbon-react/lib/components/button";
-import ButtonNext from "carbon-react/lib/components/button/__next__";
+import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import sparkleIcon from "../../assets/sparkle-loading.png";
-import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX } from "./constants";
+import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL } from "./constants";
 import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
 import type { CopilotMessage, CopilotVariant, OpenCanvasIndex } from "./types";
@@ -24,7 +23,7 @@ type CopilotChatMessageListProps = {
   isCanvasLoading: boolean;
   welcomeSuggestions: string[];
   featuredWorkflowPrompts: string[];
-  latestOpenBtnRef: RefObject<HTMLButtonElement>;
+  latestOpenBtnRef: RefObject<ButtonHandle>;
   chatScrollRef: RefObject<HTMLDivElement>;
   onSend: (messageOverride?: string) => void;
   onChatScroll: () => void;
@@ -74,7 +73,7 @@ export function CopilotChatMessageList({
           minHeight: 0,
           overflow: "auto",
           padding: isMobile ? "16px" : "24px",
-          paddingBottom: isMobile ? "16px" : "0",
+          paddingBottom: isMobile ? "16px" : "24px",
         }}
         role="log"
         aria-live="polite"
@@ -260,11 +259,11 @@ export function CopilotChatMessageList({
             }
 
             return (
-              <Box key={i} display="flex" justifyContent="flex-start">
+              <Box key={i} display="flex" flexDirection="column" alignItems="flex-start" maxWidth="85%">
                 <div
                   style={{
                     padding: "12px 16px",
-                    maxWidth: "85%",
+                    width: "100%",
                     backgroundColor: messageBackgroundColor,
                     border: "1px solid rgba(0, 0, 0, 0.3)",
                     borderRadius: "16px",
@@ -272,9 +271,10 @@ export function CopilotChatMessageList({
                     wordBreak: "break-word",
                   }}
                 >
-                  <Typography variant="p" marginBottom="12px">
+                  <Typography variant="p" marginBottom={msg.cardTitle ? "12px" : 0}>
                     {msg.content}
                   </Typography>
+                  {msg.cardTitle ? (
                   <div
                     style={{
                       padding: "16px",
@@ -324,19 +324,51 @@ export function CopilotChatMessageList({
                         (openCanvasIndex === "getting-started" &&
                           msg.canvasTitle === GETTING_STARTED_CANVAS_TITLE)
                       ) && (
-                        <Button
+                        <ButtonNext
                           ref={i === messages.length - 1 ? latestOpenBtnRef : undefined}
-                          buttonType="secondary"
+                          variant="default"
+                          variantType="secondary"
                           size="small"
                           onClick={() => onOpenCanvas(i, msg.canvasTitle)}
                           aria-label={`Open canvas for ${msg.cardTitle}`}
                         >
                           Open
-                        </Button>
+                        </ButtonNext>
                       )
                     )}
                   </div>
+                  ) : null}
                 </div>
+                {msg.invoiceDocument &&
+                msg.workflowStepId === "show-created-invoice" &&
+                !messages.slice(i + 1).some((m) => m.role === "user") ? (
+                  <Box
+                    className="sage-copilot-invoice-follow-up-actions"
+                    display="flex"
+                    flexWrap="wrap"
+                    role="group"
+                    aria-label="Invoice follow-up actions"
+                  >
+                    {INVOICE_FOLLOW_UP_ACTIONS.map(({ label, iconType }) => (
+                      <ButtonNext
+                        key={label}
+                        variant="default"
+                        variantType="secondary"
+                        size="small"
+                        iconType={iconType}
+                        onClick={() => {
+                          if (label === EMAIL_INVOICE_FOLLOW_UP_LABEL) {
+                            onSend(EMAIL_INVOICE_FOLLOW_UP_LABEL);
+                          }
+                          // PROTOTYPE: other follow-up actions — replace with workflow steps
+                        }}
+                        aria-label={label}
+                      >
+                        {label}
+                      </ButtonNext>
+                    ))}
+                  </Box>
+                ) : null}
               </Box>
             );
           })}

@@ -12,6 +12,7 @@ import {
   FlatTableRow,
   FlatTableCell,
 } from "carbon-react/lib/components/flat-table";
+import Link from "carbon-react/lib/components/link";
 import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import type { CopilotMessage, InvoiceDocument } from "./types";
 
@@ -21,6 +22,16 @@ type InvoicePartyBlockProps = {
   label: string;
   party: InvoiceParty;
 };
+
+function InvoiceEmailLink({ email }: { email: string }) {
+  return (
+    <Typography variant="small" as="p" margin={0} className="sage-copilot-invoice-document__muted">
+      <Link href={`mailto:${email}`} ariaLabel={`Email ${email}`}>
+        {email}
+      </Link>
+    </Typography>
+  );
+}
 
 function InvoicePartyBlock({ label, party }: InvoicePartyBlockProps) {
   return (
@@ -36,11 +47,7 @@ function InvoicePartyBlock({ label, party }: InvoicePartyBlockProps) {
           {line}
         </Typography>
       ))}
-      {party.email ? (
-        <Typography variant="small" as="p" margin={0} className="sage-copilot-invoice-document__muted">
-          {party.email}
-        </Typography>
-      ) : null}
+      {party.email ? <InvoiceEmailLink email={party.email} /> : null}
     </div>
   );
 }
@@ -215,16 +222,7 @@ export function CopilotInvoiceCanvas({
                         {line}
                       </Typography>
                     ))}
-                    {invoice.from.email ? (
-                      <Typography
-                        variant="small"
-                        as="p"
-                        margin={0}
-                        className="sage-copilot-invoice-document__muted"
-                      >
-                        {invoice.from.email}
-                      </Typography>
-                    ) : null}
+                    {invoice.from.email ? <InvoiceEmailLink email={invoice.from.email} /> : null}
                   </div>
 
                   <div className="sage-copilot-invoice-document__summary">
@@ -280,7 +278,8 @@ export function CopilotInvoiceCanvas({
                           <FlatTableHeader>Description</FlatTableHeader>
                           <FlatTableHeader>Qty</FlatTableHeader>
                           <FlatTableHeader>Unit price</FlatTableHeader>
-                          <FlatTableHeader>Amount</FlatTableHeader>
+                          <FlatTableHeader>VAT</FlatTableHeader>
+                          <FlatTableHeader>Net amount</FlatTableHeader>
                         </FlatTableRow>
                       </FlatTableHead>
                       <FlatTableBody>
@@ -289,6 +288,12 @@ export function CopilotInvoiceCanvas({
                             <FlatTableCell>{line.description}</FlatTableCell>
                             <FlatTableCell>{line.quantity}</FlatTableCell>
                             <FlatTableCell>{line.unitPrice}</FlatTableCell>
+                            <FlatTableCell>
+                              <div className="sage-copilot-invoice-document__line-vat">
+                                <span className="sage-copilot-invoice-document__muted">{line.vatRate}</span>
+                                <span>{line.vatAmount}</span>
+                              </div>
+                            </FlatTableCell>
                             <FlatTableCell>{line.amount}</FlatTableCell>
                           </FlatTableRow>
                         ))}
@@ -318,6 +323,12 @@ export function CopilotInvoiceCanvas({
                                   <dt>Subtotal</dt>
                                   <dd>{invoice.subtotal}</dd>
                                 </div>
+                                {invoice.deliveryFee ? (
+                                  <div>
+                                    <dt>Delivery fee</dt>
+                                    <dd>{invoice.deliveryFee}</dd>
+                                  </div>
+                                ) : null}
                                 <div>
                                   <dt>VAT ({invoice.vatRate})</dt>
                                   <dd>{invoice.vatAmount}</dd>

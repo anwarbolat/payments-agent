@@ -12,6 +12,7 @@ import {
   workflowHasMoreSteps,
 } from "./workflows";
 import { pickRandom, focusCopilotTextarea } from "./utils";
+import type { ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import type { ActiveWorkflowState, CopilotMessage, OpenCanvasIndex } from "./types";
 
 export function useCopilotChat(chatSidebarOpen: boolean) {
@@ -28,7 +29,7 @@ export function useCopilotChat(chatSidebarOpen: boolean) {
   const [isMobile, setIsMobile] = useState(false);
   const [chatPosition, setChatPosition] = useState<"left" | "right">("left");
 
-  const latestOpenBtnRef = useRef<HTMLButtonElement>(null);
+  const latestOpenBtnRef = useRef<ButtonHandle>(null);
   const chatScrollRef = useRef<HTMLDivElement>(null);
   const [chatScrolled, setChatScrolled] = useState(false);
   const prevWaitingRef = useRef(false);
@@ -67,11 +68,7 @@ export function useCopilotChat(chatSidebarOpen: boolean) {
         focusCopilotTextarea();
         return;
       }
-      try {
-        latestOpenBtnRef.current?.focus({ preventScroll: true });
-      } catch {
-        latestOpenBtnRef.current?.focus();
-      }
+      latestOpenBtnRef.current?.focusButton();
     }, 100);
     return () => window.clearTimeout(id);
   }, [isWaitingForResponse]);

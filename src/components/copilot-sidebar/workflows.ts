@@ -41,24 +41,31 @@ const CANNY_CAKES_INVOICE: InvoiceDocument = {
       quantity: 1,
       unitPrice: "£320.00",
       amount: "£320.00",
+      vatRate: "20%",
+      vatAmount: "£64.00",
     },
     {
       description: "Custom fondant decoration",
       quantity: 1,
       unitPrice: "£85.00",
       amount: "£85.00",
+      vatRate: "20%",
+      vatAmount: "£17.00",
     },
     {
-      description: "Delivery and setup",
+      description: "Display and setup",
       quantity: 1,
       unitPrice: "£25.00",
       amount: "£25.00",
+      vatRate: "20%",
+      vatAmount: "£5.00",
     },
   ],
   subtotal: "£430.00",
+  deliveryFee: "£5.95",
   vatRate: "20%",
-  vatAmount: "£86.00",
-  total: "£516.00",
+  vatAmount: "£87.19",
+  total: "£523.14",
   notes: "Payment due within 14 days. Please quote invoice number on transfer.",
 };
 
@@ -107,6 +114,10 @@ function matchesCreateInvoiceCannyCakes(text: string) {
   );
 }
 
+function matchesEmailInvoiceFollowUp(text: string) {
+  return normalizeMessage(text) === normalizeMessage("Email invoice");
+}
+
 /** Ordered workflow definitions — add steps to each array as the flows grow */
 export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
   {
@@ -135,13 +146,25 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
         opensCanvas: true,
         buildAssistantMessage: () => ({
           content:
-            "I've created sales invoice SI-2847 for Canny Cakes Ltd. The total is £516.00 including VAT.",
+            "I've created sales invoice SI-2847 for Canny Cakes Ltd. The total is £523.14 including VAT.",
           cardTitle: "Invoice SI-2847 created",
           cardTimestamp: "Today, 4:53 p.m.",
           canvasTitle: "Sales invoice SI-2847",
           invoiceDocument: CANNY_CAKES_INVOICE,
           workflowId: "create-invoice-canny-cakes",
           workflowStepId: "show-created-invoice",
+        }),
+      },
+      {
+        id: "email-invoice",
+        matchUserMessage: matchesEmailInvoiceFollowUp,
+        buildAssistantMessage: () => ({
+          content:
+            "I've sent invoice SI-2847 to finance@cannycakes.co.uk. They'll receive it shortly.",
+          cardTitle: "Invoice emailed",
+          cardTimestamp: "Today, 4:54 p.m.",
+          workflowId: "create-invoice-canny-cakes",
+          workflowStepId: "email-invoice",
         }),
       },
     ],
@@ -175,6 +198,10 @@ export function resolveWorkflowStep(
   const nextStepIndex = activeWorkflow.stepIndex + 1;
   const step = workflow.steps[nextStepIndex];
   if (!step) {
+    return null;
+  }
+
+  if (step.matchUserMessage && !step.matchUserMessage(userText)) {
     return null;
   }
 

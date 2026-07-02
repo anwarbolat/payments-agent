@@ -1,6 +1,6 @@
 import Box from "carbon-react/lib/components/box";
 import Typography from "carbon-react/lib/components/typography";
-import Button from "carbon-react/lib/components/button";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Link from "carbon-react/lib/components/link";
 import {
   FlatTable,
@@ -75,15 +75,16 @@ export function CopilotDataCanvas({
             width: "100%",
           }}
         >
-          <Button
-            buttonType="tertiary"
+          <ButtonNext
+            variant="default"
+            variantType="subtle"
             size="small"
             iconType="chevron_left"
             onClick={onBackToChat}
             aria-label="Back to chat"
           >
             Back to chat
-          </Button>
+          </ButtonNext>
         </div>
       )}
       <div
@@ -115,45 +116,49 @@ export function CopilotDataCanvas({
                   <Box display="flex" gap="8px">
                     {isFullScreen ? (
                       <>
-                        <Button
-                          buttonType="tertiary"
+                        <ButtonNext
+                          variant="default"
+                          variantType="subtle"
                           size="small"
                           iconType="minimise"
                           aria-label="Minimise canvas"
                           onClick={onMinimise}
                         >
                           Minimise
-                        </Button>
-                        <Button
-                          buttonType="tertiary"
+                        </ButtonNext>
+                        <ButtonNext
+                          variant="default"
+                          variantType="subtle"
                           size="small"
                           iconType="box_arrow_right"
                           onClick={onHide}
                           aria-label="Hide canvas"
                         >
                           Hide
-                        </Button>
+                        </ButtonNext>
                       </>
                     ) : (
                       <>
-                        <Button
-                          buttonType="tertiary"
+                        <ButtonNext
+                          variant="default"
+                          variantType="subtle"
                           size="small"
                           iconType="expand"
                           aria-label="Expand canvas to full screen"
                           onClick={onExpand}
                         >
                           Expand
-                        </Button>
-                        <Button
-                          buttonType="tertiary"
+                        </ButtonNext>
+                        <ButtonNext
+                          variant="default"
+                          variantType="subtle"
                           size="small"
                           iconType="box_arrow_right"
                           onClick={onHide}
                           aria-label="Hide canvas"
                         >
                           Hide
-                        </Button>
+                        </ButtonNext>
                       </>
                     )}
                   </Box>

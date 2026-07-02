@@ -13,6 +13,8 @@ export type ActiveWorkflowState = {
 export type CopilotWorkflowStep = {
   id: string;
   opensCanvas?: boolean;
+  /** When set, the user's message must match before this step runs */
+  matchUserMessage?: (text: string) => boolean;
   buildAssistantMessage: (userText: string) => Omit<CopilotMessage, "role">;
 };
 
@@ -40,6 +42,8 @@ export type InvoiceLineItem = {
   quantity: number;
   unitPrice: string;
   amount: string;
+  vatRate: string;
+  vatAmount: string;
 };
 
 export type InvoiceDocument = {
@@ -65,6 +69,7 @@ export type InvoiceDocument = {
   };
   lineItems: InvoiceLineItem[];
   subtotal: string;
+  deliveryFee?: string;
   vatRate: string;
   vatAmount: string;
   total: string;
