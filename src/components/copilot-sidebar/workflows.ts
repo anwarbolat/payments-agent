@@ -1,12 +1,66 @@
 // MOCK DATA — replace with real API / orchestration responses
 
-import type { ActiveWorkflowState, CopilotMessage, CopilotWorkflowDefinition, CopilotWorkflowId } from "./types";
+import type {
+  ActiveWorkflowState,
+  CopilotMessage,
+  CopilotWorkflowDefinition,
+  CopilotWorkflowId,
+  InvoiceDocument,
+} from "./types";
 
 /** Primary demo workflows — shown as welcome suggestion buttons */
 export const FEATURED_WORKFLOW_PROMPTS = [
   "Show outstanding invoices from last month",
   "Create an invoice to Canny Cakes",
 ] as const;
+
+const CANNY_CAKES_INVOICE: InvoiceDocument = {
+  invoiceNumber: "SI-2847",
+  issueDate: "02 Jul 2026",
+  dueDate: "16 Jul 2026",
+  status: "Unpaid",
+  sentStatus: "Unsent",
+  from: {
+    name: "Rose & Rye Bakery Ltd",
+    addressLines: ["14 Mill Lane", "Leeds", "LS1 4DY"],
+    email: "accounts@roseandrye.co.uk",
+  },
+  billTo: {
+    name: "Canny Cakes Ltd",
+    addressLines: ["Unit 3, Harbour Trade Park", "Hull", "HU1 2BN"],
+    email: "finance@cannycakes.co.uk",
+  },
+  deliverTo: {
+    name: "Canny Cakes Ltd",
+    addressLines: ["Unit 3, Harbour Trade Park", "Hull", "HU1 2BN"],
+    email: "finance@cannycakes.co.uk",
+  },
+  lineItems: [
+    {
+      description: "Three-tier celebration cake",
+      quantity: 1,
+      unitPrice: "£320.00",
+      amount: "£320.00",
+    },
+    {
+      description: "Custom fondant decoration",
+      quantity: 1,
+      unitPrice: "£85.00",
+      amount: "£85.00",
+    },
+    {
+      description: "Delivery and setup",
+      quantity: 1,
+      unitPrice: "£25.00",
+      amount: "£25.00",
+    },
+  ],
+  subtotal: "£430.00",
+  vatRate: "20%",
+  vatAmount: "£86.00",
+  total: "£516.00",
+  notes: "Payment due within 14 days. Please quote invoice number on transfer.",
+};
 
 const OUTSTANDING_INVOICES_LAST_MONTH: Omit<CopilotMessage, "role"> = {
   content:
@@ -77,18 +131,19 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
     matchUserMessage: matchesCreateInvoiceCannyCakes,
     steps: [
       {
-        id: "start",
-        opensCanvas: false,
+        id: "show-created-invoice",
+        opensCanvas: true,
         buildAssistantMessage: () => ({
           content:
-            "I can help you create an invoice for Canny Cakes. We'll add the line items and details in the next steps.",
-          cardTitle: "Create invoice — Canny Cakes",
-          cardTimestamp: "Today, 4:52 p.m.",
+            "I've created sales invoice SI-2847 for Canny Cakes Ltd. The total is £516.00 including VAT.",
+          cardTitle: "Invoice SI-2847 created",
+          cardTimestamp: "Today, 4:53 p.m.",
+          canvasTitle: "Sales invoice SI-2847",
+          invoiceDocument: CANNY_CAKES_INVOICE,
           workflowId: "create-invoice-canny-cakes",
-          workflowStepId: "start",
+          workflowStepId: "show-created-invoice",
         }),
       },
-      // PROTOTYPE: additional steps will be added in follow-up prompts
     ],
   },
 ];

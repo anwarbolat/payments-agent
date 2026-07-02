@@ -1,0 +1,360 @@
+import Box from "carbon-react/lib/components/box";
+import Typography from "carbon-react/lib/components/typography";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
+import FileInput from "carbon-react/lib/components/file-input";
+import Divider from "carbon-react/lib/components/divider";
+import { Tile, TileContent } from "carbon-react/lib/components/tile";
+import {
+  FlatTable,
+  FlatTableHead,
+  FlatTableHeader,
+  FlatTableBody,
+  FlatTableRow,
+  FlatTableCell,
+} from "carbon-react/lib/components/flat-table";
+import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
+import type { CopilotMessage, InvoiceDocument } from "./types";
+
+type InvoiceParty = InvoiceDocument["billTo"];
+
+type InvoicePartyBlockProps = {
+  label: string;
+  party: InvoiceParty;
+};
+
+function InvoicePartyBlock({ label, party }: InvoicePartyBlockProps) {
+  return (
+    <div className="sage-copilot-invoice-document__party-content">
+      <Typography variant="b" as="p" margin={0} className="sage-copilot-invoice-document__label">
+        {label}
+      </Typography>
+      <Typography variant="p" as="p" margin={0} className="sage-copilot-invoice-document__party-name">
+        {party.name}
+      </Typography>
+      {party.addressLines.map((line) => (
+        <Typography key={line} variant="small" as="p" margin={0} className="sage-copilot-invoice-document__muted">
+          {line}
+        </Typography>
+      ))}
+      {party.email ? (
+        <Typography variant="small" as="p" margin={0} className="sage-copilot-invoice-document__muted">
+          {party.email}
+        </Typography>
+      ) : null}
+    </div>
+  );
+}
+
+type CopilotInvoiceCanvasProps = {
+  message: CopilotMessage;
+  isMobile: boolean;
+  isFullScreen: boolean;
+  chatPosition: "left" | "right";
+  isCanvasLoading: boolean;
+  onBackToChat: () => void;
+  onMinimise: () => void;
+  onExpand: () => void;
+  onHide: () => void;
+};
+
+export function CopilotInvoiceCanvas({
+  message,
+  isMobile,
+  isFullScreen,
+  chatPosition,
+  isCanvasLoading,
+  onBackToChat,
+  onMinimise,
+  onExpand,
+  onHide,
+}: CopilotInvoiceCanvasProps) {
+  const invoice = message.invoiceDocument;
+  if (!invoice) {
+    return null;
+  }
+
+  const deliverTo = invoice.deliverTo ?? invoice.billTo;
+
+  const handleAttachmentChange = (_files: FileList) => {
+    // PROTOTYPE: file selection only — replace with real upload handling
+  };
+
+  const handleDownload = () => {
+    // PROTOTYPE: download action only — replace with real PDF export
+  };
+
+  return (
+    <div className="sage-copilot-invoice-canvas" data-mobile={isMobile ? "true" : "false"}>
+      {isMobile && (
+        <div className="sage-copilot-invoice-canvas__mobile-back">
+          <ButtonNext
+            variant="default"
+            variantType="subtle"
+            size="small"
+            iconType="chevron_left"
+            onClick={onBackToChat}
+            aria-label="Back to chat"
+          >
+            Back to chat
+          </ButtonNext>
+        </div>
+      )}
+      <div
+        className="sage-copilot-canvas sage-copilot-invoice-canvas__panel"
+        data-mobile={isMobile ? "true" : "false"}
+        data-fullscreen={isFullScreen ? "true" : "false"}
+        data-chat-position={chatPosition}
+      >
+        {isCanvasLoading ? (
+          <Box flex="1" display="flex" alignItems="center" justifyContent="center" padding="24px" role="status" aria-live="polite">
+            <LoaderSpinner spinnerLabel="Working on it..." size="small" />
+          </Box>
+        ) : (
+          <>
+            <div className="sage-copilot-invoice-canvas__header">
+              <Box display="flex" justifyContent="space-between" alignItems="center">
+                <Typography variant="h2" as="h2" margin={0}>
+                  {message.canvasTitle}
+                </Typography>
+                {!isMobile && (
+                  <Box display="flex" gap="8px">
+                    {isFullScreen ? (
+                      <>
+                        <ButtonNext
+                          variant="default"
+                          variantType="subtle"
+                          size="small"
+                          iconType="minimise"
+                          aria-label="Minimise canvas"
+                          onClick={onMinimise}
+                        >
+                          Minimise
+                        </ButtonNext>
+                        <ButtonNext
+                          variant="default"
+                          variantType="subtle"
+                          size="small"
+                          iconType="box_arrow_right"
+                          onClick={onHide}
+                          aria-label="Hide canvas"
+                        >
+                          Hide
+                        </ButtonNext>
+                        <ButtonNext
+                          variant="default"
+                          variantType="secondary"
+                          size="medium"
+                          iconType="download"
+                          onClick={handleDownload}
+                          aria-label="Download invoice"
+                        >
+                          Download
+                        </ButtonNext>
+                      </>
+                    ) : (
+                      <>
+                        <ButtonNext
+                          variant="default"
+                          variantType="subtle"
+                          size="small"
+                          iconType="expand"
+                          aria-label="Expand canvas to full screen"
+                          onClick={onExpand}
+                        >
+                          Expand
+                        </ButtonNext>
+                        <ButtonNext
+                          variant="default"
+                          variantType="subtle"
+                          size="small"
+                          iconType="box_arrow_right"
+                          onClick={onHide}
+                          aria-label="Hide canvas"
+                        >
+                          Hide
+                        </ButtonNext>
+                        <ButtonNext
+                          variant="default"
+                          variantType="secondary"
+                          size="medium"
+                          iconType="download"
+                          onClick={handleDownload}
+                          aria-label="Download invoice"
+                        >
+                          Download
+                        </ButtonNext>
+                      </>
+                    )}
+                  </Box>
+                )}
+              </Box>
+            </div>
+            <div className="sage-copilot-invoice-canvas__body">
+              <article className="sage-copilot-invoice-document" aria-label={`Invoice ${invoice.invoiceNumber}`}>
+                <header className="sage-copilot-invoice-document__hero">
+                  <div className="sage-copilot-invoice-document__issuer">
+                    <Typography variant="small" as="p" margin={0} className="sage-copilot-invoice-document__eyebrow">
+                      From
+                    </Typography>
+                    <Typography
+                      variant="h3"
+                      as="p"
+                      margin={0}
+                      className="sage-copilot-invoice-document__company-name"
+                    >
+                      {invoice.from.name}
+                    </Typography>
+                    {invoice.from.addressLines.map((line) => (
+                      <Typography
+                        key={line}
+                        variant="small"
+                        as="p"
+                        margin={0}
+                        className="sage-copilot-invoice-document__muted"
+                      >
+                        {line}
+                      </Typography>
+                    ))}
+                    {invoice.from.email ? (
+                      <Typography
+                        variant="small"
+                        as="p"
+                        margin={0}
+                        className="sage-copilot-invoice-document__muted"
+                      >
+                        {invoice.from.email}
+                      </Typography>
+                    ) : null}
+                  </div>
+
+                  <div className="sage-copilot-invoice-document__summary">
+                    <div className="sage-copilot-invoice-document__amount-due">
+                      <Typography variant="small" as="p" margin={0} className="sage-copilot-invoice-document__label">
+                        Amount due
+                      </Typography>
+                      <Typography variant="h2" as="p" margin={0} className="sage-copilot-invoice-document__amount">
+                        {invoice.total}
+                      </Typography>
+                      <Typography variant="small" as="p" margin={0} className="sage-copilot-invoice-document__muted">
+                        Due {invoice.dueDate}
+                      </Typography>
+                    </div>
+                  </div>
+                </header>
+
+                <section className="sage-copilot-invoice-document__info" aria-label="Invoice details">
+                  <Tile variant="grey" roundness="large" orientation="horizontal" width="100%">
+                    <TileContent width="50%">
+                      <InvoicePartyBlock label="Bill to" party={invoice.billTo} />
+                    </TileContent>
+                    <TileContent width="50%">
+                      <InvoicePartyBlock label="Deliver to" party={deliverTo} />
+                    </TileContent>
+                  </Tile>
+
+                  <dl className="sage-copilot-invoice-document__facts">
+                    <div className="sage-copilot-invoice-document__fact">
+                      <dt>Issue date</dt>
+                      <dd>{invoice.issueDate}</dd>
+                    </div>
+                    <div className="sage-copilot-invoice-document__fact">
+                      <dt>Due date</dt>
+                      <dd>{invoice.dueDate}</dd>
+                    </div>
+                    <div className="sage-copilot-invoice-document__fact">
+                      <dt>Payment terms</dt>
+                      <dd>14 days</dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <section className="sage-copilot-invoice-document__lines" aria-label="Line items">
+                  <div className="sage-copilot-invoice-document__lines-block">
+                    <FlatTable
+                      caption={`Line items for invoice ${invoice.invoiceNumber}`}
+                      colorTheme="light"
+                      size="medium"
+                    >
+                      <FlatTableHead>
+                        <FlatTableRow>
+                          <FlatTableHeader>Description</FlatTableHeader>
+                          <FlatTableHeader>Qty</FlatTableHeader>
+                          <FlatTableHeader>Unit price</FlatTableHeader>
+                          <FlatTableHeader>Amount</FlatTableHeader>
+                        </FlatTableRow>
+                      </FlatTableHead>
+                      <FlatTableBody>
+                        {invoice.lineItems.map((line) => (
+                          <FlatTableRow key={`${line.description}-${line.amount}`}>
+                            <FlatTableCell>{line.description}</FlatTableCell>
+                            <FlatTableCell>{line.quantity}</FlatTableCell>
+                            <FlatTableCell>{line.unitPrice}</FlatTableCell>
+                            <FlatTableCell>{line.amount}</FlatTableCell>
+                          </FlatTableRow>
+                        ))}
+                      </FlatTableBody>
+                    </FlatTable>
+                    <div className="sage-copilot-invoice-document__totals-row">
+                      <div className="sage-copilot-invoice-document__upload">
+                        <FileInput
+                          id={`invoice-attachment-${invoice.invoiceNumber}`}
+                          label="Attach files"
+                          inputHint="PDF, PNG or JPG up to 10MB"
+                          buttonText="Select file"
+                          dragAndDropText="or drag and drop your file"
+                          accept=".pdf,.png,.jpg,.jpeg"
+                          isVertical
+                          minWidth="280px"
+                          maxWidth="580px"
+                          onChange={handleAttachmentChange}
+                        />
+                      </div>
+                      <div className="sage-copilot-invoice-document__totals">
+                        <Tile variant="grey" roundness="large" width="100%">
+                          <TileContent width="100%">
+                            <section aria-label="Invoice totals">
+                              <dl className="sage-copilot-invoice-document__totals-list">
+                                <div>
+                                  <dt>Subtotal</dt>
+                                  <dd>{invoice.subtotal}</dd>
+                                </div>
+                                <div>
+                                  <dt>VAT ({invoice.vatRate})</dt>
+                                  <dd>{invoice.vatAmount}</dd>
+                                </div>
+                                <div className="sage-copilot-invoice-document__total-row">
+                                  <dt>Total</dt>
+                                  <dd>{invoice.total}</dd>
+                                </div>
+                              </dl>
+                            </section>
+                          </TileContent>
+                        </Tile>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {invoice.notes ? (
+                  <>
+                    <Divider variant="typical" mt={0} mb={0} />
+                    <footer className="sage-copilot-invoice-document__footer">
+                      <section className="sage-copilot-invoice-document__notes" aria-label="Notes">
+                        <Typography variant="b" as="p" margin={0} className="sage-copilot-invoice-document__label">
+                          Notes
+                        </Typography>
+                        <Typography variant="small" as="p" margin={0} className="sage-copilot-invoice-document__muted">
+                          {invoice.notes}
+                        </Typography>
+                      </section>
+                    </footer>
+                  </>
+                ) : null}
+              </article>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

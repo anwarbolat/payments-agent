@@ -10,6 +10,7 @@ import copilotLogo from "../../assets/copilot-logo.png";
 import { CopilotChatMessageList } from "./CopilotChatMessageList";
 import { CopilotGettingStartedCanvas } from "./CopilotGettingStartedCanvas";
 import { CopilotDataCanvas } from "./CopilotDataCanvas";
+import { CopilotInvoiceCanvas } from "./CopilotInvoiceCanvas";
 import { useCopilotChat } from "./useCopilotChat";
 import type { CopilotVariant } from "./types";
 
@@ -35,6 +36,11 @@ export function CopilotChatSidebar({
     typeof chat.openCanvasIndex === "number"
       ? chat.messages[chat.openCanvasIndex]
       : undefined;
+
+  const showInvoiceCanvas =
+    chat.openCanvasIndex !== null &&
+    chat.openCanvasIndex !== "getting-started" &&
+    !!dataMessage?.invoiceDocument;
 
   const showDataCanvas =
     chat.openCanvasIndex !== null &&
@@ -179,6 +185,23 @@ export function CopilotChatSidebar({
               onExpand={() => chat.setIsCanvasExpanded(true)}
               onHide={() => chat.setOpenCanvasIndex(null)}
               onSendPrompt={chat.handleSend}
+            />
+          )}
+
+          {showInvoiceCanvas && dataMessage && (
+            <CopilotInvoiceCanvas
+              message={dataMessage}
+              isMobile={chat.isMobile}
+              isFullScreen={chat.isFullScreen}
+              chatPosition={chat.chatPosition}
+              isCanvasLoading={chat.isCanvasLoading}
+              onBackToChat={() => chat.setOpenCanvasIndex(null)}
+              onMinimise={() => chat.setIsCanvasExpanded(false)}
+              onExpand={() => chat.setIsCanvasExpanded(true)}
+              onHide={() => {
+                chat.setIsCanvasExpanded(false);
+                chat.setOpenCanvasIndex(null);
+              }}
             />
           )}
 

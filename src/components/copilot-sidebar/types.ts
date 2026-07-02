@@ -35,6 +35,42 @@ export type InvoiceRow = {
   status: string;
 };
 
+export type InvoiceLineItem = {
+  description: string;
+  quantity: number;
+  unitPrice: string;
+  amount: string;
+};
+
+export type InvoiceDocument = {
+  invoiceNumber: string;
+  issueDate: string;
+  dueDate: string;
+  status: string;
+  sentStatus?: string;
+  from: {
+    name: string;
+    addressLines: string[];
+    email?: string;
+  };
+  billTo: {
+    name: string;
+    addressLines: string[];
+    email?: string;
+  };
+  deliverTo?: {
+    name: string;
+    addressLines: string[];
+    email?: string;
+  };
+  lineItems: InvoiceLineItem[];
+  subtotal: string;
+  vatRate: string;
+  vatAmount: string;
+  total: string;
+  notes?: string;
+};
+
 export type CopilotMessage = {
   role: "user" | "assistant";
   content: string;
@@ -45,6 +81,7 @@ export type CopilotMessage = {
   invoices?: InvoiceRow[];
   totalRecords?: number;
   profitChartData?: ProfitChartSeries;
+  invoiceDocument?: InvoiceDocument;
   workflowId?: CopilotWorkflowId;
   workflowStepId?: string;
 };
