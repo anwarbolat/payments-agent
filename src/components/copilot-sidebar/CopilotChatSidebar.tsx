@@ -1,0 +1,207 @@
+import Box from "carbon-react/lib/components/box";
+import Typography from "carbon-react/lib/components/typography";
+import Button from "carbon-react/lib/components/button";
+import Sidebar from "carbon-react/lib/components/sidebar";
+import {
+  ActionPopover,
+  ActionPopoverItem,
+} from "carbon-react/lib/components/action-popover";
+import copilotLogo from "../../assets/copilot-logo.png";
+import { CopilotChatMessageList } from "./CopilotChatMessageList";
+import { CopilotGettingStartedCanvas } from "./CopilotGettingStartedCanvas";
+import { CopilotDataCanvas } from "./CopilotDataCanvas";
+import { useCopilotChat } from "./useCopilotChat";
+import type { CopilotVariant } from "./types";
+
+type CopilotChatSidebarProps = {
+  open: boolean;
+  onClose: () => void;
+  variant?: CopilotVariant;
+};
+
+export function CopilotChatSidebar({
+  open,
+  onClose,
+  variant = "v3",
+}: CopilotChatSidebarProps) {
+  const chat = useCopilotChat(open);
+
+  const handleClose = () => {
+    chat.closeChatSidebar();
+    onClose();
+  };
+
+  const dataMessage =
+    typeof chat.openCanvasIndex === "number"
+      ? chat.messages[chat.openCanvasIndex]
+      : undefined;
+
+  const showDataCanvas =
+    chat.openCanvasIndex !== null &&
+    chat.openCanvasIndex !== "getting-started" &&
+    (dataMessage?.invoices || dataMessage?.profitChartData);
+
+  return (
+    <Sidebar
+      open={open}
+      onCancel={handleClose}
+      topModalOverride
+      disableAutoFocus
+      width={
+        chat.isFullScreen
+          ? "100vw"
+          : chat.canvasOpen && chat.isMobile
+          ? "100vw"
+          : chat.canvasOpen
+          ? "95vw"
+          : undefined
+      }
+      className={`sage-copilot-sidebar ${chat.canvasOpen ? "sage-copilot-sidebar--expanded" : ""} ${chat.isFullScreen ? "sage-copilot-sidebar--fullscreen" : ""} ${chat.canvasOpen && chat.isMobile ? "sage-copilot-sidebar--mobile-full" : ""}`}
+      aria-label="Sage Copilot chat"
+      header={
+        <Box className="sage-copilot-sidebar__header" display="flex" alignItems="center" width="100%" color="var(--colorsUtilityYang100)">
+          <Box className="sage-copilot-sidebar__header-brand">
+            <img
+              src={copilotLogo}
+              alt=""
+              aria-hidden="true"
+              className="sage-copilot-sidebar__header-logo"
+            />
+            <Typography
+              as="h2"
+              className="sage-copilot-sidebar__header-title"
+              margin={0}
+            >
+              Sage Copilot
+            </Typography>
+          </Box>
+          <Box marginLeft="auto" flex="0 0 auto" display="flex" alignItems="center">
+            <ActionPopover
+              aria-label="More options"
+              renderButton={({ ariaAttributes }) => (
+                <Button
+                  className="sage-copilot-sidebar__header-menu-button"
+                  buttonType="tertiary"
+                  size="small"
+                  iconType="ellipsis_vertical"
+                  aria-label="More options"
+                  isWhite
+                  {...ariaAttributes}
+                />
+              )}
+            >
+              <ActionPopoverItem onClick={chat.clearChat}>
+                Clear chat
+              </ActionPopoverItem>
+              <ActionPopoverItem onClick={chat.openGettingStarted}>
+                Learn more
+              </ActionPopoverItem>
+              <ActionPopoverItem
+                onClick={() => {
+                  chat.setChatPosition((prev) => (prev === "left" ? "right" : "left"));
+                }}
+              >
+                {chat.chatPosition === "left"
+                  ? "Move chat to right (experimental)"
+                  : "Move chat to left (default)"}
+              </ActionPopoverItem>
+            </ActionPopover>
+          </Box>
+        </Box>
+      }
+      headerVariant="dark"
+      headerPadding={{ py: 2, px: 3 }}
+    >
+      <div
+        style={{
+          position: "relative",
+          flex: 1,
+          minHeight: 0,
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: chat.isFullScreen ? "#FFFFFF" : "#F4F5F6",
+          }}
+        />
+        <div
+          style={{
+            display: "flex",
+            flexDirection: chat.chatPosition === "left" ? "row" : "row-reverse",
+            flex: 1,
+            minHeight: 0,
+            minWidth: 0,
+            width: "100%",
+            position: "relative",
+          }}
+        >
+          {!(chat.canvasOpen && chat.isMobile) && !chat.isFullScreen && (
+            <CopilotChatMessageList
+              variant={variant}
+              messages={chat.messages}
+              openCanvasIndex={chat.openCanvasIndex}
+              isWaitingForResponse={chat.isWaitingForResponse}
+              loadingPhase={chat.loadingPhase}
+              isMobile={chat.isMobile}
+              canvasOpen={chat.canvasOpen}
+              isFullScreen={chat.isFullScreen}
+              chatScrolled={chat.chatScrolled}
+              question={chat.question}
+              setQuestion={chat.setQuestion}
+              isCanvasLoading={chat.isCanvasLoading}
+              welcomeSuggestions={chat.welcomeSuggestions}
+              featuredWorkflowPrompts={chat.featuredWorkflowPrompts}
+              latestOpenBtnRef={chat.latestOpenBtnRef}
+              chatScrollRef={chat.chatScrollRef}
+              onSend={chat.handleSend}
+              onChatScroll={chat.handleChatScroll}
+              onOpenCanvas={chat.openCanvasForMessage}
+            />
+          )}
+
+          {chat.openCanvasIndex === "getting-started" && (
+            <CopilotGettingStartedCanvas
+              isMobile={chat.isMobile}
+              isFullScreen={chat.isFullScreen}
+              chatPosition={chat.chatPosition}
+              isCanvasLoading={chat.isCanvasLoading}
+              gettingStartedPrompts={chat.gettingStartedPrompts}
+              onBackToChat={() => chat.setOpenCanvasIndex(null)}
+              onMinimise={() => chat.setIsCanvasExpanded(false)}
+              onExpand={() => chat.setIsCanvasExpanded(true)}
+              onHide={() => chat.setOpenCanvasIndex(null)}
+              onSendPrompt={chat.handleSend}
+            />
+          )}
+
+          {showDataCanvas && dataMessage && (
+            <CopilotDataCanvas
+              message={dataMessage}
+              isMobile={chat.isMobile}
+              isFullScreen={chat.isFullScreen}
+              chatPosition={chat.chatPosition}
+              isCanvasLoading={chat.isCanvasLoading}
+              pagerPage={chat.pagerPage}
+              onPagerChange={chat.setPagerPage}
+              onBackToChat={() => chat.setOpenCanvasIndex(null)}
+              onMinimise={() => chat.setIsCanvasExpanded(false)}
+              onExpand={() => chat.setIsCanvasExpanded(true)}
+              onHide={() => {
+                chat.setIsCanvasExpanded(false);
+                chat.setOpenCanvasIndex(null);
+              }}
+            />
+          )}
+        </div>
+      </div>
+    </Sidebar>
+  );
+}

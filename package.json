@@ -16,6 +16,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@nivo/core": "^0.99.0",
+    "@nivo/line": "^0.99.0",
     "@sage/design-tokens": "^4.35.0",
     "@sage/design-tokens-fusion": "npm:@sage/design-tokens@^18.5.0",
     "carbon-react": "^159.13.4",

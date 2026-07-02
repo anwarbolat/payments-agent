@@ -1,0 +1,399 @@
+import type { RefObject } from "react";
+import Box from "carbon-react/lib/components/box";
+import Typography from "carbon-react/lib/components/typography";
+import Button from "carbon-react/lib/components/button";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
+import sparkleIcon from "../../assets/sparkle-loading.png";
+import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX } from "./constants";
+import { CopilotChatComposer } from "./CopilotChatComposer";
+import { CopilotDisclaimer } from "./CopilotDisclaimer";
+import type { CopilotMessage, CopilotVariant, OpenCanvasIndex } from "./types";
+
+type CopilotChatMessageListProps = {
+  variant: CopilotVariant;
+  messages: CopilotMessage[];
+  openCanvasIndex: OpenCanvasIndex;
+  isWaitingForResponse: boolean;
+  loadingPhase: number;
+  isMobile: boolean;
+  canvasOpen: boolean;
+  isFullScreen: boolean;
+  chatScrolled: boolean;
+  question: string;
+  setQuestion: (value: string) => void;
+  isCanvasLoading: boolean;
+  welcomeSuggestions: string[];
+  featuredWorkflowPrompts: string[];
+  latestOpenBtnRef: RefObject<HTMLButtonElement>;
+  chatScrollRef: RefObject<HTMLDivElement>;
+  onSend: (messageOverride?: string) => void;
+  onChatScroll: () => void;
+  onOpenCanvas: (messageIndex: number, canvasTitle?: string) => void;
+};
+
+export function CopilotChatMessageList({
+  variant,
+  messages,
+  openCanvasIndex,
+  isWaitingForResponse,
+  loadingPhase,
+  isMobile,
+  canvasOpen,
+  isFullScreen,
+  chatScrolled,
+  question,
+  setQuestion,
+  isCanvasLoading,
+  welcomeSuggestions,
+  featuredWorkflowPrompts,
+  latestOpenBtnRef,
+  chatScrollRef,
+  onSend,
+  onChatScroll,
+  onOpenCanvas,
+}: CopilotChatMessageListProps) {
+  if ((canvasOpen && isMobile) || isFullScreen) {
+    return null;
+  }
+
+  return (
+    <div
+      style={{
+        flex: canvasOpen && !isMobile ? `0 0 ${CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX}px` : "1",
+        display: "flex",
+        flexDirection: "column",
+        minWidth: 0,
+        minHeight: 0,
+      }}
+    >
+      <div
+        ref={chatScrollRef}
+        onScroll={onChatScroll}
+        style={{
+          flex: 1,
+          minHeight: 0,
+          overflow: "auto",
+          padding: isMobile ? "16px" : "24px",
+          paddingBottom: isMobile ? "16px" : "0",
+        }}
+        role="log"
+        aria-live="polite"
+        aria-label="Chat messages"
+      >
+        <div
+          style={{
+            minHeight: "100%",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "flex-end",
+            gap: "16px",
+            margin: 0,
+          }}
+        >
+          {messages.length === 0 && !isWaitingForResponse && (
+            <Box
+              display="flex"
+              flexDirection="column"
+              alignItems="flex-start"
+              justifyContent="center"
+              flex={1}
+              minHeight="100%"
+              padding="24px"
+              marginBottom="16px"
+            >
+              <Typography
+                variant="h2"
+                as="h2"
+                id="copilot-welcome-heading"
+                display="block"
+                marginBottom="24px"
+                marginTop={0}
+                fontWeight="700"
+              >
+                What would you like me to do?
+              </Typography>
+              <Box
+                display="flex"
+                flexDirection="column"
+                gap="12px"
+                width="100%"
+                maxWidth="560px"
+                marginBottom="24px"
+              >
+                <CopilotChatComposer
+                  question={question}
+                  setQuestion={setQuestion}
+                  onSend={() => onSend()}
+                  isWaitingForResponse={isWaitingForResponse}
+                  isCanvasLoading={isCanvasLoading}
+                  textareaId={COPILOT_TEXTAREA_ID}
+                  ariaLabelledBy="copilot-welcome-heading"
+                  defaultMultilineLayout
+                />
+              </Box>
+              <Box display="flex" flexDirection="column" gap="8px" width="100%" maxWidth="560px">
+                {featuredWorkflowPrompts.map((label) => (
+                  <ButtonNext
+                    key={label}
+                    variant="default"
+                    variantType="secondary"
+                    size="small"
+                    noWrap={false}
+                    onClick={() => onSend(label)}
+                    className="sage-copilot-welcome-suggestion"
+                  >
+                    {label}
+                  </ButtonNext>
+                ))}
+                {welcomeSuggestions.map((label) => (
+                  <ButtonNext
+                    key={label}
+                    variant="default"
+                    variantType="secondary"
+                    size="small"
+                    noWrap={false}
+                    onClick={() => onSend(label)}
+                    className="sage-copilot-welcome-suggestion"
+                  >
+                    {label}
+                  </ButtonNext>
+                ))}
+                <ButtonNext
+                  variant="default"
+                  variantType="secondary"
+                  size="small"
+                  noWrap={false}
+                  onClick={() => onSend("Learn more about Sage Copilot")}
+                  aria-label="Learn more about Sage Copilot"
+                  className="sage-copilot-welcome-suggestion"
+                >
+                  Learn more about Sage Copilot
+                </ButtonNext>
+              </Box>
+            </Box>
+          )}
+
+          {messages.map((msg, i) => {
+            const isActivePreview =
+              !!msg.canvasTitle &&
+              ((typeof openCanvasIndex === "number" && openCanvasIndex === i) ||
+                (openCanvasIndex === "getting-started" &&
+                  msg.canvasTitle === GETTING_STARTED_CANVAS_TITLE));
+
+            const baseActiveCardBackground =
+              variant === "v3" ||
+              variant === "v4" ||
+              variant === "v5" ||
+              variant === "v6" ||
+              variant === "v7" ||
+              variant === "v8"
+                ? "#F4F5F6"
+                : "#EEEEEE";
+
+            const messageBackgroundColor =
+              variant === "v5" && isActivePreview ? baseActiveCardBackground : "#FFFFFF";
+
+            const cardBackgroundColor =
+              variant === "v5"
+                ? isActivePreview
+                  ? "#FFFFFF"
+                  : "#F4F5F6"
+                : variant === "v6" || variant === "v7" || variant === "v8" || variant === "v9"
+                ? "#F4F5F6"
+                : isActivePreview
+                ? baseActiveCardBackground
+                : "#F4F5F6";
+
+            const cardBoxShadow =
+              isActivePreview && (variant === "v6" || variant === "v7" || variant === "v8")
+                ? variant === "v7"
+                  ? "rgba(0, 0, 0, 0.06) 0px 2px 4px 0px inset"
+                  : variant === "v8"
+                  ? "rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.06) 0px 1px 2px 0px"
+                  : "inset 0 0 4px rgba(0, 0, 0, 0.15)"
+                : "none";
+
+            if (msg.role === "user") {
+              return (
+                <Box key={i} display="flex" justifyContent="flex-end">
+                  <div
+                    style={{
+                      padding: "16px",
+                      maxWidth: "85%",
+                      backgroundColor: "#EEEEEE",
+                      border: "1px solid #75838F",
+                      borderRadius: "var(--borderRadius200)",
+                      overflowWrap: "break-word",
+                      wordBreak: "break-word",
+                    }}
+                  >
+                    {msg.content ? (
+                      <Typography variant="p" margin={0}>
+                        {msg.content}
+                      </Typography>
+                    ) : null}
+                    {msg.attachmentNames && msg.attachmentNames.length > 0 ? (
+                      <Box
+                        marginTop={msg.content ? "8px" : 0}
+                        display="flex"
+                        flexWrap="wrap"
+                        gap="6px"
+                        role="list"
+                        aria-label="Attachments"
+                      >
+                        {msg.attachmentNames.map((name, ai) => (
+                          <Box
+                            key={`${name}-${ai}`}
+                            role="listitem"
+                            className="sage-copilot-message-attachment-chip"
+                          >
+                            <Typography variant="small" color="var(--colorsUtilityYin065)" margin={0}>
+                              {name}
+                            </Typography>
+                          </Box>
+                        ))}
+                      </Box>
+                    ) : null}
+                  </div>
+                </Box>
+              );
+            }
+
+            return (
+              <Box key={i} display="flex" justifyContent="flex-start">
+                <div
+                  style={{
+                    padding: "12px 16px",
+                    maxWidth: "85%",
+                    backgroundColor: messageBackgroundColor,
+                    border: "1px solid rgba(0, 0, 0, 0.3)",
+                    borderRadius: "16px",
+                    overflowWrap: "break-word",
+                    wordBreak: "break-word",
+                  }}
+                >
+                  <Typography variant="p" marginBottom="12px">
+                    {msg.content}
+                  </Typography>
+                  <div
+                    style={{
+                      padding: "16px",
+                      paddingRight: variant === "v9" && isActivePreview ? "24px" : "16px",
+                      backgroundColor: cardBackgroundColor,
+                      borderRadius: "8px",
+                      display: "flex",
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: "16px",
+                      border: "1px solid #A3ADB5",
+                      boxShadow: cardBoxShadow,
+                    }}
+                  >
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <Typography
+                        variant="b"
+                        display="block"
+                        marginBottom="4px"
+                        color={
+                          variant === "v4" && isActivePreview
+                            ? "var(--colorsActionMajor500)"
+                            : undefined
+                        }
+                      >
+                        {msg.cardTitle}
+                      </Typography>
+                      <Typography variant="small" color="var(--colorsUtilityYin065)">
+                        {msg.cardTimestamp}
+                      </Typography>
+                    </div>
+                    {variant === "v9" && isActivePreview ? (
+                      <div
+                        style={{
+                          width: 8,
+                          height: 8,
+                          borderRadius: "50%",
+                          backgroundColor: "var(--colorsActionMajor500)",
+                          flexShrink: 0,
+                        }}
+                        aria-label="Canvas is open"
+                      />
+                    ) : (
+                      msg.canvasTitle &&
+                      !(
+                        (typeof openCanvasIndex === "number" && openCanvasIndex === i) ||
+                        (openCanvasIndex === "getting-started" &&
+                          msg.canvasTitle === GETTING_STARTED_CANVAS_TITLE)
+                      ) && (
+                        <Button
+                          ref={i === messages.length - 1 ? latestOpenBtnRef : undefined}
+                          buttonType="secondary"
+                          size="small"
+                          onClick={() => onOpenCanvas(i, msg.canvasTitle)}
+                          aria-label={`Open canvas for ${msg.cardTitle}`}
+                        >
+                          Open
+                        </Button>
+                      )
+                    )}
+                  </div>
+                </div>
+              </Box>
+            );
+          })}
+
+          {isWaitingForResponse && (
+            <Box
+              display="flex"
+              alignItems="center"
+              gap="8px"
+              role="status"
+              aria-live="polite"
+              aria-label={LOADING_PHASE_LABELS[loadingPhase]}
+            >
+              <img
+                src={sparkleIcon}
+                alt=""
+                className="sparkle-loading-icon"
+                style={{ width: "40px", height: "40px", objectFit: "contain" }}
+              />
+              <Typography variant="p" margin={0}>
+                {LOADING_PHASE_LABELS[loadingPhase]}
+              </Typography>
+            </Box>
+          )}
+        </div>
+      </div>
+
+      {messages.length === 0 && !isWaitingForResponse && (
+        <div className="sage-copilot-chat-footer">
+          <div className="sage-copilot-chat-footer__disclaimer">
+            <CopilotDisclaimer />
+          </div>
+        </div>
+      )}
+
+      {(messages.length > 0 || isWaitingForResponse) && (
+        <div
+          className={`sage-copilot-chat-footer${
+            chatScrolled ? " sage-copilot-chat-footer--scrolled" : ""
+          }`}
+        >
+          <Box display="flex" flexDirection="column" gap="var(--global-space-comp-s)" minWidth={0}>
+            <CopilotChatComposer
+              question={question}
+              setQuestion={setQuestion}
+              onSend={() => onSend()}
+              isWaitingForResponse={isWaitingForResponse}
+              isCanvasLoading={isCanvasLoading}
+              textareaId={COPILOT_TEXTAREA_ID}
+              ariaLabel="Message to Sage Copilot"
+            />
+            <Box className="sage-copilot-chat-footer__disclaimer">
+              <CopilotDisclaimer />
+            </Box>
+          </Box>
+        </div>
+      )}
+    </div>
+  );
+}

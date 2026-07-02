@@ -1,0 +1,29 @@
+/** Composer textarea: auto-height up to this many lines, then scrolls */
+export const MAX_TEXTAREA_LINES = 12;
+
+/** Default two-line visual height (≈ line-height × 2; auto-resize grows for more content) */
+export const COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX = 42;
+
+export const DEFAULT_COMPOSER_TEXTAREA_LINES = 2;
+
+/** Figma: compact single-row composer height (default / focus, ≤2 lines) */
+export const COMPOSER_COMPACT_HEIGHT_PX = 48;
+
+/** Figma: multiline top section max height when text exceeds two lines */
+export const COMPOSER_MULTILINE_SECTION_MAX_PX = 167;
+
+/** Figma Fusion DS: chat column width when canvas is open (node 26432:66443) */
+export const CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX = 480;
+
+export const SPEECH_RECOGNITION_UNSUPPORTED_TOOLTIP =
+  "Speech recognition isn’t available in this browser. Try Chrome or Edge on desktop, or ensure you’re on a secure (HTTPS) page. Voice input requires browser support for the Web Speech API.";
+
+export const LOADING_PHASE_LABELS = [
+  "Analysing request...",
+  "Fetching data...",
+  "Preparing response..",
+];
+
+export const GETTING_STARTED_CANVAS_TITLE = "Sage Copilot is your AI finance agent";
+
+export const COPILOT_TEXTAREA_ID = "copilot-question-textarea";

@@ -1,0 +1,202 @@
+import {
+  useLayoutEffect,
+  useRef,
+  useCallback,
+  useState,
+  type KeyboardEvent,
+} from "react";
+import Box from "carbon-react/lib/components/box";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
+import Textarea from "carbon-react/lib/components/textarea";
+import Tooltip from "carbon-react/lib/components/tooltip";
+import { useCopilotSpeechRecognition } from "../../hooks/useCopilotSpeechRecognition";
+import {
+  MAX_TEXTAREA_LINES,
+  COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX,
+  DEFAULT_COMPOSER_TEXTAREA_LINES,
+  COMPOSER_MULTILINE_SECTION_MAX_PX,
+  SPEECH_RECOGNITION_UNSUPPORTED_TOOLTIP,
+} from "./constants";
+import { playMicButtonSound } from "./utils";
+import type { CopilotChatComposerProps } from "./types";
+
+export function CopilotChatComposer({
+  question,
+  setQuestion,
+  onSend,
+  isWaitingForResponse,
+  isCanvasLoading = false,
+  textareaId,
+  ariaLabel,
+  ariaLabelledBy,
+  defaultMultilineLayout = false,
+}: CopilotChatComposerProps) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [isMultilineLayout, setIsMultilineLayout] = useState(defaultMultilineLayout);
+  const inputLocked = isWaitingForResponse || isCanvasLoading;
+
+  const { isSupported: isSpeechSupported, isListening, toggleListening } =
+    useCopilotSpeechRecognition(question, setQuestion);
+
+  const handleMicClick = useCallback(() => {
+    if (!isListening) {
+      playMicButtonSound();
+    }
+    toggleListening();
+    window.requestAnimationFrame(() => {
+      const el = textareaRef.current;
+      if (!el || el.disabled) return;
+      try {
+        el.focus({ preventScroll: true });
+      } catch {
+        el.focus();
+      }
+    });
+  }, [toggleListening, isListening]);
+
+  useLayoutEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    const cs = getComputedStyle(el);
+    const lh = parseFloat(cs.lineHeight);
+    const lineHeight = Number.isFinite(lh) && lh > 0 ? lh : 21;
+    const pt = parseFloat(cs.paddingTop) || 0;
+    const pb = parseFloat(cs.paddingBottom) || 0;
+    const twoLinePx = pt + pb + lineHeight * DEFAULT_COMPOSER_TEXTAREA_LINES;
+    const maxScrollPx = pt + pb + lineHeight * MAX_TEXTAREA_LINES;
+
+    setIsMultilineLayout(defaultMultilineLayout);
+
+    if (question.length === 0) {
+      el.style.height = defaultMultilineLayout
+        ? `${twoLinePx}px`
+        : `${lineHeight}px`;
+      return;
+    }
+
+    el.style.height = "auto";
+    const scrollHeight = el.scrollHeight;
+    const exceedsTwoLines = scrollHeight > twoLinePx + 1;
+
+    if (defaultMultilineLayout) {
+      if (!exceedsTwoLines) {
+        el.style.height = `${twoLinePx}px`;
+        return;
+      }
+      const sectionMax = COMPOSER_MULTILINE_SECTION_MAX_PX - 12;
+      const next = Math.min(
+        Math.max(scrollHeight, twoLinePx),
+        Math.min(maxScrollPx, sectionMax)
+      );
+      el.style.height = `${next}px`;
+      return;
+    }
+
+    setIsMultilineLayout(exceedsTwoLines);
+
+    if (!exceedsTwoLines) {
+      el.style.height = `${Math.min(Math.max(scrollHeight, lineHeight), twoLinePx)}px`;
+      return;
+    }
+
+    const sectionMax = COMPOSER_MULTILINE_SECTION_MAX_PX - 12;
+    const next = Math.min(
+      Math.max(scrollHeight, lineHeight),
+      Math.min(maxScrollPx, sectionMax)
+    );
+    el.style.height = `${next}px`;
+  }, [question, isWaitingForResponse, defaultMultilineLayout]);
+
+  const canSend = !inputLocked && question.trim().length > 0;
+
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      if (canSend) {
+        onSend();
+      }
+    }
+  };
+
+  const actions = (
+    <div className="sage-copilot-chat-composer__actions">
+      {!isSpeechSupported ? (
+        <Tooltip message={SPEECH_RECOGNITION_UNSUPPORTED_TOOLTIP}>
+          <span className="sage-copilot-chat-composer__tooltip-target">
+            <ButtonNext
+              className="sage-copilot-chat-composer__voice"
+              variant="default"
+              variantType="subtle"
+              size="small"
+              iconType="microphone"
+              disabled
+              aria-label="Voice input unavailable in this browser"
+            />
+          </span>
+        </Tooltip>
+      ) : (
+        <ButtonNext
+          className={`sage-copilot-chat-composer__voice${
+            isListening ? " sage-copilot-chat-composer__voice--listening" : ""
+          }`}
+          variant="default"
+          variantType="subtle"
+          size="small"
+          iconType="microphone"
+          onClick={handleMicClick}
+          disabled={inputLocked}
+          aria-pressed={isListening}
+          aria-label={isListening ? "Stop voice input" : "Voice input"}
+        />
+      )}
+      <ButtonNext
+        className="sage-copilot-chat-composer__send"
+        variant="default"
+        variantType="primary"
+        size="small"
+        iconType="arrow_up"
+        onClick={onSend}
+        disabled={!canSend}
+        aria-label="Send message"
+      />
+    </div>
+  );
+
+  return (
+    <Box display="flex" flexDirection="column" gap="var(--global-space-comp-s)" minWidth={0} width="100%">
+      <div
+        className={`sage-copilot-chat-composer${
+          inputLocked ? " sage-copilot-chat-composer--disabled" : ""
+        }${isMultilineLayout ? " sage-copilot-chat-composer--multiline" : ""}${
+          defaultMultilineLayout ? " sage-copilot-chat-composer--landing" : ""
+        }`}
+      >
+        <div className="sage-copilot-chat-composer__input-section">
+          <div className="sage-copilot-chat-composer__field">
+            <Textarea
+              ref={textareaRef}
+              id={textareaId}
+              aria-label={ariaLabelledBy ? undefined : ariaLabel}
+              aria-labelledby={ariaLabelledBy}
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Ask Copilot a question"
+              rows={1}
+              expandable={false}
+              hideBorders
+              disabled={inputLocked}
+              minHeight={
+                defaultMultilineLayout
+                  ? COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX
+                  : undefined
+              }
+            />
+          </div>
+          {!isMultilineLayout && actions}
+        </div>
+        {isMultilineLayout && actions}
+      </div>
+    </Box>
+  );
+}

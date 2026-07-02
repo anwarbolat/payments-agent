@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useLocation, useNavigate, Routes, Route } from "react-router-dom";
 import Box from "carbon-react/lib/components/box";
 import {
@@ -6,6 +7,9 @@ import {
 } from "carbon-react/lib/components/vertical-menu";
 import GlobalNav from "./components/GlobalNav";
 import RouteErrorBoundary from "./components/RouteErrorBoundary";
+import { CopilotSidebars } from "./components/copilot-sidebar";
+import { SidebarContext } from "./context/SidebarContext";
+import type { SidebarMode } from "./context/SidebarContext";
 import DesignPlaygroundPage from "./pages/DesignPlaygroundPage";
 import CarbonComponentsPage from "./pages/CarbonComponentsPage";
 import ExamplePage1 from "./pages/ExamplePage1";
@@ -24,8 +28,18 @@ export const ROUTES = {
 export default function App() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarMode, setSidebarMode] = useState<SidebarMode>(null);
 
   return (
+    <SidebarContext.Provider
+      value={{
+        open: sidebarOpen,
+        setOpen: setSidebarOpen,
+        sidebarMode,
+        setSidebarMode,
+      }}
+    >
     <Box display="flex" flexDirection="column" minHeight="100vh">
       <GlobalNav />
       <Box display="flex" flex={1} className="appBody">
@@ -99,6 +113,8 @@ export default function App() {
           </Routes>
         </Box>
       </Box>
+      <CopilotSidebars variant="v3" />
     </Box>
+    </SidebarContext.Provider>
   );
 }

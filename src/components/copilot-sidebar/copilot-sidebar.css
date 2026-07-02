@@ -1,0 +1,522 @@
+/* Exception: Privacy link should be 400 weight */
+.privacy-link-wrapper a {
+  font-weight: 400 !important;
+}
+/* Override Carbon Sidebar background and padding for Sage Copilot */
+.sage-copilot-sidebar {
+  --sage-copilot-sidebar-corner-radius: var(--global-radius-container-xl, 24px);
+  background: #F4F5F6 !important;
+  border-top-left-radius: var(--sage-copilot-sidebar-corner-radius) !important;
+  border-bottom-left-radius: var(--sage-copilot-sidebar-corner-radius) !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  overflow: hidden !important;
+  transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 10001 !important;
+}
+.sage-copilot-sidebar.sage-copilot-sidebar--fullscreen,
+.sage-copilot-sidebar.sage-copilot-sidebar--mobile-full {
+  border-radius: 0 !important;
+}
+.sage-copilot-sidebar.sage-copilot-sidebar--expanded {
+  width: 95vw !important;
+}
+.sage-copilot-sidebar.sage-copilot-sidebar--mobile-full {
+  width: 100vw !important;
+}
+.sage-copilot-sidebar [data-element="sidebar-content"] {
+  padding: 0 !important;
+  /* Allow flex child to shrink so inner chat + footer share height (composer growth pushes history up) */
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  flex: 1 1 auto !important;
+  border-bottom-left-radius: var(--sage-copilot-sidebar-corner-radius, var(--global-radius-container-xl, 24px)) !important;
+}
+
+/* Chat sidebar: fixed-height header banner, 16px between ellipsis and close, vertical align */
+.sage-copilot-sidebar [data-component="sidebar-header"] {
+  height: 56px !important;
+  min-height: 56px !important;
+  max-height: 56px !important;
+  flex-shrink: 0 !important; /* prevent header shrinking when canvas content appears */
+  padding: 0 16px !important;
+  gap: 16px !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  border-top-left-radius: var(--sage-copilot-sidebar-corner-radius, var(--global-radius-container-xl, 24px)) !important;
+}
+/* Force the close [X] icon to be perfectly vertically centered (Carbon applies align-self:flex-start via :first-of-type) */
+.sage-copilot-sidebar [data-component="sidebar-header"] [data-component="icon-button"],
+.sage-copilot-sidebar [data-component="sidebar-header"] > button[data-element="close"] {
+  align-self: center !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 32px !important;
+  height: 32px !important;
+}
+.sage-copilot-sidebar [data-component="sidebar-header"] > button[data-element="close"] svg {
+  display: block !important;
+}
+.sage-copilot-sidebar [data-component="sidebar-header"] [data-element="sidebar-heading"] {
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  color: var(--colorsUtilityYang100) !important;
+}
+.sage-copilot-sidebar [data-component="sidebar-header"] [data-element="sidebar-heading"] h2,
+.sage-copilot-sidebar [data-component="sidebar-header"] [data-element="sidebar-heading"] [data-component="typography"] {
+  color: var(--colorsUtilityYang100) !important;
+}
+
+/* Figma Kyle-playground 459:22179 — title wrapper (identifier + Sage Copilot) */
+.sage-copilot-sidebar__header-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--global-space-comp-l, 16px);
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.sage-copilot-sidebar__header-logo {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.sage-copilot-sidebar__header-title,
+.sage-copilot-sidebar [data-component="sidebar-header"] .sage-copilot-sidebar__header-title {
+  font: var(--global-font-static-section-heading-m);
+  color: var(--container-standard-inverse-txt-default, var(--colorsUtilityYang100)) !important;
+  margin: 0 !important;
+}
+
+.sage-copilot-sidebar__header {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+.sage-copilot-sidebar__header [data-component="action-popover"] {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.sage-copilot-sidebar__header .action-popover-wrapper {
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* Ellipsis icon white to match close [X] in dark header (class on Button for reliable override) */
+.sage-copilot-sidebar .sage-copilot-sidebar__header-menu-button,
+.sage-copilot-sidebar .sage-copilot-sidebar__header-menu-button:hover,
+.sage-copilot-sidebar .sage-copilot-sidebar__header-menu-button:focus {
+  color: #ffffff !important;
+}
+.sage-copilot-sidebar .sage-copilot-sidebar__header-menu-button svg,
+.sage-copilot-sidebar .sage-copilot-sidebar__header-menu-button span,
+.sage-copilot-sidebar .sage-copilot-sidebar__header-menu-button:hover svg,
+.sage-copilot-sidebar .sage-copilot-sidebar__header-menu-button:hover span {
+  color: #ffffff !important;
+  fill: #ffffff !important;
+}
+
+/* Ensure Sidebar is visible and above NavigationBar */
+[data-element="sidebar"],
+[data-component="sidebar"] {
+  z-index: 10001 !important;
+}
+
+/* Sparkle loading icon pulse animation */
+.sparkle-loading-icon {
+  animation: sparkle-pulse 1.2s ease-in-out infinite;
+  mix-blend-mode: multiply;
+}
+@keyframes sparkle-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.9); }
+}
+
+/* Canvas panel entrance animation */
+.sage-copilot-canvas {
+  animation: sage-copilot-canvas-enter 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes sage-copilot-canvas-enter {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Style invoice links in canvas table to match Figma design */
+.sage-copilot-canvas a[href="#"] {
+  color: #16a34a !important;
+  text-decoration: underline !important;
+  font-weight: 500 !important;
+}
+
+/* Privacy link font weight - override global a { font-weight: 500 } */
+.privacy-link-wrapper a,
+.privacy-link-wrapper [data-component="link"] a {
+  font-weight: 400 !important;
+}
+
+/* Connect table and pagination visually */
+.sage-copilot-canvas [data-component="flat-table"] {
+  border-bottom: none !important;
+  margin-bottom: 0 !important;
+}
+
+.sage-copilot-canvas [data-component="flat-table"] table {
+  margin-bottom: 0 !important;
+}
+
+/* Dark variant header background */
+.sage-copilot-canvas [data-component="flat-table"] [data-component="flat-table-header"] {
+  background-color: var(--colorsUtilityMajor400) !important;
+  color: var(--colorsUtilityYang100) !important;
+}
+
+/* Welcome prompts: ButtonNext secondary — layout only; colours/focus from Carbon + TokensWrapper */
+.sage-copilot-sidebar .sage-copilot-welcome-suggestion {
+  align-self: flex-start;
+  width: auto;
+  max-width: 100%;
+}
+
+/* Getting started grid prompts: same ButtonNext secondary */
+.sage-copilot-sidebar .sage-copilot-getting-started-prompt {
+  max-width: 100%;
+}
+
+/* Insight cards in Copilot sidebar */
+.insight-card {
+  position: relative;
+  background: #FFFFFF;
+  border: 1px solid #E8E8E8;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.insight-card__border {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 6px;
+  background: linear-gradient(180deg, #13A038 0%, #00B4AA 50%, #6C41F2 100%);
+  border-radius: 16px 0 0 16px;
+}
+
+.insight-card__content {
+  padding: 20px 18px 20px 26px;
+}
+
+.insight-card__feedback {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 0 4px;
+}
+
+.insight-card__feedback-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 32px;
+  padding: 4px 8px;
+  min-height: 32px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.insight-card__feedback-btn:hover {
+  background-color: rgba(0, 126, 69, 0.08);
+}
+
+.insight-card__feedback-btn--active {
+  background-color: rgba(0, 126, 69, 0.12);
+}
+
+/* Insight sidebar sticky footer */
+.insight-sidebar__footer {
+  padding: 16px;
+  background: #F2F5F6;
+  box-shadow: 0px -1px 2px rgba(0, 0, 0, 0.1), 2px -2px 10px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+/* Subtle button fallbacks when Fusion `components/button.css` is not applied first.
+   Sage Fusion maps subtle labels to neutral grayscale (not brand green) — see
+   @sage/design-tokens-fusion/css/components/button.css (--button-typical-subtle-label-default). */
+:root {
+  --button-typical-subtle-bg-default: transparent;
+  --button-typical-subtle-bg-hover: var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.05));
+  --button-typical-subtle-bg-active: var(--colorsUtilityMajor050, rgba(0, 0, 0, 0.1));
+  --button-typical-subtle-bg-disabled: transparent;
+  --button-typical-subtle-label-default: var(--colorsUtilityYin090, #000000e6);
+  --button-typical-subtle-label-hover: var(--colorsUtilityYin100, #000000ff);
+  --button-typical-subtle-label-active: var(--colorsUtilityYin100, #000000ff);
+  --button-typical-subtle-label-disabled: var(--colorsUtilityMajor300, rgba(0, 0, 0, 0.3));
+}
+
+/* Disclaimer under chat input */
+.sage-copilot-chat-footer__disclaimer {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
+.sage-copilot-disclaimer {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
+.sage-copilot-disclaimer p {
+  margin-left: var(--global-space-comp-l);
+  margin-right: var(--global-space-comp-l);
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  text-align: center;
+}
+
+.privacy-link-wrapper {
+  display: inline;
+  white-space: nowrap;
+}
+
+/*
+ * Chat footer — Figma Fusion DS 26432:66443: px 16px (comp-l) vs message area 24px (layout-xs),
+ * so the chat input sits 8px wider than the message column on each side.
+ */
+.sage-copilot-chat-footer {
+  flex-shrink: 0;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--global-space-comp-l);
+  background-color: var(--mode-color-generic-bg-faint);
+  transition: box-shadow 0.2s ease-out;
+}
+
+/* Subtle top edge when message list is scrolled (matches previous prototype spec) */
+.sage-copilot-chat-footer--scrolled {
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
+}
+
+/*
+ * Copilot composer — Figma Kyle-playground nodes 453:7138 (default), 453:7055 (focus), 453:7171 (multiline).
+ * Compact: single row with inline mic + send. Multiline (>2 lines): text area above, actions below.
+ */
+.sage-copilot-chat-composer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  isolation: isolate;
+  background: var(--colorsUtilityYang100);
+  border: 1px solid var(--colorsUtilityMajor110, #75838f);
+  border-radius: var(--global-radius-action-l, 16px);
+  /* Pre-allocate focus ring so focus does not shift layout */
+  box-shadow:
+    0 0 0 2px transparent,
+    0 0 0 6px transparent;
+}
+
+.sage-copilot-chat-composer:focus-within {
+  box-shadow:
+    0 0 0 2px var(--colorsUtilityYin100),
+    0 0 0 6px var(--colorsSemanticFocus500);
+}
+
+/* Landing multiline composer: lock shell height until content exceeds two lines */
+.sage-copilot-chat-composer--landing.sage-copilot-chat-composer--multiline {
+  min-height: calc(
+    var(--global-space-comp-m, 12px) + 42px + 40px +
+      var(--global-space-comp-s, 8px) + var(--global-space-comp-m, 12px)
+  );
+}
+
+.sage-copilot-chat-composer--disabled {
+  background: var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.04));
+  border-color: var(--colorsUtilityMajor100, #e0e0e0);
+  color: var(--colorsUtilityYin065);
+}
+
+.sage-copilot-chat-composer--disabled textarea {
+  color: var(--colorsUtilityYin065);
+}
+
+/* Compact layout: input + actions on one row (≤2 lines) */
+.sage-copilot-chat-composer:not(.sage-copilot-chat-composer--multiline) {
+  min-height: 48px;
+  max-height: 72px;
+}
+
+.sage-copilot-chat-composer__input-section {
+  display: flex;
+  align-items: center;
+  gap: var(--global-space-comp-s, 8px);
+  min-width: 0;
+}
+
+.sage-copilot-chat-composer:not(.sage-copilot-chat-composer--multiline) .sage-copilot-chat-composer__input-section {
+  flex: 1 1 auto;
+  min-height: 48px;
+  padding: 0 var(--global-space-comp-m, 12px);
+}
+
+.sage-copilot-chat-composer--multiline .sage-copilot-chat-composer__input-section {
+  flex-direction: column;
+  align-items: stretch;
+  max-height: 167px;
+  min-height: calc(var(--global-space-comp-m, 12px) + 42px);
+  padding: var(--global-space-comp-m, 12px) var(--global-space-comp-m, 12px) 0;
+  overflow: hidden;
+}
+
+.sage-copilot-chat-composer--landing.sage-copilot-chat-composer--multiline
+  .sage-copilot-chat-composer__field
+  textarea {
+  min-height: 42px !important;
+}
+
+.sage-copilot-chat-composer__field {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+}
+
+.sage-copilot-chat-composer__field > div[data-component="textarea"] {
+  position: relative;
+  z-index: 0;
+  margin-bottom: 0 !important;
+  min-height: 0 !important;
+}
+
+.sage-copilot-chat-composer__field [role="presentation"] {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  min-height: 0 !important;
+}
+
+.sage-copilot-chat-composer textarea {
+  font-size: var(--fontSizes100);
+  line-height: 1.5;
+  min-height: 0 !important;
+  overflow-y: auto;
+  resize: none;
+  color: var(--colorsUtilityYin090);
+  padding: 0 !important;
+}
+
+.sage-copilot-chat-composer textarea::placeholder {
+  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
+}
+
+.sage-copilot-chat-composer textarea:focus,
+.sage-copilot-chat-composer textarea:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.sage-copilot-chat-composer__field div:has(textarea:focus),
+.sage-copilot-chat-composer__field div:has(textarea:focus-visible) {
+  box-shadow: none !important;
+}
+
+.sage-copilot-chat-composer__actions {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--global-space-comp-s, 8px);
+}
+
+.sage-copilot-chat-composer--multiline .sage-copilot-chat-composer__actions {
+  min-height: 40px;
+  padding: var(--global-space-comp-s, 8px) var(--global-space-comp-m, 12px)
+    var(--global-space-comp-m, 12px);
+}
+
+.sage-copilot-chat-composer__send,
+.sage-copilot-chat-composer__voice {
+  flex-shrink: 0;
+}
+
+.sage-copilot-chat-composer__tooltip-target {
+  display: inline-flex;
+}
+
+.sage-copilot-chat-composer__voice--listening {
+  animation: sage-copilot-voice-pulse 1.25s ease-in-out infinite alternate;
+}
+
+@keyframes sage-copilot-voice-pulse {
+  from {
+    opacity: 1;
+    box-shadow: 0 0 0 0 var(--colorsSemanticFocus500, #ffb500);
+  }
+  to {
+    opacity: 0.92;
+    box-shadow: 0 0 0 7px rgba(255, 181, 0, 0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sage-copilot-chat-composer__voice--listening {
+    animation: none;
+    box-shadow: 0 0 0 5px var(--colorsSemanticFocus500, #ffb500);
+    opacity: 1;
+  }
+}
+
+.sage-copilot-message-attachment-chip {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: var(--borderRadius150, 6px);
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(117, 131, 143, 0.5);
+  font-size: 12px;
+}
+
+/* Make pagination wrap elegantly on mobile */
+@media (max-width: 767px) {
+  .sage-copilot-canvas [data-component="pager"] {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+  
+  .sage-copilot-canvas [data-component="pager"] > * {
+    flex-shrink: 0 !important;
+  }
+}
