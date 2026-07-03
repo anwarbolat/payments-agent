@@ -17,12 +17,14 @@ import ExamplePage2 from "./pages/ExamplePage2";
 import ExamplePage3 from "./pages/ExamplePage3";
 import ExamplePage4 from "./pages/ExamplePage4";
 import ExamplePage5 from "./pages/ExamplePage5";
+import ChatDrivenActionsPage from "./pages/chat-driven-actions/ChatDrivenActionsPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
 export const ROUTES = {
   home: "/",
   carbonComponents: "/carbon-components",
   choicePicker: "/choice-picker",
+  chatDrivenActions: "/chat-driven-actions",
   example: (n: 1 | 2 | 3 | 4 | 5) => `/example-page-${n}`,
 } as const;
 
@@ -64,6 +66,12 @@ export default function App() {
               iconType="boxed_shapes"
               active={pathname === ROUTES.carbonComponents}
               onClick={() => navigate(ROUTES.carbonComponents)}
+            />
+            <VerticalMenuItem
+              title="Chat-driven actions"
+              iconType="message"
+              active={pathname === ROUTES.chatDrivenActions}
+              onClick={() => navigate(ROUTES.chatDrivenActions)}
             />
             <VerticalMenuItem
               title="Quick Pick UI"
@@ -110,6 +118,7 @@ export default function App() {
                 </RouteErrorBoundary>
               }
             />
+            <Route path={ROUTES.chatDrivenActions} element={<ChatDrivenActionsPage />} />
             <Route path={ROUTES.choicePicker} element={<ExamplePage1 />} />
             <Route path="/example-page-1" element={<ExamplePage1 />} />
             <Route path="/example-page-2" element={<ExamplePage2 />} />

@@ -3,9 +3,11 @@ import Box from "carbon-react/lib/components/box";
 import Typography from "carbon-react/lib/components/typography";
 import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import sparkleIcon from "../../assets/sparkle-loading.png";
-import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL } from "./constants";
+import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL } from "./constants";
 import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
+import { CopilotEmailDraftCard } from "./CopilotEmailDraftCard";
+import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import { CopilotQuickPickOverlay } from "./CopilotQuickPickOverlay";
 import type { CopilotChatScenario, CopilotMessage, CopilotQuickPickConfig, CopilotVariant, OpenCanvasIndex } from "./types";
 
@@ -62,7 +64,9 @@ export function CopilotChatMessageList({
   isComposerInert = false,
   onQuickPickExchange,
 }: CopilotChatMessageListProps) {
-  if ((canvasOpen && isMobile) || isFullScreen) {
+  const keepChatVisibleForEmailDraft = hasPendingEmailDraft(messages);
+
+  if (((canvasOpen && isMobile) || isFullScreen) && !keepChatVisibleForEmailDraft) {
     return null;
   }
 
@@ -295,9 +299,12 @@ export function CopilotChatMessageList({
                     wordBreak: "break-word",
                   }}
                 >
-                  <Typography variant="p" marginBottom={msg.cardTitle ? "12px" : 0}>
+                  <Typography variant="p" marginBottom={msg.cardTitle || msg.workflowStepId === "email-invoice-draft" ? "12px" : 0}>
                     {msg.content}
                   </Typography>
+                  {msg.workflowStepId === "email-invoice-draft" ? (
+                    <CopilotEmailDraftCard messages={messages} onSend={onSend} />
+                  ) : null}
                   {msg.cardTitle ? (
                   <div
                     style={{
@@ -373,13 +380,12 @@ export function CopilotChatMessageList({
                     role="group"
                     aria-label="Invoice follow-up actions"
                   >
-                    {INVOICE_FOLLOW_UP_ACTIONS.map(({ label, iconType }) => (
+                    {INVOICE_FOLLOW_UP_ACTIONS.map((label) => (
                       <ButtonNext
                         key={label}
                         variant="default"
                         variantType="secondary"
                         size="small"
-                        iconType={iconType}
                         onClick={() => {
                           if (label === EMAIL_INVOICE_FOLLOW_UP_LABEL) {
                             onSend(EMAIL_INVOICE_FOLLOW_UP_LABEL);
@@ -397,6 +403,30 @@ export function CopilotChatMessageList({
                   </Box>
                 ) : null}
                 {msg.role === "assistant" &&
+                msg.workflowStepId === "email-invoice-confirm" &&
+                !messages.slice(i + 1).some((m) => m.role === "user") ? (
+                  <Box
+                    className="sage-copilot-invoice-follow-up-actions"
+                    display="flex"
+                    flexWrap="wrap"
+                    role="group"
+                    aria-label="Email recipient confirmation"
+                  >
+                    {EMAIL_INVOICE_CONFIRM_ACTIONS.map((label) => (
+                      <ButtonNext
+                        key={label}
+                        variant="default"
+                        variantType="secondary"
+                        size="small"
+                        onClick={() => onSend(USE_CANNY_CAKES_EMAIL_LABEL)}
+                        aria-label={label}
+                      >
+                        {label}
+                      </ButtonNext>
+                    ))}
+                  </Box>
+                ) : null}
+                {msg.role === "assistant" &&
                 msg.workflowStepId === "apply-discount" &&
                 !messages.slice(i + 1).some((m) => m.role === "user") ? (
                   <Box
@@ -406,13 +436,12 @@ export function CopilotChatMessageList({
                     role="group"
                     aria-label="Invoice follow-up actions"
                   >
-                    {POST_DISCOUNT_FOLLOW_UP_ACTIONS.map(({ label, iconType }) => (
+                    {POST_DISCOUNT_FOLLOW_UP_ACTIONS.map((label) => (
                       <ButtonNext
                         key={label}
                         variant="default"
                         variantType="secondary"
                         size="small"
-                        iconType={iconType}
                         onClick={() => onSend(EMAIL_INVOICE_FOLLOW_UP_LABEL)}
                         aria-label={label}
                       >

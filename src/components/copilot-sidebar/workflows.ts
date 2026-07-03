@@ -11,7 +11,10 @@ import type {
 import type { ThreadedChoiceQuestion } from "../ChoicePicker";
 import {
   APPLY_DISCOUNT_FOLLOW_UP_LABEL,
+  CANNY_CAKES_EMAIL,
   EMAIL_INVOICE_FOLLOW_UP_LABEL,
+  SEND_INVOICE_EMAIL_LABEL,
+  USE_CANNY_CAKES_EMAIL_LABEL,
 } from "./constants";
 
 /** Primary demo workflows — shown as welcome suggestion buttons */
@@ -126,7 +129,7 @@ function parseDiscountAnswerBlocks(userBlock: string) {
     .filter(Boolean);
 }
 
-function parseMoneyGBP(value: string): number {
+export function parseMoneyGBP(value: string): number {
   return parseFloat(value.replace(/[£,\s]/g, "")) || 0;
 }
 
@@ -206,12 +209,15 @@ export function applyDiscountToInvoiceDocument(
   };
 }
 
-export function buildInvoiceDiscountAssistantReply(userBlock: string): string {
+export function buildInvoiceDiscountAssistantReply(
+  userBlock: string,
+  invoiceTotalGbp = INVOICE_TOTAL_GBP
+): string {
   if (userBlock.includes("A: No preference")) {
-    return "No discount applied. Invoice SI-2847 remains at £523.14.";
+    return `No discount applied. Invoice SI-2847 remains at ${formatMoneyGBP(invoiceTotalGbp)}.`;
   }
 
-  const parsed = parseInvoiceDiscount(userBlock);
+  const parsed = parseInvoiceDiscount(userBlock, invoiceTotalGbp);
   if (parsed) {
     if (parsed.discountLabel.endsWith("% discount")) {
       const percent = parsed.discountLabel.replace("% discount", "");
@@ -277,6 +283,14 @@ function matchesEmailInvoiceFollowUp(text: string) {
   return normalizeMessage(text) === normalizeMessage(EMAIL_INVOICE_FOLLOW_UP_LABEL);
 }
 
+function matchesUseCannyCakesEmail(text: string) {
+  return normalizeMessage(text) === normalizeMessage(USE_CANNY_CAKES_EMAIL_LABEL);
+}
+
+function matchesSendInvoiceEmail(text: string) {
+  return normalizeMessage(text) === normalizeMessage(SEND_INVOICE_EMAIL_LABEL);
+}
+
 function matchesApplyDiscountFollowUp(text: string) {
   return normalizeMessage(text) === normalizeMessage(APPLY_DISCOUNT_FOLLOW_UP_LABEL);
 }
@@ -319,25 +333,52 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
         }),
       },
       {
-        id: "email-invoice",
-        matchUserMessage: matchesEmailInvoiceFollowUp,
-        buildAssistantMessage: () => ({
-          content:
-            "I've sent invoice SI-2847 to finance@cannycakes.co.uk. They'll receive it shortly.",
-          cardTitle: "Invoice emailed",
-          cardTimestamp: "Today, 4:54 p.m.",
-          workflowId: "create-invoice-canny-cakes",
-          workflowStepId: "email-invoice",
-        }),
-      },
-      {
         id: "apply-discount",
         matchUserMessage: matchesApplyDiscountFollowUp,
         opensQuickPick: INVOICE_DISCOUNT_QUICK_PICK,
       },
+      {
+        id: "email-invoice-confirm",
+        matchUserMessage: matchesEmailInvoiceFollowUp,
+        buildAssistantMessage: () => ({
+          content: `Canny Cakes Ltd already has an email on file. Would you like to use: ${CANNY_CAKES_EMAIL}?`,
+          workflowId: "create-invoice-canny-cakes",
+          workflowStepId: "email-invoice-confirm",
+        }),
+      },
+      {
+        id: "email-invoice-draft",
+        matchUserMessage: matchesUseCannyCakesEmail,
+        buildAssistantMessage: () => ({
+          content:
+            "I've drafted an email for you. Review it below, edit if needed, then send.",
+          workflowId: "create-invoice-canny-cakes",
+          workflowStepId: "email-invoice-draft",
+        }),
+      },
+      {
+        id: "email-invoice-send",
+        matchUserMessage: matchesSendInvoiceEmail,
+        buildAssistantMessage: () => ({
+          content: `I've sent invoice SI-2847 to ${CANNY_CAKES_EMAIL}. They'll receive it shortly.`,
+          workflowId: "create-invoice-canny-cakes",
+          workflowStepId: "email-invoice-send",
+        }),
+      },
     ],
   },
 ];
+
+export function getWorkflowStepIndex(
+  workflowId: CopilotWorkflowId,
+  stepId: string
+): number {
+  const workflow = getWorkflowById(workflowId);
+  if (!workflow) {
+    return -1;
+  }
+  return workflow.steps.findIndex((step) => step.id === stepId);
+}
 
 export function findWorkflowForMessage(text: string): CopilotWorkflowDefinition | undefined {
   return COPILOT_WORKFLOWS.find((workflow) => workflow.matchUserMessage(text));

@@ -9,7 +9,9 @@ import {
   applyDiscountToInvoiceDocument,
   buildInvoiceDiscountAssistantReply,
   findWorkflowForMessage,
+  getWorkflowStepIndex,
   parseInvoiceDiscount,
+  parseMoneyGBP,
   resolveWorkflowStep,
   startWorkflow,
   workflowHasMoreSteps,
@@ -332,17 +334,25 @@ export function useCopilotChat(
   };
 
   const handleQuickPickExchange = (userBlock: string, defaultAssistantReply: string) => {
-    let assistantReply = defaultAssistantReply;
     const isInvoiceDiscount = activeQuickPick?.id === "invoice-discount";
-
-    if (isInvoiceDiscount) {
-      assistantReply = buildInvoiceDiscountAssistantReply(userBlock);
-    }
-
+    const invoiceMessage = messages.find(
+      (message) =>
+        message.role === "assistant" &&
+        message.workflowStepId === "show-created-invoice" &&
+        message.invoiceDocument
+    );
+    const invoiceTotalGbp = invoiceMessage?.invoiceDocument
+      ? parseMoneyGBP(invoiceMessage.invoiceDocument.total)
+      : undefined;
     const discountApplied =
-      isInvoiceDiscount && parseInvoiceDiscount(userBlock) !== null;
+      isInvoiceDiscount &&
+      parseInvoiceDiscount(userBlock, invoiceTotalGbp) !== null;
 
     setMessages((prev) => {
+      const assistantReply = isInvoiceDiscount
+        ? buildInvoiceDiscountAssistantReply(userBlock, invoiceTotalGbp)
+        : defaultAssistantReply;
+
       const updatedMessages = prev.map((message) => {
         if (
           message.role === "assistant" &&
@@ -354,10 +364,10 @@ export function useCopilotChat(
           if (!updatedInvoice) {
             return message;
           }
+          // Update canvas data only — keep the original chat total as historical context
           return {
             ...message,
             invoiceDocument: updatedInvoice,
-            content: `I've created sales invoice SI-2847 for Canny Cakes Ltd. The total is ${updatedInvoice.total} including VAT.`,
           };
         }
         return message;
@@ -384,6 +394,19 @@ export function useCopilotChat(
       if (typeof canvasIndex === "number") {
         setIsCanvasLoading(true);
         window.setTimeout(() => setIsCanvasLoading(false), 2000);
+      }
+
+      if (discountApplied) {
+        const applyDiscountStepIndex = getWorkflowStepIndex(
+          "create-invoice-canny-cakes",
+          "apply-discount"
+        );
+        if (applyDiscountStepIndex >= 0) {
+          setActiveWorkflow({
+            workflowId: "create-invoice-canny-cakes",
+            stepIndex: applyDiscountStepIndex,
+          });
+        }
       }
     }
 

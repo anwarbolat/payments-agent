@@ -12,6 +12,7 @@ import { CopilotGettingStartedCanvas } from "./CopilotGettingStartedCanvas";
 import { CopilotDataCanvas } from "./CopilotDataCanvas";
 import { CopilotInvoiceCanvas } from "./CopilotInvoiceCanvas";
 import { useCopilotChat } from "./useCopilotChat";
+import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import type { CopilotVariant, CopilotChatScenario } from "./types";
 
 type CopilotChatSidebarProps = {
@@ -48,6 +49,8 @@ export function CopilotChatSidebar({
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
     (dataMessage?.invoices || dataMessage?.profitChartData);
+
+  const keepChatVisibleForEmailDraft = hasPendingEmailDraft(chat.messages);
 
   return (
     <Sidebar
@@ -151,7 +154,8 @@ export function CopilotChatSidebar({
             position: "relative",
           }}
         >
-          {!(chat.canvasOpen && chat.isMobile) && !chat.isFullScreen && (
+          {(!(chat.canvasOpen && chat.isMobile) && !chat.isFullScreen) ||
+          keepChatVisibleForEmailDraft ? (
             <CopilotChatMessageList
               variant={variant}
               messages={chat.messages}
@@ -178,7 +182,7 @@ export function CopilotChatSidebar({
               isComposerInert={chat.isComposerInert}
               onQuickPickExchange={chat.handleQuickPickExchange}
             />
-          )}
+          ) : null}
 
           {chat.openCanvasIndex === "getting-started" && (
             <CopilotGettingStartedCanvas

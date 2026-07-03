@@ -32,12 +32,20 @@ export const COPILOT_TEXTAREA_ID = "copilot-question-textarea";
 export const EMAIL_INVOICE_FOLLOW_UP_LABEL = "Email invoice";
 export const APPLY_DISCOUNT_FOLLOW_UP_LABEL = "Apply discount";
 
+/** Canny Cakes billing email — used in the email-invoice confirmation step */
+export const CANNY_CAKES_EMAIL = "finance@cannycakes.co.uk";
+export const USE_CANNY_CAKES_EMAIL_LABEL = `Use ${CANNY_CAKES_EMAIL}`;
+
+/** Shown after Copilot asks whether to use the email on file */
+export const EMAIL_INVOICE_CONFIRM_ACTIONS = [USE_CANNY_CAKES_EMAIL_LABEL] as const;
+
+/** Send action on the drafted invoice email preview */
+export const SEND_INVOICE_EMAIL_LABEL = "Send email";
+
 export const INVOICE_FOLLOW_UP_ACTIONS = [
-  { label: EMAIL_INVOICE_FOLLOW_UP_LABEL, iconType: "email" as const },
-  { label: APPLY_DISCOUNT_FOLLOW_UP_LABEL, iconType: "percentage_boxed" as const },
-];
+  EMAIL_INVOICE_FOLLOW_UP_LABEL,
+  APPLY_DISCOUNT_FOLLOW_UP_LABEL,
+] as const;
 
 /** Shown on the assistant reply after a discount is applied */
-export const POST_DISCOUNT_FOLLOW_UP_ACTIONS = [
-  { label: EMAIL_INVOICE_FOLLOW_UP_LABEL, iconType: "email" as const },
-];
+export const POST_DISCOUNT_FOLLOW_UP_ACTIONS = [EMAIL_INVOICE_FOLLOW_UP_LABEL] as const;
