@@ -115,8 +115,8 @@ export function CopilotEmailDraftCard({
         >
           <Icon
             type="attach"
-            fontSize="small"
-            aria-hidden="true"
+            size="small"
+            aria-hidden={true}
             className="sage-copilot-email-draft__attachment-icon"
           />
           {attachmentNames.map((attachmentName, index) => (
