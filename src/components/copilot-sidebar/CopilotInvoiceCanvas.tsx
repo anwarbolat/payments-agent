@@ -439,7 +439,7 @@ export function CopilotInvoiceCanvas({
                         <FileInput
                           id={`invoice-attachment-${invoice.invoiceNumber}`}
                           label="Attach files"
-                          inputHint="PDF, PNG or JPG up to 2MB (saved locally for demo)"
+                          inputHint="PDF, PNG or JPG up to 2MB"
                           buttonText="Select file"
                           dragAndDropText="or drag and drop your file"
                           accept=".pdf,.png,.jpg,.jpeg"

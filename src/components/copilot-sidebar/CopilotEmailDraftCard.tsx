@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import Box from "carbon-react/lib/components/box";
 import Typography from "carbon-react/lib/components/typography";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
+import Icon from "carbon-react/lib/components/icon";
 import Link from "carbon-react/lib/components/link";
 import { SEND_INVOICE_EMAIL_LABEL } from "./constants";
 import {
-  buildInvoiceEmailDraft,
-  findLatestInvoiceDocument,
+  findPendingEmailDraft,
   hasPendingEmailDraft,
 } from "./invoiceEmailDraft";
 import type { CopilotMessage } from "./types";
@@ -20,10 +20,9 @@ export function CopilotEmailDraftCard({
   messages,
   onSend,
 }: CopilotEmailDraftCardProps) {
-  const invoiceDocument = findLatestInvoiceDocument(messages);
   const initialDraft = useMemo(
-    () => (invoiceDocument ? buildInvoiceEmailDraft(invoiceDocument) : null),
-    [invoiceDocument]
+    () => findPendingEmailDraft(messages),
+    [messages]
   );
   const [subject, setSubject] = useState(initialDraft?.subject ?? "");
   const [body, setBody] = useState(initialDraft?.body ?? "");
@@ -40,6 +39,8 @@ export function CopilotEmailDraftCard({
   }
 
   const canSendEmail = hasPendingEmailDraft(messages);
+  const attachmentNames =
+    initialDraft.attachmentNames ?? [initialDraft.attachmentName];
 
   const handleSend = () => {
     if (!canSendEmail) {
@@ -52,7 +53,7 @@ export function CopilotEmailDraftCard({
     <Box
       className="sage-copilot-email-draft"
       role="region"
-      aria-label="Drafted invoice email"
+      aria-label="Drafted email"
       marginTop="12px"
     >
       <Box className="sage-copilot-email-draft__meta">
@@ -90,7 +91,7 @@ export function CopilotEmailDraftCard({
             aria-label="Email body"
             value={body}
             onChange={(event) => setBody(event.target.value)}
-            rows={7}
+            rows={9}
           />
         ) : (
           <Typography variant="p" margin={0} className="sage-copilot-email-draft__readonly-body">
@@ -106,16 +107,36 @@ export function CopilotEmailDraftCard({
         justifyContent="space-between"
         flexWrap="wrap"
       >
-        <Link
-          className="sage-copilot-email-draft__attachment-link"
-          icon="attach"
-          iconAlign="left"
-          underline="always"
-          ariaLabel={`Attachment ${initialDraft.attachmentName}`}
-          onClick={(event) => event.preventDefault()}
+        <Box
+          className="sage-copilot-email-draft__attachments"
+          display="flex"
+          alignItems="center"
+          flexWrap="wrap"
         >
-          {initialDraft.attachmentName}
-        </Link>
+          <Icon
+            type="attach"
+            fontSize="small"
+            aria-hidden="true"
+            className="sage-copilot-email-draft__attachment-icon"
+          />
+          {attachmentNames.map((attachmentName, index) => (
+            <span key={attachmentName} className="sage-copilot-email-draft__attachment-item">
+              {index > 0 ? (
+                <span className="sage-copilot-email-draft__attachment-separator" aria-hidden>
+                  ,{" "}
+                </span>
+              ) : null}
+              <Link
+                className="sage-copilot-email-draft__attachment-link"
+                underline="always"
+                ariaLabel={`Attachment ${attachmentName}`}
+                onClick={(event) => event.preventDefault()}
+              >
+                {attachmentName}
+              </Link>
+            </span>
+          ))}
+        </Box>
 
         {canSendEmail ? (
           <ButtonNext

@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import {
   GETTING_STARTED_CANVAS_TITLE,
   COPILOT_TEXTAREA_ID,
+  REMINDER_INVOICE_IDS,
+  SEND_INVOICE_REMINDERS_LABEL,
 } from "./constants";
 import { CANVAS_VIEWS, WELCOME_PROMPT_OPTIONS } from "./mockData";
 import {
@@ -44,6 +46,9 @@ export function useCopilotChat(
     () => chatSidebarOpen && isQuickPickScenario
   );
   const [activeQuickPick, setActiveQuickPick] = useState<CopilotQuickPickConfig | null>(null);
+  const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<Set<string>>(
+    () => new Set()
+  );
 
   const latestOpenBtnRef = useRef<ButtonHandle>(null);
   const chatScrollRef = useRef<HTMLDivElement>(null);
@@ -138,6 +143,52 @@ export function useCopilotChat(
     }
   }, [messages.length, isWaitingForResponse]);
 
+  useEffect(() => {
+    if (typeof openCanvasIndex !== "number") {
+      setSelectedInvoiceIds(new Set());
+      return;
+    }
+
+    const canvasMessage = messages[openCanvasIndex];
+    if (!canvasMessage?.invoices) {
+      setSelectedInvoiceIds(new Set());
+      return;
+    }
+
+    const validIds = new Set(canvasMessage.invoices.map((invoice) => invoice.id));
+    setSelectedInvoiceIds((previous) => {
+      const next = new Set([...previous].filter((id) => validIds.has(id)));
+      return next.size === previous.size ? previous : next;
+    });
+  }, [openCanvasIndex, messages]);
+
+  const toggleInvoiceSelection = (invoiceId: string, checked: boolean) => {
+    setSelectedInvoiceIds((previous) => {
+      const next = new Set(previous);
+      if (checked) {
+        next.add(invoiceId);
+      } else {
+        next.delete(invoiceId);
+      }
+      return next;
+    });
+  };
+
+  const toggleAllInvoiceSelection = (invoiceIds: string[], checked: boolean) => {
+    setSelectedInvoiceIds(checked ? new Set(invoiceIds) : new Set());
+  };
+
+  const removeSelectedInvoice = (invoiceId: string) => {
+    setSelectedInvoiceIds((previous) => {
+      if (!previous.has(invoiceId)) {
+        return previous;
+      }
+      const next = new Set(previous);
+      next.delete(invoiceId);
+      return next;
+    });
+  };
+
   const handleChatScroll = () => {
     const el = chatScrollRef.current;
     if (!el) return;
@@ -174,6 +225,7 @@ export function useCopilotChat(
     setActiveWorkflow(null);
     setOpenCanvasIndex(null);
     setIsCanvasExpanded(false);
+    setSelectedInvoiceIds(new Set());
     setWelcomeSuggestionsKey((k) => k + 1);
     setQuickPickOpen(false);
     setActiveQuickPick(null);
@@ -195,22 +247,34 @@ export function useCopilotChat(
     const fromSuggestion = typeof messageOverride === "string";
     const text = fromSuggestion ? messageOverride : question;
     const trimmed = text.trim();
-    if (!trimmed) return;
+    const selectedIds = [...selectedInvoiceIds];
+
+    if (!trimmed && selectedIds.length === 0) return;
+
+    const content =
+      trimmed ||
+      (selectedIds.length === REMINDER_INVOICE_IDS.length &&
+      REMINDER_INVOICE_IDS.every((id) => selectedIds.includes(id))
+        ? SEND_INVOICE_REMINDERS_LABEL
+        : selectedIds.length === 1
+        ? `Chase invoice ${selectedIds[0]}`
+        : `Chase invoices ${selectedIds.join(", ")}`);
 
     setMessages((prev) => [
       ...prev,
       {
         role: "user",
-        content: trimmed,
+        content,
       },
     ]);
     setQuestion("");
+
     setIsWaitingForResponse(true);
     setLoadingPhase(0);
     window.setTimeout(() => setLoadingPhase(1), 1000);
     window.setTimeout(() => setLoadingPhase(2), 2000);
 
-    if (trimmed === "Learn more about Sage Copilot") {
+    if (content === "Learn more about Sage Copilot") {
       window.setTimeout(() => {
         setMessages((prev) => [
           ...prev,
@@ -235,17 +299,21 @@ export function useCopilotChat(
     const workflowAtSend = activeWorkflow;
 
     window.setTimeout(() => {
-      const matchedWorkflow = findWorkflowForMessage(trimmed);
+      const matchedWorkflow = findWorkflowForMessage(content);
       const workflowResult =
         workflowAtSend &&
         workflowHasMoreSteps(workflowAtSend.workflowId, workflowAtSend.stepIndex)
-          ? resolveWorkflowStep(workflowAtSend, trimmed)
+          ? resolveWorkflowStep(workflowAtSend, content)
           : matchedWorkflow
-          ? startWorkflow(matchedWorkflow, trimmed)
+          ? startWorkflow(matchedWorkflow, content)
           : null;
 
       if (workflowResult) {
         setActiveWorkflow(workflowResult.nextWorkflowState);
+
+        if (workflowResult.assistantMessage?.emailDraft) {
+          setSelectedInvoiceIds(new Set());
+        }
 
         if (workflowResult.assistantMessage) {
           setMessages((prev) => {
@@ -454,5 +522,9 @@ export function useCopilotChat(
     activeQuickPick,
     isComposerInert,
     handleQuickPickExchange,
+    selectedInvoiceIds,
+    toggleInvoiceSelection,
+    toggleAllInvoiceSelection,
+    removeSelectedInvoice,
   };
 }

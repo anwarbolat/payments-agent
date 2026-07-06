@@ -13,9 +13,12 @@ import {
   APPLY_DISCOUNT_FOLLOW_UP_LABEL,
   CANNY_CAKES_EMAIL,
   EMAIL_INVOICE_FOLLOW_UP_LABEL,
+  REMINDER_INVOICE_IDS,
   SEND_INVOICE_EMAIL_LABEL,
+  SEND_INVOICE_REMINDERS_LABEL,
   USE_CANNY_CAKES_EMAIL_LABEL,
 } from "./constants";
+import { buildInvoiceReminderEmailDraft } from "./invoiceEmailDraft";
 
 /** Primary demo workflows — shown as welcome suggestion buttons */
 export const FEATURED_WORKFLOW_PROMPTS = [
@@ -252,6 +255,50 @@ const OUTSTANDING_INVOICES_LAST_MONTH: Omit<CopilotMessage, "role"> = {
   totalRecords: 24,
 };
 
+/** Demo prompt after emailing SI-2847 — opens customer outstanding invoices on canvas */
+export const CUSTOMER_OUTSTANDING_INVOICES_PROMPT =
+  "Can you show me all outstanding invoices for this customer";
+
+const CANNY_CAKES_OUTSTANDING_INVOICES: Omit<CopilotMessage, "role"> = {
+  content:
+    "Canny Cakes Ltd has 3 outstanding invoices, totalling £1,138.64.",
+  cardTitle: "Outstanding invoices for Canny Cakes Ltd",
+  cardTimestamp: "Today, 4:56 p.m.",
+  canvasTitle: "Outstanding invoices for Canny Cakes Ltd",
+  invoices: [
+    {
+      id: "SI-2847",
+      date: "02/07/2026",
+      customer: "Canny Cakes Ltd",
+      total: "£523.14",
+      outstanding: "£523.14",
+      issued: "Yes",
+      status: "Unpaid",
+    },
+    {
+      id: "SI-2612",
+      date: "18/06/2026",
+      customer: "Canny Cakes Ltd",
+      total: "£412.00",
+      outstanding: "£412.00",
+      issued: "Yes",
+      status: "Unpaid",
+      daysOverdue: 7,
+    },
+    {
+      id: "SI-2491",
+      date: "04/06/2026",
+      customer: "Canny Cakes Ltd",
+      total: "£203.50",
+      outstanding: "£203.50",
+      issued: "Yes",
+      status: "Unpaid",
+      daysOverdue: 18,
+    },
+  ],
+  totalRecords: 3,
+};
+
 function normalizeMessage(text: string) {
   return text.trim().toLowerCase();
 }
@@ -293,6 +340,34 @@ function matchesSendInvoiceEmail(text: string) {
 
 function matchesApplyDiscountFollowUp(text: string) {
   return normalizeMessage(text) === normalizeMessage(APPLY_DISCOUNT_FOLLOW_UP_LABEL);
+}
+
+function matchesCustomerOutstandingInvoices(text: string) {
+  const normalized = normalizeMessage(text);
+  if (normalized === normalizeMessage(CUSTOMER_OUTSTANDING_INVOICES_PROMPT)) {
+    return true;
+  }
+  return (
+    (normalized.includes("outstanding") || normalized.includes("unpaid")) &&
+    normalized.includes("invoice") &&
+    (normalized.includes("this customer") ||
+      normalized.includes("canny cakes") ||
+      normalized.includes("for customer"))
+  );
+}
+
+function matchesSendInvoiceReminders(text: string) {
+  const normalized = normalizeMessage(text);
+  if (normalized === normalizeMessage(SEND_INVOICE_REMINDERS_LABEL)) {
+    return true;
+  }
+  return (
+    normalized.includes("reminder") &&
+    normalized.includes("invoice") &&
+    (normalized.includes("these 2") ||
+      normalized.includes("these two") ||
+      normalized.includes("2 invoice"))
+  );
 }
 
 /** Ordered workflow definitions — add steps to each array as the flows grow */
@@ -361,6 +436,36 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
         matchUserMessage: matchesSendInvoiceEmail,
         buildAssistantMessage: () => ({
           content: `I've sent invoice SI-2847 to ${CANNY_CAKES_EMAIL}. They'll receive it shortly.`,
+          workflowId: "create-invoice-canny-cakes",
+          workflowStepId: "email-invoice-send",
+        }),
+      },
+      {
+        id: "show-customer-outstanding-invoices",
+        matchUserMessage: matchesCustomerOutstandingInvoices,
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          ...CANNY_CAKES_OUTSTANDING_INVOICES,
+          workflowId: "create-invoice-canny-cakes",
+          workflowStepId: "show-customer-outstanding-invoices",
+        }),
+      },
+      {
+        id: "invoice-reminder-draft",
+        matchUserMessage: matchesSendInvoiceReminders,
+        buildAssistantMessage: () => ({
+          content:
+            "I've drafted an email for you. Review it below, edit if needed, then send.",
+          workflowId: "create-invoice-canny-cakes",
+          workflowStepId: "email-invoice-draft",
+          emailDraft: buildInvoiceReminderEmailDraft([...REMINDER_INVOICE_IDS]),
+        }),
+      },
+      {
+        id: "invoice-reminder-send",
+        matchUserMessage: matchesSendInvoiceEmail,
+        buildAssistantMessage: () => ({
+          content: `I've sent the payment reminder to ${CANNY_CAKES_EMAIL} for invoices SI-2612 and SI-2491. They should receive it shortly.`,
           workflowId: "create-invoice-canny-cakes",
           workflowStepId: "email-invoice-send",
         }),

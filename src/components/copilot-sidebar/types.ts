@@ -53,6 +53,8 @@ export type InvoiceRow = {
   outstanding: string;
   issued: string;
   status: string;
+  /** Days past due date; omit when not overdue */
+  daysOverdue?: number;
 };
 
 export type InvoiceLineItem = {
@@ -97,6 +99,8 @@ export type InvoiceDocument = {
   notes?: string;
 };
 
+import type { InvoiceEmailDraft } from "./invoiceEmailDraft";
+
 export type CopilotMessage = {
   role: "user" | "assistant";
   content: string;
@@ -110,9 +114,16 @@ export type CopilotMessage = {
   invoiceDocument?: InvoiceDocument;
   workflowId?: CopilotWorkflowId;
   workflowStepId?: string;
+  /** Pre-built email draft for the email-invoice-draft step (e.g. payment reminders) */
+  emailDraft?: InvoiceEmailDraft;
 };
 
 export type OpenCanvasIndex = number | "getting-started" | null;
+
+export type CopilotComposerPill = {
+  id: string;
+  label: string;
+};
 
 export type CopilotChatComposerProps = {
   question: string;
@@ -125,6 +136,9 @@ export type CopilotChatComposerProps = {
   ariaLabelledBy?: string;
   /** Landing screen: split layout (field above, actions below) even before text wraps */
   defaultMultilineLayout?: boolean;
+  /** Invoice (or other) context pills shown inside the composer field */
+  composerPills?: CopilotComposerPill[];
+  onRemoveComposerPill?: (pillId: string) => void;
 };
 
 export type CopilotSidebarsProps = {

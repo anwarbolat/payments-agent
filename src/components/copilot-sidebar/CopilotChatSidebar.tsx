@@ -6,6 +6,7 @@ import {
   ActionPopover,
   ActionPopoverItem,
 } from "carbon-react/lib/components/action-popover";
+import { useMemo } from "react";
 import copilotLogo from "../../assets/copilot-logo.png";
 import { CopilotChatMessageList } from "./CopilotChatMessageList";
 import { CopilotGettingStartedCanvas } from "./CopilotGettingStartedCanvas";
@@ -51,6 +52,17 @@ export function CopilotChatSidebar({
     (dataMessage?.invoices || dataMessage?.profitChartData);
 
   const keepChatVisibleForEmailDraft = hasPendingEmailDraft(chat.messages);
+
+  const composerPills = useMemo(() => {
+    if (!dataMessage?.invoices || chat.selectedInvoiceIds.size === 0) {
+      return [];
+    }
+
+    return [...chat.selectedInvoiceIds].map((invoiceId) => ({
+      id: invoiceId,
+      label: invoiceId,
+    }));
+  }, [chat.selectedInvoiceIds, dataMessage?.invoices]);
 
   return (
     <Sidebar
@@ -181,6 +193,8 @@ export function CopilotChatSidebar({
               activeQuickPick={chat.activeQuickPick}
               isComposerInert={chat.isComposerInert}
               onQuickPickExchange={chat.handleQuickPickExchange}
+              composerPills={composerPills}
+              onRemoveComposerPill={chat.removeSelectedInvoice}
             />
           ) : null}
 
@@ -225,6 +239,9 @@ export function CopilotChatSidebar({
               isCanvasLoading={chat.isCanvasLoading}
               pagerPage={chat.pagerPage}
               onPagerChange={chat.setPagerPage}
+              selectedInvoiceIds={chat.selectedInvoiceIds}
+              onToggleInvoiceSelection={chat.toggleInvoiceSelection}
+              onToggleAllInvoiceSelection={chat.toggleAllInvoiceSelection}
               onBackToChat={() => chat.setOpenCanvasIndex(null)}
               onMinimise={() => chat.setIsCanvasExpanded(false)}
               onExpand={() => chat.setIsCanvasExpanded(true)}

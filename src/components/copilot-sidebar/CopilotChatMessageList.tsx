@@ -9,7 +9,7 @@ import { CopilotDisclaimer } from "./CopilotDisclaimer";
 import { CopilotEmailDraftCard } from "./CopilotEmailDraftCard";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import { CopilotQuickPickOverlay } from "./CopilotQuickPickOverlay";
-import type { CopilotChatScenario, CopilotMessage, CopilotQuickPickConfig, CopilotVariant, OpenCanvasIndex } from "./types";
+import type { CopilotChatScenario, CopilotComposerPill, CopilotMessage, CopilotQuickPickConfig, CopilotVariant, OpenCanvasIndex } from "./types";
 
 type CopilotChatMessageListProps = {
   variant: CopilotVariant;
@@ -36,6 +36,8 @@ type CopilotChatMessageListProps = {
   activeQuickPick?: CopilotQuickPickConfig | null;
   isComposerInert?: boolean;
   onQuickPickExchange?: (userBlock: string, assistantReply: string) => void;
+  composerPills?: CopilotComposerPill[];
+  onRemoveComposerPill?: (pillId: string) => void;
 };
 
 export function CopilotChatMessageList({
@@ -63,6 +65,8 @@ export function CopilotChatMessageList({
   activeQuickPick = null,
   isComposerInert = false,
   onQuickPickExchange,
+  composerPills = [],
+  onRemoveComposerPill,
 }: CopilotChatMessageListProps) {
   const keepChatVisibleForEmailDraft = hasPendingEmailDraft(messages);
 
@@ -514,6 +518,8 @@ export function CopilotChatMessageList({
               isCanvasLoading={isCanvasLoading}
               textareaId={COPILOT_TEXTAREA_ID}
               ariaLabel="Message to Sage Copilot"
+              composerPills={composerPills}
+              onRemoveComposerPill={onRemoveComposerPill}
             />
             <Box className="sage-copilot-chat-footer__disclaimer">
               <CopilotDisclaimer />

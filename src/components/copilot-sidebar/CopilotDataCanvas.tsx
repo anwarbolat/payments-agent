@@ -9,10 +9,12 @@ import {
   FlatTableBody,
   FlatTableRow,
   FlatTableCell,
+  FlatTableCheckbox,
 } from "carbon-react/lib/components/flat-table";
 import Pager from "carbon-react/lib/components/pager";
 import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import { ResponsiveLine } from "@nivo/line";
+import { useMemo } from "react";
 import type { CopilotMessage } from "./types";
 
 type CopilotDataCanvasProps = {
@@ -23,6 +25,9 @@ type CopilotDataCanvasProps = {
   isCanvasLoading: boolean;
   pagerPage: number;
   onPagerChange: (page: number) => void;
+  selectedInvoiceIds: Set<string>;
+  onToggleInvoiceSelection: (invoiceId: string, checked: boolean) => void;
+  onToggleAllInvoiceSelection: (invoiceIds: string[], checked: boolean) => void;
   onBackToChat: () => void;
   onMinimise: () => void;
   onExpand: () => void;
@@ -37,11 +42,27 @@ export function CopilotDataCanvas({
   isCanvasLoading,
   pagerPage,
   onPagerChange,
+  selectedInvoiceIds,
+  onToggleInvoiceSelection,
+  onToggleAllInvoiceSelection,
   onBackToChat,
   onMinimise,
   onExpand,
   onHide,
 }: CopilotDataCanvasProps) {
+  const invoiceIds = useMemo(
+    () => message.invoices?.map((invoice) => invoice.id) ?? [],
+    [message.invoices]
+  );
+
+  const allInvoicesSelected =
+    invoiceIds.length > 0 &&
+    invoiceIds.every((invoiceId) => selectedInvoiceIds.has(invoiceId));
+
+  const toggleAllInvoiceSelection = (checked: boolean) => {
+    onToggleAllInvoiceSelection(invoiceIds, checked);
+  };
+
   return (
     <div
       style={{
@@ -245,6 +266,14 @@ export function CopilotDataCanvas({
                 </div>
               ) : (
                 <>
+                  <div className="sage-copilot-invoice-selection-labels">
+                    <span id="select-all-outstanding-invoices-label">Select all invoices</span>
+                    {message.invoices?.map((inv) => (
+                      <span key={inv.id} id={`select-invoice-${inv.id}-label`}>
+                        Select invoice {inv.id}
+                      </span>
+                    ))}
+                  </div>
                   <FlatTable
                     caption={message.canvasTitle}
                     hasStickyHead
@@ -253,11 +282,21 @@ export function CopilotDataCanvas({
                   >
                     <FlatTableHead>
                       <FlatTableRow>
+                        <FlatTableCheckbox
+                          as="th"
+                          checked={allInvoicesSelected}
+                          onChange={(event) =>
+                            toggleAllInvoiceSelection(event.target.checked)
+                          }
+                          ariaLabelledBy="select-all-outstanding-invoices-label"
+                          id="select-all-outstanding-invoices"
+                        />
                         <FlatTableHeader>Invoice No</FlatTableHeader>
                         <FlatTableHeader>Invoice Date</FlatTableHeader>
                         <FlatTableHeader>Customer</FlatTableHeader>
                         <FlatTableHeader>Total</FlatTableHeader>
                         <FlatTableHeader>Outstanding</FlatTableHeader>
+                        <FlatTableHeader align="right">Days overdue</FlatTableHeader>
                         <FlatTableHeader>Issued</FlatTableHeader>
                         <FlatTableHeader>Status</FlatTableHeader>
                       </FlatTableRow>
@@ -265,6 +304,15 @@ export function CopilotDataCanvas({
                     <FlatTableBody>
                       {message.invoices!.map((inv) => (
                         <FlatTableRow key={inv.id}>
+                          <FlatTableCheckbox
+                            as="td"
+                            checked={selectedInvoiceIds.has(inv.id)}
+                            onChange={(event) =>
+                              onToggleInvoiceSelection(inv.id, event.target.checked)
+                            }
+                            ariaLabelledBy={`select-invoice-${inv.id}-label`}
+                            id={`select-invoice-${inv.id}`}
+                          />
                           <FlatTableCell>
                             <Link href="#" ariaLabel={`View invoice ${inv.id}`}>{inv.id}</Link>
                           </FlatTableCell>
@@ -272,6 +320,11 @@ export function CopilotDataCanvas({
                           <FlatTableCell>{inv.customer}</FlatTableCell>
                           <FlatTableCell>{inv.total}</FlatTableCell>
                           <FlatTableCell>{inv.outstanding}</FlatTableCell>
+                          <FlatTableCell align="right">
+                            {inv.daysOverdue != null && inv.daysOverdue > 0
+                              ? inv.daysOverdue
+                              : "—"}
+                          </FlatTableCell>
                           <FlatTableCell>{inv.issued}</FlatTableCell>
                           <FlatTableCell>{inv.status}</FlatTableCell>
                         </FlatTableRow>

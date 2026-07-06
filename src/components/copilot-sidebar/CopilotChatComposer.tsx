@@ -7,6 +7,7 @@ import {
 } from "react";
 import Box from "carbon-react/lib/components/box";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
+import Pill from "carbon-react/lib/components/pill";
 import Textarea from "carbon-react/lib/components/textarea";
 import Tooltip from "carbon-react/lib/components/tooltip";
 import { useCopilotSpeechRecognition } from "../../hooks/useCopilotSpeechRecognition";
@@ -30,6 +31,8 @@ export function CopilotChatComposer({
   ariaLabel,
   ariaLabelledBy,
   defaultMultilineLayout = false,
+  composerPills = [],
+  onRemoveComposerPill,
 }: CopilotChatComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [isMultilineLayout, setIsMultilineLayout] = useState(defaultMultilineLayout);
@@ -105,11 +108,33 @@ export function CopilotChatComposer({
       Math.min(maxScrollPx, sectionMax)
     );
     el.style.height = `${next}px`;
-  }, [question, isWaitingForResponse, defaultMultilineLayout]);
+  }, [question, isWaitingForResponse, defaultMultilineLayout, composerPills.length]);
 
-  const canSend = !inputLocked && question.trim().length > 0;
+  const hasPills = composerPills.length > 0;
+
+  const canSend =
+    !inputLocked &&
+    (question.trim().length > 0 || composerPills.length > 0);
 
   const handleKeyDown = (e: KeyboardEvent) => {
+    if (
+      e.key === "Backspace" &&
+      composerPills.length > 0 &&
+      onRemoveComposerPill
+    ) {
+      const el = textareaRef.current;
+      if (
+        el &&
+        question.length === 0 &&
+        el.selectionStart === 0 &&
+        el.selectionEnd === 0
+      ) {
+        e.preventDefault();
+        onRemoveComposerPill(composerPills[composerPills.length - 1].id);
+        return;
+      }
+    }
+
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       if (canSend) {
@@ -168,30 +193,55 @@ export function CopilotChatComposer({
         className={`sage-copilot-chat-composer${
           inputLocked ? " sage-copilot-chat-composer--disabled" : ""
         }${isMultilineLayout ? " sage-copilot-chat-composer--multiline" : ""}${
-          defaultMultilineLayout ? " sage-copilot-chat-composer--landing" : ""
-        }`}
+          hasPills ? " sage-copilot-chat-composer--has-pills" : ""
+        }${defaultMultilineLayout ? " sage-copilot-chat-composer--landing" : ""}`}
       >
         <div className="sage-copilot-chat-composer__input-section">
           <div className="sage-copilot-chat-composer__field">
-            <Textarea
-              ref={textareaRef}
-              id={textareaId}
-              aria-label={ariaLabelledBy ? undefined : ariaLabel}
-              aria-labelledby={ariaLabelledBy}
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Ask Copilot a question"
-              rows={1}
-              expandable={false}
-              hideBorders
-              disabled={inputLocked}
-              minHeight={
-                defaultMultilineLayout
-                  ? COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX
-                  : undefined
-              }
-            />
+            <div className="sage-copilot-chat-composer__field-inner">
+              {hasPills ? (
+                <div
+                  className="sage-copilot-chat-composer__pills"
+                  role="list"
+                  aria-label="Selected items"
+                >
+                  {composerPills.map((pill) => (
+                    <Pill
+                      key={pill.id}
+                      pillRole="tag"
+                      size="S"
+                      onDelete={() => onRemoveComposerPill?.(pill.id)}
+                      ariaLabelOfRemoveButton={`Remove ${pill.label}`}
+                    >
+                      {pill.label}
+                    </Pill>
+                  ))}
+                </div>
+              ) : null}
+              <div className="sage-copilot-chat-composer__textarea-wrap">
+                <Textarea
+                  ref={textareaRef}
+                  id={textareaId}
+                  aria-label={ariaLabelledBy ? undefined : ariaLabel}
+                  aria-labelledby={ariaLabelledBy}
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder={
+                    composerPills.length > 0 ? "" : "Ask Copilot a question"
+                  }
+                  rows={1}
+                  expandable={false}
+                  hideBorders
+                  disabled={inputLocked}
+                  minHeight={
+                    defaultMultilineLayout
+                      ? COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX
+                      : undefined
+                  }
+                />
+              </div>
+            </div>
           </div>
           {!isMultilineLayout && actions}
         </div>

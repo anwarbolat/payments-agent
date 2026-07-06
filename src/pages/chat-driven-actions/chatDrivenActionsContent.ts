@@ -84,6 +84,7 @@ export const INVOICE_FLOW_STEPS = [
   "User clicks Email invoice → Copilot confirms email on file (finance@cannycakes.co.uk)",
   "User confirms recipient → drafted email preview with Edit and Send",
   "User sends email → outcome narrated in chat",
+  "User asks for outstanding invoices for this customer → canvas table (Canny Cakes Ltd)",
 ] as const;
 
 export const NEXT_REFINEMENTS = [

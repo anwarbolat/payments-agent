@@ -42,6 +42,11 @@ export const EMAIL_INVOICE_CONFIRM_ACTIONS = [USE_CANNY_CAKES_EMAIL_LABEL] as co
 /** Send action on the drafted invoice email preview */
 export const SEND_INVOICE_EMAIL_LABEL = "Send email";
 
+/** Pill-only send when SI-2612 and SI-2491 are selected on the outstanding invoices canvas */
+export const SEND_INVOICE_REMINDERS_LABEL = "Send a reminder for these 2 invoices";
+
+export const REMINDER_INVOICE_IDS = ["SI-2612", "SI-2491"] as const;
+
 export const INVOICE_FOLLOW_UP_ACTIONS = [
   EMAIL_INVOICE_FOLLOW_UP_LABEL,
   APPLY_DISCOUNT_FOLLOW_UP_LABEL,

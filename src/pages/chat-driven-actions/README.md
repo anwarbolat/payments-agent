@@ -38,5 +38,6 @@ Nav: **Chat-driven actions** in the left sidebar
 
 ## Change log
 
-- 2026-07-03 — Added drafted email preview with edit and send actions before invoice is sent
+- 2026-07-06 — Outstanding invoice canvas table adds row selection checkboxes for chat-driven bulk actions
+- 2026-07-06 — Added post-send step: outstanding invoices for Canny Cakes Ltd opens on canvas
 - 2026-07-03 — Initial page created from design position content
