@@ -5,6 +5,7 @@ import {
   VerticalMenu,
   VerticalMenuItem,
 } from "carbon-react/lib/components/vertical-menu";
+import AgentHubSidebar from "./components/agent-hub/AgentHubSidebar";
 import GlobalNav from "./components/GlobalNav";
 import RouteErrorBoundary from "./components/RouteErrorBoundary";
 import { CopilotSidebars } from "./components/copilot-sidebar";
@@ -31,6 +32,7 @@ export const ROUTES = {
 export default function App() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const isHome = pathname === ROUTES.home;
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarMode, setSidebarMode] = useState<SidebarMode>(null);
   const [chatScenario, setChatScenario] = useState<CopilotChatScenario | null>(null);
@@ -49,7 +51,10 @@ export default function App() {
     <Box display="flex" flexDirection="column" minHeight="100vh">
       <GlobalNav />
       <Box display="flex" flex={1} className="appBody">
-        <Box className="sidebarWrapper">
+        <Box className={`sidebarWrapper${isHome ? " sidebarWrapper--agentHub" : ""}`}>
+          {isHome ? (
+            <AgentHubSidebar />
+          ) : (
           <VerticalMenu
             aria-label="Site navigation"
             width="300px"
@@ -106,6 +111,7 @@ export default function App() {
               onClick={() => navigate(ROUTES.example(5))}
             />
           </VerticalMenu>
+          )}
         </Box>
         <Box as="main" flex={1} className="mainContent">
           <Routes>

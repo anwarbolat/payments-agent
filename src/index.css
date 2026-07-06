@@ -70,6 +70,10 @@ nav[data-component="global-header"] a[data-component="menu-item"] {
   overflow: hidden;
 }
 
+.sidebarWrapper--agentHub {
+  overflow-y: auto;
+}
+
 .mainContent {
   background: var(--colorsUtilityMajor010, #f9f9f9);
   min-height: calc(100vh - 40px);

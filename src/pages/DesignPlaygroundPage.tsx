@@ -1,77 +1,51 @@
 import Box from "carbon-react/lib/components/box";
 import Typography from "carbon-react/lib/components/typography";
-
-const imgStorybookIcon = "/icon-storybook.svg";
-const imgFigmaIcon = "/icon-figma.svg";
-const imgDesignSystemIcon = "/icon-design-system.svg";
-const imgGithubIcon = "/icon-github.svg";
-
-type LinkCardProps = {
-  imgSrc: string;
-  title: string;
-  description: string;
-  href: string;
-};
-
-function LinkCard({ imgSrc, title, description, href }: LinkCardProps) {
-  return (
-    <a href={href} target="_blank" rel="noreferrer" className="home-link-card">
-      <Box className="home-link-card__header">
-        <img src={imgSrc} alt="" width={44} height={44} className="home-link-card__img-icon" aria-hidden />
-        <Typography variant="h3" as="h2" fontWeight="bold">
-          {title}
-        </Typography>
-      </Box>
-      <Typography variant="p" as="p" className="home-link-card__desc">
-        {description}
-      </Typography>
-    </a>
-  );
-}
+import { AgentHubComposer } from "../components/agent-hub/AgentHubComposer";
+import { AgentHubTaskTile } from "../components/agent-hub/AgentHubTaskTile";
+import { AGENT_HUB_TASK_SECTIONS } from "../data/agentHubData";
+import "../components/agent-hub/agent-hub.css";
 
 export default function DesignPlaygroundPage() {
   return (
-    <Box className="pageContent">
-      <Box className="pageIntro">
-        <Typography variant="h1" as="h1">
-          Hello, welcome the XD Carbon Playground
-        </Typography>
-        <Typography variant="p" as="p">
-          You&apos;re all set! You can start prototyping and using components
-          from Carbon. Feel free to remove everything on this page and start
-          fresh.
-        </Typography>
-        <Typography variant="p" as="p">
-          Below are some helpful links to get you started. Have fun!
-        </Typography>
+    <Box className="agent-hub-page">
+      <Box className="agent-hub-page__hero">
+        <Box className="agent-hub-page__intro">
+          <Typography variant="h1" as="h1">
+            Hello, welcome to the Sage Copilot Agent Hub
+          </Typography>
+          <Typography variant="p" as="p">
+            Track what your agents are working on, review tasks that need attention, and ask Copilot to
+            get work done.
+          </Typography>
+        </Box>
+
+        <AgentHubComposer />
       </Box>
 
-      <Box className="cardGrid">
-        <LinkCard
-          imgSrc={imgStorybookIcon}
-          title="Storybook"
-          description="Browse all Carbon components and the available props which you can apply."
-          href="https://carbon.sage.com/?path=/story/welcome--welcome-page"
-        />
-        <LinkCard
-          imgSrc={imgFigmaIcon}
-          title="Figma Components"
-          description="View all of the components in Figma before building in code."
-          href="https://www.figma.com/design/Cie8BIDWKj4tEXCVGsen5A/Fusion-DS-Components?t=cbSPyfU5YMHbv7p0-0"
-        />
-        <LinkCard
-          imgSrc={imgDesignSystemIcon}
-          title="Design System"
-          description="Browse all the components and pattern guidance on the design system website."
-          href="https://designsystem.sage.com/"
-        />
-        <LinkCard
-          imgSrc={imgGithubIcon}
-          title="Github repo"
-          description="View the Carbon source code and contribute to the component library."
-          href="https://github.com/Sage/carbon"
-        />
-      </Box>
+      <div className="agent-hub-tasks">
+        {AGENT_HUB_TASK_SECTIONS.map((section) => (
+          <section
+            key={section.id}
+            className="agent-hub-task-section"
+            aria-labelledby={`agent-hub-section-${section.id}`}
+          >
+            <Typography
+              id={`agent-hub-section-${section.id}`}
+              className="agent-hub-task-section__title"
+              variant="strong"
+              as="h2"
+              mb={0}
+            >
+              {section.title}
+            </Typography>
+            <div className="agent-hub-task-section__list">
+              {section.tasks.map((task) => (
+                <AgentHubTaskTile key={task.id} task={task} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
     </Box>
   );
 }

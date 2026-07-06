@@ -1,0 +1,170 @@
+// MOCK DATA — relative dates for prototype content (current month ±2)
+
+const MONTH_NAMES_SHORT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+const MONTH_NAMES_LONG = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+] as const;
+
+/** PROTOTYPE: anchor all mock dates to the real current date */
+export function mockNow(): Date {
+  return new Date();
+}
+
+/** First day of a month relative to the current month (-2 … +2 for demo data) */
+export function mockMonthOffset(months: number): Date {
+  const now = mockNow();
+  return new Date(now.getFullYear(), now.getMonth() + months, 1);
+}
+
+/** A specific day within a month relative to the current month */
+export function mockDayInMonth(months: number, day: number): Date {
+  const base = mockMonthOffset(months);
+  return new Date(base.getFullYear(), base.getMonth(), day);
+}
+
+export function mockDaysAgo(days: number): Date {
+  const date = mockNow();
+  date.setDate(date.getDate() - days);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+export function mockAddDays(date: Date, days: number): Date {
+  const next = new Date(date);
+  next.setDate(next.getDate() + days);
+  return next;
+}
+
+/** DD MMM YYYY — e.g. 06 Jul 2026 */
+export function formatDDMMMYYYY(date: Date): string {
+  const day = date.getDate().toString().padStart(2, "0");
+  return `${day} ${MONTH_NAMES_SHORT[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+/** DD/MM/YYYY — e.g. 02/07/2026 */
+export function formatDDMMYYYY(date: Date): string {
+  const day = date.getDate().toString().padStart(2, "0");
+  const month = (date.getMonth() + 1).toString().padStart(2, "0");
+  return `${day}/${month}/${date.getFullYear()}`;
+}
+
+/** DD MMM YYYY, HH:MM — e.g. 05 Jul 2026, 16:29 */
+export function formatDateTime(date: Date, hours: number, minutes: number): string {
+  const time = `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
+  return `${formatDDMMMYYYY(date)}, ${time}`;
+}
+
+/** July 2026 */
+export function formatMonthYearLong(monthOffset: number): string {
+  const date = mockMonthOffset(monthOffset);
+  return `${MONTH_NAMES_LONG[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+/** July */
+export function formatMonthNameLong(monthOffset: number): string {
+  const date = mockMonthOffset(monthOffset);
+  return MONTH_NAMES_LONG[date.getMonth()];
+}
+
+/** Jul 2026 */
+export function formatMonthYearShort(monthOffset: number): string {
+  const date = mockMonthOffset(monthOffset);
+  return `${MONTH_NAMES_SHORT[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+/** May to Jul 2026 (short month names) */
+export function formatMonthRangeShort(startMonthOffset: number, endMonthOffset: number): string {
+  const start = mockMonthOffset(startMonthOffset);
+  const end = mockMonthOffset(endMonthOffset);
+  const startLabel = MONTH_NAMES_SHORT[start.getMonth()];
+  const endLabel = `${MONTH_NAMES_SHORT[end.getMonth()]} ${end.getFullYear()}`;
+
+  if (start.getFullYear() === end.getFullYear()) {
+    return `${startLabel} to ${endLabel}`;
+  }
+
+  return `${startLabel} ${start.getFullYear()} to ${endLabel}`;
+}
+
+/** April to June 2026 (long month names) */
+export function formatMonthRangeLong(startMonthOffset: number, endMonthOffset: number): string {
+  const start = mockMonthOffset(startMonthOffset);
+  const end = mockMonthOffset(endMonthOffset);
+  const startLabel = MONTH_NAMES_LONG[start.getMonth()];
+  const endLabel = `${MONTH_NAMES_LONG[end.getMonth()]} ${end.getFullYear()}`;
+
+  if (start.getFullYear() === end.getFullYear()) {
+    return `${startLabel} to ${endLabel}`;
+  }
+
+  return `${startLabel} ${start.getFullYear()} to ${endLabel}`;
+}
+
+/** Today, 4:49 p.m. */
+export function formatTodayTime(hours: number, minutes: number): string {
+  const period = hours >= 12 ? "p.m." : "a.m.";
+  const hour12 = hours % 12 || 12;
+  const minuteLabel = minutes.toString().padStart(2, "0");
+  return `Today, ${hour12}:${minuteLabel} ${period}`;
+}
+
+/** DD/MM/YYYY for a day within a relative month */
+export function mockSlashedDate(monthOffset: number, day: number): string {
+  return formatDDMMYYYY(mockDayInMonth(monthOffset, day));
+}
+
+/** DD MMM YYYY for a day within a relative month */
+export function mockLabelDate(monthOffset: number, day: number): string {
+  return formatDDMMMYYYY(mockDayInMonth(monthOffset, day));
+}
+
+export function mockDaysOverdue(invoiceMonthOffset: number, invoiceDay: number, paymentTermsDays = 14): number {
+  const dueDate = mockAddDays(mockDayInMonth(invoiceMonthOffset, invoiceDay), paymentTermsDays);
+  const today = mockNow();
+  today.setHours(0, 0, 0, 0);
+  dueDate.setHours(0, 0, 0, 0);
+  const diffDays = Math.floor((today.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24));
+  return Math.max(0, diffDays);
+}
+
+/** Commonly used month offsets for mock data */
+export const MOCK_MONTH = {
+  twoMonthsAgo: -2,
+  lastMonth: -1,
+  current: 0,
+  nextMonth: 1,
+  twoMonthsAhead: 2,
+} as const;
+
+/** VAT review period — previous three months ending last month */
+export const MOCK_VAT_PERIOD_LABEL = formatMonthRangeShort(
+  MOCK_MONTH.twoMonthsAgo,
+  MOCK_MONTH.lastMonth
+);
+
+export const MOCK_VAT_PERIOD_TITLE = `Review ${MOCK_VAT_PERIOD_LABEL} VAT return`;

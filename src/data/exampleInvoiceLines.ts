@@ -1,5 +1,7 @@
 // MOCK DATA — replace with real API responses
 
+import { formatMonthYearLong, MOCK_MONTH } from "../utils/mockDates";
+
 export type ExampleInvoiceLine = {
   id: string;
   description: string;
@@ -12,7 +14,7 @@ export type ExampleInvoiceLine = {
 export const exampleInvoiceLines: ExampleInvoiceLine[] = [
   {
     id: "line-1",
-    description: "Cloud subscription — Sage Business Cloud Accounting (Mar 2026)",
+    description: `Cloud subscription — Sage Business Cloud Accounting (${formatMonthYearLong(MOCK_MONTH.lastMonth)})`,
     quantity: 1,
     unitAmountGbp: 33.0,
   },

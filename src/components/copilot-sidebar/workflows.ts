@@ -2,6 +2,7 @@
 
 import type {
   ActiveWorkflowState,
+  CopilotChatSeededState,
   CopilotMessage,
   CopilotQuickPickConfig,
   CopilotWorkflowDefinition,
@@ -19,6 +20,16 @@ import {
   USE_CANNY_CAKES_EMAIL_LABEL,
 } from "./constants";
 import { buildInvoiceReminderEmailDraft } from "./invoiceEmailDraft";
+import {
+  formatDDMMMYYYY,
+  formatMonthYearLong,
+  formatTodayTime,
+  mockAddDays,
+  mockDayInMonth,
+  mockDaysOverdue,
+  mockSlashedDate,
+  MOCK_MONTH,
+} from "../../utils/mockDates";
 
 /** Primary demo workflows — shown as welcome suggestion buttons */
 export const FEATURED_WORKFLOW_PROMPTS = [
@@ -26,10 +37,14 @@ export const FEATURED_WORKFLOW_PROMPTS = [
   "Create an invoice to Canny Cakes",
 ] as const;
 
+const cannyCakesIssueDate = mockDayInMonth(MOCK_MONTH.current, 2);
+const cannyCakesDueDate = mockAddDays(cannyCakesIssueDate, 14);
+const outstandingInvoicesLastMonthLabel = formatMonthYearLong(MOCK_MONTH.lastMonth);
+
 const CANNY_CAKES_INVOICE: InvoiceDocument = {
   invoiceNumber: "SI-2847",
-  issueDate: "02 Jul 2026",
-  dueDate: "16 Jul 2026",
+  issueDate: formatDDMMMYYYY(cannyCakesIssueDate),
+  dueDate: formatDDMMMYYYY(cannyCakesDueDate),
   status: "Unpaid",
   sentStatus: "Unsent",
   from: {
@@ -239,18 +254,18 @@ export function buildInvoiceDiscountAssistantReply(
 
 const OUTSTANDING_INVOICES_LAST_MONTH: Omit<CopilotMessage, "role"> = {
   content:
-    "There are 24 invoices from June 2026 that remain outstanding, totalling £18,420.",
-  cardTitle: "Unpaid invoices for June 2026",
-  cardTimestamp: "Today, 4:49 p.m.",
-  canvasTitle: "Unpaid invoices for June 2026",
+    `There are 24 invoices from ${outstandingInvoicesLastMonthLabel} that remain outstanding, totalling £18,420.`,
+  cardTitle: `Unpaid invoices for ${outstandingInvoicesLastMonthLabel}`,
+  cardTimestamp: formatTodayTime(16, 49),
+  canvasTitle: `Unpaid invoices for ${outstandingInvoicesLastMonthLabel}`,
   invoices: [
-    { id: "SI-101", date: "02/06/2026", customer: "Cafe A", total: "£45.00", outstanding: "£45.00", issued: "Yes", status: "Unpaid" },
-    { id: "SI-102", date: "03/06/2026", customer: "Cafe B", total: "£78.50", outstanding: "£78.50", issued: "Yes", status: "Unpaid" },
-    { id: "SI-103", date: "04/06/2026", customer: "Cafe C", total: "£92.00", outstanding: "£92.00", issued: "Yes", status: "Unpaid" },
-    { id: "SI-482", date: "05/06/2026", customer: "Whisk & Whip", total: "£200.50", outstanding: "£200.50", issued: "Yes", status: "Unpaid" },
-    { id: "SI-193", date: "08/06/2026", customer: "The Cookie Jar", total: "£175.25", outstanding: "£175.25", issued: "Yes", status: "Unpaid" },
-    { id: "SI-521", date: "12/06/2026", customer: "Savory Sweets", total: "£300.00", outstanding: "£300.00", issued: "Yes", status: "Unpaid" },
-    { id: "SI-334", date: "15/06/2026", customer: "Culinary Creations", total: "£425.75", outstanding: "£425.75", issued: "Yes", status: "Unpaid" },
+    { id: "SI-101", date: mockSlashedDate(MOCK_MONTH.lastMonth, 2), customer: "Cafe A", total: "£45.00", outstanding: "£45.00", issued: "Yes", status: "Unpaid" },
+    { id: "SI-102", date: mockSlashedDate(MOCK_MONTH.lastMonth, 3), customer: "Cafe B", total: "£78.50", outstanding: "£78.50", issued: "Yes", status: "Unpaid" },
+    { id: "SI-103", date: mockSlashedDate(MOCK_MONTH.lastMonth, 4), customer: "Cafe C", total: "£92.00", outstanding: "£92.00", issued: "Yes", status: "Unpaid" },
+    { id: "SI-482", date: mockSlashedDate(MOCK_MONTH.lastMonth, 5), customer: "Whisk & Whip", total: "£200.50", outstanding: "£200.50", issued: "Yes", status: "Unpaid" },
+    { id: "SI-193", date: mockSlashedDate(MOCK_MONTH.lastMonth, 8), customer: "The Cookie Jar", total: "£175.25", outstanding: "£175.25", issued: "Yes", status: "Unpaid" },
+    { id: "SI-521", date: mockSlashedDate(MOCK_MONTH.lastMonth, 12), customer: "Savory Sweets", total: "£300.00", outstanding: "£300.00", issued: "Yes", status: "Unpaid" },
+    { id: "SI-334", date: mockSlashedDate(MOCK_MONTH.lastMonth, 15), customer: "Culinary Creations", total: "£425.75", outstanding: "£425.75", issued: "Yes", status: "Unpaid" },
   ],
   totalRecords: 24,
 };
@@ -263,12 +278,12 @@ const CANNY_CAKES_OUTSTANDING_INVOICES: Omit<CopilotMessage, "role"> = {
   content:
     "Canny Cakes Ltd has 3 outstanding invoices, totalling £1,138.64.",
   cardTitle: "Outstanding invoices for Canny Cakes Ltd",
-  cardTimestamp: "Today, 4:56 p.m.",
+  cardTimestamp: formatTodayTime(16, 56),
   canvasTitle: "Outstanding invoices for Canny Cakes Ltd",
   invoices: [
     {
       id: "SI-2847",
-      date: "02/07/2026",
+      date: mockSlashedDate(MOCK_MONTH.current, 2),
       customer: "Canny Cakes Ltd",
       total: "£523.14",
       outstanding: "£523.14",
@@ -277,23 +292,23 @@ const CANNY_CAKES_OUTSTANDING_INVOICES: Omit<CopilotMessage, "role"> = {
     },
     {
       id: "SI-2612",
-      date: "18/06/2026",
+      date: mockSlashedDate(MOCK_MONTH.lastMonth, 18),
       customer: "Canny Cakes Ltd",
       total: "£412.00",
       outstanding: "£412.00",
       issued: "Yes",
       status: "Unpaid",
-      daysOverdue: 7,
+      daysOverdue: mockDaysOverdue(MOCK_MONTH.lastMonth, 18),
     },
     {
       id: "SI-2491",
-      date: "04/06/2026",
+      date: mockSlashedDate(MOCK_MONTH.lastMonth, 4),
       customer: "Canny Cakes Ltd",
       total: "£203.50",
       outstanding: "£203.50",
       issued: "Yes",
       status: "Unpaid",
-      daysOverdue: 18,
+      daysOverdue: mockDaysOverdue(MOCK_MONTH.lastMonth, 4),
     },
   ],
   totalRecords: 3,
@@ -398,9 +413,9 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
         opensCanvas: true,
         buildAssistantMessage: () => ({
           content:
-            "I've created sales invoice SI-2847 for Canny Cakes Ltd. The total is £523.14 including VAT.",
+            "Based on the email you forwarded from Canny Cakes Ltd, I've created sales invoice SI-2847. The total is £523.14 including VAT.",
           cardTitle: "Invoice SI-2847 created",
-          cardTimestamp: "Today, 4:53 p.m.",
+          cardTimestamp: formatTodayTime(16, 53),
           canvasTitle: "Sales invoice SI-2847",
           invoiceDocument: CANNY_CAKES_INVOICE,
           workflowId: "create-invoice-canny-cakes",
@@ -568,4 +583,38 @@ export function workflowHasMoreSteps(
     return false;
   }
   return stepIndex + 1 < workflow.steps.length;
+}
+
+/** PROTOTYPE: resume a workflow mid-thread — used when Agent Hub tasks open Copilot */
+export function buildSeededChatForWorkflow(
+  workflowId: CopilotWorkflowId
+): CopilotChatSeededState | null {
+  const workflow = getWorkflowById(workflowId);
+  if (!workflow) {
+    return null;
+  }
+
+  if (workflowId === "create-invoice-canny-cakes") {
+    const userPrompt = workflow.label;
+    const step = workflow.steps[0];
+    const assistantPayload = step.buildAssistantMessage?.(userPrompt);
+    if (!assistantPayload) {
+      return null;
+    }
+
+    const messages: CopilotMessage[] = [
+      { role: "assistant", ...assistantPayload },
+    ];
+
+    return {
+      messages,
+      activeWorkflow: {
+        workflowId,
+        stepIndex: 0,
+      },
+      canvasMessageIndex: 0,
+    };
+  }
+
+  return null;
 }

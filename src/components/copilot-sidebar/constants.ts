@@ -12,6 +12,11 @@ export const COMPOSER_COMPACT_HEIGHT_PX = 48;
 /** Figma: multiline top section max height when text exceeds two lines */
 export const COMPOSER_MULTILINE_SECTION_MAX_PX = 167;
 
+/** Agent Hub: taller default composer on homepage (≈20% below the original large size) */
+export const AGENT_HUB_COMPOSER_TEXTAREA_LINES = 3;
+export const AGENT_HUB_COMPOSER_TEXTAREA_MIN_HEIGHT_PX = 67;
+export const AGENT_HUB_COMPOSER_MULTILINE_SECTION_MAX_PX = 176;
+
 /** Figma Fusion DS: chat column width when canvas is open (node 26432:66443) */
 export const CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX = 480;
 
@@ -27,6 +32,8 @@ export const LOADING_PHASE_LABELS = [
 export const GETTING_STARTED_CANVAS_TITLE = "Sage Copilot is your AI finance agent";
 
 export const COPILOT_TEXTAREA_ID = "copilot-question-textarea";
+
+export const AGENT_HUB_COMPOSER_TEXTAREA_ID = "agent-hub-task-input";
 
 /** Follow-up actions shown after the create-invoice workflow response */
 export const EMAIL_INVOICE_FOLLOW_UP_LABEL = "Email invoice";

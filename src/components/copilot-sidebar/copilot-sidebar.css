@@ -457,6 +457,7 @@
   overflow-wrap: break-word;
   word-wrap: break-word;
   text-align: center;
+  color: var(--colorsUtilityYin100);
 }
 
 .privacy-link-wrapper {
@@ -597,6 +598,26 @@
   .sage-copilot-chat-composer__field
   textarea {
   min-height: 42px !important;
+}
+
+/* Agent Hub: same composer shell, taller default field */
+.sage-copilot-chat-composer--large.sage-copilot-chat-composer--landing.sage-copilot-chat-composer--multiline {
+  min-height: calc(
+    var(--global-space-comp-m, 12px) + 67px + 40px +
+      var(--global-space-comp-s, 8px) + var(--global-space-comp-m, 12px)
+  );
+}
+
+.sage-copilot-chat-composer--large.sage-copilot-chat-composer--multiline
+  .sage-copilot-chat-composer__input-section {
+  max-height: 176px;
+  min-height: calc(var(--global-space-comp-m, 12px) + 67px);
+}
+
+.sage-copilot-chat-composer--large.sage-copilot-chat-composer--landing.sage-copilot-chat-composer--multiline
+  .sage-copilot-chat-composer__field
+  textarea {
+  min-height: 67px !important;
 }
 
 .sage-copilot-chat-composer__field {

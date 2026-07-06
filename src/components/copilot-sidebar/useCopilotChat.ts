@@ -20,6 +20,7 @@ import {
 } from "./workflows";
 import { QUICK_PICK_SCENARIO_IDS } from "./CopilotQuickPickOverlay";
 import { pickRandom, focusCopilotTextarea } from "./utils";
+import { formatTodayTime } from "../../utils/mockDates";
 import type { ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import type { ActiveWorkflowState, CopilotChatScenario, CopilotMessage, CopilotQuickPickConfig, OpenCanvasIndex } from "./types";
 
@@ -55,6 +56,8 @@ export function useCopilotChat(
   const [chatScrolled, setChatScrolled] = useState(false);
   const prevWaitingRef = useRef(false);
   const prevChatSidebarOpenRef = useRef(false);
+  const autoSentScenarioRef = useRef(false);
+  const appliedSeededScenarioIdRef = useRef<string | null>(null);
   const openCanvasIndexRef = useRef(openCanvasIndex);
   openCanvasIndexRef.current = openCanvasIndex;
   const canvasWasClosedRef = useRef(true);
@@ -282,7 +285,7 @@ export function useCopilotChat(
             role: "assistant",
             content: "Here’s how Sage Copilot can help you manage your finances.",
             cardTitle: GETTING_STARTED_CANVAS_TITLE,
-            cardTimestamp: "Today, 4:52 p.m.",
+            cardTimestamp: formatTodayTime(16, 52),
             canvasTitle: GETTING_STARTED_CANVAS_TITLE,
           },
         ]);
@@ -486,6 +489,63 @@ export function useCopilotChat(
 
   const isComposerInert =
     quickPickOpen && (isQuickPickScenario || activeQuickPick != null);
+
+  useEffect(() => {
+    if (!chatSidebarOpen) {
+      autoSentScenarioRef.current = false;
+      appliedSeededScenarioIdRef.current = null;
+      return;
+    }
+
+    const seeded = chatScenario?.seededState;
+    if (!seeded || appliedSeededScenarioIdRef.current === chatScenario.id) {
+      return;
+    }
+
+    appliedSeededScenarioIdRef.current = chatScenario.id;
+    setMessages(seeded.messages);
+    setActiveWorkflow(seeded.activeWorkflow ?? null);
+    setQuestion("");
+    setIsWaitingForResponse(false);
+    setQuickPickOpen(false);
+    setActiveQuickPick(null);
+    setSelectedInvoiceIds(new Set());
+
+    if (typeof seeded.canvasMessageIndex === "number") {
+      setIsCanvasExpanded(false);
+      setIsCanvasLoading(true);
+      setOpenCanvasIndex(seeded.canvasMessageIndex);
+      window.setTimeout(() => setIsCanvasLoading(false), 2000);
+    } else {
+      setOpenCanvasIndex(null);
+      setIsCanvasExpanded(false);
+    }
+  }, [chatSidebarOpen, chatScenario?.id, chatScenario?.seededState]);
+
+  useEffect(() => {
+    if (!chatSidebarOpen) {
+      autoSentScenarioRef.current = false;
+      return;
+    }
+
+    const prompt = chatScenario?.starterQuestion.trim();
+    if (
+      autoSentScenarioRef.current ||
+      chatScenario?.seededState ||
+      !chatScenario?.autoSend ||
+      !prompt
+    ) {
+      return;
+    }
+
+    autoSentScenarioRef.current = true;
+    const id = window.setTimeout(() => {
+      handleSend(prompt);
+    }, 300);
+    return () => window.clearTimeout(id);
+    // handleSend is stable enough for this one-shot auto-send on open
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatSidebarOpen, chatScenario?.id, chatScenario?.autoSend, chatScenario?.starterQuestion]);
 
   return {
     openCanvasIndex,

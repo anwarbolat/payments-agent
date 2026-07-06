@@ -16,6 +16,9 @@ import {
   COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX,
   DEFAULT_COMPOSER_TEXTAREA_LINES,
   COMPOSER_MULTILINE_SECTION_MAX_PX,
+  AGENT_HUB_COMPOSER_TEXTAREA_LINES,
+  AGENT_HUB_COMPOSER_TEXTAREA_MIN_HEIGHT_PX,
+  AGENT_HUB_COMPOSER_MULTILINE_SECTION_MAX_PX,
   SPEECH_RECOGNITION_UNSUPPORTED_TOOLTIP,
 } from "./constants";
 import { playMicButtonSound } from "./utils";
@@ -31,11 +34,24 @@ export function CopilotChatComposer({
   ariaLabel,
   ariaLabelledBy,
   defaultMultilineLayout = false,
+  composerSize = "default",
+  placeholder = "Ask Copilot a question",
   composerPills = [],
   onRemoveComposerPill,
 }: CopilotChatComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const [isMultilineLayout, setIsMultilineLayout] = useState(defaultMultilineLayout);
+  const isLarge = composerSize === "large";
+  const usesMultilineLayout = defaultMultilineLayout || isLarge;
+  const defaultTextareaLines = isLarge
+    ? AGENT_HUB_COMPOSER_TEXTAREA_LINES
+    : DEFAULT_COMPOSER_TEXTAREA_LINES;
+  const textareaMinHeightPx = isLarge
+    ? AGENT_HUB_COMPOSER_TEXTAREA_MIN_HEIGHT_PX
+    : COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX;
+  const multilineSectionMaxPx = isLarge
+    ? AGENT_HUB_COMPOSER_MULTILINE_SECTION_MAX_PX
+    : COMPOSER_MULTILINE_SECTION_MAX_PX;
+  const [isMultilineLayout, setIsMultilineLayout] = useState(usesMultilineLayout);
   const inputLocked = isWaitingForResponse || isCanvasLoading;
 
   const { isSupported: isSpeechSupported, isListening, toggleListening } =
@@ -65,13 +81,13 @@ export function CopilotChatComposer({
     const lineHeight = Number.isFinite(lh) && lh > 0 ? lh : 21;
     const pt = parseFloat(cs.paddingTop) || 0;
     const pb = parseFloat(cs.paddingBottom) || 0;
-    const twoLinePx = pt + pb + lineHeight * DEFAULT_COMPOSER_TEXTAREA_LINES;
+    const twoLinePx = pt + pb + lineHeight * defaultTextareaLines;
     const maxScrollPx = pt + pb + lineHeight * MAX_TEXTAREA_LINES;
 
-    setIsMultilineLayout(defaultMultilineLayout);
+    setIsMultilineLayout(usesMultilineLayout);
 
     if (question.length === 0) {
-      el.style.height = defaultMultilineLayout
+      el.style.height = usesMultilineLayout
         ? `${twoLinePx}px`
         : `${lineHeight}px`;
       return;
@@ -81,12 +97,12 @@ export function CopilotChatComposer({
     const scrollHeight = el.scrollHeight;
     const exceedsTwoLines = scrollHeight > twoLinePx + 1;
 
-    if (defaultMultilineLayout) {
+    if (usesMultilineLayout) {
       if (!exceedsTwoLines) {
         el.style.height = `${twoLinePx}px`;
         return;
       }
-      const sectionMax = COMPOSER_MULTILINE_SECTION_MAX_PX - 12;
+      const sectionMax = multilineSectionMaxPx - 12;
       const next = Math.min(
         Math.max(scrollHeight, twoLinePx),
         Math.min(maxScrollPx, sectionMax)
@@ -102,13 +118,20 @@ export function CopilotChatComposer({
       return;
     }
 
-    const sectionMax = COMPOSER_MULTILINE_SECTION_MAX_PX - 12;
+    const sectionMax = multilineSectionMaxPx - 12;
     const next = Math.min(
       Math.max(scrollHeight, lineHeight),
       Math.min(maxScrollPx, sectionMax)
     );
     el.style.height = `${next}px`;
-  }, [question, isWaitingForResponse, defaultMultilineLayout, composerPills.length]);
+  }, [
+    question,
+    isWaitingForResponse,
+    usesMultilineLayout,
+    defaultTextareaLines,
+    multilineSectionMaxPx,
+    composerPills.length,
+  ]);
 
   const hasPills = composerPills.length > 0;
 
@@ -192,9 +215,11 @@ export function CopilotChatComposer({
       <div
         className={`sage-copilot-chat-composer${
           inputLocked ? " sage-copilot-chat-composer--disabled" : ""
-        }${isMultilineLayout ? " sage-copilot-chat-composer--multiline" : ""}${
+        }${isMultilineLayout || isLarge ? " sage-copilot-chat-composer--multiline" : ""}${
           hasPills ? " sage-copilot-chat-composer--has-pills" : ""
-        }${defaultMultilineLayout ? " sage-copilot-chat-composer--landing" : ""}`}
+        }${usesMultilineLayout ? " sage-copilot-chat-composer--landing" : ""}${
+          isLarge ? " sage-copilot-chat-composer--large" : ""
+        }`}
       >
         <div className="sage-copilot-chat-composer__input-section">
           <div className="sage-copilot-chat-composer__field">
@@ -227,18 +252,12 @@ export function CopilotChatComposer({
                   value={question}
                   onChange={(e) => setQuestion(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder={
-                    composerPills.length > 0 ? "" : "Ask Copilot a question"
-                  }
+                  placeholder={composerPills.length > 0 ? "" : placeholder}
                   rows={1}
                   expandable={false}
                   hideBorders
                   disabled={inputLocked}
-                  minHeight={
-                    defaultMultilineLayout
-                      ? COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX
-                      : undefined
-                  }
+                  minHeight={usesMultilineLayout ? textareaMinHeightPx : undefined}
                 />
               </div>
             </div>

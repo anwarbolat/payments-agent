@@ -6,6 +6,10 @@ export type CopilotChatScenario = {
   title: string;
   intro: string;
   starterQuestion: string;
+  /** PROTOTYPE: sends starterQuestion when the chat sidebar opens */
+  autoSend?: boolean;
+  /** PROTOTYPE: opens chat with existing messages and canvas — skips empty state */
+  seededState?: CopilotChatSeededState;
 };
 
 /** Inline quick pick shown in chat after a workflow step (e.g. invoice discount). */
@@ -118,6 +122,14 @@ export type CopilotMessage = {
   emailDraft?: InvoiceEmailDraft;
 };
 
+/** Pre-built chat thread when resuming a workflow from Agent Hub or similar entry points */
+export type CopilotChatSeededState = {
+  messages: CopilotMessage[];
+  activeWorkflow?: ActiveWorkflowState | null;
+  /** Message index to open on the canvas when the sidebar loads */
+  canvasMessageIndex?: number;
+};
+
 export type OpenCanvasIndex = number | "getting-started" | null;
 
 export type CopilotComposerPill = {
@@ -136,6 +148,9 @@ export type CopilotChatComposerProps = {
   ariaLabelledBy?: string;
   /** Landing screen: split layout (field above, actions below) even before text wraps */
   defaultMultilineLayout?: boolean;
+  /** Agent Hub and other full-width contexts use a taller default field */
+  composerSize?: "default" | "large";
+  placeholder?: string;
   /** Invoice (or other) context pills shown inside the composer field */
   composerPills?: CopilotComposerPill[];
   onRemoveComposerPill?: (pillId: string) => void;

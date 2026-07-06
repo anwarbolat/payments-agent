@@ -4,7 +4,7 @@ import Link from "carbon-react/lib/components/link";
 export function CopilotDisclaimer() {
   return (
     <div className="sage-copilot-disclaimer">
-      <Typography variant="small" as="p" mb={0} color="var(--colorsUtilityYin065)">
+      <Typography variant="small" as="p" mb={0} color="var(--colorsUtilityYin100)">
         Check AI content for inaccuracies. This content is for information purposes and is not professional advice.{" "}
         <span className="privacy-link-wrapper">
           <Link

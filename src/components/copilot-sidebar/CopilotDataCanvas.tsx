@@ -194,14 +194,20 @@ export function CopilotDataCanvas({
                 >
                   <div style={{ display: "flex", justifyContent: "flex-end", flexShrink: 0 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "16px", fontFamily: '"Sage UI", sans-serif', fontSize: 14 }}>
-                      <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                        <span style={{ width: 12, height: 12, borderRadius: "50%", backgroundColor: "#304658" }} aria-hidden />
-                        Jan 2026
-                      </span>
-                      <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                        <span style={{ width: 12, height: 12, borderRadius: "50%", backgroundColor: "#00811F" }} aria-hidden />
-                        Feb 2026
-                      </span>
+                      {message.profitChartData.map((series, index) => (
+                        <span key={series.id} style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                          <span
+                            style={{
+                              width: 12,
+                              height: 12,
+                              borderRadius: "50%",
+                              backgroundColor: index === 0 ? "#304658" : "#00811F",
+                            }}
+                            aria-hidden
+                          />
+                          {series.id}
+                        </span>
+                      ))}
                     </div>
                   </div>
                   <div style={{ flex: 1, minHeight: 0 }}>

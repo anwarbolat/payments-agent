@@ -33,7 +33,7 @@ export default function GlobalNav() {
             navigate("/");
           }}
         >
-          XD Carbon Playground
+          Agent Hub
         </MenuItem>
       </Menu>
       <Box flexGrow={1} />
@@ -45,7 +45,7 @@ export default function GlobalNav() {
           <MenuItem href="#my-profile">My profile</MenuItem>
           <MenuItem href="#settings">Settings</MenuItem>
         </MenuItem>
-        <MenuItem submenu="Leda Construction">
+        <MenuItem submenu="Rose & Rye Bakery Ltd">
           <MenuItem href="#switch-business">Switch business</MenuItem>
         </MenuItem>
         <MenuItem submenu="Help">

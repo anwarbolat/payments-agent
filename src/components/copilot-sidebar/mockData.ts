@@ -1,5 +1,14 @@
 // MOCK DATA — replace with real API responses
 
+import {
+  formatMonthNameLong,
+  formatMonthYearLong,
+  formatMonthYearShort,
+  formatTodayTime,
+  mockSlashedDate,
+  MOCK_MONTH,
+} from "../../utils/mockDates";
+
 export const WELCOME_PROMPT_OPTIONS = [
   "How has revenue, costs & profit changed?",
   "Current cash balance",
@@ -13,47 +22,56 @@ export const WELCOME_PROMPT_OPTIONS = [
   "Generate a financial overview",
 ];
 
+const unpaidInvoicesMonth = MOCK_MONTH.twoMonthsAgo;
+const unpaidInvoicesMonthLabel = formatMonthYearLong(unpaidInvoicesMonth);
+const profitCompareMonth = MOCK_MONTH.lastMonth;
+const profitBaselineMonth = MOCK_MONTH.twoMonthsAgo;
+const profitCompareMonthLabel = formatMonthYearLong(profitCompareMonth);
+const profitBaselineMonthLabel = formatMonthYearLong(profitBaselineMonth);
+const profitCompareMonthShort = formatMonthYearShort(profitCompareMonth);
+const profitBaselineMonthShort = formatMonthYearShort(profitBaselineMonth);
+
 export const CANVAS_VIEWS = [
   {
-    text: "There are 24 invoices from January 2026 that remain outstanding, totalling £18,420.",
-    cardTitle: "Unpaid invoices for January 2026",
-    cardTimestamp: "Today, 4:49 p.m.",
-    canvasTitle: "Unpaid invoices for January 2026",
+    text: `There are 24 invoices from ${unpaidInvoicesMonthLabel} that remain outstanding, totalling £18,420.`,
+    cardTitle: `Unpaid invoices for ${unpaidInvoicesMonthLabel}`,
+    cardTimestamp: formatTodayTime(16, 49),
+    canvasTitle: `Unpaid invoices for ${unpaidInvoicesMonthLabel}`,
     invoices: [
-      { id: "SI-101", date: "02/01/2026", customer: "Cafe A", total: "£45.00", outstanding: "£45.00", issued: "Yes", status: "Unpaid" },
-      { id: "SI-102", date: "03/01/2026", customer: "Cafe B", total: "£78.50", outstanding: "£78.50", issued: "Yes", status: "Unpaid" },
-      { id: "SI-103", date: "04/01/2026", customer: "Cafe C", total: "£92.00", outstanding: "£92.00", issued: "Yes", status: "Unpaid" },
-      { id: "SI-482", date: "05/01/2026", customer: "Whisk & Whip", total: "£200.50", outstanding: "£200.50", issued: "Yes", status: "Unpaid" },
-      { id: "SI-193", date: "08/01/2026", customer: "The Cookie Jar", total: "£175.25", outstanding: "£175.25", issued: "Yes", status: "Unpaid" },
-      { id: "SI-521", date: "12/01/2026", customer: "Savory Sweets", total: "£300.00", outstanding: "£300.00", issued: "Yes", status: "Unpaid" },
-      { id: "SI-334", date: "15/01/2026", customer: "Culinary Creations", total: "£425.75", outstanding: "£425.75", issued: "Yes", status: "Unpaid" },
+      { id: "SI-101", date: mockSlashedDate(unpaidInvoicesMonth, 2), customer: "Cafe A", total: "£45.00", outstanding: "£45.00", issued: "Yes", status: "Unpaid" },
+      { id: "SI-102", date: mockSlashedDate(unpaidInvoicesMonth, 3), customer: "Cafe B", total: "£78.50", outstanding: "£78.50", issued: "Yes", status: "Unpaid" },
+      { id: "SI-103", date: mockSlashedDate(unpaidInvoicesMonth, 4), customer: "Cafe C", total: "£92.00", outstanding: "£92.00", issued: "Yes", status: "Unpaid" },
+      { id: "SI-482", date: mockSlashedDate(unpaidInvoicesMonth, 5), customer: "Whisk & Whip", total: "£200.50", outstanding: "£200.50", issued: "Yes", status: "Unpaid" },
+      { id: "SI-193", date: mockSlashedDate(unpaidInvoicesMonth, 8), customer: "The Cookie Jar", total: "£175.25", outstanding: "£175.25", issued: "Yes", status: "Unpaid" },
+      { id: "SI-521", date: mockSlashedDate(unpaidInvoicesMonth, 12), customer: "Savory Sweets", total: "£300.00", outstanding: "£300.00", issued: "Yes", status: "Unpaid" },
+      { id: "SI-334", date: mockSlashedDate(unpaidInvoicesMonth, 15), customer: "Culinary Creations", total: "£425.75", outstanding: "£425.75", issued: "Yes", status: "Unpaid" },
     ],
     totalRecords: 24,
   },
   {
-    text: "There are 17 out of the 24 unpaid invoices in January that are over £100, totalling £15,979.",
-    cardTitle: "Unpaid invoices over £100 in January 2026",
-    cardTimestamp: "Today, 4:50 p.m.",
-    canvasTitle: "Unpaid invoices over £100 in January 2026",
+    text: `There are 17 out of the 24 unpaid invoices in ${formatMonthNameLong(unpaidInvoicesMonth)} that are over £100, totalling £15,979.`,
+    cardTitle: `Unpaid invoices over £100 in ${unpaidInvoicesMonthLabel}`,
+    cardTimestamp: formatTodayTime(16, 50),
+    canvasTitle: `Unpaid invoices over £100 in ${unpaidInvoicesMonthLabel}`,
     invoices: [
-      { id: "SI-482", date: "05/01/2026", customer: "Whisk & Whip", total: "£200.50", outstanding: "£200.50", issued: "Yes", status: "Unpaid" },
-      { id: "SI-193", date: "08/01/2026", customer: "The Cookie Jar", total: "£175.25", outstanding: "£175.25", issued: "Yes", status: "Unpaid" },
-      { id: "SI-521", date: "12/01/2026", customer: "Savory Sweets", total: "£300.00", outstanding: "£300.00", issued: "Yes", status: "Unpaid" },
-      { id: "SI-334", date: "15/01/2026", customer: "Culinary Creations", total: "£425.75", outstanding: "£425.75", issued: "Yes", status: "Unpaid" },
-      { id: "SI-667", date: "18/01/2026", customer: "Bake & Brew", total: "£150.00", outstanding: "£150.00", issued: "Yes", status: "Unpaid" },
-      { id: "SI-289", date: "22/01/2026", customer: "Sweet Delights", total: "£275.50", outstanding: "£275.50", issued: "Yes", status: "Unpaid" },
-      { id: "SI-401", date: "25/01/2026", customer: "Flour Power", total: "£189.99", outstanding: "£189.99", issued: "Yes", status: "Unpaid" },
+      { id: "SI-482", date: mockSlashedDate(unpaidInvoicesMonth, 5), customer: "Whisk & Whip", total: "£200.50", outstanding: "£200.50", issued: "Yes", status: "Unpaid" },
+      { id: "SI-193", date: mockSlashedDate(unpaidInvoicesMonth, 8), customer: "The Cookie Jar", total: "£175.25", outstanding: "£175.25", issued: "Yes", status: "Unpaid" },
+      { id: "SI-521", date: mockSlashedDate(unpaidInvoicesMonth, 12), customer: "Savory Sweets", total: "£300.00", outstanding: "£300.00", issued: "Yes", status: "Unpaid" },
+      { id: "SI-334", date: mockSlashedDate(unpaidInvoicesMonth, 15), customer: "Culinary Creations", total: "£425.75", outstanding: "£425.75", issued: "Yes", status: "Unpaid" },
+      { id: "SI-667", date: mockSlashedDate(unpaidInvoicesMonth, 18), customer: "Bake & Brew", total: "£150.00", outstanding: "£150.00", issued: "Yes", status: "Unpaid" },
+      { id: "SI-289", date: mockSlashedDate(unpaidInvoicesMonth, 22), customer: "Sweet Delights", total: "£275.50", outstanding: "£275.50", issued: "Yes", status: "Unpaid" },
+      { id: "SI-401", date: mockSlashedDate(unpaidInvoicesMonth, 25), customer: "Flour Power", total: "£189.99", outstanding: "£189.99", issued: "Yes", status: "Unpaid" },
     ],
     totalRecords: 17,
   },
   {
-    text: "Profit improved in February 2026 compared to January. January total profit was £19,300; February was £20,100. Below is a week-by-week comparison in GBP.",
+    text: `Profit improved in ${profitCompareMonthLabel} compared to ${profitBaselineMonthLabel}. ${profitBaselineMonthLabel} total profit was £19,300; ${formatMonthNameLong(profitCompareMonth)} was £20,100. Below is a week-by-week comparison in GBP.`,
     cardTitle: "How did my profit change compared to last month?",
-    cardTimestamp: "Today, 4:51 p.m.",
-    canvasTitle: "Profit comparison: January vs February 2026",
+    cardTimestamp: formatTodayTime(16, 51),
+    canvasTitle: `Profit comparison: ${profitBaselineMonthShort} vs ${profitCompareMonthShort}`,
     profitChartData: [
       {
-        id: "Jan 2026",
+        id: profitBaselineMonthShort,
         data: [
           { x: "Week 1", y: 4200 },
           { x: "Week 2", y: 4800 },
@@ -62,7 +80,7 @@ export const CANVAS_VIEWS = [
         ],
       },
       {
-        id: "Feb 2026",
+        id: profitCompareMonthShort,
         data: [
           { x: "Week 1", y: 4500 },
           { x: "Week 2", y: 4600 },
