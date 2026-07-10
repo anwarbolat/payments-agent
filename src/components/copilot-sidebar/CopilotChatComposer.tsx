@@ -21,6 +21,7 @@ import {
   AGENT_HUB_COMPOSER_MULTILINE_SECTION_MAX_PX,
   SPEECH_RECOGNITION_UNSUPPORTED_TOOLTIP,
 } from "./constants";
+import { CopilotChatComposerDrawer } from "./CopilotChatComposerDrawer";
 import { playMicButtonSound } from "./utils";
 import type { CopilotChatComposerProps } from "./types";
 
@@ -211,60 +212,61 @@ export function CopilotChatComposer({
   );
 
   return (
-    <Box display="flex" flexDirection="column" gap="var(--global-space-comp-s)" minWidth={0} width="100%">
+    <Box display="flex" flexDirection="column" minWidth={0} width="100%">
       <div
-        className={`sage-copilot-chat-composer${
-          inputLocked ? " sage-copilot-chat-composer--disabled" : ""
-        }${isMultilineLayout || isLarge ? " sage-copilot-chat-composer--multiline" : ""}${
-          hasPills ? " sage-copilot-chat-composer--has-pills" : ""
-        }${usesMultilineLayout ? " sage-copilot-chat-composer--landing" : ""}${
-          isLarge ? " sage-copilot-chat-composer--large" : ""
+        className={`sage-copilot-chat-composer-stack${
+          hasPills ? " sage-copilot-chat-composer-stack--has-drawer" : ""
         }`}
       >
-        <div className="sage-copilot-chat-composer__input-section">
-          <div className="sage-copilot-chat-composer__field">
-            <div className="sage-copilot-chat-composer__field-inner">
-              {hasPills ? (
-                <div
-                  className="sage-copilot-chat-composer__pills"
-                  role="list"
-                  aria-label="Selected items"
+        {hasPills ? (
+          <CopilotChatComposerDrawer count={composerPills.length} label="Invoices">
+            {composerPills.map((pill) => (
+              <div key={pill.id} role="listitem">
+                <Pill
+                  pillRole="tag"
+                  size="S"
+                  onDelete={() => onRemoveComposerPill?.(pill.id)}
+                  ariaLabelOfRemoveButton={`Remove ${pill.label}`}
                 >
-                  {composerPills.map((pill) => (
-                    <Pill
-                      key={pill.id}
-                      pillRole="tag"
-                      size="S"
-                      onDelete={() => onRemoveComposerPill?.(pill.id)}
-                      ariaLabelOfRemoveButton={`Remove ${pill.label}`}
-                    >
-                      {pill.label}
-                    </Pill>
-                  ))}
+                  {pill.label}
+                </Pill>
+              </div>
+            ))}
+          </CopilotChatComposerDrawer>
+        ) : null}
+        <div
+          className={`sage-copilot-chat-composer${
+            inputLocked ? " sage-copilot-chat-composer--disabled" : ""
+          }${isMultilineLayout || isLarge ? " sage-copilot-chat-composer--multiline" : ""}${
+            usesMultilineLayout ? " sage-copilot-chat-composer--landing" : ""
+          }${isLarge ? " sage-copilot-chat-composer--large" : ""}`}
+        >
+          <div className="sage-copilot-chat-composer__input-section">
+            <div className="sage-copilot-chat-composer__field">
+              <div className="sage-copilot-chat-composer__field-inner">
+                <div className="sage-copilot-chat-composer__textarea-wrap">
+                  <Textarea
+                    ref={textareaRef}
+                    id={textareaId}
+                    aria-label={ariaLabelledBy ? undefined : ariaLabel}
+                    aria-labelledby={ariaLabelledBy}
+                    value={question}
+                    onChange={(e) => setQuestion(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder={placeholder}
+                    rows={1}
+                    expandable={false}
+                    hideBorders
+                    disabled={inputLocked}
+                    minHeight={usesMultilineLayout ? textareaMinHeightPx : undefined}
+                  />
                 </div>
-              ) : null}
-              <div className="sage-copilot-chat-composer__textarea-wrap">
-                <Textarea
-                  ref={textareaRef}
-                  id={textareaId}
-                  aria-label={ariaLabelledBy ? undefined : ariaLabel}
-                  aria-labelledby={ariaLabelledBy}
-                  value={question}
-                  onChange={(e) => setQuestion(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  placeholder={composerPills.length > 0 ? "" : placeholder}
-                  rows={1}
-                  expandable={false}
-                  hideBorders
-                  disabled={inputLocked}
-                  minHeight={usesMultilineLayout ? textareaMinHeightPx : undefined}
-                />
               </div>
             </div>
+            {!isMultilineLayout && actions}
           </div>
-          {!isMultilineLayout && actions}
+          {isMultilineLayout && actions}
         </div>
-        {isMultilineLayout && actions}
       </div>
     </Box>
   );

@@ -151,7 +151,7 @@ export type CopilotChatComposerProps = {
   /** Agent Hub and other full-width contexts use a taller default field */
   composerSize?: "default" | "large";
   placeholder?: string;
-  /** Invoice (or other) context pills shown inside the composer field */
+  /** Invoice (or other) context pills shown in the composer drawer above the input */
   composerPills?: CopilotComposerPill[];
   onRemoveComposerPill?: (pillId: string) => void;
 };

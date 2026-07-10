@@ -522,9 +522,216 @@
 /*
  * Copilot composer — Figma Kyle-playground nodes 453:7138 (default), 453:7055 (focus), 453:7171 (multiline).
  * Compact: single row with inline mic + send. Multiline (>2 lines): text area above, actions below.
+ *
+ * When invoice (or other) context is selected, pills sit in a ChatComposerDrawer-style panel
+ * that rises from behind the composer shell (Astryx pattern, composed with Carbon Pill + Badge).
  */
+.sage-copilot-chat-composer-stack {
+  --composer-shell-radius: var(--global-radius-action-l, 16px);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Unified lift when the drawer is present — one card rising above the input */
+.sage-copilot-chat-composer-stack--has-drawer {
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.06));
+}
+
+/* Composer drawer — tray tucked behind the input, rounded top matches composer radius */
+.sage-copilot-composer-drawer {
+  --composer-drawer-pad-x: var(--global-space-comp-m, 12px);
+  --composer-drawer-overlap: calc(var(--composer-shell-radius) + var(--global-space-comp-xs, 4px));
+
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding:
+    var(--global-space-comp-xs, 4px)
+    var(--composer-drawer-pad-x)
+    calc(var(--global-space-comp-m, 12px) + var(--composer-drawer-overlap));
+  margin-bottom: calc(-1 * var(--composer-drawer-overlap));
+  background-color: var(--colorsUtilityYang100);
+  background-image: linear-gradient(
+    var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.04)),
+    var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.04))
+  );
+  border: 1px solid var(--colorsUtilityMajor110, #75838f);
+  border-bottom: none;
+  border-top-left-radius: var(--composer-shell-radius);
+  border-top-right-radius: var(--composer-shell-radius);
+}
+
+.sage-copilot-composer-drawer--collapsed {
+  padding-top: var(--global-space-comp-2-xs, 2px);
+  padding-bottom: calc(var(--global-space-comp-s, 8px) + var(--composer-drawer-overlap));
+}
+
+.sage-copilot-composer-drawer__toggle {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  min-height: var(--global-space-comp-l, 16px);
+  margin: 0 calc(-1 * var(--composer-drawer-pad-x));
+  padding: var(--global-space-comp-xs, 4px) var(--composer-drawer-pad-x)
+    var(--global-space-comp-2-xs, 2px);
+  cursor: pointer;
+  user-select: none;
+}
+
+.sage-copilot-composer-drawer__toggle:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    inset 0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500),
+    inset 0 0 0 var(--borderWidth600) var(--colorsUtilityYin090);
+}
+
+.sage-copilot-composer-drawer__summary {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--global-space-comp-s, 8px);
+  min-height: var(--global-size-2-xs, 20px);
+  opacity: 1;
+  transition: opacity 160ms ease-out;
+}
+
+.sage-copilot-composer-drawer__summary--hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sage-copilot-composer-drawer__badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+/* Standalone Carbon Badge sits on the muted drawer — soften the white ring */
+.sage-copilot-composer-drawer__badge [data-component="badge"] {
+  border-color: var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.04));
+}
+
+.sage-copilot-composer-drawer__label {
+  font-weight: 500;
+  line-height: var(--lineHeights100, 1.5);
+  transition: color 160ms ease-out;
+}
+
+.sage-copilot-composer-drawer__toggle:hover .sage-copilot-composer-drawer__label {
+  color: var(--colorsUtilityYin090);
+}
+
+/* Grab handle — centred at the top of the rising tray */
+.sage-copilot-composer-drawer__handle {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: center;
+  align-self: start;
+  width: 28px;
+  height: 3px;
+  border-radius: 999px;
+  background-color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
+  opacity: 1;
+  transition:
+    background-color 160ms ease-out,
+    opacity 160ms ease-out,
+    transform 160ms ease-out;
+}
+
+.sage-copilot-composer-drawer__toggle:hover .sage-copilot-composer-drawer__handle {
+  background-color: var(--colorsUtilityYin090);
+  transform: scaleX(1.1);
+}
+
+.sage-copilot-composer-drawer__handle--hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: none;
+}
+
+.sage-copilot-composer-drawer__content-grid {
+  display: grid;
+  grid-template-rows: 1fr;
+  overflow: hidden;
+  transition: grid-template-rows 220ms ease-out;
+}
+
+.sage-copilot-composer-drawer__content-grid--collapsed {
+  grid-template-rows: 0fr;
+}
+
+.sage-copilot-composer-drawer__content {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--global-space-comp-xs, 4px);
+  align-items: flex-start;
+  /* Padding lives here only when expanded — padding on a 0fr child blocks collapse */
+  padding-top: var(--global-space-comp-s, 8px);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 200ms ease-out 80ms,
+    visibility 0ms linear 0ms,
+    padding-top 220ms ease-out;
+}
+
+.sage-copilot-composer-drawer__content--collapsed {
+  padding-top: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 120ms ease-out 0ms,
+    visibility 0ms linear 120ms,
+    padding-top 220ms ease-out;
+}
+
+.sage-copilot-composer-drawer__content [data-component="pill"] {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sage-copilot-composer-drawer__summary,
+  .sage-copilot-composer-drawer__handle,
+  .sage-copilot-composer-drawer__label,
+  .sage-copilot-composer-drawer__content-grid,
+  .sage-copilot-composer-drawer__content {
+    transition: none;
+  }
+
+  .sage-copilot-composer-drawer__toggle:hover .sage-copilot-composer-drawer__handle {
+    transform: none;
+  }
+}
+
+.sage-copilot-chat-composer-stack--has-drawer .sage-copilot-chat-composer {
+  position: relative;
+  z-index: 1;
+  margin-top: 0;
+  background: var(--colorsUtilityYang100);
+}
+
+.sage-copilot-chat-composer-stack--has-drawer .sage-copilot-chat-composer:focus-within {
+  z-index: 2;
+}
+
 .sage-copilot-chat-composer {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -639,42 +846,11 @@
   min-width: 0;
 }
 
-.sage-copilot-chat-composer__pills {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--global-space-comp-xs, 4px);
-  flex: 0 0 auto;
-  width: 100%;
-}
-
 .sage-copilot-chat-composer__textarea-wrap {
   flex: 1 1 auto;
   width: 100%;
   min-width: 0;
   min-height: 0;
-}
-
-.sage-copilot-chat-composer__pills [data-component="pill"] {
-  flex: 0 0 auto;
-  margin: 0;
-}
-
-/* Pills stack above the textarea — allow the composer to grow normally */
-.sage-copilot-chat-composer--has-pills:not(.sage-copilot-chat-composer--multiline) {
-  max-height: none;
-}
-
-.sage-copilot-chat-composer--has-pills:not(.sage-copilot-chat-composer--multiline)
-  .sage-copilot-chat-composer__input-section {
-  align-items: flex-start;
-  padding-top: var(--global-space-comp-s, 8px);
-  padding-bottom: var(--global-space-comp-s, 8px);
-}
-
-.sage-copilot-chat-composer--has-pills.sage-copilot-chat-composer--multiline
-  .sage-copilot-chat-composer__input-section {
-  align-items: stretch;
 }
 
 .sage-copilot-chat-composer__field > div[data-component="textarea"],
