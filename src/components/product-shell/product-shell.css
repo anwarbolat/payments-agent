@@ -1201,45 +1201,6 @@
   gap: var(--spacing025);
 }
 
-.product-shell-sidebar__chat-section-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing100);
-  width: 100%;
-  padding: var(--spacing075) var(--spacing125);
-  border: none;
-  border-radius: var(--product-shell-radius);
-  background: transparent;
-  color: var(--product-shell-sidebar-ink-muted);
-  font: inherit;
-  font-size: var(--fontSizes025);
-  font-weight: 600;
-  line-height: var(--lineHeights500);
-  cursor: pointer;
-  transition: background-color 150ms ease-out, color 150ms ease-out;
-}
-
-.product-shell-sidebar__chat-section-toggle:hover {
-  background: var(--product-shell-hover);
-  color: var(--product-shell-sidebar-ink);
-}
-
-.product-shell-sidebar__chat-section-toggle:focus-visible {
-  outline: transparent var(--borderWidth300) solid;
-  box-shadow:
-    0 0 0 var(--borderWidth300) var(--product-shell-focus),
-    0 0 0 var(--borderWidth600) var(--product-shell-focus-outer);
-}
-
-.product-shell-sidebar__chat-section-caret {
-  transition: transform 180ms cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.product-shell-sidebar__chat-section-caret--collapsed {
-  transform: rotate(-90deg);
-}
-
 .product-shell-sidebar__chat-empty {
   padding: var(--spacing100) var(--spacing125);
   font-size: var(--fontSizes025);
@@ -1445,9 +1406,7 @@
   .product-shell-sidebar__copilot-logo,
   .product-shell-header,
   .product-shell__main,
-  .product-shell__main--ask-sage,
-  .product-shell-sidebar__chat-section-toggle,
-  .product-shell-sidebar__chat-section-caret {
+  .product-shell__main--ask-sage {
     transition: none;
     animation: none !important;
     transform: none !important;

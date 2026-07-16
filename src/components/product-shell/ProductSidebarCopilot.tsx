@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
-import { ArrowLeft, ChevronDown, MessageSquare, Search } from "lucide-react";
+import { ArrowLeft, MessageSquare, Search } from "lucide-react";
 import { ASK_SAGE_CHAT_HISTORY, type AskSageChatItem } from "../../data/askSageCopilotData";
 import { PRODUCT_SHELL_BUSINESS_FEED, PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useAskSageCopilot } from "./AskSageCopilotContext";
@@ -24,7 +24,6 @@ type ProductSidebarCopilotProps = {
 export default function ProductSidebarCopilot({ disabled = false }: ProductSidebarCopilotProps) {
   const { selectedId, sendPrompt, returnToHub } = useAskSageCopilot();
   const [searchQuery, setSearchQuery] = useState("");
-  const [historyOpen, setHistoryOpen] = useState(true);
 
   const history = useMemo(
     () => ASK_SAGE_CHAT_HISTORY.filter((item) => matchesQuery(item, searchQuery)),
@@ -80,52 +79,37 @@ export default function ProductSidebarCopilot({ disabled = false }: ProductSideb
           className="product-shell-sidebar__chat-section"
           aria-labelledby="product-shell-history-heading"
         >
-          <button
-            type="button"
-            className="product-shell-sidebar__chat-section-toggle"
-            aria-expanded={historyOpen}
-            onClick={() => setHistoryOpen((open) => !open)}
-            disabled={disabled}
-          >
-            <span id="product-shell-history-heading">{PRODUCT_SHELL_BUSINESS_FEED.recentTasksHeading}</span>
-            <ShellIcon
-              icon={ChevronDown}
-              size={14}
-              className={`product-shell-sidebar__chat-section-caret${
-                historyOpen ? "" : " product-shell-sidebar__chat-section-caret--collapsed"
-              }`}
-            />
-          </button>
-          {historyOpen ? (
-            <ul className="product-shell-sidebar__group">
-              {history.length === 0 ? (
-                <li className="product-shell-sidebar__chat-empty">
-                  {PRODUCT_SHELL_BUSINESS_FEED.noMatchingTasks}
+          <p id="product-shell-history-heading" className="product-shell-sidebar__area-label">
+            {PRODUCT_SHELL_BUSINESS_FEED.recentTasksHeading}
+          </p>
+          <ul className="product-shell-sidebar__group">
+            {history.length === 0 ? (
+              <li className="product-shell-sidebar__chat-empty">
+                {PRODUCT_SHELL_BUSINESS_FEED.noMatchingTasks}
+              </li>
+            ) : (
+              history.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className={`product-shell-sidebar__chat-item${
+                      selectedId === item.id ? " product-shell-sidebar__chat-item--active" : ""
+                    }`}
+                    onClick={() => sendPrompt(item.prompt, item.id)}
+                    disabled={disabled}
+                  >
+                    <span className="product-shell-sidebar__chat-icon" aria-hidden>
+                      <ShellIcon icon={MessageSquare} size={16} />
+                    </span>
+                    <span className="product-shell-sidebar__chat-item-text">
+                      <span className="product-shell-sidebar__chat-item-title">{item.title}</span>
+                      <span className="product-shell-sidebar__chat-item-meta">{item.meta}</span>
+                    </span>
+                  </button>
                 </li>
-              ) : (
-                history.map((item) => (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      className={`product-shell-sidebar__chat-item${
-                        selectedId === item.id ? " product-shell-sidebar__chat-item--active" : ""
-                      }`}
-                      onClick={() => sendPrompt(item.prompt, item.id)}
-                      disabled={disabled}
-                    >
-                      <span className="product-shell-sidebar__chat-icon" aria-hidden>
-                        <ShellIcon icon={MessageSquare} size={16} />
-                      </span>
-                      <span className="product-shell-sidebar__chat-item-text">
-                        <span className="product-shell-sidebar__chat-item-title">{item.title}</span>
-                        <span className="product-shell-sidebar__chat-item-meta">{item.meta}</span>
-                      </span>
-                    </button>
-                  </li>
-                ))
-              )}
-            </ul>
-          ) : null}
+              ))
+            )}
+          </ul>
         </section>
       </div>
     </>
