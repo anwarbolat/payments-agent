@@ -14,8 +14,12 @@ import {
 import Pager from "carbon-react/lib/components/pager";
 import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import { ResponsiveLine } from "@nivo/line";
+import { ChevronLeft, Maximize2, Minimize2, PanelRightClose } from "lucide-react";
 import { useMemo } from "react";
+import ShellIcon from "../product-shell/ShellIcon";
 import type { CopilotMessage } from "./types";
+
+const CANVAS_ACTION_ICON_SIZE = 16;
 
 type CopilotDataCanvasProps = {
   message: CopilotMessage;
@@ -52,88 +56,58 @@ export function CopilotDataCanvas({
 }: CopilotDataCanvasProps) {
   const invoiceIds = useMemo(
     () => message.invoices?.map((invoice) => invoice.id) ?? [],
-    [message.invoices]
+    [message.invoices],
   );
 
   const allInvoicesSelected =
-    invoiceIds.length > 0 &&
-    invoiceIds.every((invoiceId) => selectedInvoiceIds.has(invoiceId));
+    invoiceIds.length > 0 && invoiceIds.every((invoiceId) => selectedInvoiceIds.has(invoiceId));
 
   const toggleAllInvoiceSelection = (checked: boolean) => {
     onToggleAllInvoiceSelection(invoiceIds, checked);
   };
 
   return (
-    <div
-      style={{
-        flex: 1,
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0,
-        backgroundColor: isFullScreen ? "transparent" : "#F4F5F6",
-        padding: isMobile
-          ? "0"
-          : isFullScreen
-          ? 0
-          : chatPosition === "left"
-          ? "16px 16px 16px 0"
-          : "24px 0 24px 24px",
-        overflow: "hidden",
-        position: isMobile ? "absolute" : "relative",
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        zIndex: isMobile ? 10 : 1,
-      }}
-    >
-      {isMobile && (
-        <div
-          style={{
-            padding: "16px 24px",
-            backgroundColor: "#FFFFFF",
-            borderBottom: "1px solid var(--colorsUtilityMajor100)",
-            width: "100%",
-          }}
-        >
+    <div className="sage-copilot-invoice-canvas sage-copilot-data-canvas" data-mobile={isMobile ? "true" : "false"}>
+      {isMobile ? (
+        <div className="sage-copilot-invoice-canvas__mobile-back">
           <ButtonNext
             variant="default"
             variantType="subtle"
             size="small"
-            iconType="chevron_left"
             onClick={onBackToChat}
             aria-label="Back to chat"
           >
+            <ShellIcon icon={ChevronLeft} size={CANVAS_ACTION_ICON_SIZE} />
             Back to chat
           </ButtonNext>
         </div>
-      )}
+      ) : null}
       <div
-        className="sage-copilot-canvas"
-        style={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          minHeight: 0,
-          backgroundColor: "#FFFFFF",
-          borderRadius: isMobile ? "0" : isFullScreen ? 0 : "12px",
-          border: isMobile ? "none" : isFullScreen ? "none" : "1px solid #A3ADB5",
-          boxShadow: "none",
-          overflow: "hidden",
-        }}
+        className="sage-copilot-canvas sage-copilot-invoice-canvas__panel"
+        data-mobile={isMobile ? "true" : "false"}
+        data-fullscreen={isFullScreen ? "true" : "false"}
+        data-chat-position={chatPosition}
       >
         {isCanvasLoading ? (
-          <Box flex="1" display="flex" alignItems="center" justifyContent="center" padding="24px" role="status" aria-live="polite">
+          <Box
+            flex="1"
+            display="flex"
+            alignItems="center"
+            justifyContent="center"
+            padding="24px"
+            role="status"
+            aria-live="polite"
+          >
             <LoaderSpinner spinnerLabel="Working on it..." size="small" />
           </Box>
         ) : (
           <>
-            <div style={{ padding: "24px", borderBottom: "1px solid #A3ADB5" }}>
+            <div className="sage-copilot-invoice-canvas__header">
               <Box display="flex" justifyContent="space-between" alignItems="center">
                 <Typography variant="h2" as="h2" margin={0}>
                   {message.canvasTitle}
                 </Typography>
-                {!isMobile && (
+                {!isMobile ? (
                   <Box display="flex" gap="8px">
                     {isFullScreen ? (
                       <>
@@ -141,21 +115,19 @@ export function CopilotDataCanvas({
                           variant="default"
                           variantType="subtle"
                           size="small"
-                          iconType="minimise"
                           aria-label="Minimise canvas"
                           onClick={onMinimise}
                         >
-                          Minimise
+                          <ShellIcon icon={Minimize2} size={CANVAS_ACTION_ICON_SIZE} />
                         </ButtonNext>
                         <ButtonNext
                           variant="default"
                           variantType="subtle"
                           size="small"
-                          iconType="box_arrow_right"
                           onClick={onHide}
                           aria-label="Hide canvas"
                         >
-                          Hide
+                          <ShellIcon icon={PanelRightClose} size={CANVAS_ACTION_ICON_SIZE} />
                         </ButtonNext>
                       </>
                     ) : (
@@ -164,53 +136,42 @@ export function CopilotDataCanvas({
                           variant="default"
                           variantType="subtle"
                           size="small"
-                          iconType="expand"
                           aria-label="Expand canvas to full screen"
                           onClick={onExpand}
                         >
-                          Expand
+                          <ShellIcon icon={Maximize2} size={CANVAS_ACTION_ICON_SIZE} />
                         </ButtonNext>
                         <ButtonNext
                           variant="default"
                           variantType="subtle"
                           size="small"
-                          iconType="box_arrow_right"
                           onClick={onHide}
                           aria-label="Hide canvas"
                         >
-                          Hide
+                          <ShellIcon icon={PanelRightClose} size={CANVAS_ACTION_ICON_SIZE} />
                         </ButtonNext>
                       </>
                     )}
                   </Box>
-                )}
+                ) : null}
               </Box>
             </div>
-            <Box padding="24px" overflow="auto" flex={1} minHeight={0} display="flex" flexDirection="column">
+            <div className="sage-copilot-invoice-canvas__body sage-copilot-data-canvas__body">
               {message.profitChartData ? (
-                <div
-                  style={{ flex: 1, minHeight: 300, minWidth: "300px", display: "flex", flexDirection: "column", gap: "16px" }}
-                  aria-label={`Chart: ${message.canvasTitle}`}
-                >
-                  <div style={{ display: "flex", justifyContent: "flex-end", flexShrink: 0 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "16px", fontFamily: '"Sage UI", sans-serif', fontSize: 14 }}>
-                      {message.profitChartData.map((series, index) => (
-                        <span key={series.id} style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                          <span
-                            style={{
-                              width: 12,
-                              height: 12,
-                              borderRadius: "50%",
-                              backgroundColor: index === 0 ? "#304658" : "#00811F",
-                            }}
-                            aria-hidden
-                          />
-                          {series.id}
-                        </span>
-                      ))}
-                    </div>
+                <div className="sage-copilot-data-canvas__content sage-copilot-data-canvas__chart" aria-label={`Chart: ${message.canvasTitle}`}>
+                  <div className="sage-copilot-data-canvas__chart-legend">
+                    {message.profitChartData.map((series, index) => (
+                      <span key={series.id} className="sage-copilot-data-canvas__chart-legend-item">
+                        <span
+                          className="sage-copilot-data-canvas__chart-legend-swatch"
+                          style={{ backgroundColor: index === 0 ? "#304658" : "#00811F" }}
+                          aria-hidden
+                        />
+                        {series.id}
+                      </span>
+                    ))}
                   </div>
-                  <div style={{ flex: 1, minHeight: 0 }}>
+                  <div className="sage-copilot-data-canvas__chart-plot">
                     <ResponsiveLine
                       data={message.profitChartData}
                       colors={["#304658", "#00811F"]}
@@ -244,20 +205,14 @@ export function CopilotDataCanvas({
                       pointLabelYOffset={-12}
                       useMesh
                       tooltip={({ point }) => (
-                        <div
-                          style={{
-                            background: "#fff",
-                            padding: "10px 14px",
-                            border: "1px solid #E8E8E8",
-                            borderRadius: "4px",
-                            boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-                            fontFamily: '"Sage UI", sans-serif',
-                            fontSize: 14,
-                          }}
-                        >
-                          <div style={{ marginBottom: "4px" }}>{point.seriesId}</div>
-                          <div><strong>Week:</strong> {point.data.xFormatted ?? point.data.x}</div>
-                          <div><strong>Profit:</strong> £{Number(point.data.y).toLocaleString()}</div>
+                        <div className="sage-copilot-data-canvas__chart-tooltip">
+                          <div>{point.seriesId}</div>
+                          <div>
+                            <strong>Week:</strong> {point.data.xFormatted ?? point.data.x}
+                          </div>
+                          <div>
+                            <strong>Profit:</strong> £{Number(point.data.y).toLocaleString()}
+                          </div>
                         </div>
                       )}
                       theme={{
@@ -271,7 +226,7 @@ export function CopilotDataCanvas({
                   </div>
                 </div>
               ) : (
-                <>
+                <div className="sage-copilot-data-canvas__content">
                   <div className="sage-copilot-invoice-selection-labels">
                     <span id="select-all-outstanding-invoices-label">Select all invoices</span>
                     {message.invoices?.map((inv) => (
@@ -280,63 +235,63 @@ export function CopilotDataCanvas({
                       </span>
                     ))}
                   </div>
-                  <FlatTable
-                    caption={message.canvasTitle}
-                    hasStickyHead
-                    colorTheme="light"
-                    size="medium"
-                  >
-                    <FlatTableHead>
-                      <FlatTableRow>
-                        <FlatTableCheckbox
-                          as="th"
-                          checked={allInvoicesSelected}
-                          onChange={(event) =>
-                            toggleAllInvoiceSelection(event.target.checked)
-                          }
-                          ariaLabelledBy="select-all-outstanding-invoices-label"
-                          id="select-all-outstanding-invoices"
-                        />
-                        <FlatTableHeader>Invoice No</FlatTableHeader>
-                        <FlatTableHeader>Invoice Date</FlatTableHeader>
-                        <FlatTableHeader>Customer</FlatTableHeader>
-                        <FlatTableHeader>Total</FlatTableHeader>
-                        <FlatTableHeader>Outstanding</FlatTableHeader>
-                        <FlatTableHeader align="right">Days overdue</FlatTableHeader>
-                        <FlatTableHeader>Issued</FlatTableHeader>
-                        <FlatTableHeader>Status</FlatTableHeader>
-                      </FlatTableRow>
-                    </FlatTableHead>
-                    <FlatTableBody>
-                      {message.invoices!.map((inv) => (
-                        <FlatTableRow key={inv.id}>
+                  <div className="sage-copilot-data-canvas__table-block">
+                    <FlatTable
+                      caption={message.canvasTitle}
+                      hasStickyHead
+                      colorTheme="light"
+                      size="medium"
+                    >
+                      <FlatTableHead>
+                        <FlatTableRow>
                           <FlatTableCheckbox
-                            as="td"
-                            checked={selectedInvoiceIds.has(inv.id)}
-                            onChange={(event) =>
-                              onToggleInvoiceSelection(inv.id, event.target.checked)
-                            }
-                            ariaLabelledBy={`select-invoice-${inv.id}-label`}
-                            id={`select-invoice-${inv.id}`}
+                            as="th"
+                            checked={allInvoicesSelected}
+                            onChange={(event) => toggleAllInvoiceSelection(event.target.checked)}
+                            ariaLabelledBy="select-all-outstanding-invoices-label"
+                            id="select-all-outstanding-invoices"
                           />
-                          <FlatTableCell>
-                            <Link href="#" ariaLabel={`View invoice ${inv.id}`}>{inv.id}</Link>
-                          </FlatTableCell>
-                          <FlatTableCell>{inv.date}</FlatTableCell>
-                          <FlatTableCell>{inv.customer}</FlatTableCell>
-                          <FlatTableCell>{inv.total}</FlatTableCell>
-                          <FlatTableCell>{inv.outstanding}</FlatTableCell>
-                          <FlatTableCell align="right">
-                            {inv.daysOverdue != null && inv.daysOverdue > 0
-                              ? inv.daysOverdue
-                              : "—"}
-                          </FlatTableCell>
-                          <FlatTableCell>{inv.issued}</FlatTableCell>
-                          <FlatTableCell>{inv.status}</FlatTableCell>
+                          <FlatTableHeader>Invoice No</FlatTableHeader>
+                          <FlatTableHeader>Invoice Date</FlatTableHeader>
+                          <FlatTableHeader>Customer</FlatTableHeader>
+                          <FlatTableHeader>Total</FlatTableHeader>
+                          <FlatTableHeader>Outstanding</FlatTableHeader>
+                          <FlatTableHeader align="right">Days overdue</FlatTableHeader>
+                          <FlatTableHeader>Issued</FlatTableHeader>
+                          <FlatTableHeader>Status</FlatTableHeader>
                         </FlatTableRow>
-                      ))}
-                    </FlatTableBody>
-                  </FlatTable>
+                      </FlatTableHead>
+                      <FlatTableBody>
+                        {message.invoices!.map((inv) => (
+                          <FlatTableRow key={inv.id}>
+                            <FlatTableCheckbox
+                              as="td"
+                              checked={selectedInvoiceIds.has(inv.id)}
+                              onChange={(event) =>
+                                onToggleInvoiceSelection(inv.id, event.target.checked)
+                              }
+                              ariaLabelledBy={`select-invoice-${inv.id}-label`}
+                              id={`select-invoice-${inv.id}`}
+                            />
+                            <FlatTableCell>
+                              <Link href="#" ariaLabel={`View invoice ${inv.id}`}>
+                                {inv.id}
+                              </Link>
+                            </FlatTableCell>
+                            <FlatTableCell>{inv.date}</FlatTableCell>
+                            <FlatTableCell>{inv.customer}</FlatTableCell>
+                            <FlatTableCell>{inv.total}</FlatTableCell>
+                            <FlatTableCell>{inv.outstanding}</FlatTableCell>
+                            <FlatTableCell align="right">
+                              {inv.daysOverdue != null && inv.daysOverdue > 0 ? inv.daysOverdue : "—"}
+                            </FlatTableCell>
+                            <FlatTableCell>{inv.issued}</FlatTableCell>
+                            <FlatTableCell>{inv.status}</FlatTableCell>
+                          </FlatTableRow>
+                        ))}
+                      </FlatTableBody>
+                    </FlatTable>
+                  </div>
                   <Box marginTop="16px">
                     <Pager
                       currentPage={pagerPage}
@@ -353,9 +308,9 @@ export function CopilotDataCanvas({
                       smallScreenBreakpoint="768px"
                     />
                   </Box>
-                </>
+                </div>
               )}
-            </Box>
+            </div>
           </>
         )}
       </div>

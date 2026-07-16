@@ -1,9 +1,11 @@
 import { useLocation } from "react-router-dom";
 import Typography from "carbon-react/lib/components/typography";
-import { PRODUCT_SHELL_ASK_COPILOT, PRODUCT_SHELL_NAV_GROUPS } from "../../data/productShellNav";
+import { PRODUCT_SHELL_BUSINESS_FEED, PRODUCT_SHELL_NAV_GROUPS } from "../../data/productShellNav";
 
 function titleForPath(pathname: string) {
-  if (pathname.endsWith("/ask-sage")) return PRODUCT_SHELL_ASK_COPILOT.label;
+  if (pathname.endsWith("/business-feed") || pathname.endsWith("/ask-sage")) {
+    return PRODUCT_SHELL_BUSINESS_FEED.label;
+  }
 
   for (const group of PRODUCT_SHELL_NAV_GROUPS) {
     const match = group.items.find((item) => item.path === pathname);

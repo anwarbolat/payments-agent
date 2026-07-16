@@ -12,6 +12,7 @@ import ProductOrgMenu from "./ProductOrgMenu";
 import ProductSidebarCopilot from "./ProductSidebarCopilot";
 import ShellCopilotIcon from "./ShellCopilotIcon";
 import ShellIcon from "./ShellIcon";
+import { useAskSageCopilot } from "./AskSageCopilotContext";
 
 type ProductSidebarProps = {
   id?: string;
@@ -23,9 +24,11 @@ type ProductSidebarProps = {
 function SidebarNavItem({
   item,
   disabled = false,
+  onNavigate,
 }: {
   item: ProductShellNavItem;
   disabled?: boolean;
+  onNavigate?: () => void;
 }) {
   const icon =
     item.iconKind === "copilot-white" ? (
@@ -70,9 +73,11 @@ function SidebarNavItem({
     <li>
       <NavLink
         to={item.path ?? "#"}
+        end={item.path === "/"}
         className={({ isActive }) =>
           `product-shell-sidebar__item${isActive ? " product-shell-sidebar__item--active" : ""}`
         }
+        onClick={() => onNavigate?.()}
       >
         {label}
       </NavLink>
@@ -87,10 +92,11 @@ export default function ProductSidebar({
 }: ProductSidebarProps) {
   const navRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
-  const isAskSage = pathname === PRODUCT_SHELL_ROUTES.askSage;
+  const { returnToHub } = useAskSageCopilot();
+  const isBusinessFeed = pathname === PRODUCT_SHELL_ROUTES.businessFeed;
 
-  const showProductNav = !isAskSage || navMotion === "to-copilot";
-  const showCopilotNav = isAskSage || navMotion === "to-product";
+  const showProductNav = !isBusinessFeed || navMotion === "to-copilot";
+  const showCopilotNav = isBusinessFeed || navMotion === "to-product";
 
   useEffect(() => {
     const node = navRef.current;
@@ -107,7 +113,7 @@ export default function ProductSidebar({
 
   const sidebarClassName = [
     "product-shell-sidebar",
-    isAskSage ? "product-shell-sidebar--copilot" : "",
+    isBusinessFeed ? "product-shell-sidebar--copilot" : "",
     navMotion === "to-copilot" ? "product-shell-sidebar--to-copilot" : "",
     navMotion === "to-product" ? "product-shell-sidebar--to-product" : "",
   ]
@@ -119,7 +125,7 @@ export default function ProductSidebar({
       ref={navRef}
       id={id}
       className={sidebarClassName}
-      aria-label={isAskSage ? "Ask Sage Copilot navigation" : "Product navigation"}
+      aria-label={isBusinessFeed ? "Ask Sage Copilot navigation" : "Product navigation"}
     >
       <div className="product-shell-sidebar__stage">
         {showProductNav ? (
@@ -167,7 +173,14 @@ export default function ProductSidebar({
                         : { "aria-label": "Shortcuts" })}
                     >
                       {group.items.map((item) => (
-                        <SidebarNavItem key={item.id} item={item} disabled={inert} />
+                        <SidebarNavItem
+                          key={item.id}
+                          item={item}
+                          disabled={inert}
+                          onNavigate={
+                            item.id === "business-feed" ? returnToHub : undefined
+                          }
+                        />
                       ))}
                     </ul>
                   </div>

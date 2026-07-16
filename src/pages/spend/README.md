@@ -18,11 +18,11 @@ Design playground — Jul 2026
 
 ## How to find it
 
-Route prefix: `/spend` (URL prefix kept for now)  
-Default landing: `/spend/home`  
+Route prefix: `/spend` for product areas (home is at `/`)
+Default landing: `/`
 Bills: `/spend/bills` (sidebar **Expenses → Bills**)  
 VAT: `/spend/vat` (sidebar **Reports → VAT**)  
-Business feed / Copilot: `/spend/ask-sage` (sidebar **Overview → Business feed**)
+Business feed / Copilot: `/business-feed` (sidebar **Overview → Business feed**)
 
 ## Information architecture
 
@@ -52,6 +52,9 @@ Every sidebar area has a group heading and at least one destination — nothing 
 
 ## Change log
 
+- 2026-07-16 — Business feed route moved from `/spend/ask-sage` to `/business-feed`; legacy path redirects.
+- 2026-07-16 — Home moved to `/`; `/spend/home` redirects to root.
+- 2026-07-16 — Business feed nav always resets to the Agent Hub landing (clears chat/canvas state when re-entering or clicking while already on Ask Sage).
 - 2026-07-16 — Business feed hub loads with a subtle staggered entrance animation (title → composer → task sections); respects reduced motion.
 - 2026-07-16 — Business feed content uses Agent Hub layout (composer, To review, In progress, Complete); left copilot nav unchanged.
 - 2026-07-16 — Business feed opens Ask Sage Copilot; removed footer Copilot link.

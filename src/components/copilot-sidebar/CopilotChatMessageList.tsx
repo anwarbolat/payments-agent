@@ -101,7 +101,7 @@ export function CopilotChatMessageList({
           padding: isMobile ? "16px" : "24px",
           ...(quickPickOpen
             ? {}
-            : { paddingBottom: isMobile ? "16px" : "24px" }),
+            : { paddingBottom: isMobile ? "16px" : "8px" }),
         }}
         role="log"
         aria-live="polite"

@@ -10,6 +10,7 @@ export default defineConfig({
     // view stale instances in another tab and think their changes aren't live.
     port: 5173,
     strictPort: true,
+    open: "/",
   },
   resolve: {
     alias: {

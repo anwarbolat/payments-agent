@@ -44,6 +44,7 @@
   /* Header — dark grey, one step lighter than sidebar */
   --product-shell-header-bg: #262626;
   --product-shell-header-border: #333333;
+  --product-shell-header-divider-left: #484848;
   --product-shell-header-hover: #333333;
   --product-shell-header-ink: var(--colorsUtilityYang100);
   --product-shell-header-ink-muted: var(--colorsUtilityYang080);
@@ -96,6 +97,7 @@
   --product-shell-sidebar-icon: var(--product-shell-ink-muted);
   --product-shell-header-bg: var(--product-shell-sidebar-bg);
   --product-shell-header-border: var(--product-shell-border);
+  --product-shell-header-divider-left: var(--product-shell-border-strong);
   --product-shell-header-hover: var(--product-shell-hover);
   --product-shell-header-ink: var(--product-shell-sidebar-ink);
   --product-shell-header-ink-muted: var(--product-shell-sidebar-ink-muted);
@@ -174,6 +176,7 @@
   padding: 0 var(--spacing300);
   background: var(--product-shell-header-bg);
   border-bottom: var(--borderWidth100) solid var(--product-shell-header-border);
+  border-left: var(--borderWidth100) solid var(--product-shell-header-divider-left);
   box-sizing: border-box;
   color: var(--product-shell-header-ink);
   color-scheme: dark;

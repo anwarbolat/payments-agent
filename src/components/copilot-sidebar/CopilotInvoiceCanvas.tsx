@@ -9,9 +9,9 @@ import {
 import Box from "carbon-react/lib/components/box";
 import Typography from "carbon-react/lib/components/typography";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
-import FileInput from "carbon-react/lib/components/file-input";
-import type { FileInputProps } from "carbon-react/lib/components/file-input/file-input.component";
+import type { FileUploadStatusProps } from "carbon-react/lib/components/file-input/__internal__/file-upload-status/file-upload-status.component";
 import Divider from "carbon-react/lib/components/divider";
+import { InvoiceAttachmentUpload } from "./InvoiceAttachmentUpload";
 import { Tile, TileContent } from "carbon-react/lib/components/tile";
 import {
   FlatTable,
@@ -35,7 +35,7 @@ import {
   type StoredInvoiceAttachment,
 } from "../../utils/invoiceAttachmentStorage";
 
-type InvoiceUploadStatus = NonNullable<FileInputProps["uploadStatus"]>;
+type InvoiceUploadStatus = FileUploadStatusProps;
 
 const CANVAS_ACTION_ICON_SIZE = 16;
 
@@ -272,13 +272,22 @@ export function CopilotInvoiceCanvas({
                       <>
                         <ButtonNext
                           variant="default"
+                          variantType="secondary"
+                          size="small"
+                          onClick={handleDownload}
+                          aria-label="Download invoice"
+                        >
+                          Download
+                          <ShellIcon icon={Download} size={CANVAS_ACTION_ICON_SIZE} />
+                        </ButtonNext>
+                        <ButtonNext
+                          variant="default"
                           variantType="subtle"
                           size="small"
                           aria-label="Minimise canvas"
                           onClick={onMinimise}
                         >
                           <ShellIcon icon={Minimize2} size={CANVAS_ACTION_ICON_SIZE} />
-                          Minimise
                         </ButtonNext>
                         <ButtonNext
                           variant="default"
@@ -288,8 +297,10 @@ export function CopilotInvoiceCanvas({
                           aria-label="Hide canvas"
                         >
                           <ShellIcon icon={PanelRightClose} size={CANVAS_ACTION_ICON_SIZE} />
-                          Hide
                         </ButtonNext>
+                      </>
+                    ) : (
+                      <>
                         <ButtonNext
                           variant="default"
                           variantType="secondary"
@@ -297,12 +308,9 @@ export function CopilotInvoiceCanvas({
                           onClick={handleDownload}
                           aria-label="Download invoice"
                         >
-                          <ShellIcon icon={Download} size={CANVAS_ACTION_ICON_SIZE} />
                           Download
+                          <ShellIcon icon={Download} size={CANVAS_ACTION_ICON_SIZE} />
                         </ButtonNext>
-                      </>
-                    ) : (
-                      <>
                         <ButtonNext
                           variant="default"
                           variantType="subtle"
@@ -311,7 +319,6 @@ export function CopilotInvoiceCanvas({
                           onClick={onExpand}
                         >
                           <ShellIcon icon={Maximize2} size={CANVAS_ACTION_ICON_SIZE} />
-                          Expand
                         </ButtonNext>
                         <ButtonNext
                           variant="default"
@@ -321,17 +328,6 @@ export function CopilotInvoiceCanvas({
                           aria-label="Hide canvas"
                         >
                           <ShellIcon icon={PanelRightClose} size={CANVAS_ACTION_ICON_SIZE} />
-                          Hide
-                        </ButtonNext>
-                        <ButtonNext
-                          variant="default"
-                          variantType="secondary"
-                          size="small"
-                          onClick={handleDownload}
-                          aria-label="Download invoice"
-                        >
-                          <ShellIcon icon={Download} size={CANVAS_ACTION_ICON_SIZE} />
-                          Download
                         </ButtonNext>
                       </>
                     )}
@@ -444,16 +440,13 @@ export function CopilotInvoiceCanvas({
                     </FlatTable>
                     <div className="sage-copilot-invoice-document__totals-row">
                       <div className="sage-copilot-invoice-document__upload">
-                        <FileInput
+                        <InvoiceAttachmentUpload
                           id={`invoice-attachment-${invoice.invoiceNumber}`}
                           label="Attach files"
                           inputHint="PDF, PNG or JPG up to 2MB"
                           buttonText="Select file"
                           dragAndDropText="or drag and drop your file"
                           accept=".pdf,.png,.jpg,.jpeg"
-                          isVertical
-                          minWidth="280px"
-                          maxWidth="580px"
                           uploadStatus={uploadStatus}
                           onChange={handleAttachmentChange}
                         />

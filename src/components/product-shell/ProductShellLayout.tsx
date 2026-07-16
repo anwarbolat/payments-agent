@@ -22,8 +22,8 @@ const MOBILE_NAV_QUERY = "(max-width: 900px)";
 export default function ProductShellLayout() {
   const { pathname } = useLocation();
   const navId = useId();
-  const isAskSage = pathname === PRODUCT_SHELL_ROUTES.askSage;
-  const wasAskSageRef = useRef(isAskSage);
+  const isBusinessFeed = pathname === PRODUCT_SHELL_ROUTES.businessFeed;
+  const wasBusinessFeedRef = useRef(isBusinessFeed);
   const [navMotion, setNavMotion] = useState<CopilotNavMotion>("idle");
   const [navOpen, setNavOpen] = useState(false);
   const [isMobileNav, setIsMobileNav] = useState(() =>
@@ -34,14 +34,14 @@ export default function ProductShellLayout() {
   const toggleNav = useCallback(() => setNavOpen((open) => !open), []);
 
   useEffect(() => {
-    if (wasAskSageRef.current === isAskSage) return;
+    if (wasBusinessFeedRef.current === isBusinessFeed) return;
 
-    setNavMotion(isAskSage ? "to-copilot" : "to-product");
-    wasAskSageRef.current = isAskSage;
+    setNavMotion(isBusinessFeed ? "to-copilot" : "to-product");
+    wasBusinessFeedRef.current = isBusinessFeed;
 
     const timer = window.setTimeout(() => setNavMotion("idle"), COPILOT_NAV_ANIM_MS);
     return () => window.clearTimeout(timer);
-  }, [isAskSage]);
+  }, [isBusinessFeed]);
 
   useEffect(() => {
     const media = window.matchMedia(MOBILE_NAV_QUERY);
@@ -80,7 +80,7 @@ export default function ProductShellLayout() {
   const shellClassName = [
     "product-shell",
     navOpen ? "product-shell--nav-open" : "",
-    isAskSage ? "product-shell--ask-sage" : "",
+    isBusinessFeed ? "product-shell--ask-sage" : "",
     navMotion === "to-copilot" ? "product-shell--to-copilot" : "",
     navMotion === "to-product" ? "product-shell--to-product" : "",
   ]
@@ -88,10 +88,10 @@ export default function ProductShellLayout() {
     .join(" ");
 
   // Keep the product header mounted briefly so it can fade during nav handoff.
-  const showHeader = !isAskSage || navMotion === "to-copilot";
+  const showHeader = !isBusinessFeed || navMotion === "to-copilot";
 
   return (
-    <AskSageCopilotProvider active={isAskSage}>
+    <AskSageCopilotProvider active={isBusinessFeed}>
       <div
         className={shellClassName}
         data-theme="dark"
@@ -117,7 +117,7 @@ export default function ProductShellLayout() {
               onToggleNav={toggleNav}
             />
           ) : null}
-          <main className={`product-shell__main${isAskSage ? " product-shell__main--ask-sage" : ""}`}>
+          <main className={`product-shell__main${isBusinessFeed ? " product-shell__main--ask-sage" : ""}`}>
             <Outlet
               context={{
                 isMobileNav,

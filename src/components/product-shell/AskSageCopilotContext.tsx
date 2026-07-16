@@ -122,13 +122,21 @@ export function AskSageCopilotProvider({
     const becameActive = active && !prevActiveRef.current;
     const enteredHub = view === "hub" && prevViewRef.current !== "hub";
 
+    if (becameActive) {
+      clearChat();
+      setChatScenario(null);
+      setSelectedId(null);
+      setTaskName(null);
+      setView("hub");
+    }
+
     if (active && view === "hub" && (becameActive || enteredHub)) {
       setHubEnterCount((count) => count + 1);
     }
 
     prevActiveRef.current = active;
     prevViewRef.current = view;
-  }, [active, view]);
+  }, [active, view, clearChat]);
 
   const value = useMemo<AskSageCopilotContextValue>(
     () => ({

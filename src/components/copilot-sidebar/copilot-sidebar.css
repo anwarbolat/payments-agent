@@ -364,6 +364,86 @@
   background-color: var(--colorsUtilityMajor400) !important;
 }
 
+/* Data canvas — align table chrome with invoice document canvas */
+.sage-copilot-data-canvas__content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--global-space-layout-xs, 24px);
+  box-sizing: border-box;
+}
+
+.sage-copilot-data-canvas__table-block {
+  width: 100%;
+}
+
+.sage-copilot-data-canvas__table-block [data-component="flat-table"] {
+  width: 100%;
+}
+
+.sage-copilot-data-canvas__table-block [data-component="flat-table"] [data-component="flat-table-header"],
+.sage-copilot-data-canvas__table-block [data-element="flat-table-checkbox-header"] {
+  background-color: var(--colorsComponentsLeftnavWinterStandardBackgroundChild) !important;
+  color: var(--colorsComponentsLeftnavWinterStandardContent) !important;
+}
+
+.sage-copilot-data-canvas__table-block [data-component="flat-table"] th:nth-child(5),
+.sage-copilot-data-canvas__table-block [data-component="flat-table"] td:nth-child(5),
+.sage-copilot-data-canvas__table-block [data-component="flat-table"] th:nth-child(6),
+.sage-copilot-data-canvas__table-block [data-component="flat-table"] td:nth-child(6),
+.sage-copilot-data-canvas__table-block [data-component="flat-table"] th:nth-child(7),
+.sage-copilot-data-canvas__table-block [data-component="flat-table"] td:nth-child(7) {
+  text-align: right;
+}
+
+.sage-copilot-data-canvas__chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-l, 16px);
+}
+
+.sage-copilot-data-canvas__chart-legend {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  gap: var(--global-space-comp-l, 16px);
+  font: var(--global-font-static-comp-regular-m);
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+}
+
+.sage-copilot-data-canvas__chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--global-space-comp-xs, 6px);
+}
+
+.sage-copilot-data-canvas__chart-legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.sage-copilot-data-canvas__chart-plot {
+  flex: 1;
+  min-height: 300px;
+  min-width: 300px;
+}
+
+.sage-copilot-data-canvas__chart-tooltip {
+  padding: 10px 14px;
+  border: 1px solid var(--colorsUtilityMajor100);
+  border-radius: var(--borderRadius050);
+  background: var(--colorsUtilityYang100);
+  box-shadow: var(--global-depth-lvl1);
+  font: var(--global-font-static-comp-regular-m);
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+}
+
+.sage-copilot-data-canvas__chart-tooltip div + div {
+  margin-top: var(--global-space-comp-xs, 4px);
+}
+
 /* Insight cards in Copilot sidebar */
 .insight-card {
   position: relative;
@@ -1088,6 +1168,12 @@
 
 .sage-copilot-invoice-document__info [data-component="tile"] {
   width: 100%;
+  background-color: var(--colorsUtilityMajor050) !important;
+  border-color: var(--colorsUtilityMajor100) !important;
+}
+
+.sage-copilot-invoice-document__info [data-component="tile-content"]:not(:last-of-type) {
+  border-right-color: var(--colorsUtilityMajor100) !important;
 }
 
 .sage-copilot-invoice-document__party-content {
@@ -1163,7 +1249,8 @@
 }
 
 .sage-copilot-invoice-document__lines-block [data-component="flat-table"] [data-component="flat-table-header"] {
-  background: var(--container-standard-bg-alt, #f4f5f6);
+  background-color: var(--colorsComponentsLeftnavWinterStandardBackgroundChild) !important;
+  color: var(--colorsComponentsLeftnavWinterStandardContent) !important;
 }
 
 .sage-copilot-invoice-document__lines-block [data-component="flat-table"] th:nth-child(2),
@@ -1225,6 +1312,59 @@
 .sage-copilot-invoice-document__upload [data-component="file-input"] {
   width: 100%;
   max-width: 100%;
+}
+
+.sage-copilot-invoice-attachment__label {
+  display: block;
+  margin-bottom: var(--spacing050);
+  font: var(--fontWeights400) var(--fontSizes100) / var(--lineHeights500) var(--fontFamiliesDefault);
+  color: var(--colorsUtilityYin090);
+}
+
+.sage-copilot-invoice-attachment__hint {
+  margin-bottom: var(--spacing100);
+  color: var(--colorsUtilityYin065);
+}
+
+.sage-copilot-invoice-attachment__input {
+  display: none;
+}
+
+.sage-copilot-invoice-attachment__dropzone,
+.sage-copilot-invoice-attachment__status {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 280px;
+  max-width: 580px;
+}
+
+.sage-copilot-invoice-attachment__dropzone {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing100);
+  padding: 11px;
+  text-align: center;
+  border: var(--borderWidth100) dashed var(--colorsUtilityMajor300);
+  border-radius: var(--borderRadius050);
+  background: var(--colorsUtilityYang100);
+}
+
+.sage-copilot-invoice-attachment__dropzone--dragged-over {
+  border-color: var(--colorsUtilityMajor400);
+  background: var(--colorsUtilityMajor100);
+}
+
+.sage-copilot-invoice-attachment__dropzone--dragging-file {
+  border-width: var(--borderWidth200);
+  border-color: var(--colorsUtilityMajor400);
+}
+
+.sage-copilot-invoice-attachment__drop-hint {
+  color: var(--colorsUtilityYin055);
 }
 
 .sage-copilot-invoice-document__upload [data-role="file-input-presentation"] {

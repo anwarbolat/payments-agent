@@ -73,13 +73,13 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
       {
         id: "home",
         label: "Home",
-        path: "/spend/home",
+        path: "/",
         icon: Home,
       },
       {
         id: "business-feed",
         label: PRODUCT_SHELL_BUSINESS_FEED.label,
-        path: "/spend/ask-sage",
+        path: "/business-feed",
         iconKind: "copilot-white",
         badge: 2,
       },
@@ -166,9 +166,9 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
 ];
 
 export const PRODUCT_SHELL_ROUTES = {
-  root: "/spend",
-  home: "/spend/home",
-  businessFeed: "/spend/ask-sage",
+  root: "/",
+  home: "/",
+  businessFeed: "/business-feed",
   banking: "/spend/banking",
   customers: "/spend/customers",
   invoices: "/spend/invoices",
@@ -182,7 +182,8 @@ export const PRODUCT_SHELL_ROUTES = {
   settings: "/spend/settings",
   /** @deprecated Use settings. */
   business: "/spend/settings",
-  askSage: "/spend/ask-sage",
+  /** @deprecated Use businessFeed — kept for legacy links. */
+  askSage: "/business-feed",
 } as const;
 
 export const PRODUCT_SHELL_ASK_COPILOT = {
