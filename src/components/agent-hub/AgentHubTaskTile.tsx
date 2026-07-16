@@ -8,9 +8,10 @@ import { buildSeededChatForWorkflow } from "../copilot-sidebar/workflows";
 
 type AgentHubTaskTileProps = {
   task: AgentHubTask;
+  onStartTask?: (task: AgentHubTask) => void;
 };
 
-export function AgentHubTaskTile({ task }: AgentHubTaskTileProps) {
+export function AgentHubTaskTile({ task, onStartTask }: AgentHubTaskTileProps) {
   const { setOpen, setSidebarMode, setChatScenario } = useContext(SidebarContext);
 
   const handleTaskClick = (
@@ -18,6 +19,11 @@ export function AgentHubTaskTile({ task }: AgentHubTaskTileProps) {
   ) => {
     event.preventDefault();
     if (!task.workflowPrompt && !task.seededWorkflowId) return;
+
+    if (onStartTask) {
+      onStartTask(task);
+      return;
+    }
 
     const seededState = task.seededWorkflowId
       ? buildSeededChatForWorkflow(task.seededWorkflowId)

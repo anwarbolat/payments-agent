@@ -1,4 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  ChevronLeft,
+  Download,
+  Maximize2,
+  Minimize2,
+  PanelRightClose,
+} from "lucide-react";
 import Box from "carbon-react/lib/components/box";
 import Typography from "carbon-react/lib/components/typography";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
@@ -15,8 +22,9 @@ import {
   FlatTableCell,
 } from "carbon-react/lib/components/flat-table";
 import Link from "carbon-react/lib/components/link";
-import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import type { CopilotMessage, InvoiceDocument } from "./types";
+import { CopilotInvoiceCanvasSkeleton } from "./CopilotInvoiceCanvasSkeleton";
+import ShellIcon from "../product-shell/ShellIcon";
 import {
   getStoredInvoiceAttachment,
   INVOICE_ATTACHMENT_MAX_BYTES,
@@ -28,6 +36,8 @@ import {
 } from "../../utils/invoiceAttachmentStorage";
 
 type InvoiceUploadStatus = NonNullable<FileInputProps["uploadStatus"]>;
+
+const CANVAS_ACTION_ICON_SIZE = 16;
 
 type InvoiceParty = InvoiceDocument["billTo"];
 
@@ -233,10 +243,10 @@ export function CopilotInvoiceCanvas({
             variant="default"
             variantType="subtle"
             size="small"
-            iconType="chevron_left"
             onClick={onBackToChat}
             aria-label="Back to chat"
           >
+            <ShellIcon icon={ChevronLeft} size={CANVAS_ACTION_ICON_SIZE} />
             Back to chat
           </ButtonNext>
         </div>
@@ -248,9 +258,7 @@ export function CopilotInvoiceCanvas({
         data-chat-position={chatPosition}
       >
         {isCanvasLoading ? (
-          <Box flex="1" display="flex" alignItems="center" justifyContent="center" padding="24px" role="status" aria-live="polite">
-            <LoaderSpinner spinnerLabel="Working on it..." size="small" />
-          </Box>
+          <CopilotInvoiceCanvasSkeleton />
         ) : (
           <>
             <div className="sage-copilot-invoice-canvas__header">
@@ -266,30 +274,30 @@ export function CopilotInvoiceCanvas({
                           variant="default"
                           variantType="subtle"
                           size="small"
-                          iconType="minimise"
                           aria-label="Minimise canvas"
                           onClick={onMinimise}
                         >
+                          <ShellIcon icon={Minimize2} size={CANVAS_ACTION_ICON_SIZE} />
                           Minimise
                         </ButtonNext>
                         <ButtonNext
                           variant="default"
                           variantType="subtle"
                           size="small"
-                          iconType="box_arrow_right"
                           onClick={onHide}
                           aria-label="Hide canvas"
                         >
+                          <ShellIcon icon={PanelRightClose} size={CANVAS_ACTION_ICON_SIZE} />
                           Hide
                         </ButtonNext>
                         <ButtonNext
                           variant="default"
                           variantType="secondary"
-                          size="medium"
-                          iconType="download"
+                          size="small"
                           onClick={handleDownload}
                           aria-label="Download invoice"
                         >
+                          <ShellIcon icon={Download} size={CANVAS_ACTION_ICON_SIZE} />
                           Download
                         </ButtonNext>
                       </>
@@ -299,30 +307,30 @@ export function CopilotInvoiceCanvas({
                           variant="default"
                           variantType="subtle"
                           size="small"
-                          iconType="expand"
                           aria-label="Expand canvas to full screen"
                           onClick={onExpand}
                         >
+                          <ShellIcon icon={Maximize2} size={CANVAS_ACTION_ICON_SIZE} />
                           Expand
                         </ButtonNext>
                         <ButtonNext
                           variant="default"
                           variantType="subtle"
                           size="small"
-                          iconType="box_arrow_right"
                           onClick={onHide}
                           aria-label="Hide canvas"
                         >
+                          <ShellIcon icon={PanelRightClose} size={CANVAS_ACTION_ICON_SIZE} />
                           Hide
                         </ButtonNext>
                         <ButtonNext
                           variant="default"
                           variantType="secondary"
-                          size="medium"
-                          iconType="download"
+                          size="small"
                           onClick={handleDownload}
                           aria-label="Download invoice"
                         >
+                          <ShellIcon icon={Download} size={CANVAS_ACTION_ICON_SIZE} />
                           Download
                         </ButtonNext>
                       </>

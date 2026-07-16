@@ -1,0 +1,210 @@
+import { useMemo } from "react";
+import { Menu, X } from "lucide-react";
+import { useOutletContext } from "react-router-dom";
+import { AgentHubContent } from "../../components/agent-hub/AgentHubContent";
+import { CopilotChatMessageList } from "../../components/copilot-sidebar/CopilotChatMessageList";
+import { CopilotDataCanvas } from "../../components/copilot-sidebar/CopilotDataCanvas";
+import { CopilotGettingStartedCanvas } from "../../components/copilot-sidebar/CopilotGettingStartedCanvas";
+import { CopilotInvoiceCanvas } from "../../components/copilot-sidebar/CopilotInvoiceCanvas";
+import { hasPendingEmailDraft } from "../../components/copilot-sidebar/invoiceEmailDraft";
+import { useAskSageCopilot } from "../../components/product-shell/AskSageCopilotContext";
+import ShellIcon from "../../components/product-shell/ShellIcon";
+import "../../components/agent-hub/agent-hub.css";
+import "../../components/copilot-sidebar/copilot-sidebar.css";
+import "./ask-sage-copilot.css";
+
+type AskSageOutletContext = {
+  isMobileNav: boolean;
+  navOpen: boolean;
+  navId: string;
+  onToggleNav: () => void;
+};
+
+/**
+ * Business feed — Agent Hub landing with task board; drills into Copilot chat on demand.
+ * Left nav (back, search, chat history) stays in ProductSidebarCopilot.
+ */
+export default function AskSageCopilotPage() {
+  const { chat, view, taskName, hubEnterCount, sendPrompt, startAgentHubTask, returnToHub } =
+    useAskSageCopilot();
+  const { isMobileNav, navOpen, navId, onToggleNav } = useOutletContext<AskSageOutletContext>();
+
+  const dataMessage =
+    typeof chat.openCanvasIndex === "number" ? chat.messages[chat.openCanvasIndex] : undefined;
+
+  const showInvoiceCanvas =
+    chat.openCanvasIndex !== null &&
+    chat.openCanvasIndex !== "getting-started" &&
+    !!dataMessage?.invoiceDocument;
+
+  const showDataCanvas =
+    chat.openCanvasIndex !== null &&
+    chat.openCanvasIndex !== "getting-started" &&
+    !!(dataMessage?.invoices || dataMessage?.profitChartData);
+
+  const keepChatVisibleForEmailDraft = hasPendingEmailDraft(chat.messages);
+
+  const composerPills = useMemo(() => {
+    if (!dataMessage?.invoices || chat.selectedInvoiceIds.size === 0) {
+      return [];
+    }
+
+    return [...chat.selectedInvoiceIds].map((invoiceId) => ({
+      id: invoiceId,
+      label: invoiceId,
+    }));
+  }, [chat.selectedInvoiceIds, dataMessage?.invoices]);
+
+  const showChatColumn =
+    (!(chat.canvasOpen && chat.isMobile) && !chat.isFullScreen) || keepChatVisibleForEmailDraft;
+
+  const showChatView = view === "chat";
+  const taskTitle = taskName ?? chat.chatScenario?.title ?? null;
+
+  return (
+    <div
+      className={`ask-sage${showChatView && chat.canvasOpen ? " ask-sage--canvas-open" : ""}${
+        showChatView && chat.isFullScreen ? " ask-sage--fullscreen" : ""
+      }`}
+    >
+      {isMobileNav ? (
+        <button
+          type="button"
+          className="ask-sage__menu-btn"
+          aria-label={navOpen ? "Close navigation" : "Open navigation"}
+          aria-expanded={navOpen}
+          aria-controls={navId}
+          onClick={onToggleNav}
+        >
+          <ShellIcon icon={navOpen ? X : Menu} size={18} />
+        </button>
+      ) : null}
+
+      <section
+        className="ask-sage__workspace"
+        aria-label={showChatView ? "Ask Sage Copilot chat" : "Business feed agent hub"}
+      >
+        {showChatView ? (
+          <>
+            {taskTitle ? (
+              <header className="ask-sage__task-header">
+                <h2 className="ask-sage__task-header-title" title={taskTitle}>
+                  {taskTitle}
+                </h2>
+                <button
+                  type="button"
+                  className="ask-sage__task-header-close"
+                  aria-label="Close task and return to business feed"
+                  onClick={returnToHub}
+                >
+                  <ShellIcon icon={X} size={18} />
+                </button>
+              </header>
+            ) : null}
+            <div
+              className={`ask-sage__chat-row${
+                chat.canvasOpen && !chat.isMobile ? " ask-sage__chat-row--with-canvas" : ""
+              }`}
+            >
+            {showChatColumn ? (
+              <CopilotChatMessageList
+                variant="v3"
+                messages={chat.messages}
+                openCanvasIndex={chat.openCanvasIndex}
+                isWaitingForResponse={chat.isWaitingForResponse}
+                loadingPhase={chat.loadingPhase}
+                isMobile={chat.isMobile}
+                canvasOpen={chat.canvasOpen}
+                isFullScreen={chat.isFullScreen}
+                chatScrolled={chat.chatScrolled}
+                question={chat.question}
+                setQuestion={chat.setQuestion}
+                isCanvasLoading={chat.isCanvasLoading}
+                welcomeSuggestions={chat.welcomeSuggestions}
+                featuredWorkflowPrompts={chat.featuredWorkflowPrompts}
+                latestOpenBtnRef={chat.latestOpenBtnRef}
+                chatScrollRef={chat.chatScrollRef}
+                onSend={chat.handleSend}
+                onChatScroll={chat.handleChatScroll}
+                onOpenCanvas={chat.openCanvasForMessage}
+                chatScenario={chat.chatScenario}
+                quickPickOpen={chat.quickPickOpen}
+                activeQuickPick={chat.activeQuickPick}
+                isComposerInert={chat.isComposerInert}
+                onQuickPickExchange={chat.handleQuickPickExchange}
+                composerPills={composerPills}
+                onRemoveComposerPill={chat.removeSelectedInvoice}
+              />
+            ) : null}
+
+            {chat.openCanvasIndex === "getting-started" ? (
+              <CopilotGettingStartedCanvas
+                isMobile={chat.isMobile}
+                isFullScreen={chat.isFullScreen}
+                chatPosition={chat.chatPosition}
+                isCanvasLoading={chat.isCanvasLoading}
+                gettingStartedPrompts={chat.gettingStartedPrompts}
+                onBackToChat={() => chat.setOpenCanvasIndex(null)}
+                onMinimise={() => chat.setIsCanvasExpanded(false)}
+                onExpand={() => chat.setIsCanvasExpanded(true)}
+                onHide={() => chat.setOpenCanvasIndex(null)}
+                onSendPrompt={chat.handleSend}
+              />
+            ) : null}
+
+            {showInvoiceCanvas && dataMessage ? (
+              <CopilotInvoiceCanvas
+                message={dataMessage}
+                isMobile={chat.isMobile}
+                isFullScreen={chat.isFullScreen}
+                chatPosition={chat.chatPosition}
+                isCanvasLoading={chat.isCanvasLoading}
+                onBackToChat={() => chat.setOpenCanvasIndex(null)}
+                onMinimise={() => chat.setIsCanvasExpanded(false)}
+                onExpand={() => chat.setIsCanvasExpanded(true)}
+                onHide={() => {
+                  chat.setIsCanvasExpanded(false);
+                  chat.setOpenCanvasIndex(null);
+                }}
+              />
+            ) : null}
+
+            {showDataCanvas && dataMessage ? (
+              <CopilotDataCanvas
+                message={dataMessage}
+                isMobile={chat.isMobile}
+                isFullScreen={chat.isFullScreen}
+                chatPosition={chat.chatPosition}
+                isCanvasLoading={chat.isCanvasLoading}
+                pagerPage={chat.pagerPage}
+                onPagerChange={chat.setPagerPage}
+                selectedInvoiceIds={chat.selectedInvoiceIds}
+                onToggleInvoiceSelection={chat.toggleInvoiceSelection}
+                onToggleAllInvoiceSelection={chat.toggleAllInvoiceSelection}
+                onBackToChat={() => chat.setOpenCanvasIndex(null)}
+                onMinimise={() => chat.setIsCanvasExpanded(false)}
+                onExpand={() => chat.setIsCanvasExpanded(true)}
+                onHide={() => {
+                  chat.setIsCanvasExpanded(false);
+                  chat.setOpenCanvasIndex(null);
+                }}
+              />
+            ) : null}
+            </div>
+          </>
+        ) : (
+          <div className="ask-sage__hub">
+            <AgentHubContent
+              key={hubEnterCount}
+              className="agent-hub-page ask-sage__agent-hub ask-sage__agent-hub--enter"
+              title="Business feed"
+              description="Review what needs your attention, track agent work in progress, and ask Copilot to get tasks done."
+              onSendPrompt={sendPrompt}
+              onStartTask={startAgentHubTask}
+            />
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -76,7 +76,7 @@ export function CopilotDataCanvas({
           : isFullScreen
           ? 0
           : chatPosition === "left"
-          ? "24px 24px 24px 0"
+          ? "16px 16px 16px 0"
           : "24px 0 24px 24px",
         overflow: "hidden",
         position: isMobile ? "absolute" : "relative",

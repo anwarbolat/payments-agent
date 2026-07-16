@@ -65,7 +65,7 @@ export const AGENT_HUB_CHAT_HISTORY: AgentHubChatHistoryItem[] = [
 export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
   {
     id: "requires-attention",
-    title: "Requires attention",
+    title: "To review",
     tasks: [
       {
         id: "task-1",
@@ -83,7 +83,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
   },
   {
     id: "in-process",
-    title: "In process",
+    title: "In progress",
     tasks: [
       {
         id: "task-canny-cakes-invoice",

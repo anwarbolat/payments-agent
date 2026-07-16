@@ -232,6 +232,8 @@ export function useCopilotChat(
     setWelcomeSuggestionsKey((k) => k + 1);
     setQuickPickOpen(false);
     setActiveQuickPick(null);
+    autoSentScenarioRef.current = false;
+    appliedSeededScenarioIdRef.current = null;
   };
 
   const openGettingStarted = () => {

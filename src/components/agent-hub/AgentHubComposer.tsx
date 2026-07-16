@@ -6,13 +6,23 @@ import { AGENT_HUB_COMPOSER_TEXTAREA_ID } from "../copilot-sidebar/constants";
 
 const AGENT_HUB_COMPOSER_ARIA_LABEL = "Ask Copilot to complete a task...";
 
-export function AgentHubComposer() {
+type AgentHubComposerProps = {
+  onSend?: (prompt: string) => void;
+};
+
+export function AgentHubComposer({ onSend }: AgentHubComposerProps) {
   const [taskPrompt, setTaskPrompt] = useState("");
   const { setOpen, setSidebarMode, setChatScenario } = useContext(SidebarContext);
 
   const handleSend = () => {
     const trimmed = taskPrompt.trim();
     if (!trimmed) return;
+
+    if (onSend) {
+      onSend(trimmed);
+      setTaskPrompt("");
+      return;
+    }
 
     setChatScenario({
       id: "agent-hub-composer",

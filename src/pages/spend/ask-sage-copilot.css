@@ -1,0 +1,374 @@
+/* Ask Sage Copilot — embedded sidebar chat engine in the product shell canvas */
+
+.ask-sage {
+  --ask-sage-surface: var(--colorsUtilityMajor010, #fafbfb);
+  --ask-sage-ink: var(--colorsUtilityYin090, #00141e);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+  background: var(--ask-sage-surface);
+  color: var(--ask-sage-ink);
+  color-scheme: light;
+}
+
+/* Match sidebar welcome-prompt layout without Carbon Sidebar chrome */
+.ask-sage .sage-copilot-welcome-suggestion {
+  align-self: flex-start;
+  width: auto;
+  max-width: 100%;
+}
+
+.ask-sage .sage-copilot-getting-started-prompt {
+  max-width: 100%;
+}
+
+.ask-sage__menu-btn {
+  position: absolute;
+  top: var(--spacing200, 16px);
+  left: var(--spacing200, 16px);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing500, 40px);
+  height: var(--spacing500, 40px);
+  border: none;
+  border-radius: var(--borderRadius100, 8px);
+  background: var(--colorsUtilityMajor025, #f2f5f6);
+  color: var(--ask-sage-ink);
+  cursor: pointer;
+}
+
+.ask-sage__menu-btn:focus-visible {
+  outline: transparent var(--borderWidth300, 2px) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300, 2px) var(--colorsSemanticFocus500, #ffb500),
+    0 0 0 var(--borderWidth600, 4px) var(--ask-sage-ink);
+}
+
+.ask-sage__workspace {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  max-height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ask-sage-surface);
+}
+
+.ask-sage__hub {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: var(--product-shell-surface, var(--ask-sage-surface));
+}
+
+.ask-sage__task-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing050);
+  flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--spacing100) var(--spacing300);
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  background: var(--ask-sage-surface);
+}
+
+.ask-sage__task-header-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fontSizes200);
+  font-weight: 600;
+  line-height: var(--lineHeights500);
+  color: var(--colorsUtilityYin090);
+}
+
+.ask-sage__task-header-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--spacing400);
+  height: var(--spacing400);
+  padding: 0;
+  border: none;
+  border-radius: var(--borderRadius100);
+  background: transparent;
+  color: var(--colorsUtilityYin065);
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+.ask-sage__task-header-close:hover {
+  background: var(--colorsUtilityMajor025);
+}
+
+.ask-sage__task-header-close:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500),
+    0 0 0 var(--borderWidth600) var(--colorsUtilityYin090);
+}
+
+.ask-sage__agent-hub {
+  padding-top: var(--spacing600);
+  padding-bottom: var(--spacing600);
+}
+
+/* Business feed load-in — staggered reveal, subtle and fast */
+.ask-sage__agent-hub--enter {
+  --ask-sage-hub-enter-ease: cubic-bezier(0.25, 1, 0.5, 1);
+  --ask-sage-hub-enter-dur: 480ms;
+}
+
+.ask-sage__agent-hub--enter .agent-hub-page__intro,
+.ask-sage__agent-hub--enter .agent-hub-composer,
+.ask-sage__agent-hub--enter .agent-hub-task-section {
+  animation: ask-sage-hub-piece-in var(--ask-sage-hub-enter-dur) var(--ask-sage-hub-enter-ease) both;
+}
+
+.ask-sage__agent-hub--enter .agent-hub-page__intro {
+  animation-delay: 0ms;
+}
+
+.ask-sage__agent-hub--enter .agent-hub-composer {
+  animation-delay: 70ms;
+}
+
+.ask-sage__agent-hub--enter .agent-hub-tasks .agent-hub-task-section:nth-child(1) {
+  animation-delay: 130ms;
+}
+
+.ask-sage__agent-hub--enter .agent-hub-tasks .agent-hub-task-section:nth-child(2) {
+  animation-delay: 190ms;
+}
+
+.ask-sage__agent-hub--enter .agent-hub-tasks .agent-hub-task-section:nth-child(3) {
+  animation-delay: 250ms;
+}
+
+@keyframes ask-sage-hub-piece-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--spacing200), 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ask-sage__chat-row {
+  --ask-sage-chat-max-width: 680px;
+
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  min-height: 0;
+  max-height: 100%;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Centre a reading-width chat column when no canvas is open */
+.ask-sage__chat-row:not(.ask-sage__chat-row--with-canvas) {
+  justify-content: center;
+}
+
+.ask-sage__chat-row:not(.ask-sage__chat-row--with-canvas) .sage-copilot-chat-column {
+  flex: 1 1 auto !important;
+  width: 100%;
+  max-width: var(--ask-sage-chat-max-width);
+  margin-inline: auto;
+}
+
+.ask-sage__chat-row:not(.ask-sage__chat-row--with-canvas) .sage-copilot-chat-log {
+  padding-inline: var(--spacing300, 24px);
+}
+
+.ask-sage__chat-row:not(.ask-sage__chat-row--with-canvas) .sage-copilot-chat-footer {
+  padding-inline: var(--spacing300, 24px);
+  max-width: var(--ask-sage-chat-max-width);
+  width: 100%;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+/* Chat + canvas share one viewport-tall row; only inner logs/panels scroll */
+.ask-sage .sage-copilot-chat-column,
+.ask-sage .sage-copilot-chat-log {
+  background-color: var(--ask-sage-surface);
+}
+
+.ask-sage .sage-copilot-chat-column {
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+/* Canvas gutter — shared copilot components default to sidebar grey (#F4F5F6) */
+.ask-sage__chat-row--with-canvas > div:not(.sage-copilot-chat-column) {
+  background-color: var(--ask-sage-surface) !important;
+}
+
+.ask-sage .sage-copilot-invoice-canvas {
+  background-color: var(--ask-sage-surface);
+  justify-content: flex-start;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.ask-sage__chat-row--with-canvas .sage-copilot-invoice-canvas {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  align-self: stretch;
+}
+
+.ask-sage .sage-copilot-invoice-canvas:has(.sage-copilot-invoice-document--skeleton),
+.ask-sage .sage-copilot-invoice-canvas__panel:has(.sage-copilot-invoice-document--skeleton),
+.ask-sage
+  .sage-copilot-invoice-canvas__panel:has(.sage-copilot-invoice-document--skeleton)
+  .sage-copilot-invoice-canvas__header,
+.ask-sage
+  .sage-copilot-invoice-canvas__panel:has(.sage-copilot-invoice-document--skeleton)
+  .sage-copilot-invoice-canvas__body,
+.ask-sage .sage-copilot-invoice-document--skeleton {
+  background-color: var(--colorsUtilityYang100, #ffffff);
+}
+
+.ask-sage .sage-copilot-invoice-document {
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.ask-sage .sage-copilot-invoice-document.sage-copilot-invoice-document--skeleton {
+  flex: 1 1 auto;
+  min-height: 100%;
+}
+
+.ask-sage .sage-copilot-invoice-canvas__panel,
+.ask-sage .sage-copilot-invoice-canvas__body {
+  background-color: var(--ask-sage-surface);
+}
+
+.ask-sage .sage-copilot-invoice-canvas__body {
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Flat canvas — left divider only, no boxed panel chrome */
+.ask-sage .sage-copilot-invoice-canvas__panel,
+.ask-sage .sage-copilot-invoice-canvas__panel[data-mobile="false"][data-fullscreen="false"][data-chat-position="left"],
+.ask-sage .sage-copilot-invoice-canvas__panel[data-mobile="false"][data-fullscreen="false"][data-chat-position="right"] {
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  width: 100%;
+  border-left: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+}
+
+.ask-sage .sage-copilot-invoice-canvas__header,
+.ask-sage .sage-copilot-invoice-canvas__body {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ask-sage .sage-copilot-invoice-canvas__header {
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  padding-top: var(--global-space-comp-l, 16px);
+  padding-bottom: var(--global-space-comp-l, 16px);
+}
+
+.ask-sage .sage-copilot-invoice-canvas__header h2 {
+  font-size: var(--fontSizes200, 16px);
+}
+
+/* Footer inherits sidebar tint in copilot-sidebar.css — match Ask Sage canvas */
+.ask-sage .sage-copilot-chat-footer,
+.ask-sage .sage-copilot-chat-footer--quickPick {
+  background-color: var(--ask-sage-surface);
+}
+
+.ask-sage__chat-row--with-canvas > * {
+  min-height: 0;
+  max-height: 100%;
+}
+
+.ask-sage__chat-row--with-canvas .sage-copilot-canvas,
+.ask-sage__chat-row--with-canvas .sage-copilot-invoice-canvas,
+.ask-sage__chat-row--with-canvas .sage-copilot-invoice-canvas__panel {
+  min-height: 0;
+  max-height: 100%;
+}
+
+.ask-sage__chat-row--with-canvas .sage-copilot-invoice-canvas__panel {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Expand canvas within the main column — keep left nav visible */
+.ask-sage--fullscreen {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  background: var(--colorsUtilityYang100, #ffffff);
+}
+
+.ask-sage--fullscreen .ask-sage__workspace,
+.ask-sage--fullscreen .ask-sage__chat-row {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Prevent document scroll while the full-page copilot is open */
+html:has(.product-shell--ask-sage),
+html:has(.product-shell--ask-sage) body {
+  height: 100%;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-sage__agent-hub--enter .agent-hub-page__intro,
+  .ask-sage__agent-hub--enter .agent-hub-composer,
+  .ask-sage__agent-hub--enter .agent-hub-tasks .agent-hub-task-section {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
