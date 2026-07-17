@@ -10,7 +10,7 @@ import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Pill from "carbon-react/lib/components/pill";
 import Textarea from "carbon-react/lib/components/textarea";
 import Tooltip from "carbon-react/lib/components/tooltip";
-import { ArrowUp, Mic, Paperclip } from "lucide-react";
+import { ArrowUp, Mic, Plus } from "lucide-react";
 import { useCopilotSpeechRecognition } from "../../hooks/useCopilotSpeechRecognition";
 import ShellIcon from "../product-shell/ShellIcon";
 import {
@@ -179,77 +179,74 @@ export function CopilotChatComposer({
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const actions = (
-    <div className="sage-copilot-chat-composer__actions">
-      <div className="sage-copilot-chat-composer__actions-start">
-        {showFileUpload ? (
-          <>
-            <input
-              ref={fileInputRef}
-              className="sage-copilot-chat-composer__file-input"
-              type="file"
-              onChange={handleFileChange}
-              tabIndex={-1}
-              aria-hidden
-            />
+  const fileUploadControl = showFileUpload ? (
+    <div className="sage-copilot-chat-composer__actions-start">
+      <input
+        ref={fileInputRef}
+        className="sage-copilot-chat-composer__file-input"
+        type="file"
+        onChange={handleFileChange}
+        tabIndex={-1}
+        aria-hidden
+      />
+      <ButtonNext
+        className="sage-copilot-chat-composer__file"
+        variant="default"
+        variantType="subtle"
+        size="small"
+        onClick={() => fileInputRef.current?.click()}
+        disabled={inputLocked}
+        aria-label="Add file"
+      >
+        <ShellIcon icon={Plus} size={16} />
+      </ButtonNext>
+    </div>
+  ) : null;
+
+  const endActions = (
+    <div className="sage-copilot-chat-composer__actions-end">
+      {!isSpeechSupported ? (
+        <Tooltip message={SPEECH_RECOGNITION_UNSUPPORTED_TOOLTIP}>
+          <span className="sage-copilot-chat-composer__tooltip-target">
             <ButtonNext
-              className="sage-copilot-chat-composer__file"
+              className="sage-copilot-chat-composer__voice"
               variant="default"
               variantType="subtle"
               size="small"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={inputLocked}
-              aria-label="Add file"
+              disabled
+              aria-label="Voice input unavailable in this browser"
             >
-              <ShellIcon icon={Paperclip} size={16} />
+              <ShellIcon icon={Mic} size={16} />
             </ButtonNext>
-          </>
-        ) : null}
-      </div>
-      <div className="sage-copilot-chat-composer__actions-end">
-        {!isSpeechSupported ? (
-          <Tooltip message={SPEECH_RECOGNITION_UNSUPPORTED_TOOLTIP}>
-            <span className="sage-copilot-chat-composer__tooltip-target">
-              <ButtonNext
-                className="sage-copilot-chat-composer__voice"
-                variant="default"
-                variantType="subtle"
-                size="small"
-                disabled
-                aria-label="Voice input unavailable in this browser"
-              >
-                <ShellIcon icon={Mic} size={16} />
-              </ButtonNext>
-            </span>
-          </Tooltip>
-        ) : (
-          <ButtonNext
-            className={`sage-copilot-chat-composer__voice${
-              isListening ? " sage-copilot-chat-composer__voice--listening" : ""
-            }`}
-            variant="default"
-            variantType="subtle"
-            size="small"
-            onClick={handleMicClick}
-            disabled={inputLocked}
-            aria-pressed={isListening}
-            aria-label={isListening ? "Stop voice input" : "Voice input"}
-          >
-            <ShellIcon icon={Mic} size={16} />
-          </ButtonNext>
-        )}
+          </span>
+        </Tooltip>
+      ) : (
         <ButtonNext
-          className="sage-copilot-chat-composer__send"
+          className={`sage-copilot-chat-composer__voice${
+            isListening ? " sage-copilot-chat-composer__voice--listening" : ""
+          }`}
           variant="default"
-          variantType="primary"
+          variantType="subtle"
           size="small"
-          onClick={onSend}
-          disabled={!canSend}
-          aria-label="Send message"
+          onClick={handleMicClick}
+          disabled={inputLocked}
+          aria-pressed={isListening}
+          aria-label={isListening ? "Stop voice input" : "Voice input"}
         >
-          <ShellIcon icon={ArrowUp} size={16} />
+          <ShellIcon icon={Mic} size={16} />
         </ButtonNext>
-      </div>
+      )}
+      <ButtonNext
+        className="sage-copilot-chat-composer__send"
+        variant="default"
+        variantType="primary"
+        size="small"
+        onClick={onSend}
+        disabled={!canSend}
+        aria-label="Send message"
+      >
+        <ShellIcon icon={ArrowUp} size={16} />
+      </ButtonNext>
     </div>
   );
 
@@ -284,6 +281,8 @@ export function CopilotChatComposer({
           }${isLarge ? " sage-copilot-chat-composer--large" : ""}`}
         >
           <div className="sage-copilot-chat-composer__input-section">
+            {/* Compact single-line: upload | textarea | mic + send */}
+            {!isMultilineLayout && fileUploadControl}
             <div className="sage-copilot-chat-composer__field">
               <div className="sage-copilot-chat-composer__field-inner">
                 <div className="sage-copilot-chat-composer__textarea-wrap">
@@ -305,9 +304,14 @@ export function CopilotChatComposer({
                 </div>
               </div>
             </div>
-            {!isMultilineLayout && actions}
+            {!isMultilineLayout && endActions}
           </div>
-          {isMultilineLayout && actions}
+          {isMultilineLayout ? (
+            <div className="sage-copilot-chat-composer__actions">
+              {fileUploadControl}
+              {endActions}
+            </div>
+          ) : null}
         </div>
       </div>
     </Box>

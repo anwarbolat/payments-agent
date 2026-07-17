@@ -25,6 +25,7 @@ Business feed / Copilot: `/business-feed` (sidebar **Overview → Business feed*
 
 Bills: `/spend/bills` (sidebar **Expenses → Bills**)  
 VAT: `/spend/vat` (sidebar **Reports → VAT**)
+Bank accounts: `/spend/banking` (landing) and `/spend/banking/:accountId` (account detail from the submenu)
 
 ## Information architecture
 
@@ -53,6 +54,12 @@ Every sidebar area has a group heading and at least one destination — nothing 
 
 ## Change log
 
+- 2026-07-17 — On task hover, the date swaps for a subtle horizontal ActionPopover (⋯ only); row height and padding unchanged.
+- 2026-07-17 — Moved Sage Copilot capabilities into a right-side Manage feed drawer; added Manage feed CTA in the Business feed header.
+- 2026-07-17 — Added To review / Suggested / Complete tabs on Bank Accounts (landing and account screens); panels empty for now.
+- 2026-07-17 — Cleared bank account detail screens to blank placeholders (title only) while the layout is explored.
+- 2026-07-17 — Bank Accounts nav opens the submenu and a blank landing page (`/spend/banking`); choosing an account opens its detail screen (`/spend/banking/:accountId`).
+- 2026-07-17 — Bank Accounts submenu opens a bank account detail screen (`/spend/banking/:accountId`) with balance and transaction feed.
 - 2026-07-17 — Polished Business feed for a quieter Sage feel: simplified status treatments and copy, reduced composer height, removed staged entrance motion, and made agent settings reflect saved changes.
 - 2026-07-17 — Split Business feed into a left task queue and right Copilot Agents settings summary with editable agent controls.
 - 2026-07-17 — Modernised Business feed tasks into a token-based work queue with status summaries, counts, full-row actions, and quieter completed items.

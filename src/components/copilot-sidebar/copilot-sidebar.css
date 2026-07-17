@@ -872,10 +872,19 @@
   padding: 0 var(--global-space-comp-m, 12px);
 }
 
+/* Compact single-line: upload left, mic + send right */
+.sage-copilot-chat-composer:not(.sage-copilot-chat-composer--multiline)
+  .sage-copilot-chat-composer__actions-start,
+.sage-copilot-chat-composer:not(.sage-copilot-chat-composer--multiline)
+  .sage-copilot-chat-composer__actions-end {
+  flex-shrink: 0;
+}
+
 .sage-copilot-chat-composer--multiline .sage-copilot-chat-composer__input-section {
   flex-direction: column;
   align-items: stretch;
-  max-height: 167px;
+  /* Cap at ~7 lines of text, then the textarea scrolls */
+  max-height: 163px;
   min-height: calc(var(--global-space-comp-m, 12px) + 42px);
   padding: var(--global-space-comp-l, 16px) var(--global-space-comp-m, 12px) 0
     var(--global-space-comp-s, 8px);
@@ -957,6 +966,8 @@
   resize: none;
   color: var(--colorsUtilityYin090);
   padding-block: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 
 .sage-copilot-chat-composer textarea::placeholder {
@@ -989,6 +1000,10 @@
   display: flex;
   align-items: center;
   gap: var(--global-space-comp-s, 8px);
+}
+
+.sage-copilot-chat-composer__actions-end {
+  margin-left: auto;
 }
 
 .sage-copilot-chat-composer--multiline .sage-copilot-chat-composer__actions {
@@ -1191,12 +1206,12 @@
 
 .sage-copilot-invoice-document__info [data-component="tile"] {
   width: 100%;
-  background-color: var(--colorsUtilityMajor050) !important;
-  border-color: var(--colorsUtilityMajor100) !important;
+  background-color: var(--colorsUtilityMajor025) !important;
+  border-color: var(--colorsUtilityMajor200) !important;
 }
 
 .sage-copilot-invoice-document__info [data-component="tile-content"]:not(:last-of-type) {
-  border-right-color: var(--colorsUtilityMajor100) !important;
+  border-right-color: var(--colorsUtilityMajor200) !important;
 }
 
 .sage-copilot-invoice-document__party-content {

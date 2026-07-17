@@ -2,24 +2,64 @@
 
 import type { CopilotWorkflowId } from "../components/copilot-sidebar/types";
 import {
-  formatDateTime,
-  formatDDMMMYYYY,
+  formatDDMMM,
   formatMonthNameLong,
   formatMonthRangeShort,
   mockDayInMonth,
   mockDaysAgo,
-  mockLabelDate,
+  mockLabelDateShort,
   MOCK_MONTH,
   MOCK_VAT_PERIOD_LABEL,
   MOCK_VAT_PERIOD_TITLE,
 } from "../utils/mockDates";
+import { PRODUCT_SHELL_ASK_COPILOT } from "./productShellNav";
 
 export type AgentHubTaskStatus = "attention" | "in-process" | "completed";
+
+export type AgentHubFeedAccessMember = {
+  id: string;
+  name: string;
+  initials?: string;
+  /** Carbon Portrait colour variant */
+  variant?: "black" | "blue" | "teal" | "green" | "lime" | "orange" | "red" | "pink" | "purple" | "slate" | "gray";
+  /** Optional image — used for Copilot / brand marks */
+  src?: string;
+  role: string;
+};
+
+/** People and agents with access to this business feed */
+export const AGENT_HUB_FEED_ACCESS: AgentHubFeedAccessMember[] = [
+  {
+    id: "kyle-mayne",
+    name: "Kyle Mayne",
+    initials: "KM",
+    src: "/avatars/kyle-mayne.png",
+    role: "Business Owner",
+  },
+  {
+    id: "priya",
+    name: "Priya Sharma",
+    initials: "PS",
+    src: "/avatars/priya.png",
+    role: "Accountant",
+  },
+  {
+    id: "copilot",
+    name: "Sage Copilot",
+    src: PRODUCT_SHELL_ASK_COPILOT.logoSrc,
+    role: "AI Assistant",
+  },
+];
 
 export type AgentHubTask = {
   id: string;
   title: string;
   timestamp: string;
+  /**
+   * PROTOTYPE: last line from the related Copilot conversation — keyed to the
+   * task title for now; replace with the real thread’s latest message.
+   */
+  lastMessage: string;
   status: AgentHubTaskStatus;
   /** PROTOTYPE: opens Copilot with this prompt when the task title is clicked */
   workflowPrompt?: string;
@@ -30,7 +70,6 @@ export type AgentHubTask = {
 export type AgentHubTaskSection = {
   id: string;
   title: string;
-  description: string;
   tasks: AgentHubTask[];
   /** Optional footer link — e.g. view full history for completed tasks */
   viewAllLabel?: string;
@@ -38,13 +77,19 @@ export type AgentHubTaskSection = {
   viewAllPath?: string;
 };
 
-export type AgentHubAgentStatus = "running" | "attention" | "ready" | "paused";
+export type AgentHubCapabilityStatus = "running" | "attention" | "ready" | "paused";
 
-export type AgentHubAgentSummary = {
+export type AgentHubCapabilityIcon = "payments" | "bookkeeping" | "vat" | "advisory";
+
+export type AgentHubCapability = {
   id: string;
-  name: string;
+  title: string;
   description: string;
-  status: AgentHubAgentStatus;
+  /** Longer copy shown in the capability settings drill-down */
+  settingsDescription: string;
+  icon: AgentHubCapabilityIcon;
+  badge?: "beta";
+  status: AgentHubCapabilityStatus;
   statusLabel: string;
   output: string;
   schedule: string;
@@ -71,15 +116,19 @@ export const AGENT_HUB_NAV_AGENTS: AgentHubNavAgent[] = [
 ];
 
 export const AGENT_HUB_SETTINGS = {
-  title: "Copilot agents",
-  manageAgentsLabel: "Manage agents",
+  title: "Sage Copilot",
+  subtitle: "4 AI capabilities included in your plan.",
+  exploreLabel: "Explore Sage Copilot",
 } as const;
 
-export const AGENT_HUB_AGENT_SUMMARIES: AgentHubAgentSummary[] = [
+export const AGENT_HUB_CAPABILITIES: AgentHubCapability[] = [
   {
-    id: "invoice-payments",
-    name: "Invoices and payments",
-    description: "Creates invoices, sends reminders, and prepares supplier payments.",
+    id: "payments",
+    title: "Payments AI",
+    description: "Chase debt automatically, ensuring you get paid.",
+    settingsDescription:
+      "Creates invoices, sends payment reminders, and prepares supplier payments.",
+    icon: "payments",
     status: "running",
     statusLabel: "Running",
     output: "1 invoice being prepared",
@@ -88,9 +137,12 @@ export const AGENT_HUB_AGENT_SUMMARIES: AgentHubAgentSummary[] = [
     approvalRequired: true,
   },
   {
-    id: "bank-reconciliation",
-    name: "Bank reconciliation",
-    description: "Matches imported transactions and flags exceptions for review.",
+    id: "bookkeeping",
+    title: "Bookkeeping AI",
+    description: "Automate transaction categorisation and expense tracking.",
+    settingsDescription:
+      "Matches imported transactions and flags exceptions for review.",
+    icon: "bookkeeping",
     status: "attention",
     statusLabel: "Needs review",
     output: "16 matched, 2 need review",
@@ -100,8 +152,11 @@ export const AGENT_HUB_AGENT_SUMMARIES: AgentHubAgentSummary[] = [
   },
   {
     id: "vat",
-    name: "VAT",
-    description: "Prepares VAT returns and checks transactions for tax treatment.",
+    title: "VAT AI",
+    description: "Prepares VAT returns and checks transactions for correct tax treatment.",
+    settingsDescription:
+      "Prepares VAT returns and checks transactions for correct tax treatment.",
+    icon: "vat",
     status: "ready",
     statusLabel: "Ready",
     output: "1 return ready to review",
@@ -110,12 +165,16 @@ export const AGENT_HUB_AGENT_SUMMARIES: AgentHubAgentSummary[] = [
     approvalRequired: true,
   },
   {
-    id: "period-end",
-    name: "Period end",
-    description: "Runs month-end checks and highlights incomplete accounting work.",
+    id: "advisory",
+    title: "Advisory AI",
+    description: "Surfaces insights from your books and drafts finance answers.",
+    settingsDescription:
+      "Runs month-end checks, highlights incomplete work, and suggests next steps.",
+    icon: "advisory",
+    badge: "beta",
     status: "paused",
     statusLabel: "Paused",
-    output: "Last run completed 30 Jun 2026",
+    output: `Last run completed ${formatDDMMM(mockDayInMonth(MOCK_MONTH.lastMonth, 30))}`,
     schedule: "Last working day of each month",
     enabled: false,
     approvalRequired: false,
@@ -129,7 +188,7 @@ export const AGENT_HUB_CHAT_HISTORY: AgentHubChatHistoryItem[] = [
   {
     id: "chat-4",
     title: "In terms of my suppliers w...",
-    timestamp: mockLabelDate(MOCK_MONTH.twoMonthsAgo, 4),
+    timestamp: mockLabelDateShort(MOCK_MONTH.twoMonthsAgo, 4),
   },
 ];
 
@@ -137,19 +196,22 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
   {
     id: "requires-attention",
     title: "To review",
-    description: "Waiting for your approval",
     tasks: [
       {
         id: "task-1",
         title: "2 bank transactions unable to process",
-        timestamp: formatDateTime(mockDaysAgo(1), 16, 29),
+        timestamp: formatDDMMM(mockDaysAgo(1)),
+        lastMessage:
+          "I couldn't match these 2 transactions automatically. Please review and categorise them.",
         status: "attention",
         workflowPrompt: "Help me review the 2 bank transactions that could not be processed",
       },
       {
         id: "task-2",
         title: MOCK_VAT_PERIOD_TITLE,
-        timestamp: formatDateTime(mockDayInMonth(MOCK_MONTH.lastMonth, 28), 22, 30),
+        timestamp: formatDDMMM(mockDayInMonth(MOCK_MONTH.lastMonth, 28)),
+        lastMessage:
+          "Your VAT return is ready. Review the figures, then submit when you're happy.",
         status: "attention",
         workflowPrompt: `Help me review the VAT return for ${MOCK_VAT_PERIOD_LABEL}`,
       },
@@ -158,12 +220,13 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
   {
     id: "in-process",
     title: "In progress",
-    description: "Copilot is working on these now",
     tasks: [
       {
         id: "task-canny-cakes-invoice",
         title: "Sales invoice for Canny Cakes Ltd for £523.14",
-        timestamp: "Just now",
+        timestamp: formatDDMMM(mockDaysAgo(0)),
+        lastMessage:
+          "Based on the email you forwarded from Canny Cakes Ltd, I've created sales invoice SI-2847. The total is £523.14 including VAT.",
         status: "in-process",
         workflowPrompt: "Create an invoice to Canny Cakes",
         seededWorkflowId: "create-invoice-canny-cakes",
@@ -173,56 +236,63 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
   {
     id: "completed",
     title: "Completed",
-    description: "Finished in the last 7 days",
     viewAllLabel: "View all completed",
     viewAllPath: "#",
     tasks: [
       {
         id: "task-4",
         title: "16 bank transactions processed",
-        timestamp: formatDDMMMYYYY(mockDaysAgo(1)),
+        timestamp: formatDDMMM(mockDaysAgo(1)),
+        lastMessage: "All 16 transactions are matched and posted to your books.",
         status: "completed",
       },
       {
         id: "task-5",
         title: "4 overdue reminders sent",
-        timestamp: formatDDMMMYYYY(mockDaysAgo(1)),
+        timestamp: formatDDMMM(mockDaysAgo(1)),
+        lastMessage: "I've sent payment reminders for the 4 overdue invoices.",
         status: "completed",
       },
       {
         id: "task-6",
         title: `VAT return submitted for ${MOCK_VAT_PERIOD_LABEL}`,
-        timestamp: formatDDMMMYYYY(mockDaysAgo(2)),
+        timestamp: formatDDMMM(mockDaysAgo(2)),
+        lastMessage: `Your VAT return for ${MOCK_VAT_PERIOD_LABEL} has been submitted to HMRC.`,
         status: "completed",
       },
       {
         id: "task-7",
         title: "Supplier payment run approved for £18,420.60",
-        timestamp: formatDDMMMYYYY(mockDaysAgo(2)),
+        timestamp: formatDDMMM(mockDaysAgo(2)),
+        lastMessage: "Payment run approved. £18,420.60 will leave your account shortly.",
         status: "completed",
       },
       {
         id: "task-8",
         title: `Payroll FPS filed for 14 employees — ${formatMonthNameLong(MOCK_MONTH.lastMonth)}`,
-        timestamp: formatDateTime(mockDaysAgo(3), 11, 45),
+        timestamp: formatDDMMM(mockDaysAgo(3)),
+        lastMessage: `FPS filed successfully for 14 employees for ${formatMonthNameLong(MOCK_MONTH.lastMonth)}.`,
         status: "completed",
       },
       {
         id: "task-9",
         title: "Pension contributions uploaded to NEST",
-        timestamp: formatDDMMMYYYY(mockDaysAgo(4)),
+        timestamp: formatDDMMM(mockDaysAgo(4)),
+        lastMessage: "Pension contributions have been uploaded to NEST.",
         status: "completed",
       },
       {
         id: "task-10",
         title: `Bank reconciliation completed for ${formatMonthNameLong(MOCK_MONTH.lastMonth)}`,
-        timestamp: formatDDMMMYYYY(mockDaysAgo(5)),
+        timestamp: formatDDMMM(mockDaysAgo(5)),
+        lastMessage: `Bank reconciliation for ${formatMonthNameLong(MOCK_MONTH.lastMonth)} is complete.`,
         status: "completed",
       },
       {
         id: "task-11",
         title: "P60s published to employee portal for 14 staff",
-        timestamp: formatDDMMMYYYY(mockDaysAgo(6)),
+        timestamp: formatDDMMM(mockDaysAgo(6)),
+        lastMessage: "P60s are now available in the employee portal for all 14 staff.",
         status: "completed",
       },
     ],

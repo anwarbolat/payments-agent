@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { ArrowLeft, MessageSquare, Search } from "lucide-react";
 import { ASK_SAGE_CHAT_HISTORY, type AskSageChatItem } from "../../data/askSageCopilotData";
 import { PRODUCT_SHELL_BUSINESS_FEED, PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
@@ -22,18 +21,13 @@ type ProductSidebarCopilotProps = {
  * same dark Leftnav styling as the Rose & Rye product nav.
  */
 export default function ProductSidebarCopilot({ disabled = false }: ProductSidebarCopilotProps) {
-  const { selectedId, sendPrompt, returnToHub } = useAskSageCopilot();
+  const { selectedId, sendPrompt } = useAskSageCopilot();
   const [searchQuery, setSearchQuery] = useState("");
 
   const history = useMemo(
     () => ASK_SAGE_CHAT_HISTORY.filter((item) => matchesQuery(item, searchQuery)),
     [searchQuery],
   );
-
-  const handleNewChat = () => {
-    returnToHub();
-    setSearchQuery("");
-  };
 
   return (
     <>
@@ -48,17 +42,6 @@ export default function ProductSidebarCopilot({ disabled = false }: ProductSideb
           </span>
           <span className="product-shell-sidebar__item-label">{PRODUCT_SHELL_BUSINESS_FEED.label}</span>
         </Link>
-
-        <ButtonNext
-          variant="default"
-          variantType="primary"
-          size="small"
-          fullWidth
-          onClick={handleNewChat}
-          disabled={disabled}
-        >
-          {PRODUCT_SHELL_BUSINESS_FEED.newTaskLabel}
-        </ButtonNext>
 
         <label className="product-shell-sidebar__chat-search">
           <ShellIcon icon={Search} size={16} className="product-shell-sidebar__chat-search-icon" />

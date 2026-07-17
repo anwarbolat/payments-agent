@@ -66,6 +66,12 @@ export function formatDDMMMYYYY(date: Date): string {
   return `${day} ${MONTH_NAMES_SHORT[date.getMonth()]} ${date.getFullYear()}`;
 }
 
+/** DD MMM — e.g. 06 Jul */
+export function formatDDMMM(date: Date): string {
+  const day = date.getDate().toString().padStart(2, "0");
+  return `${day} ${MONTH_NAMES_SHORT[date.getMonth()]}`;
+}
+
 /** DD/MM/YYYY — e.g. 02/07/2026 */
 export function formatDDMMYYYY(date: Date): string {
   const day = date.getDate().toString().padStart(2, "0");
@@ -141,6 +147,11 @@ export function mockSlashedDate(monthOffset: number, day: number): string {
 /** DD MMM YYYY for a day within a relative month */
 export function mockLabelDate(monthOffset: number, day: number): string {
   return formatDDMMMYYYY(mockDayInMonth(monthOffset, day));
+}
+
+/** DD MMM for a day within a relative month */
+export function mockLabelDateShort(monthOffset: number, day: number): string {
+  return formatDDMMM(mockDayInMonth(monthOffset, day));
 }
 
 export function mockDaysOverdue(invoiceMonthOffset: number, invoiceDay: number, paymentTermsDays = 14): number {

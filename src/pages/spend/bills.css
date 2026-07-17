@@ -10,7 +10,7 @@
   min-height: 100%;
   padding: var(--spacing400) var(--spacing500) var(--spacing600);
   box-sizing: border-box;
-  background: var(--product-shell-surface, var(--colorsUtilityMajor010));
+  background: var(--product-shell-surface, var(--colorsUtilityYang100));
   color: var(--colorsUtilityYin090);
 }
 

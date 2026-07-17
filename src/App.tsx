@@ -26,6 +26,8 @@ import SetupGuidePage from "./pages/spend/SetupGuidePage";
 import InsightsPage from "./pages/spend/InsightsPage";
 import AskSageCopilotPage from "./pages/spend/AskSageCopilotPage";
 import BillsPage from "./pages/spend/BillsPage";
+import BankAccountPage from "./pages/spend/BankAccountPage";
+import BankAccountsPage from "./pages/spend/BankAccountsPage";
 
 export const ROUTES = {
   home: PRODUCT_SHELL_ROUTES.home,
@@ -75,7 +77,8 @@ export default function App() {
               <Route index element={<Navigate to={ROUTES.home} replace />} />
               <Route path="home" element={<Navigate to={ROUTES.home} replace />} />
               <Route path="business-feed" element={<Navigate to="/business-feed" replace />} />
-              <Route path="banking" element={<SpendPlaceholderPage />} />
+              <Route path="banking" element={<BankAccountsPage />} />
+              <Route path="banking/:accountId" element={<BankAccountPage />} />
               <Route path="customers" element={<SpendPlaceholderPage />} />
               <Route path="invoices" element={<SpendPlaceholderPage />} />
               <Route path="expenses" element={<SpendPlaceholderPage />} />

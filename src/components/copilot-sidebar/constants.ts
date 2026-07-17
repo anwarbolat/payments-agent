@@ -1,5 +1,5 @@
 /** Composer textarea: auto-height up to this many lines, then scrolls */
-export const MAX_TEXTAREA_LINES = 12;
+export const MAX_TEXTAREA_LINES = 7;
 
 /** Default two-line visual height (≈ line-height × 2; auto-resize grows for more content) */
 export const COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX = 42;
@@ -9,8 +9,8 @@ export const DEFAULT_COMPOSER_TEXTAREA_LINES = 2;
 /** Figma: compact single-row composer height (default / focus, ≤2 lines) */
 export const COMPOSER_COMPACT_HEIGHT_PX = 48;
 
-/** Figma: multiline top section max height when text exceeds two lines */
-export const COMPOSER_MULTILINE_SECTION_MAX_PX = 167;
+/** Multiline top section max height (~7 lines at 21px leading + padding) */
+export const COMPOSER_MULTILINE_SECTION_MAX_PX = 163;
 
 /** Agent Hub: taller default composer on homepage (≈20% below the original large size) */
 export const AGENT_HUB_COMPOSER_TEXTAREA_LINES = 3;

@@ -1,7 +1,6 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { SidebarContext } from "../../context/SidebarContext";
 import { CopilotChatComposer } from "../copilot-sidebar/CopilotChatComposer";
-import { CopilotDisclaimer } from "../copilot-sidebar/CopilotDisclaimer";
 import { AGENT_HUB_COMPOSER_TEXTAREA_ID } from "../copilot-sidebar/constants";
 
 const AGENT_HUB_COMPOSER_ARIA_LABEL = "Ask Sage Copilot a question or request a task";
@@ -13,7 +12,27 @@ type AgentHubComposerProps = {
 export function AgentHubComposer({ onSend }: AgentHubComposerProps) {
   const [taskPrompt, setTaskPrompt] = useState("");
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
+  const [isStuck, setIsStuck] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
   const { setOpen, setSidebarMode, setChatScenario } = useContext(SidebarContext);
+
+  // PROTOTYPE: detect sticky state so we only paint the AI wash while stuck —
+  // when free-scrolling, stay transparent so the page wash shows through seamlessly.
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+
+    const root = sentinel.closest(".ask-sage__hub");
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsStuck(!entry.isIntersecting);
+      },
+      { root: root instanceof Element ? root : null, threshold: 0 }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, []);
 
   const handleSend = () => {
     const trimmed = taskPrompt.trim();
@@ -41,27 +60,33 @@ export function AgentHubComposer({ onSend }: AgentHubComposerProps) {
   };
 
   return (
-    <div className="agent-hub-composer">
-      <CopilotChatComposer
-        question={taskPrompt}
-        setQuestion={setTaskPrompt}
-        onSend={handleSend}
-        isWaitingForResponse={false}
-        textareaId={AGENT_HUB_COMPOSER_TEXTAREA_ID}
-        ariaLabel={AGENT_HUB_COMPOSER_ARIA_LABEL}
-        defaultMultilineLayout
-        placeholder="Ask Copilot to create an invoice, chase a payment, or review your books"
-        showFileUpload
-        onFileSelect={setAttachedFile}
-        composerPills={
-          attachedFile
-            ? [{ id: "agent-hub-attachment", label: attachedFile.name }]
-            : []
-        }
-        onRemoveComposerPill={() => setAttachedFile(null)}
+    <>
+      <div
+        ref={sentinelRef}
+        className="agent-hub-composer-sentinel"
+        aria-hidden="true"
       />
-
-      <CopilotDisclaimer tone="muted" />
-    </div>
+      <div
+        className={`agent-hub-composer${isStuck ? " agent-hub-composer--stuck" : ""}`}
+      >
+        <CopilotChatComposer
+          question={taskPrompt}
+          setQuestion={setTaskPrompt}
+          onSend={handleSend}
+          isWaitingForResponse={false}
+          textareaId={AGENT_HUB_COMPOSER_TEXTAREA_ID}
+          ariaLabel={AGENT_HUB_COMPOSER_ARIA_LABEL}
+          placeholder="Ask Copilot to create an invoice, chase a payment, or review your books"
+          showFileUpload
+          onFileSelect={setAttachedFile}
+          composerPills={
+            attachedFile
+              ? [{ id: "agent-hub-attachment", label: attachedFile.name }]
+              : []
+          }
+          onRemoveComposerPill={() => setAttachedFile(null)}
+        />
+      </div>
+    </>
   );
 }

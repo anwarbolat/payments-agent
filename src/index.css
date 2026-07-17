@@ -71,7 +71,7 @@ nav[data-component="global-header"] a[data-component="menu-item"] {
 }
 
 .mainContent {
-  background: var(--colorsUtilityMajor010, #f9f9f9);
+  background: var(--colorsUtilityYang100, #ffffff);
   min-height: calc(100vh - 40px);
 }
 

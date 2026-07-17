@@ -11,6 +11,7 @@ import {
   Store,
   Users,
 } from "lucide-react";
+import { BANK_ACCOUNTS } from "./bankAccountsData";
 
 export type ProductShellNavItem = {
   id: string;
@@ -20,6 +21,19 @@ export type ProductShellNavItem = {
   path?: string;
   /** Lucide icon for standard nav items. */
   icon?: LucideIcon;
+  /**
+   * When true, clicking opens an in-sidebar submenu instead of navigating immediately.
+   * Used for Bank Accounts → connected accounts.
+   */
+  opensSubmenu?: boolean;
+};
+
+export type ProductShellBankAccount = {
+  id: string;
+  name: string;
+  /** Unprocessed / unmatched transactions waiting in the feed */
+  transactionCount: number;
+  path: string;
 };
 
 export type ProductShellNavGroup = {
@@ -51,14 +65,21 @@ export const PRODUCT_SHELL_USER = {
 
 export const PRODUCT_SHELL_BUSINESS_FEED = {
   label: "Business feed",
-  pageDescription:
-    "Powered by Sage Copilot. See finished work, tasks waiting for you, and jobs in progress. Open a task to continue, or ask for something new below.",
-  newTaskLabel: "New task",
   recentTasksHeading: "Recent tasks",
   searchTasksPlaceholder: "Search tasks",
   searchTasksAriaLabel: "Search tasks",
   noMatchingTasks: "No matching tasks",
 } as const;
+
+/** Connected bank accounts shown in the Bank Accounts nav submenu */
+export const PRODUCT_SHELL_BANK_ACCOUNTS: ProductShellBankAccount[] = BANK_ACCOUNTS.map(
+  (account) => ({
+    id: account.id,
+    name: account.name,
+    transactionCount: account.transactionCount,
+    path: account.path,
+  }),
+);
 
 /**
  * SMB platform navigation inspired by classic QuickBooks Online hubs.
@@ -92,6 +113,7 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
         label: "Bank Accounts",
         path: "/spend/banking",
         icon: Landmark,
+        opensSubmenu: true,
       },
     ],
   },

@@ -198,7 +198,6 @@ export default function AskSageCopilotPage() {
             <AgentHubContent
               className="agent-hub-page ask-sage__agent-hub"
               title={PRODUCT_SHELL_BUSINESS_FEED.label}
-              description={PRODUCT_SHELL_BUSINESS_FEED.pageDescription}
               onSendPrompt={sendPrompt}
               onStartTask={startAgentHubTask}
             />

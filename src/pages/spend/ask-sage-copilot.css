@@ -1,8 +1,60 @@
 /* Ask Sage Copilot — embedded sidebar chat engine in the product shell canvas */
 
+/* Animatable wash anchors — keeps hub + sticky composer drifts in sync */
+@property --ask-sage-wash-a-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 12%;
+}
+
+@property --ask-sage-wash-a-y {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+@property --ask-sage-wash-b-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 95%;
+}
+
+@property --ask-sage-wash-b-y {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 5%;
+}
+
 .ask-sage {
-  --ask-sage-surface: var(--colorsUtilityMajor010, #fafbfb);
+  --ask-sage-surface: var(--colorsUtilityYang100, #ffffff);
   --ask-sage-ink: var(--colorsUtilityYin090, #00141e);
+  /* Sage Copilot AI accent — green → teal → violet (matches insight-card border) */
+  --ask-sage-ai-green: #13a038;
+  --ask-sage-ai-teal: #00b4aa;
+  --ask-sage-ai-violet: #6c41f2;
+  --ask-sage-ai-wash-base: var(--product-shell-surface, var(--ask-sage-surface));
+  --ask-sage-wash-a-x: 12%;
+  --ask-sage-wash-a-y: 0%;
+  --ask-sage-wash-b-x: 95%;
+  --ask-sage-wash-b-y: 5%;
+  /* Shared wash so sticky chrome can match the page (not a flat white slab) */
+  --ask-sage-ai-wash-layers:
+    radial-gradient(
+      ellipse 90% 55% at var(--ask-sage-wash-a-x) var(--ask-sage-wash-a-y),
+      color-mix(in srgb, var(--ask-sage-ai-green) 7%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 75% 50% at var(--ask-sage-wash-b-x) var(--ask-sage-wash-b-y),
+      color-mix(in srgb, var(--ask-sage-ai-violet) 6%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--ask-sage-ai-teal) 4%, transparent) 0%,
+      transparent 42%,
+      color-mix(in srgb, var(--ask-sage-ai-violet) 3.5%, transparent) 100%
+    );
 
   position: relative;
   display: flex;
@@ -16,6 +68,31 @@
   background: var(--ask-sage-surface);
   color: var(--ask-sage-ink);
   color-scheme: light;
+  /* Very slow colour-blob drift — almost imperceptible */
+  animation: ask-sage-wash-drift 36s ease-in-out infinite;
+}
+
+@keyframes ask-sage-wash-drift {
+  0%,
+  100% {
+    --ask-sage-wash-a-x: 12%;
+    --ask-sage-wash-a-y: 0%;
+    --ask-sage-wash-b-x: 95%;
+    --ask-sage-wash-b-y: 5%;
+  }
+
+  50% {
+    --ask-sage-wash-a-x: 20%;
+    --ask-sage-wash-a-y: 10%;
+    --ask-sage-wash-b-x: 86%;
+    --ask-sage-wash-b-y: 14%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-sage {
+    animation: none;
+  }
 }
 
 /* Match sidebar welcome-prompt layout without Carbon Sidebar chrome */
@@ -68,10 +145,16 @@
 .ask-sage__hub {
   flex: 1;
   min-height: 0;
+  /* clip (not auto) so the full-bleed sticky composer can't widen scrollWidth and crop rows */
+  overflow-x: clip;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  background: var(--product-shell-surface, var(--ask-sage-surface));
+  container-type: size;
+  /* Very soft AI wash — implies Copilot without competing with content */
+  background-color: var(--ask-sage-ai-wash-base);
+  background-image: var(--ask-sage-ai-wash-layers);
+  margin-inline: 0;
 }
 
 .ask-sage__task-header {
@@ -128,8 +211,27 @@
 }
 
 .ask-sage__agent-hub {
-  padding-top: var(--spacing600);
-  padding-bottom: var(--spacing600);
+  padding-top: var(--spacing500);
+  padding-right: 0;
+  padding-bottom: var(--spacing500);
+  padding-left: 0;
+}
+
+/* Slightest lift on the hub composer — page-only; keep transparent focus-ring slots */
+.ask-sage__agent-hub .sage-copilot-chat-composer {
+  box-shadow:
+    0 var(--spacing025) var(--spacing100)
+      color-mix(in srgb, var(--colorsUtilityYin090) 6%, transparent),
+    0 0 0 var(--borderWidth300) transparent,
+    0 0 0 var(--borderWidth600) transparent;
+}
+
+.ask-sage__agent-hub .sage-copilot-chat-composer:focus-within {
+  box-shadow:
+    0 var(--spacing025) var(--spacing100)
+      color-mix(in srgb, var(--colorsUtilityYin090) 6%, transparent),
+    0 0 0 var(--borderWidth300) var(--colorsUtilityYin100),
+    0 0 0 var(--borderWidth600) var(--colorsSemanticFocus500);
 }
 
 .ask-sage__chat-row {
@@ -229,12 +331,12 @@
   min-height: 100%;
 }
 
-.ask-sage .sage-copilot-invoice-canvas__panel,
-.ask-sage .sage-copilot-invoice-canvas__body {
+.ask-sage .sage-copilot-invoice-canvas__panel {
   background-color: var(--ask-sage-surface);
 }
 
 .ask-sage .sage-copilot-invoice-canvas__body {
+  background-color: var(--colorsUtilityYang100, #ffffff);
   padding-top: 0;
   padding-right: 0;
   padding-bottom: 0;

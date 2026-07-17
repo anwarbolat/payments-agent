@@ -10,6 +10,7 @@ import {
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import type { CopilotNavMotion } from "./copilotNavMotion";
 import ProductOrgMenu from "./ProductOrgMenu";
+import ProductBankAccountsNavItem from "./ProductBankAccountsNavItem";
 import ProductSidebarCopilot from "./ProductSidebarCopilot";
 import ShellIcon from "./ShellIcon";
 
@@ -154,15 +155,23 @@ export default function ProductSidebar({
                         ? { "aria-labelledby": headingId }
                         : { "aria-label": "Shortcuts" })}
                     >
-                      {group.items.map((item) => (
-                        <SidebarNavItem
-                          key={item.id}
-                          item={item}
-                          onNavigate={
-                            item.id === "business-feed" ? returnToHub : undefined
-                          }
-                        />
-                      ))}
+                      {group.items.map((item) =>
+                        item.opensSubmenu ? (
+                          <ProductBankAccountsNavItem
+                            key={item.id}
+                            item={item}
+                            disabled={inert}
+                          />
+                        ) : (
+                          <SidebarNavItem
+                            key={item.id}
+                            item={item}
+                            onNavigate={
+                              item.id === "business-feed" ? returnToHub : undefined
+                            }
+                          />
+                        ),
+                      )}
                     </ul>
                   </div>
                 );
