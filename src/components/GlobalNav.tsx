@@ -33,7 +33,7 @@ export default function GlobalNav() {
             navigate("/");
           }}
         >
-          Agent Hub
+          Design Playground
         </MenuItem>
       </Menu>
       <Box flexGrow={1} />

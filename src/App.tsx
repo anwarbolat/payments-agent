@@ -11,6 +11,7 @@ import RouteErrorBoundary from "./components/RouteErrorBoundary";
 import { CopilotSidebars } from "./components/copilot-sidebar";
 import { SidebarContext } from "./context/SidebarContext";
 import type { CopilotChatScenario, SidebarMode } from "./context/SidebarContext";
+import useDocumentTitle from "./hooks/useDocumentTitle";
 import { PRODUCT_SHELL_ROUTES } from "./data/productShellNav";
 import CarbonComponentsPage from "./pages/CarbonComponentsPage";
 import ExamplePage1 from "./pages/ExamplePage1";
@@ -55,6 +56,9 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarMode, setSidebarMode] = useState<SidebarMode>(null);
   const [chatScenario, setChatScenario] = useState<CopilotChatScenario | null>(null);
+
+  // Keep the browser tab title aligned with the current page heading.
+  useDocumentTitle();
 
   return (
     <SidebarContext.Provider
