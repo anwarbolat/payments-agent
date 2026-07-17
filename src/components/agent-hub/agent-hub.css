@@ -163,9 +163,20 @@
   --agent-hub-surface-padding: var(--spacing200);
   --agent-hub-card-gap: var(--spacing150);
   --agent-hub-row-min-height: var(--spacing800);
-  /* Translucent ink — lets the page wash show through instead of a flat grey slab */
-  --agent-hub-task-hover: color-mix(in srgb, var(--colorsUtilityYin090) 4%, transparent);
-  --agent-hub-task-active: color-mix(in srgb, var(--colorsUtilityYin090) 7%, transparent);
+  /*
+   * Soft Copilot teal wash — matches Ask Sage gradient / insight-card feedback
+   * instead of a grey ink slab on the tinted canvas.
+   */
+  --agent-hub-task-hover: color-mix(
+    in srgb,
+    var(--ask-sage-ai-teal, #00b4aa) 5%,
+    transparent
+  );
+  --agent-hub-task-active: color-mix(
+    in srgb,
+    var(--ask-sage-ai-teal, #00b4aa) 8%,
+    transparent
+  );
 
   box-sizing: border-box;
   width: 100%;

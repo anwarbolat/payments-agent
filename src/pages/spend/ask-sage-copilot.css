@@ -68,8 +68,8 @@
   background: var(--ask-sage-surface);
   color: var(--ask-sage-ink);
   color-scheme: light;
-  /* Very slow colour-blob drift — almost imperceptible */
-  animation: ask-sage-wash-drift 36s ease-in-out infinite;
+  /* Slow colour-blob drift — soft, slightly more alive than a flat ping-pong */
+  animation: ask-sage-wash-drift 28s ease-in-out infinite;
 }
 
 @keyframes ask-sage-wash-drift {
@@ -81,11 +81,25 @@
     --ask-sage-wash-b-y: 5%;
   }
 
+  25% {
+    --ask-sage-wash-a-x: 18%;
+    --ask-sage-wash-a-y: 8%;
+    --ask-sage-wash-b-x: 90%;
+    --ask-sage-wash-b-y: 12%;
+  }
+
   50% {
-    --ask-sage-wash-a-x: 20%;
-    --ask-sage-wash-a-y: 10%;
-    --ask-sage-wash-b-x: 86%;
-    --ask-sage-wash-b-y: 14%;
+    --ask-sage-wash-a-x: 24%;
+    --ask-sage-wash-a-y: 14%;
+    --ask-sage-wash-b-x: 82%;
+    --ask-sage-wash-b-y: 18%;
+  }
+
+  75% {
+    --ask-sage-wash-a-x: 15%;
+    --ask-sage-wash-a-y: 6%;
+    --ask-sage-wash-b-x: 92%;
+    --ask-sage-wash-b-y: 9%;
   }
 }
 
