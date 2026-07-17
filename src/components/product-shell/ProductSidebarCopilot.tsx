@@ -4,7 +4,7 @@ import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { ArrowLeft, MessageSquare, Search } from "lucide-react";
 import { ASK_SAGE_CHAT_HISTORY, type AskSageChatItem } from "../../data/askSageCopilotData";
 import { PRODUCT_SHELL_BUSINESS_FEED, PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
-import { useAskSageCopilot } from "./AskSageCopilotContext";
+import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import ShellIcon from "./ShellIcon";
 
 function matchesQuery(item: AskSageChatItem, query: string) {

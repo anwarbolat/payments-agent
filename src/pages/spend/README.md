@@ -19,16 +19,18 @@ Design playground — Jul 2026
 ## How to find it
 
 Route prefix: `/spend` for product areas (home is at `/`)
-Default landing: `/`
-Bills: `/spend/bills` (sidebar **Expenses → Bills**)  
-VAT: `/spend/vat` (sidebar **Reports → VAT**)  
+Default landing: `/` (Setup guide)
+Insights: `/insights` (sidebar **Overview → Insights**)
 Business feed / Copilot: `/business-feed` (sidebar **Overview → Business feed**)
+
+Bills: `/spend/bills` (sidebar **Expenses → Bills**)  
+VAT: `/spend/vat` (sidebar **Reports → VAT**)
 
 ## Information architecture
 
 Inspired by QuickBooks Online’s familiar hubs, adapted for Sage:
 
-| Overview | Create, Business feed, Home | Quick create, Ask Sage Copilot feed, and dashboard |
+| Overview | Business feed, Insights | Ask Sage Copilot feed and performance insights |
 | Banking | Bank Accounts | Bank feeds & accounts |
 | Sales | Customers, Invoices | Money in |
 | Expenses | Expenses, Bills, Suppliers | Money out |
@@ -44,14 +46,17 @@ Every sidebar area has a group heading and at least one destination — nothing 
 
 ## Known limitations
 
-- Most destinations are placeholders except Bills and Ask Sage Copilot.
+- Most destinations are placeholders except Setup guide, Bills, and Ask Sage Copilot.
 - File upload on Bills is local-only (no OCR / draft creation).
-- Create sits in the Overview nav group beside Home but does not open a menu yet.
 - Business feed opens the Agent Hub (composer + task board); chat opens when you send a prompt, pick a task, or select history.
 - `/spend` URL prefix not renamed.
 
 ## Change log
 
+- 2026-07-17 — Polished Business feed for a quieter Sage feel: simplified status treatments and copy, reduced composer height, removed staged entrance motion, and made agent settings reflect saved changes.
+- 2026-07-17 — Split Business feed into a left task queue and right Copilot Agents settings summary with editable agent controls.
+- 2026-07-17 — Modernised Business feed tasks into a token-based work queue with status summaries, counts, full-row actions, and quieter completed items.
+- 2026-07-17 — Home is Setup guide at `/`; removed Home and Create from nav; added Insights (`/insights`); Business feed uses inbox icon.
 - 2026-07-16 — Business feed route moved from `/spend/ask-sage` to `/business-feed`; legacy path redirects.
 - 2026-07-16 — Home moved to `/`; `/spend/home` redirects to root.
 - 2026-07-16 — Business feed nav always resets to the Agent Hub landing (clears chat/canvas state when re-entering or clicking while already on Ask Sage).

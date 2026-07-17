@@ -7,8 +7,9 @@ import { CopilotDataCanvas } from "../../components/copilot-sidebar/CopilotDataC
 import { CopilotGettingStartedCanvas } from "../../components/copilot-sidebar/CopilotGettingStartedCanvas";
 import { CopilotInvoiceCanvas } from "../../components/copilot-sidebar/CopilotInvoiceCanvas";
 import { hasPendingEmailDraft } from "../../components/copilot-sidebar/invoiceEmailDraft";
-import { useAskSageCopilot } from "../../components/product-shell/AskSageCopilotContext";
 import ShellIcon from "../../components/product-shell/ShellIcon";
+import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { PRODUCT_SHELL_BUSINESS_FEED } from "../../data/productShellNav";
 import "../../components/agent-hub/agent-hub.css";
 import "../../components/copilot-sidebar/copilot-sidebar.css";
 import "./ask-sage-copilot.css";
@@ -25,7 +26,7 @@ type AskSageOutletContext = {
  * Left nav (back, search, chat history) stays in ProductSidebarCopilot.
  */
 export default function AskSageCopilotPage() {
-  const { chat, view, taskName, hubEnterCount, sendPrompt, startAgentHubTask, returnToHub } =
+  const { chat, view, taskName, sendPrompt, startAgentHubTask, returnToHub } =
     useAskSageCopilot();
   const { isMobileNav, navOpen, navId, onToggleNav } = useOutletContext<AskSageOutletContext>();
 
@@ -195,10 +196,9 @@ export default function AskSageCopilotPage() {
         ) : (
           <div className="ask-sage__hub">
             <AgentHubContent
-              key={hubEnterCount}
-              className="agent-hub-page ask-sage__agent-hub ask-sage__agent-hub--enter"
-              title="Business feed"
-              description="Review what needs your attention, track agent work in progress, and ask Copilot to get tasks done."
+              className="agent-hub-page ask-sage__agent-hub"
+              title={PRODUCT_SHELL_BUSINESS_FEED.label}
+              description={PRODUCT_SHELL_BUSINESS_FEED.pageDescription}
               onSendPrompt={sendPrompt}
               onStartTask={startAgentHubTask}
             />

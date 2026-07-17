@@ -132,50 +132,6 @@
   padding-bottom: var(--spacing600);
 }
 
-/* Business feed load-in — staggered reveal, subtle and fast */
-.ask-sage__agent-hub--enter {
-  --ask-sage-hub-enter-ease: cubic-bezier(0.25, 1, 0.5, 1);
-  --ask-sage-hub-enter-dur: 480ms;
-}
-
-.ask-sage__agent-hub--enter .agent-hub-page__intro,
-.ask-sage__agent-hub--enter .agent-hub-composer,
-.ask-sage__agent-hub--enter .agent-hub-task-section {
-  animation: ask-sage-hub-piece-in var(--ask-sage-hub-enter-dur) var(--ask-sage-hub-enter-ease) both;
-}
-
-.ask-sage__agent-hub--enter .agent-hub-page__intro {
-  animation-delay: 0ms;
-}
-
-.ask-sage__agent-hub--enter .agent-hub-composer {
-  animation-delay: 70ms;
-}
-
-.ask-sage__agent-hub--enter .agent-hub-tasks .agent-hub-task-section:nth-child(1) {
-  animation-delay: 130ms;
-}
-
-.ask-sage__agent-hub--enter .agent-hub-tasks .agent-hub-task-section:nth-child(2) {
-  animation-delay: 190ms;
-}
-
-.ask-sage__agent-hub--enter .agent-hub-tasks .agent-hub-task-section:nth-child(3) {
-  animation-delay: 250ms;
-}
-
-@keyframes ask-sage-hub-piece-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, var(--spacing200), 0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 .ask-sage__chat-row {
   --ask-sage-chat-max-width: 680px;
 
@@ -367,14 +323,4 @@ html:has(.product-shell--ask-sage),
 html:has(.product-shell--ask-sage) body {
   height: 100%;
   overflow: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ask-sage__agent-hub--enter .agent-hub-page__intro,
-  .ask-sage__agent-hub--enter .agent-hub-composer,
-  .ask-sage__agent-hub--enter .agent-hub-tasks .agent-hub-task-section {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
 }

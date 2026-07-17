@@ -22,6 +22,8 @@ import ChatDrivenActionsPage from "./pages/chat-driven-actions/ChatDrivenActions
 import NotFoundPage from "./pages/NotFoundPage";
 import VendorsPage from "./pages/spend/VendorsPage";
 import SpendPlaceholderPage from "./pages/spend/SpendPlaceholderPage";
+import SetupGuidePage from "./pages/spend/SetupGuidePage";
+import InsightsPage from "./pages/spend/InsightsPage";
 import AskSageCopilotPage from "./pages/spend/AskSageCopilotPage";
 import BillsPage from "./pages/spend/BillsPage";
 
@@ -66,8 +68,9 @@ export default function App() {
       {!isPlayground ? (
         <Routes>
           <Route element={<ProductShellLayout />}>
-            <Route index element={<SpendPlaceholderPage />} />
+            <Route index element={<SetupGuidePage />} />
             <Route path="business-feed" element={<AskSageCopilotPage />} />
+            <Route path="insights" element={<InsightsPage />} />
             <Route path="spend">
               <Route index element={<Navigate to={ROUTES.home} replace />} />
               <Route path="home" element={<Navigate to={ROUTES.home} replace />} />
@@ -85,7 +88,7 @@ export default function App() {
               {/* Legacy paths */}
               <Route path="vendors" element={<Navigate to="../suppliers" replace />} />
               <Route path="bill-pay" element={<Navigate to="../bills" replace />} />
-              <Route path="insights" element={<Navigate to="../reports" replace />} />
+              <Route path="insights" element={<Navigate to="/insights" replace />} />
               <Route path="accounting" element={<Navigate to="../reports" replace />} />
               <Route path="financial-accounts" element={<Navigate to="../banking" replace />} />
               <Route path="company" element={<Navigate to="../settings" replace />} />

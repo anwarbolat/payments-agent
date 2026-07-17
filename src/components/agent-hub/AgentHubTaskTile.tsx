@@ -1,10 +1,10 @@
-import { useContext, type MouseEvent } from "react";
-import Button from "carbon-react/lib/components/button";
-import Link from "carbon-react/lib/components/link";
+import { useContext } from "react";
 import Typography from "carbon-react/lib/components/typography";
+import { ChevronRight } from "lucide-react";
 import { SidebarContext } from "../../context/SidebarContext";
 import type { AgentHubTask } from "../../data/agentHubData";
 import { buildSeededChatForWorkflow } from "../copilot-sidebar/workflows";
+import ShellIcon from "../product-shell/ShellIcon";
 
 type AgentHubTaskTileProps = {
   task: AgentHubTask;
@@ -14,12 +14,7 @@ type AgentHubTaskTileProps = {
 export function AgentHubTaskTile({ task, onStartTask }: AgentHubTaskTileProps) {
   const { setOpen, setSidebarMode, setChatScenario } = useContext(SidebarContext);
 
-  const handleTaskClick = (
-    event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>
-  ) => {
-    event.preventDefault();
-    if (!task.workflowPrompt && !task.seededWorkflowId) return;
-
+  const handleTaskClick = () => {
     if (onStartTask) {
       onStartTask(task);
       return;
@@ -33,7 +28,7 @@ export function AgentHubTaskTile({ task, onStartTask }: AgentHubTaskTileProps) {
       id: `agent-hub-task-${task.id}`,
       title: task.title,
       intro: "",
-      starterQuestion: task.workflowPrompt ?? "",
+      starterQuestion: task.workflowPrompt ?? `Show me details for ${task.title}`,
       ...(seededState
         ? { seededState }
         : { autoSend: true }),
@@ -42,37 +37,43 @@ export function AgentHubTaskTile({ task, onStartTask }: AgentHubTaskTileProps) {
     setOpen(true);
   };
 
+  const actionLabel =
+    task.status === "attention"
+      ? "Review"
+      : task.status === "in-process"
+        ? "View progress"
+        : "View details";
+
+  const taskDetails = (
+    <>
+      <div className="agent-hub-task-tile__main">
+        <span className="agent-hub-task-tile__title">{task.title}</span>
+        <Typography
+          className="agent-hub-task-tile__timestamp"
+          variant="small"
+          as="p"
+          mb={0}
+        >
+          {task.timestamp}
+        </Typography>
+      </div>
+      <span className="agent-hub-task-tile__end" aria-hidden>
+        <span className="agent-hub-task-tile__action-label">{actionLabel}</span>
+        <ShellIcon icon={ChevronRight} size={16} />
+      </span>
+    </>
+  );
+
   return (
     <article className={`agent-hub-task-tile agent-hub-task-tile--${task.status}`}>
-      <div className="agent-hub-task-tile__highlight" aria-hidden />
-      <div className="agent-hub-task-tile__body">
-        <div className="agent-hub-task-tile__main">
-          <Link
-            className="agent-hub-task-tile__link"
-            href="#"
-            onClick={handleTaskClick}
-          >
-            {task.title}
-          </Link>
-          <Typography
-            className="agent-hub-task-tile__timestamp"
-            variant="small"
-            as="p"
-            mb={0}
-            color="var(--colorsUtilityYin065)"
-          >
-            {task.timestamp}
-          </Typography>
-        </div>
-        <div className="agent-hub-task-tile__actions">
-          <Button
-            buttonType="tertiary"
-            size="small"
-            iconType="ellipsis_vertical"
-            aria-label={`Actions for ${task.title}`}
-          />
-        </div>
-      </div>
+      <button
+        type="button"
+        className="agent-hub-task-tile__body agent-hub-task-tile__body--interactive"
+        onClick={handleTaskClick}
+        aria-label={`${actionLabel}: ${task.title}`}
+      >
+        {taskDetails}
+      </button>
     </article>
   );
 }

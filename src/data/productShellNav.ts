@@ -3,10 +3,10 @@ import {
   ChartColumn,
   ClipboardList,
   FileText,
-  Home,
+  Inbox,
   Landmark,
+  Lightbulb,
   Percent,
-  Plus,
   Receipt,
   Store,
   Users,
@@ -16,14 +16,10 @@ export type ProductShellNavItem = {
   id: string;
   label: string;
   badge?: number;
-  /** Route destination — omit when the item is an action (e.g. Create). */
+  /** Route destination — omit when the item is an action-only control. */
   path?: string;
-  /** Renders as a nav action instead of a route link. */
-  action?: "create";
   /** Lucide icon for standard nav items. */
   icon?: LucideIcon;
-  /** Monochrome Copilot mark redrawn for dark nav backgrounds. */
-  iconKind?: "copilot-white";
 };
 
 export type ProductShellNavGroup = {
@@ -55,6 +51,8 @@ export const PRODUCT_SHELL_USER = {
 
 export const PRODUCT_SHELL_BUSINESS_FEED = {
   label: "Business feed",
+  pageDescription:
+    "Powered by Sage Copilot. See finished work, tasks waiting for you, and jobs in progress. Open a task to continue, or ask for something new below.",
   newTaskLabel: "New task",
   recentTasksHeading: "Recent tasks",
   searchTasksPlaceholder: "Search tasks",
@@ -71,23 +69,17 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
     id: "overview",
     items: [
       {
-        id: "home",
-        label: "Home",
-        path: "/",
-        icon: Home,
-      },
-      {
         id: "business-feed",
         label: PRODUCT_SHELL_BUSINESS_FEED.label,
         path: "/business-feed",
-        iconKind: "copilot-white",
+        icon: Inbox,
         badge: 2,
       },
       {
-        id: "create",
-        label: "Create",
-        icon: Plus,
-        action: "create",
+        id: "insights",
+        label: "Insights",
+        path: "/insights",
+        icon: Lightbulb,
       },
     ],
   },
@@ -168,7 +160,9 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
 export const PRODUCT_SHELL_ROUTES = {
   root: "/",
   home: "/",
+  setupGuide: "/",
   businessFeed: "/business-feed",
+  insights: "/insights",
   banking: "/spend/banking",
   customers: "/spend/customers",
   invoices: "/spend/invoices",

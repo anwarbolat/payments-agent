@@ -4,7 +4,7 @@ import { CopilotChatComposer } from "../copilot-sidebar/CopilotChatComposer";
 import { CopilotDisclaimer } from "../copilot-sidebar/CopilotDisclaimer";
 import { AGENT_HUB_COMPOSER_TEXTAREA_ID } from "../copilot-sidebar/constants";
 
-const AGENT_HUB_COMPOSER_ARIA_LABEL = "Ask Copilot to complete a task...";
+const AGENT_HUB_COMPOSER_ARIA_LABEL = "Ask Sage Copilot a question or request a task";
 
 type AgentHubComposerProps = {
   onSend?: (prompt: string) => void;
@@ -12,15 +12,18 @@ type AgentHubComposerProps = {
 
 export function AgentHubComposer({ onSend }: AgentHubComposerProps) {
   const [taskPrompt, setTaskPrompt] = useState("");
+  const [attachedFile, setAttachedFile] = useState<File | null>(null);
   const { setOpen, setSidebarMode, setChatScenario } = useContext(SidebarContext);
 
   const handleSend = () => {
     const trimmed = taskPrompt.trim();
-    if (!trimmed) return;
+    if (!trimmed && !attachedFile) return;
+    const prompt = trimmed || `Review the attached file: ${attachedFile?.name}`;
 
     if (onSend) {
-      onSend(trimmed);
+      onSend(prompt);
       setTaskPrompt("");
+      setAttachedFile(null);
       return;
     }
 
@@ -28,12 +31,13 @@ export function AgentHubComposer({ onSend }: AgentHubComposerProps) {
       id: "agent-hub-composer",
       title: "Agent Hub",
       intro: "",
-      starterQuestion: trimmed,
+      starterQuestion: prompt,
       autoSend: true,
     });
     setSidebarMode("chat");
     setOpen(true);
     setTaskPrompt("");
+    setAttachedFile(null);
   };
 
   return (
@@ -45,11 +49,19 @@ export function AgentHubComposer({ onSend }: AgentHubComposerProps) {
         isWaitingForResponse={false}
         textareaId={AGENT_HUB_COMPOSER_TEXTAREA_ID}
         ariaLabel={AGENT_HUB_COMPOSER_ARIA_LABEL}
-        composerSize="large"
-        placeholder=""
+        defaultMultilineLayout
+        placeholder="Ask Copilot to create an invoice, chase a payment, or review your books"
+        showFileUpload
+        onFileSelect={setAttachedFile}
+        composerPills={
+          attachedFile
+            ? [{ id: "agent-hub-attachment", label: attachedFile.name }]
+            : []
+        }
+        onRemoveComposerPill={() => setAttachedFile(null)}
       />
 
-      <CopilotDisclaimer />
+      <CopilotDisclaimer tone="muted" />
     </div>
   );
 }

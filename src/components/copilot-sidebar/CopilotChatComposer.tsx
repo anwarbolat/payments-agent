@@ -10,7 +10,9 @@ import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Pill from "carbon-react/lib/components/pill";
 import Textarea from "carbon-react/lib/components/textarea";
 import Tooltip from "carbon-react/lib/components/tooltip";
+import { ArrowUp, Mic, Paperclip } from "lucide-react";
 import { useCopilotSpeechRecognition } from "../../hooks/useCopilotSpeechRecognition";
+import ShellIcon from "../product-shell/ShellIcon";
 import {
   MAX_TEXTAREA_LINES,
   COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX,
@@ -37,10 +39,13 @@ export function CopilotChatComposer({
   defaultMultilineLayout = false,
   composerSize = "default",
   placeholder = "Ask Copilot a question",
+  showFileUpload = false,
+  onFileSelect,
   composerPills = [],
   onRemoveComposerPill,
 }: CopilotChatComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const isLarge = composerSize === "large";
   const usesMultilineLayout = defaultMultilineLayout || isLarge;
   const defaultTextareaLines = isLarge
@@ -167,47 +172,84 @@ export function CopilotChatComposer({
     }
   };
 
+  const handleFileChange = () => {
+    const file = fileInputRef.current?.files?.[0];
+    if (!file) return;
+    onFileSelect?.(file);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
   const actions = (
     <div className="sage-copilot-chat-composer__actions">
-      {!isSpeechSupported ? (
-        <Tooltip message={SPEECH_RECOGNITION_UNSUPPORTED_TOOLTIP}>
-          <span className="sage-copilot-chat-composer__tooltip-target">
+      <div className="sage-copilot-chat-composer__actions-start">
+        {showFileUpload ? (
+          <>
+            <input
+              ref={fileInputRef}
+              className="sage-copilot-chat-composer__file-input"
+              type="file"
+              onChange={handleFileChange}
+              tabIndex={-1}
+              aria-hidden
+            />
             <ButtonNext
-              className="sage-copilot-chat-composer__voice"
+              className="sage-copilot-chat-composer__file"
               variant="default"
               variantType="subtle"
               size="small"
-              iconType="microphone"
-              disabled
-              aria-label="Voice input unavailable in this browser"
-            />
-          </span>
-        </Tooltip>
-      ) : (
+              onClick={() => fileInputRef.current?.click()}
+              disabled={inputLocked}
+              aria-label="Add file"
+            >
+              <ShellIcon icon={Paperclip} size={16} />
+            </ButtonNext>
+          </>
+        ) : null}
+      </div>
+      <div className="sage-copilot-chat-composer__actions-end">
+        {!isSpeechSupported ? (
+          <Tooltip message={SPEECH_RECOGNITION_UNSUPPORTED_TOOLTIP}>
+            <span className="sage-copilot-chat-composer__tooltip-target">
+              <ButtonNext
+                className="sage-copilot-chat-composer__voice"
+                variant="default"
+                variantType="subtle"
+                size="small"
+                disabled
+                aria-label="Voice input unavailable in this browser"
+              >
+                <ShellIcon icon={Mic} size={16} />
+              </ButtonNext>
+            </span>
+          </Tooltip>
+        ) : (
+          <ButtonNext
+            className={`sage-copilot-chat-composer__voice${
+              isListening ? " sage-copilot-chat-composer__voice--listening" : ""
+            }`}
+            variant="default"
+            variantType="subtle"
+            size="small"
+            onClick={handleMicClick}
+            disabled={inputLocked}
+            aria-pressed={isListening}
+            aria-label={isListening ? "Stop voice input" : "Voice input"}
+          >
+            <ShellIcon icon={Mic} size={16} />
+          </ButtonNext>
+        )}
         <ButtonNext
-          className={`sage-copilot-chat-composer__voice${
-            isListening ? " sage-copilot-chat-composer__voice--listening" : ""
-          }`}
+          className="sage-copilot-chat-composer__send"
           variant="default"
-          variantType="subtle"
+          variantType="primary"
           size="small"
-          iconType="microphone"
-          onClick={handleMicClick}
-          disabled={inputLocked}
-          aria-pressed={isListening}
-          aria-label={isListening ? "Stop voice input" : "Voice input"}
-        />
-      )}
-      <ButtonNext
-        className="sage-copilot-chat-composer__send"
-        variant="default"
-        variantType="primary"
-        size="small"
-        iconType="arrow_up"
-        onClick={onSend}
-        disabled={!canSend}
-        aria-label="Send message"
-      />
+          onClick={onSend}
+          disabled={!canSend}
+          aria-label="Send message"
+        >
+          <ShellIcon icon={ArrowUp} size={16} />
+        </ButtonNext>
+      </div>
     </div>
   );
 

@@ -44,7 +44,7 @@
   /* Header — dark grey, one step lighter than sidebar */
   --product-shell-header-bg: #262626;
   --product-shell-header-border: #333333;
-  --product-shell-header-divider-left: #484848;
+  --product-shell-header-divider-left: #333333;
   --product-shell-header-hover: #333333;
   --product-shell-header-ink: var(--colorsUtilityYang100);
   --product-shell-header-ink-muted: var(--colorsUtilityYang080);
@@ -647,6 +647,7 @@
   border-radius: var(--product-shell-radius);
   background: transparent;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   color: var(--product-shell-sidebar-ink);
   transition: background-color 150ms ease-out;
@@ -654,6 +655,11 @@
 
 .product-shell-sidebar__setup:hover {
   background: var(--product-shell-hover);
+}
+
+.product-shell-sidebar__setup--active,
+.product-shell-sidebar__setup--active:hover {
+  background: var(--product-shell-nav-active);
 }
 
 .product-shell-sidebar__setup:focus-visible {

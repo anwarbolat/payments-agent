@@ -7,12 +7,11 @@ import {
   PRODUCT_SHELL_SETUP,
   type ProductShellNavItem,
 } from "../../data/productShellNav";
+import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import type { CopilotNavMotion } from "./copilotNavMotion";
 import ProductOrgMenu from "./ProductOrgMenu";
 import ProductSidebarCopilot from "./ProductSidebarCopilot";
-import ShellCopilotIcon from "./ShellCopilotIcon";
 import ShellIcon from "./ShellIcon";
-import { useAskSageCopilot } from "./AskSageCopilotContext";
 
 type ProductSidebarProps = {
   id?: string;
@@ -23,26 +22,14 @@ type ProductSidebarProps = {
 
 function SidebarNavItem({
   item,
-  disabled = false,
   onNavigate,
 }: {
   item: ProductShellNavItem;
-  disabled?: boolean;
   onNavigate?: () => void;
 }) {
-  const icon =
-    item.iconKind === "copilot-white" ? (
-      <ShellCopilotIcon className="product-shell-sidebar__copilot-mark-icon" />
-    ) : item.icon ? (
-      <ShellIcon icon={item.icon} size={16} />
-    ) : null;
+  const icon = item.icon ? <ShellIcon icon={item.icon} size={16} /> : null;
 
-  const iconClassName = [
-    "product-shell-sidebar__item-icon",
-    item.iconKind === "copilot-white" ? "product-shell-sidebar__item-icon--copilot-mark" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const iconClassName = "product-shell-sidebar__item-icon";
 
   const label = (
     <>
@@ -57,17 +44,6 @@ function SidebarNavItem({
       ) : null}
     </>
   );
-
-  if (item.action === "create") {
-    return (
-      <li>
-        {/* PROTOTYPE: Create opens no menu yet — wire to a create picker when exploring that flow. */}
-        <button type="button" className="product-shell-sidebar__item" disabled={disabled}>
-          {label}
-        </button>
-      </li>
-    );
-  }
 
   return (
     <li>
@@ -133,7 +109,13 @@ export default function ProductSidebar({
             <div className="product-shell-sidebar__top">
               <ProductOrgMenu disabled={inert} />
 
-              <button type="button" className="product-shell-sidebar__setup">
+              <NavLink
+                to={PRODUCT_SHELL_ROUTES.setupGuide}
+                end
+                className={({ isActive }) =>
+                  `product-shell-sidebar__setup${isActive ? " product-shell-sidebar__setup--active" : ""}`
+                }
+              >
                 <span className="product-shell-sidebar__setup-label">
                   <ShellIcon icon={CheckCircle2} size={14} />
                   {PRODUCT_SHELL_SETUP.label}
@@ -152,7 +134,7 @@ export default function ProductSidebar({
                     style={{ width: `${PRODUCT_SHELL_SETUP.progress}%` }}
                   />
                 </span>
-              </button>
+              </NavLink>
             </div>
 
             <div className="product-shell-sidebar__nav">
@@ -176,7 +158,6 @@ export default function ProductSidebar({
                         <SidebarNavItem
                           key={item.id}
                           item={item}
-                          disabled={inert}
                           onNavigate={
                             item.id === "business-feed" ? returnToHub : undefined
                           }

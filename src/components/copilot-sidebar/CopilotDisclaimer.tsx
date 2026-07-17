@@ -1,10 +1,23 @@
 import Typography from "carbon-react/lib/components/typography";
 import Link from "carbon-react/lib/components/link";
 
-export function CopilotDisclaimer() {
+type CopilotDisclaimerProps = {
+  tone?: "default" | "muted";
+};
+
+export function CopilotDisclaimer({ tone = "default" }: CopilotDisclaimerProps) {
   return (
-    <div className="sage-copilot-disclaimer">
-      <Typography variant="small" as="p" mb={0} color="var(--colorsUtilityYin100)">
+    <div
+      className={`sage-copilot-disclaimer${
+        tone === "muted" ? " sage-copilot-disclaimer--muted" : ""
+      }`}
+    >
+      <Typography
+        variant="small"
+        as="p"
+        mb={0}
+        {...(tone === "default" ? { color: "var(--colorsUtilityYin100)" } : {})}
+      >
         Check AI content for inaccuracies. This content is for information purposes and is not professional advice.{" "}
         <span className="privacy-link-wrapper">
           <Link
