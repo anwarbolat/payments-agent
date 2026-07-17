@@ -38,6 +38,8 @@ type CopilotChatMessageListProps = {
   onQuickPickExchange?: (userBlock: string, assistantReply: string) => void;
   composerPills?: CopilotComposerPill[];
   onRemoveComposerPill?: (pillId: string) => void;
+  /** Chat column width when canvas is open — driven by the canvas resize handle */
+  chatColumnWidthPx?: number;
 };
 
 export function CopilotChatMessageList({
@@ -67,6 +69,7 @@ export function CopilotChatMessageList({
   onQuickPickExchange,
   composerPills = [],
   onRemoveComposerPill,
+  chatColumnWidthPx = CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX,
 }: CopilotChatMessageListProps) {
   const keepChatVisibleForEmailDraft = hasPendingEmailDraft(messages);
 
@@ -78,7 +81,7 @@ export function CopilotChatMessageList({
     <div
       className="sage-copilot-chat-column"
       style={{
-        flex: canvasOpen && !isMobile ? `0 0 ${CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX}px` : "1",
+        flex: canvasOpen && !isMobile ? `0 0 ${chatColumnWidthPx}px` : "1",
         display: "flex",
         flexDirection: "column",
         minWidth: 0,

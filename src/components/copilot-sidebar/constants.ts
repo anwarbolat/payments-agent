@@ -20,6 +20,13 @@ export const AGENT_HUB_COMPOSER_MULTILINE_SECTION_MAX_PX = 176;
 /** Figma Fusion DS: chat column width when canvas is open (node 26432:66443) */
 export const CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX = 480;
 
+/** Min/max chat column width while dragging the canvas split */
+export const CHAT_COLUMN_WIDTH_CANVAS_OPEN_MIN_PX = 320;
+export const CHAT_COLUMN_WIDTH_CANVAS_OPEN_MAX_PX = 720;
+
+/** Keep at least this much room for the open canvas while resizing */
+export const CANVAS_SPLIT_MIN_PX = 360;
+
 export const SPEECH_RECOGNITION_UNSUPPORTED_TOOLTIP =
   "Speech recognition isn’t available in this browser. Try Chrome or Edge on desktop, or ensure you’re on a secure (HTTPS) page. Voice input requires browser support for the Web Speech API.";
 

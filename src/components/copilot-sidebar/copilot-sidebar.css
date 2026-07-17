@@ -823,16 +823,16 @@
   background: var(--colorsUtilityYang100);
   border: 1px solid var(--colorsUtilityMajor110, #75838f);
   border-radius: var(--global-radius-action-l, 16px);
-  /* Pre-allocate focus ring so focus does not shift layout */
+  /* Pre-allocate Carbon focus ring (--focus-shadow-default: 2px + 4px) */
+  outline: transparent 3px solid;
   box-shadow:
     0 0 0 2px transparent,
-    0 0 0 6px transparent;
+    0 0 0 4px transparent;
 }
 
 .sage-copilot-chat-composer:focus-within {
-  box-shadow:
-    0 0 0 2px var(--colorsUtilityYin100),
-    0 0 0 6px var(--colorsSemanticFocus500);
+  /* Matches carbon-react add-focus-styling / __next__ inputs */
+  box-shadow: var(--focus-shadow-default);
 }
 
 /* Landing multiline composer: lock shell height until content exceeds two lines */
@@ -1069,6 +1069,63 @@
   background-color: var(--container-standard-bg-alt, #f4f5f6);
   overflow: hidden;
   position: relative;
+}
+
+/* Drag the canvas edge facing chat to resize the split */
+.sage-copilot-canvas-resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  width: var(--spacing150);
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.sage-copilot-canvas-resize-handle--left {
+  left: 0;
+  transform: translateX(-50%);
+}
+
+.sage-copilot-canvas-resize-handle--right {
+  right: 0;
+  transform: translateX(50%);
+}
+
+.sage-copilot-canvas-resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--borderWidth100);
+  transform: translateX(-50%);
+  background: transparent;
+  transition: background-color 150ms ease-out, width 150ms ease-out;
+}
+
+.sage-copilot-canvas-resize-handle:hover::after,
+.sage-copilot-canvas-resize-handle--dragging::after,
+.sage-copilot-canvas-resize-handle:focus-visible::after {
+  width: var(--borderWidth200);
+  background: var(--colorsActionMajor500);
+}
+
+.sage-copilot-canvas-resize-handle:focus-visible {
+  outline: none;
+}
+
+body.sage-copilot-canvas-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+body.sage-copilot-canvas-resizing * {
+  cursor: col-resize !important;
 }
 
 .sage-copilot-invoice-canvas[data-mobile="true"] {
@@ -1355,7 +1412,10 @@
 .sage-copilot-invoice-attachment__label {
   display: block;
   margin-bottom: var(--spacing050);
-  font: var(--fontWeights400) var(--fontSizes100) / var(--lineHeights500) var(--fontFamiliesDefault);
+  font-family: var(--fontFamiliesDefault);
+  font-size: var(--fontSizes100);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights500);
   color: var(--colorsUtilityYin090);
 }
 

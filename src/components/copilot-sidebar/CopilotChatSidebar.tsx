@@ -156,6 +156,7 @@ export function CopilotChatSidebar({
           }}
         />
         <div
+          data-copilot-chat-row
           style={{
             display: "flex",
             flexDirection: chat.chatPosition === "left" ? "row" : "row-reverse",
@@ -195,6 +196,7 @@ export function CopilotChatSidebar({
               onQuickPickExchange={chat.handleQuickPickExchange}
               composerPills={composerPills}
               onRemoveComposerPill={chat.removeSelectedInvoice}
+              chatColumnWidthPx={chat.chatColumnWidthPx}
             />
           ) : null}
 
@@ -227,6 +229,8 @@ export function CopilotChatSidebar({
                 chat.setIsCanvasExpanded(false);
                 chat.setOpenCanvasIndex(null);
               }}
+              chatColumnWidthPx={chat.chatColumnWidthPx}
+              onChatColumnWidthChange={chat.setChatColumnWidthPx}
             />
           )}
 
@@ -249,6 +253,8 @@ export function CopilotChatSidebar({
                 chat.setIsCanvasExpanded(false);
                 chat.setOpenCanvasIndex(null);
               }}
+              chatColumnWidthPx={chat.chatColumnWidthPx}
+              onChatColumnWidthChange={chat.setChatColumnWidthPx}
             />
           )}
         </div>

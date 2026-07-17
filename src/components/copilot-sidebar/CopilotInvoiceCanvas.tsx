@@ -24,6 +24,8 @@ import {
 import Link from "carbon-react/lib/components/link";
 import type { CopilotMessage, InvoiceDocument } from "./types";
 import { CopilotInvoiceCanvasSkeleton } from "./CopilotInvoiceCanvasSkeleton";
+import { CanvasResizeHandle } from "./CanvasResizeHandle";
+import { CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX } from "./constants";
 import ShellIcon from "../product-shell/ShellIcon";
 import {
   getStoredInvoiceAttachment,
@@ -85,6 +87,8 @@ type CopilotInvoiceCanvasProps = {
   onMinimise: () => void;
   onExpand: () => void;
   onHide: () => void;
+  chatColumnWidthPx?: number;
+  onChatColumnWidthChange?: (widthPx: number) => void;
 };
 
 export function CopilotInvoiceCanvas({
@@ -97,6 +101,8 @@ export function CopilotInvoiceCanvas({
   onMinimise,
   onExpand,
   onHide,
+  chatColumnWidthPx = CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX,
+  onChatColumnWidthChange,
 }: CopilotInvoiceCanvasProps) {
   const invoice = message.invoiceDocument;
   if (!invoice) {
@@ -237,6 +243,13 @@ export function CopilotInvoiceCanvas({
 
   return (
     <div className="sage-copilot-invoice-canvas" data-mobile={isMobile ? "true" : "false"}>
+      {!isMobile && !isFullScreen && onChatColumnWidthChange ? (
+        <CanvasResizeHandle
+          chatColumnWidthPx={chatColumnWidthPx}
+          onChatColumnWidthChange={onChatColumnWidthChange}
+          edge={chatPosition === "right" ? "right" : "left"}
+        />
+      ) : null}
       {isMobile && (
         <div className="sage-copilot-invoice-canvas__mobile-back">
           <ButtonNext

@@ -217,21 +217,21 @@
   padding-left: 0;
 }
 
-/* Slightest lift on the hub composer — page-only; keep transparent focus-ring slots */
+/* Slightest lift on the hub composer — page-only; keep Carbon focus-ring slots */
 .ask-sage__agent-hub .sage-copilot-chat-composer {
   box-shadow:
     0 var(--spacing025) var(--spacing100)
       color-mix(in srgb, var(--colorsUtilityYin090) 6%, transparent),
-    0 0 0 var(--borderWidth300) transparent,
-    0 0 0 var(--borderWidth600) transparent;
+    0 0 0 2px transparent,
+    0 0 0 4px transparent;
 }
 
 .ask-sage__agent-hub .sage-copilot-chat-composer:focus-within {
+  /* Lift + Carbon --focus-shadow-default (amber 2px, dark to 4px) */
   box-shadow:
     0 var(--spacing025) var(--spacing100)
       color-mix(in srgb, var(--colorsUtilityYin090) 6%, transparent),
-    0 0 0 var(--borderWidth300) var(--colorsUtilityYin100),
-    0 0 0 var(--borderWidth600) var(--colorsSemanticFocus500);
+    var(--focus-shadow-default);
 }
 
 .ask-sage__chat-row {

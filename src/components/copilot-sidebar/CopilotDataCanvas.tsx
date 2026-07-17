@@ -18,6 +18,8 @@ import { ChevronLeft, Maximize2, Minimize2, PanelRightClose } from "lucide-react
 import { useMemo } from "react";
 import ShellIcon from "../product-shell/ShellIcon";
 import type { CopilotMessage } from "./types";
+import { CanvasResizeHandle } from "./CanvasResizeHandle";
+import { CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX } from "./constants";
 
 const CANVAS_ACTION_ICON_SIZE = 16;
 
@@ -36,6 +38,8 @@ type CopilotDataCanvasProps = {
   onMinimise: () => void;
   onExpand: () => void;
   onHide: () => void;
+  chatColumnWidthPx?: number;
+  onChatColumnWidthChange?: (widthPx: number) => void;
 };
 
 export function CopilotDataCanvas({
@@ -53,6 +57,8 @@ export function CopilotDataCanvas({
   onMinimise,
   onExpand,
   onHide,
+  chatColumnWidthPx = CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX,
+  onChatColumnWidthChange,
 }: CopilotDataCanvasProps) {
   const invoiceIds = useMemo(
     () => message.invoices?.map((invoice) => invoice.id) ?? [],
@@ -68,6 +74,13 @@ export function CopilotDataCanvas({
 
   return (
     <div className="sage-copilot-invoice-canvas sage-copilot-data-canvas" data-mobile={isMobile ? "true" : "false"}>
+      {!isMobile && !isFullScreen && onChatColumnWidthChange ? (
+        <CanvasResizeHandle
+          chatColumnWidthPx={chatColumnWidthPx}
+          onChatColumnWidthChange={onChatColumnWidthChange}
+          edge={chatPosition === "right" ? "right" : "left"}
+        />
+      ) : null}
       {isMobile ? (
         <div className="sage-copilot-invoice-canvas__mobile-back">
           <ButtonNext

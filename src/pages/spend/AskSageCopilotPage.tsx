@@ -135,6 +135,7 @@ export default function AskSageCopilotPage() {
                 onQuickPickExchange={chat.handleQuickPickExchange}
                 composerPills={composerPills}
                 onRemoveComposerPill={chat.removeSelectedInvoice}
+                chatColumnWidthPx={chat.chatColumnWidthPx}
               />
             ) : null}
 
@@ -167,6 +168,8 @@ export default function AskSageCopilotPage() {
                   chat.setIsCanvasExpanded(false);
                   chat.setOpenCanvasIndex(null);
                 }}
+                chatColumnWidthPx={chat.chatColumnWidthPx}
+                onChatColumnWidthChange={chat.setChatColumnWidthPx}
               />
             ) : null}
 
@@ -189,6 +192,8 @@ export default function AskSageCopilotPage() {
                   chat.setIsCanvasExpanded(false);
                   chat.setOpenCanvasIndex(null);
                 }}
+                chatColumnWidthPx={chat.chatColumnWidthPx}
+                onChatColumnWidthChange={chat.setChatColumnWidthPx}
               />
             ) : null}
             </div>

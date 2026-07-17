@@ -4,6 +4,7 @@ import {
   COPILOT_TEXTAREA_ID,
   REMINDER_INVOICE_IDS,
   SEND_INVOICE_REMINDERS_LABEL,
+  CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX,
 } from "./constants";
 import { CANVAS_VIEWS, WELCOME_PROMPT_OPTIONS } from "./mockData";
 import {
@@ -40,6 +41,9 @@ export function useCopilotChat(
   const [welcomeSuggestionsKey, setWelcomeSuggestionsKey] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const [chatPosition, setChatPosition] = useState<"left" | "right">("left");
+  const [chatColumnWidthPx, setChatColumnWidthPx] = useState(
+    CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX
+  );
   const isQuickPickScenario = Boolean(
     chatScenario?.id && QUICK_PICK_SCENARIO_IDS.has(chatScenario.id)
   );
@@ -565,6 +569,8 @@ export function useCopilotChat(
     isMobile,
     chatPosition,
     setChatPosition,
+    chatColumnWidthPx,
+    setChatColumnWidthPx,
     latestOpenBtnRef,
     chatScrollRef,
     chatScrolled,

@@ -23,9 +23,15 @@
 .product-shell[data-theme="dark"] {
   /* Sidebar — Leftnav Winter standard background */
   --product-shell-sidebar-bg: var(--colorsComponentsLeftnavWinterStandardBackground);
-  --product-shell-hover: var(--colorsComponentsLeftnavWinterStandardBackgroundChild);
+  /* Slightly darker than BackgroundChild (#404040) for hover */
+  --product-shell-hover: color-mix(
+    in srgb,
+    var(--colorsUtilityYin100) 18%,
+    var(--colorsComponentsLeftnavWinterStandardBackgroundChild)
+  );
   --product-shell-nav-hover: var(--colorsComponentsLeftnavWinterStandardHover);
-  --product-shell-nav-active: var(--colorsComponentsLeftnavWinterStandardSelected);
+  /* Darker than Winter Selected (#ffffff4d → ~#676767) for clearer selected state */
+  --product-shell-nav-active: var(--colorsComponentsLeftnavWinterStandardBackgroundChild);
   --product-shell-border: var(--colorsComponentsLeftnavWinterStandardDividerOnDark);
   --product-shell-nav-ink: var(--colorsComponentsLeftnavWinterStandardContent);
   --product-shell-nav-ink-hover: var(--colorsComponentsLeftnavWinterStandardContent);
@@ -207,9 +213,9 @@
 .product-shell-header__search:focus-within {
   background: var(--product-shell-header-search-bg-hover);
   color: var(--product-shell-header-ink);
-  box-shadow:
-    0 0 0 var(--borderWidth300) var(--product-shell-focus),
-    0 0 0 var(--borderWidth600) var(--product-shell-focus-outer);
+  /* Matches carbon-react add-focus-styling / __next__ inputs */
+  outline: transparent 3px solid;
+  box-shadow: var(--focus-shadow-default);
 }
 
 .product-shell-header__kbd {
@@ -1151,6 +1157,21 @@
   }
 }
 
+/*
+ * Business feed handoff: keep the canvas stable.
+ * - Header leaves/enters out of flow so a faded header never opens a white gap
+ *   or jumps main content when it unmounts.
+ * - Main canvas does not slide/fade in (that read as the wash “moving in”).
+ */
+.product-shell--to-copilot .product-shell-header,
+.product-shell--to-product .product-shell-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+}
+
 .product-shell--to-copilot .product-shell-header {
   animation: product-shell-header-out calc(var(--copilot-nav-dur) * 0.85) var(--copilot-nav-ease) both;
   pointer-events: none;
@@ -1160,12 +1181,17 @@
   animation: product-shell-header-in var(--copilot-nav-dur) var(--copilot-nav-ease) 36ms both;
 }
 
+/* Reserve header height while it is absolute during return-to-product */
+.product-shell--to-product .product-shell__main:not(.product-shell__main--ask-sage) {
+  padding-top: var(--product-shell-header-height);
+}
+
 .product-shell--to-copilot .product-shell__main--ask-sage {
-  animation: product-shell-main-handoff-in var(--copilot-nav-dur) var(--copilot-nav-ease) 48ms both;
+  animation: none;
 }
 
 .product-shell--to-product .product-shell__main:not(.product-shell__main--ask-sage) {
-  animation: product-shell-main-handoff-out calc(var(--copilot-nav-dur) * 0.9) var(--copilot-nav-ease) both;
+  animation: none;
 }
 
 @keyframes product-shell-header-out {
@@ -1180,38 +1206,13 @@
   }
 }
 
+/* Slide only — opacity fade exposed the white canvas as a top bar */
 @keyframes product-shell-header-in {
   from {
-    opacity: 0;
     transform: translate3d(0, calc(var(--spacing100) * -1), 0);
   }
 
   to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes product-shell-main-handoff-in {
-  from {
-    opacity: 0;
-    transform: translate3d(var(--spacing100), 0, 0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes product-shell-main-handoff-out {
-  from {
-    opacity: 0;
-    transform: translate3d(calc(var(--spacing100) * -1), 0, 0);
-  }
-
-  to {
-    opacity: 1;
     transform: translate3d(0, 0, 0);
   }
 }
