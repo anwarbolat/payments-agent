@@ -5,7 +5,7 @@ import {
 } from "carbon-react/lib/components/action-popover";
 import Icon from "carbon-react/lib/components/icon";
 import Typography from "carbon-react/lib/components/typography";
-import { Archive, Pencil, Trash2 } from "lucide-react";
+import { Archive, Pencil, Trash2, type LucideIcon } from "lucide-react";
 import { SidebarContext } from "../../context/SidebarContext";
 import type { AgentHubTask } from "../../data/agentHubData";
 import ShellIcon from "../product-shell/ShellIcon";
@@ -15,6 +15,19 @@ type AgentHubTaskTileProps = {
   task: AgentHubTask;
   onStartTask?: (task: AgentHubTask) => void;
 };
+
+/**
+ * Carbon types ActionPopoverItem children as `string`. We still render Lucide
+ * icons (same set as the product shell) via a cast — runtime accepts React nodes.
+ */
+function menuItemLabel(icon: LucideIcon, label: string) {
+  return (
+    <span className="agent-hub-task-tile__menu-item">
+      <ShellIcon icon={icon} size={16} />
+      {label}
+    </span>
+  ) as unknown as string;
+}
 
 export function AgentHubTaskTile({ task, onStartTask }: AgentHubTaskTileProps) {
   const { setOpen, setSidebarMode, setChatScenario } = useContext(SidebarContext);
@@ -99,35 +112,36 @@ export function AgentHubTaskTile({ task, onStartTask }: AgentHubTaskTileProps) {
               rightAlignMenu
               onOpen={() => setIsMenuOpen(true)}
               onClose={() => setIsMenuOpen(false)}
-              renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => (
-                <button
-                  type="button"
-                  className="agent-hub-task-tile__menu-button"
-                  tabIndex={tabIndex}
-                  data-element={dataElement}
-                  {...ariaAttributes}
-                >
-                  <Icon type="ellipsis_horizontal" />
-                </button>
-              )}
+              renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
+                const {
+                  "aria-expanded": ariaExpanded,
+                  "aria-haspopup": ariaHasPopup,
+                  ...restAria
+                } = ariaAttributes;
+
+                return (
+                  <button
+                    type="button"
+                    className="agent-hub-task-tile__menu-button"
+                    tabIndex={tabIndex}
+                    data-element={dataElement}
+                    aria-haspopup={ariaHasPopup as "true"}
+                    aria-expanded={ariaExpanded === "true"}
+                    {...restAria}
+                  >
+                    <Icon type="ellipsis_horizontal" />
+                  </button>
+                );
+              }}
             >
               <ActionPopoverItem onClick={() => undefined}>
-                <span className="agent-hub-task-tile__menu-item">
-                  <ShellIcon icon={Pencil} size={16} />
-                  Rename
-                </span>
+                {menuItemLabel(Pencil, "Rename")}
               </ActionPopoverItem>
               <ActionPopoverItem onClick={() => undefined}>
-                <span className="agent-hub-task-tile__menu-item">
-                  <ShellIcon icon={Archive} size={16} />
-                  Archive
-                </span>
+                {menuItemLabel(Archive, "Archive")}
               </ActionPopoverItem>
               <ActionPopoverItem onClick={() => undefined}>
-                <span className="agent-hub-task-tile__menu-item">
-                  <ShellIcon icon={Trash2} size={16} />
-                  Delete
-                </span>
+                {menuItemLabel(Trash2, "Delete")}
               </ActionPopoverItem>
             </ActionPopover>
           </span>
