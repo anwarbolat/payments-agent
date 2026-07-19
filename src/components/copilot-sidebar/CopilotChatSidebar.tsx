@@ -11,7 +11,9 @@ import copilotLogo from "../../assets/copilot-logo.png";
 import { CopilotChatMessageList } from "./CopilotChatMessageList";
 import { CopilotGettingStartedCanvas } from "./CopilotGettingStartedCanvas";
 import { CopilotDataCanvas } from "./CopilotDataCanvas";
+import { CopilotBusinessHealthCanvas } from "./CopilotBusinessHealthCanvas";
 import { CopilotInvoiceCanvas } from "./CopilotInvoiceCanvas";
+import { CopilotVatReturnCanvas } from "./CopilotVatReturnCanvas";
 import { useCopilotChat } from "./useCopilotChat";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import type { CopilotVariant, CopilotChatScenario } from "./types";
@@ -46,9 +48,20 @@ export function CopilotChatSidebar({
     chat.openCanvasIndex !== "getting-started" &&
     !!dataMessage?.invoiceDocument;
 
+  const showVatReturnCanvas =
+    chat.openCanvasIndex !== null &&
+    chat.openCanvasIndex !== "getting-started" &&
+    !!dataMessage?.vatReturn;
+
+  const showBusinessHealthCanvas =
+    chat.openCanvasIndex !== null &&
+    chat.openCanvasIndex !== "getting-started" &&
+    !!dataMessage?.businessHealth;
+
   const showDataCanvas =
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
+    !showBusinessHealthCanvas &&
     (dataMessage?.invoices || dataMessage?.profitChartData);
 
   const keepChatVisibleForEmailDraft = hasPendingEmailDraft(chat.messages);
@@ -217,6 +230,44 @@ export function CopilotChatSidebar({
 
           {showInvoiceCanvas && dataMessage && (
             <CopilotInvoiceCanvas
+              message={dataMessage}
+              isMobile={chat.isMobile}
+              isFullScreen={chat.isFullScreen}
+              chatPosition={chat.chatPosition}
+              isCanvasLoading={chat.isCanvasLoading}
+              onBackToChat={() => chat.setOpenCanvasIndex(null)}
+              onMinimise={() => chat.setIsCanvasExpanded(false)}
+              onExpand={() => chat.setIsCanvasExpanded(true)}
+              onHide={() => {
+                chat.setIsCanvasExpanded(false);
+                chat.setOpenCanvasIndex(null);
+              }}
+              chatColumnWidthPx={chat.chatColumnWidthPx}
+              onChatColumnWidthChange={chat.setChatColumnWidthPx}
+            />
+          )}
+
+          {showVatReturnCanvas && dataMessage && (
+            <CopilotVatReturnCanvas
+              message={dataMessage}
+              isMobile={chat.isMobile}
+              isFullScreen={chat.isFullScreen}
+              chatPosition={chat.chatPosition}
+              isCanvasLoading={chat.isCanvasLoading}
+              onBackToChat={() => chat.setOpenCanvasIndex(null)}
+              onMinimise={() => chat.setIsCanvasExpanded(false)}
+              onExpand={() => chat.setIsCanvasExpanded(true)}
+              onHide={() => {
+                chat.setIsCanvasExpanded(false);
+                chat.setOpenCanvasIndex(null);
+              }}
+              chatColumnWidthPx={chat.chatColumnWidthPx}
+              onChatColumnWidthChange={chat.setChatColumnWidthPx}
+            />
+          )}
+
+          {showBusinessHealthCanvas && dataMessage && (
+            <CopilotBusinessHealthCanvas
               message={dataMessage}
               isMobile={chat.isMobile}
               isFullScreen={chat.isFullScreen}

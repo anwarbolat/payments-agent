@@ -205,7 +205,7 @@
 
 .sage-copilot-invoice-follow-up-actions {
   gap: var(--global-space-comp-s, 8px);
-  margin-top: var(--global-space-comp-m, 12px);
+  margin-top: var(--global-space-comp-s, 8px);
   /* Room for ButtonNext focus ring above the chat footer */
   margin-bottom: var(--global-space-comp-s, 8px);
   padding-bottom: var(--global-space-comp-xs, 4px);
@@ -1646,6 +1646,209 @@ body.sage-copilot-canvas-resizing * {
   font-size: 12px;
 }
 
+/* Multi-person thread — speaker label above the bubble */
+.sage-copilot-message-speaker {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing100);
+}
+
+.sage-copilot-message-speaker__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing025);
+  min-width: 0;
+}
+
+/* Same dark Copilot mark as the Business feed homepage avatars */
+.sage-copilot-message-speaker__portrait--copilot {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--colorsUtilityYin100, #000000) !important;
+  border-color: var(--colorsUtilityYin100, #000000) !important;
+  color: var(--colorsUtilityYang100);
+}
+
+.sage-copilot-message-speaker__portrait--copilot img {
+  width: 58% !important;
+  height: 58% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  object-fit: contain;
+}
+
+.sage-copilot-message__body {
+  white-space: pre-wrap;
+}
+
+/* Full-bleed document — fills the canvas body edge-to-edge (VAT return) */
+.sage-copilot-invoice-canvas__body--full-bleed {
+  padding: 0;
+  background: var(--container-standard-bg-default, #ffffff);
+}
+
+.sage-copilot-invoice-canvas__body--full-bleed .sage-copilot-invoice-document {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  min-height: 100%;
+}
+
+.sage-copilot-invoice-document__eyebrow {
+  color: var(--container-standard-txt-alt, rgba(0, 0, 0, 0.65));
+}
+
+/* UK VAT return boxes — same document chrome as the sales invoice */
+.sage-copilot-vat-return__boxes-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-layout-xs, 24px);
+  padding: var(--global-space-layout-xs, 24px) var(--global-space-layout-s, 32px)
+    var(--global-space-layout-s, 32px);
+}
+
+.sage-copilot-vat-return__boxes-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-s, 8px);
+}
+
+.sage-copilot-vat-return__boxes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--container-standard-border-default, #a3adb5);
+  border-radius: var(--global-radius-container-m, 8px);
+  overflow: hidden;
+  background: var(--container-standard-bg-default, #ffffff);
+}
+
+.sage-copilot-vat-return__box {
+  display: grid;
+  grid-template-columns: var(--spacing400) minmax(0, 1fr) auto;
+  gap: var(--global-space-comp-l, 16px);
+  align-items: start;
+  padding: var(--global-space-comp-l, 16px) var(--global-space-layout-2-xs, 16px);
+  border-bottom: 1px solid var(--container-standard-border-default, #a3adb5);
+  background: var(--container-standard-bg-default, #ffffff);
+}
+
+.sage-copilot-vat-return__box:last-child {
+  border-bottom: none;
+}
+
+.sage-copilot-vat-return__box-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing300);
+  height: var(--spacing300);
+  border-radius: var(--borderRadius050);
+  background: var(--colorsUtilityMajor025);
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes025);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.sage-copilot-vat-return__box-copy {
+  min-width: 0;
+  padding-top: var(--spacing025);
+}
+
+.sage-copilot-vat-return__box-label {
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+}
+
+.sage-copilot-vat-return__box-amount {
+  margin: 0;
+  padding-top: var(--spacing025);
+  text-align: right;
+  font: var(--global-font-static-comp-medium-l, inherit);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+}
+
+.sage-copilot-vat-return__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* VAT return skeleton — echo the nine-box layout with soft placeholders */
+.sage-copilot-vat-return--skeleton .sage-copilot-vat-return__boxes--skeleton {
+  border-color: var(--colorsUtilityMajor050);
+}
+
+.sage-copilot-vat-return__box--skeleton {
+  align-items: center;
+  border-bottom-color: var(--colorsUtilityMajor050);
+}
+
+.sage-copilot-vat-return__box-number--skeleton {
+  background: linear-gradient(
+    135deg,
+    var(--colorsUtilityMajor050),
+    var(--colorsUtilityMajor025)
+  );
+  animation: sage-copilot-invoice-skeleton-pulse 2.5s ease-in-out infinite;
+}
+
+.sage-copilot-vat-return--skeleton .sage-copilot-invoice-document__footer {
+  padding: var(--global-space-layout-xs, 24px) var(--global-space-layout-s, 32px)
+    var(--global-space-layout-s, 32px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sage-copilot-vat-return__box-number--skeleton {
+    animation: none;
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 767px) {
+  .sage-copilot-vat-return .sage-copilot-invoice-document__summary {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .sage-copilot-vat-return__box {
+    grid-template-columns: var(--spacing400) minmax(0, 1fr);
+    grid-template-areas:
+      "number label"
+      "number amount";
+  }
+
+  .sage-copilot-vat-return__box-number {
+    grid-area: number;
+  }
+
+  .sage-copilot-vat-return__box-copy {
+    grid-area: label;
+  }
+
+  .sage-copilot-vat-return__box-amount {
+    grid-area: amount;
+    text-align: left;
+  }
+
+  .sage-copilot-vat-return__box--skeleton {
+    grid-template-areas:
+      "number label"
+      "number amount";
+  }
+}
+
 /* Make pagination wrap elegantly on mobile */
 @media (max-width: 767px) {
   .sage-copilot-canvas [data-component="pager"] {
@@ -1657,5 +1860,459 @@ body.sage-copilot-canvas-resizing * {
   
   .sage-copilot-canvas [data-component="pager"] > * {
     flex-shrink: 0 !important;
+  }
+}
+
+/* —— Daily health brief canvas —— */
+.sage-copilot-health-canvas__body {
+  overflow: auto;
+}
+
+.sage-copilot-health {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing300);
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  padding: var(--spacing400) var(--spacing300);
+  margin: 0;
+}
+
+.sage-copilot-health__intro p {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes200);
+  line-height: var(--sizing275);
+}
+
+/* At a glance — four across when wide, snapping to two per line when it wraps */
+.sage-copilot-health__kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--spacing150);
+}
+
+@container invoice-canvas (max-width: 44rem) {
+  .sage-copilot-health__kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sage-copilot-health__kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing025);
+  padding: var(--spacing200);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityMajor025);
+}
+
+.sage-copilot-health__kpi-label,
+.sage-copilot-health__kpi-hint,
+.sage-copilot-health__sub {
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes100);
+  line-height: var(--sizing200);
+}
+
+.sage-copilot-health__kpi-hint {
+  font-size: var(--fontSizes075);
+}
+
+.sage-copilot-health__kpi-value {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes500);
+  line-height: var(--sizing300);
+}
+
+/* Sections */
+.sage-copilot-health__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing150);
+  padding-top: var(--spacing300);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+}
+
+.sage-copilot-health__section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing100);
+}
+
+.sage-copilot-health__section-total {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--colorsUtilityYin090);
+}
+
+/* Rows (accounts, bills) */
+.sage-copilot-health__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sage-copilot-health__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--spacing025) var(--spacing150);
+  padding-block: var(--spacing125);
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor050);
+}
+
+.sage-copilot-health__row:last-child {
+  border-bottom: none;
+}
+
+.sage-copilot-health__row-name {
+  font-weight: 500;
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes100);
+}
+
+.sage-copilot-health__row-amount {
+  font-variant-numeric: tabular-nums;
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes100);
+  text-align: right;
+}
+
+.sage-copilot-health__row-meta {
+  grid-column: 1 / -1;
+  color: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes075);
+}
+
+/* Cash chart */
+.sage-copilot-health__chart-plot {
+  height: 10rem;
+  width: 100%;
+}
+
+.sage-copilot-health__tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing025);
+  padding: var(--spacing100);
+  background: var(--colorsUtilityYang100);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--borderRadius050);
+  font-size: var(--fontSizes075);
+  font-family: "Sage UI", sans-serif;
+}
+
+/* Sales bars */
+.sage-copilot-health__bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+}
+
+.sage-copilot-health__bar-row {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) 5rem;
+  align-items: center;
+  gap: var(--spacing125);
+}
+
+.sage-copilot-health__bar-label {
+  font-size: var(--fontSizes075);
+  color: var(--colorsUtilityYin065);
+}
+
+.sage-copilot-health__bar-track {
+  height: var(--spacing100);
+  border-radius: var(--borderRadiusCircle);
+  background: var(--colorsUtilityMajor050);
+  overflow: hidden;
+}
+
+.sage-copilot-health__bar-fill {
+  height: 100%;
+  width: var(--health-bar-pct, 0%);
+  border-radius: inherit;
+  background: var(--colorsUtilityYin065);
+}
+
+.sage-copilot-health__bar-row--today .sage-copilot-health__bar-fill {
+  background: var(--colorsUtilityYin090);
+}
+
+.sage-copilot-health__bar-row--today .sage-copilot-health__bar-label,
+.sage-copilot-health__bar-row--today .sage-copilot-health__bar-value {
+  font-weight: 600;
+  color: var(--colorsUtilityYin090);
+}
+
+.sage-copilot-health__bar-value {
+  text-align: right;
+  font-size: var(--fontSizes075);
+  font-variant-numeric: tabular-nums;
+  color: var(--colorsUtilityYin090);
+}
+
+/* Overdue table */
+.sage-copilot-health__table {
+  overflow-x: auto;
+}
+
+.sage-copilot-health__table [data-component="flat-table"] td:nth-child(3),
+.sage-copilot-health__table [data-component="flat-table"] td:nth-child(4),
+.sage-copilot-health__table [data-component="flat-table"] th:nth-child(3),
+.sage-copilot-health__table [data-component="flat-table"] th:nth-child(4) {
+  text-align: right;
+}
+
+/* VAT callout */
+.sage-copilot-health__vat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing100) var(--spacing200);
+  padding: var(--spacing200);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityMajor025);
+}
+
+.sage-copilot-health__vat-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing025);
+  min-width: 0;
+}
+
+.sage-copilot-health__vat-top {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing100);
+}
+
+.sage-copilot-health__vat-amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: var(--fontSizes400);
+  color: var(--colorsUtilityYin090);
+}
+
+/* Next steps */
+.sage-copilot-health__actions {
+  margin: 0;
+  padding-inline-start: var(--spacing250);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes100);
+  line-height: var(--sizing225);
+}
+
+/* Daily health brief skeleton — echo the sectioned layout with soft placeholders */
+.sage-copilot-health--skeleton {
+  pointer-events: none;
+}
+
+.sage-copilot-health--skeleton [data-role="preview-placeholder"],
+.sage-copilot-health-skeleton__btn,
+.sage-copilot-health-skeleton__pill,
+.sage-copilot-health__chart-plot--skeleton,
+.sage-copilot-health__bar-fill--skeleton {
+  animation: sage-copilot-invoice-skeleton-pulse 2.5s ease-in-out infinite;
+  background: linear-gradient(
+    135deg,
+    var(--colorsUtilityMajor050),
+    var(--colorsUtilityMajor025)
+  );
+}
+
+.sage-copilot-health--skeleton [data-component="preview"] {
+  margin: 0;
+  display: block;
+  max-width: 100%;
+}
+
+.sage-copilot-health-skeleton__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing100);
+  width: 100%;
+}
+
+.sage-copilot-health-skeleton__header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing100);
+  flex: 0 0 auto;
+}
+
+.sage-copilot-health-skeleton__btn {
+  display: block;
+  width: 5.5rem;
+  height: 2rem;
+  border-radius: var(--borderRadius100);
+}
+
+.sage-copilot-health-skeleton__btn--icon {
+  width: 2rem;
+}
+
+.sage-copilot-health-skeleton__summary {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+}
+
+.sage-copilot-health--skeleton .sage-copilot-health__kpi-label,
+.sage-copilot-health--skeleton .sage-copilot-health__kpi-value,
+.sage-copilot-health--skeleton .sage-copilot-health__kpi-hint,
+.sage-copilot-health--skeleton .sage-copilot-health__sub,
+.sage-copilot-health--skeleton .sage-copilot-health__row-name,
+.sage-copilot-health--skeleton .sage-copilot-health__row-amount,
+.sage-copilot-health--skeleton .sage-copilot-health__row-meta,
+.sage-copilot-health--skeleton .sage-copilot-health__bar-label,
+.sage-copilot-health--skeleton .sage-copilot-health__bar-value,
+.sage-copilot-health--skeleton .sage-copilot-health__section-total,
+.sage-copilot-health--skeleton .sage-copilot-health__vat-amount {
+  display: flex;
+  margin: 0;
+  min-width: 0;
+}
+
+.sage-copilot-health--skeleton .sage-copilot-health__row-amount,
+.sage-copilot-health--skeleton .sage-copilot-health__bar-value,
+.sage-copilot-health--skeleton .sage-copilot-health__section-total,
+.sage-copilot-health--skeleton .sage-copilot-health__vat-amount {
+  justify-content: flex-end;
+}
+
+.sage-copilot-health__chart-plot--skeleton {
+  border-radius: var(--borderRadius100);
+}
+
+.sage-copilot-health__bar-fill--skeleton {
+  background: var(--colorsUtilityMajor100);
+}
+
+.sage-copilot-health--skeleton .sage-copilot-health__bar-row:nth-child(1) .sage-copilot-health__bar-fill--skeleton {
+  width: 42%;
+}
+
+.sage-copilot-health--skeleton .sage-copilot-health__bar-row:nth-child(2) .sage-copilot-health__bar-fill--skeleton {
+  width: 55%;
+}
+
+.sage-copilot-health--skeleton .sage-copilot-health__bar-row:nth-child(3) .sage-copilot-health__bar-fill--skeleton {
+  width: 78%;
+}
+
+.sage-copilot-health--skeleton .sage-copilot-health__bar-row:nth-child(4) .sage-copilot-health__bar-fill--skeleton {
+  width: 48%;
+}
+
+.sage-copilot-health--skeleton .sage-copilot-health__bar-row:nth-child(5) .sage-copilot-health__bar-fill--skeleton {
+  width: 88%;
+}
+
+.sage-copilot-health--skeleton .sage-copilot-health__bar-row:nth-child(6) .sage-copilot-health__bar-fill--skeleton {
+  width: 70%;
+}
+
+.sage-copilot-health--skeleton .sage-copilot-health__bar-row:nth-child(7) .sage-copilot-health__bar-fill--skeleton {
+  width: 95%;
+}
+
+.sage-copilot-health-skeleton__table {
+  display: flex;
+  flex-direction: column;
+}
+
+.sage-copilot-health-skeleton__table-head,
+.sage-copilot-health-skeleton__table-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) 5rem 3.5rem 6rem;
+  align-items: center;
+  gap: var(--spacing150);
+  min-height: var(--sizing500);
+  padding-block: var(--spacing100);
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor050);
+}
+
+.sage-copilot-health-skeleton__table-head {
+  color: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes075);
+  font-weight: 500;
+}
+
+.sage-copilot-health-skeleton__table-head > :nth-child(3),
+.sage-copilot-health-skeleton__table-head > :nth-child(4),
+.sage-copilot-health-skeleton__table-row > :nth-child(3),
+.sage-copilot-health-skeleton__table-row > :nth-child(4) {
+  justify-self: end;
+  text-align: right;
+}
+
+.sage-copilot-health-skeleton__table-row:last-child {
+  border-bottom: none;
+}
+
+.sage-copilot-health-skeleton__pill {
+  display: inline-block;
+  width: 5.5rem;
+  height: 1.25rem;
+  border-radius: var(--borderRadiusCircle);
+  flex: 0 0 auto;
+}
+
+.sage-copilot-health--skeleton .sage-copilot-health__actions {
+  list-style: decimal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sage-copilot-health--skeleton [data-role="preview-placeholder"],
+  .sage-copilot-health-skeleton__btn,
+  .sage-copilot-health-skeleton__pill,
+  .sage-copilot-health__chart-plot--skeleton,
+  .sage-copilot-health__bar-fill--skeleton {
+    animation: none;
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 767px) {
+  .sage-copilot-health {
+    padding: var(--spacing300) var(--spacing200);
+  }
+
+  .sage-copilot-health__bar-row {
+    grid-template-columns: 3.5rem minmax(0, 1fr) 4.5rem;
+  }
+
+  .sage-copilot-health-skeleton__header-actions {
+    display: none;
+  }
+
+  .sage-copilot-health-skeleton__table-head,
+  .sage-copilot-health-skeleton__table-row {
+    grid-template-columns: minmax(0, 1fr) 5rem;
+  }
+
+  .sage-copilot-health-skeleton__table-head > :nth-child(2),
+  .sage-copilot-health-skeleton__table-head > :nth-child(3),
+  .sage-copilot-health-skeleton__table-row > :nth-child(2),
+  .sage-copilot-health-skeleton__table-row > :nth-child(3) {
+    display: none;
   }
 }

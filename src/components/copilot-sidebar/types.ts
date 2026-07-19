@@ -21,7 +21,9 @@ export type CopilotQuickPickConfig = {
 
 export type CopilotWorkflowId =
   | "outstanding-invoices-last-month"
-  | "create-invoice-canny-cakes";
+  | "create-invoice-canny-cakes"
+  | "review-vat-return"
+  | "daily-health-brief";
 
 export type ActiveWorkflowState = {
   workflowId: CopilotWorkflowId;
@@ -103,11 +105,24 @@ export type InvoiceDocument = {
   notes?: string;
 };
 
+import type { BusinessHealthDocument } from "../../data/businessHealthData";
+import type { VatReturnDocument } from "../../data/vatReturnData";
 import type { InvoiceEmailDraft } from "./invoiceEmailDraft";
 
+/** Attribution for multi-person threads (e.g. Kyle / Priya on a VAT review) */
+export type CopilotMessageSpeaker = {
+  id: string;
+  name: string;
+  role?: string;
+  src?: string;
+  initials?: string;
+};
+
 export type CopilotMessage = {
-  role: "user" | "assistant";
+  role: "user" | "assistant" | "participant";
   content: string;
+  /** When set, chat shows a named speaker (portrait + name) instead of a plain bubble */
+  speaker?: CopilotMessageSpeaker;
   attachmentNames?: string[];
   cardTitle?: string;
   cardTimestamp?: string;
@@ -116,6 +131,10 @@ export type CopilotMessage = {
   totalRecords?: number;
   profitChartData?: ProfitChartSeries;
   invoiceDocument?: InvoiceDocument;
+  /** UK VAT return (nine boxes) shown on the canvas */
+  vatReturn?: VatReturnDocument;
+  /** Daily business-health dashboard shown on the canvas */
+  businessHealth?: BusinessHealthDocument;
   workflowId?: CopilotWorkflowId;
   workflowStepId?: string;
   /** Pre-built email draft for the email-invoice-draft step (e.g. payment reminders) */

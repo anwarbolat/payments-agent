@@ -1,0 +1,283 @@
+// MOCK DATA — replace with real API responses
+
+import {
+  formatDDMMM,
+  formatDDMMMYYYY,
+  formatMonthNameLong,
+  mockAddDays,
+  mockDaysAgo,
+  MOCK_MONTH,
+  MOCK_VAT_PERIOD_LABEL,
+} from "../utils/mockDates";
+import { PRODUCT_SHELL_ORG } from "./productShellNav";
+import { ROSE_AND_RYE_VAT_RETURN } from "./vatReturnData";
+
+/** Matches Copilot ProfitChartSeries shape — kept local to avoid circular imports */
+type CashTrendSeries = { id: string; data: { x: string; y: number }[] }[];
+
+/** Daily health brief always uses today's date when viewing the prototype */
+export const BUSINESS_HEALTH_BRIEF_DATE = mockDaysAgo(0);
+
+export const BUSINESS_HEALTH_BRIEF_DATE_SHORT = formatDDMMM(BUSINESS_HEALTH_BRIEF_DATE);
+export const BUSINESS_HEALTH_BRIEF_DATE_LONG = formatDDMMMYYYY(BUSINESS_HEALTH_BRIEF_DATE);
+
+export type BusinessHealthTone = "positive" | "caution" | "neutral";
+
+export type BusinessHealthKpi = {
+  id: string;
+  label: string;
+  value: string;
+  hint: string;
+  tone: BusinessHealthTone;
+};
+
+export type BusinessHealthBankAccount = {
+  id: string;
+  name: string;
+  balance: string;
+  /** Numeric balance for chart maths (GBP) */
+  balanceValue: number;
+  reconciliationStatus: string;
+  unreconciledCount: number;
+};
+
+export type BusinessHealthAgingBucket = {
+  id: string;
+  label: string;
+  amount: string;
+  amountValue: number;
+};
+
+export type BusinessHealthChaseCustomer = {
+  id: string;
+  customer: string;
+  invoiceId: string;
+  outstanding: string;
+  daysOverdue: number;
+};
+
+export type BusinessHealthPayable = {
+  id: string;
+  supplier: string;
+  amount: string;
+  dueDate: string;
+};
+
+export type BusinessHealthRevenueDay = {
+  id: string;
+  label: string;
+  amount: string;
+  amountValue: number;
+  isToday?: boolean;
+};
+
+/**
+ * Daily business-health dashboard for Rose & Rye Bakery Ltd.
+ *
+ * Arithmetic checks (GBP):
+ * - Cash: £24,680.42 + £12,000.00 = £36,680.42
+ * - Overdue chase: £200.50 + £175.25 + £300.00 = £675.75
+ * - Payables this week: £420.00 + £186.40 = £606.40
+ * - AR aging: £2,214.25 + £420.00 + £255.75 + £0.00 = £2,890.00
+ * - MTD pace: £18,420.00 − £19,100.00 = −£680.00
+ */
+export type BusinessHealthDocument = {
+  businessName: string;
+  briefDate: string;
+  briefDateShort: string;
+  summary: string;
+  kpis: BusinessHealthKpi[];
+  bankAccounts: BusinessHealthBankAccount[];
+  totalCash: string;
+  cashTrend: CashTrendSeries;
+  revenueDays: BusinessHealthRevenueDay[];
+  todayTurnover: string;
+  monthToDateRevenue: string;
+  monthToDateTarget: string;
+  monthToDateVariance: string;
+  monthToDatePaceLabel: string;
+  arAging: BusinessHealthAgingBucket[];
+  totalReceivable: string;
+  customersToChase: BusinessHealthChaseCustomer[];
+  totalOverdue: string;
+  payablesDueSoon: BusinessHealthPayable[];
+  totalPayablesDueSoon: string;
+  vatPeriodLabel: string;
+  vatStatus: string;
+  vatNetDue: string;
+  vatDueDate: string;
+  actions: string[];
+};
+
+/** Last 7 days ending today — daysAgo offsets (6 … 0) */
+const CASH_TREND_POINTS = [
+  { daysAgo: 6, value: 31240 },
+  { daysAgo: 5, value: 30850 },
+  { daysAgo: 4, value: 32100 },
+  { daysAgo: 3, value: 31890 },
+  { daysAgo: 2, value: 33420 },
+  { daysAgo: 1, value: 35110 },
+  { daysAgo: 0, value: 36680 },
+] as const;
+
+const REVENUE_DAYS_RAW = [
+  { daysAgo: 6, value: 920 },
+  { daysAgo: 5, value: 1105 },
+  { daysAgo: 4, value: 1480 },
+  { daysAgo: 3, value: 980 },
+  { daysAgo: 2, value: 1620 },
+  { daysAgo: 1, value: 1340 },
+  { daysAgo: 0, value: 1847.5 },
+] as const;
+
+function formatGbp(amount: number): string {
+  return new Intl.NumberFormat("en-GB", {
+    style: "currency",
+    currency: "GBP",
+  }).format(amount);
+}
+
+function daysAgoLabel(daysAgo: number): string {
+  return formatDDMMM(mockDaysAgo(daysAgo));
+}
+
+export const ROSE_AND_RYE_BUSINESS_HEALTH: BusinessHealthDocument = {
+  businessName: PRODUCT_SHELL_ORG.name,
+  briefDate: BUSINESS_HEALTH_BRIEF_DATE_LONG,
+  briefDateShort: BUSINESS_HEALTH_BRIEF_DATE_SHORT,
+  summary:
+    "Cash is healthy and today’s take is strong, but three overdue invoices need chasing and the VAT return is still waiting on your approval.",
+  kpis: [
+    {
+      id: "cash",
+      label: "Cash position",
+      value: "£36,680.42",
+      hint: "Across current and savings",
+      tone: "positive",
+    },
+    {
+      id: "turnover",
+      label: "Today’s turnover",
+      value: "£1,847.50",
+      hint: "Best day this week",
+      tone: "positive",
+    },
+    {
+      id: "overdue",
+      label: "Overdue to chase",
+      value: "£675.75",
+      hint: "3 customer invoices",
+      tone: "caution",
+    },
+    {
+      id: "vat",
+      label: "VAT to pay",
+      value: ROSE_AND_RYE_VAT_RETURN.netVatDue,
+      hint: `Due ${ROSE_AND_RYE_VAT_RETURN.dueDate}`,
+      tone: "caution",
+    },
+  ],
+  bankAccounts: [
+    {
+      id: "business-current",
+      name: "Business Current",
+      balance: "£24,680.42",
+      balanceValue: 24680.42,
+      reconciliationStatus: `Reconciled to ${formatDDMMMYYYY(mockDaysAgo(1))}`,
+      unreconciledCount: 3,
+    },
+    {
+      id: "business-savings",
+      name: "Business Savings",
+      balance: "£12,000.00",
+      balanceValue: 12000,
+      reconciliationStatus: "Up to date",
+      unreconciledCount: 0,
+    },
+    {
+      id: "credit-card",
+      name: "Company credit card",
+      balance: "−£1,842.50",
+      balanceValue: -1842.5,
+      reconciliationStatus: "1 unmatched transaction",
+      unreconciledCount: 1,
+    },
+  ],
+  totalCash: "£36,680.42",
+  cashTrend: [
+    {
+      id: "Cash position",
+      data: CASH_TREND_POINTS.map((point) => ({
+        x: daysAgoLabel(point.daysAgo),
+        y: point.value,
+      })),
+    },
+  ],
+  revenueDays: REVENUE_DAYS_RAW.map((point) => ({
+    id: `rev-${point.daysAgo}`,
+    label: daysAgoLabel(point.daysAgo),
+    amount: formatGbp(point.value),
+    amountValue: point.value,
+    isToday: point.daysAgo === 0,
+  })),
+  todayTurnover: "£1,847.50",
+  monthToDateRevenue: "£18,420.00",
+  monthToDateTarget: "£19,100.00",
+  monthToDateVariance: "−£680.00",
+  monthToDatePaceLabel: `Slightly behind ${formatMonthNameLong(MOCK_MONTH.current)} pace`,
+  arAging: [
+    { id: "0-30", label: "0–30 days", amount: "£2,214.25", amountValue: 2214.25 },
+    { id: "31-60", label: "31–60 days", amount: "£420.00", amountValue: 420 },
+    { id: "61-90", label: "61–90 days", amount: "£255.75", amountValue: 255.75 },
+    { id: "90-plus", label: "90+ days", amount: "£0.00", amountValue: 0 },
+  ],
+  totalReceivable: "£2,890.00",
+  customersToChase: [
+    {
+      id: "chase-1",
+      customer: "Whisk & Whip",
+      invoiceId: "SI-482",
+      outstanding: "£200.50",
+      daysOverdue: 12,
+    },
+    {
+      id: "chase-2",
+      customer: "The Cookie Jar",
+      invoiceId: "SI-193",
+      outstanding: "£175.25",
+      daysOverdue: 9,
+    },
+    {
+      id: "chase-3",
+      customer: "Savory Sweets",
+      invoiceId: "SI-521",
+      outstanding: "£300.00",
+      daysOverdue: 5,
+    },
+  ],
+  totalOverdue: "£675.75",
+  payablesDueSoon: [
+    {
+      id: "ap-1",
+      supplier: "Flour & Grain Co",
+      amount: "£420.00",
+      dueDate: formatDDMMM(mockAddDays(BUSINESS_HEALTH_BRIEF_DATE, 2)),
+    },
+    {
+      id: "ap-2",
+      supplier: "Dairy Direct Ltd",
+      amount: "£186.40",
+      dueDate: formatDDMMM(mockAddDays(BUSINESS_HEALTH_BRIEF_DATE, 4)),
+    },
+  ],
+  totalPayablesDueSoon: "£606.40",
+  vatPeriodLabel: MOCK_VAT_PERIOD_LABEL,
+  vatStatus: ROSE_AND_RYE_VAT_RETURN.status,
+  vatNetDue: ROSE_AND_RYE_VAT_RETURN.netVatDue,
+  vatDueDate: ROSE_AND_RYE_VAT_RETURN.dueDate,
+  actions: [
+    "Chase the 3 overdue customer invoices (£675.75)",
+    "Match 3 unreconciled bank transactions from yesterday",
+    `Approve and submit the ${MOCK_VAT_PERIOD_LABEL} VAT return`,
+  ],
+};

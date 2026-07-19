@@ -1,7 +1,7 @@
 import Box from "carbon-react/lib/components/box";
 import Typography from "carbon-react/lib/components/typography";
 import { Link } from "react-router-dom";
-import { AGENT_HUB_TASK_SECTIONS, type AgentHubTask } from "../../data/agentHubData";
+import type { AgentHubTask, AgentHubTaskSection } from "../../data/agentHubData";
 import { PRODUCT_SHELL_BUSINESS_FEED, PRODUCT_SHELL_ORG } from "../../data/productShellNav";
 import { AgentHubComposer } from "./AgentHubComposer";
 import { AgentHubFeedAccess } from "./AgentHubFeedAccess";
@@ -11,6 +11,7 @@ import "./agent-hub.css";
 type AgentHubContentProps = {
   onSendPrompt: (prompt: string) => void;
   onStartTask: (task: AgentHubTask) => void;
+  taskSections: AgentHubTaskSection[];
   title?: string;
   businessName?: string;
   className?: string;
@@ -19,6 +20,7 @@ type AgentHubContentProps = {
 export function AgentHubContent({
   onSendPrompt,
   onStartTask,
+  taskSections,
   title = PRODUCT_SHELL_BUSINESS_FEED.label,
   businessName = PRODUCT_SHELL_ORG.name,
   className = "agent-hub-page",
@@ -48,7 +50,7 @@ export function AgentHubContent({
         <AgentHubComposer onSend={onSendPrompt} />
         <div className="agent-hub-work-column">
           <div className="agent-hub-tasks">
-            {AGENT_HUB_TASK_SECTIONS.map((section) => (
+            {taskSections.map((section) => (
               <section
                 key={section.id}
                 className={`agent-hub-task-section agent-hub-task-section--${section.id}`}
@@ -64,9 +66,7 @@ export function AgentHubContent({
                         as="h2"
                         mb={0}
                       >
-                        {section.id === "completed"
-                          ? section.title
-                          : `${section.tasks.length} ${section.title.toLowerCase()}`}
+                        {section.title}
                       </Typography>
                     </div>
                   </div>

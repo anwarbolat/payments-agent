@@ -336,7 +336,9 @@ export function useCopilotChat(
               workflowResult.opensCanvas &&
               (newMessage.invoices != null ||
                 newMessage.profitChartData != null ||
-                newMessage.invoiceDocument != null)
+                newMessage.invoiceDocument != null ||
+                newMessage.vatReturn != null ||
+                newMessage.businessHealth != null)
             ) {
               const newCanvasIndex = next.length - 1;
               window.setTimeout(() => {

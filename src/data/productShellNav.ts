@@ -64,7 +64,7 @@ export const PRODUCT_SHELL_USER = {
 } as const;
 
 export const PRODUCT_SHELL_BUSINESS_FEED = {
-  label: "Business feed",
+  label: "Business inbox",
   recentTasksHeading: "Recent tasks",
   searchTasksPlaceholder: "Search tasks",
   searchTasksAriaLabel: "Search tasks",
@@ -94,7 +94,7 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
         label: PRODUCT_SHELL_BUSINESS_FEED.label,
         path: "/business-feed",
         icon: Inbox,
-        badge: 2,
+        badge: 3,
       },
       {
         id: "insights",

@@ -5,7 +5,9 @@ import { AgentHubContent } from "../../components/agent-hub/AgentHubContent";
 import { CopilotChatMessageList } from "../../components/copilot-sidebar/CopilotChatMessageList";
 import { CopilotDataCanvas } from "../../components/copilot-sidebar/CopilotDataCanvas";
 import { CopilotGettingStartedCanvas } from "../../components/copilot-sidebar/CopilotGettingStartedCanvas";
+import { CopilotBusinessHealthCanvas } from "../../components/copilot-sidebar/CopilotBusinessHealthCanvas";
 import { CopilotInvoiceCanvas } from "../../components/copilot-sidebar/CopilotInvoiceCanvas";
+import { CopilotVatReturnCanvas } from "../../components/copilot-sidebar/CopilotVatReturnCanvas";
 import { hasPendingEmailDraft } from "../../components/copilot-sidebar/invoiceEmailDraft";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
@@ -22,11 +24,11 @@ type AskSageOutletContext = {
 };
 
 /**
- * Business feed — Agent Hub landing with task board; drills into Copilot chat on demand.
+ * Business inbox — Agent Hub landing with task board; drills into Copilot chat on demand.
  * Left nav (back, search, chat history) stays in ProductSidebarCopilot.
  */
 export default function AskSageCopilotPage() {
-  const { chat, view, taskName, sendPrompt, startAgentHubTask, returnToHub } =
+  const { chat, view, taskName, taskSections, sendPrompt, startAgentHubTask, returnToHub } =
     useAskSageCopilot();
   const { isMobileNav, navOpen, navId, onToggleNav } = useOutletContext<AskSageOutletContext>();
 
@@ -38,9 +40,20 @@ export default function AskSageCopilotPage() {
     chat.openCanvasIndex !== "getting-started" &&
     !!dataMessage?.invoiceDocument;
 
+  const showVatReturnCanvas =
+    chat.openCanvasIndex !== null &&
+    chat.openCanvasIndex !== "getting-started" &&
+    !!dataMessage?.vatReturn;
+
+  const showBusinessHealthCanvas =
+    chat.openCanvasIndex !== null &&
+    chat.openCanvasIndex !== "getting-started" &&
+    !!dataMessage?.businessHealth;
+
   const showDataCanvas =
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
+    !showBusinessHealthCanvas &&
     !!(dataMessage?.invoices || dataMessage?.profitChartData);
 
   const keepChatVisibleForEmailDraft = hasPendingEmailDraft(chat.messages);
@@ -83,7 +96,7 @@ export default function AskSageCopilotPage() {
 
       <section
         className="ask-sage__workspace"
-        aria-label={showChatView ? "Ask Sage Copilot chat" : "Business feed agent hub"}
+        aria-label={showChatView ? "Ask Sage Copilot chat" : "Business inbox"}
       >
         {showChatView ? (
           <>
@@ -95,7 +108,7 @@ export default function AskSageCopilotPage() {
                 <button
                   type="button"
                   className="ask-sage__task-header-close"
-                  aria-label="Close task and return to business feed"
+                  aria-label="Close task and return to Business inbox"
                   onClick={returnToHub}
                 >
                   <ShellIcon icon={X} size={18} />
@@ -173,6 +186,44 @@ export default function AskSageCopilotPage() {
               />
             ) : null}
 
+            {showVatReturnCanvas && dataMessage ? (
+              <CopilotVatReturnCanvas
+                message={dataMessage}
+                isMobile={chat.isMobile}
+                isFullScreen={chat.isFullScreen}
+                chatPosition={chat.chatPosition}
+                isCanvasLoading={chat.isCanvasLoading}
+                onBackToChat={() => chat.setOpenCanvasIndex(null)}
+                onMinimise={() => chat.setIsCanvasExpanded(false)}
+                onExpand={() => chat.setIsCanvasExpanded(true)}
+                onHide={() => {
+                  chat.setIsCanvasExpanded(false);
+                  chat.setOpenCanvasIndex(null);
+                }}
+                chatColumnWidthPx={chat.chatColumnWidthPx}
+                onChatColumnWidthChange={chat.setChatColumnWidthPx}
+              />
+            ) : null}
+
+            {showBusinessHealthCanvas && dataMessage ? (
+              <CopilotBusinessHealthCanvas
+                message={dataMessage}
+                isMobile={chat.isMobile}
+                isFullScreen={chat.isFullScreen}
+                chatPosition={chat.chatPosition}
+                isCanvasLoading={chat.isCanvasLoading}
+                onBackToChat={() => chat.setOpenCanvasIndex(null)}
+                onMinimise={() => chat.setIsCanvasExpanded(false)}
+                onExpand={() => chat.setIsCanvasExpanded(true)}
+                onHide={() => {
+                  chat.setIsCanvasExpanded(false);
+                  chat.setOpenCanvasIndex(null);
+                }}
+                chatColumnWidthPx={chat.chatColumnWidthPx}
+                onChatColumnWidthChange={chat.setChatColumnWidthPx}
+              />
+            ) : null}
+
             {showDataCanvas && dataMessage ? (
               <CopilotDataCanvas
                 message={dataMessage}
@@ -203,6 +254,7 @@ export default function AskSageCopilotPage() {
             <AgentHubContent
               className="agent-hub-page ask-sage__agent-hub"
               title={PRODUCT_SHELL_BUSINESS_FEED.label}
+              taskSections={taskSections}
               onSendPrompt={sendPrompt}
               onStartTask={startAgentHubTask}
             />

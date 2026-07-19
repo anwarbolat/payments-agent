@@ -4,6 +4,7 @@ import type {
   ActiveWorkflowState,
   CopilotChatSeededState,
   CopilotMessage,
+  CopilotMessageSpeaker,
   CopilotQuickPickConfig,
   CopilotWorkflowDefinition,
   CopilotWorkflowId,
@@ -20,6 +21,9 @@ import {
   USE_CANNY_CAKES_EMAIL_LABEL,
 } from "./constants";
 import { buildInvoiceReminderEmailDraft } from "./invoiceEmailDraft";
+import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
+import { ROSE_AND_RYE_BUSINESS_HEALTH } from "../../data/businessHealthData";
+import { ROSE_AND_RYE_VAT_RETURN } from "../../data/vatReturnData";
 import {
   formatDDMMMYYYY,
   formatMonthYearLong,
@@ -29,7 +33,25 @@ import {
   mockDaysOverdue,
   mockSlashedDate,
   MOCK_MONTH,
+  MOCK_VAT_PERIOD_LABEL,
 } from "../../utils/mockDates";
+
+function speakerFromFeed(id: string): CopilotMessageSpeaker {
+  const member = AGENT_HUB_FEED_ACCESS.find((person) => person.id === id);
+  if (!member) {
+    return { id, name: id };
+  }
+  return {
+    id: member.id,
+    name: member.name,
+    role: member.role,
+    src: member.src,
+    initials: member.initials,
+  };
+}
+
+const PRIYA_SPEAKER = speakerFromFeed("priya");
+const COPILOT_SPEAKER = speakerFromFeed("copilot");
 
 /** Primary demo workflows — shown as welcome suggestion buttons */
 export const FEATURED_WORKFLOW_PROMPTS = [
@@ -487,6 +509,80 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
       },
     ],
   },
+  {
+    id: "review-vat-return",
+    label: `Help me review the VAT return for ${MOCK_VAT_PERIOD_LABEL}`,
+    matchUserMessage: (text) => {
+      const normalised = text.trim().toLowerCase();
+      return (
+        normalised.includes("vat return") &&
+        (normalised.includes("review") || normalised.includes(MOCK_VAT_PERIOD_LABEL.toLowerCase()))
+      );
+    },
+    steps: [
+      {
+        id: "show-vat-return",
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          content: [
+            `I've prepared the VAT return for ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong} and completed the usual checks:`,
+            "",
+            ...ROSE_AND_RYE_VAT_RETURN.checks.map((check) => `• ${check}`),
+            "",
+            `Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}. The nine-box return is open on the canvas for review.`,
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          cardTitle: `VAT return · ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
+          cardTimestamp: formatTodayTime(9, 42),
+          canvasTitle: `VAT return · ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong}`,
+          vatReturn: ROSE_AND_RYE_VAT_RETURN,
+          workflowId: "review-vat-return",
+          workflowStepId: "show-vat-return",
+        }),
+      },
+    ],
+  },
+  {
+    id: "daily-health-brief",
+    label: `Show me the daily health brief for ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDateShort}`,
+    matchUserMessage: (text) => {
+      const normalised = text.trim().toLowerCase();
+      return (
+        normalised.includes("health") &&
+        (normalised.includes("brief") ||
+          normalised.includes("dashboard") ||
+          normalised.includes("daily"))
+      );
+    },
+    steps: [
+      {
+        id: "show-health-brief",
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          content: [
+            `Here's your daily health brief for ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDate}.`,
+            "",
+            ROSE_AND_RYE_BUSINESS_HEALTH.summary,
+            "",
+            "Highlights:",
+            `• Cash position ${ROSE_AND_RYE_BUSINESS_HEALTH.totalCash}`,
+            `• Today's turnover ${ROSE_AND_RYE_BUSINESS_HEALTH.todayTurnover}`,
+            `• ${ROSE_AND_RYE_BUSINESS_HEALTH.customersToChase.length} overdue invoices to chase (${ROSE_AND_RYE_BUSINESS_HEALTH.totalOverdue})`,
+            `• VAT return ${ROSE_AND_RYE_BUSINESS_HEALTH.vatStatus.toLowerCase()} — ${ROSE_AND_RYE_BUSINESS_HEALTH.vatNetDue} due ${ROSE_AND_RYE_BUSINESS_HEALTH.vatDueDate}`,
+            "",
+            "The full business performance dashboard is open on the canvas.",
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          cardTitle: `Daily health brief · ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDateShort}`,
+          cardTimestamp: formatTodayTime(8, 15),
+          canvasTitle: `Daily health brief · ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDate}`,
+          businessHealth: ROSE_AND_RYE_BUSINESS_HEALTH,
+          workflowId: "daily-health-brief",
+          workflowStepId: "show-health-brief",
+        }),
+      },
+    ],
+  },
 ];
 
 export function getWorkflowStepIndex(
@@ -608,6 +704,64 @@ export function buildSeededChatForWorkflow(
 
     return {
       messages,
+      activeWorkflow: {
+        workflowId,
+        stepIndex: 0,
+      },
+      canvasMessageIndex: 0,
+    };
+  }
+
+  if (workflowId === "review-vat-return") {
+    const step = workflow.steps[0];
+    const assistantPayload = step.buildAssistantMessage?.(workflow.label);
+    if (!assistantPayload) {
+      return null;
+    }
+
+    const messages: CopilotMessage[] = [
+      { role: "assistant", ...assistantPayload },
+      {
+        role: "participant",
+        speaker: PRIYA_SPEAKER,
+        content: [
+          "Thanks Copilot — I've reviewed those checks against the sales and purchase ledgers.",
+          "",
+          "Everything looks consistent. Boxes 1–5 add up, and boxes 8 and 9 are correctly nil for this period.",
+        ].join("\n"),
+      },
+      {
+        role: "participant",
+        speaker: PRIYA_SPEAKER,
+        workflowId: "review-vat-return",
+        workflowStepId: "request-vat-approval",
+        content: [
+          `Kyle, are you happy for me to submit the ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong} VAT return to HMRC?`,
+          "",
+          `Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}. Do you approve submission?`,
+        ].join("\n"),
+      },
+    ];
+
+    return {
+      messages,
+      activeWorkflow: {
+        workflowId,
+        stepIndex: 0,
+      },
+      canvasMessageIndex: 0,
+    };
+  }
+
+  if (workflowId === "daily-health-brief") {
+    const step = workflow.steps[0];
+    const assistantPayload = step.buildAssistantMessage?.(workflow.label);
+    if (!assistantPayload) {
+      return null;
+    }
+
+    return {
+      messages: [{ role: "assistant", ...assistantPayload }],
       activeWorkflow: {
         workflowId,
         stepIndex: 0,

@@ -484,13 +484,11 @@
 }
 
 .agent-hub-task-section--requires-attention .agent-hub-task-section__list,
-.agent-hub-task-section--in-process .agent-hub-task-section__list,
 .agent-hub-task-section--completed .agent-hub-task-section__list {
   gap: 0;
 }
 
 .agent-hub-task-section--requires-attention .agent-hub-task-tile,
-.agent-hub-task-section--in-process .agent-hub-task-tile,
 .agent-hub-task-section--completed .agent-hub-task-tile {
   background: transparent;
   border: none;
@@ -500,7 +498,6 @@
 }
 
 .agent-hub-task-section--requires-attention .agent-hub-task-tile + .agent-hub-task-tile,
-.agent-hub-task-section--in-process .agent-hub-task-tile + .agent-hub-task-tile,
 .agent-hub-task-section--completed .agent-hub-task-tile + .agent-hub-task-tile {
   /* Collapse stacked strokes so adjacent tasks share one divider */
   margin-top: calc(var(--borderWidth100) * -1);
@@ -595,9 +592,8 @@ h2.agent-hub-task-section__title[data-component="typography"] {
 
 .agent-hub-task-tile__main {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--spacing050);
+  align-items: flex-start;
+  gap: var(--spacing100);
   min-width: 0;
   flex: 1;
 }
@@ -621,6 +617,16 @@ h2.agent-hub-task-section__title[data-component="typography"] {
   border-radius: var(--borderRadius050);
 }
 
+/* Title + preview stack — keeps both lines aligned when a notification dot is present */
+.agent-hub-task-tile__copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--spacing050);
+  min-width: 0;
+  flex: 1;
+}
+
 .agent-hub-task-tile__title {
   display: block;
   overflow: hidden;
@@ -630,6 +636,19 @@ h2.agent-hub-task-section__title[data-component="typography"] {
   font-weight: var(--agent-hub-weight-medium);
   line-height: var(--agent-hub-type-body-leading);
   color: var(--colorsUtilityYin090);
+}
+
+/* Matches homepage nav badge orange (--product-shell-badge / Caution 500) */
+.agent-hub-task-tile__notification-dot {
+  flex-shrink: 0;
+  width: var(--spacing100);
+  height: var(--spacing100);
+  /* Centre on the title line (body size × 125% leading) */
+  margin-top: calc(
+    (var(--agent-hub-type-body-size) * 1.25 - var(--spacing100)) / 2
+  );
+  border-radius: var(--borderRadiusCircle);
+  background: var(--product-shell-badge, var(--colorsSemanticCaution500));
 }
 
 .agent-hub-task-tile__preview {

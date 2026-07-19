@@ -17,14 +17,14 @@ function memberPortraitClassName(member: AgentHubFeedAccessMember) {
 }
 
 /**
- * Stacked avatars for who can access the business feed.
+ * Stacked avatars for who can access the Business inbox.
  * Hover (or focus) a portrait to see their name.
  * Trailing plus is a placeholder invite control — not wired yet.
  */
 export function AgentHubFeedAccess() {
   return (
     <div className="agent-hub-feed-access">
-      <div className="agent-hub-feed-access__stack" aria-label="People with access to this feed">
+        <div className="agent-hub-feed-access__stack" aria-label="People with access to this inbox">
         {AGENT_HUB_FEED_ACCESS.map((member) => (
           <span key={member.id} className="agent-hub-feed-access__avatar">
             <Tooltip

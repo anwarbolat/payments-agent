@@ -172,10 +172,16 @@ export const MOCK_MONTH = {
   twoMonthsAhead: 2,
 } as const;
 
-/** VAT review period — previous three months ending last month */
+/** VAT review period — previous period ending last month (short: May to Jun 2026) */
 export const MOCK_VAT_PERIOD_LABEL = formatMonthRangeShort(
   MOCK_MONTH.twoMonthsAgo,
   MOCK_MONTH.lastMonth
 );
 
-export const MOCK_VAT_PERIOD_TITLE = `Review ${MOCK_VAT_PERIOD_LABEL} VAT return`;
+/** Same period with long month names (May to June 2026) — used in titles and canvas */
+export const MOCK_VAT_PERIOD_LABEL_LONG = formatMonthRangeLong(
+  MOCK_MONTH.twoMonthsAgo,
+  MOCK_MONTH.lastMonth
+);
+
+export const MOCK_VAT_PERIOD_TITLE = `Review ${MOCK_VAT_PERIOD_LABEL_LONG} VAT return`;

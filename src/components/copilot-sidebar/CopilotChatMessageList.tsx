@@ -1,15 +1,50 @@
 import type { RefObject } from "react";
 import Box from "carbon-react/lib/components/box";
+import Portrait from "carbon-react/lib/components/portrait";
 import Typography from "carbon-react/lib/components/typography";
 import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import sparkleIcon from "../../assets/sparkle-loading.png";
-import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL } from "./constants";
+import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS } from "./constants";
 import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
 import { CopilotEmailDraftCard } from "./CopilotEmailDraftCard";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import { CopilotQuickPickOverlay } from "./CopilotQuickPickOverlay";
-import type { CopilotChatScenario, CopilotComposerPill, CopilotMessage, CopilotQuickPickConfig, CopilotVariant, OpenCanvasIndex } from "./types";
+import type { CopilotChatScenario, CopilotComposerPill, CopilotMessage, CopilotMessageSpeaker, CopilotQuickPickConfig, CopilotVariant, OpenCanvasIndex } from "./types";
+
+function MessageSpeakerLabel({ speaker }: { speaker: CopilotMessageSpeaker }) {
+  const isCopilot = speaker.id === "copilot";
+
+  return (
+    <div className="sage-copilot-message-speaker">
+      {speaker.src ? (
+        <Portrait
+          className={
+            isCopilot
+              ? "sage-copilot-message-speaker__portrait sage-copilot-message-speaker__portrait--copilot"
+              : "sage-copilot-message-speaker__portrait"
+          }
+          size="S"
+          shape="circle"
+          src={speaker.src}
+          alt=""
+        />
+      ) : (
+        <Portrait
+          size="S"
+          shape="circle"
+          initials={speaker.initials ?? speaker.name.slice(0, 2).toUpperCase()}
+          variant="black"
+        />
+      )}
+      <div className="sage-copilot-message-speaker__copy">
+        <Typography variant="b" as="span" margin={0}>
+          {speaker.name}
+        </Typography>
+      </div>
+    </div>
+  );
+}
 
 type CopilotChatMessageListProps = {
   variant: CopilotVariant;
@@ -116,7 +151,7 @@ export function CopilotChatMessageList({
             display: "flex",
             flexDirection: "column",
             justifyContent: "flex-end",
-            gap: "16px",
+            gap: "32px",
             margin: 0,
           }}
         >
@@ -262,7 +297,7 @@ export function CopilotChatMessageList({
                     }}
                   >
                     {msg.content ? (
-                      <Typography variant="p" margin={0}>
+                      <Typography variant="p" margin={0} className="sage-copilot-message__body">
                         {msg.content}
                       </Typography>
                     ) : null}
@@ -293,6 +328,107 @@ export function CopilotChatMessageList({
               );
             }
 
+            // Priya (and other named participants) + attributed Copilot replies stay on the left
+            if (msg.role === "participant" || (msg.role === "assistant" && msg.speaker)) {
+              return (
+                <Box
+                  key={i}
+                  display="flex"
+                  flexDirection="column"
+                  alignItems="flex-start"
+                  maxWidth="85%"
+                  gap="8px"
+                  className="sage-copilot-message--participant"
+                >
+                  {msg.speaker ? <MessageSpeakerLabel speaker={msg.speaker} /> : null}
+                  <div
+                    style={{
+                      padding: "12px 16px",
+                      width: "100%",
+                      backgroundColor: messageBackgroundColor,
+                      border: "1px solid rgba(0, 0, 0, 0.3)",
+                      borderRadius: "16px",
+                      overflowWrap: "break-word",
+                      wordBreak: "break-word",
+                    }}
+                  >
+                    <Typography
+                      variant="p"
+                      marginBottom={msg.cardTitle ? "12px" : 0}
+                      className="sage-copilot-message__body"
+                    >
+                      {msg.content}
+                    </Typography>
+                    {msg.cardTitle ? (
+                      <div
+                        style={{
+                          padding: "16px",
+                          backgroundColor: cardBackgroundColor,
+                          borderRadius: "8px",
+                          display: "flex",
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: "16px",
+                          border: "1px solid #A3ADB5",
+                          boxShadow: cardBoxShadow,
+                        }}
+                      >
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <Typography variant="b" display="block" marginBottom="4px">
+                            {msg.cardTitle}
+                          </Typography>
+                          <Typography variant="small" color="var(--colorsUtilityYin065)">
+                            {msg.cardTimestamp}
+                          </Typography>
+                        </div>
+                        {msg.canvasTitle &&
+                        !(
+                          (typeof openCanvasIndex === "number" && openCanvasIndex === i) ||
+                          (openCanvasIndex === "getting-started" &&
+                            msg.canvasTitle === GETTING_STARTED_CANVAS_TITLE)
+                        ) ? (
+                          <ButtonNext
+                            ref={i === messages.length - 1 ? latestOpenBtnRef : undefined}
+                            variant="default"
+                            variantType="secondary"
+                            size="small"
+                            onClick={() => onOpenCanvas(i, msg.canvasTitle)}
+                            aria-label={`Open canvas for ${msg.cardTitle}`}
+                          >
+                            Open
+                          </ButtonNext>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+                  {msg.workflowStepId === "request-vat-approval" &&
+                  !messages.slice(i + 1).some((m) => m.role === "user") ? (
+                    <Box
+                      className="sage-copilot-invoice-follow-up-actions"
+                      display="flex"
+                      flexWrap="wrap"
+                      role="group"
+                      aria-label="VAT return approval actions"
+                    >
+                      {VAT_APPROVAL_FOLLOW_UP_ACTIONS.map((label) => (
+                        <ButtonNext
+                          key={label}
+                          variant="default"
+                          variantType="secondary"
+                          size="small"
+                          // PROTOTYPE: approval not hooked up yet
+                          onClick={() => undefined}
+                          aria-label={label}
+                        >
+                          {label}
+                        </ButtonNext>
+                      ))}
+                    </Box>
+                  ) : null}
+                </Box>
+              );
+            }
+
             return (
               <Box key={i} display="flex" flexDirection="column" alignItems="flex-start" maxWidth="85%">
                 <div
@@ -306,7 +442,11 @@ export function CopilotChatMessageList({
                     wordBreak: "break-word",
                   }}
                 >
-                  <Typography variant="p" marginBottom={msg.cardTitle || msg.workflowStepId === "email-invoice-draft" ? "12px" : 0}>
+                  <Typography
+                    variant="p"
+                    marginBottom={msg.cardTitle || msg.workflowStepId === "email-invoice-draft" ? "12px" : 0}
+                    className="sage-copilot-message__body"
+                  >
                     {msg.content}
                   </Typography>
                   {msg.workflowStepId === "email-invoice-draft" ? (

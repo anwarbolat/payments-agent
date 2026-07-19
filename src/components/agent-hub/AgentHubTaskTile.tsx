@@ -56,12 +56,7 @@ export function AgentHubTaskTile({ task, onStartTask }: AgentHubTaskTileProps) {
     setOpen(true);
   };
 
-  const actionLabel =
-    task.status === "attention"
-      ? "Review"
-      : task.status === "in-process"
-        ? "View progress"
-        : "View details";
+  const actionLabel = task.status === "attention" ? "Review" : "View details";
 
   return (
     <article
@@ -84,15 +79,21 @@ export function AgentHubTaskTile({ task, onStartTask }: AgentHubTaskTileProps) {
           onClick={handleTaskClick}
           aria-label={`${actionLabel}: ${task.title}`}
         >
-          <span className="agent-hub-task-tile__title">{task.title}</span>
-          <Typography
-            className="agent-hub-task-tile__preview"
-            variant="small"
-            as="p"
-            mb={0}
-          >
-            {task.lastMessage}
-          </Typography>
+          {/* Dot sits beside the copy column so title and preview share the same left edge */}
+          {task.status === "attention" ? (
+            <span className="agent-hub-task-tile__notification-dot" aria-hidden="true" />
+          ) : null}
+          <span className="agent-hub-task-tile__copy">
+            <span className="agent-hub-task-tile__title">{task.title}</span>
+            <Typography
+              className="agent-hub-task-tile__preview"
+              variant="small"
+              as="p"
+              mb={0}
+            >
+              {task.lastMessage}
+            </Typography>
+          </span>
         </button>
 
         <span className="agent-hub-task-tile__end">

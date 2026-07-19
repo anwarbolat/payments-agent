@@ -24,13 +24,17 @@ type ProductSidebarProps = {
 function SidebarNavItem({
   item,
   onNavigate,
+  badgeOverride,
 }: {
   item: ProductShellNavItem;
   onNavigate?: () => void;
+  /** When set, replaces the static badge from nav data (e.g. live To review count). */
+  badgeOverride?: number;
 }) {
   const icon = item.icon ? <ShellIcon icon={item.icon} size={16} /> : null;
 
   const iconClassName = "product-shell-sidebar__item-icon";
+  const badge = badgeOverride ?? item.badge;
 
   const label = (
     <>
@@ -38,9 +42,9 @@ function SidebarNavItem({
         {icon}
       </span>
       <span className="product-shell-sidebar__item-label">{item.label}</span>
-      {item.badge != null ? (
-        <span className="product-shell-sidebar__badge" aria-label={`${item.badge} notifications`}>
-          {item.badge}
+      {badge != null && badge > 0 ? (
+        <span className="product-shell-sidebar__badge" aria-label={`${badge} notifications`}>
+          {badge}
         </span>
       ) : null}
     </>
@@ -69,7 +73,7 @@ export default function ProductSidebar({
 }: ProductSidebarProps) {
   const navRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
-  const { returnToHub } = useAskSageCopilot();
+  const { returnToHub, businessFeedBadgeCount } = useAskSageCopilot();
   const isBusinessFeed = pathname === PRODUCT_SHELL_ROUTES.businessFeed;
 
   const showProductNav = !isBusinessFeed || navMotion === "to-copilot";
@@ -166,6 +170,9 @@ export default function ProductSidebar({
                           <SidebarNavItem
                             key={item.id}
                             item={item}
+                            badgeOverride={
+                              item.id === "business-feed" ? businessFeedBadgeCount : undefined
+                            }
                             onNavigate={
                               item.id === "business-feed" ? returnToHub : undefined
                             }

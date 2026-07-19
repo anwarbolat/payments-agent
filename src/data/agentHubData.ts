@@ -12,9 +12,12 @@ import {
   MOCK_VAT_PERIOD_LABEL,
   MOCK_VAT_PERIOD_TITLE,
 } from "../utils/mockDates";
+import {
+  BUSINESS_HEALTH_BRIEF_DATE_SHORT,
+} from "./businessHealthData";
 import { PRODUCT_SHELL_ASK_COPILOT } from "./productShellNav";
 
-export type AgentHubTaskStatus = "attention" | "in-process" | "completed";
+export type AgentHubTaskStatus = "attention" | "completed";
 
 export type AgentHubFeedAccessMember = {
   id: string;
@@ -27,7 +30,7 @@ export type AgentHubFeedAccessMember = {
   role: string;
 };
 
-/** People and agents with access to this business feed */
+/** People and agents with access to this Business inbox */
 export const AGENT_HUB_FEED_ACCESS: AgentHubFeedAccessMember[] = [
   {
     id: "kyle-mayne",
@@ -76,6 +79,66 @@ export type AgentHubTaskSection = {
   /** PROTOTYPE: replace with real completed tasks route */
   viewAllPath?: string;
 };
+
+/** Daily health brief task — completes when opened then closed from the feed */
+export const DAILY_HEALTH_BRIEF_TASK_ID = "task-1";
+
+export const AGENT_HUB_ATTENTION_SECTION_ID = "requires-attention";
+export const AGENT_HUB_COMPLETED_SECTION_ID = "completed";
+
+/** Fresh copy of the feed sections for session state */
+export function cloneAgentHubTaskSections(
+  sections: AgentHubTaskSection[],
+): AgentHubTaskSection[] {
+  return sections.map((section) => ({
+    ...section,
+    tasks: section.tasks.map((task) => ({ ...task })),
+  }));
+}
+
+/** Count of To review tasks — drives the Business inbox nav badge */
+export function countAgentHubAttentionTasks(sections: AgentHubTaskSection[]): number {
+  return (
+    sections.find((section) => section.id === AGENT_HUB_ATTENTION_SECTION_ID)?.tasks.length ?? 0
+  );
+}
+
+/**
+ * Move a To review task into Done (top of the list).
+ * No-op if the task is not currently in To review.
+ */
+export function completeAgentHubTask(
+  sections: AgentHubTaskSection[],
+  taskId: string,
+): AgentHubTaskSection[] {
+  const attention = sections.find((section) => section.id === AGENT_HUB_ATTENTION_SECTION_ID);
+  const task = attention?.tasks.find((item) => item.id === taskId);
+  if (!task) {
+    return sections;
+  }
+
+  const completedTask: AgentHubTask = {
+    ...task,
+    status: "completed",
+    timestamp: formatDDMMM(mockDaysAgo(0)),
+  };
+
+  return sections.map((section) => {
+    if (section.id === AGENT_HUB_ATTENTION_SECTION_ID) {
+      return {
+        ...section,
+        tasks: section.tasks.filter((item) => item.id !== taskId),
+      };
+    }
+    if (section.id === AGENT_HUB_COMPLETED_SECTION_ID) {
+      return {
+        ...section,
+        tasks: [completedTask, ...section.tasks.filter((item) => item.id !== taskId)],
+      };
+    }
+    return section;
+  });
+}
 
 export type AgentHubCapabilityStatus = "running" | "attention" | "ready" | "paused";
 
@@ -199,35 +262,31 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
     tasks: [
       {
         id: "task-1",
-        title: "2 bank transactions unable to process",
-        timestamp: formatDDMMM(mockDaysAgo(1)),
+        title: `Daily health brief · ${BUSINESS_HEALTH_BRIEF_DATE_SHORT}`,
+        timestamp: BUSINESS_HEALTH_BRIEF_DATE_SHORT,
         lastMessage:
-          "I couldn't match these 2 transactions automatically. Please review and categorise them.",
+          "Cash is healthy and today’s take is strong, but three overdue invoices need chasing and the VAT return is still waiting on your approval.",
         status: "attention",
-        workflowPrompt: "Help me review the 2 bank transactions that could not be processed",
+        workflowPrompt: `Show me the daily health brief for ${BUSINESS_HEALTH_BRIEF_DATE_SHORT}`,
+        seededWorkflowId: "daily-health-brief",
       },
       {
         id: "task-2",
         title: MOCK_VAT_PERIOD_TITLE,
-        timestamp: formatDDMMM(mockDayInMonth(MOCK_MONTH.lastMonth, 28)),
+        timestamp: formatDDMMM(mockDaysAgo(1)),
         lastMessage:
-          "Your VAT return is ready. Review the figures, then submit when you're happy.",
+          "Kyle, are you happy for me to submit this VAT return to HMRC? Do you approve?",
         status: "attention",
         workflowPrompt: `Help me review the VAT return for ${MOCK_VAT_PERIOD_LABEL}`,
+        seededWorkflowId: "review-vat-return",
       },
-    ],
-  },
-  {
-    id: "in-process",
-    title: "In progress",
-    tasks: [
       {
         id: "task-canny-cakes-invoice",
         title: "Sales invoice for Canny Cakes Ltd for £523.14",
         timestamp: formatDDMMM(mockDaysAgo(0)),
         lastMessage:
           "Based on the email you forwarded from Canny Cakes Ltd, I've created sales invoice SI-2847. The total is £523.14 including VAT.",
-        status: "in-process",
+        status: "attention",
         workflowPrompt: "Create an invoice to Canny Cakes",
         seededWorkflowId: "create-invoice-canny-cakes",
       },
@@ -235,8 +294,8 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
   },
   {
     id: "completed",
-    title: "Completed",
-    viewAllLabel: "View all completed",
+    title: "Done",
+    viewAllLabel: "View all done",
     viewAllPath: "#",
     tasks: [
       {
