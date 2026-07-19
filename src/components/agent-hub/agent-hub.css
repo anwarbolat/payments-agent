@@ -232,11 +232,14 @@
   margin: 0;
 }
 
-/* Feed access — stacked avatars + ActionPopover (who can see this feed) */
+/* Feed access — stacked avatars + separate ActionPopover for inbox actions */
 .agent-hub-feed-access {
   --agent-hub-feed-avatar-ease: cubic-bezier(0.25, 1, 0.5, 1);
   --agent-hub-feed-avatar-fan: var(--spacing100);
 
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing150);
   flex-shrink: 0;
   align-self: flex-end;
 }
@@ -321,6 +324,54 @@
 
 .agent-hub-feed-access__add-button {
   cursor: pointer;
+}
+
+/* Separate from the avatar stack — horizontal ⋯ inbox actions */
+.agent-hub-feed-access__menu {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.agent-hub-feed-access__menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  width: var(--spacing400);
+  height: var(--spacing400);
+  border: none;
+  border-radius: var(--borderRadius050);
+  background: transparent;
+  color: var(--colorsActionMinor500);
+  cursor: pointer;
+  line-height: 0;
+}
+
+.agent-hub-feed-access__menu-button:hover,
+.agent-hub-feed-access--menu-open .agent-hub-feed-access__menu-button {
+  color: var(--colorsActionMinor600);
+}
+
+.agent-hub-feed-access__menu-button:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500),
+    0 0 0 var(--borderWidth600) var(--colorsUtilityYin090);
+}
+
+.agent-hub-feed-access__menu-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+  color: inherit;
+  padding-inline-end: var(--spacing200);
+}
+
+.agent-hub-feed-access__menu-item svg {
+  flex-shrink: 0;
+  color: var(--colorsUtilityYin065);
 }
 
 /* Copilot mark — black disc with a smaller gradient logo */

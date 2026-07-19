@@ -54,6 +54,7 @@ Every sidebar area has a group heading and at least one destination — nothing 
 
 ## Change log
 
+- 2026-07-19 — Added a separate horizontal ActionPopover (⋯) to the right of the Business inbox avatar stack for inbox-level actions.
 - 2026-07-19 — Renamed “Business feed” to “Business inbox” in nav, page title, and related copy (route stays `/business-feed`).
 - 2026-07-19 — Renamed the Business inbox “Completed” section to “Done”.
 - 2026-07-19 — Opening then closing the Daily health brief moves it to Done and decreases the Business inbox nav badge.
