@@ -2009,39 +2009,40 @@ body.sage-copilot-canvas-resizing * {
   font-family: "Sage UI", sans-serif;
 }
 
-/* Sales bars */
+/* Sales progress — thin line with a simple fill */
 .sage-copilot-health__bars {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing100);
+  gap: var(--spacing150);
 }
 
 .sage-copilot-health__bar-row {
   display: grid;
   grid-template-columns: 4rem minmax(0, 1fr) 5rem;
   align-items: center;
-  gap: var(--spacing125);
+  gap: var(--spacing150);
 }
 
 .sage-copilot-health__bar-label {
   font-size: var(--fontSizes075);
   color: var(--colorsUtilityYin065);
+  font-variant-numeric: tabular-nums;
 }
 
 .sage-copilot-health__bar-track {
-  height: var(--spacing100);
-  border-radius: var(--borderRadiusCircle);
-  background: var(--colorsUtilityMajor050);
+  height: var(--borderWidth200);
+  border-radius: 0;
+  background: var(--colorsUtilityMajor075);
   overflow: hidden;
 }
 
 .sage-copilot-health__bar-fill {
   height: 100%;
   width: var(--health-bar-pct, 0%);
-  border-radius: inherit;
+  border-radius: 0;
   background: var(--colorsUtilityYin065);
 }
 
@@ -2093,12 +2094,6 @@ body.sage-copilot-canvas-resizing * {
   min-width: 0;
 }
 
-.sage-copilot-health__vat-top {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing100);
-}
-
 .sage-copilot-health__vat-amount {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -2125,7 +2120,6 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-health--skeleton [data-role="preview-placeholder"],
 .sage-copilot-health-skeleton__btn,
-.sage-copilot-health-skeleton__pill,
 .sage-copilot-health__chart-plot--skeleton,
 .sage-copilot-health__bar-fill--skeleton {
   animation: sage-copilot-invoice-skeleton-pulse 2.5s ease-in-out infinite;
@@ -2268,14 +2262,6 @@ body.sage-copilot-canvas-resizing * {
   border-bottom: none;
 }
 
-.sage-copilot-health-skeleton__pill {
-  display: inline-block;
-  width: 5.5rem;
-  height: 1.25rem;
-  border-radius: var(--borderRadiusCircle);
-  flex: 0 0 auto;
-}
-
 .sage-copilot-health--skeleton .sage-copilot-health__actions {
   list-style: decimal;
 }
@@ -2283,7 +2269,6 @@ body.sage-copilot-canvas-resizing * {
 @media (prefers-reduced-motion: reduce) {
   .sage-copilot-health--skeleton [data-role="preview-placeholder"],
   .sage-copilot-health-skeleton__btn,
-  .sage-copilot-health-skeleton__pill,
   .sage-copilot-health__chart-plot--skeleton,
   .sage-copilot-health__bar-fill--skeleton {
     animation: none;

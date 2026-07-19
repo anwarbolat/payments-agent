@@ -79,6 +79,7 @@ export type BusinessHealthRevenueDay = {
  * - Overdue chase: £200.50 + £175.25 + £300.00 = £675.75
  * - Payables this week: £420.00 + £186.40 = £606.40
  * - AR aging: £2,214.25 + £420.00 + £255.75 + £0.00 = £2,890.00
+ * - Week sales: £920 + £1,105 + £1,480 + £980 + £1,620 + £1,340 + £1,847.50 = £9,292.50
  * - MTD pace: £18,420.00 − £19,100.00 = −£680.00
  */
 export type BusinessHealthDocument = {
@@ -91,6 +92,8 @@ export type BusinessHealthDocument = {
   totalCash: string;
   cashTrend: CashTrendSeries;
   revenueDays: BusinessHealthRevenueDay[];
+  /** Sum of revenueDays — shown on “Sales this week” */
+  weekTurnover: string;
   todayTurnover: string;
   monthToDateRevenue: string;
   monthToDateTarget: string;
@@ -140,6 +143,8 @@ function formatGbp(amount: number): string {
 function daysAgoLabel(daysAgo: number): string {
   return formatDDMMM(mockDaysAgo(daysAgo));
 }
+
+const WEEK_TURNOVER_VALUE = REVENUE_DAYS_RAW.reduce((total, point) => total + point.value, 0);
 
 export const ROSE_AND_RYE_BUSINESS_HEALTH: BusinessHealthDocument = {
   businessName: PRODUCT_SHELL_ORG.name,
@@ -220,6 +225,7 @@ export const ROSE_AND_RYE_BUSINESS_HEALTH: BusinessHealthDocument = {
     amountValue: point.value,
     isToday: point.daysAgo === 0,
   })),
+  weekTurnover: formatGbp(WEEK_TURNOVER_VALUE),
   todayTurnover: "£1,847.50",
   monthToDateRevenue: "£18,420.00",
   monthToDateTarget: "£19,100.00",

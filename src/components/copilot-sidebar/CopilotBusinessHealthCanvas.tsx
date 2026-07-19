@@ -1,7 +1,6 @@
 import Box from "carbon-react/lib/components/box";
 import Typography from "carbon-react/lib/components/typography";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
-import Pill from "carbon-react/lib/components/pill";
 import {
   FlatTable,
   FlatTableHead,
@@ -242,7 +241,7 @@ export function CopilotBusinessHealthCanvas({
                     <Typography id="health-sales-heading" variant="h4" as="h3" margin={0}>
                       Sales this week
                     </Typography>
-                    <span className="sage-copilot-health__section-total">{health.todayTurnover}</span>
+                    <span className="sage-copilot-health__section-total">{health.weekTurnover}</span>
                   </div>
                   <p className="sage-copilot-health__sub">
                     Month to date {health.monthToDateRevenue} · target {health.monthToDateTarget} (
@@ -330,14 +329,9 @@ export function CopilotBusinessHealthCanvas({
                 <section className="sage-copilot-health__section" aria-label="VAT return">
                   <div className="sage-copilot-health__vat">
                     <div className="sage-copilot-health__vat-copy">
-                      <div className="sage-copilot-health__vat-top">
-                        <Typography variant="b" as="p" margin={0}>
-                          VAT return · {health.vatPeriodLabel}
-                        </Typography>
-                        <Pill size="S" pillRole="status">
-                          {health.vatStatus}
-                        </Pill>
-                      </div>
+                      <Typography variant="b" as="p" margin={0}>
+                        VAT return · {health.vatPeriodLabel}
+                      </Typography>
                       <p className="sage-copilot-health__sub">Due to HMRC by {health.vatDueDate}</p>
                     </div>
                     <span className="sage-copilot-health__vat-amount">{health.vatNetDue}</span>
