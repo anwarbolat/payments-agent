@@ -9,7 +9,7 @@ import type {
 } from "../../data/universalSearchData";
 
 type UniversalSearchPanelProps = {
-  panelRef: RefObject<HTMLDivElement | null>;
+  panelRef: RefObject<HTMLDivElement>;
   listboxId: string;
   query: string;
   hasQuery: boolean;
