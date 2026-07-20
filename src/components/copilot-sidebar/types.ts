@@ -133,7 +133,7 @@ export type CopilotMessage = {
   invoiceDocument?: InvoiceDocument;
   /** UK VAT return (nine boxes) shown on the canvas */
   vatReturn?: VatReturnDocument;
-  /** Daily business-health dashboard shown on the canvas */
+  /** Daily business dashboard shown on the canvas */
   businessHealth?: BusinessHealthDocument;
   workflowId?: CopilotWorkflowId;
   workflowStepId?: string;

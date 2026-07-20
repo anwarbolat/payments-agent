@@ -2,6 +2,7 @@ import { getBankAccountById } from "../data/bankAccountsData";
 import {
   PRODUCT_SHELL_BUSINESS_FEED,
   PRODUCT_SHELL_NAV_GROUPS,
+  PRODUCT_SHELL_SETTINGS_GROUPS,
   PRODUCT_SHELL_SETUP,
 } from "../data/productShellNav";
 
@@ -42,6 +43,18 @@ export function getPageTitle(pathname: string): string {
   for (const group of PRODUCT_SHELL_NAV_GROUPS) {
     const match = group.items.find((item) => item.path === pathname);
     if (match) return match.label;
+  }
+
+  if (pathname === "/settings") {
+    return "Settings";
+  }
+
+  if (pathname.startsWith("/settings/")) {
+    for (const group of PRODUCT_SHELL_SETTINGS_GROUPS) {
+      const match = group.items.find((item) => item.path === pathname);
+      if (match) return match.label;
+    }
+    return "Settings";
   }
 
   if (pathname === "/spend/settings") {

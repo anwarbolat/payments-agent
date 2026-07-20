@@ -1863,7 +1863,7 @@ body.sage-copilot-canvas-resizing * {
   }
 }
 
-/* —— Daily health brief canvas —— */
+/* —— Daily business brief canvas —— */
 .sage-copilot-health-canvas__body {
   overflow: auto;
 }
@@ -2068,6 +2068,12 @@ body.sage-copilot-canvas-resizing * {
   overflow-x: auto;
 }
 
+/* Match the invoice list table head styling */
+.sage-copilot-health__table [data-component="flat-table"] [data-component="flat-table-header"] {
+  background-color: var(--colorsComponentsLeftnavWinterStandardBackgroundChild) !important;
+  color: var(--colorsComponentsLeftnavWinterStandardContent) !important;
+}
+
 .sage-copilot-health__table [data-component="flat-table"] td:nth-child(3),
 .sage-copilot-health__table [data-component="flat-table"] td:nth-child(4),
 .sage-copilot-health__table [data-component="flat-table"] th:nth-child(3),
@@ -2113,7 +2119,7 @@ body.sage-copilot-canvas-resizing * {
   line-height: var(--sizing225);
 }
 
-/* Daily health brief skeleton — echo the sectioned layout with soft placeholders */
+/* Daily business brief skeleton — echo the sectioned layout with soft placeholders */
 .sage-copilot-health--skeleton {
   pointer-events: none;
 }

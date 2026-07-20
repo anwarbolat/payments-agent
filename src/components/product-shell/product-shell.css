@@ -19,7 +19,7 @@
   color: var(--product-shell-ink);
 }
 
-/* Default shell — dark sidebar, lighter grey header, light content */
+/* Dark mode — dark grey sidebar + header chrome */
 .product-shell[data-theme="dark"] {
   /* Sidebar — Leftnav Winter standard background */
   --product-shell-sidebar-bg: var(--colorsComponentsLeftnavWinterStandardBackground);
@@ -49,8 +49,8 @@
 
   /* Header — dark grey, one step lighter than sidebar */
   --product-shell-header-bg: #262626;
-  --product-shell-header-border: #333333;
-  --product-shell-header-divider-left: #333333;
+  --product-shell-header-border: transparent;
+  --product-shell-header-divider-left: transparent;
   --product-shell-header-hover: #333333;
   --product-shell-header-ink: var(--colorsUtilityYang100);
   --product-shell-header-ink-muted: var(--colorsUtilityYang080);
@@ -71,10 +71,10 @@
   --product-shell-backdrop: color-mix(in srgb, var(--colorsUtilityYin090) 36%, transparent);
   --product-shell-drawer-shadow: color-mix(in srgb, var(--colorsUtilityYin090) 12%, transparent);
 
-  color-scheme: light;
+  color-scheme: dark;
 }
 
-/* Light theme — base Sage tokens; swap via data-theme when toggle is added */
+/* Light mode — Sage tokens for sidebar + header; follows prefers-color-scheme: light */
 .product-shell[data-theme="light"] {
   --product-shell-sidebar-bg: var(--colorsUtilityMajor010);
   --product-shell-surface: var(--colorsUtilityYang100);
@@ -103,7 +103,7 @@
   --product-shell-sidebar-icon: var(--product-shell-ink-muted);
   --product-shell-header-bg: var(--product-shell-sidebar-bg);
   --product-shell-header-border: var(--product-shell-border);
-  --product-shell-header-divider-left: var(--product-shell-border-strong);
+  --product-shell-header-divider-left: var(--product-shell-border);
   --product-shell-header-hover: var(--product-shell-hover);
   --product-shell-header-ink: var(--product-shell-sidebar-ink);
   --product-shell-header-ink-muted: var(--product-shell-sidebar-ink-muted);
@@ -139,7 +139,6 @@
   max-width: 100%;
   overflow-x: clip;
   background: var(--product-shell-surface);
-  border-left: var(--borderWidth100) solid var(--product-shell-border);
   box-sizing: border-box;
 }
 
@@ -201,11 +200,13 @@
   height: var(--product-shell-header-height);
   padding: 0 var(--spacing300);
   background: var(--product-shell-header-bg);
-  border-bottom: var(--borderWidth100) solid var(--product-shell-header-border);
-  border-left: var(--borderWidth100) solid var(--product-shell-header-divider-left);
+  border-bottom: none;
   box-sizing: border-box;
   color: var(--product-shell-header-ink);
-  color-scheme: dark;
+}
+
+.product-shell[data-theme="light"] .product-shell-header {
+  border-bottom: var(--borderWidth100) solid var(--product-shell-header-border);
 }
 
 .product-shell-header__search {
@@ -339,6 +340,12 @@
     0 0 0 var(--borderWidth600) var(--product-shell-focus-outer);
 }
 
+/* Match the avatar stroke to the search field background grey */
+.product-shell-header__avatar-btn [data-component="portrait"],
+.product-shell-header__avatar-btn [data-element="user-image"] {
+  border-color: var(--product-shell-header-search-bg);
+}
+
 /* ─── Sidebar ────────────────────────────────────────────── */
 
 .product-shell-sidebar {
@@ -353,8 +360,8 @@
   overflow: visible;
   padding: var(--spacing200) var(--spacing150) var(--spacing200);
   background: var(--product-shell-sidebar-bg);
+  border-right: var(--borderWidth100) solid var(--product-shell-header-search-bg);
   box-sizing: border-box;
-  color-scheme: dark;
 }
 
 .product-shell-sidebar *,
@@ -742,7 +749,7 @@
   min-height: 0;
   min-width: 0;
   width: 100%;
-  margin-top: var(--spacing300);
+  margin-top: var(--spacing200);
   padding: 0 var(--spacing050);
   overflow-x: visible;
   overflow-y: auto;
@@ -788,6 +795,7 @@
   align-items: center;
   gap: var(--spacing100);
   width: 100%;
+  height: var(--product-shell-nav-item-height);
   min-height: var(--product-shell-nav-item-height);
   padding: var(--spacing050) var(--spacing100);
   border: none;
@@ -1448,10 +1456,6 @@
     width: 100%;
     max-width: 100%;
     margin-left: 0;
-  }
-
-  .product-shell__main {
-    border-left: none;
   }
 
   .product-shell-header {

@@ -11,7 +11,7 @@ export type AskSageCopilotContextValue = {
   view: AskSageView;
   taskName: string | null;
   selectedId: string | null;
-  /** Live Business inbox task sections (To review / Done). */
+  /** Live Business inbox task sections (To review / Recents). */
   taskSections: AgentHubTaskSection[];
   /** Count of To review tasks — used for the Business inbox nav badge. */
   businessFeedBadgeCount: number;
@@ -19,6 +19,12 @@ export type AskSageCopilotContextValue = {
   applyPrompt: (prompt: string, id?: string) => void;
   /** Send a prompt through the embedded Copilot chat. */
   sendPrompt: (prompt: string, id?: string) => void;
+  /**
+   * Reopen an existing Copilot chat (from history / Universal search).
+   * Seeded chats hop straight into chat + canvas; others send the stored prompt.
+   * When the Business inbox isn’t active yet, queues the open for after navigation.
+   */
+  openExistingChat: (historyId: string) => void;
   /** Open a task from the Business inbox. */
   startAgentHubTask: (task: AgentHubTask) => void;
   /** Reset chat and return to the Business inbox. */

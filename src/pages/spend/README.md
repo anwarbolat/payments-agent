@@ -21,24 +21,27 @@ Design playground — Jul 2026
 Route prefix: `/spend` for product areas (home is at `/`)
 Default landing: `/` (Business inbox)
 Setup guide: `/setup-guide` (sidebar card above nav groups)
-Insights: `/insights` (sidebar **Sage Copilot → Insights**)
-Business inbox / Copilot: `/` (sidebar **Sage Copilot → Business inbox**; legacy `/business-feed` redirects)
+Insights: `/insights` (sidebar **Insights**)
+Pulse: `/pulse` (sidebar **Pulse**)
+Business inbox / Copilot: `/` (sidebar **Business inbox**; legacy `/business-feed` redirects)
 
 Bills: `/spend/bills` (sidebar **Expenses → Bills**)  
 VAT: `/spend/vat` (sidebar **Reports → VAT**)
+Payroll: `/spend/employees`, `/spend/pay-runs`, `/spend/leave`, `/spend/pensions` (sidebar **Payroll**)
 Bank accounts: `/spend/banking` (landing) and `/spend/banking/:accountId` (account detail from the submenu)
 
 ## Information architecture
 
 Inspired by QuickBooks Online’s familiar hubs, adapted for Sage:
 
-| Sage Copilot | Business inbox, Insights | Ask Sage Copilot inbox and performance insights |
+| (unlabelled) | Business inbox, Insights, Pulse | Ask Sage Copilot inbox, performance insights, and Pulse |
 | Banking | Bank Accounts | Bank feeds & accounts |
 | Sales | Customers, Invoices | Money in |
 | Expenses | Expenses, Bills, Suppliers | Money out |
+| Payroll | Employees, Pay runs, Leave, Pensions | People & pay |
 | Reports | Reporting, VAT | Performance & tax compliance |
 
-Every sidebar area has a group heading and at least one destination — nothing sits alone.
+Every sidebar area has at least one destination. Overview shortcuts (Business inbox, Insights, Pulse) sit without a group heading; other areas keep a labelled group.
 
 ## Key decisions (Bills)
 
@@ -55,17 +58,26 @@ Every sidebar area has a group heading and at least one destination — nothing 
 
 ## Change log
 
+- 2026-07-20 — Hid the Connected sources strip under the Business inbox composer for now.
+- 2026-07-20 — Show connected inbox sources (Outlook, bank accounts, Stripe) under the Business inbox composer.
+- 2026-07-20 — Removed the “Sage Copilot” heading above Business inbox, Insights, and Pulse in the sidebar.
+- 2026-07-20 — Added Payroll sidebar section with placeholder pages: Employees, Pay runs, Leave, Pensions.
+- 2026-07-20 — Added Pulse to the Sage Copilot sidebar (`/pulse`) as a placeholder page.
 - 2026-07-20 — Business inbox is the default landing page at `/`; setup guide moved to `/setup-guide`; inbox keeps the main product sidebar (no drill-down nav).
 - 2026-07-20 — Renamed Copilot sidebar “Recent tasks” to “Recent”; search/empty copy no longer says “tasks”.
+- 2026-07-20 — Renamed “Daily health brief” to “Daily business brief” across the inbox task, chat card, canvas labels, and loading states.
 - 2026-07-19 — Added a separate horizontal ActionPopover (⋯) to the right of the Business inbox avatar stack for inbox-level actions.
 - 2026-07-19 — Renamed “Business feed” to “Business inbox” in nav, page title, and related copy (route stays `/business-feed`).
+- 2026-07-20 — “Account and settings” (org menu) opens a settings drill-down: the left nav swaps to a searchable settings nav (Back to app + grouped sections — Personal, Sage Copilot, Business, Bookkeeping) at `/settings/:section`; each item routes to a placeholder page.
+- 2026-07-20 — Product shell follows system light/dark preference; dark mode keeps near-black (#070707) nav chrome, light mode uses Sage tokens.
+- 2026-07-20 — Renamed the Business inbox “Done” section to “Recents”.
 - 2026-07-19 — Renamed the Business inbox “Completed” section to “Done”.
-- 2026-07-19 — Opening then closing the Daily health brief moves it to Done and decreases the Business inbox nav badge.
-- 2026-07-19 — Daily health brief always uses today’s date; related To review task dates and in-brief chart/due dates are relative to today.
-- 2026-07-19 — Added a Daily health brief canvas skeleton that ghosts the KPI strip, cash chart, sales bars, lists, VAT callout, and next steps.
+- 2026-07-19 — Opening then closing the Daily business brief moves it to Recents and decreases the Business inbox nav badge.
+- 2026-07-19 — Daily business brief always uses today’s date; related To review task dates and in-brief chart/due dates are relative to today.
+- 2026-07-19 — Added a Daily business brief canvas skeleton that ghosts the KPI strip, cash chart, sales bars, lists, VAT callout, and next steps.
 - 2026-07-19 — Added a VAT return canvas skeleton that ghosts the hero, nine-box list, and submission footer (replacing the shared invoice skeleton).
-- 2026-07-19 — Simplified the Daily health brief canvas: flattened the four bordered panels into a single-column flow of divided sections, removed the redundant AR-aging bar chart (kept the overdue table), and split Bills & VAT into focused sections for a more digestible read.
-- 2026-07-18 — Replaced the bank-transactions To review task with a Daily health brief (17 Jul) that opens a business performance dashboard canvas (cash, bank rec, turnover, debtors, payables, VAT).
+- 2026-07-19 — Simplified the Daily business brief canvas: flattened the four bordered panels into a single-column flow of divided sections, removed the redundant AR-aging bar chart (kept the overdue table), and split Bills & VAT into focused sections for a more digestible read.
+- 2026-07-18 — Replaced the bank-transactions To review task with a Daily business brief (17 Jul) that opens a business performance dashboard canvas (cash, bank rec, turnover, debtors, payables, VAT).
 - 2026-07-18 — Moved Canny Cakes sales invoice task into To review; removed the In progress section from the Business feed.
 - 2026-07-18 — VAT “To review” task opens a seeded Kyle / Priya / Copilot chat with a UK nine-box VAT return canvas.
 - 2026-07-17 — On task hover, the date swaps for a subtle horizontal ActionPopover (⋯ only); row height and padding unchanged.

@@ -1,12 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import { Bell, CircleHelp, Menu, Search, X } from "lucide-react";
+import { Bell, CircleHelp, Menu, X } from "lucide-react";
 import Portrait from "carbon-react/lib/components/portrait";
 import { PRODUCT_SHELL_USER } from "../../data/productShellNav";
+import UniversalSearch from "../universal-search/UniversalSearch";
 import ShellIcon from "./ShellIcon";
-
-function isModK(event: KeyboardEvent) {
-  return (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
-}
 
 type ProductHeaderProps = {
   navId: string;
@@ -21,25 +17,6 @@ export default function ProductHeader({
   showNavToggle,
   onToggleNav,
 }: ProductHeaderProps) {
-  const [query, setQuery] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!isModK(event)) return;
-      event.preventDefault();
-      inputRef.current?.focus();
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
-
-  const shortcutLabel =
-    typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.userAgent)
-      ? "⌘K"
-      : "Ctrl K";
-
   return (
     <header className="product-shell-header">
       {showNavToggle ? (
@@ -55,19 +32,7 @@ export default function ProductHeader({
         </button>
       ) : null}
 
-      <label className="product-shell-header__search">
-        <span className="product-shell-header__kbd">{shortcutLabel}</span>
-        <input
-          ref={inputRef}
-          className="product-shell-header__search-input"
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search for anything"
-          aria-label="Search for anything"
-        />
-        <ShellIcon icon={Search} className="product-shell-header__search-icon" />
-      </label>
+      <UniversalSearch />
 
       <div className="product-shell-header__actions">
         <button type="button" className="product-shell-header__icon-btn" aria-label="Help">
@@ -81,7 +46,14 @@ export default function ProductHeader({
           className="product-shell-header__avatar-btn"
           aria-label={`${PRODUCT_SHELL_USER.name} profile`}
         >
-          <Portrait initials={PRODUCT_SHELL_USER.initials} size="S" shape="circle" variant="black" />
+          <Portrait
+            src={PRODUCT_SHELL_USER.avatarSrc}
+            initials={PRODUCT_SHELL_USER.initials}
+            alt={PRODUCT_SHELL_USER.name}
+            size="S"
+            shape="circle"
+            variant="black"
+          />
         </button>
       </div>
     </header>

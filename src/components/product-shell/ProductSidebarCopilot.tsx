@@ -21,7 +21,7 @@ type ProductSidebarCopilotProps = {
  * same dark Leftnav styling as the Rose & Rye product nav.
  */
 export default function ProductSidebarCopilot({ disabled = false }: ProductSidebarCopilotProps) {
-  const { selectedId, sendPrompt } = useAskSageCopilot();
+  const { selectedId, openExistingChat } = useAskSageCopilot();
   const [searchQuery, setSearchQuery] = useState("");
 
   const history = useMemo(
@@ -78,7 +78,7 @@ export default function ProductSidebarCopilot({ disabled = false }: ProductSideb
                     className={`product-shell-sidebar__chat-item${
                       selectedId === item.id ? " product-shell-sidebar__chat-item--active" : ""
                     }`}
-                    onClick={() => sendPrompt(item.prompt, item.id)}
+                    onClick={() => openExistingChat(item.id)}
                     disabled={disabled}
                   >
                     <span className="product-shell-sidebar__chat-icon" aria-hidden>

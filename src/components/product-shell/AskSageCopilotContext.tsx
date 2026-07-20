@@ -44,6 +44,8 @@ export function AskSageCopilotProvider({
   );
   /** PROTOTYPE: task id to complete when the user closes the brief and returns to the feed */
   const pendingCompleteTaskIdRef = useRef<string | null>(null);
+  /** PROTOTYPE: chat to open once Business inbox becomes active (e.g. from Universal search). */
+  const pendingExistingChatIdRef = useRef<string | null>(null);
   const { setQuestion, handleSend, clearChat } = chat;
 
   const businessFeedBadgeCount = useMemo(
@@ -88,6 +90,49 @@ export function AskSageCopilotProvider({
     [handleSend, resolveTaskName],
   );
 
+  const openExistingChatNow = useCallback(
+    (historyId: string) => {
+      const historyItem = ASK_SAGE_CHAT_HISTORY.find((item) => item.id === historyId);
+      if (!historyItem) return;
+
+      const seededState = historyItem.seededWorkflowId
+        ? buildSeededChatForWorkflow(historyItem.seededWorkflowId)
+        : null;
+
+      clearChat();
+      setSelectedId(historyItem.id);
+      setTaskName(historyItem.title);
+      setView("chat");
+
+      if (seededState) {
+        setChatScenario({
+          id: `history-${historyItem.id}`,
+          title: historyItem.title,
+          intro: "",
+          starterQuestion: historyItem.prompt,
+          seededState,
+        });
+        return;
+      }
+
+      setChatScenario(null);
+      handleSend(historyItem.prompt);
+    },
+    [clearChat, handleSend],
+  );
+
+  const openExistingChat = useCallback(
+    (historyId: string) => {
+      if (active) {
+        openExistingChatNow(historyId);
+        return;
+      }
+      // Queue until Business inbox mounts / becomes active after navigation.
+      pendingExistingChatIdRef.current = historyId;
+    },
+    [active, openExistingChatNow],
+  );
+
   const startAgentHubTask = useCallback(
     (task: AgentHubTask) => {
       const seededState = task.seededWorkflowId
@@ -96,7 +141,7 @@ export function AskSageCopilotProvider({
       const starterQuestion =
         task.workflowPrompt ?? `Show me details for ${task.title}`;
 
-      // PROTOTYPE: daily health brief completes when opened then closed (return to hub)
+      // PROTOTYPE: daily business brief completes when opened then closed (return to hub)
       pendingCompleteTaskIdRef.current =
         task.id === DAILY_HEALTH_BRIEF_TASK_ID && task.status === "attention"
           ? task.id
@@ -147,15 +192,22 @@ export function AskSageCopilotProvider({
     }
 
     if (becameActive) {
-      clearChat();
-      setChatScenario(null);
-      setSelectedId(null);
-      setTaskName(null);
-      setView("hub");
+      const pendingChatId = pendingExistingChatIdRef.current;
+      pendingExistingChatIdRef.current = null;
+
+      if (pendingChatId) {
+        openExistingChatNow(pendingChatId);
+      } else {
+        clearChat();
+        setChatScenario(null);
+        setSelectedId(null);
+        setTaskName(null);
+        setView("hub");
+      }
     }
 
     prevActiveRef.current = active;
-  }, [active, clearChat, completePendingTask]);
+  }, [active, clearChat, completePendingTask, openExistingChatNow]);
 
   const value = useMemo<AskSageCopilotContextValue>(
     () => ({
@@ -167,6 +219,7 @@ export function AskSageCopilotProvider({
       businessFeedBadgeCount,
       applyPrompt,
       sendPrompt,
+      openExistingChat,
       startAgentHubTask,
       returnToHub,
       clearSelection,
@@ -180,6 +233,7 @@ export function AskSageCopilotProvider({
       businessFeedBadgeCount,
       applyPrompt,
       sendPrompt,
+      openExistingChat,
       startAgentHubTask,
       returnToHub,
       clearSelection,

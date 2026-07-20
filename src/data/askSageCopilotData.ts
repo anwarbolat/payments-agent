@@ -1,3 +1,5 @@
+import type { CopilotWorkflowId } from "../components/copilot-sidebar/types";
+
 export type AskSageChatItem = {
   id: string;
   title: string;
@@ -5,16 +7,22 @@ export type AskSageChatItem = {
   initials: string;
   /** Prompt sent into the embedded Copilot chat when the history item is clicked. */
   prompt: string;
+  /**
+   * When set, opening this chat resumes a mid-workflow thread with the canvas
+   * already open — same pattern as Business inbox tasks.
+   */
+  seededWorkflowId?: CopilotWorkflowId;
 };
 
-/** Recent chat history for the Copilot secondary nav. */
+/** Recent chat history for the Copilot secondary nav / Universal search. */
 export const ASK_SAGE_CHAT_HISTORY: AskSageChatItem[] = [
   {
     id: "hist-1",
-    title: "Reconcile last month’s bank feed",
-    meta: "Yesterday",
+    title: "Daily business brief",
+    meta: "Today",
     initials: "BF",
-    prompt: "Reconcile last month’s bank feed",
+    prompt: "Show me today’s business health brief",
+    seededWorkflowId: "daily-health-brief",
   },
   {
     id: "hist-2",
@@ -22,13 +30,15 @@ export const ASK_SAGE_CHAT_HISTORY: AskSageChatItem[] = [
     meta: "2 days ago",
     initials: "CC",
     prompt: "Create an invoice to Canny Cakes",
+    seededWorkflowId: "create-invoice-canny-cakes",
   },
   {
     id: "hist-3",
-    title: "VAT return checklist for Q1",
+    title: "Review VAT return",
     meta: "Last week",
     initials: "VAT",
-    prompt: "VAT return checklist for Q1",
+    prompt: "Help me review and submit this VAT return",
+    seededWorkflowId: "review-vat-return",
   },
   {
     id: "hist-4",
@@ -36,5 +46,12 @@ export const ASK_SAGE_CHAT_HISTORY: AskSageChatItem[] = [
     meta: "Last week",
     initials: "AR",
     prompt: "Who owes me money?",
+  },
+  {
+    id: "hist-5",
+    title: "Outstanding invoices last month",
+    meta: "Last week",
+    initials: "INV",
+    prompt: "Show outstanding invoices from last month",
   },
 ];

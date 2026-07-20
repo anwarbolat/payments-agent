@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { CheckCircle2 } from "lucide-react";
 import {
   PRODUCT_SHELL_NAV_GROUPS,
@@ -10,6 +10,7 @@ import {
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import ProductOrgMenu from "./ProductOrgMenu";
 import ProductBankAccountsNavItem from "./ProductBankAccountsNavItem";
+import ProductSettingsSidebar from "./ProductSettingsSidebar";
 import ShellIcon from "./ShellIcon";
 
 type ProductSidebarProps = {
@@ -65,7 +66,9 @@ function SidebarNavItem({
 
 export default function ProductSidebar({ id, inert = false }: ProductSidebarProps) {
   const navRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
   const { returnToHub, businessFeedBadgeCount } = useAskSageCopilot();
+  const isSettings = pathname.startsWith(PRODUCT_SHELL_ROUTES.accountSettings);
 
   useEffect(() => {
     const node = navRef.current;
@@ -79,6 +82,19 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
       node.removeAttribute("aria-hidden");
     }
   }, [inert]);
+
+  if (isSettings) {
+    return (
+      <nav
+        ref={navRef}
+        id={id}
+        className="product-shell-sidebar"
+        aria-label="Account and settings navigation"
+      >
+        <ProductSettingsSidebar disabled={inert} />
+      </nav>
+    );
+  }
 
   return (
     <nav ref={navRef} id={id} className="product-shell-sidebar" aria-label="Product navigation">

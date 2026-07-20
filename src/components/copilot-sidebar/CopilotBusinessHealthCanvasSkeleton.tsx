@@ -8,7 +8,7 @@ const BILL_SKELETON_COUNT = 2;
 const ACTION_SKELETON_COUNT = 3;
 
 /**
- * Skeleton for the daily health brief — mirrors the loaded layout structure
+ * Skeleton for the daily business brief — mirrors the loaded layout structure
  * (header actions, intro, KPIs, cash, sales, overdue, bills, VAT, next steps)
  * so the content can settle in without a layout jump.
  */
@@ -30,7 +30,7 @@ export function CopilotBusinessHealthCanvasSkeleton() {
         className="sage-copilot-invoice-canvas__body sage-copilot-health-canvas__body"
         role="status"
         aria-live="polite"
-        aria-label="Loading daily health brief"
+        aria-label="Loading daily business brief"
       >
         <article
           className="sage-copilot-health sage-copilot-health--skeleton"

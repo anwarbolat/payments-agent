@@ -301,29 +301,7 @@
 }
 
 .agent-hub-feed-access__avatar:nth-child(3) {
-  z-index: 2;
-}
-
-.agent-hub-feed-access__avatar:nth-child(4) {
   z-index: 1;
-}
-
-/* Plus control — same footprint as Portrait size S (32px) */
-.agent-hub-feed-access__add-disc {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: var(--spacing400);
-  height: var(--spacing400);
-  border-radius: 50%;
-  border: var(--borderWidth100) dashed var(--colorsUtilityMajor200);
-  background: color-mix(in srgb, var(--colorsUtilityYang100) 80%, transparent);
-  color: var(--colorsUtilityYin065);
-}
-
-.agent-hub-feed-access__add-button {
-  cursor: pointer;
 }
 
 /* Separate from the avatar stack — horizontal ⋯ inbox actions */
@@ -422,24 +400,16 @@
     animation-delay: 160ms;
   }
 
-  .agent-hub-feed-access__avatar:nth-child(4) {
-    animation-delay: 220ms;
-  }
-
   /* Hover: fan the stack so each face peeks out */
   .agent-hub-feed-access__stack:hover .agent-hub-feed-access__avatar:nth-child(1) {
-    transform: translateX(calc(var(--agent-hub-feed-avatar-fan) * -1.5)) scale(1.04);
+    transform: translateX(calc(var(--agent-hub-feed-avatar-fan) * -1)) scale(1.04);
   }
 
   .agent-hub-feed-access__stack:hover .agent-hub-feed-access__avatar:nth-child(2) {
-    transform: translateX(calc(var(--agent-hub-feed-avatar-fan) * -0.5)) scale(1.04);
+    transform: translateX(0) scale(1.04);
   }
 
   .agent-hub-feed-access__stack:hover .agent-hub-feed-access__avatar:nth-child(3) {
-    transform: translateX(calc(var(--agent-hub-feed-avatar-fan) * 0.5)) scale(1.04);
-  }
-
-  .agent-hub-feed-access__stack:hover .agent-hub-feed-access__avatar:nth-child(4) {
     transform: translateX(var(--agent-hub-feed-avatar-fan)) scale(1.04);
   }
 }
@@ -464,9 +434,68 @@
   width: 100%;
   min-width: 0;
   padding-top: var(--spacing300);
+  padding-bottom: var(--spacing200);
   margin-top: calc(var(--spacing300) * -1);
   /* Transparent while free — page wash shows through with no second layer */
   background: transparent;
+}
+
+/* Connectors feeding the inbox — quiet meta under the ask box */
+.agent-hub-connectors {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing050) var(--spacing100);
+  min-width: 0;
+  color: var(--colorsUtilityYin055);
+  font-size: var(--fontSizes100, 12px);
+  font-weight: var(--fontWeights400, 400);
+  line-height: var(--lineHeights200, 1.5);
+}
+
+.agent-hub-connectors__label {
+  flex-shrink: 0;
+}
+
+.agent-hub-connectors__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.agent-hub-connectors__item {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.agent-hub-connectors__item + .agent-hub-connectors__item::before {
+  content: "·";
+  margin-inline: var(--spacing100);
+  color: var(--colorsUtilityYin055);
+  pointer-events: none;
+}
+
+.agent-hub-connectors__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing050);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  cursor: default;
+}
+
+.agent-hub-connectors__icon {
+  flex-shrink: 0;
+  color: inherit;
 }
 
 /*

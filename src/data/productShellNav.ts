@@ -1,15 +1,33 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Activity,
+  Banknote,
+  Bell,
+  BookOpen,
+  Bot,
+  Building2,
+  CalendarDays,
   ChartColumn,
   ClipboardList,
+  Contact,
+  CreditCard,
+  Database,
   FileText,
   Inbox,
   Landmark,
   Lightbulb,
   Percent,
+  PiggyBank,
+  Plug,
   Receipt,
+  Settings2,
+  ShieldCheck,
+  Sparkles,
   Store,
+  User,
   Users,
+  Wallet,
+  Workflow,
 } from "lucide-react";
 import { BANK_ACCOUNTS } from "./bankAccountsData";
 
@@ -59,12 +77,10 @@ export const PRODUCT_SHELL_SETUP = {
 } as const;
 
 export const PRODUCT_SHELL_USER = {
-  initials: "HS",
-  name: "Harper Stone",
-} as const;
-
-export const PRODUCT_SHELL_COPILOT_NAV = {
-  label: "Sage Copilot",
+  initials: "KM",
+  name: "Kyle Mayne",
+  /** Business owner avatar shown in the product header. */
+  avatarSrc: "/avatars/kyle-mayne.png",
 } as const;
 
 export const PRODUCT_SHELL_BUSINESS_FEED = {
@@ -87,12 +103,11 @@ export const PRODUCT_SHELL_BANK_ACCOUNTS: ProductShellBankAccount[] = BANK_ACCOU
 
 /**
  * SMB platform navigation inspired by classic QuickBooks Online hubs.
- * Every area has a group heading + destinations (nothing sits alone).
+ * Most areas have a group heading; overview shortcuts (inbox, insights, pulse) sit unlabelled.
  */
 export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
   {
     id: "overview",
-    label: PRODUCT_SHELL_COPILOT_NAV.label,
     items: [
       {
         id: "business-feed",
@@ -106,6 +121,12 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
         label: "Insights",
         path: "/insights",
         icon: Lightbulb,
+      },
+      {
+        id: "pulse",
+        label: "Pulse",
+        path: "/pulse",
+        icon: Activity,
       },
     ],
   },
@@ -165,6 +186,36 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
     ],
   },
   {
+    id: "payroll",
+    label: "Payroll",
+    items: [
+      {
+        id: "employees",
+        label: "Employees",
+        path: "/spend/employees",
+        icon: Contact,
+      },
+      {
+        id: "pay-runs",
+        label: "Pay runs",
+        path: "/spend/pay-runs",
+        icon: Banknote,
+      },
+      {
+        id: "leave",
+        label: "Leave",
+        path: "/spend/leave",
+        icon: CalendarDays,
+      },
+      {
+        id: "pensions",
+        label: "Pensions",
+        path: "/spend/pensions",
+        icon: PiggyBank,
+      },
+    ],
+  },
+  {
     id: "reports",
     label: "Reports",
     items: [
@@ -184,12 +235,119 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
   },
 ];
 
+/** Copy for the account & settings navigation (drill-down from the org menu). */
+export const PRODUCT_SHELL_SETTINGS = {
+  backLabel: "Back to app",
+  searchPlaceholder: "Search settings",
+  searchAriaLabel: "Search settings",
+  noResults: "No matching settings",
+} as const;
+
+/**
+ * Account & settings navigation. Grouped like the main product nav,
+ * with a dedicated Sage Copilot area. Every item routes to /settings/:id.
+ */
+export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
+  {
+    id: "personal",
+    label: "Personal",
+    items: [
+      { id: "preferences", label: "Preferences", path: "/settings/preferences", icon: Settings2 },
+      { id: "profile", label: "Profile", path: "/settings/profile", icon: User },
+      { id: "notifications", label: "Notifications", path: "/settings/notifications", icon: Bell },
+      {
+        id: "security",
+        label: "Security & access",
+        path: "/settings/security",
+        icon: ShieldCheck,
+      },
+      {
+        id: "connected-apps",
+        label: "Connected apps",
+        path: "/settings/connected-apps",
+        icon: Plug,
+      },
+    ],
+  },
+  {
+    id: "sage-copilot",
+    label: "Sage Copilot",
+    items: [
+      { id: "copilot-agents", label: "Copilot agents", path: "/settings/copilot-agents", icon: Bot },
+      {
+        id: "copilot-automations",
+        label: "Automations",
+        path: "/settings/copilot-automations",
+        icon: Workflow,
+      },
+      {
+        id: "copilot-data",
+        label: "Data & permissions",
+        path: "/settings/copilot-data",
+        icon: Database,
+      },
+      {
+        id: "copilot-suggestions",
+        label: "Suggestions",
+        path: "/settings/copilot-suggestions",
+        icon: Sparkles,
+      },
+    ],
+  },
+  {
+    id: "business",
+    label: "Business",
+    items: [
+      {
+        id: "business-details",
+        label: "Business details",
+        path: "/settings/business-details",
+        icon: Building2,
+      },
+      { id: "users", label: "Users & roles", path: "/settings/users", icon: Users },
+      {
+        id: "billing",
+        label: "Billing & subscription",
+        path: "/settings/billing",
+        icon: CreditCard,
+      },
+      { id: "tax", label: "Tax & VAT", path: "/settings/tax", icon: Percent },
+    ],
+  },
+  {
+    id: "bookkeeping",
+    label: "Bookkeeping",
+    items: [
+      {
+        id: "bank-accounts",
+        label: "Bank accounts",
+        path: "/settings/bank-accounts",
+        icon: Landmark,
+      },
+      { id: "invoicing", label: "Invoicing", path: "/settings/invoicing", icon: FileText },
+      {
+        id: "chart-of-accounts",
+        label: "Chart of accounts",
+        path: "/settings/chart-of-accounts",
+        icon: BookOpen,
+      },
+      {
+        id: "payment-methods",
+        label: "Payment methods",
+        path: "/settings/payment-methods",
+        icon: Wallet,
+      },
+    ],
+  },
+];
+
 export const PRODUCT_SHELL_ROUTES = {
   root: "/",
   home: "/",
   setupGuide: "/setup-guide",
   businessFeed: "/",
   insights: "/insights",
+  pulse: "/pulse",
   banking: "/spend/banking",
   customers: "/spend/customers",
   invoices: "/spend/invoices",
@@ -198,9 +356,15 @@ export const PRODUCT_SHELL_ROUTES = {
   suppliers: "/spend/suppliers",
   /** @deprecated Use suppliers — kept for GlobalNav / old links. */
   vendors: "/spend/suppliers",
+  employees: "/spend/employees",
+  payRuns: "/spend/pay-runs",
+  leave: "/spend/leave",
+  pensions: "/spend/pensions",
   reports: "/spend/reports",
   vat: "/spend/vat",
   settings: "/spend/settings",
+  /** Account & settings drill-down (from the org menu). */
+  accountSettings: "/settings",
   /** @deprecated Use settings. */
   business: "/spend/settings",
   /** @deprecated Use businessFeed — kept for legacy links. */

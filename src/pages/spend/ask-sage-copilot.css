@@ -169,6 +169,8 @@
   background-color: var(--ask-sage-ai-wash-base);
   background-image: var(--ask-sage-ai-wash-layers);
   margin-inline: 0;
+  border: none;
+  border-image: none;
 }
 
 .ask-sage__task-header {
@@ -184,8 +186,16 @@
   background: var(--ask-sage-surface);
 }
 
-.ask-sage__task-header-title {
+.ask-sage__task-header-leading {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing050);
   flex: 1;
+  min-width: 0;
+}
+
+.ask-sage__task-header-title {
+  flex: 0 1 auto;
   min-width: 0;
   margin: 0;
   overflow: hidden;
@@ -197,7 +207,16 @@
   color: var(--colorsUtilityYin090);
 }
 
-.ask-sage__task-header-close {
+.ask-sage__task-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing050);
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+
+.ask-sage__task-header-close,
+.ask-sage__task-header-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -213,15 +232,106 @@
   transition: background-color 150ms ease-out;
 }
 
-.ask-sage__task-header-close:hover {
+.ask-sage__task-header-close:hover,
+.ask-sage__task-header-action:hover {
   background: var(--colorsUtilityMajor025);
 }
 
-.ask-sage__task-header-close:focus-visible {
+.ask-sage__task-header-close:focus-visible,
+.ask-sage__task-header-action:focus-visible {
   outline: transparent var(--borderWidth300) solid;
   box-shadow:
     0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500),
     0 0 0 var(--borderWidth600) var(--colorsUtilityYin090);
+}
+
+.ask-sage__task-header-action[aria-expanded="true"] {
+  background: var(--colorsUtilityMajor025);
+  color: var(--colorsUtilityYin090);
+}
+
+/* Recent chats popover */
+.ask-sage__recents {
+  position: relative;
+  display: inline-flex;
+}
+
+.ask-sage__recents-menu {
+  position: absolute;
+  top: calc(100% + var(--spacing050));
+  left: 0;
+  z-index: 20;
+  width: 280px;
+  max-width: calc(100vw - var(--spacing400));
+  padding: var(--spacing100);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--borderRadius100);
+  background: var(--ask-sage-surface);
+  box-shadow:
+    0 var(--spacing100) var(--spacing300)
+      color-mix(in srgb, var(--colorsUtilityYin090) 14%, transparent);
+}
+
+.ask-sage__recents-menu-label {
+  margin: 0;
+  padding: var(--spacing050) var(--spacing100) var(--spacing075);
+  font-size: var(--fontSizes025);
+  font-weight: 600;
+  color: var(--colorsUtilityYin065);
+}
+
+.ask-sage__recents-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing025);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ask-sage__recents-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing025);
+  width: 100%;
+  padding: var(--spacing075) var(--spacing100);
+  border: none;
+  border-radius: var(--borderRadius050);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+.ask-sage__recents-item:hover {
+  background: var(--colorsUtilityMajor025);
+}
+
+.ask-sage__recents-item:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500),
+    0 0 0 var(--borderWidth600) var(--colorsUtilityYin090);
+}
+
+.ask-sage__recents-item--active {
+  background: var(--colorsUtilityMajor050);
+}
+
+.ask-sage__recents-item-title {
+  font-size: var(--fontSizes100);
+  font-weight: 500;
+  line-height: var(--lineHeights400);
+  color: var(--colorsUtilityYin090);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ask-sage__recents-item-meta {
+  font-size: var(--fontSizes025);
+  line-height: var(--lineHeights300);
+  color: var(--colorsUtilityYin065);
 }
 
 .ask-sage__agent-hub {

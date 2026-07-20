@@ -544,11 +544,11 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
   },
   {
     id: "daily-health-brief",
-    label: `Show me the daily health brief for ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDateShort}`,
+    label: `Show me the daily business brief for ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDateShort}`,
     matchUserMessage: (text) => {
       const normalised = text.trim().toLowerCase();
       return (
-        normalised.includes("health") &&
+        (normalised.includes("business") || normalised.includes("brief")) &&
         (normalised.includes("brief") ||
           normalised.includes("dashboard") ||
           normalised.includes("daily"))
@@ -560,22 +560,22 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
         opensCanvas: true,
         buildAssistantMessage: () => ({
           content: [
-            `Here's your daily health brief for ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDate}.`,
+            `Here's your daily business brief for ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDate}.`,
             "",
             ROSE_AND_RYE_BUSINESS_HEALTH.summary,
             "",
             "Highlights:",
             `• Cash position ${ROSE_AND_RYE_BUSINESS_HEALTH.totalCash}`,
             `• Today's turnover ${ROSE_AND_RYE_BUSINESS_HEALTH.todayTurnover}`,
-            `• ${ROSE_AND_RYE_BUSINESS_HEALTH.customersToChase.length} overdue invoices to chase (${ROSE_AND_RYE_BUSINESS_HEALTH.totalOverdue})`,
+            `• ${ROSE_AND_RYE_BUSINESS_HEALTH.customersToChase.length} overdue invoices to chase ${ROSE_AND_RYE_BUSINESS_HEALTH.totalOverdue}`,
             `• VAT return ${ROSE_AND_RYE_BUSINESS_HEALTH.vatStatus.toLowerCase()} — ${ROSE_AND_RYE_BUSINESS_HEALTH.vatNetDue} due ${ROSE_AND_RYE_BUSINESS_HEALTH.vatDueDate}`,
             "",
             "The full business performance dashboard is open on the canvas.",
           ].join("\n"),
           speaker: COPILOT_SPEAKER,
-          cardTitle: `Daily health brief · ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDateShort}`,
+          cardTitle: `Daily business brief · ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDateShort}`,
           cardTimestamp: formatTodayTime(8, 15),
-          canvasTitle: `Daily health brief · ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDate}`,
+          canvasTitle: `Daily business brief · ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDate}`,
           businessHealth: ROSE_AND_RYE_BUSINESS_HEALTH,
           workflowId: "daily-health-brief",
           workflowStepId: "show-health-brief",

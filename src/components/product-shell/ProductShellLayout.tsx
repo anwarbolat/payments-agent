@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
+import usePreferredColorScheme from "../../hooks/usePreferredColorScheme";
 import { AskSageCopilotProvider } from "./AskSageCopilotContext";
 import ProductHeader from "./ProductHeader";
 import ProductSidebar from "./ProductSidebar";
@@ -20,10 +21,12 @@ function isBusinessFeedRoute(pathname: string) {
  * built with Sage tokens, Lucide icons, and Carbon Portrait.
  *
  * Desktop: persistent left nav. ≤900px: off-canvas drawer.
+ * Theme follows the user’s system light / dark preference.
  */
 export default function ProductShellLayout() {
   const { pathname } = useLocation();
   const navId = useId();
+  const colorScheme = usePreferredColorScheme();
   const isBusinessFeed = isBusinessFeedRoute(pathname);
   const [navOpen, setNavOpen] = useState(false);
   const [isMobileNav, setIsMobileNav] = useState(() =>
@@ -73,7 +76,7 @@ export default function ProductShellLayout() {
 
   return (
     <AskSageCopilotProvider active={isBusinessFeed}>
-      <div className={shellClassName} data-theme="dark">
+      <div className={shellClassName} data-theme={colorScheme}>
         {isMobileNav && navOpen ? (
           <button
             type="button"

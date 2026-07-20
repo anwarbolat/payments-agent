@@ -25,10 +25,12 @@ import VendorsPage from "./pages/spend/VendorsPage";
 import SpendPlaceholderPage from "./pages/spend/SpendPlaceholderPage";
 import SetupGuidePage from "./pages/spend/SetupGuidePage";
 import InsightsPage from "./pages/spend/InsightsPage";
+import PulsePage from "./pages/spend/PulsePage";
 import AskSageCopilotPage from "./pages/spend/AskSageCopilotPage";
 import BillsPage from "./pages/spend/BillsPage";
 import BankAccountPage from "./pages/spend/BankAccountPage";
 import BankAccountsPage from "./pages/spend/BankAccountsPage";
+import SettingsPage from "./pages/settings/SettingsPage";
 
 export const ROUTES = {
   home: PRODUCT_SHELL_ROUTES.home,
@@ -78,6 +80,11 @@ export default function App() {
             <Route path="setup-guide" element={<SetupGuidePage />} />
             <Route path="business-feed" element={<Navigate to="/" replace />} />
             <Route path="insights" element={<InsightsPage />} />
+            <Route path="pulse" element={<PulsePage />} />
+            <Route path="settings">
+              <Route index element={<Navigate to="/settings/preferences" replace />} />
+              <Route path=":section" element={<SettingsPage />} />
+            </Route>
             <Route path="spend">
               <Route index element={<Navigate to={ROUTES.home} replace />} />
               <Route path="home" element={<Navigate to={ROUTES.home} replace />} />
@@ -89,6 +96,10 @@ export default function App() {
               <Route path="expenses" element={<SpendPlaceholderPage />} />
               <Route path="bills" element={<BillsPage />} />
               <Route path="suppliers" element={<VendorsPage />} />
+              <Route path="employees" element={<SpendPlaceholderPage />} />
+              <Route path="pay-runs" element={<SpendPlaceholderPage />} />
+              <Route path="leave" element={<SpendPlaceholderPage />} />
+              <Route path="pensions" element={<SpendPlaceholderPage />} />
               <Route path="reports" element={<SpendPlaceholderPage />} />
               <Route path="vat" element={<SpendPlaceholderPage />} />
               <Route path="settings" element={<SpendPlaceholderPage />} />

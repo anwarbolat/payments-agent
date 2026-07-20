@@ -54,6 +54,39 @@ export const AGENT_HUB_FEED_ACCESS: AgentHubFeedAccessMember[] = [
   },
 ];
 
+/** Icon keys for inbox connectors — mapped to Lucide in AgentHubConnectors */
+export type AgentHubConnectorIcon = "mail" | "landmark" | "credit-card";
+
+export type AgentHubConnector = {
+  id: string;
+  label: string;
+  /** Short detail for tooltip — e.g. account name or mailbox */
+  detail: string;
+  icon: AgentHubConnectorIcon;
+};
+
+/** Data sources that feed the Business inbox */
+export const AGENT_HUB_CONNECTORS: AgentHubConnector[] = [
+  {
+    id: "outlook",
+    label: "Outlook",
+    detail: "kyle@roseandrye.co.uk",
+    icon: "mail",
+  },
+  {
+    id: "bank-accounts",
+    label: "Bank accounts",
+    detail: "Barclays Business Current · Starling Bank",
+    icon: "landmark",
+  },
+  {
+    id: "stripe",
+    label: "Stripe",
+    detail: "Rose & Rye payments",
+    icon: "credit-card",
+  },
+];
+
 export type AgentHubTask = {
   id: string;
   title: string;
@@ -80,7 +113,7 @@ export type AgentHubTaskSection = {
   viewAllPath?: string;
 };
 
-/** Daily health brief task — completes when opened then closed from the feed */
+/** Daily business brief task — completes when opened then closed from the feed */
 export const DAILY_HEALTH_BRIEF_TASK_ID = "task-1";
 
 export const AGENT_HUB_ATTENTION_SECTION_ID = "requires-attention";
@@ -104,7 +137,7 @@ export function countAgentHubAttentionTasks(sections: AgentHubTaskSection[]): nu
 }
 
 /**
- * Move a To review task into Done (top of the list).
+ * Move a To review task into Recents (top of the list).
  * No-op if the task is not currently in To review.
  */
 export function completeAgentHubTask(
@@ -262,12 +295,12 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
     tasks: [
       {
         id: "task-1",
-        title: `Daily health brief · ${BUSINESS_HEALTH_BRIEF_DATE_SHORT}`,
+        title: `Daily business brief · ${BUSINESS_HEALTH_BRIEF_DATE_SHORT}`,
         timestamp: BUSINESS_HEALTH_BRIEF_DATE_SHORT,
         lastMessage:
           "Cash is healthy and today’s take is strong, but three overdue invoices need chasing and the VAT return is still waiting on your approval.",
         status: "attention",
-        workflowPrompt: `Show me the daily health brief for ${BUSINESS_HEALTH_BRIEF_DATE_SHORT}`,
+        workflowPrompt: `Show me the daily business brief for ${BUSINESS_HEALTH_BRIEF_DATE_SHORT}`,
         seededWorkflowId: "daily-health-brief",
       },
       {
@@ -294,7 +327,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
   },
   {
     id: "completed",
-    title: "Done",
+    title: "Recent",
     viewAllLabel: "View all done",
     viewAllPath: "#",
     tasks: [

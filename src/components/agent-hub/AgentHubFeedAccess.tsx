@@ -6,7 +6,7 @@ import {
 import Icon from "carbon-react/lib/components/icon";
 import Portrait from "carbon-react/lib/components/portrait";
 import Tooltip from "carbon-react/lib/components/tooltip";
-import { Bell, Plus, Settings2, Users, type LucideIcon } from "lucide-react";
+import { Bell, Settings2, Users, type LucideIcon } from "lucide-react";
 import {
   AGENT_HUB_FEED_ACCESS,
   type AgentHubFeedAccessMember,
@@ -78,26 +78,6 @@ export function AgentHubFeedAccess() {
             </Tooltip>
           </span>
         ))}
-
-        <span className="agent-hub-feed-access__avatar agent-hub-feed-access__avatar--add">
-          <Tooltip
-            message="Add people"
-            position="top"
-            bgColor="var(--colorsComponentsLeftnavWinterStandardBackground, #00141e)"
-            fontColor="var(--colorsComponentsLeftnavWinterStandardContent, #ffffff)"
-          >
-            <button
-              type="button"
-              className="agent-hub-feed-access__avatar-button agent-hub-feed-access__add-button"
-              aria-label="Add people"
-              // PROTOTYPE: invite flow not hooked up yet
-            >
-              <span className="agent-hub-feed-access__add-disc" aria-hidden>
-                <ShellIcon icon={Plus} size={16} />
-              </span>
-            </button>
-          </Tooltip>
-        </span>
       </div>
 
       <div className="agent-hub-feed-access__menu">

@@ -15,7 +15,7 @@ import { ROSE_AND_RYE_VAT_RETURN } from "./vatReturnData";
 /** Matches Copilot ProfitChartSeries shape — kept local to avoid circular imports */
 type CashTrendSeries = { id: string; data: { x: string; y: number }[] }[];
 
-/** Daily health brief always uses today's date when viewing the prototype */
+/** Daily business brief always uses today's date when viewing the prototype */
 export const BUSINESS_HEALTH_BRIEF_DATE = mockDaysAgo(0);
 
 export const BUSINESS_HEALTH_BRIEF_DATE_SHORT = formatDDMMM(BUSINESS_HEALTH_BRIEF_DATE);
@@ -72,7 +72,7 @@ export type BusinessHealthRevenueDay = {
 };
 
 /**
- * Daily business-health dashboard for Rose & Rye Bakery Ltd.
+ * Daily business dashboard for Rose & Rye Bakery Ltd.
  *
  * Arithmetic checks (GBP):
  * - Cash: £24,680.42 + £12,000.00 = £36,680.42

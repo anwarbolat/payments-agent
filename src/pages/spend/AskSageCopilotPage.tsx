@@ -7,6 +7,7 @@ import { CopilotGettingStartedCanvas } from "../../components/copilot-sidebar/Co
 import { CopilotBusinessHealthCanvas } from "../../components/copilot-sidebar/CopilotBusinessHealthCanvas";
 import { CopilotInvoiceCanvas } from "../../components/copilot-sidebar/CopilotInvoiceCanvas";
 import { CopilotVatReturnCanvas } from "../../components/copilot-sidebar/CopilotVatReturnCanvas";
+import CopilotRecentsMenu from "../../components/copilot-sidebar/CopilotRecentsMenu";
 import { hasPendingEmailDraft } from "../../components/copilot-sidebar/invoiceEmailDraft";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
@@ -80,17 +81,22 @@ export default function AskSageCopilotPage() {
           <>
             {taskTitle ? (
               <header className="ask-sage__task-header">
-                <h2 className="ask-sage__task-header-title" title={taskTitle}>
-                  {taskTitle}
-                </h2>
-                <button
-                  type="button"
-                  className="ask-sage__task-header-close"
-                  aria-label="Close task and return to Business inbox"
-                  onClick={returnToHub}
-                >
-                  <ShellIcon icon={X} size={18} />
-                </button>
+                <div className="ask-sage__task-header-leading">
+                  <h2 className="ask-sage__task-header-title" title={taskTitle}>
+                    {taskTitle}
+                  </h2>
+                  <CopilotRecentsMenu />
+                </div>
+                <div className="ask-sage__task-header-actions">
+                  <button
+                    type="button"
+                    className="ask-sage__task-header-close"
+                    aria-label="Close task and return to Business inbox"
+                    onClick={returnToHub}
+                  >
+                    <ShellIcon icon={X} size={18} />
+                  </button>
+                </div>
               </header>
             ) : null}
             <div

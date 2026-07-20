@@ -86,6 +86,7 @@ export function AgentHubComposer({ onSend }: AgentHubComposerProps) {
           }
           onRemoveComposerPill={() => setAttachedFile(null)}
         />
+        {/* PROTOTYPE: AgentHubConnectors hidden for now — re-add under the composer when ready */}
       </div>
     </>
   );

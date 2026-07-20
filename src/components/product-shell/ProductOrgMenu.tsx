@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useNavigate } from "react-router-dom";
 import { ChevronDown, Plus, Settings, Users } from "lucide-react";
-import { PRODUCT_SHELL_ORG, PRODUCT_SHELL_SAGE_LOGO_SRC } from "../../data/productShellNav";
+import {
+  PRODUCT_SHELL_ORG,
+  PRODUCT_SHELL_ROUTES,
+  PRODUCT_SHELL_SAGE_LOGO_SRC,
+} from "../../data/productShellNav";
 import ShellIcon from "./ShellIcon";
 
 const MENU_ANIM_MS = 280;
@@ -12,6 +17,7 @@ type ProductOrgMenuProps = {
 type MenuMotion = "closed" | "entering" | "open" | "closing";
 
 export default function ProductOrgMenu({ disabled = false }: ProductOrgMenuProps) {
+  const navigate = useNavigate();
   const menuId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -130,7 +136,10 @@ export default function ProductOrgMenu({ disabled = false }: ProductOrgMenuProps
                 type="button"
                 role="menuitem"
                 className="product-shell-sidebar__org-menu-item product-shell-sidebar__org-menu-item--action"
-                onClick={closeMenu}
+                onClick={() => {
+                  closeMenu();
+                  navigate(PRODUCT_SHELL_ROUTES.accountSettings);
+                }}
               >
                 <span className="product-shell-sidebar__org-menu-icon" aria-hidden>
                   <ShellIcon icon={Settings} size={16} />

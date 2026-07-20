@@ -36,7 +36,7 @@ type CopilotBusinessHealthCanvasProps = {
 };
 
 /**
- * Canvas dashboard for a daily business-health brief.
+ * Canvas dashboard for a daily business brief.
  * Surfaces cash, bank rec, turnover, debtors to chase, payables, and VAT at a glance.
  */
 export function CopilotBusinessHealthCanvas({
@@ -113,8 +113,8 @@ export function CopilotBusinessHealthCanvas({
                       onClick={handleTogglePlay}
                       aria-label={
                         isPlaying
-                          ? "Pause the audio health brief"
-                          : "Play the audio health brief"
+                          ? "Pause the audio business brief"
+                          : "Play the audio business brief"
                       }
                       aria-pressed={isPlaying}
                     >
@@ -159,7 +159,7 @@ export function CopilotBusinessHealthCanvas({
             <div className="sage-copilot-invoice-canvas__body sage-copilot-health-canvas__body">
               <article
                 className="sage-copilot-health"
-                aria-label={`Daily health brief for ${health.briefDate}`}
+                aria-label={`Daily business brief for ${health.briefDate}`}
               >
                 <header className="sage-copilot-health__intro">
                   <Typography variant="p" as="p" margin={0}>
