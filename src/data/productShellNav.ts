@@ -63,12 +63,16 @@ export const PRODUCT_SHELL_USER = {
   name: "Harper Stone",
 } as const;
 
+export const PRODUCT_SHELL_COPILOT_NAV = {
+  label: "Sage Copilot",
+} as const;
+
 export const PRODUCT_SHELL_BUSINESS_FEED = {
   label: "Business inbox",
-  recentTasksHeading: "Recent tasks",
-  searchTasksPlaceholder: "Search tasks",
-  searchTasksAriaLabel: "Search tasks",
-  noMatchingTasks: "No matching tasks",
+  recentTasksHeading: "Recent",
+  searchTasksPlaceholder: "Search",
+  searchTasksAriaLabel: "Search recent",
+  noMatchingTasks: "No matches",
 } as const;
 
 /** Connected bank accounts shown in the Bank Accounts nav submenu */
@@ -88,11 +92,12 @@ export const PRODUCT_SHELL_BANK_ACCOUNTS: ProductShellBankAccount[] = BANK_ACCOU
 export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
   {
     id: "overview",
+    label: PRODUCT_SHELL_COPILOT_NAV.label,
     items: [
       {
         id: "business-feed",
         label: PRODUCT_SHELL_BUSINESS_FEED.label,
-        path: "/business-feed",
+        path: "/",
         icon: Inbox,
         badge: 3,
       },
@@ -182,8 +187,8 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
 export const PRODUCT_SHELL_ROUTES = {
   root: "/",
   home: "/",
-  setupGuide: "/",
-  businessFeed: "/business-feed",
+  setupGuide: "/setup-guide",
+  businessFeed: "/",
   insights: "/insights",
   banking: "/spend/banking",
   customers: "/spend/customers",
@@ -199,7 +204,9 @@ export const PRODUCT_SHELL_ROUTES = {
   /** @deprecated Use settings. */
   business: "/spend/settings",
   /** @deprecated Use businessFeed — kept for legacy links. */
-  askSage: "/business-feed",
+  askSage: "/",
+  /** @deprecated Use businessFeed — kept for legacy links. */
+  businessFeedLegacy: "/business-feed",
 } as const;
 
 export const PRODUCT_SHELL_ASK_COPILOT = {

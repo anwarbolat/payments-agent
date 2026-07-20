@@ -21,11 +21,15 @@ const PLAYGROUND_TITLES: Record<string, string> = {
 
 /** Resolve a short page title from the current route (matches on-page headings where possible). */
 export function getPageTitle(pathname: string): string {
-  if (pathname === "/" || pathname === "") {
+  if (pathname === "/" || pathname === "" || pathname === "/business-feed") {
+    return PRODUCT_SHELL_BUSINESS_FEED.label;
+  }
+
+  if (pathname === "/setup-guide") {
     return PRODUCT_SHELL_SETUP.label;
   }
 
-  if (pathname === "/business-feed" || pathname.endsWith("/ask-sage")) {
+  if (pathname.endsWith("/ask-sage")) {
     return PRODUCT_SHELL_BUSINESS_FEED.label;
   }
 

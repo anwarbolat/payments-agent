@@ -19,9 +19,10 @@ Design playground — Jul 2026
 ## How to find it
 
 Route prefix: `/spend` for product areas (home is at `/`)
-Default landing: `/` (Setup guide)
-Insights: `/insights` (sidebar **Overview → Insights**)
-Business inbox / Copilot: `/business-feed` (sidebar **Overview → Business inbox**)
+Default landing: `/` (Business inbox)
+Setup guide: `/setup-guide` (sidebar card above nav groups)
+Insights: `/insights` (sidebar **Sage Copilot → Insights**)
+Business inbox / Copilot: `/` (sidebar **Sage Copilot → Business inbox**; legacy `/business-feed` redirects)
 
 Bills: `/spend/bills` (sidebar **Expenses → Bills**)  
 VAT: `/spend/vat` (sidebar **Reports → VAT**)
@@ -31,7 +32,7 @@ Bank accounts: `/spend/banking` (landing) and `/spend/banking/:accountId` (accou
 
 Inspired by QuickBooks Online’s familiar hubs, adapted for Sage:
 
-| Overview | Business inbox, Insights | Ask Sage Copilot inbox and performance insights |
+| Sage Copilot | Business inbox, Insights | Ask Sage Copilot inbox and performance insights |
 | Banking | Bank Accounts | Bank feeds & accounts |
 | Sales | Customers, Invoices | Money in |
 | Expenses | Expenses, Bills, Suppliers | Money out |
@@ -49,11 +50,13 @@ Every sidebar area has a group heading and at least one destination — nothing 
 
 - Most destinations are placeholders except Setup guide, Bills, and Ask Sage Copilot.
 - File upload on Bills is local-only (no OCR / draft creation).
-- Business inbox opens the Agent Hub (composer + task board); chat opens when you send a prompt, pick a task, or select history.
+- Business inbox is a standard main-nav page (same sidebar and header as other areas); chat opens when you send a prompt or pick a task.
 - `/spend` URL prefix not renamed.
 
 ## Change log
 
+- 2026-07-20 — Business inbox is the default landing page at `/`; setup guide moved to `/setup-guide`; inbox keeps the main product sidebar (no drill-down nav).
+- 2026-07-20 — Renamed Copilot sidebar “Recent tasks” to “Recent”; search/empty copy no longer says “tasks”.
 - 2026-07-19 — Added a separate horizontal ActionPopover (⋯) to the right of the Business inbox avatar stack for inbox-level actions.
 - 2026-07-19 — Renamed “Business feed” to “Business inbox” in nav, page title, and related copy (route stays `/business-feed`).
 - 2026-07-19 — Renamed the Business inbox “Completed” section to “Done”.

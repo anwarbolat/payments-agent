@@ -152,7 +152,27 @@
   background: var(--product-shell-surface);
 }
 
-/* Ask Sage — lock the shell to the viewport; inner panes scroll, not the page */
+.product-shell__main--ask-sage > .ask-sage {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Business inbox — lock the shell to the viewport; header + sidebar stay visible */
+.product-shell:has(.product-shell__main--ask-sage) {
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.product-shell:has(.product-shell__main--ask-sage) .product-shell__column {
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* @deprecated — kept for any lingering drill-down markup */
 .product-shell--ask-sage {
   height: 100dvh;
   max-height: 100dvh;

@@ -74,13 +74,14 @@ export default function App() {
       {!isPlayground ? (
         <Routes>
           <Route element={<ProductShellLayout />}>
-            <Route index element={<SetupGuidePage />} />
-            <Route path="business-feed" element={<AskSageCopilotPage />} />
+            <Route index element={<AskSageCopilotPage />} />
+            <Route path="setup-guide" element={<SetupGuidePage />} />
+            <Route path="business-feed" element={<Navigate to="/" replace />} />
             <Route path="insights" element={<InsightsPage />} />
             <Route path="spend">
               <Route index element={<Navigate to={ROUTES.home} replace />} />
               <Route path="home" element={<Navigate to={ROUTES.home} replace />} />
-              <Route path="business-feed" element={<Navigate to="/business-feed" replace />} />
+              <Route path="business-feed" element={<Navigate to="/" replace />} />
               <Route path="banking" element={<BankAccountsPage />} />
               <Route path="banking/:accountId" element={<BankAccountPage />} />
               <Route path="customers" element={<SpendPlaceholderPage />} />
@@ -91,7 +92,7 @@ export default function App() {
               <Route path="reports" element={<SpendPlaceholderPage />} />
               <Route path="vat" element={<SpendPlaceholderPage />} />
               <Route path="settings" element={<SpendPlaceholderPage />} />
-              <Route path="ask-sage" element={<Navigate to="/business-feed" replace />} />
+              <Route path="ask-sage" element={<Navigate to="/" replace />} />
               {/* Legacy paths */}
               <Route path="vendors" element={<Navigate to="../suppliers" replace />} />
               <Route path="bill-pay" element={<Navigate to="../bills" replace />} />

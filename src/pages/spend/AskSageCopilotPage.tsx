@@ -1,6 +1,5 @@
 import { useMemo } from "react";
-import { Menu, X } from "lucide-react";
-import { useOutletContext } from "react-router-dom";
+import { X } from "lucide-react";
 import { AgentHubContent } from "../../components/agent-hub/AgentHubContent";
 import { CopilotChatMessageList } from "../../components/copilot-sidebar/CopilotChatMessageList";
 import { CopilotDataCanvas } from "../../components/copilot-sidebar/CopilotDataCanvas";
@@ -16,21 +15,13 @@ import "../../components/agent-hub/agent-hub.css";
 import "../../components/copilot-sidebar/copilot-sidebar.css";
 import "./ask-sage-copilot.css";
 
-type AskSageOutletContext = {
-  isMobileNav: boolean;
-  navOpen: boolean;
-  navId: string;
-  onToggleNav: () => void;
-};
-
 /**
  * Business inbox — Agent Hub landing with task board; drills into Copilot chat on demand.
- * Left nav (back, search, chat history) stays in ProductSidebarCopilot.
+ * Uses the standard product shell sidebar and header like any other main nav page.
  */
 export default function AskSageCopilotPage() {
   const { chat, view, taskName, taskSections, sendPrompt, startAgentHubTask, returnToHub } =
     useAskSageCopilot();
-  const { isMobileNav, navOpen, navId, onToggleNav } = useOutletContext<AskSageOutletContext>();
 
   const dataMessage =
     typeof chat.openCanvasIndex === "number" ? chat.messages[chat.openCanvasIndex] : undefined;
@@ -81,19 +72,6 @@ export default function AskSageCopilotPage() {
         showChatView && chat.isFullScreen ? " ask-sage--fullscreen" : ""
       }`}
     >
-      {isMobileNav ? (
-        <button
-          type="button"
-          className="ask-sage__menu-btn"
-          aria-label={navOpen ? "Close navigation" : "Open navigation"}
-          aria-expanded={navOpen}
-          aria-controls={navId}
-          onClick={onToggleNav}
-        >
-          <ShellIcon icon={navOpen ? X : Menu} size={18} />
-        </button>
-      ) : null}
-
       <section
         className="ask-sage__workspace"
         aria-label={showChatView ? "Ask Sage Copilot chat" : "Business inbox"}
