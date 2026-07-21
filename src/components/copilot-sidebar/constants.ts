@@ -73,3 +73,16 @@ export const POST_DISCOUNT_FOLLOW_UP_ACTIONS = [EMAIL_INVOICE_FOLLOW_UP_LABEL] a
 export const APPROVE_VAT_SUBMISSION_LABEL = "Approve submission";
 
 export const VAT_APPROVAL_FOLLOW_UP_ACTIONS = [APPROVE_VAT_SUBMISSION_LABEL] as const;
+
+/** Paying suppliers — Anderton Fuels bank-detail fraud hold */
+export const ANDERTON_FUELS_EMAIL = "accounts@andertonfuels.co.uk";
+export const ANDERTON_FUELS_PHONE = "01274 556 210";
+export const SEND_SUPPLIER_EMAIL_LABEL = "Send email";
+export const KEEP_SUPPLIER_PAYMENT_ON_HOLD_LABEL = "Keep payment on hold";
+export const UNBLOCK_SUPPLIER_PAYMENT_LABEL = "Unblock payment";
+
+export const PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS = [
+  SEND_SUPPLIER_EMAIL_LABEL,
+  KEEP_SUPPLIER_PAYMENT_ON_HOLD_LABEL,
+  UNBLOCK_SUPPLIER_PAYMENT_LABEL,
+] as const;

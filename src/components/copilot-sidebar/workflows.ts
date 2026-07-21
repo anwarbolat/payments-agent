@@ -12,12 +12,17 @@ import type {
 } from "./types";
 import type { ThreadedChoiceQuestion } from "../ChoicePicker";
 import {
+  ANDERTON_FUELS_EMAIL,
+  ANDERTON_FUELS_PHONE,
   APPLY_DISCOUNT_FOLLOW_UP_LABEL,
   CANNY_CAKES_EMAIL,
   EMAIL_INVOICE_FOLLOW_UP_LABEL,
+  KEEP_SUPPLIER_PAYMENT_ON_HOLD_LABEL,
   REMINDER_INVOICE_IDS,
   SEND_INVOICE_EMAIL_LABEL,
   SEND_INVOICE_REMINDERS_LABEL,
+  SEND_SUPPLIER_EMAIL_LABEL,
+  UNBLOCK_SUPPLIER_PAYMENT_LABEL,
   USE_CANNY_CAKES_EMAIL_LABEL,
 } from "./constants";
 import { buildInvoiceReminderEmailDraft } from "./invoiceEmailDraft";
@@ -67,7 +72,7 @@ const CANNY_CAKES_INVOICE: InvoiceDocument = {
   invoiceNumber: "SI-2847",
   issueDate: formatDDMMMYYYY(cannyCakesIssueDate),
   dueDate: formatDDMMMYYYY(cannyCakesDueDate),
-  status: "Unpaid",
+  status: "Draft",
   sentStatus: "Unsent",
   from: {
     name: "Rose & Rye Bakery Ltd",
@@ -407,6 +412,47 @@ function matchesSendInvoiceReminders(text: string) {
   );
 }
 
+function matchesPayingSuppliers(text: string) {
+  const normalized = normalizeMessage(text);
+  return (
+    normalized.includes("paying suppliers") ||
+    normalized.includes("anderton fuels") ||
+    (normalized.includes("payment hold") && normalized.includes("anderton")) ||
+    (normalized.includes("review") &&
+      normalized.includes("anderton") &&
+      normalized.includes("payment"))
+  );
+}
+
+function matchesSendSupplierEmail(text: string) {
+  const normalized = normalizeMessage(text);
+  return (
+    normalized === normalizeMessage(SEND_SUPPLIER_EMAIL_LABEL) ||
+    (normalized.includes("send") && normalized.includes("email")) ||
+    (normalized.includes("email") &&
+      (normalized.includes("verify") || normalized.includes("anderton")))
+  );
+}
+
+function matchesKeepSupplierPaymentOnHold(text: string) {
+  const normalized = normalizeMessage(text);
+  return (
+    normalized === normalizeMessage(KEEP_SUPPLIER_PAYMENT_ON_HOLD_LABEL) ||
+    (normalized.includes("keep") && normalized.includes("hold")) ||
+    (normalized.includes("don") && normalized.includes("call")) ||
+    normalized === "no"
+  );
+}
+
+function matchesUnblockSupplierPayment(text: string) {
+  const normalized = normalizeMessage(text);
+  return (
+    normalized === normalizeMessage(UNBLOCK_SUPPLIER_PAYMENT_LABEL) ||
+    (normalized.includes("unblock") && normalized.includes("payment")) ||
+    (normalized.includes("release") && normalized.includes("payment"))
+  );
+}
+
 /** Ordered workflow definitions — add steps to each array as the flows grow */
 export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
   {
@@ -435,7 +481,7 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
         opensCanvas: true,
         buildAssistantMessage: () => ({
           content:
-            "Based on the email you forwarded from Canny Cakes Ltd, I've created sales invoice SI-2847. The total is £523.14 including VAT.",
+            "Based on the email forwarded from Canny Cakes, a sales invoice (SI-2847) has been created. The total is £523.14 including VAT.",
           cardTitle: "Invoice SI-2847 created",
           cardTimestamp: formatTodayTime(16, 53),
           canvasTitle: "Sales invoice SI-2847",
@@ -579,6 +625,54 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
           businessHealth: ROSE_AND_RYE_BUSINESS_HEALTH,
           workflowId: "daily-health-brief",
           workflowStepId: "show-health-brief",
+        }),
+      },
+    ],
+  },
+  {
+    id: "paying-suppliers",
+    label: "Review the Anderton Fuels payment hold",
+    matchUserMessage: matchesPayingSuppliers,
+    steps: [
+      {
+        id: "flag-anderton-fuels-hold",
+        buildAssistantMessage: () => ({
+          content: [
+            "Anderton Fuels emailed new bank details yesterday morning. A classic impersonation pattern, and Confirmation of Payee doesn't match the new account name. Their payment has been held.",
+            "",
+            `On file: ${ANDERTON_FUELS_EMAIL} and ${ANDERTON_FUELS_PHONE}. Use these to email or ring them to verify the change, not the contact details in yesterday's email.`,
+          ].join("\n"),
+          workflowId: "paying-suppliers",
+          workflowStepId: "flag-anderton-fuels-hold",
+        }),
+      },
+      {
+        id: "send-verification-email",
+        matchUserMessage: matchesSendSupplierEmail,
+        buildAssistantMessage: () => ({
+          content: `A verification email has been sent to ${ANDERTON_FUELS_EMAIL} (the address on file, not the one in yesterday's email). Payment stays on hold until Confirmation of Payee matches their known account name.`,
+          workflowId: "paying-suppliers",
+          workflowStepId: "send-verification-email",
+        }),
+      },
+      {
+        id: "keep-on-hold",
+        matchUserMessage: matchesKeepSupplierPaymentOnHold,
+        buildAssistantMessage: () => ({
+          content:
+            "Anderton Fuels stays on hold. Payment won't be released and bank details won't be updated until it's confirmed safe to proceed.",
+          workflowId: "paying-suppliers",
+          workflowStepId: "keep-on-hold",
+        }),
+      },
+      {
+        id: "unblock-payment",
+        matchUserMessage: matchesUnblockSupplierPayment,
+        buildAssistantMessage: () => ({
+          content:
+            "Payment hold for Anderton Fuels has been removed. Bank details from yesterday's email remain unverified. Confirmation of Payee still does not match. Proceed with caution.",
+          workflowId: "paying-suppliers",
+          workflowStepId: "unblock-payment",
         }),
       },
     ],
@@ -767,6 +861,22 @@ export function buildSeededChatForWorkflow(
         stepIndex: 0,
       },
       canvasMessageIndex: 0,
+    };
+  }
+
+  if (workflowId === "paying-suppliers") {
+    const step = workflow.steps[0];
+    const assistantPayload = step.buildAssistantMessage?.(workflow.label);
+    if (!assistantPayload) {
+      return null;
+    }
+
+    return {
+      messages: [{ role: "assistant", ...assistantPayload }],
+      activeWorkflow: {
+        workflowId,
+        stepIndex: 0,
+      },
     };
   }
 

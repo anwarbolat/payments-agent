@@ -11,6 +11,7 @@ import "./agent-hub.css";
 type AgentHubContentProps = {
   onSendPrompt: (prompt: string) => void;
   onStartTask: (task: AgentHubTask) => void;
+  onToggleTaskFlag?: (taskId: string) => void;
   taskSections: AgentHubTaskSection[];
   title?: string;
   businessName?: string;
@@ -20,6 +21,7 @@ type AgentHubContentProps = {
 export function AgentHubContent({
   onSendPrompt,
   onStartTask,
+  onToggleTaskFlag,
   taskSections,
   title = PRODUCT_SHELL_BUSINESS_FEED.label,
   businessName = PRODUCT_SHELL_ORG.name,
@@ -74,7 +76,12 @@ export function AgentHubContent({
                 <div className="agent-hub-task-section__body">
                   <div className="agent-hub-task-section__list">
                     {section.tasks.map((task) => (
-                      <AgentHubTaskTile key={task.id} task={task} onStartTask={onStartTask} />
+                      <AgentHubTaskTile
+                        key={task.id}
+                        task={task}
+                        onStartTask={onStartTask}
+                        onToggleFlag={onToggleTaskFlag}
+                      />
                     ))}
                   </div>
                   {section.viewAllLabel ? (

@@ -23,7 +23,8 @@ export type CopilotWorkflowId =
   | "outstanding-invoices-last-month"
   | "create-invoice-canny-cakes"
   | "review-vat-return"
-  | "daily-health-brief";
+  | "daily-health-brief"
+  | "paying-suppliers";
 
 export type ActiveWorkflowState = {
   workflowId: CopilotWorkflowId;

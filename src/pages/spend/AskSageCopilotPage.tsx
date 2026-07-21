@@ -21,7 +21,7 @@ import "./ask-sage-copilot.css";
  * Uses the standard product shell sidebar and header like any other main nav page.
  */
 export default function AskSageCopilotPage() {
-  const { chat, view, taskName, taskSections, sendPrompt, startAgentHubTask, returnToHub } =
+  const { chat, view, taskName, taskSections, sendPrompt, startAgentHubTask, toggleAgentHubTaskFlag, returnToHub } =
     useAskSageCopilot();
 
   const dataMessage =
@@ -241,6 +241,7 @@ export default function AskSageCopilotPage() {
               taskSections={taskSections}
               onSendPrompt={sendPrompt}
               onStartTask={startAgentHubTask}
+              onToggleTaskFlag={toggleAgentHubTaskFlag}
             />
           </div>
         )}

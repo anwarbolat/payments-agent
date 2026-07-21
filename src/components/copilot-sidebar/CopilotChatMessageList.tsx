@@ -4,13 +4,25 @@ import Portrait from "carbon-react/lib/components/portrait";
 import Typography from "carbon-react/lib/components/typography";
 import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import sparkleIcon from "../../assets/sparkle-loading.png";
-import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS } from "./constants";
+import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS } from "./constants";
 import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
 import { CopilotEmailDraftCard } from "./CopilotEmailDraftCard";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import { CopilotQuickPickOverlay } from "./CopilotQuickPickOverlay";
+import { linkifyMessageContent } from "./linkifyMessageContent";
 import type { CopilotChatScenario, CopilotComposerPill, CopilotMessage, CopilotMessageSpeaker, CopilotQuickPickConfig, CopilotVariant, OpenCanvasIndex } from "./types";
+import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
+
+const COPILOT_SPEAKER: CopilotMessageSpeaker = (() => {
+  const member = AGENT_HUB_FEED_ACCESS.find((person) => person.id === "copilot");
+  return {
+    id: "copilot",
+    name: member?.name ?? "Sage Copilot",
+    src: member?.src,
+    role: member?.role ?? "AI Assistant",
+  };
+})();
 
 function MessageSpeakerLabel({ speaker }: { speaker: CopilotMessageSpeaker }) {
   const isCopilot = speaker.id === "copilot";
@@ -357,7 +369,7 @@ export function CopilotChatMessageList({
                       marginBottom={msg.cardTitle ? "12px" : 0}
                       className="sage-copilot-message__body"
                     >
-                      {msg.content}
+                      {linkifyMessageContent(msg.content)}
                     </Typography>
                     {msg.cardTitle ? (
                       <div
@@ -430,7 +442,16 @@ export function CopilotChatMessageList({
             }
 
             return (
-              <Box key={i} display="flex" flexDirection="column" alignItems="flex-start" maxWidth="85%">
+              <Box
+                key={i}
+                display="flex"
+                flexDirection="column"
+                alignItems="flex-start"
+                maxWidth="85%"
+                gap="8px"
+                className="sage-copilot-message--participant"
+              >
+                <MessageSpeakerLabel speaker={msg.speaker ?? COPILOT_SPEAKER} />
                 <div
                   style={{
                     padding: "12px 16px",
@@ -447,7 +468,7 @@ export function CopilotChatMessageList({
                     marginBottom={msg.cardTitle || msg.workflowStepId === "email-invoice-draft" ? "12px" : 0}
                     className="sage-copilot-message__body"
                   >
-                    {msg.content}
+                    {linkifyMessageContent(msg.content)}
                   </Typography>
                   {msg.workflowStepId === "email-invoice-draft" ? (
                     <CopilotEmailDraftCard messages={messages} onSend={onSend} />
@@ -542,6 +563,29 @@ export function CopilotChatMessageList({
                             onSend(APPLY_DISCOUNT_FOLLOW_UP_LABEL);
                           }
                         }}
+                        aria-label={label}
+                      >
+                        {label}
+                      </ButtonNext>
+                    ))}
+                  </Box>
+                ) : null}
+                {msg.workflowStepId === "flag-anderton-fuels-hold" &&
+                !messages.slice(i + 1).some((m) => m.role === "user") ? (
+                  <Box
+                    className="sage-copilot-invoice-follow-up-actions"
+                    display="flex"
+                    flexWrap="wrap"
+                    role="group"
+                    aria-label="Supplier payment hold actions"
+                  >
+                    {PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS.map((label) => (
+                      <ButtonNext
+                        key={label}
+                        variant="default"
+                        variantType="secondary"
+                        size="small"
+                        onClick={() => onSend(label)}
                         aria-label={label}
                       >
                         {label}

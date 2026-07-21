@@ -232,7 +232,7 @@
   margin: 0;
 }
 
-/* Feed access — stacked avatars + separate ActionPopover for inbox actions */
+/* Feed access — stacked connector marks + separate ActionPopover for inbox actions */
 .agent-hub-feed-access {
   --agent-hub-feed-avatar-ease: cubic-bezier(0.25, 1, 0.5, 1);
   --agent-hub-feed-avatar-fan: var(--spacing100);
@@ -254,7 +254,7 @@
   border-radius: 50%;
   background: transparent;
   color: var(--colorsUtilityYin090);
-  cursor: default;
+  cursor: pointer;
   line-height: 0;
 }
 
@@ -352,21 +352,51 @@
   color: var(--colorsUtilityYin065);
 }
 
-/* Copilot mark — black disc with a smaller gradient logo */
-.agent-hub-feed-access__portrait--copilot {
+/* Connector brand marks — fill the circle edge-to-edge (no Carbon profile stroke) */
+.agent-hub-feed-access__portrait--connector {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  background-color: var(--colorsUtilityYin100, #000000) !important;
-  border-color: var(--colorsUtilityYin100, #000000) !important;
-  color: var(--colorsUtilityYang100);
+  overflow: hidden;
+  border: none !important;
+  background-color: var(--colorsUtilityYang100) !important;
 }
 
-.agent-hub-feed-access__portrait--copilot img {
-  width: 58% !important;
-  height: 58% !important;
+.agent-hub-feed-access__portrait--connector img {
+  width: 100% !important;
+  height: 100% !important;
   min-width: 0 !important;
   max-width: none !important;
+  object-fit: cover;
+}
+
+/* Monzo mark — keep navy disc; no crop so the M stays proportioned */
+.agent-hub-feed-access__portrait--monzo {
+  background-color: #14233c !important;
+}
+
+.agent-hub-feed-access__portrait--monzo img {
+  transform: scale(0.82);
+  object-fit: contain;
+}
+
+/* Gmail mark — keep white disc; no crop so the M stays proportioned */
+.agent-hub-feed-access__portrait--gmail {
+  background-color: var(--colorsUtilityYang100) !important;
+}
+
+.agent-hub-feed-access__portrait--gmail img {
+  transform: none;
+  object-fit: contain;
+}
+
+/* HMRC mark — crown on white disc; contain so it stays proportioned without the ring */
+.agent-hub-feed-access__portrait--hmrc {
+  background-color: var(--colorsUtilityYang100) !important;
+}
+
+.agent-hub-feed-access__portrait--hmrc img {
+  transform: none;
   object-fit: contain;
 }
 
@@ -400,7 +430,7 @@
     animation-delay: 160ms;
   }
 
-  /* Hover: fan the stack so each face peeks out */
+  /* Hover: fan the stack so each connector peeks out */
   .agent-hub-feed-access__stack:hover .agent-hub-feed-access__avatar:nth-child(1) {
     transform: translateX(calc(var(--agent-hub-feed-avatar-fan) * -1)) scale(1.04);
   }
@@ -539,7 +569,7 @@
   gap: var(--spacing400);
   width: 100%;
   min-width: 0;
-  margin-top: var(--spacing600);
+  margin-top: var(--spacing400);
 }
 
 .agent-hub-tasks {
@@ -563,11 +593,25 @@
   padding-inline: var(--spacing150);
 }
 
+.agent-hub-task-section--flagged .agent-hub-task-section__list,
+.agent-hub-task-section--today .agent-hub-task-section__list,
+.agent-hub-task-section--yesterday .agent-hub-task-section__list,
+.agent-hub-task-section--last-week .agent-hub-task-section__list,
+.agent-hub-task-section--this-month .agent-hub-task-section__list,
+.agent-hub-task-section--last-month .agent-hub-task-section__list,
+.agent-hub-task-section--inbox .agent-hub-task-section__list,
 .agent-hub-task-section--requires-attention .agent-hub-task-section__list,
 .agent-hub-task-section--completed .agent-hub-task-section__list {
   gap: 0;
 }
 
+.agent-hub-task-section--flagged .agent-hub-task-tile,
+.agent-hub-task-section--today .agent-hub-task-tile,
+.agent-hub-task-section--yesterday .agent-hub-task-tile,
+.agent-hub-task-section--last-week .agent-hub-task-tile,
+.agent-hub-task-section--this-month .agent-hub-task-tile,
+.agent-hub-task-section--last-month .agent-hub-task-tile,
+.agent-hub-task-section--inbox .agent-hub-task-tile,
 .agent-hub-task-section--requires-attention .agent-hub-task-tile,
 .agent-hub-task-section--completed .agent-hub-task-tile {
   background: transparent;
@@ -577,6 +621,13 @@
   border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor075);
 }
 
+.agent-hub-task-section--flagged .agent-hub-task-tile + .agent-hub-task-tile,
+.agent-hub-task-section--today .agent-hub-task-tile + .agent-hub-task-tile,
+.agent-hub-task-section--yesterday .agent-hub-task-tile + .agent-hub-task-tile,
+.agent-hub-task-section--last-week .agent-hub-task-tile + .agent-hub-task-tile,
+.agent-hub-task-section--this-month .agent-hub-task-tile + .agent-hub-task-tile,
+.agent-hub-task-section--last-month .agent-hub-task-tile + .agent-hub-task-tile,
+.agent-hub-task-section--inbox .agent-hub-task-tile + .agent-hub-task-tile,
 .agent-hub-task-section--requires-attention .agent-hub-task-tile + .agent-hub-task-tile,
 .agent-hub-task-section--completed .agent-hub-task-tile + .agent-hub-task-tile {
   /* Collapse stacked strokes so adjacent tasks share one divider */
@@ -672,8 +723,8 @@ h2.agent-hub-task-section__title[data-component="typography"] {
 
 .agent-hub-task-tile__main {
   display: flex;
-  align-items: flex-start;
-  gap: var(--spacing100);
+  align-items: center;
+  gap: var(--spacing150);
   min-width: 0;
   flex: 1;
 }
@@ -718,15 +769,21 @@ h2.agent-hub-task-section__title[data-component="typography"] {
   color: var(--colorsUtilityYin090);
 }
 
+/* Same width as the orange dot so rows without one keep title/preview aligned */
+.agent-hub-task-tile__leading {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing100);
+  min-height: var(--spacing100);
+}
+
 /* Matches homepage nav badge orange (--product-shell-badge / Caution 500) */
 .agent-hub-task-tile__notification-dot {
   flex-shrink: 0;
   width: var(--spacing100);
   height: var(--spacing100);
-  /* Centre on the title line (body size × 125% leading) */
-  margin-top: calc(
-    (var(--agent-hub-type-body-size) * 1.25 - var(--spacing100)) / 2
-  );
   border-radius: var(--borderRadiusCircle);
   background: var(--product-shell-badge, var(--colorsSemanticCaution500));
 }

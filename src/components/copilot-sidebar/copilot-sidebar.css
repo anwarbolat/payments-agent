@@ -538,6 +538,17 @@
   word-wrap: break-word;
   text-align: center;
   color: var(--colorsUtilityYin100);
+  font-size: var(--fontSizes025);
+  line-height: var(--lineHeights500);
+}
+
+/* Carbon Link often sets its own size — keep Privacy notice at 12px with the body */
+.sage-copilot-disclaimer a,
+.sage-copilot-disclaimer [data-component="link"],
+.sage-copilot-disclaimer [data-component="link"] a,
+.sage-copilot-disclaimer .privacy-link-wrapper a {
+  font-size: var(--fontSizes025) !important;
+  line-height: inherit;
 }
 
 .privacy-link-wrapper {
@@ -1680,6 +1691,12 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-message__body {
   white-space: pre-wrap;
+}
+
+.sage-copilot-message__body .sage-copilot-message__contact-link,
+.sage-copilot-message__body .sage-copilot-message__contact-link a {
+  font-size: inherit;
+  font-weight: var(--fontWeights500, 500);
 }
 
 /* Full-bleed document — fills the canvas body edge-to-edge (VAT return) */

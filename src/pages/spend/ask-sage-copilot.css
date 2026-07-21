@@ -335,10 +335,21 @@
 }
 
 .ask-sage__agent-hub {
-  padding-top: var(--spacing500);
-  padding-right: 0;
-  padding-bottom: var(--spacing500);
-  padding-left: 0;
+  padding-block: var(--spacing500);
+  /* Keep side inset so content isn’t flush on narrow main columns; composer still full-bleeds via cqw */
+  padding-inline: var(--spacing500);
+}
+
+@media (max-width: 1100px) {
+  .ask-sage__agent-hub {
+    padding-inline: var(--spacing300);
+  }
+}
+
+@media (max-width: 900px) {
+  .ask-sage__agent-hub {
+    padding-inline: var(--spacing200);
+  }
 }
 
 /* Slightest lift on the hub composer — page-only; keep Carbon focus-ring slots */
@@ -359,7 +370,7 @@
 }
 
 .ask-sage__chat-row {
-  --ask-sage-chat-max-width: 680px;
+  --ask-sage-chat-max-width: 48rem;
 
   display: flex;
   flex-direction: row;
@@ -394,6 +405,14 @@
   width: 100%;
   margin-inline: auto;
   box-sizing: border-box;
+}
+
+/* Full chat (no canvas): keep disclaimer + Privacy notice on a single line */
+.ask-sage__chat-row:not(.ask-sage__chat-row--with-canvas) .sage-copilot-disclaimer p {
+  white-space: nowrap;
+  margin-inline: 0;
+  overflow-wrap: normal;
+  word-wrap: normal;
 }
 
 /* Chat + canvas share one viewport-tall row; only inner logs/panels scroll */

@@ -2,12 +2,18 @@
 
 import type { CopilotWorkflowId } from "../components/copilot-sidebar/types";
 import {
+  ANDERTON_FUELS_EMAIL,
+  ANDERTON_FUELS_PHONE,
+} from "../components/copilot-sidebar/constants";
+import {
+  formatClockTime,
   formatDDMMM,
   formatMonthNameLong,
   formatMonthRangeShort,
   mockDayInMonth,
   mockDaysAgo,
   mockLabelDateShort,
+  mockNow,
   MOCK_MONTH,
   MOCK_VAT_PERIOD_LABEL,
   MOCK_VAT_PERIOD_TITLE,
@@ -30,7 +36,10 @@ export type AgentHubFeedAccessMember = {
   role: string;
 };
 
-/** People and agents with access to this Business inbox */
+/**
+ * People and agents used in Copilot conversation speakers.
+ * The hub header stack shows connectors instead — see AGENT_HUB_FEED_CONNECTORS.
+ */
 export const AGENT_HUB_FEED_ACCESS: AgentHubFeedAccessMember[] = [
   {
     id: "kyle-mayne",
@@ -54,6 +63,48 @@ export const AGENT_HUB_FEED_ACCESS: AgentHubFeedAccessMember[] = [
   },
 ];
 
+/** Connected services shown as the hub header icon stack */
+export type AgentHubFeedConnector = {
+  id: string;
+  /** Accessible name for the connector */
+  label: string;
+  /** Tooltip copy shown on hover */
+  tooltip: string;
+  /** Brand mark in public/connectors/ */
+  src: string;
+  /** Short category for the Connections settings page */
+  category: string;
+  /** Account / mailbox detail shown on Connections */
+  detail: string;
+};
+
+export const AGENT_HUB_FEED_CONNECTORS: AgentHubFeedConnector[] = [
+  {
+    id: "gmail",
+    label: "Gmail",
+    tooltip: "kyle.roseandrye@gmail.com",
+    src: "/connectors/gmail.png",
+    category: "Email",
+    detail: "kyle.roseandrye@gmail.com",
+  },
+  {
+    id: "monzo",
+    label: "Monzo",
+    tooltip: "Monzo business bank account connected",
+    src: "/connectors/monzo.png",
+    category: "Business bank account",
+    detail: "Monzo Business · ··4821",
+  },
+  {
+    id: "hmrc",
+    label: "HMRC",
+    tooltip: "HMRC Connected",
+    src: "/connectors/hmrc.png",
+    category: "Making Tax Digital",
+    detail: "VAT return filing",
+  },
+];
+
 /** Icon keys for inbox connectors — mapped to Lucide in AgentHubConnectors */
 export type AgentHubConnectorIcon = "mail" | "landmark" | "credit-card";
 
@@ -68,9 +119,9 @@ export type AgentHubConnector = {
 /** Data sources that feed the Business inbox */
 export const AGENT_HUB_CONNECTORS: AgentHubConnector[] = [
   {
-    id: "outlook",
-    label: "Outlook",
-    detail: "kyle@roseandrye.co.uk",
+    id: "gmail",
+    label: "Gmail",
+    detail: "kyle.roseandrye@gmail.com",
     icon: "mail",
   },
   {
@@ -90,6 +141,7 @@ export const AGENT_HUB_CONNECTORS: AgentHubConnector[] = [
 export type AgentHubTask = {
   id: string;
   title: string;
+  /** Right-hand stamp: clock time for Today (`formatClockTime`), DD MMM for older */
   timestamp: string;
   /**
    * PROTOTYPE: last line from the related Copilot conversation — keyed to the
@@ -97,6 +149,13 @@ export type AgentHubTask = {
    */
   lastMessage: string;
   status: AgentHubTaskStatus;
+  /** PROTOTYPE: pinned into the Flagged section above time buckets */
+  flagged?: boolean;
+  /**
+   * Days before today — drives Today / Yesterday / Last week / This month / Last month.
+   * Prefer this over parsing the display timestamp.
+   */
+  daysAgo?: number;
   /** PROTOTYPE: opens Copilot with this prompt when the task title is clicked */
   workflowPrompt?: string;
   /** PROTOTYPE: resume Copilot mid-workflow instead of auto-sending the prompt */
@@ -113,11 +172,16 @@ export type AgentHubTaskSection = {
   viewAllPath?: string;
 };
 
-/** Daily business brief task — completes when opened then closed from the feed */
+/** Daily business brief task id (still used for seeded workflow lookup) */
 export const DAILY_HEALTH_BRIEF_TASK_ID = "task-1";
 
-export const AGENT_HUB_ATTENTION_SECTION_ID = "requires-attention";
-export const AGENT_HUB_COMPLETED_SECTION_ID = "completed";
+/** Single merged inbox list (attention + reviewed) */
+export const AGENT_HUB_INBOX_SECTION_ID = "inbox";
+
+/** @deprecated Use AGENT_HUB_INBOX_SECTION_ID — kept for any lingering imports */
+export const AGENT_HUB_ATTENTION_SECTION_ID = AGENT_HUB_INBOX_SECTION_ID;
+/** @deprecated Use AGENT_HUB_INBOX_SECTION_ID */
+export const AGENT_HUB_COMPLETED_SECTION_ID = AGENT_HUB_INBOX_SECTION_ID;
 
 /** Fresh copy of the feed sections for session state */
 export function cloneAgentHubTaskSections(
@@ -129,48 +193,123 @@ export function cloneAgentHubTaskSections(
   }));
 }
 
-/** Count of To review tasks — drives the Business inbox nav badge */
+/** Count of new (attention) tasks — drives the Business inbox nav badge */
 export function countAgentHubAttentionTasks(sections: AgentHubTaskSection[]): number {
-  return (
-    sections.find((section) => section.id === AGENT_HUB_ATTENTION_SECTION_ID)?.tasks.length ?? 0
+  return sections.reduce(
+    (count, section) =>
+      count + section.tasks.filter((task) => task.status === "attention").length,
+    0,
   );
 }
 
 /**
- * Move a To review task into Recents (top of the list).
- * No-op if the task is not currently in To review.
+ * Clear the orange “new” indicator after a chat is opened and the user returns.
+ * Keeps the item in the merged list; only flips status from attention → completed.
  */
 export function completeAgentHubTask(
   sections: AgentHubTaskSection[],
   taskId: string,
 ): AgentHubTaskSection[] {
-  const attention = sections.find((section) => section.id === AGENT_HUB_ATTENTION_SECTION_ID);
-  const task = attention?.tasks.find((item) => item.id === taskId);
-  if (!task) {
-    return sections;
+  return sections.map((section) => ({
+    ...section,
+    tasks: section.tasks.map((task) =>
+      task.id === taskId && task.status === "attention"
+        ? { ...task, status: "completed" }
+        : task,
+    ),
+  }));
+}
+
+/** Toggle Flagged — item moves between Flagged and time buckets in the display sections. */
+export function toggleAgentHubTaskFlag(
+  sections: AgentHubTaskSection[],
+  taskId: string,
+): AgentHubTaskSection[] {
+  return sections.map((section) => ({
+    ...section,
+    tasks: section.tasks.map((task) =>
+      task.id === taskId ? { ...task, flagged: !task.flagged } : task,
+    ),
+  }));
+}
+
+const AGENT_HUB_TIME_BUCKETS = [
+  { id: "today", title: "Today" },
+  { id: "yesterday", title: "Yesterday" },
+  { id: "last-week", title: "Last week" },
+  { id: "this-month", title: "This month" },
+  { id: "last-month", title: "Last month" },
+] as const;
+
+type AgentHubTimeBucketId = (typeof AGENT_HUB_TIME_BUCKETS)[number]["id"];
+
+/** Map a task’s daysAgo into a time-bucket id (or null if older than last month). */
+export function getAgentHubTimeBucketId(task: AgentHubTask): AgentHubTimeBucketId | null {
+  const daysAgo = task.daysAgo ?? 0;
+  if (daysAgo <= 0) return "today";
+  if (daysAgo === 1) return "yesterday";
+  if (daysAgo <= 7) return "last-week";
+
+  const date = mockDaysAgo(daysAgo);
+  const now = mockNow();
+
+  if (
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth()
+  ) {
+    return "this-month";
   }
 
-  const completedTask: AgentHubTask = {
-    ...task,
-    status: "completed",
-    timestamp: formatDDMMM(mockDaysAgo(0)),
-  };
+  const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  if (
+    date.getFullYear() === lastMonth.getFullYear() &&
+    date.getMonth() === lastMonth.getMonth()
+  ) {
+    return "last-month";
+  }
 
-  return sections.map((section) => {
-    if (section.id === AGENT_HUB_ATTENTION_SECTION_ID) {
-      return {
-        ...section,
-        tasks: section.tasks.filter((item) => item.id !== taskId),
-      };
-    }
-    if (section.id === AGENT_HUB_COMPLETED_SECTION_ID) {
-      return {
-        ...section,
-        tasks: [completedTask, ...section.tasks.filter((item) => item.id !== taskId)],
-      };
-    }
-    return section;
-  });
+  return null;
+}
+
+/** Calendar date for a task (DD MMM) — used in Flagged instead of clock time */
+export function getAgentHubTaskDateLabel(task: AgentHubTask): string {
+  return formatDDMMM(mockDaysAgo(task.daysAgo ?? 0));
+}
+
+/**
+ * Split stored tasks into Flagged (only when non-empty) + time buckets
+ * (Today → Last month). Empty buckets are omitted.
+ */
+export function buildAgentHubDisplaySections(
+  sections: AgentHubTaskSection[],
+): AgentHubTaskSection[] {
+  const allTasks = sections.flatMap((section) => section.tasks);
+  const flaggedTasks = allTasks.filter((task) => task.flagged);
+  const unflaggedTasks = allTasks.filter((task) => !task.flagged);
+
+  const display: AgentHubTaskSection[] = [];
+
+  if (flaggedTasks.length > 0) {
+    display.push({
+      id: "flagged",
+      title: "Flagged",
+      tasks: flaggedTasks,
+    });
+  }
+
+  for (const bucket of AGENT_HUB_TIME_BUCKETS) {
+    const tasks = unflaggedTasks.filter(
+      (task) => getAgentHubTimeBucketId(task) === bucket.id,
+    );
+    if (tasks.length === 0) continue;
+    display.push({
+      id: bucket.id,
+      title: bucket.title,
+      tasks,
+    });
+  }
+
+  return display;
 }
 
 export type AgentHubCapabilityStatus = "running" | "attention" | "ready" | "paused";
@@ -290,13 +429,29 @@ export const AGENT_HUB_CHAT_HISTORY: AgentHubChatHistoryItem[] = [
 
 export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
   {
-    id: "requires-attention",
-    title: "To review",
+    id: "inbox",
+    title: "Inbox",
     tasks: [
+      {
+        id: "task-paying-suppliers",
+        title: "Anderton Fuels payment held: verify bank details",
+        timestamp: formatDDMMM(mockDaysAgo(1)),
+        daysAgo: 1,
+        lastMessage: [
+          "Anderton Fuels emailed new bank details yesterday morning. A classic impersonation pattern, and Confirmation of Payee doesn't match the new account name. Their payment has been held.",
+          "",
+          `On file: ${ANDERTON_FUELS_EMAIL} and ${ANDERTON_FUELS_PHONE}. Use these to email or ring them to verify the change, not the contact details in yesterday's email.`,
+        ].join("\n"),
+        status: "attention",
+        workflowPrompt: "Review the Anderton Fuels payment hold",
+        seededWorkflowId: "paying-suppliers",
+      },
       {
         id: "task-1",
         title: `Daily business brief · ${BUSINESS_HEALTH_BRIEF_DATE_SHORT}`,
-        timestamp: BUSINESS_HEALTH_BRIEF_DATE_SHORT,
+        // Today bucket: show clock time on the right, not a date
+        timestamp: formatClockTime(8, 15),
+        daysAgo: 0,
         lastMessage:
           "Cash is healthy and today’s take is strong, but three overdue invoices need chasing and the VAT return is still waiting on your approval.",
         status: "attention",
@@ -304,9 +459,21 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         seededWorkflowId: "daily-health-brief",
       },
       {
+        id: "task-canny-cakes-invoice",
+        title: "Sales invoice for Canny Cakes Ltd for £523.14",
+        timestamp: formatClockTime(16, 53),
+        daysAgo: 0,
+        lastMessage:
+          "Based on the email forwarded from Canny Cakes, a sales invoice (SI-2847) has been created. The total is £523.14 including VAT.",
+        status: "attention",
+        workflowPrompt: "Create an invoice to Canny Cakes",
+        seededWorkflowId: "create-invoice-canny-cakes",
+      },
+      {
         id: "task-2",
         title: MOCK_VAT_PERIOD_TITLE,
         timestamp: formatDDMMM(mockDaysAgo(1)),
+        daysAgo: 1,
         lastMessage:
           "Kyle, are you happy for me to submit this VAT return to HMRC? Do you approve?",
         status: "attention",
@@ -314,27 +481,10 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         seededWorkflowId: "review-vat-return",
       },
       {
-        id: "task-canny-cakes-invoice",
-        title: "Sales invoice for Canny Cakes Ltd for £523.14",
-        timestamp: formatDDMMM(mockDaysAgo(0)),
-        lastMessage:
-          "Based on the email you forwarded from Canny Cakes Ltd, I've created sales invoice SI-2847. The total is £523.14 including VAT.",
-        status: "attention",
-        workflowPrompt: "Create an invoice to Canny Cakes",
-        seededWorkflowId: "create-invoice-canny-cakes",
-      },
-    ],
-  },
-  {
-    id: "completed",
-    title: "Recent",
-    viewAllLabel: "View all done",
-    viewAllPath: "#",
-    tasks: [
-      {
         id: "task-4",
         title: "16 bank transactions processed",
         timestamp: formatDDMMM(mockDaysAgo(1)),
+        daysAgo: 1,
         lastMessage: "All 16 transactions are matched and posted to your books.",
         status: "completed",
       },
@@ -342,48 +492,61 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         id: "task-5",
         title: "4 overdue reminders sent",
         timestamp: formatDDMMM(mockDaysAgo(1)),
+        daysAgo: 1,
         lastMessage: "I've sent payment reminders for the 4 overdue invoices.",
         status: "completed",
       },
       {
         id: "task-6",
         title: `VAT return submitted for ${MOCK_VAT_PERIOD_LABEL}`,
-        timestamp: formatDDMMM(mockDaysAgo(2)),
+        timestamp: formatDDMMM(mockDaysAgo(3)),
+        daysAgo: 3,
         lastMessage: `Your VAT return for ${MOCK_VAT_PERIOD_LABEL} has been submitted to HMRC.`,
         status: "completed",
       },
       {
         id: "task-7",
         title: "Supplier payment run approved for £18,420.60",
-        timestamp: formatDDMMM(mockDaysAgo(2)),
+        timestamp: formatDDMMM(mockDaysAgo(4)),
+        daysAgo: 4,
         lastMessage: "Payment run approved. £18,420.60 will leave your account shortly.",
         status: "completed",
       },
       {
         id: "task-8",
         title: `Payroll FPS filed for 14 employees — ${formatMonthNameLong(MOCK_MONTH.lastMonth)}`,
-        timestamp: formatDDMMM(mockDaysAgo(3)),
+        timestamp: formatDDMMM(mockDaysAgo(6)),
+        daysAgo: 6,
         lastMessage: `FPS filed successfully for 14 employees for ${formatMonthNameLong(MOCK_MONTH.lastMonth)}.`,
         status: "completed",
       },
       {
         id: "task-9",
         title: "Pension contributions uploaded to NEST",
-        timestamp: formatDDMMM(mockDaysAgo(4)),
+        timestamp: formatDDMMM(mockDaysAgo(12)),
+        daysAgo: 12,
         lastMessage: "Pension contributions have been uploaded to NEST.",
         status: "completed",
       },
       {
         id: "task-10",
-        title: `Bank reconciliation completed for ${formatMonthNameLong(MOCK_MONTH.lastMonth)}`,
-        timestamp: formatDDMMM(mockDaysAgo(5)),
-        lastMessage: `Bank reconciliation for ${formatMonthNameLong(MOCK_MONTH.lastMonth)} is complete.`,
+        title: `Bank reconciliation completed for ${formatMonthNameLong(MOCK_MONTH.current)}`,
+        timestamp: formatDDMMM(mockDaysAgo(16)),
+        daysAgo: 16,
+        lastMessage: `Bank reconciliation for ${formatMonthNameLong(MOCK_MONTH.current)} is complete.`,
         status: "completed",
       },
       {
         id: "task-11",
         title: "P60s published to employee portal for 14 staff",
-        timestamp: formatDDMMM(mockDaysAgo(6)),
+        timestamp: formatDDMMM(mockDayInMonth(MOCK_MONTH.lastMonth, 18)),
+        daysAgo: (() => {
+          const date = mockDayInMonth(MOCK_MONTH.lastMonth, 18);
+          const today = mockDaysAgo(0);
+          return Math.round(
+            (today.getTime() - date.getTime()) / (1000 * 60 * 60 * 24),
+          );
+        })(),
         lastMessage: "P60s are now available in the employee portal for all 14 staff.",
         status: "completed",
       },

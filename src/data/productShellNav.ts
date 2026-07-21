@@ -148,16 +148,16 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
     label: "Sales",
     items: [
       {
-        id: "customers",
-        label: "Customers",
-        path: "/spend/customers",
-        icon: Users,
-      },
-      {
         id: "invoices",
         label: "Invoices",
         path: "/spend/invoices",
         icon: FileText,
+      },
+      {
+        id: "customers",
+        label: "Customers",
+        path: "/spend/customers",
+        icon: Users,
       },
     ],
   },
@@ -190,12 +190,6 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
     label: "Payroll",
     items: [
       {
-        id: "employees",
-        label: "Employees",
-        path: "/spend/employees",
-        icon: Contact,
-      },
-      {
         id: "pay-runs",
         label: "Pay runs",
         path: "/spend/pay-runs",
@@ -212,6 +206,12 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
         label: "Pensions",
         path: "/spend/pensions",
         icon: PiggyBank,
+      },
+      {
+        id: "employees",
+        label: "Employees",
+        path: "/spend/employees",
+        icon: Contact,
       },
     ],
   },
@@ -262,9 +262,9 @@ export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
         icon: ShieldCheck,
       },
       {
-        id: "connected-apps",
-        label: "Connected apps",
-        path: "/settings/connected-apps",
+        id: "connections",
+        label: "Connections",
+        path: "/settings/connections",
         icon: Plug,
       },
     ],
@@ -365,6 +365,8 @@ export const PRODUCT_SHELL_ROUTES = {
   settings: "/spend/settings",
   /** Account & settings drill-down (from the org menu). */
   accountSettings: "/settings",
+  /** Connected services (Gmail, banks, HMRC, etc.). */
+  connections: "/settings/connections",
   /** @deprecated Use settings. */
   business: "/spend/settings",
   /** @deprecated Use businessFeed — kept for legacy links. */

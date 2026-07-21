@@ -13,10 +13,11 @@ import {
 } from "../../context/AskSageCopilotContext";
 import {
   AGENT_HUB_TASK_SECTIONS,
+  buildAgentHubDisplaySections,
   cloneAgentHubTaskSections,
   completeAgentHubTask,
   countAgentHubAttentionTasks,
-  DAILY_HEALTH_BRIEF_TASK_ID,
+  toggleAgentHubTaskFlag as toggleTaskFlagInSections,
   type AgentHubTask,
 } from "../../data/agentHubData";
 import { ASK_SAGE_CHAT_HISTORY } from "../../data/askSageCopilotData";
@@ -42,7 +43,7 @@ export function AskSageCopilotProvider({
   const [taskSections, setTaskSections] = useState(() =>
     cloneAgentHubTaskSections(AGENT_HUB_TASK_SECTIONS),
   );
-  /** PROTOTYPE: task id to complete when the user closes the brief and returns to the feed */
+  /** PROTOTYPE: attention task id to clear (orange dot) when the user returns to the hub */
   const pendingCompleteTaskIdRef = useRef<string | null>(null);
   /** PROTOTYPE: chat to open once Business inbox becomes active (e.g. from Universal search). */
   const pendingExistingChatIdRef = useRef<string | null>(null);
@@ -53,6 +54,11 @@ export function AskSageCopilotProvider({
     [taskSections],
   );
 
+  const displayTaskSections = useMemo(
+    () => buildAgentHubDisplaySections(taskSections),
+    [taskSections],
+  );
+
   const completePendingTask = useCallback(() => {
     const taskId = pendingCompleteTaskIdRef.current;
     if (!taskId) {
@@ -60,6 +66,10 @@ export function AskSageCopilotProvider({
     }
     pendingCompleteTaskIdRef.current = null;
     setTaskSections((previous) => completeAgentHubTask(previous, taskId));
+  }, []);
+
+  const toggleAgentHubTaskFlag = useCallback((taskId: string) => {
+    setTaskSections((previous) => toggleTaskFlagInSections(previous, taskId));
   }, []);
 
   const applyPrompt = useCallback(
@@ -141,11 +151,9 @@ export function AskSageCopilotProvider({
       const starterQuestion =
         task.workflowPrompt ?? `Show me details for ${task.title}`;
 
-      // PROTOTYPE: daily business brief completes when opened then closed (return to hub)
+      // PROTOTYPE: any new (attention) item clears its orange dot when opened then closed
       pendingCompleteTaskIdRef.current =
-        task.id === DAILY_HEALTH_BRIEF_TASK_ID && task.status === "attention"
-          ? task.id
-          : null;
+        task.status === "attention" ? task.id : null;
 
       clearChat();
       setSelectedId(null);
@@ -215,12 +223,13 @@ export function AskSageCopilotProvider({
       view,
       taskName,
       selectedId,
-      taskSections,
+      taskSections: displayTaskSections,
       businessFeedBadgeCount,
       applyPrompt,
       sendPrompt,
       openExistingChat,
       startAgentHubTask,
+      toggleAgentHubTaskFlag,
       returnToHub,
       clearSelection,
     }),
@@ -229,12 +238,13 @@ export function AskSageCopilotProvider({
       view,
       taskName,
       selectedId,
-      taskSections,
+      displayTaskSections,
       businessFeedBadgeCount,
       applyPrompt,
       sendPrompt,
       openExistingChat,
       startAgentHubTask,
+      toggleAgentHubTaskFlag,
       returnToHub,
       clearSelection,
     ],

@@ -131,12 +131,17 @@ export function formatMonthRangeLong(startMonthOffset: number, endMonthOffset: n
   return `${startLabel} ${start.getFullYear()} to ${endLabel}`;
 }
 
-/** Today, 4:49 p.m. */
-export function formatTodayTime(hours: number, minutes: number): string {
+/** 4:49 p.m. — clock time only (e.g. Business inbox Today rows) */
+export function formatClockTime(hours: number, minutes: number): string {
   const period = hours >= 12 ? "p.m." : "a.m.";
   const hour12 = hours % 12 || 12;
   const minuteLabel = minutes.toString().padStart(2, "0");
-  return `Today, ${hour12}:${minuteLabel} ${period}`;
+  return `${hour12}:${minuteLabel} ${period}`;
+}
+
+/** Today, 4:49 p.m. */
+export function formatTodayTime(hours: number, minutes: number): string {
+  return `Today, ${formatClockTime(hours, minutes)}`;
 }
 
 /** DD/MM/YYYY for a day within a relative month */

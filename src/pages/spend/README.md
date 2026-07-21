@@ -58,6 +58,15 @@ Every sidebar area has at least one destination. Overview shortcuts (Business in
 
 ## Change log
 
+- 2026-07-21 — Flagged items always show a calendar date on the right; Today (unflagged) still shows clock time.
+- 2026-07-21 — Today inbox rows show clock time on the right (e.g. 8:15 a.m.); older buckets keep DD MMM dates.
+- 2026-07-21 — Replaced Recent with time dividers (Today, Yesterday, Last week, This month, Last month); empty buckets stay hidden. Flagged still sits above when present.
+- 2026-07-21 — Added Flag / Remove flag on Recent items; Flagged section appears above Recent only when it has items (same list style as former To review).
+- 2026-07-21 — Merged To review and Recent into one Recent list; orange dots mark new items and clear when a chat is opened then closed.
+- 2026-07-21 — Added Paying suppliers (Anderton Fuels payment hold) as a To review task and recent chat that opens a seeded fraud-hold conversation.
+- 2026-07-21 — Replaced Outlook with Gmail as the email connector in the Business inbox stack and Connections settings.
+- 2026-07-21 — Connector stack opens Personal → Connections settings; renamed Connected apps to Connections and listed Outlook, Monzo, and HMRC.
+- 2026-07-21 — Replaced Business inbox header people avatars with connector brand marks (Outlook, Monzo, HMRC) and tooltips for mailbox, bank connection, and HMRC.
 - 2026-07-20 — Hid the Connected sources strip under the Business inbox composer for now.
 - 2026-07-20 — Show connected inbox sources (Outlook, bank accounts, Stripe) under the Business inbox composer.
 - 2026-07-20 — Removed the “Sage Copilot” heading above Business inbox, Insights, and Pulse in the sidebar.

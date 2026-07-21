@@ -31,6 +31,7 @@ import BillsPage from "./pages/spend/BillsPage";
 import BankAccountPage from "./pages/spend/BankAccountPage";
 import BankAccountsPage from "./pages/spend/BankAccountsPage";
 import SettingsPage from "./pages/settings/SettingsPage";
+import ConnectionsPage from "./pages/settings/ConnectionsPage";
 
 export const ROUTES = {
   home: PRODUCT_SHELL_ROUTES.home,
@@ -83,6 +84,11 @@ export default function App() {
             <Route path="pulse" element={<PulsePage />} />
             <Route path="settings">
               <Route index element={<Navigate to="/settings/preferences" replace />} />
+              <Route path="connections" element={<ConnectionsPage />} />
+              <Route
+                path="connected-apps"
+                element={<Navigate to="/settings/connections" replace />}
+              />
               <Route path=":section" element={<SettingsPage />} />
             </Route>
             <Route path="spend">

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   ActionPopover,
   ActionPopoverItem,
@@ -6,21 +7,10 @@ import {
 import Icon from "carbon-react/lib/components/icon";
 import Portrait from "carbon-react/lib/components/portrait";
 import Tooltip from "carbon-react/lib/components/tooltip";
-import { Bell, Settings2, Users, type LucideIcon } from "lucide-react";
-import {
-  AGENT_HUB_FEED_ACCESS,
-  type AgentHubFeedAccessMember,
-} from "../../data/agentHubData";
+import { Bell, Inbox, Settings2, type LucideIcon } from "lucide-react";
+import { AGENT_HUB_FEED_CONNECTORS } from "../../data/agentHubData";
+import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import ShellIcon from "../product-shell/ShellIcon";
-
-function memberPortraitClassName(member: AgentHubFeedAccessMember) {
-  return [
-    "agent-hub-feed-access__portrait",
-    member.id === "copilot" ? "agent-hub-feed-access__portrait--copilot" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-}
 
 /**
  * Carbon types ActionPopoverItem children as `string`. Lucide icons are cast
@@ -36,11 +26,18 @@ function menuItemLabel(icon: LucideIcon, label: string) {
 }
 
 /**
- * Stacked avatars for who can access the Business inbox, plus a separate
- * horizontal ActionPopover for inbox-level actions.
+ * Stacked connector brand marks for services feeding the Business inbox,
+ * plus a separate horizontal ActionPopover for inbox-level actions.
+ * Each mark opens Personal → Connections in settings.
  */
 export function AgentHubFeedAccess() {
+  const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const openConnections = (connectorId?: string) => {
+    const hash = connectorId ? `#${connectorId}` : "";
+    navigate(`${PRODUCT_SHELL_ROUTES.connections}${hash}`);
+  };
 
   return (
     <div
@@ -51,11 +48,14 @@ export function AgentHubFeedAccess() {
         .filter(Boolean)
         .join(" ")}
     >
-      <div className="agent-hub-feed-access__stack" aria-label="People with access to this inbox">
-        {AGENT_HUB_FEED_ACCESS.map((member) => (
-          <span key={member.id} className="agent-hub-feed-access__avatar">
+      <div
+        className="agent-hub-feed-access__stack"
+        aria-label="Connected services for this inbox"
+      >
+        {AGENT_HUB_FEED_CONNECTORS.map((connector) => (
+          <span key={connector.id} className="agent-hub-feed-access__avatar">
             <Tooltip
-              message={member.name}
+              message={connector.tooltip}
               position="top"
               bgColor="var(--colorsComponentsLeftnavWinterStandardBackground, #00141e)"
               fontColor="var(--colorsComponentsLeftnavWinterStandardContent, #ffffff)"
@@ -63,16 +63,19 @@ export function AgentHubFeedAccess() {
               <button
                 type="button"
                 className="agent-hub-feed-access__avatar-button"
-                aria-label={member.name}
+                aria-label={`${connector.label}: ${connector.tooltip}. Open Connections settings.`}
+                onClick={() => openConnections(connector.id)}
               >
                 <Portrait
-                  className={memberPortraitClassName(member)}
+                  className={[
+                    "agent-hub-feed-access__portrait",
+                    "agent-hub-feed-access__portrait--connector",
+                    `agent-hub-feed-access__portrait--${connector.id}`,
+                  ].join(" ")}
                   size="S"
                   shape="circle"
-                  initials={member.initials}
-                  src={member.src}
+                  src={connector.src}
                   alt=""
-                  variant={member.variant}
                 />
               </button>
             </Tooltip>
@@ -109,12 +112,12 @@ export function AgentHubFeedAccess() {
             );
           }}
         >
-          {/* PROTOTYPE: menu actions are placeholders — wire to manage drawer / settings */}
-          <ActionPopoverItem onClick={() => undefined}>
-            {menuItemLabel(Settings2, "Manage inbox")}
+          {/* PROTOTYPE: manage inbox opens Connections; other actions are placeholders */}
+          <ActionPopoverItem onClick={() => openConnections()}>
+            {menuItemLabel(Settings2, "Manage connections")}
           </ActionPopoverItem>
           <ActionPopoverItem onClick={() => undefined}>
-            {menuItemLabel(Users, "Manage access")}
+            {menuItemLabel(Inbox, "Manage inbox")}
           </ActionPopoverItem>
           <ActionPopoverItem onClick={() => undefined}>
             {menuItemLabel(Bell, "Notification settings")}

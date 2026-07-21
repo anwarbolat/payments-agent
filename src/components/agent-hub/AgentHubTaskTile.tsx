@@ -5,15 +5,19 @@ import {
 } from "carbon-react/lib/components/action-popover";
 import Icon from "carbon-react/lib/components/icon";
 import Typography from "carbon-react/lib/components/typography";
-import { Archive, Pencil, Trash2, type LucideIcon } from "lucide-react";
+import { Archive, Flag, FlagOff, Pencil, Trash2, type LucideIcon } from "lucide-react";
 import { SidebarContext } from "../../context/SidebarContext";
-import type { AgentHubTask } from "../../data/agentHubData";
+import {
+  getAgentHubTaskDateLabel,
+  type AgentHubTask,
+} from "../../data/agentHubData";
 import ShellIcon from "../product-shell/ShellIcon";
 import { buildSeededChatForWorkflow } from "../copilot-sidebar/workflows";
 
 type AgentHubTaskTileProps = {
   task: AgentHubTask;
   onStartTask?: (task: AgentHubTask) => void;
+  onToggleFlag?: (taskId: string) => void;
 };
 
 /**
@@ -29,9 +33,18 @@ function menuItemLabel(icon: LucideIcon, label: string) {
   ) as unknown as string;
 }
 
-export function AgentHubTaskTile({ task, onStartTask }: AgentHubTaskTileProps) {
+export function AgentHubTaskTile({
+  task,
+  onStartTask,
+  onToggleFlag,
+}: AgentHubTaskTileProps) {
   const { setOpen, setSidebarMode, setChatScenario } = useContext(SidebarContext);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const isFlagged = Boolean(task.flagged);
+  // Flagged section always shows a date; Today (unflagged) keeps clock time
+  const timestampLabel = isFlagged
+    ? getAgentHubTaskDateLabel(task)
+    : task.timestamp;
 
   const handleTaskClick = () => {
     if (onStartTask) {
@@ -63,6 +76,7 @@ export function AgentHubTaskTile({ task, onStartTask }: AgentHubTaskTileProps) {
       className={[
         "agent-hub-task-tile",
         `agent-hub-task-tile--${task.status}`,
+        isFlagged ? "agent-hub-task-tile--flagged" : "",
         isMenuOpen ? "agent-hub-task-tile--menu-open" : "",
       ]
         .filter(Boolean)
@@ -79,10 +93,12 @@ export function AgentHubTaskTile({ task, onStartTask }: AgentHubTaskTileProps) {
           onClick={handleTaskClick}
           aria-label={`${actionLabel}: ${task.title}`}
         >
-          {/* Dot sits beside the copy column so title and preview share the same left edge */}
-          {task.status === "attention" ? (
-            <span className="agent-hub-task-tile__notification-dot" aria-hidden="true" />
-          ) : null}
+          {/* Fixed-width leading slot so title/preview align with or without a dot */}
+          <span className="agent-hub-task-tile__leading" aria-hidden="true">
+            {task.status === "attention" ? (
+              <span className="agent-hub-task-tile__notification-dot" />
+            ) : null}
+          </span>
           <span className="agent-hub-task-tile__copy">
             <span className="agent-hub-task-tile__title">{task.title}</span>
             <Typography
@@ -103,7 +119,7 @@ export function AgentHubTaskTile({ task, onStartTask }: AgentHubTaskTileProps) {
             as="span"
             mb={0}
           >
-            {task.timestamp}
+            {timestampLabel}
           </Typography>
 
           {/* Stacked over the date on hover — icon only, no sibling actions */}
@@ -135,6 +151,14 @@ export function AgentHubTaskTile({ task, onStartTask }: AgentHubTaskTileProps) {
                 );
               }}
             >
+              <ActionPopoverItem
+                onClick={() => onToggleFlag?.(task.id)}
+              >
+                {menuItemLabel(
+                  isFlagged ? FlagOff : Flag,
+                  isFlagged ? "Remove flag" : "Flag",
+                )}
+              </ActionPopoverItem>
               <ActionPopoverItem onClick={() => undefined}>
                 {menuItemLabel(Pencil, "Rename")}
               </ActionPopoverItem>

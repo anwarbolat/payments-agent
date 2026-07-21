@@ -27,6 +27,8 @@ export type AskSageCopilotContextValue = {
   openExistingChat: (historyId: string) => void;
   /** Open a task from the Business inbox. */
   startAgentHubTask: (task: AgentHubTask) => void;
+  /** Flag or unflag a task (moves between Flagged and Recent). */
+  toggleAgentHubTaskFlag: (taskId: string) => void;
   /** Reset chat and return to the Business inbox. */
   returnToHub: () => void;
   clearSelection: () => void;

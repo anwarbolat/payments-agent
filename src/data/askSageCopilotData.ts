@@ -17,6 +17,14 @@ export type AskSageChatItem = {
 /** Recent chat history for the Copilot secondary nav / Universal search. */
 export const ASK_SAGE_CHAT_HISTORY: AskSageChatItem[] = [
   {
+    id: "hist-paying-suppliers",
+    title: "Anderton Fuels payment held: verify bank details",
+    meta: "Today",
+    initials: "PS",
+    prompt: "Review the Anderton Fuels payment hold",
+    seededWorkflowId: "paying-suppliers",
+  },
+  {
     id: "hist-1",
     title: "Daily business brief",
     meta: "Today",
