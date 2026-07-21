@@ -58,8 +58,9 @@ Every sidebar area has at least one destination. Overview shortcuts (Business in
 
 ## Change log
 
+- 2026-07-21 — Added View all under Last month (prototype link; no full history page yet).
 - 2026-07-21 — Flagged items always show a calendar date on the right; Today (unflagged) still shows clock time.
-- 2026-07-21 — Today inbox rows show clock time on the right (e.g. 8:15 a.m.); older buckets keep DD MMM dates.
+- 2026-07-21 — Today inbox rows show clock time on the right (e.g. 8:15 a.m); older buckets keep DD MMM dates.
 - 2026-07-21 — Replaced Recent with time dividers (Today, Yesterday, Last week, This month, Last month); empty buckets stay hidden. Flagged still sits above when present.
 - 2026-07-21 — Added Flag / Remove flag on Recent items; Flagged section appears above Recent only when it has items (same list style as former To review).
 - 2026-07-21 — Merged To review and Recent into one Recent list; orange dots mark new items and clear when a chat is opened then closed.

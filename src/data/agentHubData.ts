@@ -309,6 +309,17 @@ export function buildAgentHubDisplaySections(
     });
   }
 
+  // View all sits under Last month (or the last visible time bucket)
+  const viewAllTarget =
+    display.find((section) => section.id === "last-month") ??
+    [...display].reverse().find((section) => section.id !== "flagged");
+
+  if (viewAllTarget) {
+    viewAllTarget.viewAllLabel = "View all";
+    // PROTOTYPE: no full history route yet — keep as a non-navigating placeholder
+    viewAllTarget.viewAllPath = "#";
+  }
+
   return display;
 }
 

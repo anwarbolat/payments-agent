@@ -667,7 +667,7 @@ h2.agent-hub-task-section__title[data-component="typography"] {
 }
 
 .agent-hub-task-section__view-all {
-  margin-top: var(--spacing150);
+  margin-top: calc(var(--spacing150) + var(--spacing100));
   padding-left: var(--spacing150);
   font-size: var(--agent-hub-type-body-size);
   line-height: var(--agent-hub-type-body-leading);
