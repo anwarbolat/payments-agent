@@ -14,6 +14,7 @@ import type { ThreadedChoiceQuestion } from "../ChoicePicker";
 import {
   ANDERTON_FUELS_EMAIL,
   ANDERTON_FUELS_PHONE,
+  ANDERTON_FUELS_HOLD_MESSAGE,
   APPLY_DISCOUNT_FOLLOW_UP_LABEL,
   CANNY_CAKES_EMAIL,
   EMAIL_INVOICE_FOLLOW_UP_LABEL,
@@ -167,7 +168,7 @@ const BELMONT_QUOTE: InvoiceDocument = {
     email: "events@belmonthotel.co.uk",
   },
   deliverTo: {
-    name: "Belmont Hotel Ltd · Ballroom",
+    name: "Belmont Hotel Ltd Ballroom",
     addressLines: ["2 Belmont Road", "Harrogate", "HG2 0EX"],
     email: "events@belmonthotel.co.uk",
   },
@@ -623,7 +624,7 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
         opensCanvas: true,
         buildAssistantMessage: () => ({
           content:
-            "Based on the email forwarded from Canny Cakes, a sales invoice (SI-2847) has been created. The total is £523.14 including VAT.",
+            "Based on the email forwarded from Canny Cakes a sales invoice SI-2847 has been created and the total is £523.14 including VAT.",
           cardTitle: "Invoice SI-2847 created",
           cardTimestamp: formatTodayTime(16, 53),
           canvasTitle: "Sales invoice SI-2847",
@@ -720,9 +721,9 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
             `Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}. The nine-box return is open on the canvas for review.`,
           ].join("\n"),
           speaker: COPILOT_SPEAKER,
-          cardTitle: `VAT return · ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
+          cardTitle: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
           cardTimestamp: formatTodayTime(9, 42),
-          canvasTitle: `VAT return · ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong}`,
+          canvasTitle: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong}`,
           vatReturn: ROSE_AND_RYE_VAT_RETURN,
           workflowId: "review-vat-return",
           workflowStepId: "show-vat-return",
@@ -748,23 +749,23 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
         opensCanvas: true,
         buildAssistantMessage: () => ({
           content: [
-            `Here's your daily business brief for ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDate}.`,
+            `Daily business brief for ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDate}.`,
             "",
             ROSE_AND_RYE_BUSINESS_HEALTH.summary,
             "",
-            "Highlights:",
+            "Highlights",
             `• Cash position ${ROSE_AND_RYE_BUSINESS_HEALTH.totalCash}`,
             `• Today's turnover ${ROSE_AND_RYE_BUSINESS_HEALTH.todayTurnover}`,
             `• ${ROSE_AND_RYE_BUSINESS_HEALTH.customersToChase.length} overdue invoices to chase ${ROSE_AND_RYE_BUSINESS_HEALTH.totalOverdue}`,
             `• Bills due this week ${ROSE_AND_RYE_BUSINESS_HEALTH.totalPayablesDueSoon}`,
-            `• VAT return ${ROSE_AND_RYE_BUSINESS_HEALTH.vatStatus.toLowerCase()} — ${ROSE_AND_RYE_BUSINESS_HEALTH.vatNetDue} due ${ROSE_AND_RYE_BUSINESS_HEALTH.vatDueDate}`,
+            `• VAT return ${ROSE_AND_RYE_BUSINESS_HEALTH.vatStatus.toLowerCase()} ${ROSE_AND_RYE_BUSINESS_HEALTH.vatNetDue} due ${ROSE_AND_RYE_BUSINESS_HEALTH.vatDueDate}`,
             "",
-            "The full business performance dashboard is open on the canvas.",
+            "The full business performance dashboard is open beside this chat.",
           ].join("\n"),
           speaker: COPILOT_SPEAKER,
-          cardTitle: `Daily business brief · ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDateShort}`,
+          cardTitle: `Daily business brief ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDateShort}`,
           cardTimestamp: formatTodayTime(8, 15),
-          canvasTitle: `Daily business brief · ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDate}`,
+          canvasTitle: `Daily business brief ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDate}`,
           businessHealth: ROSE_AND_RYE_BUSINESS_HEALTH,
           workflowId: "daily-health-brief",
           workflowStepId: "show-health-brief",
@@ -777,7 +778,7 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
           const { customersToChase, totalOverdue } = ROSE_AND_RYE_BUSINESS_HEALTH;
           const chaseLines = customersToChase.map(
             (row) =>
-              `• ${row.customer} — ${row.invoiceId} (${row.outstanding}, ${row.daysOverdue} days overdue)`,
+              `• ${row.customer} ${row.invoiceId} (${row.outstanding} ${row.daysOverdue} days overdue)`,
           );
 
           return {
@@ -799,7 +800,7 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
           const { payablesDueSoon, totalPayablesDueSoon } =
             ROSE_AND_RYE_BUSINESS_HEALTH;
           const billLines = payablesDueSoon.map(
-            (row) => `• ${row.supplier} — ${row.amount} (due ${row.dueDate})`,
+            (row) => `• ${row.supplier} ${row.amount} (due ${row.dueDate})`,
           );
 
           return {
@@ -829,9 +830,9 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
             `Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}, due ${ROSE_AND_RYE_VAT_RETURN.dueDate}. The nine-box return is open beside this chat.`,
           ].join("\n"),
           speaker: COPILOT_SPEAKER,
-          cardTitle: `VAT return · ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
+          cardTitle: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
           cardTimestamp: formatTodayTime(9, 42),
-          canvasTitle: `VAT return · ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong}`,
+          canvasTitle: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong}`,
           vatReturn: ROSE_AND_RYE_VAT_RETURN,
           workflowId: "daily-health-brief",
           workflowStepId: "review-vat-return",
@@ -847,11 +848,7 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
       {
         id: "flag-anderton-fuels-hold",
         buildAssistantMessage: () => ({
-          content: [
-            "Anderton Fuels emailed new bank details yesterday morning. A classic impersonation pattern, and Confirmation of Payee doesn't match the new account name. Their payment has been held.",
-            "",
-            `On file: ${ANDERTON_FUELS_EMAIL} and ${ANDERTON_FUELS_PHONE}. Use these to email or ring them to verify the change, not the contact details in yesterday's email.`,
-          ].join("\n"),
+          content: ANDERTON_FUELS_HOLD_MESSAGE,
           workflowId: "paying-suppliers",
           workflowStepId: "flag-anderton-fuels-hold",
         }),
@@ -984,7 +981,7 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
             "The updated quote is open on the canvas. Say if you'd like this sent to Belmont.",
           ].join("\n"),
           speaker: COPILOT_SPEAKER,
-          cardTitle: "Sales quote SQ-1904 · 5% sweetener",
+          cardTitle: "Sales quote SQ-1904 with 5% sweetener",
           cardTimestamp: formatTodayTime(11, 22),
           canvasTitle: "Sales quote SQ-1904",
           invoiceDocument: BELMONT_QUOTE_WITH_SWEETENER,
@@ -1136,9 +1133,9 @@ export function buildSeededChatForWorkflow(
         role: "participant",
         speaker: PRIYA_SPEAKER,
         content: [
-          "Thanks Copilot — I've reviewed those checks against the sales and purchase ledgers.",
+          "Thanks Copilot I've reviewed those checks against the sales and purchase ledgers.",
           "",
-          "Everything looks consistent. Boxes 1–5 add up, and boxes 8 and 9 are correctly nil for this period.",
+          "Everything looks consistent. Boxes 1 to 5 add up and boxes 8 and 9 are correctly nil for this period.",
         ].join("\n"),
       },
       {
@@ -1147,9 +1144,9 @@ export function buildSeededChatForWorkflow(
         workflowId: "review-vat-return",
         workflowStepId: "request-vat-approval",
         content: [
-          `Kyle, are you happy for me to submit the ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong} VAT return to HMRC?`,
+          `Kyle are you happy for me to submit the ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong} VAT return to HMRC and do you approve?`,
           "",
-          `Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}. Do you approve submission?`,
+          `Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}.`,
         ].join("\n"),
       },
     ];

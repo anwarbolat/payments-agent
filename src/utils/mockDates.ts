@@ -215,4 +215,4 @@ export const MOCK_VAT_DUE_DATE = mockDayInMonth(MOCK_MONTH.nextMonth, 7);
 export const MOCK_VAT_DUE_DATE_SHORT = formatDDMMM(MOCK_VAT_DUE_DATE);
 export const MOCK_VAT_DUE_DATE_LONG = formatDDMMMYYYY(MOCK_VAT_DUE_DATE);
 
-export const MOCK_VAT_PERIOD_TITLE = `VAT return ${MOCK_VAT_PERIOD_LABEL_LONG} · Due ${MOCK_VAT_DUE_DATE_SHORT} (${formatDaysLeft(mockDaysUntil(MOCK_VAT_DUE_DATE))})`;
+export const MOCK_VAT_PERIOD_TITLE = `VAT return ${MOCK_VAT_PERIOD_LABEL_LONG} due ${MOCK_VAT_DUE_DATE_SHORT} (${formatDaysLeft(mockDaysUntil(MOCK_VAT_DUE_DATE))})`;

@@ -2,8 +2,8 @@
 
 import type { CopilotWorkflowId } from "../components/copilot-sidebar/types";
 import {
-  ANDERTON_FUELS_EMAIL,
-  ANDERTON_FUELS_PHONE,
+  ANDERTON_FUELS_HOLD_MESSAGE,
+  ANDERTON_FUELS_HOLD_TITLE,
   BELMONT_QUOTE_MESSAGE,
   BELMONT_QUOTE_TITLE,
   VAT_REGISTRATION_THRESHOLD_MESSAGE,
@@ -450,12 +450,11 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
     tasks: [
       {
         id: "task-1",
-        title: `Daily business brief · ${BUSINESS_HEALTH_BRIEF_DATE_SHORT}`,
+        title: `Daily business brief ${BUSINESS_HEALTH_BRIEF_DATE_SHORT}`,
         // Today bucket: show clock time on the right, not a date
         timestamp: formatClockTime(8, 15),
         daysAgo: 0,
-        lastMessage:
-          ROSE_AND_RYE_BUSINESS_HEALTH.summary,
+        lastMessage: ROSE_AND_RYE_BUSINESS_HEALTH.summary,
         status: "attention",
         workflowPrompt: `Show me the daily business brief for ${BUSINESS_HEALTH_BRIEF_DATE_SHORT}`,
         seededWorkflowId: "daily-health-brief",
@@ -466,7 +465,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         timestamp: formatClockTime(16, 53),
         daysAgo: 0,
         lastMessage:
-          "Based on the email forwarded from Canny Cakes, a sales invoice (SI-2847) has been created. The total is £523.14 including VAT.",
+          "Based on the email forwarded from Canny Cakes a sales invoice SI-2847 has been created and the total is £523.14 including VAT.",
         status: "attention",
         workflowPrompt: "Create an invoice to Canny Cakes",
         seededWorkflowId: "create-invoice-canny-cakes",
@@ -477,7 +476,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         timestamp: formatDDMMM(mockDaysAgo(1)),
         daysAgo: 1,
         lastMessage:
-          "Kyle, are you happy for me to submit this VAT return to HMRC? Do you approve?",
+          "Kyle are you happy for me to submit this VAT return to HMRC and do you approve?",
         status: "attention",
         workflowPrompt: `Help me review the VAT return for ${MOCK_VAT_PERIOD_LABEL}`,
         seededWorkflowId: "review-vat-return",
@@ -504,14 +503,10 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
       },
       {
         id: "task-paying-suppliers",
-        title: "Anderton Fuels payment held: verify bank details",
+        title: ANDERTON_FUELS_HOLD_TITLE,
         timestamp: formatDDMMM(mockDaysAgo(1)),
         daysAgo: 1,
-        lastMessage: [
-          "Anderton Fuels emailed new bank details yesterday morning. A classic impersonation pattern, and Confirmation of Payee doesn't match the new account name. Their payment has been held.",
-          "",
-          `On file: ${ANDERTON_FUELS_EMAIL} and ${ANDERTON_FUELS_PHONE}. Use these to email or ring them to verify the change, not the contact details in yesterday's email.`,
-        ].join("\n"),
+        lastMessage: ANDERTON_FUELS_HOLD_MESSAGE,
         status: "completed",
         workflowPrompt: "Review the Anderton Fuels payment hold",
         seededWorkflowId: "paying-suppliers",
@@ -529,12 +524,13 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         title: "Supplier payment run approved for £18,420.60",
         timestamp: formatDDMMM(mockDaysAgo(4)),
         daysAgo: 4,
-        lastMessage: "Payment run approved. £18,420.60 will leave your account shortly.",
+        lastMessage:
+          "Payment run approved and £18,420.60 will leave your account shortly.",
         status: "completed",
       },
       {
         id: "task-8",
-        title: `Payroll FPS filed for 14 employees — ${formatMonthNameLong(MOCK_MONTH.lastMonth)}`,
+        title: `Payroll FPS filed for 14 employees ${formatMonthNameLong(MOCK_MONTH.lastMonth)}`,
         timestamp: formatDDMMM(mockDaysAgo(6)),
         daysAgo: 6,
         lastMessage: `FPS filed successfully for 14 employees for ${formatMonthNameLong(MOCK_MONTH.lastMonth)}.`,

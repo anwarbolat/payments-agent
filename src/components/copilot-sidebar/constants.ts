@@ -77,6 +77,14 @@ export const VAT_APPROVAL_FOLLOW_UP_ACTIONS = [APPROVE_VAT_SUBMISSION_LABEL] as 
 /** Paying suppliers — Anderton Fuels bank-detail fraud hold */
 export const ANDERTON_FUELS_EMAIL = "accounts@andertonfuels.co.uk";
 export const ANDERTON_FUELS_PHONE = "01274 556 210";
+export const ANDERTON_FUELS_HOLD_TITLE =
+  "Anderton Fuels payment held verify bank details";
+export const ANDERTON_FUELS_HOLD_MESSAGE = [
+  "Anderton Fuels emailed new bank details yesterday morning. A classic impersonation pattern and Confirmation of Payee doesn't match the new account name so their payment has been held.",
+  "",
+  `On file are ${ANDERTON_FUELS_EMAIL} and ${ANDERTON_FUELS_PHONE}. Use these to email or ring them to verify the change not the contact details in yesterday's email.`,
+].join("\n");
+
 export const SEND_SUPPLIER_EMAIL_LABEL = "Send email";
 export const KEEP_SUPPLIER_PAYMENT_ON_HOLD_LABEL = "Keep payment on hold";
 export const UNBLOCK_SUPPLIER_PAYMENT_LABEL = "Unblock payment";
@@ -94,12 +102,12 @@ export const REVIEW_VAT_RETURN_LABEL = "Review VAT return";
 
 /** VAT registration threshold advisory (Business feed + seeded chat) */
 export const VAT_REGISTRATION_THRESHOLD_TITLE =
-  "VAT registration threshold · on track for November";
+  "VAT registration threshold on track for November";
 
 export const VAT_REGISTRATION_THRESHOLD_MESSAGE = [
   "You're on trajectory to cross the £90,000 VAT registration threshold in November.",
   "",
-  "Registering ahead of time avoids a scramble, but it adds VAT to your prices for non-business customers, so timing matters.",
+  "Registering ahead of time avoids a scramble but it adds VAT to your prices for non-business customers so timing matters.",
   "",
   "Do you want me to prepare the registration and a pricing impact summary so you can choose the moment?",
 ].join("\n");
@@ -114,9 +122,9 @@ export const VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS = [
 export const BELMONT_QUOTE_TITLE = "Belmont quote unanswered";
 
 export const BELMONT_QUOTE_MESSAGE = [
-  "Your £7,400 quote to Belmont has sat unanswered for ten days; quotes you win are usually accepted within five.",
+  "Your £7,400 quote to Belmont has sat unanswered for ten days and quotes you win are usually accepted within five.",
   "",
-  "Do you want me to follow up today, or add a 5% sweetener valid until Friday (£370 of margin) to try to close it?",
+  "Do you want me to follow up today or add a 5% sweetener valid until Friday (£370 of margin) to try to close it?",
 ].join("\n");
 
 export const BELMONT_FOLLOW_UP_LABEL = "Follow-up";

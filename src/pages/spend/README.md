@@ -58,6 +58,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-07-21 — Aligned Business feed task titles and previews tone removed middle dots colons semicolons and em dashes connecting clauses with and.
 - 2026-07-21 — Replaced bank-transactions Yesterday item with Belmont £7,400 unanswered quote; opens seeded chat + sales quote canvas (SQ-1904).
 - 2026-07-21 — Renamed Flagged to Pin (section, Pin/Unpin actions, Pin icons).
 - 2026-07-21 — Renamed “Business inbox” back to “Business feed” in nav, page title, and related UI copy; nav icon is now Rss (feed) instead of Inbox.

@@ -154,7 +154,7 @@ export const ROSE_AND_RYE_BUSINESS_HEALTH: BusinessHealthDocument = {
   briefDate: BUSINESS_HEALTH_BRIEF_DATE_LONG,
   briefDateShort: BUSINESS_HEALTH_BRIEF_DATE_SHORT,
   summary:
-    `Cash is healthy and today’s take is strong, but three overdue invoices need chasing, ${TOTAL_PAYABLES_DUE_SOON} of bills are due this week, and the VAT return is still waiting on your approval.`,
+    `Cash and today's sales look strong with three overdue invoices to chase ${TOTAL_PAYABLES_DUE_SOON} of bills due this week and the VAT return still waiting on your approval.`,
   kpis: [
     {
       id: "cash",
