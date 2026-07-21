@@ -109,6 +109,13 @@ export function CopilotInvoiceCanvas({
     return null;
   }
 
+  const isQuote = invoice.documentType === "quote";
+  const documentNoun = isQuote ? "quote" : "invoice";
+  const amountLabel = isQuote ? "Quote total" : "Amount due";
+  const dueFactLabel = isQuote ? "Valid until" : "Due date";
+  const billToLabel = isQuote ? "Quote for" : "Bill to";
+  const paymentTerms =
+    invoice.paymentTermsLabel ?? (isQuote ? "Valid until Friday" : "14 days");
   const deliverTo = invoice.deliverTo ?? invoice.billTo;
   const [uploadStatus, setUploadStatus] = useState<InvoiceUploadStatus | undefined>(undefined);
   const uploadProgressTimerRef = useRef<number | null>(null);
@@ -288,7 +295,7 @@ export function CopilotInvoiceCanvas({
                           variantType="secondary"
                           size="small"
                           onClick={handleDownload}
-                          aria-label="Download invoice"
+                          aria-label={`Download ${documentNoun}`}
                         >
                           Download
                           <ShellIcon icon={Download} size={CANVAS_ACTION_ICON_SIZE} />
@@ -319,7 +326,7 @@ export function CopilotInvoiceCanvas({
                           variantType="secondary"
                           size="small"
                           onClick={handleDownload}
-                          aria-label="Download invoice"
+                          aria-label={`Download ${documentNoun}`}
                         >
                           Download
                           <ShellIcon icon={Download} size={CANVAS_ACTION_ICON_SIZE} />
@@ -349,7 +356,10 @@ export function CopilotInvoiceCanvas({
               </Box>
             </div>
             <div className="sage-copilot-invoice-canvas__body">
-              <article className="sage-copilot-invoice-document" aria-label={`Invoice ${invoice.invoiceNumber}`}>
+              <article
+                className="sage-copilot-invoice-document"
+                aria-label={`${isQuote ? "Quote" : "Invoice"} ${invoice.invoiceNumber}`}
+              >
                 <header className="sage-copilot-invoice-document__hero">
                   <div className="sage-copilot-invoice-document__issuer">
                     <Typography variant="small" as="p" margin={0} className="sage-copilot-invoice-document__eyebrow">
@@ -380,25 +390,31 @@ export function CopilotInvoiceCanvas({
                   <div className="sage-copilot-invoice-document__summary">
                     <div className="sage-copilot-invoice-document__amount-due">
                       <Typography variant="small" as="p" margin={0} className="sage-copilot-invoice-document__label">
-                        Amount due
+                        {amountLabel}
                       </Typography>
                       <Typography variant="h2" as="p" margin={0} className="sage-copilot-invoice-document__amount">
                         {invoice.total}
                       </Typography>
                       <Typography variant="small" as="p" margin={0} className="sage-copilot-invoice-document__muted">
-                        Due {invoice.dueDate}
+                        {isQuote ? `Valid until ${invoice.dueDate}` : `Due ${invoice.dueDate}`}
                       </Typography>
                     </div>
                   </div>
                 </header>
 
-                <section className="sage-copilot-invoice-document__info" aria-label="Invoice details">
+                <section
+                  className="sage-copilot-invoice-document__info"
+                  aria-label={`${isQuote ? "Quote" : "Invoice"} details`}
+                >
                   <Tile variant="grey" roundness="large" orientation="horizontal" width="100%">
                     <TileContent width="50%">
-                      <InvoicePartyBlock label="Bill to" party={invoice.billTo} />
+                      <InvoicePartyBlock label={billToLabel} party={invoice.billTo} />
                     </TileContent>
                     <TileContent width="50%">
-                      <InvoicePartyBlock label="Deliver to" party={deliverTo} />
+                      <InvoicePartyBlock
+                        label={isQuote ? "Event at" : "Deliver to"}
+                        party={deliverTo}
+                      />
                     </TileContent>
                   </Tile>
 
@@ -408,12 +424,12 @@ export function CopilotInvoiceCanvas({
                       <dd>{invoice.issueDate}</dd>
                     </div>
                     <div className="sage-copilot-invoice-document__fact">
-                      <dt>Due date</dt>
+                      <dt>{dueFactLabel}</dt>
                       <dd>{invoice.dueDate}</dd>
                     </div>
                     <div className="sage-copilot-invoice-document__fact">
-                      <dt>Payment terms</dt>
-                      <dd>14 days</dd>
+                      <dt>{isQuote ? "Validity" : "Payment terms"}</dt>
+                      <dd>{paymentTerms}</dd>
                     </div>
                   </dl>
                 </section>
@@ -421,7 +437,7 @@ export function CopilotInvoiceCanvas({
                 <section className="sage-copilot-invoice-document__lines" aria-label="Line items">
                   <div className="sage-copilot-invoice-document__lines-block">
                     <FlatTable
-                      caption={`Line items for invoice ${invoice.invoiceNumber}`}
+                      caption={`Line items for ${documentNoun} ${invoice.invoiceNumber}`}
                       colorTheme="light"
                       size="medium"
                     >
@@ -467,7 +483,7 @@ export function CopilotInvoiceCanvas({
                       <div className="sage-copilot-invoice-document__totals">
                         <Tile variant="grey" roundness="large" width="100%">
                           <TileContent width="100%">
-                            <section aria-label="Invoice totals">
+                            <section aria-label={`${isQuote ? "Quote" : "Invoice"} totals`}>
                               <dl className="sage-copilot-invoice-document__totals-list">
                                 <div>
                                   <dt>Subtotal</dt>

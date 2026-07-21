@@ -25,7 +25,8 @@ export type CopilotWorkflowId =
   | "review-vat-return"
   | "daily-health-brief"
   | "paying-suppliers"
-  | "vat-registration-threshold";
+  | "vat-registration-threshold"
+  | "belmont-quote-follow-up";
 
 export type ActiveWorkflowState = {
   workflowId: CopilotWorkflowId;
@@ -80,6 +81,8 @@ export type InvoiceDocument = {
   dueDate: string;
   status: string;
   sentStatus?: string;
+  /** Defaults to invoice — quote reuses the same canvas with quote wording */
+  documentType?: "invoice" | "quote";
   from: {
     name: string;
     addressLines: string[];
@@ -105,6 +108,8 @@ export type InvoiceDocument = {
   discountAmount?: string;
   total: string;
   notes?: string;
+  /** Override the payment-terms fact row (quotes use validity) */
+  paymentTermsLabel?: string;
 };
 
 import type { BusinessHealthDocument } from "../../data/businessHealthData";

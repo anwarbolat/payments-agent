@@ -30,6 +30,10 @@ import {
   VAT_REGISTRATION_THRESHOLD_MESSAGE,
   VAT_REGISTRATION_THRESHOLD_TITLE,
   PREPARE_VAT_REGISTRATION_LABEL,
+  BELMONT_QUOTE_MESSAGE,
+  BELMONT_QUOTE_TITLE,
+  BELMONT_FOLLOW_UP_LABEL,
+  BELMONT_APPLY_SWEETENER_LABEL,
 } from "./constants";
 import { buildInvoiceReminderEmailDraft } from "./invoiceEmailDraft";
 import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
@@ -41,7 +45,9 @@ import {
   formatTodayTime,
   mockAddDays,
   mockDayInMonth,
+  mockDaysAgo,
   mockDaysOverdue,
+  mockNow,
   mockSlashedDate,
   MOCK_MONTH,
   MOCK_VAT_PERIOD_LABEL,
@@ -127,6 +133,85 @@ const CANNY_CAKES_INVOICE: InvoiceDocument = {
   vatAmount: "£87.19",
   total: "£523.14",
   notes: "Payment due within 14 days. Please quote invoice number on transfer.",
+};
+
+/** Next Friday from today (or today if already Friday) — quote sweetener deadline */
+function mockUpcomingFriday(): Date {
+  const today = mockNow();
+  today.setHours(0, 0, 0, 0);
+  const day = today.getDay(); // 0 Sun … 5 Fri
+  const daysUntilFriday = (5 - day + 7) % 7;
+  return mockAddDays(today, daysUntilFriday);
+}
+
+const belmontQuoteIssueDate = mockDaysAgo(10);
+const belmontQuoteValidUntil = mockUpcomingFriday();
+
+/** £7,400 inc. VAT: net £6,166.67 + VAT £1,233.33 */
+const BELMONT_QUOTE: InvoiceDocument = {
+  documentType: "quote",
+  invoiceNumber: "SQ-1904",
+  issueDate: formatDDMMMYYYY(belmontQuoteIssueDate),
+  dueDate: formatDDMMMYYYY(belmontQuoteValidUntil),
+  status: "Sent",
+  sentStatus: "Awaiting response",
+  paymentTermsLabel: "Valid until Friday",
+  from: {
+    name: "Rose & Rye Bakery Ltd",
+    addressLines: ["14 Mill Lane", "Leeds", "LS1 4DY"],
+    email: "accounts@roseandrye.co.uk",
+  },
+  billTo: {
+    name: "Belmont Hotel Ltd",
+    addressLines: ["2 Belmont Road", "Harrogate", "HG2 0EX"],
+    email: "events@belmonthotel.co.uk",
+  },
+  deliverTo: {
+    name: "Belmont Hotel Ltd · Ballroom",
+    addressLines: ["2 Belmont Road", "Harrogate", "HG2 0EX"],
+    email: "events@belmonthotel.co.uk",
+  },
+  lineItems: [
+    {
+      description: "Corporate buffet catering (120 covers)",
+      quantity: 1,
+      unitPrice: "£4,000.00",
+      amount: "£4,000.00",
+      vatRate: "20%",
+      vatAmount: "£800.00",
+    },
+    {
+      description: "Three-tier celebration cake centrepiece",
+      quantity: 1,
+      unitPrice: "£1,500.00",
+      amount: "£1,500.00",
+      vatRate: "20%",
+      vatAmount: "£300.00",
+    },
+    {
+      description: "On-site staffing and setup",
+      quantity: 1,
+      unitPrice: "£666.67",
+      amount: "£666.67",
+      vatRate: "20%",
+      vatAmount: "£133.33",
+    },
+  ],
+  subtotal: "£6,166.67",
+  vatRate: "20%",
+  vatAmount: "£1,233.33",
+  total: "£7,400.00",
+  notes:
+    "Quote unanswered for 10 days. Optional 5% sweetener (£370) if accepted by Friday.",
+};
+
+/** Same quote with 5% sweetener applied (£370 off → £7,030.00) */
+const BELMONT_QUOTE_WITH_SWEETENER: InvoiceDocument = {
+  ...BELMONT_QUOTE,
+  discountLabel: "5% sweetener",
+  discountAmount: "−£370.00",
+  total: "£7,030.00",
+  notes: "5% sweetener applied. Valid until Friday if Belmont accepts.",
 };
 
 const INVOICE_TOTAL_GBP = 523.14;
@@ -493,6 +578,23 @@ function matchesPrepareVatRegistration(text: string) {
   );
 }
 
+function matchesBelmontFollowUp(text: string) {
+  const normalized = normalizeMessage(text);
+  return (
+    normalized === normalizeMessage(BELMONT_FOLLOW_UP_LABEL) ||
+    (normalized.includes("follow") && !normalized.includes("sweetener"))
+  );
+}
+
+function matchesBelmontApplySweetener(text: string) {
+  const normalized = normalizeMessage(text);
+  return (
+    normalized === normalizeMessage(BELMONT_APPLY_SWEETENER_LABEL) ||
+    normalized.includes("sweetener") ||
+    normalized.includes("sweetner")
+  );
+}
+
 /** Ordered workflow definitions — add steps to each array as the flows grow */
 export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
   {
@@ -828,6 +930,70 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
       },
     ],
   },
+  {
+    id: "belmont-quote-follow-up",
+    label: BELMONT_QUOTE_TITLE,
+    matchUserMessage: (text) => {
+      const normalised = text.trim().toLowerCase();
+      return (
+        normalised.includes("belmont") ||
+        (normalised.includes("quote") &&
+          (normalised.includes("follow") ||
+            normalised.includes("sweetener") ||
+            normalised.includes("7400") ||
+            normalised.includes("7,400")))
+      );
+    },
+    steps: [
+      {
+        id: "show-belmont-quote",
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          content: BELMONT_QUOTE_MESSAGE,
+          speaker: COPILOT_SPEAKER,
+          cardTitle: "Sales quote SQ-1904",
+          cardTimestamp: formatTodayTime(11, 20),
+          canvasTitle: "Sales quote SQ-1904",
+          invoiceDocument: BELMONT_QUOTE,
+          workflowId: "belmont-quote-follow-up",
+          workflowStepId: "show-belmont-quote",
+        }),
+      },
+      {
+        id: "send-belmont-follow-up",
+        matchUserMessage: matchesBelmontFollowUp,
+        buildAssistantMessage: () => ({
+          content: [
+            "A follow-up has been sent to events@belmonthotel.co.uk referencing quote SQ-1904 (£7,400.00).",
+            "",
+            "It notes the quote has been open for ten days and asks whether they'd like to proceed or need any changes before Friday.",
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          workflowId: "belmont-quote-follow-up",
+          workflowStepId: "send-belmont-follow-up",
+        }),
+      },
+      {
+        id: "apply-belmont-sweetener",
+        matchUserMessage: matchesBelmontApplySweetener,
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          content: [
+            "A 5% sweetener (£370) has been applied to quote SQ-1904. The new total is £7,030.00, valid until Friday.",
+            "",
+            "The updated quote is open on the canvas. Say if you'd like this sent to Belmont.",
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          cardTitle: "Sales quote SQ-1904 · 5% sweetener",
+          cardTimestamp: formatTodayTime(11, 22),
+          canvasTitle: "Sales quote SQ-1904",
+          invoiceDocument: BELMONT_QUOTE_WITH_SWEETENER,
+          workflowId: "belmont-quote-follow-up",
+          workflowStepId: "apply-belmont-sweetener",
+        }),
+      },
+    ],
+  },
 ];
 
 export function getWorkflowStepIndex(
@@ -1044,6 +1210,23 @@ export function buildSeededChatForWorkflow(
         workflowId,
         stepIndex: 0,
       },
+    };
+  }
+
+  if (workflowId === "belmont-quote-follow-up") {
+    const step = workflow.steps[0];
+    const assistantPayload = step.buildAssistantMessage?.(workflow.label);
+    if (!assistantPayload) {
+      return null;
+    }
+
+    return {
+      messages: [{ role: "assistant", ...assistantPayload }],
+      activeWorkflow: {
+        workflowId,
+        stepIndex: 0,
+      },
+      canvasMessageIndex: 0,
     };
   }
 

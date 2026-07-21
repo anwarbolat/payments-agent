@@ -4,6 +4,8 @@ import type { CopilotWorkflowId } from "../components/copilot-sidebar/types";
 import {
   ANDERTON_FUELS_EMAIL,
   ANDERTON_FUELS_PHONE,
+  BELMONT_QUOTE_MESSAGE,
+  BELMONT_QUOTE_TITLE,
   VAT_REGISTRATION_THRESHOLD_MESSAGE,
   VAT_REGISTRATION_THRESHOLD_TITLE,
 } from "../components/copilot-sidebar/constants";
@@ -482,11 +484,13 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
       },
       {
         id: "task-4",
-        title: "16 bank transactions processed",
+        title: BELMONT_QUOTE_TITLE,
         timestamp: formatDDMMM(mockDaysAgo(1)),
         daysAgo: 1,
-        lastMessage: "All 16 transactions are matched and posted to your books.",
-        status: "completed",
+        lastMessage: BELMONT_QUOTE_MESSAGE,
+        status: "attention",
+        workflowPrompt: BELMONT_QUOTE_TITLE,
+        seededWorkflowId: "belmont-quote-follow-up",
       },
       {
         id: "task-5",
@@ -508,7 +512,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
           "",
           `On file: ${ANDERTON_FUELS_EMAIL} and ${ANDERTON_FUELS_PHONE}. Use these to email or ring them to verify the change, not the contact details in yesterday's email.`,
         ].join("\n"),
-        status: "attention",
+        status: "completed",
         workflowPrompt: "Review the Anderton Fuels payment hold",
         seededWorkflowId: "paying-suppliers",
       },

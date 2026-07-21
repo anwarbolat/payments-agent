@@ -110,6 +110,23 @@ export const VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS = [
   PREPARE_VAT_REGISTRATION_LABEL,
 ] as const;
 
+/** Belmont unanswered quote (Business feed + seeded chat + quote canvas) */
+export const BELMONT_QUOTE_TITLE = "Belmont quote unanswered";
+
+export const BELMONT_QUOTE_MESSAGE = [
+  "Your £7,400 quote to Belmont has sat unanswered for ten days; quotes you win are usually accepted within five.",
+  "",
+  "Do you want me to follow up today, or add a 5% sweetener valid until Friday (£370 of margin) to try to close it?",
+].join("\n");
+
+export const BELMONT_FOLLOW_UP_LABEL = "Follow-up";
+export const BELMONT_APPLY_SWEETENER_LABEL = "Apply a sweetener";
+
+export const BELMONT_QUOTE_FOLLOW_UP_ACTIONS = [
+  BELMONT_FOLLOW_UP_LABEL,
+  BELMONT_APPLY_SWEETENER_LABEL,
+] as const;
+
 export const DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS = [
   CHASE_OVERDUE_INVOICES_LABEL,
   PAY_BILLS_LABEL,

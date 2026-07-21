@@ -4,7 +4,7 @@ import Portrait from "carbon-react/lib/components/portrait";
 import Typography from "carbon-react/lib/components/typography";
 import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import sparkleIcon from "../../assets/sparkle-loading.png";
-import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS } from "./constants";
+import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS } from "./constants";
 import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
 import { CopilotEmailDraftCard } from "./CopilotEmailDraftCard";
@@ -470,6 +470,29 @@ export function CopilotChatMessageList({
                       aria-label="VAT registration threshold actions"
                     >
                       {VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS.map((label) => (
+                        <ButtonNext
+                          key={label}
+                          variant="default"
+                          variantType="secondary"
+                          size="small"
+                          onClick={() => onSend(label)}
+                          aria-label={label}
+                        >
+                          {label}
+                        </ButtonNext>
+                      ))}
+                    </Box>
+                  ) : null}
+                  {msg.workflowStepId === "show-belmont-quote" &&
+                  !messages.slice(i + 1).some((m) => m.role === "user") ? (
+                    <Box
+                      className="sage-copilot-invoice-follow-up-actions"
+                      display="flex"
+                      flexWrap="wrap"
+                      role="group"
+                      aria-label="Belmont quote actions"
+                    >
+                      {BELMONT_QUOTE_FOLLOW_UP_ACTIONS.map((label) => (
                         <ButtonNext
                           key={label}
                           variant="default"
