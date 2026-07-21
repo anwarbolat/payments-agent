@@ -5,7 +5,7 @@ import {
 } from "carbon-react/lib/components/action-popover";
 import Icon from "carbon-react/lib/components/icon";
 import Typography from "carbon-react/lib/components/typography";
-import { Archive, Pencil, Pin, PinOff, Trash2, type LucideIcon } from "lucide-react";
+import { IconArchive, IconPencil, IconPin, IconPinnedOff, IconTrash, type Icon as TablerIcon } from "@tabler/icons-react";
 import { SidebarContext } from "../../context/SidebarContext";
 import {
   getAgentHubTaskDateLabel,
@@ -21,10 +21,10 @@ type AgentHubTaskTileProps = {
 };
 
 /**
- * Carbon types ActionPopoverItem children as `string`. We still render Lucide
+ * Carbon types ActionPopoverItem children as `string`. We still render Tabler
  * icons (same set as the product shell) via a cast — runtime accepts React nodes.
  */
-function menuItemLabel(icon: LucideIcon, label: string) {
+function menuItemLabel(icon: TablerIcon, label: string) {
   return (
     <span className="agent-hub-task-tile__menu-item">
       <ShellIcon icon={icon} size={16} />
@@ -41,7 +41,7 @@ export function AgentHubTaskTile({
   const { setOpen, setSidebarMode, setChatScenario } = useContext(SidebarContext);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isPinned = Boolean(task.pinned);
-  // Pin section always shows a date; Today (unpinned) keeps clock time
+  // IconPin section always shows a date; Today (unpinned) keeps clock time
   const timestampLabel = isPinned
     ? getAgentHubTaskDateLabel(task)
     : task.timestamp;
@@ -155,18 +155,18 @@ export function AgentHubTaskTile({
                 onClick={() => onTogglePin?.(task.id)}
               >
                 {menuItemLabel(
-                  isPinned ? PinOff : Pin,
+                  isPinned ? IconPinnedOff : IconPin,
                   isPinned ? "Unpin" : "Pin",
                 )}
               </ActionPopoverItem>
               <ActionPopoverItem onClick={() => undefined}>
-                {menuItemLabel(Pencil, "Rename")}
+                {menuItemLabel(IconPencil, "Rename")}
               </ActionPopoverItem>
               <ActionPopoverItem onClick={() => undefined}>
-                {menuItemLabel(Archive, "Archive")}
+                {menuItemLabel(IconArchive, "Archive")}
               </ActionPopoverItem>
               <ActionPopoverItem onClick={() => undefined}>
-                {menuItemLabel(Trash2, "Delete")}
+                {menuItemLabel(IconTrash, "Delete")}
               </ActionPopoverItem>
             </ActionPopover>
           </span>

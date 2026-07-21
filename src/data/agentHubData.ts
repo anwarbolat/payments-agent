@@ -110,7 +110,7 @@ export const AGENT_HUB_FEED_CONNECTORS: AgentHubFeedConnector[] = [
   },
 ];
 
-/** Icon keys for inbox connectors — mapped to Lucide in AgentHubConnectors */
+/** Icon keys for inbox connectors — mapped to Tabler in AgentHubConnectors */
 export type AgentHubConnectorIcon = "mail" | "landmark" | "credit-card";
 
 export type AgentHubConnector = {

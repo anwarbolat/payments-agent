@@ -1,6 +1,6 @@
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Typography from "carbon-react/lib/components/typography";
-import { CheckCircle2, Circle, CircleDot } from "lucide-react";
+import { IconCircleCheck, IconCircle, IconCircleDot } from "@tabler/icons-react";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import { PRODUCT_SHELL_SETUP } from "../../data/productShellNav";
 import {
@@ -12,14 +12,14 @@ import "./setup-guide.css";
 
 function StepStatusIcon({ step }: { step: SetupGuideStep }) {
   if (step.status === "complete") {
-    return <ShellIcon icon={CheckCircle2} size={20} className="setup-guide-step__icon setup-guide-step__icon--complete" />;
+    return <ShellIcon icon={IconCircleCheck} size={20} className="setup-guide-step__icon setup-guide-step__icon--complete" />;
   }
 
   if (step.status === "current") {
-    return <ShellIcon icon={CircleDot} size={20} className="setup-guide-step__icon setup-guide-step__icon--current" />;
+    return <ShellIcon icon={IconCircleDot} size={20} className="setup-guide-step__icon setup-guide-step__icon--current" />;
   }
 
-  return <ShellIcon icon={Circle} size={20} className="setup-guide-step__icon setup-guide-step__icon--upcoming" />;
+  return <ShellIcon icon={IconCircle} size={20} className="setup-guide-step__icon setup-guide-step__icon--upcoming" />;
 }
 
 /** Home landing — onboarding checklist for new Sage Business Cloud customers. */

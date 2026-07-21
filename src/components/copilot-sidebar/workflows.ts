@@ -13,7 +13,6 @@ import type {
 import type { ThreadedChoiceQuestion } from "../ChoicePicker";
 import {
   ANDERTON_FUELS_EMAIL,
-  ANDERTON_FUELS_PHONE,
   ANDERTON_FUELS_HOLD_MESSAGE,
   APPLY_DISCOUNT_FOLLOW_UP_LABEL,
   CANNY_CAKES_EMAIL,

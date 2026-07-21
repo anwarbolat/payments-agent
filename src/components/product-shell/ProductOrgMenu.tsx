@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, Plus, Settings, Users } from "lucide-react";
+import { IconChevronDown, IconPlus, IconSettings, IconUsers } from "@tabler/icons-react";
 import {
   PRODUCT_SHELL_ORG,
   PRODUCT_SHELL_ROUTES,
@@ -124,7 +124,7 @@ export default function ProductOrgMenu({ disabled = false }: ProductOrgMenuProps
         </span>
         <span className="product-shell-sidebar__org-name">{PRODUCT_SHELL_ORG.name}</span>
         <span className="product-shell-sidebar__org-caret" aria-hidden>
-          <ShellIcon icon={ChevronDown} size={14} />
+          <ShellIcon icon={IconChevronDown} size={14} />
         </span>
       </button>
 
@@ -142,7 +142,7 @@ export default function ProductOrgMenu({ disabled = false }: ProductOrgMenuProps
                 }}
               >
                 <span className="product-shell-sidebar__org-menu-icon" aria-hidden>
-                  <ShellIcon icon={Settings} size={16} />
+                  <ShellIcon icon={IconSettings} size={16} />
                 </span>
                 <span className="product-shell-sidebar__org-menu-label">Account and settings</span>
               </button>
@@ -155,7 +155,7 @@ export default function ProductOrgMenu({ disabled = false }: ProductOrgMenuProps
                 onClick={closeMenu}
               >
                 <span className="product-shell-sidebar__org-menu-icon" aria-hidden>
-                  <ShellIcon icon={Users} size={16} />
+                  <ShellIcon icon={IconUsers} size={16} />
                 </span>
                 <span className="product-shell-sidebar__org-menu-label">Manage users</span>
               </button>
@@ -168,7 +168,7 @@ export default function ProductOrgMenu({ disabled = false }: ProductOrgMenuProps
                 onClick={closeMenu}
               >
                 <span className="product-shell-sidebar__org-menu-icon" aria-hidden>
-                  <ShellIcon icon={Plus} size={16} />
+                  <ShellIcon icon={IconPlus} size={16} />
                 </span>
                 <span className="product-shell-sidebar__org-menu-label">Add new business</span>
               </button>

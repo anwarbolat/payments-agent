@@ -11,7 +11,7 @@ import {
 } from "carbon-react/lib/components/flat-table";
 import { ResponsiveLine } from "@nivo/line";
 import { useState, type CSSProperties } from "react";
-import { ChevronLeft, Maximize2, Minimize2, PanelRightClose, Pause, Play } from "lucide-react";
+import { IconChevronLeft, IconArrowsMaximize, IconArrowsMinimize, IconLayoutSidebarRightCollapse, IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
 import type { CopilotMessage } from "./types";
 import { CopilotBusinessHealthCanvasSkeleton } from "./CopilotBusinessHealthCanvasSkeleton";
@@ -84,7 +84,7 @@ export function CopilotBusinessHealthCanvas({
             onClick={onBackToChat}
             aria-label="Back to chat"
           >
-            <ShellIcon icon={ChevronLeft} size={CANVAS_ACTION_ICON_SIZE} />
+            <ShellIcon icon={IconChevronLeft} size={CANVAS_ACTION_ICON_SIZE} />
             Back to chat
           </ButtonNext>
         </div>
@@ -119,7 +119,7 @@ export function CopilotBusinessHealthCanvas({
                       aria-pressed={isPlaying}
                     >
                       {isPlaying ? "Pause" : "Listen"}
-                      <ShellIcon icon={isPlaying ? Pause : Play} size={CANVAS_ACTION_ICON_SIZE} />
+                      <ShellIcon icon={isPlaying ? IconPlayerPause : IconPlayerPlay} size={CANVAS_ACTION_ICON_SIZE} />
                     </ButtonNext>
                     {isFullScreen ? (
                       <ButtonNext
@@ -129,7 +129,7 @@ export function CopilotBusinessHealthCanvas({
                         aria-label="Minimise canvas"
                         onClick={onMinimise}
                       >
-                        <ShellIcon icon={Minimize2} size={CANVAS_ACTION_ICON_SIZE} />
+                        <ShellIcon icon={IconArrowsMinimize} size={CANVAS_ACTION_ICON_SIZE} />
                       </ButtonNext>
                     ) : (
                       <ButtonNext
@@ -139,7 +139,7 @@ export function CopilotBusinessHealthCanvas({
                         aria-label="Expand canvas to full screen"
                         onClick={onExpand}
                       >
-                        <ShellIcon icon={Maximize2} size={CANVAS_ACTION_ICON_SIZE} />
+                        <ShellIcon icon={IconArrowsMaximize} size={CANVAS_ACTION_ICON_SIZE} />
                       </ButtonNext>
                     )}
                     <ButtonNext
@@ -149,7 +149,7 @@ export function CopilotBusinessHealthCanvas({
                       aria-label="Hide canvas"
                       onClick={onHide}
                     >
-                      <ShellIcon icon={PanelRightClose} size={CANVAS_ACTION_ICON_SIZE} />
+                      <ShellIcon icon={IconLayoutSidebarRightCollapse} size={CANVAS_ACTION_ICON_SIZE} />
                     </ButtonNext>
                   </Box>
                 ) : null}

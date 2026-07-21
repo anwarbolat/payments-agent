@@ -3,15 +3,15 @@ import { Link } from "react-router-dom";
 import Switch from "carbon-react/lib/components/switch";
 import Typography from "carbon-react/lib/components/typography";
 import {
-  ArrowLeft,
-  BookOpen,
-  ChevronDown,
-  ChevronRight,
-  ChevronUp,
-  CreditCard,
-  Percent,
-  Sparkles,
-} from "lucide-react";
+  IconArrowLeft,
+  IconBook,
+  IconChevronDown,
+  IconChevronRight,
+  IconChevronUp,
+  IconCreditCard,
+  IconPercentage,
+  IconSparkles,
+} from "@tabler/icons-react";
 import {
   AGENT_HUB_CAPABILITIES,
   AGENT_HUB_SETTINGS,
@@ -26,11 +26,11 @@ type CapabilitySettings = {
   approvalRequired: boolean;
 };
 
-const CAPABILITY_ICONS: Record<AgentHubCapabilityIcon, typeof CreditCard> = {
-  payments: CreditCard,
-  bookkeeping: BookOpen,
-  vat: Percent,
-  advisory: Sparkles,
+const CAPABILITY_ICONS: Record<AgentHubCapabilityIcon, typeof IconCreditCard> = {
+  payments: IconCreditCard,
+  bookkeeping: IconBook,
+  vat: IconPercentage,
+  advisory: IconSparkles,
 };
 
 function initialSettings() {
@@ -115,7 +115,7 @@ function CapabilityRow({
           </Typography>
         </div>
         <span className="agent-settings-panel__capability-end" aria-hidden>
-          <ShellIcon icon={ChevronRight} size={18} />
+          <ShellIcon icon={IconChevronRight} size={18} />
         </span>
       </button>
     </li>
@@ -169,7 +169,7 @@ export function AgentHubSettingsPanel({
             className="agent-settings-panel__back"
             onClick={() => setSelectedCapability(null)}
           >
-            <ShellIcon icon={ArrowLeft} size={16} />
+            <ShellIcon icon={IconArrowLeft} size={16} />
             All capabilities
           </button>
         </div>
@@ -266,7 +266,7 @@ export function AgentHubSettingsPanel({
                   : "Expand Sage Copilot capabilities"
               }
             >
-              <ShellIcon icon={isExpanded ? ChevronUp : ChevronDown} size={16} />
+              <ShellIcon icon={isExpanded ? IconChevronUp : IconChevronDown} size={16} />
             </button>
           ) : null}
         </div>

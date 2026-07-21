@@ -14,7 +14,7 @@ import {
 import Pager from "carbon-react/lib/components/pager";
 import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import { ResponsiveLine } from "@nivo/line";
-import { ChevronLeft, Maximize2, Minimize2, PanelRightClose } from "lucide-react";
+import { IconChevronLeft, IconArrowsMaximize, IconArrowsMinimize, IconLayoutSidebarRightCollapse } from "@tabler/icons-react";
 import { useMemo } from "react";
 import ShellIcon from "../product-shell/ShellIcon";
 import type { CopilotMessage } from "./types";
@@ -90,7 +90,7 @@ export function CopilotDataCanvas({
             onClick={onBackToChat}
             aria-label="Back to chat"
           >
-            <ShellIcon icon={ChevronLeft} size={CANVAS_ACTION_ICON_SIZE} />
+            <ShellIcon icon={IconChevronLeft} size={CANVAS_ACTION_ICON_SIZE} />
             Back to chat
           </ButtonNext>
         </div>
@@ -131,7 +131,7 @@ export function CopilotDataCanvas({
                           aria-label="Minimise canvas"
                           onClick={onMinimise}
                         >
-                          <ShellIcon icon={Minimize2} size={CANVAS_ACTION_ICON_SIZE} />
+                          <ShellIcon icon={IconArrowsMinimize} size={CANVAS_ACTION_ICON_SIZE} />
                         </ButtonNext>
                         <ButtonNext
                           variant="default"
@@ -140,7 +140,7 @@ export function CopilotDataCanvas({
                           onClick={onHide}
                           aria-label="Hide canvas"
                         >
-                          <ShellIcon icon={PanelRightClose} size={CANVAS_ACTION_ICON_SIZE} />
+                          <ShellIcon icon={IconLayoutSidebarRightCollapse} size={CANVAS_ACTION_ICON_SIZE} />
                         </ButtonNext>
                       </>
                     ) : (
@@ -152,7 +152,7 @@ export function CopilotDataCanvas({
                           aria-label="Expand canvas to full screen"
                           onClick={onExpand}
                         >
-                          <ShellIcon icon={Maximize2} size={CANVAS_ACTION_ICON_SIZE} />
+                          <ShellIcon icon={IconArrowsMaximize} size={CANVAS_ACTION_ICON_SIZE} />
                         </ButtonNext>
                         <ButtonNext
                           variant="default"
@@ -161,7 +161,7 @@ export function CopilotDataCanvas({
                           onClick={onHide}
                           aria-label="Hide canvas"
                         >
-                          <ShellIcon icon={PanelRightClose} size={CANVAS_ACTION_ICON_SIZE} />
+                          <ShellIcon icon={IconLayoutSidebarRightCollapse} size={CANVAS_ACTION_ICON_SIZE} />
                         </ButtonNext>
                       </>
                     )}

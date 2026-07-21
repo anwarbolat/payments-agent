@@ -13,11 +13,11 @@ import {
   TabPanel,
 } from "carbon-react/lib/components/tabs/__next__";
 import {
-  FileX2,
-  Mail,
-  Table2,
-  Upload,
-} from "lucide-react";
+  IconFileOff,
+  IconMail,
+  IconTable,
+  IconUpload,
+} from "@tabler/icons-react";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import {
   BILLS_ALT_METHODS,
@@ -29,10 +29,10 @@ import {
 import "./bills.css";
 
 const ALT_ICONS = {
-  email: Mail,
-  spreadsheet: Table2,
+  email: IconMail,
+  spreadsheet: IconTable,
   /** Matches the reference “invoice with a strike” idea — bill without a document. */
-  manual: FileX2,
+  manual: IconFileOff,
 } as const;
 
 const SAMPLE_INVOICE_NAME = "Sample invoice — Northern Supplies Ltd.pdf";
@@ -138,7 +138,7 @@ export default function BillsPage() {
           </ButtonNext>
 
           <MultiActionButton text={BILLS_PAGE.createLabel} buttonType="primary" size="medium">
-            <Button onClick={openFilePicker}>Upload invoice</Button>
+            <Button onClick={openFilePicker}>IconUpload invoice</Button>
             <Button onClick={() => onAltAction("new-manual")}>Create without invoice</Button>
             <Button onClick={openFilePicker}>Import from spreadsheet</Button>
           </MultiActionButton>
@@ -211,7 +211,7 @@ export default function BillsPage() {
                 onDrop={onDrop}
               >
                 <span className="bills-page__drop-icon" aria-hidden>
-                  <ShellIcon icon={Upload} size={28} />
+                  <ShellIcon icon={IconUpload} size={28} />
                 </span>
                 <div>
                   <p className="bills-page__drop-title">

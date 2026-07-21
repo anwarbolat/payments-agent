@@ -10,7 +10,7 @@ import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Pill from "carbon-react/lib/components/pill";
 import Textarea from "carbon-react/lib/components/textarea";
 import Tooltip from "carbon-react/lib/components/tooltip";
-import { ArrowUp, Mic, Plus } from "lucide-react";
+import { IconArrowUp, IconMicrophone, IconPlus } from "@tabler/icons-react";
 import { useCopilotSpeechRecognition } from "../../hooks/useCopilotSpeechRecognition";
 import ShellIcon from "../product-shell/ShellIcon";
 import {
@@ -198,7 +198,7 @@ export function CopilotChatComposer({
         disabled={inputLocked}
         aria-label="Add file"
       >
-        <ShellIcon icon={Plus} size={16} />
+        <ShellIcon icon={IconPlus} size={16} />
       </ButtonNext>
     </div>
   ) : null;
@@ -216,7 +216,7 @@ export function CopilotChatComposer({
               disabled
               aria-label="Voice input unavailable in this browser"
             >
-              <ShellIcon icon={Mic} size={16} />
+              <ShellIcon icon={IconMicrophone} size={16} />
             </ButtonNext>
           </span>
         </Tooltip>
@@ -233,7 +233,7 @@ export function CopilotChatComposer({
           aria-pressed={isListening}
           aria-label={isListening ? "Stop voice input" : "Voice input"}
         >
-          <ShellIcon icon={Mic} size={16} />
+          <ShellIcon icon={IconMicrophone} size={16} />
         </ButtonNext>
       )}
       <ButtonNext
@@ -245,7 +245,7 @@ export function CopilotChatComposer({
         disabled={!canSend}
         aria-label="Send message"
       >
-        <ShellIcon icon={ArrowUp} size={16} />
+        <ShellIcon icon={IconArrowUp} size={16} />
       </ButtonNext>
     </div>
   );

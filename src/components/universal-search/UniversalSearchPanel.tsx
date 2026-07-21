@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
-import { SearchX } from "lucide-react";
+import { IconSearchOff } from "@tabler/icons-react";
 import Loader from "carbon-react/lib/components/loader";
 import ShellIcon from "../product-shell/ShellIcon";
 import UniversalSearchResultRow from "./UniversalSearchResultRow";
@@ -86,7 +86,7 @@ export default function UniversalSearchPanel({
       <div className="universal-search__body" ref={bodyRef}>
         {isEmpty ? (
           <div className="universal-search__state">
-            <ShellIcon icon={SearchX} size={28} />
+            <ShellIcon icon={IconSearchOff} size={28} />
             <p className="universal-search__state-title">No results for “{query.trim()}”</p>
             <p className="universal-search__state-body">
               Try a customer, invoice number, supplier, or amount.

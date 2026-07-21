@@ -1,4 +1,4 @@
-import { Bell, CircleHelp, Menu, X } from "lucide-react";
+import { IconBell, IconHelpCircle, IconMenu2, IconX } from "@tabler/icons-react";
 import Portrait from "carbon-react/lib/components/portrait";
 import { PRODUCT_SHELL_USER } from "../../data/productShellNav";
 import UniversalSearch from "../universal-search/UniversalSearch";
@@ -28,7 +28,7 @@ export default function ProductHeader({
           aria-controls={navId}
           onClick={onToggleNav}
         >
-          <ShellIcon icon={navOpen ? X : Menu} size={18} />
+          <ShellIcon icon={navOpen ? IconX : IconMenu2} size={18} />
         </button>
       ) : null}
 
@@ -36,10 +36,10 @@ export default function ProductHeader({
 
       <div className="product-shell-header__actions">
         <button type="button" className="product-shell-header__icon-btn" aria-label="Help">
-          <ShellIcon icon={CircleHelp} size={18} />
+          <ShellIcon icon={IconHelpCircle} size={18} />
         </button>
         <button type="button" className="product-shell-header__icon-btn" aria-label="Notifications">
-          <ShellIcon icon={Bell} size={18} />
+          <ShellIcon icon={IconBell} size={18} />
         </button>
         <button
           type="button"

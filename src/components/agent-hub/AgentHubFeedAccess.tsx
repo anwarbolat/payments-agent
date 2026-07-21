@@ -7,16 +7,16 @@ import {
 import Icon from "carbon-react/lib/components/icon";
 import Portrait from "carbon-react/lib/components/portrait";
 import Tooltip from "carbon-react/lib/components/tooltip";
-import { Bell, Rss, Settings2, type LucideIcon } from "lucide-react";
+import { IconBell, IconPlug, IconRss, type Icon as TablerIcon } from "@tabler/icons-react";
 import { AGENT_HUB_FEED_CONNECTORS } from "../../data/agentHubData";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import ShellIcon from "../product-shell/ShellIcon";
 
 /**
- * Carbon types ActionPopoverItem children as `string`. Lucide icons are cast
+ * Carbon types ActionPopoverItem children as `string`. Tabler icons are cast
  * the same way as on task tiles — runtime accepts React nodes.
  */
-function menuItemLabel(icon: LucideIcon, label: string) {
+function menuItemLabel(icon: TablerIcon, label: string) {
   return (
     <span className="agent-hub-feed-access__menu-item">
       <ShellIcon icon={icon} size={16} />
@@ -114,13 +114,13 @@ export function AgentHubFeedAccess() {
         >
           {/* PROTOTYPE: manage connections opens Connections; other actions are placeholders */}
           <ActionPopoverItem onClick={() => openConnections()}>
-            {menuItemLabel(Settings2, "Manage connections")}
+            {menuItemLabel(IconPlug, "Manage connections")}
           </ActionPopoverItem>
           <ActionPopoverItem onClick={() => undefined}>
-            {menuItemLabel(Rss, "Manage feed")}
+            {menuItemLabel(IconRss, "Manage feed")}
           </ActionPopoverItem>
           <ActionPopoverItem onClick={() => undefined}>
-            {menuItemLabel(Bell, "Notification settings")}
+            {menuItemLabel(IconBell, "Notification settings")}
           </ActionPopoverItem>
         </ActionPopover>
       </div>

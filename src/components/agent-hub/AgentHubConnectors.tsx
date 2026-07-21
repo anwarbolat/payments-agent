@@ -1,15 +1,15 @@
 import Tooltip from "carbon-react/lib/components/tooltip";
-import { CreditCard, Landmark, Mail, type LucideIcon } from "lucide-react";
+import { IconCreditCard, IconBuildingBank, IconMail, type Icon } from "@tabler/icons-react";
 import {
   AGENT_HUB_CONNECTORS,
   type AgentHubConnectorIcon,
 } from "../../data/agentHubData";
 import ShellIcon from "../product-shell/ShellIcon";
 
-const CONNECTOR_ICONS: Record<AgentHubConnectorIcon, LucideIcon> = {
-  mail: Mail,
-  landmark: Landmark,
-  "credit-card": CreditCard,
+const CONNECTOR_ICONS: Record<AgentHubConnectorIcon, Icon> = {
+  mail: IconMail,
+  landmark: IconBuildingBank,
+  "credit-card": IconCreditCard,
 };
 
 /**

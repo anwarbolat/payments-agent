@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Search } from "lucide-react";
+import { IconSearch } from "@tabler/icons-react";
 import Loader from "carbon-react/lib/components/loader";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import usePreferredColorScheme from "../../hooks/usePreferredColorScheme";
@@ -176,7 +176,7 @@ export default function UniversalSearch() {
         ref={controlRef}
         className="product-shell-header__search universal-search__control"
       >
-        <ShellIcon icon={Search} className="product-shell-header__search-icon" />
+        <ShellIcon icon={IconSearch} className="product-shell-header__search-icon" />
         <input
           ref={inputRef}
           type="text"

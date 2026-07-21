@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { CheckCircle2 } from "lucide-react";
+import { IconCircleCheck } from "@tabler/icons-react";
 import {
   PRODUCT_SHELL_NAV_GROUPS,
   PRODUCT_SHELL_ROUTES,
@@ -109,7 +109,7 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
           }
         >
           <span className="product-shell-sidebar__setup-label">
-            <ShellIcon icon={CheckCircle2} size={14} />
+            <ShellIcon icon={IconCircleCheck} size={14} />
             {PRODUCT_SHELL_SETUP.label}
           </span>
           <p className="product-shell-sidebar__setup-next">{PRODUCT_SHELL_SETUP.nextStep}</p>

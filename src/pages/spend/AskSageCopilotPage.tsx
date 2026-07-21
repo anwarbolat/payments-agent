@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { X } from "lucide-react";
+import { IconX } from "@tabler/icons-react";
 import { AgentHubContent } from "../../components/agent-hub/AgentHubContent";
 import { CopilotChatMessageList } from "../../components/copilot-sidebar/CopilotChatMessageList";
 import { CopilotDataCanvas } from "../../components/copilot-sidebar/CopilotDataCanvas";
@@ -94,7 +94,7 @@ export default function AskSageCopilotPage() {
                     aria-label="Close task and return to Business feed"
                     onClick={returnToHub}
                   >
-                    <ShellIcon icon={X} size={18} />
+                    <ShellIcon icon={IconX} size={18} />
                   </button>
                 </div>
               </header>

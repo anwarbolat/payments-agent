@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, MessageSquare, Search } from "lucide-react";
+import { IconArrowLeft, IconMessage, IconSearch } from "@tabler/icons-react";
 import { ASK_SAGE_CHAT_HISTORY, type AskSageChatItem } from "../../data/askSageCopilotData";
 import { PRODUCT_SHELL_BUSINESS_FEED, PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
@@ -38,13 +38,13 @@ export default function ProductSidebarCopilot({ disabled = false }: ProductSideb
           aria-label={`Back to product. ${PRODUCT_SHELL_BUSINESS_FEED.label}`}
         >
           <span className="product-shell-sidebar__item-icon" aria-hidden>
-            <ShellIcon icon={ArrowLeft} />
+            <ShellIcon icon={IconArrowLeft} />
           </span>
           <span className="product-shell-sidebar__item-label">{PRODUCT_SHELL_BUSINESS_FEED.label}</span>
         </Link>
 
         <label className="product-shell-sidebar__chat-search">
-          <ShellIcon icon={Search} size={16} className="product-shell-sidebar__chat-search-icon" />
+          <ShellIcon icon={IconSearch} size={16} className="product-shell-sidebar__chat-search-icon" />
           <input
             className="product-shell-sidebar__chat-search-input"
             type="search"
@@ -82,7 +82,7 @@ export default function ProductSidebarCopilot({ disabled = false }: ProductSideb
                     disabled={disabled}
                   >
                     <span className="product-shell-sidebar__chat-icon" aria-hidden>
-                      <ShellIcon icon={MessageSquare} size={16} />
+                      <ShellIcon icon={IconMessage} size={16} />
                     </span>
                     <span className="product-shell-sidebar__chat-item-text">
                       <span className="product-shell-sidebar__chat-item-title">{item.title}</span>

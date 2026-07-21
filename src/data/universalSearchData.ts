@@ -1,14 +1,14 @@
 // MOCK DATA — replace with real API responses (universal / global search index)
 
+import type { Icon } from "@tabler/icons-react";
 import {
-  ArrowLeftRight,
-  FileText,
-  LayoutGrid,
-  MessageSquare,
-  Store,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+  IconArrowsLeftRight,
+  IconBuildingStore,
+  IconFileText,
+  IconLayoutGrid,
+  IconMessage,
+  IconUsers,
+} from "@tabler/icons-react";
 import { ASK_SAGE_CHAT_HISTORY } from "./askSageCopilotData";
 import { PRODUCT_SHELL_ROUTES } from "./productShellNav";
 import { formatDDMMMYYYY, mockDaysAgo } from "../utils/mockDates";
@@ -48,14 +48,14 @@ export type UniversalSearchResult = {
 /** Display config for each group: heading label, icon, and render order. */
 export const UNIVERSAL_SEARCH_GROUPS: Record<
   UniversalSearchType,
-  { label: string; icon: LucideIcon; order: number }
+  { label: string; icon: Icon; order: number }
 > = {
-  chat: { label: "Copilot chats", icon: MessageSquare, order: 0 },
-  customer: { label: "Customers", icon: Users, order: 1 },
-  invoice: { label: "Invoices", icon: FileText, order: 2 },
-  transaction: { label: "Transactions", icon: ArrowLeftRight, order: 3 },
-  supplier: { label: "Suppliers", icon: Store, order: 4 },
-  page: { label: "Go to", icon: LayoutGrid, order: 5 },
+  chat: { label: "Copilot chats", icon: IconMessage, order: 0 },
+  customer: { label: "Customers", icon: IconUsers, order: 1 },
+  invoice: { label: "Invoices", icon: IconFileText, order: 2 },
+  transaction: { label: "Transactions", icon: IconArrowsLeftRight, order: 3 },
+  supplier: { label: "Suppliers", icon: IconBuildingStore, order: 4 },
+  page: { label: "Go to", icon: IconLayoutGrid, order: 5 },
 };
 
 function gbp(amount: number) {
@@ -384,7 +384,7 @@ export const UNIVERSAL_SEARCH_SUGGESTIONS: UniversalSearchResult[] = [
 export type UniversalSearchGroup = {
   type: UniversalSearchType;
   label: string;
-  icon: LucideIcon;
+  icon: Icon;
   results: UniversalSearchResult[];
 };
 

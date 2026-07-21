@@ -18,7 +18,7 @@ function isBusinessFeedRoute(pathname: string) {
 
 /**
  * Full-app shell with compact left navigation density,
- * built with Sage tokens, Lucide icons, and Carbon Portrait.
+ * built with Sage tokens, Tabler icons, and Carbon Portrait.
  *
  * Desktop: persistent left nav. ≤900px: off-canvas drawer.
  * Theme follows the user’s system light / dark preference.

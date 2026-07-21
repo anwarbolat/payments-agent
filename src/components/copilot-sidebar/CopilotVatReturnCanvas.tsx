@@ -2,7 +2,7 @@ import Box from "carbon-react/lib/components/box";
 import Typography from "carbon-react/lib/components/typography";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Divider from "carbon-react/lib/components/divider";
-import { ChevronLeft, Download, Maximize2, Minimize2, PanelRightClose } from "lucide-react";
+import { IconChevronLeft, IconDownload, IconArrowsMaximize, IconArrowsMinimize, IconLayoutSidebarRightCollapse } from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
 import type { CopilotMessage } from "./types";
 import { CopilotVatReturnCanvasSkeleton } from "./CopilotVatReturnCanvasSkeleton";
@@ -69,7 +69,7 @@ export function CopilotVatReturnCanvas({
             onClick={onBackToChat}
             aria-label="Back to chat"
           >
-            <ShellIcon icon={ChevronLeft} size={CANVAS_ACTION_ICON_SIZE} />
+            <ShellIcon icon={IconChevronLeft} size={CANVAS_ACTION_ICON_SIZE} />
             Back to chat
           </ButtonNext>
         </div>
@@ -99,7 +99,7 @@ export function CopilotVatReturnCanvas({
                       aria-label="Download VAT return"
                     >
                       Download
-                      <ShellIcon icon={Download} size={CANVAS_ACTION_ICON_SIZE} />
+                      <ShellIcon icon={IconDownload} size={CANVAS_ACTION_ICON_SIZE} />
                     </ButtonNext>
                     {isFullScreen ? (
                       <ButtonNext
@@ -109,7 +109,7 @@ export function CopilotVatReturnCanvas({
                         aria-label="Minimise canvas"
                         onClick={onMinimise}
                       >
-                        <ShellIcon icon={Minimize2} size={CANVAS_ACTION_ICON_SIZE} />
+                        <ShellIcon icon={IconArrowsMinimize} size={CANVAS_ACTION_ICON_SIZE} />
                       </ButtonNext>
                     ) : (
                       <ButtonNext
@@ -119,7 +119,7 @@ export function CopilotVatReturnCanvas({
                         aria-label="Expand canvas to full screen"
                         onClick={onExpand}
                       >
-                        <ShellIcon icon={Maximize2} size={CANVAS_ACTION_ICON_SIZE} />
+                        <ShellIcon icon={IconArrowsMaximize} size={CANVAS_ACTION_ICON_SIZE} />
                       </ButtonNext>
                     )}
                     <ButtonNext
@@ -129,7 +129,7 @@ export function CopilotVatReturnCanvas({
                       onClick={onHide}
                       aria-label="Hide canvas"
                     >
-                      <ShellIcon icon={PanelRightClose} size={CANVAS_ACTION_ICON_SIZE} />
+                      <ShellIcon icon={IconLayoutSidebarRightCollapse} size={CANVAS_ACTION_ICON_SIZE} />
                     </ButtonNext>
                   </Box>
                 ) : null}

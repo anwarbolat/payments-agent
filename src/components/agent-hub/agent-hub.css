@@ -852,7 +852,7 @@ h2.agent-hub-task-section__title[data-component="typography"] {
   max-width: 100%;
 }
 
-/* Lucide icons (same set as product shell nav) inside Carbon menu items */
+/* Tabler icons (same set as product shell nav) inside Carbon menu items */
 .agent-hub-task-tile__menu-item {
   display: inline-flex;
   align-items: center;

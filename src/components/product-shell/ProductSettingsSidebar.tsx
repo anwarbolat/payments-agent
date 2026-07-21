@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { NavLink } from "react-router-dom";
-import { ArrowLeft, Search } from "lucide-react";
+import { IconArrowLeft, IconSearch } from "@tabler/icons-react";
 import {
   PRODUCT_SHELL_ROUTES,
   PRODUCT_SHELL_SETTINGS,
@@ -39,7 +39,7 @@ export default function ProductSettingsSidebar({ disabled = false }: ProductSett
           aria-label={PRODUCT_SHELL_SETTINGS.backLabel}
         >
           <span className="product-shell-sidebar__item-icon" aria-hidden>
-            <ShellIcon icon={ArrowLeft} size={16} />
+            <ShellIcon icon={IconArrowLeft} size={16} />
           </span>
           <span className="product-shell-sidebar__item-label">
             {PRODUCT_SHELL_SETTINGS.backLabel}
@@ -48,7 +48,7 @@ export default function ProductSettingsSidebar({ disabled = false }: ProductSett
 
         <label className="product-shell-sidebar__chat-search">
           <ShellIcon
-            icon={Search}
+            icon={IconSearch}
             size={16}
             className="product-shell-sidebar__chat-search-icon"
           />

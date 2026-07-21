@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { History } from "lucide-react";
+import { IconHistory } from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
 import { ASK_SAGE_CHAT_HISTORY } from "../../data/askSageCopilotData";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
@@ -61,7 +61,7 @@ export default function CopilotRecentsMenu() {
         aria-label="Recent chats"
         onClick={() => setOpen((value) => !value)}
       >
-        <ShellIcon icon={History} size={18} />
+        <ShellIcon icon={IconHistory} size={18} />
       </button>
 
       {open ? (
