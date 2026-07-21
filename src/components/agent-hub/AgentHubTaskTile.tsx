@@ -5,7 +5,7 @@ import {
 } from "carbon-react/lib/components/action-popover";
 import Icon from "carbon-react/lib/components/icon";
 import Typography from "carbon-react/lib/components/typography";
-import { Archive, Flag, FlagOff, Pencil, Trash2, type LucideIcon } from "lucide-react";
+import { Archive, Pencil, Pin, PinOff, Trash2, type LucideIcon } from "lucide-react";
 import { SidebarContext } from "../../context/SidebarContext";
 import {
   getAgentHubTaskDateLabel,
@@ -17,7 +17,7 @@ import { buildSeededChatForWorkflow } from "../copilot-sidebar/workflows";
 type AgentHubTaskTileProps = {
   task: AgentHubTask;
   onStartTask?: (task: AgentHubTask) => void;
-  onToggleFlag?: (taskId: string) => void;
+  onTogglePin?: (taskId: string) => void;
 };
 
 /**
@@ -36,13 +36,13 @@ function menuItemLabel(icon: LucideIcon, label: string) {
 export function AgentHubTaskTile({
   task,
   onStartTask,
-  onToggleFlag,
+  onTogglePin,
 }: AgentHubTaskTileProps) {
   const { setOpen, setSidebarMode, setChatScenario } = useContext(SidebarContext);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const isFlagged = Boolean(task.flagged);
-  // Flagged section always shows a date; Today (unflagged) keeps clock time
-  const timestampLabel = isFlagged
+  const isPinned = Boolean(task.pinned);
+  // Pin section always shows a date; Today (unpinned) keeps clock time
+  const timestampLabel = isPinned
     ? getAgentHubTaskDateLabel(task)
     : task.timestamp;
 
@@ -76,7 +76,7 @@ export function AgentHubTaskTile({
       className={[
         "agent-hub-task-tile",
         `agent-hub-task-tile--${task.status}`,
-        isFlagged ? "agent-hub-task-tile--flagged" : "",
+        isPinned ? "agent-hub-task-tile--pinned" : "",
         isMenuOpen ? "agent-hub-task-tile--menu-open" : "",
       ]
         .filter(Boolean)
@@ -152,11 +152,11 @@ export function AgentHubTaskTile({
               }}
             >
               <ActionPopoverItem
-                onClick={() => onToggleFlag?.(task.id)}
+                onClick={() => onTogglePin?.(task.id)}
               >
                 {menuItemLabel(
-                  isFlagged ? FlagOff : Flag,
-                  isFlagged ? "Remove flag" : "Flag",
+                  isPinned ? PinOff : Pin,
+                  isPinned ? "Unpin" : "Pin",
                 )}
               </ActionPopoverItem>
               <ActionPopoverItem onClick={() => undefined}>

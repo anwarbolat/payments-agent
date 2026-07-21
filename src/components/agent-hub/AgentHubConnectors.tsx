@@ -14,7 +14,7 @@ const CONNECTOR_ICONS: Record<AgentHubConnectorIcon, LucideIcon> = {
 
 /**
  * Quiet row under the composer — shows which connectors feed this
- * Business inbox (email, banks, payments). Think of it like a Figma
+ * Business feed (email, banks, payments). Think of it like a Figma
  * “sources” strip under an input: secondary, scannable, not competing
  * with the ask box.
  */
@@ -22,7 +22,7 @@ export function AgentHubConnectors() {
   return (
     <div
       className="agent-hub-connectors"
-      aria-label="Connectors feeding this inbox"
+      aria-label="Connectors feeding this feed"
     >
       <span className="agent-hub-connectors__label">Connected:</span>
       <ul className="agent-hub-connectors__list">

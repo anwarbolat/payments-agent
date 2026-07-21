@@ -17,7 +17,7 @@ import {
   cloneAgentHubTaskSections,
   completeAgentHubTask,
   countAgentHubAttentionTasks,
-  toggleAgentHubTaskFlag as toggleTaskFlagInSections,
+  toggleAgentHubTaskPin as toggleTaskPinInSections,
   type AgentHubTask,
 } from "../../data/agentHubData";
 import { ASK_SAGE_CHAT_HISTORY } from "../../data/askSageCopilotData";
@@ -45,7 +45,7 @@ export function AskSageCopilotProvider({
   );
   /** PROTOTYPE: attention task id to clear (orange dot) when the user returns to the hub */
   const pendingCompleteTaskIdRef = useRef<string | null>(null);
-  /** PROTOTYPE: chat to open once Business inbox becomes active (e.g. from Universal search). */
+  /** PROTOTYPE: chat to open once Business feed becomes active (e.g. from Universal search). */
   const pendingExistingChatIdRef = useRef<string | null>(null);
   const { setQuestion, handleSend, clearChat } = chat;
 
@@ -68,8 +68,8 @@ export function AskSageCopilotProvider({
     setTaskSections((previous) => completeAgentHubTask(previous, taskId));
   }, []);
 
-  const toggleAgentHubTaskFlag = useCallback((taskId: string) => {
-    setTaskSections((previous) => toggleTaskFlagInSections(previous, taskId));
+  const toggleAgentHubTaskPin = useCallback((taskId: string) => {
+    setTaskSections((previous) => toggleTaskPinInSections(previous, taskId));
   }, []);
 
   const applyPrompt = useCallback(
@@ -137,7 +137,7 @@ export function AskSageCopilotProvider({
         openExistingChatNow(historyId);
         return;
       }
-      // Queue until Business inbox mounts / becomes active after navigation.
+      // Queue until Business feed mounts / becomes active after navigation.
       pendingExistingChatIdRef.current = historyId;
     },
     [active, openExistingChatNow],
@@ -194,7 +194,7 @@ export function AskSageCopilotProvider({
     const becameActive = active && !wasActive;
     const becameInactive = !active && wasActive;
 
-    // Leaving Business inbox while a review is open counts as closing it
+    // Leaving Business feed while a review is open counts as closing it
     if (becameInactive) {
       completePendingTask();
     }
@@ -229,7 +229,7 @@ export function AskSageCopilotProvider({
       sendPrompt,
       openExistingChat,
       startAgentHubTask,
-      toggleAgentHubTaskFlag,
+      toggleAgentHubTaskPin,
       returnToHub,
       clearSelection,
     }),
@@ -244,7 +244,7 @@ export function AskSageCopilotProvider({
       sendPrompt,
       openExistingChat,
       startAgentHubTask,
-      toggleAgentHubTaskFlag,
+      toggleAgentHubTaskPin,
       returnToHub,
       clearSelection,
     ],

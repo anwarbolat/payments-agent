@@ -593,7 +593,7 @@
   padding-inline: var(--spacing150);
 }
 
-.agent-hub-task-section--flagged .agent-hub-task-section__list,
+.agent-hub-task-section--pin .agent-hub-task-section__list,
 .agent-hub-task-section--today .agent-hub-task-section__list,
 .agent-hub-task-section--yesterday .agent-hub-task-section__list,
 .agent-hub-task-section--last-week .agent-hub-task-section__list,
@@ -605,7 +605,7 @@
   gap: 0;
 }
 
-.agent-hub-task-section--flagged .agent-hub-task-tile,
+.agent-hub-task-section--pin .agent-hub-task-tile,
 .agent-hub-task-section--today .agent-hub-task-tile,
 .agent-hub-task-section--yesterday .agent-hub-task-tile,
 .agent-hub-task-section--last-week .agent-hub-task-tile,
@@ -621,7 +621,7 @@
   border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor075);
 }
 
-.agent-hub-task-section--flagged .agent-hub-task-tile + .agent-hub-task-tile,
+.agent-hub-task-section--pin .agent-hub-task-tile + .agent-hub-task-tile,
 .agent-hub-task-section--today .agent-hub-task-tile + .agent-hub-task-tile,
 .agent-hub-task-section--yesterday .agent-hub-task-tile + .agent-hub-task-tile,
 .agent-hub-task-section--last-week .agent-hub-task-tile + .agent-hub-task-tile,

@@ -13,13 +13,13 @@ import {
   CreditCard,
   Database,
   FileText,
-  Inbox,
   Landmark,
   Lightbulb,
   Percent,
   PiggyBank,
   Plug,
   Receipt,
+  Rss,
   Settings2,
   ShieldCheck,
   Sparkles,
@@ -84,7 +84,7 @@ export const PRODUCT_SHELL_USER = {
 } as const;
 
 export const PRODUCT_SHELL_BUSINESS_FEED = {
-  label: "Business inbox",
+  label: "Business feed",
   recentTasksHeading: "Recent",
   searchTasksPlaceholder: "Search",
   searchTasksAriaLabel: "Search recent",
@@ -113,7 +113,7 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
         id: "business-feed",
         label: PRODUCT_SHELL_BUSINESS_FEED.label,
         path: "/",
-        icon: Inbox,
+        icon: Rss,
         badge: 3,
       },
       {

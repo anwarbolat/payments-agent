@@ -24,7 +24,8 @@ export type CopilotWorkflowId =
   | "create-invoice-canny-cakes"
   | "review-vat-return"
   | "daily-health-brief"
-  | "paying-suppliers";
+  | "paying-suppliers"
+  | "vat-registration-threshold";
 
 export type ActiveWorkflowState = {
   workflowId: CopilotWorkflowId;

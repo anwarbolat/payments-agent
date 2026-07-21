@@ -8,8 +8,8 @@ import "./connections.css";
 
 /**
  * Personal → Connections settings.
- * Lists the services feeding the Business inbox (Gmail, Monzo, HMRC).
- * Deep-link with #gmail / #monzo / #hmrc from the inbox connector stack.
+ * Lists the services feeding the Business feed (Gmail, Monzo, HMRC).
+ * Deep-link with #gmail / #monzo / #hmrc from the feed connector stack.
  */
 export default function ConnectionsPage() {
   const { hash } = useLocation();
@@ -28,7 +28,7 @@ export default function ConnectionsPage() {
           Connections
         </Typography>
         <Typography variant="p" as="p" color="var(--product-shell-ink-muted)" m={0}>
-          Manage the apps and services that feed your Business inbox — email,
+          Manage the apps and services that feed your Business feed — email,
           banking, and tax.
         </Typography>
       </header>

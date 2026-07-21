@@ -571,7 +571,7 @@
   min-height: 0;
 }
 
-/* Prevent document scroll while the business inbox chat/canvas is open */
+/* Prevent document scroll while the business feed chat/canvas is open */
 html:has(.product-shell__main--ask-sage),
 html:has(.product-shell__main--ask-sage) body {
   height: 100%;

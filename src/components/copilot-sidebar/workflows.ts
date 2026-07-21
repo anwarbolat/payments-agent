@@ -27,6 +27,9 @@ import {
   CHASE_OVERDUE_INVOICES_LABEL,
   PAY_BILLS_LABEL,
   REVIEW_VAT_RETURN_LABEL,
+  VAT_REGISTRATION_THRESHOLD_MESSAGE,
+  VAT_REGISTRATION_THRESHOLD_TITLE,
+  PREPARE_VAT_REGISTRATION_LABEL,
 } from "./constants";
 import { buildInvoiceReminderEmailDraft } from "./invoiceEmailDraft";
 import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
@@ -482,6 +485,14 @@ function matchesReviewVatReturnFollowUp(text: string) {
   );
 }
 
+function matchesPrepareVatRegistration(text: string) {
+  const normalized = normalizeMessage(text);
+  return (
+    normalized === normalizeMessage(PREPARE_VAT_REGISTRATION_LABEL) ||
+    (normalized.includes("prepare") && normalized.includes("registration"))
+  );
+}
+
 /** Ordered workflow definitions — add steps to each array as the flows grow */
 export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
   {
@@ -774,6 +785,49 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
       },
     ],
   },
+  {
+    id: "vat-registration-threshold",
+    label: VAT_REGISTRATION_THRESHOLD_TITLE,
+    matchUserMessage: (text) => {
+      const normalised = text.trim().toLowerCase();
+      return (
+        normalised.includes("vat") &&
+        (normalised.includes("threshold") ||
+          normalised.includes("registration") ||
+          normalised.includes("90000") ||
+          normalised.includes("90,000"))
+      );
+    },
+    steps: [
+      {
+        id: "advise-threshold",
+        buildAssistantMessage: () => ({
+          content: VAT_REGISTRATION_THRESHOLD_MESSAGE,
+          speaker: COPILOT_SPEAKER,
+          workflowId: "vat-registration-threshold",
+          workflowStepId: "advise-threshold",
+        }),
+      },
+      {
+        id: "prepare-registration",
+        matchUserMessage: matchesPrepareVatRegistration,
+        buildAssistantMessage: () => ({
+          content: [
+            "A VAT registration pack and pricing impact summary are ready to review.",
+            "",
+            "• Draft registration for HMRC (effective date options through November)",
+            "• Pricing impact: +20% on sales to non-VAT customers if you register now",
+            "• Cash-flow note: you'll reclaim VAT on purchases once registered",
+            "",
+            "Say when you'd like to file, or ask to adjust the effective date.",
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          workflowId: "vat-registration-threshold",
+          workflowStepId: "prepare-registration",
+        }),
+      },
+    ],
+  },
 ];
 
 export function getWorkflowStepIndex(
@@ -962,6 +1016,22 @@ export function buildSeededChatForWorkflow(
   }
 
   if (workflowId === "paying-suppliers") {
+    const step = workflow.steps[0];
+    const assistantPayload = step.buildAssistantMessage?.(workflow.label);
+    if (!assistantPayload) {
+      return null;
+    }
+
+    return {
+      messages: [{ role: "assistant", ...assistantPayload }],
+      activeWorkflow: {
+        workflowId,
+        stepIndex: 0,
+      },
+    };
+  }
+
+  if (workflowId === "vat-registration-threshold") {
     const step = workflow.steps[0];
     const assistantPayload = step.buildAssistantMessage?.(workflow.label);
     if (!assistantPayload) {

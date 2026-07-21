@@ -131,7 +131,7 @@ export function formatMonthRangeLong(startMonthOffset: number, endMonthOffset: n
   return `${startLabel} ${start.getFullYear()} to ${endLabel}`;
 }
 
-/** 4:49 p.m — clock time only (e.g. Business inbox Today rows) */
+/** 4:49 p.m — clock time only (e.g. Business feed Today rows) */
 export function formatClockTime(hours: number, minutes: number): string {
   const period = hours >= 12 ? "p.m" : "a.m";
   const hour12 = hours % 12 || 12;
@@ -168,6 +168,24 @@ export function mockDaysOverdue(invoiceMonthOffset: number, invoiceDay: number, 
   return Math.max(0, diffDays);
 }
 
+/** Whole days from today until a date (negative = overdue) */
+export function mockDaysUntil(date: Date): number {
+  const today = mockNow();
+  today.setHours(0, 0, 0, 0);
+  const target = new Date(date);
+  target.setHours(0, 0, 0, 0);
+  return Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+}
+
+/** 17 days left · due today · 2 days overdue */
+export function formatDaysLeft(daysUntil: number): string {
+  if (daysUntil === 0) return "due today";
+  if (daysUntil === 1) return "1 day left";
+  if (daysUntil > 1) return `${daysUntil} days left`;
+  if (daysUntil === -1) return "1 day overdue";
+  return `${Math.abs(daysUntil)} days overdue`;
+}
+
 /** Commonly used month offsets for mock data */
 export const MOCK_MONTH = {
   twoMonthsAgo: -2,
@@ -189,4 +207,12 @@ export const MOCK_VAT_PERIOD_LABEL_LONG = formatMonthRangeLong(
   MOCK_MONTH.lastMonth
 );
 
-export const MOCK_VAT_PERIOD_TITLE = `Review ${MOCK_VAT_PERIOD_LABEL_LONG} VAT return`;
+/**
+ * UK quarterly-style due date: 7th of the month after the period ends
+ * (period ends last month → due next month on the 7th).
+ */
+export const MOCK_VAT_DUE_DATE = mockDayInMonth(MOCK_MONTH.nextMonth, 7);
+export const MOCK_VAT_DUE_DATE_SHORT = formatDDMMM(MOCK_VAT_DUE_DATE);
+export const MOCK_VAT_DUE_DATE_LONG = formatDDMMMYYYY(MOCK_VAT_DUE_DATE);
+
+export const MOCK_VAT_PERIOD_TITLE = `VAT return ${MOCK_VAT_PERIOD_LABEL_LONG} · Due ${MOCK_VAT_DUE_DATE_SHORT} (${formatDaysLeft(mockDaysUntil(MOCK_VAT_DUE_DATE))})`;

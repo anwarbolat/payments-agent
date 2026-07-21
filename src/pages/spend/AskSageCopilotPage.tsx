@@ -17,11 +17,11 @@ import "../../components/copilot-sidebar/copilot-sidebar.css";
 import "./ask-sage-copilot.css";
 
 /**
- * Business inbox — Agent Hub landing with task board; drills into Copilot chat on demand.
+ * Business feed — Agent Hub landing with task board; drills into Copilot chat on demand.
  * Uses the standard product shell sidebar and header like any other main nav page.
  */
 export default function AskSageCopilotPage() {
-  const { chat, view, taskName, taskSections, sendPrompt, startAgentHubTask, toggleAgentHubTaskFlag, returnToHub } =
+  const { chat, view, taskName, taskSections, sendPrompt, startAgentHubTask, toggleAgentHubTaskPin, returnToHub } =
     useAskSageCopilot();
 
   const dataMessage =
@@ -75,7 +75,7 @@ export default function AskSageCopilotPage() {
     >
       <section
         className="ask-sage__workspace"
-        aria-label={showChatView ? "Ask Sage Copilot chat" : "Business inbox"}
+        aria-label={showChatView ? "Ask Sage Copilot chat" : "Business feed"}
       >
         {showChatView ? (
           <>
@@ -91,7 +91,7 @@ export default function AskSageCopilotPage() {
                   <button
                     type="button"
                     className="ask-sage__task-header-close"
-                    aria-label="Close task and return to Business inbox"
+                    aria-label="Close task and return to Business feed"
                     onClick={returnToHub}
                   >
                     <ShellIcon icon={X} size={18} />
@@ -241,7 +241,7 @@ export default function AskSageCopilotPage() {
               taskSections={taskSections}
               onSendPrompt={sendPrompt}
               onStartTask={startAgentHubTask}
-              onToggleTaskFlag={toggleAgentHubTaskFlag}
+              onToggleTaskPin={toggleAgentHubTaskPin}
             />
           </div>
         )}

@@ -287,7 +287,7 @@ const PAGES: UniversalSearchResult[] = [
   {
     id: "page-business-feed",
     type: "page",
-    title: "Business inbox",
+    title: "Business feed",
     subtitle: "Your Copilot-powered feed",
     path: PRODUCT_SHELL_ROUTES.businessFeed,
     keywords: ["home", "feed", "copilot"],

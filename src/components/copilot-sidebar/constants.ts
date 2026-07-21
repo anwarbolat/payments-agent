@@ -92,6 +92,24 @@ export const CHASE_OVERDUE_INVOICES_LABEL = "Chase overdue invoices";
 export const PAY_BILLS_LABEL = "Pay bills";
 export const REVIEW_VAT_RETURN_LABEL = "Review VAT return";
 
+/** VAT registration threshold advisory (Business feed + seeded chat) */
+export const VAT_REGISTRATION_THRESHOLD_TITLE =
+  "VAT registration threshold · on track for November";
+
+export const VAT_REGISTRATION_THRESHOLD_MESSAGE = [
+  "You're on trajectory to cross the £90,000 VAT registration threshold in November.",
+  "",
+  "Registering ahead of time avoids a scramble, but it adds VAT to your prices for non-business customers, so timing matters.",
+  "",
+  "Do you want me to prepare the registration and a pricing impact summary so you can choose the moment?",
+].join("\n");
+
+export const PREPARE_VAT_REGISTRATION_LABEL = "Prepare VAT registration";
+
+export const VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS = [
+  PREPARE_VAT_REGISTRATION_LABEL,
+] as const;
+
 export const DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS = [
   CHASE_OVERDUE_INVOICES_LABEL,
   PAY_BILLS_LABEL,

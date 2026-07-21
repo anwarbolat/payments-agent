@@ -4,6 +4,8 @@ import type { CopilotWorkflowId } from "../components/copilot-sidebar/types";
 import {
   ANDERTON_FUELS_EMAIL,
   ANDERTON_FUELS_PHONE,
+  VAT_REGISTRATION_THRESHOLD_MESSAGE,
+  VAT_REGISTRATION_THRESHOLD_TITLE,
 } from "../components/copilot-sidebar/constants";
 import {
   formatClockTime,
@@ -117,7 +119,7 @@ export type AgentHubConnector = {
   icon: AgentHubConnectorIcon;
 };
 
-/** Data sources that feed the Business inbox */
+/** Data sources that feed the Business feed */
 export const AGENT_HUB_CONNECTORS: AgentHubConnector[] = [
   {
     id: "gmail",
@@ -150,8 +152,8 @@ export type AgentHubTask = {
    */
   lastMessage: string;
   status: AgentHubTaskStatus;
-  /** PROTOTYPE: pinned into the Flagged section above time buckets */
-  flagged?: boolean;
+  /** PROTOTYPE: pinned into the Pin section above time buckets */
+  pinned?: boolean;
   /**
    * Days before today — drives Today / Yesterday / Last week / This month / Last month.
    * Prefer this over parsing the display timestamp.
@@ -194,7 +196,7 @@ export function cloneAgentHubTaskSections(
   }));
 }
 
-/** Count of new (attention) tasks — drives the Business inbox nav badge */
+/** Count of new (attention) tasks — drives the Business feed nav badge */
 export function countAgentHubAttentionTasks(sections: AgentHubTaskSection[]): number {
   return sections.reduce(
     (count, section) =>
@@ -221,15 +223,15 @@ export function completeAgentHubTask(
   }));
 }
 
-/** Toggle Flagged — item moves between Flagged and time buckets in the display sections. */
-export function toggleAgentHubTaskFlag(
+/** Toggle Pin — item moves between Pin and time buckets in the display sections. */
+export function toggleAgentHubTaskPin(
   sections: AgentHubTaskSection[],
   taskId: string,
 ): AgentHubTaskSection[] {
   return sections.map((section) => ({
     ...section,
     tasks: section.tasks.map((task) =>
-      task.id === taskId ? { ...task, flagged: !task.flagged } : task,
+      task.id === taskId ? { ...task, pinned: !task.pinned } : task,
     ),
   }));
 }
@@ -272,34 +274,34 @@ export function getAgentHubTimeBucketId(task: AgentHubTask): AgentHubTimeBucketI
   return null;
 }
 
-/** Calendar date for a task (DD MMM) — used in Flagged instead of clock time */
+/** Calendar date for a task (DD MMM) — used in Pin instead of clock time */
 export function getAgentHubTaskDateLabel(task: AgentHubTask): string {
   return formatDDMMM(mockDaysAgo(task.daysAgo ?? 0));
 }
 
 /**
- * Split stored tasks into Flagged (only when non-empty) + time buckets
+ * Split stored tasks into Pin (only when non-empty) + time buckets
  * (Today → Last month). Empty buckets are omitted.
  */
 export function buildAgentHubDisplaySections(
   sections: AgentHubTaskSection[],
 ): AgentHubTaskSection[] {
   const allTasks = sections.flatMap((section) => section.tasks);
-  const flaggedTasks = allTasks.filter((task) => task.flagged);
-  const unflaggedTasks = allTasks.filter((task) => !task.flagged);
+  const pinnedTasks = allTasks.filter((task) => task.pinned);
+  const unpinnedTasks = allTasks.filter((task) => !task.pinned);
 
   const display: AgentHubTaskSection[] = [];
 
-  if (flaggedTasks.length > 0) {
+  if (pinnedTasks.length > 0) {
     display.push({
-      id: "flagged",
-      title: "Flagged",
-      tasks: flaggedTasks,
+      id: "pin",
+      title: "Pin",
+      tasks: pinnedTasks,
     });
   }
 
   for (const bucket of AGENT_HUB_TIME_BUCKETS) {
-    const tasks = unflaggedTasks.filter(
+    const tasks = unpinnedTasks.filter(
       (task) => getAgentHubTimeBucketId(task) === bucket.id,
     );
     if (tasks.length === 0) continue;
@@ -313,7 +315,7 @@ export function buildAgentHubDisplaySections(
   // View all sits under Last month (or the last visible time bucket)
   const viewAllTarget =
     display.find((section) => section.id === "last-month") ??
-    [...display].reverse().find((section) => section.id !== "flagged");
+    [...display].reverse().find((section) => section.id !== "pin");
 
   if (viewAllTarget) {
     viewAllTarget.viewAllLabel = "View all";
@@ -445,20 +447,6 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
     title: "Inbox",
     tasks: [
       {
-        id: "task-paying-suppliers",
-        title: "Anderton Fuels payment held: verify bank details",
-        timestamp: formatDDMMM(mockDaysAgo(1)),
-        daysAgo: 1,
-        lastMessage: [
-          "Anderton Fuels emailed new bank details yesterday morning. A classic impersonation pattern, and Confirmation of Payee doesn't match the new account name. Their payment has been held.",
-          "",
-          `On file: ${ANDERTON_FUELS_EMAIL} and ${ANDERTON_FUELS_PHONE}. Use these to email or ring them to verify the change, not the contact details in yesterday's email.`,
-        ].join("\n"),
-        status: "attention",
-        workflowPrompt: "Review the Anderton Fuels payment hold",
-        seededWorkflowId: "paying-suppliers",
-      },
-      {
         id: "task-1",
         title: `Daily business brief · ${BUSINESS_HEALTH_BRIEF_DATE_SHORT}`,
         // Today bucket: show clock time on the right, not a date
@@ -502,11 +490,27 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
       },
       {
         id: "task-5",
-        title: "4 overdue reminders sent",
+        title: VAT_REGISTRATION_THRESHOLD_TITLE,
         timestamp: formatDDMMM(mockDaysAgo(1)),
         daysAgo: 1,
-        lastMessage: "I've sent payment reminders for the 4 overdue invoices.",
+        lastMessage: VAT_REGISTRATION_THRESHOLD_MESSAGE,
         status: "completed",
+        workflowPrompt: VAT_REGISTRATION_THRESHOLD_TITLE,
+        seededWorkflowId: "vat-registration-threshold",
+      },
+      {
+        id: "task-paying-suppliers",
+        title: "Anderton Fuels payment held: verify bank details",
+        timestamp: formatDDMMM(mockDaysAgo(1)),
+        daysAgo: 1,
+        lastMessage: [
+          "Anderton Fuels emailed new bank details yesterday morning. A classic impersonation pattern, and Confirmation of Payee doesn't match the new account name. Their payment has been held.",
+          "",
+          `On file: ${ANDERTON_FUELS_EMAIL} and ${ANDERTON_FUELS_PHONE}. Use these to email or ring them to verify the change, not the contact details in yesterday's email.`,
+        ].join("\n"),
+        status: "attention",
+        workflowPrompt: "Review the Anderton Fuels payment hold",
+        seededWorkflowId: "paying-suppliers",
       },
       {
         id: "task-6",

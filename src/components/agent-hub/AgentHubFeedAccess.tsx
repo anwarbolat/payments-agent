@@ -7,7 +7,7 @@ import {
 import Icon from "carbon-react/lib/components/icon";
 import Portrait from "carbon-react/lib/components/portrait";
 import Tooltip from "carbon-react/lib/components/tooltip";
-import { Bell, Inbox, Settings2, type LucideIcon } from "lucide-react";
+import { Bell, Rss, Settings2, type LucideIcon } from "lucide-react";
 import { AGENT_HUB_FEED_CONNECTORS } from "../../data/agentHubData";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import ShellIcon from "../product-shell/ShellIcon";
@@ -26,8 +26,8 @@ function menuItemLabel(icon: LucideIcon, label: string) {
 }
 
 /**
- * Stacked connector brand marks for services feeding the Business inbox,
- * plus a separate horizontal ActionPopover for inbox-level actions.
+ * Stacked connector brand marks for services feeding the Business feed,
+ * plus a separate horizontal ActionPopover for feed-level actions.
  * Each mark opens Personal → Connections in settings.
  */
 export function AgentHubFeedAccess() {
@@ -50,7 +50,7 @@ export function AgentHubFeedAccess() {
     >
       <div
         className="agent-hub-feed-access__stack"
-        aria-label="Connected services for this inbox"
+        aria-label="Connected services for this feed"
       >
         {AGENT_HUB_FEED_CONNECTORS.map((connector) => (
           <span key={connector.id} className="agent-hub-feed-access__avatar">
@@ -85,7 +85,7 @@ export function AgentHubFeedAccess() {
 
       <div className="agent-hub-feed-access__menu">
         <ActionPopover
-          aria-label="Business inbox actions"
+          aria-label="Business feed actions"
           rightAlignMenu
           onOpen={() => setIsMenuOpen(true)}
           onClose={() => setIsMenuOpen(false)}
@@ -104,7 +104,7 @@ export function AgentHubFeedAccess() {
                 data-element={dataElement}
                 aria-haspopup={ariaHasPopup as "true"}
                 aria-expanded={ariaExpanded === "true"}
-                aria-label="Business inbox actions"
+                aria-label="Business feed actions"
                 {...restAria}
               >
                 <Icon type="ellipsis_horizontal" />
@@ -112,12 +112,12 @@ export function AgentHubFeedAccess() {
             );
           }}
         >
-          {/* PROTOTYPE: manage inbox opens Connections; other actions are placeholders */}
+          {/* PROTOTYPE: manage connections opens Connections; other actions are placeholders */}
           <ActionPopoverItem onClick={() => openConnections()}>
             {menuItemLabel(Settings2, "Manage connections")}
           </ActionPopoverItem>
           <ActionPopoverItem onClick={() => undefined}>
-            {menuItemLabel(Inbox, "Manage inbox")}
+            {menuItemLabel(Rss, "Manage feed")}
           </ActionPopoverItem>
           <ActionPopoverItem onClick={() => undefined}>
             {menuItemLabel(Bell, "Notification settings")}

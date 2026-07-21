@@ -1,6 +1,7 @@
 // MOCK DATA — replace with real API responses
 
 import {
+  MOCK_VAT_DUE_DATE_LONG,
   MOCK_VAT_PERIOD_LABEL,
   MOCK_VAT_PERIOD_LABEL_LONG,
 } from "../utils/mockDates";
@@ -42,7 +43,7 @@ export const ROSE_AND_RYE_VAT_RETURN: VatReturnDocument = {
   businessName: PRODUCT_SHELL_ORG.name,
   vrn: "GB 847 291 036",
   status: "Ready to submit",
-  dueDate: "07 Aug 2026",
+  dueDate: MOCK_VAT_DUE_DATE_LONG,
   netVatDue: "£2,423.60",
   checks: [
     "Sales invoices match box 6 net outputs",

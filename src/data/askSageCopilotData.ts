@@ -9,7 +9,7 @@ export type AskSageChatItem = {
   prompt: string;
   /**
    * When set, opening this chat resumes a mid-workflow thread with the canvas
-   * already open — same pattern as Business inbox tasks.
+   * already open — same pattern as Business feed tasks.
    */
   seededWorkflowId?: CopilotWorkflowId;
 };

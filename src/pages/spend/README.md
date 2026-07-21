@@ -19,11 +19,11 @@ Design playground — Jul 2026
 ## How to find it
 
 Route prefix: `/spend` for product areas (home is at `/`)
-Default landing: `/` (Business inbox)
+Default landing: `/` (Business feed)
 Setup guide: `/setup-guide` (sidebar card above nav groups)
 Insights: `/insights` (sidebar **Insights**)
 Pulse: `/pulse` (sidebar **Pulse**)
-Business inbox / Copilot: `/` (sidebar **Business inbox**; legacy `/business-feed` redirects)
+Business feed / Copilot: `/` (sidebar **Business feed**; legacy `/business-feed` redirects)
 
 Bills: `/spend/bills` (sidebar **Expenses → Bills**)  
 VAT: `/spend/vat` (sidebar **Reports → VAT**)
@@ -34,14 +34,14 @@ Bank accounts: `/spend/banking` (landing) and `/spend/banking/:accountId` (accou
 
 Inspired by QuickBooks Online’s familiar hubs, adapted for Sage:
 
-| (unlabelled) | Business inbox, Insights, Pulse | Ask Sage Copilot inbox, performance insights, and Pulse |
+| (unlabelled) | Business feed, Insights, Pulse | Ask Sage Copilot feed, performance insights, and Pulse |
 | Banking | Bank Accounts | Bank feeds & accounts |
 | Sales | Customers, Invoices | Money in |
 | Expenses | Expenses, Bills, Suppliers | Money out |
 | Payroll | Employees, Pay runs, Leave, Pensions | People & pay |
 | Reports | Reporting, VAT | Performance & tax compliance |
 
-Every sidebar area has at least one destination. Overview shortcuts (Business inbox, Insights, Pulse) sit without a group heading; other areas keep a labelled group.
+Every sidebar area has at least one destination. Overview shortcuts (Business feed, Insights, Pulse) sit without a group heading; other areas keep a labelled group.
 
 ## Key decisions (Bills)
 
@@ -53,11 +53,14 @@ Every sidebar area has at least one destination. Overview shortcuts (Business in
 
 - Most destinations are placeholders except Setup guide, Bills, and Ask Sage Copilot.
 - File upload on Bills is local-only (no OCR / draft creation).
-- Business inbox is a standard main-nav page (same sidebar and header as other areas); chat opens when you send a prompt or pick a task.
+- Business feed is a standard main-nav page (same sidebar and header as other areas); chat opens when you send a prompt or pick a task.
 - `/spend` URL prefix not renamed.
 
 ## Change log
 
+- 2026-07-21 — Renamed Flagged to Pin (section, Pin/Unpin actions, Pin icons).
+- 2026-07-21 — Renamed “Business inbox” back to “Business feed” in nav, page title, and related UI copy; nav icon is now Rss (feed) instead of Inbox.
+- 2026-07-21 — VAT To review title: “VAT return May to June 2026 · Due 07 Aug (17 days left)”.
 - 2026-07-21 — Daily business brief: added Review VAT return as a third contextual action (opens the VAT canvas).
 - 2026-07-21 — Daily business brief: added Pay bills alongside Chase overdue invoices.
 - 2026-07-21 — Daily business brief chat: added Chase overdue invoices contextual action under the summary reply.

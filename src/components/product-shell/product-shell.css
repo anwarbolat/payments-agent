@@ -156,7 +156,7 @@
   min-height: 0;
 }
 
-/* Business inbox — lock the shell to the viewport; header + sidebar stay visible */
+/* Business feed — lock the shell to the viewport; header + sidebar stay visible */
 .product-shell:has(.product-shell__main--ask-sage) {
   height: 100dvh;
   max-height: 100dvh;
