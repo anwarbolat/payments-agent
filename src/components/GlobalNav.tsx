@@ -33,7 +33,7 @@ export default function GlobalNav() {
             navigate("/");
           }}
         >
-          Design Playground
+          Sage AI SMB Platform
         </MenuItem>
       </Menu>
       <Box flexGrow={1} />

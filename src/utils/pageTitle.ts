@@ -7,7 +7,7 @@ import {
 } from "../data/productShellNav";
 
 /** App name shown in the browser tab after the page title. */
-export const APP_DOCUMENT_TITLE = "Sage Design Playground";
+export const APP_DOCUMENT_TITLE = "Sage AI SMB Platform";
 
 const PLAYGROUND_TITLES: Record<string, string> = {
   "/carbon-components": "Carbon components",
@@ -67,7 +67,7 @@ export function getPageTitle(pathname: string): string {
   return "Page not found";
 }
 
-/** Format a browser tab title: "Bills · Sage Design Playground". */
+/** Format a browser tab title: "Bills · Sage AI SMB Platform". */
 export function formatDocumentTitle(pathname: string): string {
   const pageTitle = getPageTitle(pathname);
   return `${pageTitle} · ${APP_DOCUMENT_TITLE}`;
