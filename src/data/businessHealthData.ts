@@ -146,12 +146,15 @@ function daysAgoLabel(daysAgo: number): string {
 
 const WEEK_TURNOVER_VALUE = REVENUE_DAYS_RAW.reduce((total, point) => total + point.value, 0);
 
+/** High-level bills due this week — keep summary and canvas total in sync */
+const TOTAL_PAYABLES_DUE_SOON = "£606.40";
+
 export const ROSE_AND_RYE_BUSINESS_HEALTH: BusinessHealthDocument = {
   businessName: PRODUCT_SHELL_ORG.name,
   briefDate: BUSINESS_HEALTH_BRIEF_DATE_LONG,
   briefDateShort: BUSINESS_HEALTH_BRIEF_DATE_SHORT,
   summary:
-    "Cash is healthy and today’s take is strong, but three overdue invoices need chasing and the VAT return is still waiting on your approval.",
+    `Cash is healthy and today’s take is strong, but three overdue invoices need chasing, ${TOTAL_PAYABLES_DUE_SOON} of bills are due this week, and the VAT return is still waiting on your approval.`,
   kpis: [
     {
       id: "cash",
@@ -276,7 +279,7 @@ export const ROSE_AND_RYE_BUSINESS_HEALTH: BusinessHealthDocument = {
       dueDate: formatDDMMM(mockAddDays(BUSINESS_HEALTH_BRIEF_DATE, 4)),
     },
   ],
-  totalPayablesDueSoon: "£606.40",
+  totalPayablesDueSoon: TOTAL_PAYABLES_DUE_SOON,
   vatPeriodLabel: MOCK_VAT_PERIOD_LABEL,
   vatStatus: ROSE_AND_RYE_VAT_RETURN.status,
   vatNetDue: ROSE_AND_RYE_VAT_RETURN.netVatDue,

@@ -20,6 +20,7 @@ import {
 } from "../utils/mockDates";
 import {
   BUSINESS_HEALTH_BRIEF_DATE_SHORT,
+  ROSE_AND_RYE_BUSINESS_HEALTH,
 } from "./businessHealthData";
 import { PRODUCT_SHELL_ASK_COPILOT } from "./productShellNav";
 
@@ -464,7 +465,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         timestamp: formatClockTime(8, 15),
         daysAgo: 0,
         lastMessage:
-          "Cash is healthy and today’s take is strong, but three overdue invoices need chasing and the VAT return is still waiting on your approval.",
+          ROSE_AND_RYE_BUSINESS_HEALTH.summary,
         status: "attention",
         workflowPrompt: `Show me the daily business brief for ${BUSINESS_HEALTH_BRIEF_DATE_SHORT}`,
         seededWorkflowId: "daily-health-brief",

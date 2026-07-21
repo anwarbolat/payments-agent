@@ -24,6 +24,9 @@ import {
   SEND_SUPPLIER_EMAIL_LABEL,
   UNBLOCK_SUPPLIER_PAYMENT_LABEL,
   USE_CANNY_CAKES_EMAIL_LABEL,
+  CHASE_OVERDUE_INVOICES_LABEL,
+  PAY_BILLS_LABEL,
+  REVIEW_VAT_RETURN_LABEL,
 } from "./constants";
 import { buildInvoiceReminderEmailDraft } from "./invoiceEmailDraft";
 import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
@@ -453,6 +456,32 @@ function matchesUnblockSupplierPayment(text: string) {
   );
 }
 
+function matchesChaseOverdueInvoices(text: string) {
+  const normalized = normalizeMessage(text);
+  return (
+    normalized === normalizeMessage(CHASE_OVERDUE_INVOICES_LABEL) ||
+    (normalized.includes("chase") &&
+      (normalized.includes("overdue") || normalized.includes("invoice")))
+  );
+}
+
+function matchesPayBills(text: string) {
+  const normalized = normalizeMessage(text);
+  return (
+    normalized === normalizeMessage(PAY_BILLS_LABEL) ||
+    (normalized.includes("pay") &&
+      (normalized.includes("bill") || normalized.includes("payable")))
+  );
+}
+
+function matchesReviewVatReturnFollowUp(text: string) {
+  const normalized = normalizeMessage(text);
+  return (
+    normalized === normalizeMessage(REVIEW_VAT_RETURN_LABEL) ||
+    (normalized.includes("vat") && normalized.includes("review"))
+  );
+}
+
 /** Ordered workflow definitions — add steps to each array as the flows grow */
 export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
   {
@@ -614,6 +643,7 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
             `• Cash position ${ROSE_AND_RYE_BUSINESS_HEALTH.totalCash}`,
             `• Today's turnover ${ROSE_AND_RYE_BUSINESS_HEALTH.todayTurnover}`,
             `• ${ROSE_AND_RYE_BUSINESS_HEALTH.customersToChase.length} overdue invoices to chase ${ROSE_AND_RYE_BUSINESS_HEALTH.totalOverdue}`,
+            `• Bills due this week ${ROSE_AND_RYE_BUSINESS_HEALTH.totalPayablesDueSoon}`,
             `• VAT return ${ROSE_AND_RYE_BUSINESS_HEALTH.vatStatus.toLowerCase()} — ${ROSE_AND_RYE_BUSINESS_HEALTH.vatNetDue} due ${ROSE_AND_RYE_BUSINESS_HEALTH.vatDueDate}`,
             "",
             "The full business performance dashboard is open on the canvas.",
@@ -625,6 +655,73 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
           businessHealth: ROSE_AND_RYE_BUSINESS_HEALTH,
           workflowId: "daily-health-brief",
           workflowStepId: "show-health-brief",
+        }),
+      },
+      {
+        id: "chase-overdue-invoices",
+        matchUserMessage: matchesChaseOverdueInvoices,
+        buildAssistantMessage: () => {
+          const { customersToChase, totalOverdue } = ROSE_AND_RYE_BUSINESS_HEALTH;
+          const chaseLines = customersToChase.map(
+            (row) =>
+              `• ${row.customer} — ${row.invoiceId} (${row.outstanding}, ${row.daysOverdue} days overdue)`,
+          );
+
+          return {
+            content: [
+              `Payment reminders have been sent for the ${customersToChase.length} overdue invoices (${totalOverdue}):`,
+              "",
+              ...chaseLines,
+            ].join("\n"),
+            speaker: COPILOT_SPEAKER,
+            workflowId: "daily-health-brief",
+            workflowStepId: "chase-overdue-invoices",
+          };
+        },
+      },
+      {
+        id: "pay-bills",
+        matchUserMessage: matchesPayBills,
+        buildAssistantMessage: () => {
+          const { payablesDueSoon, totalPayablesDueSoon } =
+            ROSE_AND_RYE_BUSINESS_HEALTH;
+          const billLines = payablesDueSoon.map(
+            (row) => `• ${row.supplier} — ${row.amount} (due ${row.dueDate})`,
+          );
+
+          return {
+            content: [
+              `A payment run for ${payablesDueSoon.length} bills due soon (${totalPayablesDueSoon}) is ready to review:`,
+              "",
+              ...billLines,
+              "",
+              "Approve the run from Bills when ready to pay.",
+            ].join("\n"),
+            speaker: COPILOT_SPEAKER,
+            workflowId: "daily-health-brief",
+            workflowStepId: "pay-bills",
+          };
+        },
+      },
+      {
+        id: "review-vat-return",
+        matchUserMessage: matchesReviewVatReturnFollowUp,
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          content: [
+            `The VAT return for ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong} is ready to review.`,
+            "",
+            ...ROSE_AND_RYE_VAT_RETURN.checks.map((check) => `• ${check}`),
+            "",
+            `Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}, due ${ROSE_AND_RYE_VAT_RETURN.dueDate}. The nine-box return is open beside this chat.`,
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          cardTitle: `VAT return · ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
+          cardTimestamp: formatTodayTime(9, 42),
+          canvasTitle: `VAT return · ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong}`,
+          vatReturn: ROSE_AND_RYE_VAT_RETURN,
+          workflowId: "daily-health-brief",
+          workflowStepId: "review-vat-return",
         }),
       },
     ],

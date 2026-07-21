@@ -86,3 +86,14 @@ export const PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS = [
   KEEP_SUPPLIER_PAYMENT_ON_HOLD_LABEL,
   UNBLOCK_SUPPLIER_PAYMENT_LABEL,
 ] as const;
+
+/** Daily business brief — chase overdue invoices from the summary reply */
+export const CHASE_OVERDUE_INVOICES_LABEL = "Chase overdue invoices";
+export const PAY_BILLS_LABEL = "Pay bills";
+export const REVIEW_VAT_RETURN_LABEL = "Review VAT return";
+
+export const DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS = [
+  CHASE_OVERDUE_INVOICES_LABEL,
+  PAY_BILLS_LABEL,
+  REVIEW_VAT_RETURN_LABEL,
+] as const;

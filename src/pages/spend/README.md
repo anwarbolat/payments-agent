@@ -58,6 +58,9 @@ Every sidebar area has at least one destination. Overview shortcuts (Business in
 
 ## Change log
 
+- 2026-07-21 — Daily business brief: added Review VAT return as a third contextual action (opens the VAT canvas).
+- 2026-07-21 — Daily business brief: added Pay bills alongside Chase overdue invoices.
+- 2026-07-21 — Daily business brief chat: added Chase overdue invoices contextual action under the summary reply.
 - 2026-07-21 — Added View all under Last month (prototype link; no full history page yet).
 - 2026-07-21 — Flagged items always show a calendar date on the right; Today (unflagged) still shows clock time.
 - 2026-07-21 — Today inbox rows show clock time on the right (e.g. 8:15 a.m); older buckets keep DD MMM dates.
