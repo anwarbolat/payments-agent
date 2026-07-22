@@ -56,7 +56,10 @@ export default function InvoiceDetailPage() {
   const { startAgentHubTask } = useAskSageCopilot();
   const invoice = getInvoiceDocument(invoiceId);
 
-  const goToInvoices = (event: MouseEvent<HTMLAnchorElement>) => {
+  // Carbon Link can render as <a> or <button>, so the handler must accept both.
+  const goToInvoices = (
+    event: MouseEvent<HTMLAnchorElement> | MouseEvent<HTMLButtonElement>,
+  ) => {
     event.preventDefault();
     navigate(INVOICES_LIST_PATH);
   };

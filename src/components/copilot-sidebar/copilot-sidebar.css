@@ -1192,7 +1192,8 @@ body.sage-copilot-canvas-resizing * {
 
 /* Tighter status pill: half Carbon S horizontal padding (8px → 4px), 4px corners.
    !important needed to beat Carbon styled-components injection. */
-.sage-copilot-invoice-canvas__header .sage-copilot-invoice-canvas__status-pill[data-component="pill"] {
+/* data-role (not className) — Carbon PillProps does not accept className */
+.sage-copilot-invoice-canvas__header [data-role="invoice-status-pill"][data-component="pill"] {
   padding-left: var(--spacing050, 4px) !important;
   padding-right: var(--spacing050, 4px) !important;
   border-radius: var(--borderRadius050, 4px) !important;

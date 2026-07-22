@@ -292,7 +292,7 @@ export function CopilotInvoiceCanvas({
                   </Typography>
                   {invoice.sentStatus ? (
                     <Pill
-                      className="sage-copilot-invoice-canvas__status-pill"
+                      data-role="invoice-status-pill"
                       pillRole="status"
                       size="S"
                     >
