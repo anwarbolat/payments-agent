@@ -205,10 +205,6 @@
   color: var(--product-shell-header-ink);
 }
 
-.product-shell[data-theme="light"] .product-shell-header {
-  border-bottom: var(--borderWidth100) solid var(--product-shell-header-border);
-}
-
 .product-shell-header__search {
   display: flex;
   align-items: center;
@@ -340,10 +336,18 @@
     0 0 0 var(--borderWidth600) var(--product-shell-focus-outer);
 }
 
-/* Match the avatar stroke to the search field background grey */
-.product-shell-header__avatar-btn [data-component="portrait"],
+/* Stroke matches the search field fill (--product-shell-header-search-bg).
+   Kill Carbon’s default profile border and use a shadow ring so Safari
+   doesn’t render a grainy circle. */
+.product-shell-header__avatar-btn [data-component="portrait"] {
+  border: none;
+  box-shadow: 0 0 0 var(--borderWidth100) var(--product-shell-header-search-bg);
+}
+
 .product-shell-header__avatar-btn [data-element="user-image"] {
-  border-color: var(--product-shell-header-search-bg);
+  /* Helps Safari anti-alias the circular clip on the photo itself */
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 /* ─── Sidebar ────────────────────────────────────────────── */
@@ -360,7 +364,7 @@
   overflow: visible;
   padding: var(--spacing200) var(--spacing150) var(--spacing200);
   background: var(--product-shell-sidebar-bg);
-  border-right: var(--borderWidth100) solid var(--product-shell-header-search-bg);
+  border-right: none;
   box-sizing: border-box;
 }
 

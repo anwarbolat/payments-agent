@@ -18,6 +18,7 @@ import {
   mockDaysAgo,
   mockLabelDateShort,
   mockNow,
+  parseClockTimeToMinutes,
   MOCK_MONTH,
   MOCK_VAT_PERIOD_LABEL,
   MOCK_VAT_PERIOD_TITLE,
@@ -303,9 +304,19 @@ export function buildAgentHubDisplaySections(
   }
 
   for (const bucket of AGENT_HUB_TIME_BUCKETS) {
-    const tasks = unpinnedTasks.filter(
-      (task) => getAgentHubTimeBucketId(task) === bucket.id,
-    );
+    const tasks = unpinnedTasks
+      .filter((task) => getAgentHubTimeBucketId(task) === bucket.id)
+      .sort((a, b) => {
+        // Today: latest clock time first (e.g. 4:53 p.m before 8:15 a.m)
+        if (bucket.id === "today") {
+          const aMinutes = parseClockTimeToMinutes(a.timestamp) ?? -1;
+          const bMinutes = parseClockTimeToMinutes(b.timestamp) ?? -1;
+          return bMinutes - aMinutes;
+        }
+
+        // Older buckets: smaller daysAgo = more recent
+        return (a.daysAgo ?? 0) - (b.daysAgo ?? 0);
+      });
     if (tasks.length === 0) continue;
     display.push({
       id: bucket.id,
@@ -484,8 +495,8 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
       {
         id: "task-4",
         title: BELMONT_QUOTE_TITLE,
-        timestamp: formatDDMMM(mockDaysAgo(1)),
-        daysAgo: 1,
+        timestamp: formatClockTime(10, 2),
+        daysAgo: 0,
         lastMessage: BELMONT_QUOTE_MESSAGE,
         status: "attention",
         workflowPrompt: BELMONT_QUOTE_TITLE,

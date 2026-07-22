@@ -11,6 +11,7 @@ import Typography from "carbon-react/lib/components/typography";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import type { FileUploadStatusProps } from "carbon-react/lib/components/file-input/__internal__/file-upload-status/file-upload-status.component";
 import Divider from "carbon-react/lib/components/divider";
+import Pill from "carbon-react/lib/components/pill";
 import { InvoiceAttachmentUpload } from "./InvoiceAttachmentUpload";
 import { Tile, TileContent } from "carbon-react/lib/components/tile";
 import {
@@ -117,6 +118,8 @@ export function CopilotInvoiceCanvas({
   const paymentTerms =
     invoice.paymentTermsLabel ?? (isQuote ? "Valid until Friday" : "14 days");
   const deliverTo = invoice.deliverTo ?? invoice.billTo;
+  // Draft opened from sales invoice Ask Copilot — no PDF download yet
+  const showDownload = message.workflowId !== "draft-invoice-si-2851";
   const [uploadStatus, setUploadStatus] = useState<InvoiceUploadStatus | undefined>(undefined);
   const uploadProgressTimerRef = useRef<number | null>(null);
 
@@ -283,23 +286,36 @@ export function CopilotInvoiceCanvas({
           <>
             <div className="sage-copilot-invoice-canvas__header">
               <Box display="flex" justifyContent="space-between" alignItems="center">
-                <Typography variant="h2" as="h2" margin={0}>
-                  {message.canvasTitle}
-                </Typography>
+                <Box display="flex" alignItems="center" gap="8px" minWidth="0">
+                  <Typography variant="h2" as="h2" margin={0}>
+                    {message.canvasTitle}
+                  </Typography>
+                  {invoice.sentStatus ? (
+                    <Pill
+                      className="sage-copilot-invoice-canvas__status-pill"
+                      pillRole="status"
+                      size="S"
+                    >
+                      {invoice.sentStatus}
+                    </Pill>
+                  ) : null}
+                </Box>
                 {!isMobile && (
                   <Box display="flex" gap="8px">
                     {isFullScreen ? (
                       <>
-                        <ButtonNext
-                          variant="default"
-                          variantType="secondary"
-                          size="small"
-                          onClick={handleDownload}
-                          aria-label={`Download ${documentNoun}`}
-                        >
-                          Download
-                          <ShellIcon icon={IconDownload} size={CANVAS_ACTION_ICON_SIZE} />
-                        </ButtonNext>
+                        {showDownload ? (
+                          <ButtonNext
+                            variant="default"
+                            variantType="secondary"
+                            size="small"
+                            onClick={handleDownload}
+                            aria-label={`Download ${documentNoun}`}
+                          >
+                            Download
+                            <ShellIcon icon={IconDownload} size={CANVAS_ACTION_ICON_SIZE} />
+                          </ButtonNext>
+                        ) : null}
                         <ButtonNext
                           variant="default"
                           variantType="subtle"
@@ -321,16 +337,18 @@ export function CopilotInvoiceCanvas({
                       </>
                     ) : (
                       <>
-                        <ButtonNext
-                          variant="default"
-                          variantType="secondary"
-                          size="small"
-                          onClick={handleDownload}
-                          aria-label={`Download ${documentNoun}`}
-                        >
-                          Download
-                          <ShellIcon icon={IconDownload} size={CANVAS_ACTION_ICON_SIZE} />
-                        </ButtonNext>
+                        {showDownload ? (
+                          <ButtonNext
+                            variant="default"
+                            variantType="secondary"
+                            size="small"
+                            onClick={handleDownload}
+                            aria-label={`Download ${documentNoun}`}
+                          >
+                            Download
+                            <ShellIcon icon={IconDownload} size={CANVAS_ACTION_ICON_SIZE} />
+                          </ButtonNext>
+                        ) : null}
                         <ButtonNext
                           variant="default"
                           variantType="subtle"

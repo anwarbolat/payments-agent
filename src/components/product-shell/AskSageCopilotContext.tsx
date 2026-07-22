@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   AskSageCopilotContext,
   type AskSageCopilotContextValue,
@@ -26,6 +27,11 @@ import { buildSeededChatForWorkflow } from "../copilot-sidebar/workflows";
 import type { CopilotChatScenario } from "../copilot-sidebar/types";
 import { useCopilotChat } from "../copilot-sidebar/useCopilotChat";
 
+type PendingAgentHubTask = {
+  task: AgentHubTask;
+  returnPath?: string;
+};
+
 export function AskSageCopilotProvider({
   active = true,
   children,
@@ -34,6 +40,7 @@ export function AskSageCopilotProvider({
   active?: boolean;
   children: ReactNode;
 }) {
+  const navigate = useNavigate();
   const [view, setView] = useState<AskSageView>("hub");
   const prevActiveRef = useRef(false);
   const [taskName, setTaskName] = useState<string | null>(null);
@@ -47,6 +54,10 @@ export function AskSageCopilotProvider({
   const pendingCompleteTaskIdRef = useRef<string | null>(null);
   /** PROTOTYPE: chat to open once Business feed becomes active (e.g. from Universal search). */
   const pendingExistingChatIdRef = useRef<string | null>(null);
+  /** PROTOTYPE: agent hub task to open once Business feed becomes active (e.g. Ask Copilot from invoice detail). */
+  const pendingAgentHubTaskRef = useRef<PendingAgentHubTask | null>(null);
+  /** When set, closing Copilot navigates here instead of staying on the hub. */
+  const returnPathAfterCloseRef = useRef<string | null>(null);
   const { setQuestion, handleSend, clearChat } = chat;
 
   const businessFeedBadgeCount = useMemo(
@@ -143,8 +154,8 @@ export function AskSageCopilotProvider({
     [active, openExistingChatNow],
   );
 
-  const startAgentHubTask = useCallback(
-    (task: AgentHubTask) => {
+  const startAgentHubTaskNow = useCallback(
+    (task: AgentHubTask, returnPath?: string) => {
       const seededState = task.seededWorkflowId
         ? buildSeededChatForWorkflow(task.seededWorkflowId)
         : null;
@@ -154,6 +165,7 @@ export function AskSageCopilotProvider({
       // PROTOTYPE: any new (attention) item clears its orange dot when opened then closed
       pendingCompleteTaskIdRef.current =
         task.status === "attention" ? task.id : null;
+      returnPathAfterCloseRef.current = returnPath ?? null;
 
       clearChat();
       setSelectedId(null);
@@ -178,7 +190,22 @@ export function AskSageCopilotProvider({
     [clearChat, handleSend],
   );
 
-  const returnToHub = useCallback(() => {
+  const startAgentHubTask = useCallback(
+    (task: AgentHubTask, options?: { returnPath?: string }) => {
+      if (active) {
+        startAgentHubTaskNow(task, options?.returnPath);
+        return;
+      }
+      // Queue until Business feed mounts / becomes active after navigation.
+      pendingAgentHubTaskRef.current = {
+        task,
+        returnPath: options?.returnPath,
+      };
+    },
+    [active, startAgentHubTaskNow],
+  );
+
+  const resetChatToHub = useCallback(() => {
     completePendingTask();
     clearChat();
     setChatScenario(null);
@@ -186,6 +213,20 @@ export function AskSageCopilotProvider({
     setTaskName(null);
     setView("hub");
   }, [clearChat, completePendingTask]);
+
+  const closeChat = useCallback(() => {
+    const returnPath = returnPathAfterCloseRef.current;
+    returnPathAfterCloseRef.current = null;
+    resetChatToHub();
+    if (returnPath) {
+      navigate(returnPath);
+    }
+  }, [navigate, resetChatToHub]);
+
+  const returnToHub = useCallback(() => {
+    returnPathAfterCloseRef.current = null;
+    resetChatToHub();
+  }, [resetChatToHub]);
 
   const clearSelection = useCallback(() => setSelectedId(null), []);
 
@@ -202,10 +243,16 @@ export function AskSageCopilotProvider({
     if (becameActive) {
       const pendingChatId = pendingExistingChatIdRef.current;
       pendingExistingChatIdRef.current = null;
+      const pendingTask = pendingAgentHubTaskRef.current;
+      pendingAgentHubTaskRef.current = null;
 
       if (pendingChatId) {
+        returnPathAfterCloseRef.current = null;
         openExistingChatNow(pendingChatId);
+      } else if (pendingTask) {
+        startAgentHubTaskNow(pendingTask.task, pendingTask.returnPath);
       } else {
+        returnPathAfterCloseRef.current = null;
         clearChat();
         setChatScenario(null);
         setSelectedId(null);
@@ -215,7 +262,7 @@ export function AskSageCopilotProvider({
     }
 
     prevActiveRef.current = active;
-  }, [active, clearChat, completePendingTask, openExistingChatNow]);
+  }, [active, clearChat, completePendingTask, openExistingChatNow, startAgentHubTaskNow]);
 
   const value = useMemo<AskSageCopilotContextValue>(
     () => ({
@@ -230,6 +277,7 @@ export function AskSageCopilotProvider({
       openExistingChat,
       startAgentHubTask,
       toggleAgentHubTaskPin,
+      closeChat,
       returnToHub,
       clearSelection,
     }),
@@ -245,6 +293,7 @@ export function AskSageCopilotProvider({
       openExistingChat,
       startAgentHubTask,
       toggleAgentHubTaskPin,
+      closeChat,
       returnToHub,
       clearSelection,
     ],

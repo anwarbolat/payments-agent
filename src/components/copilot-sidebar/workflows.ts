@@ -38,6 +38,7 @@ import {
 import { buildInvoiceReminderEmailDraft } from "./invoiceEmailDraft";
 import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
 import { ROSE_AND_RYE_BUSINESS_HEALTH } from "../../data/businessHealthData";
+import { INVOICE_DOCUMENTS } from "../../data/invoiceDetailData";
 import { ROSE_AND_RYE_VAT_RETURN } from "../../data/vatReturnData";
 import {
   formatDDMMMYYYY,
@@ -990,6 +991,40 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
       },
     ],
   },
+  {
+    id: "draft-invoice-si-2851",
+    label: "Help me with draft sales invoice SI-2851",
+    matchUserMessage: (text) => {
+      const normalised = text.trim().toLowerCase();
+      return (
+        normalised.includes("si-2851") ||
+        (normalised.includes("greenwich deli") && normalised.includes("invoice"))
+      );
+    },
+    steps: [
+      {
+        id: "show-draft-invoice-si-2851",
+        opensCanvas: true,
+        buildAssistantMessage: () => {
+          const invoice = INVOICE_DOCUMENTS["SI-2851"];
+          return {
+            content: [
+              `I've opened draft sales invoice ${invoice.invoiceNumber} for ${invoice.billTo.name}.`,
+              "",
+              `The total is ${invoice.total} including VAT. It's ready to review on the canvas. Just say if you'd like to edit, send, or attach anything.`,
+            ].join("\n"),
+            speaker: COPILOT_SPEAKER,
+            cardTitle: "Draft Sales Invoice",
+            cardTimestamp: formatTodayTime(9, 40),
+            canvasTitle: "Draft Sales Invoice",
+            invoiceDocument: invoice,
+            workflowId: "draft-invoice-si-2851",
+            workflowStepId: "show-draft-invoice-si-2851",
+          };
+        },
+      },
+    ],
+  },
 ];
 
 export function getWorkflowStepIndex(
@@ -1210,6 +1245,23 @@ export function buildSeededChatForWorkflow(
   }
 
   if (workflowId === "belmont-quote-follow-up") {
+    const step = workflow.steps[0];
+    const assistantPayload = step.buildAssistantMessage?.(workflow.label);
+    if (!assistantPayload) {
+      return null;
+    }
+
+    return {
+      messages: [{ role: "assistant", ...assistantPayload }],
+      activeWorkflow: {
+        workflowId,
+        stepIndex: 0,
+      },
+      canvasMessageIndex: 0,
+    };
+  }
+
+  if (workflowId === "draft-invoice-si-2851") {
     const step = workflow.steps[0];
     const assistantPayload = step.buildAssistantMessage?.(workflow.label);
     if (!assistantPayload) {

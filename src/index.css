@@ -2,7 +2,7 @@
 @import url("@sage/design-tokens/css/base.css");
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -13,6 +13,16 @@ html,
 body {
   height: 100%;
   margin: 0;
+  /* Safari 26+ ignores theme-color and tints chrome from body (or a full-width
+     fixed top bar). Match the product header so the tab bar picks up nav colour. */
+  background-color: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  html,
+  body {
+    background-color: #262626;
+  }
 }
 
 #root {

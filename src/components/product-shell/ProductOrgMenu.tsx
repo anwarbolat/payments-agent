@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
-import { IconChevronDown, IconPlus, IconSettings, IconUsers } from "@tabler/icons-react";
+import { IconChevronDown, IconPlus, IconSettings } from "@tabler/icons-react";
 import {
   PRODUCT_SHELL_ORG,
   PRODUCT_SHELL_ROUTES,
@@ -148,19 +148,6 @@ export default function ProductOrgMenu({ disabled = false }: ProductOrgMenuProps
               </button>
             </li>
             <li role="none" style={{ "--org-menu-item-delay": "75ms" } as CSSProperties}>
-              <button
-                type="button"
-                role="menuitem"
-                className="product-shell-sidebar__org-menu-item product-shell-sidebar__org-menu-item--action"
-                onClick={closeMenu}
-              >
-                <span className="product-shell-sidebar__org-menu-icon" aria-hidden>
-                  <ShellIcon icon={IconUsers} size={16} />
-                </span>
-                <span className="product-shell-sidebar__org-menu-label">Manage users</span>
-              </button>
-            </li>
-            <li role="none" style={{ "--org-menu-item-delay": "110ms" } as CSSProperties}>
               <button
                 type="button"
                 role="menuitem"

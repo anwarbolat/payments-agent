@@ -28,6 +28,8 @@ import InsightsPage from "./pages/spend/InsightsPage";
 import PulsePage from "./pages/spend/PulsePage";
 import AskSageCopilotPage from "./pages/spend/AskSageCopilotPage";
 import BillsPage from "./pages/spend/BillsPage";
+import InvoicesPage from "./pages/spend/InvoicesPage";
+import InvoiceDetailPage from "./pages/spend/InvoiceDetailPage";
 import BankAccountPage from "./pages/spend/BankAccountPage";
 import BankAccountsPage from "./pages/spend/BankAccountsPage";
 import SettingsPage from "./pages/settings/SettingsPage";
@@ -98,7 +100,8 @@ export default function App() {
               <Route path="banking" element={<BankAccountsPage />} />
               <Route path="banking/:accountId" element={<BankAccountPage />} />
               <Route path="customers" element={<SpendPlaceholderPage />} />
-              <Route path="invoices" element={<SpendPlaceholderPage />} />
+              <Route path="invoices/:invoiceId" element={<InvoiceDetailPage />} />
+              <Route path="invoices" element={<InvoicesPage />} />
               <Route path="expenses" element={<SpendPlaceholderPage />} />
               <Route path="bills" element={<BillsPage />} />
               <Route path="suppliers" element={<VendorsPage />} />

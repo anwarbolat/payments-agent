@@ -139,6 +139,30 @@ export function formatClockTime(hours: number, minutes: number): string {
   return `${hour12}:${minuteLabel} ${period}`;
 }
 
+/**
+ * Minutes since midnight from a `formatClockTime` label (e.g. `4:53 p.m`).
+ * Returns null when the stamp isn’t a clock time (dates, relative labels, etc.).
+ */
+export function parseClockTimeToMinutes(timestamp: string): number | null {
+  const match = timestamp.trim().match(/^(\d{1,2}):(\d{2})\s*(a\.m|p\.m)$/i);
+  if (!match) {
+    return null;
+  }
+
+  let hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  const period = match[3].toLowerCase();
+
+  if (period === "p.m" && hours !== 12) {
+    hours += 12;
+  }
+  if (period === "a.m" && hours === 12) {
+    hours = 0;
+  }
+
+  return hours * 60 + minutes;
+}
+
 /** Today, 4:49 p.m */
 export function formatTodayTime(hours: number, minutes: number): string {
   return `Today, ${formatClockTime(hours, minutes)}`;

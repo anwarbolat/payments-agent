@@ -21,7 +21,7 @@ import "./ask-sage-copilot.css";
  * Uses the standard product shell sidebar and header like any other main nav page.
  */
 export default function AskSageCopilotPage() {
-  const { chat, view, taskName, taskSections, sendPrompt, startAgentHubTask, toggleAgentHubTaskPin, returnToHub } =
+  const { chat, view, taskName, taskSections, sendPrompt, startAgentHubTask, toggleAgentHubTaskPin, closeChat } =
     useAskSageCopilot();
 
   const dataMessage =
@@ -91,8 +91,8 @@ export default function AskSageCopilotPage() {
                   <button
                     type="button"
                     className="ask-sage__task-header-close"
-                    aria-label="Close task and return to Business feed"
-                    onClick={returnToHub}
+                    aria-label="Close Copilot"
+                    onClick={closeChat}
                   >
                     <ShellIcon icon={IconX} size={18} />
                   </button>

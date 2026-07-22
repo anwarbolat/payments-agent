@@ -25,11 +25,23 @@ export type AskSageCopilotContextValue = {
    * When the Business feed isn’t active yet, queues the open for after navigation.
    */
   openExistingChat: (historyId: string) => void;
-  /** Open a task from the Business feed. */
-  startAgentHubTask: (task: AgentHubTask) => void;
+  /**
+   * Open a task from the Business feed (or from product screens via Ask Copilot).
+   * When the Business feed isn’t active yet, queues the open for after navigation.
+   * `returnPath` sends the user back there when they close Copilot (e.g. invoice detail).
+   */
+  startAgentHubTask: (
+    task: AgentHubTask,
+    options?: { returnPath?: string },
+  ) => void;
   /** Pin or unpin a task (moves between Pin and time buckets). */
   toggleAgentHubTaskPin: (taskId: string) => void;
-  /** Reset chat and return to the Business feed. */
+  /**
+   * Close the open Copilot chat. If it was launched with a `returnPath`
+   * (e.g. from a sales invoice), navigate back there; otherwise stay on the hub.
+   */
+  closeChat: () => void;
+  /** Reset chat and stay on / return to the Business feed hub (clears any return path). */
   returnToHub: () => void;
   clearSelection: () => void;
 };

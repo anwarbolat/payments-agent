@@ -7,7 +7,7 @@ import {
 import Icon from "carbon-react/lib/components/icon";
 import Portrait from "carbon-react/lib/components/portrait";
 import Tooltip from "carbon-react/lib/components/tooltip";
-import { IconBell, IconPlug, IconRss, type Icon as TablerIcon } from "@tabler/icons-react";
+import { IconPlug, IconRss, type Icon as TablerIcon } from "@tabler/icons-react";
 import { AGENT_HUB_FEED_CONNECTORS } from "../../data/agentHubData";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import ShellIcon from "../product-shell/ShellIcon";
@@ -118,9 +118,6 @@ export function AgentHubFeedAccess() {
           </ActionPopoverItem>
           <ActionPopoverItem onClick={() => undefined}>
             {menuItemLabel(IconRss, "Manage feed")}
-          </ActionPopoverItem>
-          <ActionPopoverItem onClick={() => undefined}>
-            {menuItemLabel(IconBell, "Notification settings")}
           </ActionPopoverItem>
         </ActionPopover>
       </div>

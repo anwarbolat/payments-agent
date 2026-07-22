@@ -1,0 +1,144 @@
+/* Full-page invoice detail (Sage tokens)
+ * Header stays fixed; document scrolls in the body beneath it.
+ */
+
+.invoice-detail-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: calc(100dvh - var(--product-shell-header-height));
+  max-height: calc(100dvh - var(--product-shell-header-height));
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: var(--product-shell-surface, var(--colorsUtilityYang100));
+  color: var(--colorsUtilityYin090);
+}
+
+.invoice-detail-page__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing300);
+  flex-shrink: 0;
+  padding: var(--spacing200) var(--spacing500);
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  background: var(--colorsUtilityYang100);
+  box-sizing: border-box;
+  z-index: 1;
+}
+
+.invoice-detail-page__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing000);
+  min-width: 0;
+}
+
+.invoice-detail-page__back-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing050);
+}
+
+.invoice-detail-page__back-inner svg {
+  flex-shrink: 0;
+}
+
+.invoice-detail-page__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing150);
+}
+
+.invoice-detail-page__title {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes600);
+  font-weight: 700;
+  line-height: var(--lineHeights500);
+  letter-spacing: -0.02em;
+}
+
+.invoice-detail-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing100);
+  flex-shrink: 0;
+}
+
+/* Icon + label inside header action buttons (Tabler via ShellIcon) */
+.invoice-detail-page__action-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+}
+
+.invoice-detail-page__action-label svg {
+  flex-shrink: 0;
+}
+
+.invoice-detail-page__menu-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+  color: inherit;
+  padding-inline-end: var(--spacing200);
+}
+
+.invoice-detail-page__menu-item svg {
+  flex-shrink: 0;
+  color: var(--colorsUtilityYin065);
+}
+
+.invoice-detail-page__more {
+  display: inline-flex;
+  align-items: center;
+}
+
+.invoice-detail-page__body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--spacing400) var(--spacing500) var(--spacing600);
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--colorsUtilityMajor010);
+}
+
+.invoice-detail-page__document {
+  width: 100%;
+  max-width: 1035px;
+  margin-inline: auto;
+}
+
+.invoice-detail-page__document .sage-copilot-invoice-document {
+  width: 100%;
+  max-width: none;
+  border-radius: var(--borderRadius100);
+}
+
+.invoice-detail-page__empty {
+  padding: var(--spacing600) var(--spacing500);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .invoice-detail-page__header {
+    flex-direction: column;
+    padding: var(--spacing300);
+  }
+
+  .invoice-detail-page__actions {
+    justify-content: flex-start;
+  }
+
+  .invoice-detail-page__body {
+    padding: var(--spacing300);
+  }
+}

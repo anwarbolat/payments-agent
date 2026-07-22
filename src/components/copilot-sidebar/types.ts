@@ -26,7 +26,8 @@ export type CopilotWorkflowId =
   | "daily-health-brief"
   | "paying-suppliers"
   | "vat-registration-threshold"
-  | "belmont-quote-follow-up";
+  | "belmont-quote-follow-up"
+  | "draft-invoice-si-2851";
 
 export type ActiveWorkflowState = {
   workflowId: CopilotWorkflowId;

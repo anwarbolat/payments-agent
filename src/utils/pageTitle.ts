@@ -40,6 +40,11 @@ export function getPageTitle(pathname: string): string {
     if (account) return account.name;
   }
 
+  const invoiceDetailMatch = pathname.match(/^\/spend\/invoices\/([^/]+)$/);
+  if (invoiceDetailMatch) {
+    return `Invoice ${decodeURIComponent(invoiceDetailMatch[1])}`;
+  }
+
   for (const group of PRODUCT_SHELL_NAV_GROUPS) {
     const match = group.items.find((item) => item.path === pathname);
     if (match) return match.label;

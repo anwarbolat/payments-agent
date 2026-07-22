@@ -325,12 +325,41 @@ export function useCopilotChat(
         }
 
         if (workflowResult.assistantMessage) {
+          const emailedInvoice =
+            workflowResult.nextWorkflowState != null &&
+            workflowResult.nextWorkflowState.stepIndex ===
+              getWorkflowStepIndex(
+                workflowResult.nextWorkflowState.workflowId,
+                "email-invoice-send",
+              );
+
           setMessages((prev) => {
+            const withSentStatus = emailedInvoice
+              ? prev.map((message) => {
+                  if (
+                    message.role !== "assistant" ||
+                    !message.invoiceDocument ||
+                    message.invoiceDocument.sentStatus !== "Unsent"
+                  ) {
+                    return message;
+                  }
+
+                  // PROTOTYPE: flip the canvas status pill when Send email succeeds
+                  return {
+                    ...message,
+                    invoiceDocument: {
+                      ...message.invoiceDocument,
+                      sentStatus: "Sent",
+                    },
+                  };
+                })
+              : prev;
+
             const newMessage: CopilotMessage = {
               role: "assistant",
               ...workflowResult.assistantMessage!,
             };
-            const next = [...prev, newMessage];
+            const next = [...withSentStatus, newMessage];
 
             if (
               workflowResult.opensCanvas &&

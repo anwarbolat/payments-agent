@@ -1190,6 +1190,14 @@ body.sage-copilot-canvas-resizing * {
   flex-shrink: 0;
 }
 
+/* Tighter status pill: half Carbon S horizontal padding (8px → 4px), 4px corners.
+   !important needed to beat Carbon styled-components injection. */
+.sage-copilot-invoice-canvas__header .sage-copilot-invoice-canvas__status-pill[data-component="pill"] {
+  padding-left: var(--spacing050, 4px) !important;
+  padding-right: var(--spacing050, 4px) !important;
+  border-radius: var(--borderRadius050, 4px) !important;
+}
+
 .sage-copilot-invoice-canvas__body {
   container-type: inline-size;
   container-name: invoice-canvas;
@@ -1222,7 +1230,8 @@ body.sage-copilot-canvas-resizing * {
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--global-space-layout-m, 40px);
-  padding: var(--global-space-layout-m, 40px) var(--global-space-layout-s, 32px);
+  padding: var(--global-space-layout-m, 40px) var(--global-space-layout-s, 32px)
+    var(--spacing400);
   flex-shrink: 0;
 }
 
@@ -1403,21 +1412,28 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-invoice-document__totals-row {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: stretch;
   gap: var(--global-space-layout-xs, 24px);
   margin-top: var(--global-space-comp-l, 16px);
 }
 
 .sage-copilot-invoice-document__upload {
   --invoice-upload-max-width: 580px;
+  display: flex;
+  flex-direction: column;
   flex: 0 1 auto;
   width: min(100%, var(--invoice-upload-max-width));
   max-width: var(--invoice-upload-max-width);
+  min-height: 0;
 }
 
 .sage-copilot-invoice-document__upload [data-component="file-input"] {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
   width: 100%;
   max-width: 100%;
+  min-height: 0;
 }
 
 .sage-copilot-invoice-attachment__label {
@@ -1449,12 +1465,14 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-invoice-attachment__dropzone {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   flex-wrap: wrap;
   align-content: center;
   align-items: center;
   justify-content: center;
   gap: var(--spacing100);
+  min-height: 0;
   padding: 11px;
   text-align: center;
   border: var(--borderWidth100) dashed var(--colorsUtilityMajor300);
@@ -1477,14 +1495,17 @@ body.sage-copilot-canvas-resizing * {
 }
 
 .sage-copilot-invoice-document__upload [data-role="file-input-presentation"] {
+  flex: 1 1 auto;
   width: 100%;
   max-width: 100% !important;
+  min-height: 0;
 }
 
 .sage-copilot-invoice-document__totals {
   width: min(100%, var(--invoice-totals-width));
   flex-shrink: 0;
   box-sizing: border-box;
+  align-self: stretch;
 }
 
 .sage-copilot-invoice-document__totals-list {
@@ -1602,7 +1623,8 @@ body.sage-copilot-canvas-resizing * {
   justify-content: flex-end;
 }
 
-@container invoice-canvas (max-width: 860px) {
+/* Stack date/terms facts only when the canvas is too narrow for three short columns */
+@container invoice-canvas (max-width: 520px) {
   .sage-copilot-invoice-document__facts {
     flex-direction: column;
   }
