@@ -5,11 +5,10 @@ const ACCOUNT_SKELETON_COUNT = 3;
 const SALES_BAR_SKELETON_COUNT = 7;
 const OVERDUE_SKELETON_COUNT = 3;
 const BILL_SKELETON_COUNT = 2;
-const ACTION_SKELETON_COUNT = 3;
 
 /**
  * Skeleton for the daily business brief — mirrors the loaded layout structure
- * (header actions, intro, KPIs, cash, sales, overdue, bills, VAT, next steps)
+ * (header actions, intro, KPIs, cash, sales, overdue, bills, VAT)
  * so the content can settle in without a layout jump.
  */
 export function CopilotBusinessHealthCanvasSkeleton() {
@@ -175,22 +174,6 @@ export function CopilotBusinessHealthCanvasSkeleton() {
                 <Preview loading width="5.5rem" height="22px" shape="text" />
               </span>
             </div>
-          </section>
-
-          <section className="sage-copilot-health__section">
-            <Preview loading width="5.5rem" height="16px" shape="text" />
-            <ol className="sage-copilot-health__actions">
-              {Array.from({ length: ACTION_SKELETON_COUNT }, (_, index) => (
-                <li key={index}>
-                  <Preview
-                    loading
-                    width={index === 0 ? "88%" : index === 1 ? "72%" : "80%"}
-                    height="12px"
-                    shape="text"
-                  />
-                </li>
-              ))}
-            </ol>
           </section>
         </article>
       </div>

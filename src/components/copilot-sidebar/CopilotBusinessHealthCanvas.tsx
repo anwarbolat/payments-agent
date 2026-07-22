@@ -19,7 +19,7 @@ import { CanvasResizeHandle } from "./CanvasResizeHandle";
 import { CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX } from "./constants";
 
 const CANVAS_ACTION_ICON_SIZE = 16;
-const CHART_LINE_COLOR = "var(--colorsUtilityYin065)";
+const CHART_LINE_COLOR = "var(--colorsActionMajor500)";
 
 type CopilotBusinessHealthCanvasProps = {
   message: CopilotMessage;
@@ -201,7 +201,7 @@ export function CopilotBusinessHealthCanvas({
                         format: (value) => `£${(Number(value) / 1000).toFixed(0)}k`,
                       }}
                       enableArea
-                      areaOpacity={0.06}
+                      areaOpacity={0.12}
                       pointSize={6}
                       pointColor={{ theme: "background" }}
                       pointBorderWidth={2}
@@ -336,17 +336,6 @@ export function CopilotBusinessHealthCanvas({
                     </div>
                     <span className="sage-copilot-health__vat-amount">{health.vatNetDue}</span>
                   </div>
-                </section>
-
-                <section className="sage-copilot-health__section" aria-labelledby="health-actions-heading">
-                  <Typography id="health-actions-heading" variant="h4" as="h3" margin={0}>
-                    Next steps
-                  </Typography>
-                  <ol className="sage-copilot-health__actions">
-                    {health.actions.map((action) => (
-                      <li key={action}>{action}</li>
-                    ))}
-                  </ol>
                 </section>
               </article>
             </div>

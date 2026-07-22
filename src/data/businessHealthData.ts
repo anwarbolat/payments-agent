@@ -109,7 +109,6 @@ export type BusinessHealthDocument = {
   vatStatus: string;
   vatNetDue: string;
   vatDueDate: string;
-  actions: string[];
 };
 
 /** Last 7 days ending today — daysAgo offsets (6 … 0) */
@@ -284,9 +283,4 @@ export const ROSE_AND_RYE_BUSINESS_HEALTH: BusinessHealthDocument = {
   vatStatus: ROSE_AND_RYE_VAT_RETURN.status,
   vatNetDue: ROSE_AND_RYE_VAT_RETURN.netVatDue,
   vatDueDate: ROSE_AND_RYE_VAT_RETURN.dueDate,
-  actions: [
-    "Chase the 3 overdue customer invoices (£675.75)",
-    "Match 3 unreconciled bank transactions from yesterday",
-    `Approve and submit the ${MOCK_VAT_PERIOD_LABEL} VAT return`,
-  ],
 };

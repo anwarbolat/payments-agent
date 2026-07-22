@@ -2083,11 +2083,11 @@ body.sage-copilot-canvas-resizing * {
   height: 100%;
   width: var(--health-bar-pct, 0%);
   border-radius: 0;
-  background: var(--colorsUtilityYin065);
+  background: var(--colorsUtilityMajor300);
 }
 
 .sage-copilot-health__bar-row--today .sage-copilot-health__bar-fill {
-  background: var(--colorsUtilityYin090);
+  background: var(--colorsUtilityMajor500);
 }
 
 .sage-copilot-health__bar-row--today .sage-copilot-health__bar-label,
@@ -2145,18 +2145,6 @@ body.sage-copilot-canvas-resizing * {
   font-weight: 600;
   font-size: var(--fontSizes400);
   color: var(--colorsUtilityYin090);
-}
-
-/* Next steps */
-.sage-copilot-health__actions {
-  margin: 0;
-  padding-inline-start: var(--spacing250);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing100);
-  color: var(--colorsUtilityYin090);
-  font-size: var(--fontSizes100);
-  line-height: var(--sizing225);
 }
 
 /* Daily business brief skeleton — echo the sectioned layout with soft placeholders */
@@ -2306,10 +2294,6 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-health-skeleton__table-row:last-child {
   border-bottom: none;
-}
-
-.sage-copilot-health--skeleton .sage-copilot-health__actions {
-  list-style: decimal;
 }
 
 @media (prefers-reduced-motion: reduce) {
