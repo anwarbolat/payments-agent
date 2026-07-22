@@ -14,14 +14,15 @@ body {
   height: 100%;
   margin: 0;
   /* Safari 26+ ignores theme-color and tints chrome from body (or a full-width
-     fixed top bar). Match the product header so the tab bar picks up nav colour. */
+     fixed top bar). Match Leftnav Winter (#262626) so docked Safari chrome
+     picks up the product nav colour. */
   background-color: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   html,
   body {
-    background-color: #262626;
+    background-color: #262626; /* colorsComponentsLeftnavWinterStandardBackground */
   }
 }
 
