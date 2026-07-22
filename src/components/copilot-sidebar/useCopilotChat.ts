@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
 import {
   GETTING_STARTED_CANVAS_TITLE,
   COPILOT_TEXTAREA_ID,
@@ -24,6 +24,9 @@ import { pickRandom, focusCopilotTextarea } from "./utils";
 import { formatTodayTime } from "../../utils/mockDates";
 import type { ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import type { ActiveWorkflowState, CopilotChatScenario, CopilotMessage, CopilotQuickPickConfig, OpenCanvasIndex } from "./types";
+
+/** PROTOTYPE: simulated canvas fetch — keep in sync across open paths */
+const CANVAS_LOADING_MS = 2000;
 
 export function useCopilotChat(
   chatSidebarOpen: boolean,
@@ -66,9 +69,36 @@ export function useCopilotChat(
   openCanvasIndexRef.current = openCanvasIndex;
   const canvasWasClosedRef = useRef(true);
   const prevIsCanvasLoadingRef = useRef(isCanvasLoading);
+  const canvasLoadingTimeoutRef = useRef<ReturnType<typeof window.setTimeout> | null>(null);
 
   const canvasOpen = openCanvasIndex !== null;
   const isFullScreen = isCanvasExpanded;
+
+  const clearCanvasLoadingTimeout = () => {
+    if (canvasLoadingTimeoutRef.current != null) {
+      window.clearTimeout(canvasLoadingTimeoutRef.current);
+      canvasLoadingTimeoutRef.current = null;
+    }
+  };
+
+  /** Show the skeleton, then reveal content after CANVAS_LOADING_MS. Cancels any prior timer. */
+  const beginCanvasLoading = () => {
+    clearCanvasLoadingTimeout();
+    setIsCanvasLoading(true);
+    canvasLoadingTimeoutRef.current = window.setTimeout(() => {
+      canvasLoadingTimeoutRef.current = null;
+      setIsCanvasLoading(false);
+    }, CANVAS_LOADING_MS);
+  };
+
+  const openCanvasWithLoading = (index: OpenCanvasIndex) => {
+    beginCanvasLoading();
+    setOpenCanvasIndex(index);
+  };
+
+  useEffect(() => {
+    return () => clearCanvasLoadingTimeout();
+  }, []);
 
   useEffect(() => {
     const checkScreenSize = () => {
@@ -227,11 +257,13 @@ export function useCopilotChat(
   );
 
   const clearChat = () => {
+    clearCanvasLoadingTimeout();
     setMessages([]);
     setQuestion("");
     setActiveWorkflow(null);
     setOpenCanvasIndex(null);
     setIsCanvasExpanded(false);
+    setIsCanvasLoading(false);
     setSelectedInvoiceIds(new Set());
     setWelcomeSuggestionsKey((k) => k + 1);
     setQuickPickOpen(false);
@@ -242,14 +274,14 @@ export function useCopilotChat(
 
   const openGettingStarted = () => {
     setIsCanvasExpanded(false);
-    setIsCanvasLoading(true);
-    setOpenCanvasIndex("getting-started");
-    window.setTimeout(() => setIsCanvasLoading(false), 2000);
+    openCanvasWithLoading("getting-started");
   };
 
   const closeChatSidebar = () => {
+    clearCanvasLoadingTimeout();
     setOpenCanvasIndex(null);
     setIsCanvasExpanded(false);
+    setIsCanvasLoading(false);
   };
 
   const handleSend = (messageOverride?: string) => {
@@ -297,9 +329,7 @@ export function useCopilotChat(
         ]);
         setIsWaitingForResponse(false);
         window.setTimeout(() => {
-          setIsCanvasLoading(true);
-          setOpenCanvasIndex("getting-started");
-          window.setTimeout(() => setIsCanvasLoading(false), 2000);
+          openCanvasWithLoading("getting-started");
         }, 0);
       }, 3000);
       return;
@@ -371,9 +401,7 @@ export function useCopilotChat(
             ) {
               const newCanvasIndex = next.length - 1;
               window.setTimeout(() => {
-                setIsCanvasLoading(true);
-                setOpenCanvasIndex(newCanvasIndex);
-                window.setTimeout(() => setIsCanvasLoading(false), 2000);
+                openCanvasWithLoading(newCanvasIndex);
               }, 0);
             }
 
@@ -423,9 +451,7 @@ export function useCopilotChat(
         const next = [...prev, newMessage];
         const newCanvasIndex = next.length - 1;
         window.setTimeout(() => {
-          setIsCanvasLoading(true);
-          setOpenCanvasIndex(newCanvasIndex);
-          window.setTimeout(() => setIsCanvasLoading(false), 2000);
+          openCanvasWithLoading(newCanvasIndex);
         }, 0);
         return next;
       });
@@ -435,10 +461,8 @@ export function useCopilotChat(
 
   const openCanvasForMessage = (messageIndex: number, canvasTitle?: string) => {
     setIsCanvasExpanded(false);
-    setIsCanvasLoading(true);
     const isGettingStartedMessage = canvasTitle === GETTING_STARTED_CANVAS_TITLE;
-    setOpenCanvasIndex(isGettingStartedMessage ? "getting-started" : messageIndex);
-    window.setTimeout(() => setIsCanvasLoading(false), 2000);
+    openCanvasWithLoading(isGettingStartedMessage ? "getting-started" : messageIndex);
   };
 
   const handleQuickPickExchange = (userBlock: string, defaultAssistantReply: string) => {
@@ -500,8 +524,7 @@ export function useCopilotChat(
     if (isInvoiceDiscount) {
       const canvasIndex = openCanvasIndexRef.current;
       if (typeof canvasIndex === "number") {
-        setIsCanvasLoading(true);
-        window.setTimeout(() => setIsCanvasLoading(false), 2000);
+        beginCanvasLoading();
       }
 
       if (discountApplied) {
@@ -527,7 +550,8 @@ export function useCopilotChat(
   const isComposerInert =
     quickPickOpen && (isQuickPickScenario || activeQuickPick != null);
 
-  useEffect(() => {
+  // Apply before paint so the previous task's canvas never flashes on screen.
+  useLayoutEffect(() => {
     if (!chatSidebarOpen) {
       autoSentScenarioRef.current = false;
       appliedSeededScenarioIdRef.current = null;
@@ -550,12 +574,12 @@ export function useCopilotChat(
 
     if (typeof seeded.canvasMessageIndex === "number") {
       setIsCanvasExpanded(false);
-      setIsCanvasLoading(true);
-      setOpenCanvasIndex(seeded.canvasMessageIndex);
-      window.setTimeout(() => setIsCanvasLoading(false), 2000);
+      openCanvasWithLoading(seeded.canvasMessageIndex);
     } else {
+      clearCanvasLoadingTimeout();
       setOpenCanvasIndex(null);
       setIsCanvasExpanded(false);
+      setIsCanvasLoading(false);
     }
   }, [chatSidebarOpen, chatScenario?.id, chatScenario?.seededState]);
 

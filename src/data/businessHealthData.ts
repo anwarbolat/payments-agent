@@ -3,10 +3,13 @@
 import {
   formatDDMMM,
   formatDDMMMYYYY,
+  formatDaysLeft,
   formatMonthNameLong,
   mockAddDays,
   mockDaysAgo,
+  mockDaysUntil,
   MOCK_MONTH,
+  MOCK_VAT_DUE_DATE,
   MOCK_VAT_PERIOD_LABEL,
 } from "../utils/mockDates";
 import { PRODUCT_SHELL_ORG } from "./productShellNav";
@@ -109,6 +112,8 @@ export type BusinessHealthDocument = {
   vatStatus: string;
   vatNetDue: string;
   vatDueDate: string;
+  /** e.g. "16 days left" — from today until vatDueDate */
+  vatDaysLeft: string;
 };
 
 /** Last 7 days ending today — daysAgo offsets (6 … 0) */
@@ -283,4 +288,5 @@ export const ROSE_AND_RYE_BUSINESS_HEALTH: BusinessHealthDocument = {
   vatStatus: ROSE_AND_RYE_VAT_RETURN.status,
   vatNetDue: ROSE_AND_RYE_VAT_RETURN.netVatDue,
   vatDueDate: ROSE_AND_RYE_VAT_RETURN.dueDate,
+  vatDaysLeft: formatDaysLeft(mockDaysUntil(MOCK_VAT_DUE_DATE)),
 };

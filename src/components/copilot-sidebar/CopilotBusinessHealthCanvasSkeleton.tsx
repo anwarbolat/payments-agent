@@ -163,11 +163,14 @@ export function CopilotBusinessHealthCanvasSkeleton() {
           </section>
 
           <section className="sage-copilot-health__section">
+            <div className="sage-copilot-health__section-head">
+              <Preview loading width="10rem" height="16px" shape="text" />
+            </div>
             <div className="sage-copilot-health__vat">
               <div className="sage-copilot-health__vat-copy">
-                <Preview loading width="11rem" height="14px" shape="text" />
+                <Preview loading width="8rem" height="14px" shape="text" />
                 <p className="sage-copilot-health__sub">
-                  <Preview loading width="9rem" height="10px" shape="text" />
+                  <Preview loading width="14rem" height="10px" shape="text" />
                 </p>
               </div>
               <span className="sage-copilot-health__vat-amount">

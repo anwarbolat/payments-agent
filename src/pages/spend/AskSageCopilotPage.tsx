@@ -66,6 +66,12 @@ export default function AskSageCopilotPage() {
 
   const showChatView = view === "chat";
   const taskTitle = taskName ?? chat.chatScenario?.title ?? null;
+  // Remount canvas when switching tasks so the previous layout can't flash through
+  const canvasInstanceKey =
+    chat.chatScenario?.id ??
+    (typeof chat.openCanvasIndex === "number"
+      ? `msg-${chat.openCanvasIndex}-${dataMessage?.canvasTitle ?? "canvas"}`
+      : String(chat.openCanvasIndex));
 
   return (
     <div
@@ -138,6 +144,7 @@ export default function AskSageCopilotPage() {
 
             {chat.openCanvasIndex === "getting-started" ? (
               <CopilotGettingStartedCanvas
+                key={canvasInstanceKey}
                 isMobile={chat.isMobile}
                 isFullScreen={chat.isFullScreen}
                 chatPosition={chat.chatPosition}
@@ -153,6 +160,7 @@ export default function AskSageCopilotPage() {
 
             {showInvoiceCanvas && dataMessage ? (
               <CopilotInvoiceCanvas
+                key={canvasInstanceKey}
                 message={dataMessage}
                 isMobile={chat.isMobile}
                 isFullScreen={chat.isFullScreen}
@@ -172,6 +180,7 @@ export default function AskSageCopilotPage() {
 
             {showVatReturnCanvas && dataMessage ? (
               <CopilotVatReturnCanvas
+                key={canvasInstanceKey}
                 message={dataMessage}
                 isMobile={chat.isMobile}
                 isFullScreen={chat.isFullScreen}
@@ -191,6 +200,7 @@ export default function AskSageCopilotPage() {
 
             {showBusinessHealthCanvas && dataMessage ? (
               <CopilotBusinessHealthCanvas
+                key={canvasInstanceKey}
                 message={dataMessage}
                 isMobile={chat.isMobile}
                 isFullScreen={chat.isFullScreen}
@@ -210,6 +220,7 @@ export default function AskSageCopilotPage() {
 
             {showDataCanvas && dataMessage ? (
               <CopilotDataCanvas
+                key={canvasInstanceKey}
                 message={dataMessage}
                 isMobile={chat.isMobile}
                 isFullScreen={chat.isFullScreen}

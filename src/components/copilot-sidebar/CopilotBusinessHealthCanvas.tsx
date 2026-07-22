@@ -326,13 +326,20 @@ export function CopilotBusinessHealthCanvas({
                   </ul>
                 </section>
 
-                <section className="sage-copilot-health__section" aria-label="VAT return">
+                <section className="sage-copilot-health__section" aria-labelledby="health-vat-heading">
+                  <div className="sage-copilot-health__section-head">
+                    <Typography id="health-vat-heading" variant="h4" as="h3" margin={0}>
+                      Upcoming VAT return
+                    </Typography>
+                  </div>
                   <div className="sage-copilot-health__vat">
                     <div className="sage-copilot-health__vat-copy">
                       <Typography variant="b" as="p" margin={0}>
-                        VAT return · {health.vatPeriodLabel}
+                        {health.vatPeriodLabel}
                       </Typography>
-                      <p className="sage-copilot-health__sub">Due to HMRC by {health.vatDueDate}</p>
+                      <p className="sage-copilot-health__sub">
+                        Due to HMRC by {health.vatDueDate} · {health.vatDaysLeft}
+                      </p>
                     </div>
                     <span className="sage-copilot-health__vat-amount">{health.vatNetDue}</span>
                   </div>

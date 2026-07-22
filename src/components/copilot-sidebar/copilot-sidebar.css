@@ -1694,13 +1694,13 @@ body.sage-copilot-canvas-resizing * {
   min-width: 0;
 }
 
-/* Same dark Copilot mark as the Business feed homepage avatars */
+/* Match left nav Winter background — same as the product shell sidebar */
 .sage-copilot-message-speaker__portrait--copilot {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  background-color: var(--colorsUtilityYin100, #000000) !important;
-  border-color: var(--colorsUtilityYin100, #000000) !important;
+  background-color: var(--colorsComponentsLeftnavWinterStandardBackground) !important;
+  border-color: var(--colorsComponentsLeftnavWinterStandardBackground) !important;
   color: var(--colorsUtilityYang100);
 }
 
