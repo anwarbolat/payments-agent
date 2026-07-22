@@ -29,6 +29,12 @@ Do **not** add the actual password to any markdown file or commit it to git.
 - If you open a branch deploy URL, the browser should show a username/password prompt before anything loads.
 - If `BASIC_AUTH_USERNAME` / `BASIC_AUTH_PASSWORD` are missing, non-production deploys will return **500** (fail closed).
 - Requests under `/.netlify/*` are not protected to avoid breaking Netlify internals.
+- **Install assets stay public** so Chrome can install / pin the app without credentials:
+  - `/manifest.webmanifest`
+  - `/sw.js`
+  - `/icons/*` (and `/sage-icon.png`)
+  
+  Without this, Chrome falls back to a letter tile from the page title (e.g. “Business feed…” → **B**) instead of the Sage icon.
 
 ## Rotating the password
 

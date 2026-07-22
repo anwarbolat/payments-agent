@@ -28,10 +28,29 @@ function parseBasicAuthHeader(headerValue: string | null) {
   }
 }
 
+/** Paths Chrome needs without credentials when installing / pinning the app. */
+function isPublicInstallAsset(pathname: string) {
+  if (pathname === "/manifest.webmanifest" || pathname === "/sw.js") {
+    return true;
+  }
+  // App icons + favicons used by "Install app" / Add to Home Screen / shortcuts.
+  if (pathname.startsWith("/icons/") || pathname === "/sage-icon.png") {
+    return true;
+  }
+  return false;
+}
+
 export default async (request: Request, context: Context) => {
   // Allow Netlify internals (and avoid locking yourself out of function tooling).
   const { pathname } = new URL(request.url);
   if (pathname.startsWith("/.netlify/")) {
+    return context.next();
+  }
+
+  // PWA install assets must stay public. Chrome fetches the manifest and icons
+  // without Basic Auth credentials; a 401 makes it fall back to a letter tile
+  // from the page title (e.g. "Business feed…" → "B" instead of the Sage icon).
+  if (isPublicInstallAsset(pathname)) {
     return context.next();
   }
 
