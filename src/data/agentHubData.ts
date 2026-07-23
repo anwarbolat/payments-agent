@@ -239,12 +239,12 @@ export function completeAgentHubTask(
  */
 export function createAgentHubTaskFromPrompt(
   sections: AgentHubTaskSection[],
-  options: { title: string; prompt: string },
+  options: { title: string; prompt: string; id?: string },
 ): { sections: AgentHubTaskSection[]; task: AgentHubTask } {
   const now = mockNow();
   const prompt = options.prompt.trim();
   const task: AgentHubTask = {
-    id: `task-new-${now.getTime()}`,
+    id: options.id ?? `task-new-${now.getTime()}`,
     title: options.title.trim() || "New task",
     timestamp: formatClockTime(now.getHours(), now.getMinutes()),
     daysAgo: 0,

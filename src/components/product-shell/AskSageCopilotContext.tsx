@@ -121,20 +121,17 @@ export function AskSageCopilotProvider({
       // so chat activity mirrors back (preview + bubble-to-top). History ids are
       // Universal Search / recents — those are not feed rows.
       if (!id) {
-        let createdTask: AgentHubTask | null = null;
-        setTaskSections((previous) => {
-          const created = createAgentHubTaskFromPrompt(previous, {
+        const newTaskId = `task-new-${Date.now()}`;
+        setTaskSections((previous) =>
+          createAgentHubTaskFromPrompt(previous, {
             title,
             prompt,
-          });
-          createdTask = created.task;
-          return created.sections;
-        });
-        if (createdTask) {
-          setActiveTaskId(createdTask.id);
-          openTaskBaselineRef.current = 0;
-          pendingCompleteTaskIdRef.current = createdTask.id;
-        }
+            id: newTaskId,
+          }).sections,
+        );
+        setActiveTaskId(newTaskId);
+        openTaskBaselineRef.current = 0;
+        pendingCompleteTaskIdRef.current = newTaskId;
       } else {
         setActiveTaskId(null);
       }
