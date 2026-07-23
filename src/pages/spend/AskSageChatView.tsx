@@ -75,15 +75,23 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
   const keepChatVisibleForEmailDraft = hasPendingEmailDraft(chat.messages);
 
   const composerPills = useMemo(() => {
-    if (!dataMessage?.invoices || chat.selectedInvoiceIds.size === 0) {
-      return [];
+    const pills: { id: string; label: string }[] = [];
+
+    if (chat.composerAttachment) {
+      pills.push({
+        id: "composer-attachment",
+        label: chat.composerAttachment.name,
+      });
     }
 
-    return [...chat.selectedInvoiceIds].map((invoiceId) => ({
-      id: invoiceId,
-      label: invoiceId,
-    }));
-  }, [chat.selectedInvoiceIds, dataMessage?.invoices]);
+    if (dataMessage?.invoices && chat.selectedInvoiceIds.size > 0) {
+      [...chat.selectedInvoiceIds].forEach((invoiceId) => {
+        pills.push({ id: invoiceId, label: invoiceId });
+      });
+    }
+
+    return pills;
+  }, [chat.composerAttachment, chat.selectedInvoiceIds, dataMessage?.invoices]);
 
   const showChatColumn =
     (!(chat.canvasOpen && chat.isMobile) && !chat.isFullScreen) || keepChatVisibleForEmailDraft;
@@ -150,7 +158,8 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
               isComposerInert={chat.isComposerInert}
               onQuickPickExchange={chat.handleQuickPickExchange}
               composerPills={composerPills}
-              onRemoveComposerPill={chat.removeSelectedInvoice}
+              onRemoveComposerPill={chat.removeComposerPill}
+              onFileSelect={chat.handleComposerFileSelect}
               chatColumnWidthPx={chat.chatColumnWidthPx}
             />
           </Suspense>

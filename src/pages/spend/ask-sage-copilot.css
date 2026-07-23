@@ -41,19 +41,19 @@
   --ask-sage-ai-wash-layers:
     radial-gradient(
       ellipse 90% 55% at var(--ask-sage-wash-a-x) var(--ask-sage-wash-a-y),
-      color-mix(in srgb, var(--ask-sage-ai-green) 7%, transparent),
+      color-mix(in srgb, var(--ask-sage-ai-green) 10%, transparent),
       transparent 68%
     ),
     radial-gradient(
       ellipse 75% 50% at var(--ask-sage-wash-b-x) var(--ask-sage-wash-b-y),
-      color-mix(in srgb, var(--ask-sage-ai-violet) 6%, transparent),
+      color-mix(in srgb, var(--ask-sage-ai-violet) 9%, transparent),
       transparent 62%
     ),
     linear-gradient(
       160deg,
-      color-mix(in srgb, var(--ask-sage-ai-teal) 4%, transparent) 0%,
+      color-mix(in srgb, var(--ask-sage-ai-teal) 6%, transparent) 0%,
       transparent 42%,
-      color-mix(in srgb, var(--ask-sage-ai-violet) 3.5%, transparent) 100%
+      color-mix(in srgb, var(--ask-sage-ai-violet) 5%, transparent) 100%
     );
 
   position: relative;

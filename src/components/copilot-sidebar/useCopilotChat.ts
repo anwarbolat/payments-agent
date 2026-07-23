@@ -36,6 +36,7 @@ export function useCopilotChat(
   const [isCanvasExpanded, setIsCanvasExpanded] = useState(false);
   const [isCanvasLoading, setIsCanvasLoading] = useState(false);
   const [question, setQuestion] = useState("");
+  const [composerAttachment, setComposerAttachment] = useState<File | null>(null);
   const [messages, setMessages] = useState<CopilotMessage[]>([]);
   const [activeWorkflow, setActiveWorkflow] = useState<ActiveWorkflowState | null>(null);
   const [pagerPage, setPagerPage] = useState(1);
@@ -226,6 +227,18 @@ export function useCopilotChat(
     });
   };
 
+  const handleComposerFileSelect = (file: File) => {
+    setComposerAttachment(file);
+  };
+
+  const removeComposerPill = (pillId: string) => {
+    if (pillId === "composer-attachment") {
+      setComposerAttachment(null);
+      return;
+    }
+    removeSelectedInvoice(pillId);
+  };
+
   const handleChatScroll = () => {
     const el = chatScrollRef.current;
     if (!el) return;
@@ -265,6 +278,7 @@ export function useCopilotChat(
     setIsCanvasExpanded(false);
     setIsCanvasLoading(false);
     setSelectedInvoiceIds(new Set());
+    setComposerAttachment(null);
     setWelcomeSuggestionsKey((k) => k + 1);
     setQuickPickOpen(false);
     setActiveQuickPick(null);
@@ -289,13 +303,16 @@ export function useCopilotChat(
     const text = fromSuggestion ? messageOverride : question;
     const trimmed = text.trim();
     const selectedIds = [...selectedInvoiceIds];
+    const attachment = composerAttachment;
 
-    if (!trimmed && selectedIds.length === 0) return;
+    if (!trimmed && selectedIds.length === 0 && !attachment) return;
 
     const content =
       trimmed ||
-      (selectedIds.length === REMINDER_INVOICE_IDS.length &&
-      REMINDER_INVOICE_IDS.every((id) => selectedIds.includes(id))
+      (attachment
+        ? `Review the attached file: ${attachment.name}`
+        : selectedIds.length === REMINDER_INVOICE_IDS.length &&
+          REMINDER_INVOICE_IDS.every((id) => selectedIds.includes(id))
         ? SEND_INVOICE_REMINDERS_LABEL
         : selectedIds.length === 1
         ? `Chase invoice ${selectedIds[0]}`
@@ -306,9 +323,11 @@ export function useCopilotChat(
       {
         role: "user",
         content,
+        ...(attachment ? { attachmentNames: [attachment.name] } : {}),
       },
     ]);
     setQuestion("");
+    setComposerAttachment(null);
 
     setIsWaitingForResponse(true);
     setLoadingPhase(0);
@@ -649,5 +668,8 @@ export function useCopilotChat(
     toggleInvoiceSelection,
     toggleAllInvoiceSelection,
     removeSelectedInvoice,
+    composerAttachment,
+    handleComposerFileSelect,
+    removeComposerPill,
   };
 }

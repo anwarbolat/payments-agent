@@ -362,6 +362,7 @@ type CopilotChatMessageListProps = {
   onQuickPickExchange?: (userBlock: string, assistantReply: string) => void;
   composerPills?: CopilotComposerPill[];
   onRemoveComposerPill?: (pillId: string) => void;
+  onFileSelect?: (file: File) => void;
   /** Chat column width when canvas is open — driven by the canvas resize handle */
   chatColumnWidthPx?: number;
 };
@@ -392,6 +393,7 @@ export function CopilotChatMessageList({
   onQuickPickExchange,
   composerPills = [],
   onRemoveComposerPill,
+  onFileSelect,
   chatColumnWidthPx = CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX,
 }: CopilotChatMessageListProps) {
   const keepChatVisibleForEmailDraft = hasPendingEmailDraft(messages);
@@ -459,6 +461,10 @@ export function CopilotChatMessageList({
                       textareaId={COPILOT_TEXTAREA_ID}
                       ariaLabelledBy="copilot-welcome-heading"
                       defaultMultilineLayout
+                      showFileUpload={!!onFileSelect}
+                      onFileSelect={onFileSelect}
+                      composerPills={composerPills}
+                      onRemoveComposerPill={onRemoveComposerPill}
                     />
                   </Box>
                   <div className="sage-copilot-welcome__suggestions">
@@ -708,6 +714,8 @@ export function CopilotChatMessageList({
               isCanvasLoading={isCanvasLoading}
               textareaId={COPILOT_TEXTAREA_ID}
               ariaLabel="Message to Sage Copilot"
+              showFileUpload={!!onFileSelect}
+              onFileSelect={onFileSelect}
               composerPills={composerPills}
               onRemoveComposerPill={onRemoveComposerPill}
             />
