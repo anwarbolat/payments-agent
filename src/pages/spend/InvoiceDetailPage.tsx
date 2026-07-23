@@ -142,8 +142,8 @@ export default function InvoiceDetailPage() {
         <div className="invoice-detail-page__actions">
           {/* PROTOTYPE: actions are layout-only — wire to real flows later */}
           <ButtonNext
-            variant="gradient"
-            variantType="secondary"
+            variant="default"
+            variantType="subtle"
             size="medium"
             onClick={handleAskCopilot}
           >
@@ -152,7 +152,7 @@ export default function InvoiceDetailPage() {
               Ask Copilot
             </span>
           </ButtonNext>
-          <ButtonNext variantType="secondary" size="medium">
+          <ButtonNext variant="default" variantType="subtle" size="medium">
             <span className="invoice-detail-page__action-label">
               <ShellIcon icon={IconPencil} size={ACTION_ICON_SIZE} />
               Edit

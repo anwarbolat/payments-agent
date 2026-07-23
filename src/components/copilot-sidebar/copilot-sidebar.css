@@ -1522,7 +1522,7 @@ body.sage-copilot-canvas-resizing * {
   top: 0;
   left: var(--global-space-layout-s, 32px);
   right: var(--global-space-layout-s, 32px);
-  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
 }
 
 .sage-copilot-invoice-document__info-grid {

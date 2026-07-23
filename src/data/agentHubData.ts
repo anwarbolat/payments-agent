@@ -579,7 +579,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
     tasks: [
       {
         id: "task-1",
-        title: `Daily business brief ${BUSINESS_HEALTH_BRIEF_DATE_SHORT}`,
+        title: "Daily briefing",
         // Today bucket: show clock time on the right, not a date
         timestamp: formatClockTime(8, 15),
         daysAgo: 0,

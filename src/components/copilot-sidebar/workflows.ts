@@ -37,7 +37,10 @@ import {
 } from "./constants";
 import { buildInvoiceReminderEmailDraft } from "./invoiceEmailDraft";
 import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
-import { ROSE_AND_RYE_BUSINESS_HEALTH } from "../../data/businessHealthData";
+import {
+  BUSINESS_HEALTH_BRIEFING_TITLE,
+  ROSE_AND_RYE_BUSINESS_HEALTH,
+} from "../../data/businessHealthData";
 import { INVOICE_DOCUMENTS } from "../../data/invoiceDetailData";
 import { ROSE_AND_RYE_VAT_RETURN } from "../../data/vatReturnData";
 import {
@@ -760,9 +763,9 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
             `• VAT return ${ROSE_AND_RYE_BUSINESS_HEALTH.vatStatus.toLowerCase()} ${ROSE_AND_RYE_BUSINESS_HEALTH.vatNetDue} due ${ROSE_AND_RYE_BUSINESS_HEALTH.vatDueDate}`,
           ].join("\n"),
           speaker: COPILOT_SPEAKER,
-          cardTitle: `Daily business brief ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDateShort}`,
+          cardTitle: BUSINESS_HEALTH_BRIEFING_TITLE,
           cardTimestamp: formatTodayTime(8, 15),
-          canvasTitle: `Daily business brief ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDate}`,
+          canvasTitle: BUSINESS_HEALTH_BRIEFING_TITLE,
           businessHealth: ROSE_AND_RYE_BUSINESS_HEALTH,
           workflowId: "daily-health-brief",
           workflowStepId: "show-health-brief",

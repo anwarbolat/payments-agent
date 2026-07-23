@@ -41,19 +41,19 @@
   --ask-sage-ai-wash-layers:
     radial-gradient(
       ellipse 90% 55% at var(--ask-sage-wash-a-x) var(--ask-sage-wash-a-y),
-      color-mix(in srgb, var(--ask-sage-ai-green) 10%, transparent),
+      color-mix(in srgb, var(--ask-sage-ai-green) 13%, transparent),
       transparent 68%
     ),
     radial-gradient(
       ellipse 75% 50% at var(--ask-sage-wash-b-x) var(--ask-sage-wash-b-y),
-      color-mix(in srgb, var(--ask-sage-ai-violet) 9%, transparent),
+      color-mix(in srgb, var(--ask-sage-ai-violet) 12%, transparent),
       transparent 62%
     ),
     linear-gradient(
       160deg,
-      color-mix(in srgb, var(--ask-sage-ai-teal) 6%, transparent) 0%,
+      color-mix(in srgb, var(--ask-sage-ai-teal) 8%, transparent) 0%,
       transparent 42%,
-      color-mix(in srgb, var(--ask-sage-ai-violet) 5%, transparent) 100%
+      color-mix(in srgb, var(--ask-sage-ai-violet) 7%, transparent) 100%
     );
 
   position: relative;
@@ -69,7 +69,7 @@
   color: var(--ask-sage-ink);
   color-scheme: light;
   /* Slow colour-blob drift — soft, slightly more alive than a flat ping-pong */
-  animation: ask-sage-wash-drift 28s ease-in-out infinite;
+  animation: ask-sage-wash-drift 22s ease-in-out infinite;
 }
 
 @keyframes ask-sage-wash-drift {
@@ -82,24 +82,24 @@
   }
 
   25% {
-    --ask-sage-wash-a-x: 18%;
-    --ask-sage-wash-a-y: 8%;
-    --ask-sage-wash-b-x: 90%;
-    --ask-sage-wash-b-y: 12%;
+    --ask-sage-wash-a-x: 20%;
+    --ask-sage-wash-a-y: 10%;
+    --ask-sage-wash-b-x: 88%;
+    --ask-sage-wash-b-y: 14%;
   }
 
   50% {
-    --ask-sage-wash-a-x: 24%;
-    --ask-sage-wash-a-y: 14%;
-    --ask-sage-wash-b-x: 82%;
-    --ask-sage-wash-b-y: 18%;
+    --ask-sage-wash-a-x: 30%;
+    --ask-sage-wash-a-y: 18%;
+    --ask-sage-wash-b-x: 78%;
+    --ask-sage-wash-b-y: 22%;
   }
 
   75% {
-    --ask-sage-wash-a-x: 15%;
-    --ask-sage-wash-a-y: 6%;
-    --ask-sage-wash-b-x: 92%;
-    --ask-sage-wash-b-y: 9%;
+    --ask-sage-wash-a-x: 17%;
+    --ask-sage-wash-a-y: 8%;
+    --ask-sage-wash-b-x: 90%;
+    --ask-sage-wash-b-y: 12%;
   }
 }
 

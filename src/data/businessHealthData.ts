@@ -3,6 +3,7 @@
 import {
   formatDDMMM,
   formatDDMMMYYYY,
+  formatDDMonthYYYY,
   formatDaysLeft,
   formatMonthNameLong,
   mockAddDays,
@@ -23,6 +24,7 @@ export const BUSINESS_HEALTH_BRIEF_DATE = mockDaysAgo(0);
 
 export const BUSINESS_HEALTH_BRIEF_DATE_SHORT = formatDDMMM(BUSINESS_HEALTH_BRIEF_DATE);
 export const BUSINESS_HEALTH_BRIEF_DATE_LONG = formatDDMMMYYYY(BUSINESS_HEALTH_BRIEF_DATE);
+export const BUSINESS_HEALTH_BRIEFING_TITLE = `${formatDDMonthYYYY(BUSINESS_HEALTH_BRIEF_DATE)} briefing`;
 
 export type BusinessHealthTone = "positive" | "caution" | "neutral";
 

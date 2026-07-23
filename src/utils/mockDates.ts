@@ -72,6 +72,11 @@ export function formatDDMMM(date: Date): string {
   return `${day} ${MONTH_NAMES_SHORT[date.getMonth()]}`;
 }
 
+/** D Month YYYY — e.g. 23 July 2026 */
+export function formatDDMonthYYYY(date: Date): string {
+  return `${date.getDate()} ${MONTH_NAMES_LONG[date.getMonth()]} ${date.getFullYear()}`;
+}
+
 /** DD/MM/YYYY — e.g. 02/07/2026 */
 export function formatDDMMYYYY(date: Date): string {
   const day = date.getDate().toString().padStart(2, "0");

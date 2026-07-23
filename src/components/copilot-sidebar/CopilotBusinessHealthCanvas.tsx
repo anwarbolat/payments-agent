@@ -112,7 +112,7 @@ export function CopilotBusinessHealthCanvas({
             <div className="sage-copilot-invoice-canvas__body sage-copilot-health-canvas__body">
               <article
                 className="sage-copilot-health"
-                aria-label={`Daily business brief for ${health.briefDate}`}
+                aria-label={message.canvasTitle ?? `Briefing for ${health.briefDate}`}
               >
                 <header className="sage-copilot-health__intro">
                   <Typography variant="p" as="p" margin={0}>
