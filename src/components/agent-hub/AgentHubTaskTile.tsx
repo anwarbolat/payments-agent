@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { memo, useContext, useState } from "react";
 import {
   ActionPopover,
   ActionPopoverItem,
@@ -33,7 +33,7 @@ function menuItemLabel(icon: TablerIcon, label: string) {
   ) as unknown as string;
 }
 
-export function AgentHubTaskTile({
+export const AgentHubTaskTile = memo(function AgentHubTaskTile({
   task,
   onStartTask,
   onTogglePin,
@@ -174,4 +174,4 @@ export function AgentHubTaskTile({
       </div>
     </article>
   );
-}
+});

@@ -1,0 +1,29 @@
+.route-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: min(40vh, calc(var(--spacing800, 64px) * 4));
+  width: 100%;
+}
+
+.route-fallback__spinner {
+  width: var(--spacing300, 24px);
+  height: var(--spacing300, 24px);
+  border: var(--borderWidth200, 2px) solid var(--colorsUtilityMajor100, #ccd6db);
+  border-top-color: var(--colorsActionMajor500, #007e45);
+  border-radius: var(--borderRadiusCircle, 50%);
+  animation: route-fallback-spin 700ms linear infinite;
+}
+
+@keyframes route-fallback-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-fallback__spinner {
+    animation: none;
+    border-top-color: var(--colorsUtilityMajor100, #ccd6db);
+  }
+}

@@ -2,14 +2,13 @@ import { useState, useEffect, useContext } from "react";
 import { SidebarContext } from "../../context/SidebarContext";
 import { CopilotInsightsSidebar } from "./CopilotInsightsSidebar";
 import { CopilotChatSidebar } from "./CopilotChatSidebar";
-import type { CopilotSidebarsProps } from "./types";
 import "./copilot-sidebar.css";
 
 /**
  * Portable Copilot sidebar entry point.
  * Wrap your app in SidebarContext.Provider and render this component once.
  */
-export function CopilotSidebars({ variant = "v3" }: CopilotSidebarsProps) {
+export function CopilotSidebars() {
   const {
     open: navSidebarOpen,
     setOpen: setNavSidebarOpen,
@@ -48,7 +47,6 @@ export function CopilotSidebars({ variant = "v3" }: CopilotSidebarsProps) {
           setChatSidebarOpen(false);
           setChatScenario(null);
         }}
-        variant={variant}
         chatScenario={chatScenario}
       />
     </>

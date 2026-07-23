@@ -111,6 +111,8 @@ export type InvoiceDocument = {
   notes?: string;
   /** Override the payment-terms fact row (quotes use validity) */
   paymentTermsLabel?: string;
+  /** Override the payment-method row */
+  paymentMethodLabel?: string;
 };
 
 import type { BusinessHealthDocument } from "../../data/businessHealthData";

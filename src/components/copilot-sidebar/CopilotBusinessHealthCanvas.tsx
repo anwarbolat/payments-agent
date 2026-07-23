@@ -1,4 +1,3 @@
-import Box from "carbon-react/lib/components/box";
 import Typography from "carbon-react/lib/components/typography";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import {
@@ -11,14 +10,14 @@ import {
 } from "carbon-react/lib/components/flat-table";
 import { ResponsiveLine } from "@nivo/line";
 import { useState, type CSSProperties } from "react";
-import { IconChevronLeft, IconArrowsMaximize, IconArrowsMinimize, IconLayoutSidebarRightCollapse, IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
+import { IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
 import type { CopilotMessage } from "./types";
 import { CopilotBusinessHealthCanvasSkeleton } from "./CopilotBusinessHealthCanvasSkeleton";
 import { CanvasResizeHandle } from "./CanvasResizeHandle";
+import { CanvasPanelHeader, CANVAS_ACTION_ICON_SIZE } from "./CanvasPanelHeader";
+import { CanvasMobileBack } from "./CanvasMobileBack";
 import { CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX } from "./constants";
-
-const CANVAS_ACTION_ICON_SIZE = 16;
 const CHART_LINE_COLOR = "var(--colorsActionMajor500)";
 
 type CopilotBusinessHealthCanvasProps = {
@@ -75,20 +74,7 @@ export function CopilotBusinessHealthCanvas({
           edge={chatPosition === "right" ? "right" : "left"}
         />
       ) : null}
-      {isMobile ? (
-        <div className="sage-copilot-invoice-canvas__mobile-back">
-          <ButtonNext
-            variant="default"
-            variantType="subtle"
-            size="small"
-            onClick={onBackToChat}
-            aria-label="Back to chat"
-          >
-            <ShellIcon icon={IconChevronLeft} size={CANVAS_ACTION_ICON_SIZE} />
-            Back to chat
-          </ButtonNext>
-        </div>
-      ) : null}
+      {isMobile ? <CanvasMobileBack onBackToChat={onBackToChat} /> : null}
       <div
         className="sage-copilot-canvas sage-copilot-invoice-canvas__panel"
         data-mobile={isMobile ? "true" : "false"}
@@ -99,62 +85,29 @@ export function CopilotBusinessHealthCanvas({
           <CopilotBusinessHealthCanvasSkeleton />
         ) : (
           <>
-            <div className="sage-copilot-invoice-canvas__header">
-              <Box display="flex" justifyContent="space-between" alignItems="center">
-                <Typography variant="h2" as="h2" margin={0}>
-                  {message.canvasTitle}
-                </Typography>
-                {!isMobile ? (
-                  <Box display="flex" gap="8px">
-                    <ButtonNext
-                      variant="default"
-                      variantType="secondary"
-                      size="small"
-                      onClick={handleTogglePlay}
-                      aria-label={
-                        isPlaying
-                          ? "Pause the audio business brief"
-                          : "Play the audio business brief"
-                      }
-                      aria-pressed={isPlaying}
-                    >
-                      {isPlaying ? "Pause" : "Listen"}
-                      <ShellIcon icon={isPlaying ? IconPlayerPause : IconPlayerPlay} size={CANVAS_ACTION_ICON_SIZE} />
-                    </ButtonNext>
-                    {isFullScreen ? (
-                      <ButtonNext
-                        variant="default"
-                        variantType="subtle"
-                        size="small"
-                        aria-label="Minimise canvas"
-                        onClick={onMinimise}
-                      >
-                        <ShellIcon icon={IconArrowsMinimize} size={CANVAS_ACTION_ICON_SIZE} />
-                      </ButtonNext>
-                    ) : (
-                      <ButtonNext
-                        variant="default"
-                        variantType="subtle"
-                        size="small"
-                        aria-label="Expand canvas to full screen"
-                        onClick={onExpand}
-                      >
-                        <ShellIcon icon={IconArrowsMaximize} size={CANVAS_ACTION_ICON_SIZE} />
-                      </ButtonNext>
-                    )}
-                    <ButtonNext
-                      variant="default"
-                      variantType="subtle"
-                      size="small"
-                      aria-label="Hide canvas"
-                      onClick={onHide}
-                    >
-                      <ShellIcon icon={IconLayoutSidebarRightCollapse} size={CANVAS_ACTION_ICON_SIZE} />
-                    </ButtonNext>
-                  </Box>
-                ) : null}
-              </Box>
-            </div>
+            <CanvasPanelHeader
+              title={message.canvasTitle ?? ""}
+              isMobile={isMobile}
+              isFullScreen={isFullScreen}
+              onMinimise={onMinimise}
+              onExpand={onExpand}
+              onHide={onHide}
+              extraActions={
+                <ButtonNext
+                  variant="default"
+                  variantType="subtle"
+                  size="small"
+                  onClick={handleTogglePlay}
+                  aria-label={
+                    isPlaying ? "Pause the audio business brief" : "Play the audio business brief"
+                  }
+                  aria-pressed={isPlaying}
+                >
+                  {isPlaying ? "Pause" : "Listen"}
+                  <ShellIcon icon={isPlaying ? IconPlayerPause : IconPlayerPlay} size={CANVAS_ACTION_ICON_SIZE} />
+                </ButtonNext>
+              }
+            />
 
             <div className="sage-copilot-invoice-canvas__body sage-copilot-health-canvas__body">
               <article

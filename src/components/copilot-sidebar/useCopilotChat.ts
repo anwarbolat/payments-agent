@@ -235,9 +235,9 @@ export function useCopilotChat(
 
   const welcomeSuggestions = useMemo(
     () =>
-      pickRandom(
+        pickRandom(
         WELCOME_PROMPT_OPTIONS.filter((label) => !FEATURED_WORKFLOW_PROMPTS.includes(label as (typeof FEATURED_WORKFLOW_PROMPTS)[number])),
-        2
+        4
       ),
     [welcomeSuggestionsKey]
   );

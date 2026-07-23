@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { IconUpload } from "@tabler/icons-react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Typography from "carbon-react/lib/components/typography";
 import { FileUploadStatus } from "carbon-react/lib/components/file-input/__internal__/file-upload-status/file-upload-status.component";
 import type { FileUploadStatusProps } from "carbon-react/lib/components/file-input/__internal__/file-upload-status/file-upload-status.component";
+import ShellIcon from "../product-shell/ShellIcon";
+import { CANVAS_ACTION_ICON_SIZE } from "./CanvasPanelHeader";
 
 type InvoiceUploadStatus = FileUploadStatusProps;
 
@@ -18,8 +21,7 @@ type InvoiceAttachmentUploadProps = {
 };
 
 /**
- * Invoice attachment picker — mirrors Carbon FileInput layout but uses ButtonNext
- * secondary so the trigger matches other canvas actions (e.g. Download).
+ * Invoice attachment picker — subtle ButtonNext with upload icon, matching canvas header actions.
  */
 export function InvoiceAttachmentUpload({
   id,
@@ -80,7 +82,7 @@ export function InvoiceAttachmentUpload({
 
   return (
     <div className="sage-copilot-invoice-attachment" data-component="file-input">
-      <label className="sage-copilot-invoice-attachment__label" htmlFor={id}>
+      <label className="sage-copilot-invoice-document__label sage-copilot-invoice-attachment__label" htmlFor={id}>
         {label}
       </label>
       <Typography variant="small" as="p" margin={0} className="sage-copilot-invoice-attachment__hint">
@@ -104,6 +106,16 @@ export function InvoiceAttachmentUpload({
           <div
             className={dropzoneClassName}
             data-role="file-input-presentation"
+            role="button"
+            tabIndex={0}
+            aria-label={`${buttonText}. ${dragAndDropText}`}
+            onClick={() => inputRef.current?.click()}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                inputRef.current?.click();
+              }
+            }}
             onDragLeave={(event) => {
               event.preventDefault();
               event.stopPropagation();
@@ -124,11 +136,15 @@ export function InvoiceAttachmentUpload({
           >
             <ButtonNext
               variant="default"
-              variantType="secondary"
+              variantType="subtle"
               size="small"
-              onClick={() => inputRef.current?.click()}
+              onClick={(event) => {
+                event.stopPropagation();
+                inputRef.current?.click();
+              }}
             >
               {buttonText}
+              <ShellIcon icon={IconUpload} size={CANVAS_ACTION_ICON_SIZE} />
             </ButtonNext>
             <Typography variant="p" as="p" margin={0} className="sage-copilot-invoice-attachment__drop-hint">
               {dragAndDropText}

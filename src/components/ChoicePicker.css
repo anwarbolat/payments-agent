@@ -15,7 +15,7 @@
   padding: var(--spacing300) var(--spacing100, 8px);
   background: var(--colorsUtilityYang100);
   border: 1px solid var(--container-standard-border-default);
-  border-radius: 24px;
+  border-radius: var(--global-radius-container-l, 16px);
   /* Elevation: Sage global depth level 1 */
   box-shadow: var(--global-depth-lvl1);
   box-sizing: border-box;

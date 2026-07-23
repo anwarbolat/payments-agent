@@ -16,19 +16,17 @@ import { CopilotInvoiceCanvas } from "./CopilotInvoiceCanvas";
 import { CopilotVatReturnCanvas } from "./CopilotVatReturnCanvas";
 import { useCopilotChat } from "./useCopilotChat";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
-import type { CopilotVariant, CopilotChatScenario } from "./types";
+import type { CopilotChatScenario } from "./types";
 
 type CopilotChatSidebarProps = {
   open: boolean;
   onClose: () => void;
-  variant?: CopilotVariant;
   chatScenario?: CopilotChatScenario | null;
 };
 
 export function CopilotChatSidebar({
   open,
   onClose,
-  variant = "v3",
   chatScenario = null,
 }: CopilotChatSidebarProps) {
   const chat = useCopilotChat(open, chatScenario);
@@ -183,7 +181,6 @@ export function CopilotChatSidebar({
           {(!(chat.canvasOpen && chat.isMobile) && !chat.isFullScreen) ||
           keepChatVisibleForEmailDraft ? (
             <CopilotChatMessageList
-              variant={variant}
               messages={chat.messages}
               openCanvasIndex={chat.openCanvasIndex}
               isWaitingForResponse={chat.isWaitingForResponse}

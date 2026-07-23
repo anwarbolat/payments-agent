@@ -133,6 +133,7 @@ const CANNY_CAKES_INVOICE: InvoiceDocument = {
   vatRate: "20%",
   vatAmount: "£87.19",
   total: "£523.14",
+  paymentTermsLabel: "Net 14",
   notes: "Payment due within 14 days. Please quote invoice number on transfer.",
 };
 
@@ -625,9 +626,9 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
         buildAssistantMessage: () => ({
           content:
             "Based on the email forwarded from Canny Cakes a sales invoice SI-2847 has been created and the total is £523.14 including VAT.",
-          cardTitle: "Invoice SI-2847 created",
+          cardTitle: "Invoice SI-2847",
           cardTimestamp: formatTodayTime(16, 53),
-          canvasTitle: "Sales invoice SI-2847",
+          canvasTitle: "Invoice SI-2847",
           invoiceDocument: CANNY_CAKES_INVOICE,
           workflowId: "create-invoice-canny-cakes",
           workflowStepId: "show-created-invoice",
@@ -749,8 +750,6 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
         opensCanvas: true,
         buildAssistantMessage: () => ({
           content: [
-            `Daily business brief for ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDate}.`,
-            "",
             ROSE_AND_RYE_BUSINESS_HEALTH.summary,
             "",
             "Highlights",
@@ -759,8 +758,6 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
             `• ${ROSE_AND_RYE_BUSINESS_HEALTH.customersToChase.length} overdue invoices to chase ${ROSE_AND_RYE_BUSINESS_HEALTH.totalOverdue}`,
             `• Bills due this week ${ROSE_AND_RYE_BUSINESS_HEALTH.totalPayablesDueSoon}`,
             `• VAT return ${ROSE_AND_RYE_BUSINESS_HEALTH.vatStatus.toLowerCase()} ${ROSE_AND_RYE_BUSINESS_HEALTH.vatNetDue} due ${ROSE_AND_RYE_BUSINESS_HEALTH.vatDueDate}`,
-            "",
-            "The full business performance dashboard is open beside this chat.",
           ].join("\n"),
           speaker: COPILOT_SPEAKER,
           cardTitle: `Daily business brief ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDateShort}`,

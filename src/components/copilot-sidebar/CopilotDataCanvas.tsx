@@ -1,6 +1,4 @@
 import Box from "carbon-react/lib/components/box";
-import Typography from "carbon-react/lib/components/typography";
-import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Link from "carbon-react/lib/components/link";
 import {
   FlatTable,
@@ -14,14 +12,14 @@ import {
 import Pager from "carbon-react/lib/components/pager";
 import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import { ResponsiveLine } from "@nivo/line";
-import { IconChevronLeft, IconArrowsMaximize, IconArrowsMinimize, IconLayoutSidebarRightCollapse } from "@tabler/icons-react";
 import { useMemo } from "react";
-import ShellIcon from "../product-shell/ShellIcon";
 import type { CopilotMessage } from "./types";
 import { CanvasResizeHandle } from "./CanvasResizeHandle";
+import { CanvasPanelHeader } from "./CanvasPanelHeader";
+import { CanvasMobileBack } from "./CanvasMobileBack";
 import { CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX } from "./constants";
 
-const CANVAS_ACTION_ICON_SIZE = 16;
+const CHART_COLORS = ["var(--colorsUtilityMajor400)", "var(--colorsActionMajor500)"];
 
 type CopilotDataCanvasProps = {
   message: CopilotMessage;
@@ -81,20 +79,7 @@ export function CopilotDataCanvas({
           edge={chatPosition === "right" ? "right" : "left"}
         />
       ) : null}
-      {isMobile ? (
-        <div className="sage-copilot-invoice-canvas__mobile-back">
-          <ButtonNext
-            variant="default"
-            variantType="subtle"
-            size="small"
-            onClick={onBackToChat}
-            aria-label="Back to chat"
-          >
-            <ShellIcon icon={IconChevronLeft} size={CANVAS_ACTION_ICON_SIZE} />
-            Back to chat
-          </ButtonNext>
-        </div>
-      ) : null}
+      {isMobile ? <CanvasMobileBack onBackToChat={onBackToChat} /> : null}
       <div
         className="sage-copilot-canvas sage-copilot-invoice-canvas__panel"
         data-mobile={isMobile ? "true" : "false"}
@@ -115,60 +100,14 @@ export function CopilotDataCanvas({
           </Box>
         ) : (
           <>
-            <div className="sage-copilot-invoice-canvas__header">
-              <Box display="flex" justifyContent="space-between" alignItems="center">
-                <Typography variant="h2" as="h2" margin={0}>
-                  {message.canvasTitle}
-                </Typography>
-                {!isMobile ? (
-                  <Box display="flex" gap="8px">
-                    {isFullScreen ? (
-                      <>
-                        <ButtonNext
-                          variant="default"
-                          variantType="subtle"
-                          size="small"
-                          aria-label="Minimise canvas"
-                          onClick={onMinimise}
-                        >
-                          <ShellIcon icon={IconArrowsMinimize} size={CANVAS_ACTION_ICON_SIZE} />
-                        </ButtonNext>
-                        <ButtonNext
-                          variant="default"
-                          variantType="subtle"
-                          size="small"
-                          onClick={onHide}
-                          aria-label="Hide canvas"
-                        >
-                          <ShellIcon icon={IconLayoutSidebarRightCollapse} size={CANVAS_ACTION_ICON_SIZE} />
-                        </ButtonNext>
-                      </>
-                    ) : (
-                      <>
-                        <ButtonNext
-                          variant="default"
-                          variantType="subtle"
-                          size="small"
-                          aria-label="Expand canvas to full screen"
-                          onClick={onExpand}
-                        >
-                          <ShellIcon icon={IconArrowsMaximize} size={CANVAS_ACTION_ICON_SIZE} />
-                        </ButtonNext>
-                        <ButtonNext
-                          variant="default"
-                          variantType="subtle"
-                          size="small"
-                          onClick={onHide}
-                          aria-label="Hide canvas"
-                        >
-                          <ShellIcon icon={IconLayoutSidebarRightCollapse} size={CANVAS_ACTION_ICON_SIZE} />
-                        </ButtonNext>
-                      </>
-                    )}
-                  </Box>
-                ) : null}
-              </Box>
-            </div>
+            <CanvasPanelHeader
+              title={message.canvasTitle ?? ""}
+              isMobile={isMobile}
+              isFullScreen={isFullScreen}
+              onMinimise={onMinimise}
+              onExpand={onExpand}
+              onHide={onHide}
+            />
             <div className="sage-copilot-invoice-canvas__body sage-copilot-data-canvas__body">
               {message.profitChartData ? (
                 <div className="sage-copilot-data-canvas__content sage-copilot-data-canvas__chart" aria-label={`Chart: ${message.canvasTitle}`}>
@@ -176,8 +115,11 @@ export function CopilotDataCanvas({
                     {message.profitChartData.map((series, index) => (
                       <span key={series.id} className="sage-copilot-data-canvas__chart-legend-item">
                         <span
-                          className="sage-copilot-data-canvas__chart-legend-swatch"
-                          style={{ backgroundColor: index === 0 ? "#304658" : "#00811F" }}
+                          className={`sage-copilot-data-canvas__chart-legend-swatch ${
+                            index === 0
+                              ? "sage-copilot-data-canvas__chart-legend-swatch--primary"
+                              : "sage-copilot-data-canvas__chart-legend-swatch--secondary"
+                          }`}
                           aria-hidden
                         />
                         {series.id}
@@ -187,7 +129,7 @@ export function CopilotDataCanvas({
                   <div className="sage-copilot-data-canvas__chart-plot">
                     <ResponsiveLine
                       data={message.profitChartData}
-                      colors={["#304658", "#00811F"]}
+                      colors={CHART_COLORS}
                       margin={{ top: 24, right: 24, bottom: 48, left: 72 }}
                       xScale={{ type: "point" }}
                       yScale={{ type: "linear", min: "auto", max: "auto", stacked: false, reverse: false }}

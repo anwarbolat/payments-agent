@@ -162,11 +162,19 @@
   }
 }
 
-/* Style invoice links in canvas table to match Figma design */
+/* Style invoice links in canvas table */
 .sage-copilot-canvas a[href="#"] {
-  color: #16a34a !important;
+  color: var(--colorsActionMajor500) !important;
   text-decoration: underline !important;
   font-weight: 500 !important;
+}
+
+.sage-copilot-data-canvas__chart-legend-swatch--primary {
+  background-color: var(--colorsUtilityMajor400);
+}
+
+.sage-copilot-data-canvas__chart-legend-swatch--secondary {
+  background-color: var(--colorsActionMajor500);
 }
 
 /* Privacy link font weight - override global a { font-weight: 500 } */
@@ -209,6 +217,180 @@
   /* Room for ButtonNext focus ring above the chat footer */
   margin-bottom: var(--global-space-comp-s, 8px);
   padding-bottom: var(--global-space-comp-xs, 4px);
+}
+
+/* —— Chat column layout —— */
+.sage-copilot-chat-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+
+.sage-copilot-chat-column--canvas-open {
+  flex: 0 0 var(--sage-copilot-chat-column-width, 400px);
+}
+
+.sage-copilot-chat-column:not(.sage-copilot-chat-column--canvas-open) {
+  flex: 1;
+}
+
+.sage-copilot-chat-log {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--global-space-layout-xs, 24px);
+  padding-bottom: var(--global-space-comp-s, 8px);
+}
+
+.sage-copilot-chat-log[data-mobile="true"] {
+  padding: var(--global-space-comp-l, 16px);
+  padding-bottom: var(--global-space-comp-l, 16px);
+}
+
+.sage-copilot-chat-log__inner {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--global-space-layout-xs, 32px);
+  margin: 0;
+}
+
+/* —— Welcome screen —— */
+.sage-copilot-welcome {
+  padding: var(--global-space-layout-xs, 24px);
+  margin-bottom: var(--global-space-comp-l, 16px);
+}
+
+.sage-copilot-welcome__heading {
+  font: var(--global-font-static-section-heading-s);
+  margin: 0 0 var(--global-space-layout-xs, 24px);
+}
+
+.sage-copilot-welcome__composer {
+  width: 100%;
+  max-width: 560px;
+  margin-bottom: var(--global-space-layout-xs, 24px);
+}
+
+.sage-copilot-welcome__suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-xs, 4px);
+  width: 100%;
+  max-width: 560px;
+}
+
+.sage-copilot-welcome-suggestion {
+  align-self: flex-start;
+  width: auto;
+  max-width: 100%;
+}
+
+.sage-copilot-welcome__learn-more {
+  align-self: flex-start;
+  margin-top: var(--global-space-comp-xs, 4px);
+}
+
+/* —— Message bubbles —— */
+.sage-copilot-message--user-wrap {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sage-copilot-message--user {
+  padding: var(--global-space-comp-l, 16px);
+  max-width: 85%;
+  background: var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.04));
+  border: none;
+  border-radius: var(--global-radius-action-l, 16px);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.sage-copilot-message--participant {
+  max-width: 85%;
+}
+
+.sage-copilot-message--assistant-bubble {
+  padding-top: var(--global-space-comp-s, 8px);
+  padding-bottom: var(--global-space-comp-xs, 4px);
+  padding-inline: 0;
+  width: 100%;
+  background: var(--colorsUtilityYang100, #ffffff);
+  border: none;
+  border-radius: var(--global-radius-action-l, 16px);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Speaker label + parent gap already provide 8px — avoid doubling with bubble padding */
+.sage-copilot-message--participant:has(.sage-copilot-message-speaker)
+  .sage-copilot-message--assistant-bubble {
+  padding-top: 0;
+}
+
+.sage-copilot-message--assistant-bubble:has(.sage-copilot-canvas-preview):not(:has(.sage-copilot-message__body)) {
+  padding: 0;
+  background: transparent;
+}
+
+.sage-copilot-canvas-preview {
+  padding: var(--global-space-comp-l, 16px);
+  background: transparent;
+  border-radius: var(--global-radius-container-l, 16px);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--global-space-comp-l, 16px);
+}
+
+.sage-copilot-canvas-preview__copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.sage-copilot-message__body {
+  white-space: pre-wrap;
+  font: var(--global-font-static-body-regular-m);
+  margin-top: 0;
+}
+
+.sage-copilot-message--assistant-bubble:not(:has(.sage-copilot-canvas-preview)) .sage-copilot-message__body {
+  margin-bottom: 0;
+}
+
+.sage-copilot-message--assistant-bubble:has(.sage-copilot-canvas-preview) .sage-copilot-message__body {
+  margin-bottom: calc(var(--global-space-comp-m, 12px) + var(--global-space-comp-xs, 4px));
+}
+
+.sage-copilot-message--assistant-bubble:has(.sage-copilot-email-draft) .sage-copilot-message__body {
+  margin-bottom: var(--global-space-comp-m, 12px);
+}
+
+.sage-copilot-follow-up-action {
+  /* Subtle chip-style follow-ups — lower visual weight than secondary buttons */
+}
+
+/* —— Canvas panel title (shared type scale) —— */
+.sage-copilot-canvas__title,
+.sage-copilot-canvas__title[data-component="typography"] {
+  font: var(--global-font-static-section-heading-s) !important;
+  margin: 0 !important;
+}
+
+.sage-copilot-canvas__eyebrow,
+.sage-copilot-invoice-document__eyebrow {
+  font: var(--global-font-static-comp-regular-s);
+  color: var(--container-standard-txt-alt, rgba(0, 0, 0, 0.65));
+}
+
+.sage-copilot-invoice-document__eyebrow[data-component="typography"] {
+  font: var(--global-font-static-comp-regular-s) !important;
+  color: var(--container-standard-txt-alt, rgba(0, 0, 0, 0.65)) !important;
 }
 
 .sage-copilot-email-draft {
@@ -269,7 +451,10 @@
 .sage-copilot-email-draft__subject-input:focus,
 .sage-copilot-email-draft__subject-input:focus-visible {
   outline: none;
-  box-shadow: none;
+}
+
+.sage-copilot-email-draft__subject-input:focus-visible {
+  box-shadow: var(--focus-shadow-default);
 }
 
 .sage-copilot-email-draft__readonly-value {
@@ -300,7 +485,10 @@
 .sage-copilot-email-draft__body-input:focus,
 .sage-copilot-email-draft__body-input:focus-visible {
   outline: none;
-  box-shadow: none;
+}
+
+.sage-copilot-email-draft__body-input:focus-visible {
+  box-shadow: var(--focus-shadow-default);
 }
 
 .sage-copilot-email-draft__readonly-body {
@@ -654,7 +842,7 @@
     var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.04)),
     var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.04))
   );
-  border: 1px solid var(--colorsUtilityMajor110, #75838f);
+  border: none;
   border-bottom: none;
   border-top-left-radius: var(--composer-shell-radius);
   border-top-right-radius: var(--composer-shell-radius);
@@ -679,9 +867,7 @@
 
 .sage-copilot-composer-drawer__toggle:focus-visible {
   outline: transparent var(--borderWidth300) solid;
-  box-shadow:
-    inset 0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500),
-    inset 0 0 0 var(--borderWidth600) var(--colorsUtilityYin090);
+  box-shadow: var(--focus-shadow-default);
 }
 
 .sage-copilot-composer-drawer__summary {
@@ -832,7 +1018,7 @@
   box-sizing: border-box;
   isolation: isolate;
   background: var(--colorsUtilityYang100);
-  border: 1px solid var(--colorsUtilityMajor110, #75838f);
+  border: 1px solid var(--colorsUtilityMajor100, #e0e0e0);
   border-radius: var(--global-radius-action-l, 16px);
   /* Pre-allocate Carbon focus ring (--focus-shadow-default: 2px + 4px) */
   outline: transparent 3px solid;
@@ -1186,7 +1372,7 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-invoice-canvas__header {
   padding: var(--global-space-layout-xs, 24px);
-  border-bottom: 1px solid var(--container-standard-border-default, #a3adb5);
+  border-bottom: var(--borderWidth100) solid var(--container-standard-border-default, #a3adb5);
   flex-shrink: 0;
 }
 
@@ -1197,6 +1383,9 @@ body.sage-copilot-canvas-resizing * {
   padding-left: var(--spacing050, 4px) !important;
   padding-right: var(--spacing050, 4px) !important;
   border-radius: var(--borderRadius050, 4px) !important;
+  background-color: var(--container-standard-bg-alt, #f4f5f6) !important;
+  border-color: var(--colorsUtilityMajor100) !important;
+  color: var(--colorsUtilityYin065, rgba(0, 0, 0, 0.65)) !important;
 }
 
 .sage-copilot-invoice-canvas__body {
@@ -1232,8 +1421,22 @@ body.sage-copilot-canvas-resizing * {
   align-items: flex-start;
   gap: var(--global-space-layout-m, 40px);
   padding: var(--global-space-layout-m, 40px) var(--global-space-layout-s, 32px)
-    var(--spacing400);
+    calc(var(--global-space-layout-m, 40px) + var(--global-space-comp-s, 8px));
   flex-shrink: 0;
+}
+
+.sage-copilot-invoice-document__issuer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--global-space-comp-xs, 4px);
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.sage-copilot-invoice-document__issuer > * {
+  width: 100%;
+  max-width: 100%;
 }
 
 .sage-copilot-invoice-document__issuer,
@@ -1252,89 +1455,134 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-invoice-document__company-name {
   font: var(--global-font-static-section-heading-m);
   color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
-  margin-top: var(--global-space-comp-s, 8px);
+  margin: 0;
+}
+
+/* Beat Carbon Typography styled-components — same pattern as status pill */
+.sage-copilot-invoice-document__company-name[data-component="typography"] {
+  font: var(--global-font-static-section-heading-m) !important;
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
 }
 
 .sage-copilot-invoice-document__amount-due {
-  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--global-space-comp-xs, 4px);
+  flex: 0 0 auto;
+  padding-right: var(--global-space-comp-l, 16px);
+  box-sizing: border-box;
 }
 
 .sage-copilot-invoice-document__amount {
-  font: var(--global-font-static-section-heading-l);
+  font: var(--global-font-static-section-heading-m);
   color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
-  margin-top: var(--global-space-comp-s, 8px);
+}
+
+.sage-copilot-invoice-document__amount[data-component="typography"] {
+  font: var(--global-font-static-section-heading-m) !important;
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
+  margin: 0 !important;
+  letter-spacing: normal;
 }
 
 .sage-copilot-invoice-document__muted {
-  color: var(--container-standard-txt-alt, rgba(0, 0, 0, 0.65));
+  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
+}
+
+.sage-copilot-invoice-document__muted[data-component="typography"] {
+  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55)) !important;
 }
 
 .sage-copilot-invoice-document__label {
   margin-bottom: var(--global-space-comp-s, 8px);
-  color: var(--container-standard-txt-alt, rgba(0, 0, 0, 0.65));
+  font: var(--global-font-static-comp-medium-s);
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+}
+
+.sage-copilot-invoice-document__amount-due .sage-copilot-invoice-document__label {
+  margin-bottom: 0;
+}
+
+.sage-copilot-invoice-document__label[data-component="typography"] {
+  font: var(--global-font-static-comp-medium-s) !important;
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
 }
 
 .sage-copilot-invoice-document__info {
-  display: flex;
-  flex-direction: column;
-  gap: var(--global-space-layout-xs, 24px);
-  padding: 0 var(--global-space-layout-s, 32px);
+  position: relative;
   flex-shrink: 0;
+  padding: var(--global-space-layout-m, 40px) var(--global-space-layout-s, 32px)
+    var(--global-space-layout-xs, 24px);
 }
 
-.sage-copilot-invoice-document__info [data-component="tile"] {
-  width: 100%;
-  background-color: var(--colorsUtilityMajor025) !important;
-  border-color: var(--colorsUtilityMajor200) !important;
+.sage-copilot-invoice-document__info::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--global-space-layout-s, 32px);
+  right: var(--global-space-layout-s, 32px);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
 }
 
-.sage-copilot-invoice-document__info [data-component="tile-content"]:not(:last-of-type) {
-  border-right-color: var(--colorsUtilityMajor200) !important;
+.sage-copilot-invoice-document__info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--global-space-layout-xs, 24px);
+  align-items: start;
 }
 
-.sage-copilot-invoice-document__party-content {
-  padding: var(--global-space-comp-s, 8px) 0;
-}
-
-.sage-copilot-invoice-document__party-name {
-  font: var(--global-font-static-body-medium-m);
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
-  margin-bottom: var(--global-space-comp-s, 8px);
-}
-
-.sage-copilot-invoice-document__facts {
-  display: flex;
-  align-items: stretch;
-  margin: 0;
-  border: 1px solid var(--container-standard-border-default, #a3adb5);
-  border-radius: var(--global-radius-container-m, 8px);
-  background: var(--container-standard-bg-default, #ffffff);
-  overflow: hidden;
-}
-
-.sage-copilot-invoice-document__fact {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  gap: var(--global-space-comp-s, 8px);
-  padding: var(--global-space-comp-l, 16px) var(--global-space-layout-2-xs, 16px);
+.sage-copilot-invoice-document__info-column {
   min-width: 0;
 }
 
-.sage-copilot-invoice-document__fact + .sage-copilot-invoice-document__fact {
-  border-left: 1px solid var(--container-standard-border-default, #a3adb5);
+.sage-copilot-invoice-document__info-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-l, 16px);
+  margin: 0;
 }
 
-.sage-copilot-invoice-document__fact dt {
-  margin: 0;
-  font: var(--global-font-static-comp-regular-s);
-  color: var(--container-standard-txt-alt, rgba(0, 0, 0, 0.65));
+.sage-copilot-invoice-document__info-pair {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-xs, 4px);
 }
 
-.sage-copilot-invoice-document__fact dd {
+.sage-copilot-invoice-document__info-pair dt {
   margin: 0;
-  font: var(--global-font-static-comp-medium-l);
+  font: var(--global-font-static-comp-medium-s);
   color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+}
+
+.sage-copilot-invoice-document__info-pair dd {
+  margin: 0;
+  font: var(--global-font-static-comp-regular-m);
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+}
+
+.sage-copilot-invoice-document__party-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-xs, 4px);
+  padding: 0;
+  padding-right: var(--global-space-layout-xs, 24px);
+}
+
+.sage-copilot-invoice-document__party-name {
+  font: var(--global-font-static-section-heading-s);
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  margin-bottom: var(--global-space-comp-xs, 4px);
+}
+
+.sage-copilot-invoice-document__party-address {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.sage-copilot-invoice-document__issuer-details {
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .sage-copilot-invoice-document__lines {
@@ -1349,7 +1597,6 @@ body.sage-copilot-canvas-resizing * {
   --invoice-col-unit: 8rem;
   --invoice-col-amount: 8.5rem;
   --invoice-col-vat: 7rem;
-  --invoice-totals-width: 360px;
   display: flex;
   flex-direction: column;
   flex: 0 0 auto;
@@ -1362,6 +1609,11 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-invoice-document__lines-block [data-component="flat-table"] table {
   table-layout: fixed;
   width: 100%;
+}
+
+.sage-copilot-invoice-document__lines-block [data-component="flat-table"] thead [data-component="flat-table-header"] {
+  border-left: none !important;
+  border-right: none !important;
 }
 
 .sage-copilot-invoice-document__lines-block [data-component="flat-table"] [data-component="flat-table-header"] {
@@ -1382,6 +1634,7 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-invoice-document__lines-block [data-component="flat-table"] th:nth-child(4),
 .sage-copilot-invoice-document__lines-block [data-component="flat-table"] td:nth-child(4) {
   width: var(--invoice-col-vat);
+  white-space: nowrap;
 }
 
 .sage-copilot-invoice-document__lines-block [data-component="flat-table"] th:nth-child(5),
@@ -1390,10 +1643,9 @@ body.sage-copilot-canvas-resizing * {
 }
 
 .sage-copilot-invoice-document__line-vat {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--global-space-comp-xs, 4px);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .sage-copilot-invoice-document__line-vat .sage-copilot-invoice-document__muted {
@@ -1411,21 +1663,25 @@ body.sage-copilot-canvas-resizing * {
 }
 
 .sage-copilot-invoice-document__totals-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: stretch;
-  gap: var(--global-space-layout-xs, 24px);
-  margin-top: var(--global-space-comp-l, 16px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--invoice-col-qty) var(--invoice-col-unit) var(--invoice-col-vat) var(--invoice-col-amount);
+  align-items: start;
+  gap: 0;
+  margin-top: var(--global-space-layout-s, 32px);
+  width: 100%;
 }
 
 .sage-copilot-invoice-document__upload {
-  --invoice-upload-max-width: 580px;
+  --invoice-upload-max-width: calc(580px * 1.21);
   display: flex;
   flex-direction: column;
-  flex: 0 1 auto;
+  grid-column: 1;
+  grid-row: 1;
   width: min(100%, var(--invoice-upload-max-width));
   max-width: var(--invoice-upload-max-width);
   min-height: 0;
+  justify-self: start;
+  align-self: start;
 }
 
 .sage-copilot-invoice-document__upload [data-component="file-input"] {
@@ -1439,12 +1695,6 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-invoice-attachment__label {
   display: block;
-  margin-bottom: var(--spacing050);
-  font-family: var(--fontFamiliesDefault);
-  font-size: var(--fontSizes100);
-  font-weight: var(--fontWeights500);
-  line-height: var(--lineHeights500);
-  color: var(--colorsUtilityYin090);
 }
 
 .sage-copilot-invoice-attachment__hint {
@@ -1460,8 +1710,8 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-invoice-attachment__status {
   box-sizing: border-box;
   width: 100%;
-  min-width: 280px;
-  max-width: 580px;
+  min-width: calc(280px * 1.21);
+  max-width: var(--invoice-upload-max-width, calc(580px * 1.21));
 }
 
 .sage-copilot-invoice-attachment__dropzone {
@@ -1473,20 +1723,29 @@ body.sage-copilot-canvas-resizing * {
   align-items: center;
   justify-content: center;
   gap: var(--spacing100);
-  min-height: 0;
-  padding: 11px;
+  min-height: 6rem;
+  margin-top: var(--global-space-comp-xs, 4px);
+  padding: var(--global-space-comp-m, 12px);
   text-align: center;
-  border: var(--borderWidth100) dashed var(--colorsUtilityMajor300);
-  border-radius: var(--borderRadius050);
-  background: var(--colorsUtilityYang100);
+  border: var(--borderWidth200) dotted var(--colorsUtilityMajor200);
+  border-radius: var(--global-radius-container-m, 8px);
+  background: transparent;
+  cursor: pointer;
+}
+
+.sage-copilot-invoice-attachment__dropzone:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: var(--focus-shadow-default);
 }
 
 .sage-copilot-invoice-attachment__dropzone--dragged-over {
+  border-style: dashed;
   border-color: var(--colorsUtilityMajor400);
   background: var(--colorsUtilityMajor100);
 }
 
 .sage-copilot-invoice-attachment__dropzone--dragging-file {
+  border-style: dashed;
   border-width: var(--borderWidth200);
   border-color: var(--colorsUtilityMajor400);
 }
@@ -1503,10 +1762,13 @@ body.sage-copilot-canvas-resizing * {
 }
 
 .sage-copilot-invoice-document__totals {
-  width: min(100%, var(--invoice-totals-width));
-  flex-shrink: 0;
+  grid-column: 3 / -1;
+  grid-row: 1;
+  width: 80%;
+  min-width: 0;
   box-sizing: border-box;
-  align-self: stretch;
+  align-self: start;
+  justify-self: end;
 }
 
 .sage-copilot-invoice-document__totals-list {
@@ -1518,20 +1780,28 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-invoice-document__totals-list div {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--global-space-comp-l, 16px);
+  grid-template-columns: minmax(0, 1fr) var(--invoice-col-amount);
+  gap: 0;
   align-items: baseline;
 }
 
 .sage-copilot-invoice-document__totals-list dt {
   margin: 0;
-  font: var(--global-font-static-comp-regular-m);
-  color: var(--container-standard-txt-alt, rgba(0, 0, 0, 0.65));
+  grid-column: 1;
+  padding-right: var(--global-space-comp-l, 16px);
+  font: var(--global-font-static-comp-medium-m);
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  text-align: left;
 }
 
 .sage-copilot-invoice-document__totals-list dd {
   margin: 0;
-  font: var(--global-font-static-comp-medium-l);
+  grid-column: 2;
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline: var(--global-space-comp-l, 16px);
+  font: var(--global-font-static-comp-regular-m);
+  font-variant-numeric: tabular-nums;
   color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
   text-align: right;
 }
@@ -1545,9 +1815,18 @@ body.sage-copilot-canvas-resizing * {
   max-width: 52ch;
 }
 
+.sage-copilot-invoice-document__totals-panel {
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-sizing: border-box;
+}
+
 .sage-copilot-invoice-document__total-row {
   padding-top: var(--global-space-comp-m, 12px);
-  border-top: 1px solid var(--container-standard-border-default, #a3adb5);
+  border-top: 1px solid var(--colorsUtilityMajor100, #e0e0e0);
 }
 
 .sage-copilot-invoice-document__total-row dt,
@@ -1598,41 +1877,99 @@ body.sage-copilot-canvas-resizing * {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sage-copilot-invoice-document--skeleton [data-role="preview-placeholder"] {
+  .sage-copilot-invoice-document--skeleton [data-role="preview-placeholder"],
+  .sage-copilot-canvas-skeleton__action,
+  .sage-copilot-invoice-canvas-skeleton__upload-dropzone {
     animation: none;
     opacity: 0.45;
   }
 }
 
-.sage-copilot-invoice-document--skeleton .sage-copilot-invoice-document__facts {
+.sage-copilot-invoice-document--skeleton .sage-copilot-invoice-document__info-grid {
   border: none;
   background: transparent;
 }
 
-.sage-copilot-invoice-document--skeleton .sage-copilot-invoice-document__fact + .sage-copilot-invoice-document__fact {
-  border-left: none;
+.sage-copilot-canvas-skeleton__header-actions {
+  flex: 0 0 auto;
 }
 
-.sage-copilot-invoice-canvas-skeleton__lines {
+.sage-copilot-canvas-skeleton__action {
+  display: block;
+  border-radius: var(--borderRadius100);
+  background: linear-gradient(
+    135deg,
+    var(--colorsUtilityMajor050),
+    var(--colorsUtilityMajor025)
+  );
+  animation: sage-copilot-invoice-skeleton-pulse 2.5s ease-in-out infinite;
+}
+
+.sage-copilot-canvas-skeleton__action--text {
+  width: 5.5rem;
+  height: 2rem;
+}
+
+.sage-copilot-canvas-skeleton__action--icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.sage-copilot-invoice-canvas-skeleton__table {
   display: flex;
   flex-direction: column;
+  width: 100%;
+}
+
+.sage-copilot-invoice-canvas-skeleton__table-head,
+.sage-copilot-invoice-canvas-skeleton__table-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--invoice-col-qty) var(--invoice-col-unit) var(--invoice-col-vat) var(--invoice-col-amount);
   gap: var(--global-space-comp-m, 12px);
-  padding-bottom: var(--global-space-layout-xs, 24px);
+  align-items: center;
 }
 
-.sage-copilot-invoice-document--skeleton .sage-copilot-invoice-document__totals-row {
-  justify-content: flex-end;
+.sage-copilot-invoice-canvas-skeleton__table-head {
+  padding-bottom: var(--global-space-comp-m, 12px);
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
 }
 
-/* Stack date/terms facts only when the canvas is too narrow for three short columns */
+.sage-copilot-invoice-canvas-skeleton__table-head [data-role="preview-placeholder"],
+.sage-copilot-invoice-canvas-skeleton__table-row [data-role="preview-placeholder"] {
+  justify-self: end;
+}
+
+.sage-copilot-invoice-canvas-skeleton__table-head > :first-child,
+.sage-copilot-invoice-canvas-skeleton__table-row > :first-child {
+  justify-self: start;
+}
+
+.sage-copilot-invoice-canvas-skeleton__table-row {
+  padding-top: var(--global-space-comp-m, 12px);
+}
+
+.sage-copilot-invoice-canvas-skeleton__upload-dropzone {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: calc(280px * 1.21);
+  max-width: var(--invoice-upload-max-width, calc(580px * 1.21));
+  min-height: 6rem;
+  margin-top: var(--global-space-comp-xs, 4px);
+  border: var(--borderWidth200) dotted var(--colorsUtilityMajor200);
+  border-radius: var(--global-radius-container-m, 8px);
+  background: linear-gradient(
+    135deg,
+    var(--colorsUtilityMajor050),
+    var(--colorsUtilityMajor025)
+  );
+  animation: sage-copilot-invoice-skeleton-pulse 2.5s ease-in-out infinite;
+}
+
+/* Stack info columns when the canvas is too narrow for three columns */
 @container invoice-canvas (max-width: 520px) {
-  .sage-copilot-invoice-document__facts {
-    flex-direction: column;
-  }
-
-  .sage-copilot-invoice-document__fact + .sage-copilot-invoice-document__fact {
-    border-left: none;
-    border-top: 1px solid var(--container-standard-border-default, #a3adb5);
+  .sage-copilot-invoice-document__info-grid {
+    grid-template-columns: 1fr;
+    gap: var(--global-space-comp-l, 16px);
   }
 }
 
@@ -1643,8 +1980,14 @@ body.sage-copilot-canvas-resizing * {
 
   .sage-copilot-invoice-document__hero {
     flex-direction: column;
-    gap: var(--global-space-layout-2-xs, 16px);
+    gap: var(--global-space-comp-l, 16px);
     padding: var(--global-space-layout-2-xs, 16px);
+  }
+
+  .sage-copilot-invoice-document__amount-due {
+    align-items: flex-start;
+    width: 100%;
+    padding-right: 0;
   }
 
   .sage-copilot-invoice-document__summary {
@@ -1660,12 +2003,25 @@ body.sage-copilot-canvas-resizing * {
     padding-right: var(--global-space-comp-l, 16px);
   }
 
+  .sage-copilot-invoice-document__info::before {
+    left: var(--global-space-comp-l, 16px);
+    right: var(--global-space-comp-l, 16px);
+  }
+
   .sage-copilot-invoice-document__totals-row {
-    flex-direction: column;
-    align-items: stretch;
+    grid-template-columns: 1fr;
+  }
+
+  .sage-copilot-invoice-document__upload {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    max-width: none;
   }
 
   .sage-copilot-invoice-document__totals {
+    grid-column: 1;
+    grid-row: 2;
     width: 100%;
   }
 }
@@ -1673,11 +2029,11 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-message-attachment-chip {
   display: inline-block;
-  padding: 4px 8px;
+  padding: var(--spacing025) var(--spacing100);
   border-radius: var(--borderRadius150, 6px);
   background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(117, 131, 143, 0.5);
-  font-size: 12px;
+  border: none;
+  font-size: var(--fontSizes025, 12px);
 }
 
 /* Multi-person thread — speaker label above the bubble */
@@ -1712,10 +2068,6 @@ body.sage-copilot-canvas-resizing * {
   object-fit: contain;
 }
 
-.sage-copilot-message__body {
-  white-space: pre-wrap;
-}
-
 .sage-copilot-message__body .sage-copilot-message__contact-link,
 .sage-copilot-message__body .sage-copilot-message__contact-link a {
   font-size: inherit;
@@ -1733,10 +2085,6 @@ body.sage-copilot-canvas-resizing * {
   border-radius: 0;
   box-shadow: none;
   min-height: 100%;
-}
-
-.sage-copilot-invoice-document__eyebrow {
-  color: var(--container-standard-txt-alt, rgba(0, 0, 0, 0.65));
 }
 
 /* UK VAT return boxes — same document chrome as the sales invoice */
@@ -2153,7 +2501,7 @@ body.sage-copilot-canvas-resizing * {
 }
 
 .sage-copilot-health--skeleton [data-role="preview-placeholder"],
-.sage-copilot-health-skeleton__btn,
+.sage-copilot-canvas-skeleton__action,
 .sage-copilot-health__chart-plot--skeleton,
 .sage-copilot-health__bar-fill--skeleton {
   animation: sage-copilot-invoice-skeleton-pulse 2.5s ease-in-out infinite;
@@ -2168,32 +2516,6 @@ body.sage-copilot-canvas-resizing * {
   margin: 0;
   display: block;
   max-width: 100%;
-}
-
-.sage-copilot-health-skeleton__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing100);
-  width: 100%;
-}
-
-.sage-copilot-health-skeleton__header-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing100);
-  flex: 0 0 auto;
-}
-
-.sage-copilot-health-skeleton__btn {
-  display: block;
-  width: 5.5rem;
-  height: 2rem;
-  border-radius: var(--borderRadius100);
-}
-
-.sage-copilot-health-skeleton__btn--icon {
-  width: 2rem;
 }
 
 .sage-copilot-health-skeleton__summary {
@@ -2298,7 +2620,7 @@ body.sage-copilot-canvas-resizing * {
 
 @media (prefers-reduced-motion: reduce) {
   .sage-copilot-health--skeleton [data-role="preview-placeholder"],
-  .sage-copilot-health-skeleton__btn,
+  .sage-copilot-canvas-skeleton__action,
   .sage-copilot-health__chart-plot--skeleton,
   .sage-copilot-health__bar-fill--skeleton {
     animation: none;
@@ -2315,7 +2637,7 @@ body.sage-copilot-canvas-resizing * {
     grid-template-columns: 3.5rem minmax(0, 1fr) 4.5rem;
   }
 
-  .sage-copilot-health-skeleton__header-actions {
+  .sage-copilot-canvas-skeleton__header-actions {
     display: none;
   }
 
@@ -2330,4 +2652,137 @@ body.sage-copilot-canvas-resizing * {
   .sage-copilot-health-skeleton__table-row > :nth-child(3) {
     display: none;
   }
+}
+
+/* —— Getting started canvas (shared shell) —— */
+.sage-copilot-getting-started-canvas {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background-color: var(--container-standard-bg-alt, #f4f5f6);
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+.sage-copilot-getting-started-canvas[data-mobile="true"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  padding: 0;
+  background-color: transparent;
+}
+
+.sage-copilot-getting-started-canvas[data-fullscreen="true"] {
+  padding: 0;
+  background-color: transparent;
+}
+
+.sage-copilot-getting-started-canvas[data-mobile="false"][data-fullscreen="false"][data-chat-position="left"] {
+  padding: var(--global-space-layout-xs, 24px) var(--global-space-layout-xs, 24px)
+    var(--global-space-layout-xs, 24px) 0;
+}
+
+.sage-copilot-getting-started-canvas[data-mobile="false"][data-fullscreen="false"][data-chat-position="right"] {
+  padding: var(--global-space-layout-xs, 24px) 0 var(--global-space-layout-xs, 24px)
+    var(--global-space-layout-xs, 24px);
+}
+
+.sage-copilot-getting-started-canvas__panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background-color: var(--colorsUtilityYang100, #ffffff);
+  border: 1px solid var(--container-standard-border-default, #a3adb5);
+  border-radius: var(--global-radius-container-m, 8px);
+  overflow: hidden;
+}
+
+.sage-copilot-getting-started-canvas[data-mobile="true"] .sage-copilot-getting-started-canvas__panel,
+.sage-copilot-getting-started-canvas[data-fullscreen="true"] .sage-copilot-getting-started-canvas__panel {
+  border: none;
+  border-radius: 0;
+}
+
+.sage-copilot-getting-started-canvas__body {
+  padding: var(--global-space-layout-xs, 24px) var(--global-space-layout-xs, 24px) var(--spacing500);
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.sage-copilot-getting-started-canvas__intro {
+  margin-bottom: var(--global-space-layout-xs, 24px);
+  color: var(--colorsUtilityYin075);
+}
+
+.sage-copilot-getting-started-canvas__card {
+  padding: var(--spacing250);
+  background-color: var(--colorsUtilityYang100, #ffffff);
+  border-radius: var(--global-radius-container-m, 8px);
+  border: none;
+  margin-bottom: var(--global-space-layout-xs, 24px);
+}
+
+.sage-copilot-getting-started-canvas__card--flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.sage-copilot-getting-started-canvas__card-inner {
+  padding: var(--spacing250);
+}
+
+.sage-copilot-getting-started-canvas__section-title {
+  font: var(--global-font-static-comp-bold-m);
+  margin: 0 0 var(--spacing100);
+}
+
+.sage-copilot-getting-started-canvas__section-grid {
+  display: flex;
+  flex-direction: row;
+  gap: var(--global-space-layout-xs, 24px);
+}
+
+.sage-copilot-getting-started-canvas__section-grid[data-mobile="true"] {
+  flex-direction: column;
+}
+
+.sage-copilot-getting-started-canvas__illustration {
+  flex: 1;
+  min-width: 0;
+  max-width: 320px;
+  line-height: 0;
+}
+
+.sage-copilot-getting-started-canvas__illustration img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--global-radius-container-m, 8px);
+}
+
+.sage-copilot-getting-started-canvas__illustration[data-mobile="true"] {
+  max-width: 100%;
+}
+
+/* —— Focus refinements (Phase 5) —— */
+
+.sage-copilot-health__intro p {
+  font: var(--global-font-static-body-regular-m);
+}
+
+.sage-copilot-health__kpi-label,
+.sage-copilot-health__kpi-hint,
+.sage-copilot-health__sub {
+  font: var(--global-font-static-comp-regular-s);
+}
+
+.sage-copilot-health__kpi-value {
+  font: var(--global-font-static-section-heading-s);
 }

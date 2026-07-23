@@ -1,7 +1,8 @@
-import type { RefObject } from "react";
+import { useState, type CSSProperties, type RefObject } from "react";
 import Box from "carbon-react/lib/components/box";
 import Portrait from "carbon-react/lib/components/portrait";
 import Typography from "carbon-react/lib/components/typography";
+import Link from "carbon-react/lib/components/link";
 import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import sparkleIcon from "../../assets/sparkle-loading.png";
 import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS } from "./constants";
@@ -11,8 +12,9 @@ import { CopilotEmailDraftCard } from "./CopilotEmailDraftCard";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import { CopilotQuickPickOverlay } from "./CopilotQuickPickOverlay";
 import { linkifyMessageContent } from "./linkifyMessageContent";
-import type { CopilotChatScenario, CopilotComposerPill, CopilotMessage, CopilotMessageSpeaker, CopilotQuickPickConfig, CopilotVariant, OpenCanvasIndex } from "./types";
+import type { CopilotChatScenario, CopilotComposerPill, CopilotMessage, CopilotMessageSpeaker, CopilotQuickPickConfig, OpenCanvasIndex } from "./types";
 import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
+import "./copilot-sidebar.css";
 
 const COPILOT_SPEAKER: CopilotMessageSpeaker = (() => {
   const member = AGENT_HUB_FEED_ACCESS.find((person) => person.id === "copilot");
@@ -58,8 +60,283 @@ function MessageSpeakerLabel({ speaker }: { speaker: CopilotMessageSpeaker }) {
   );
 }
 
+function CanvasPreviewCard({
+  msg,
+  messageIndex,
+  isCanvasOpen,
+  latestOpenBtnRef,
+  isLastMessage,
+  onOpenCanvas,
+}: {
+  msg: CopilotMessage;
+  messageIndex: number;
+  isCanvasOpen: boolean;
+  latestOpenBtnRef: RefObject<ButtonHandle>;
+  isLastMessage: boolean;
+  onOpenCanvas: (messageIndex: number, canvasTitle?: string) => void;
+}) {
+  if (!msg.cardTitle) {
+    return null;
+  }
+
+  return (
+    <div className="sage-copilot-canvas-preview">
+      <div className="sage-copilot-canvas-preview__copy">
+        <Typography variant="b" display="block" marginBottom="4px">
+          {msg.cardTitle}
+        </Typography>
+        <Typography variant="small" color="var(--colorsUtilityYin065)">
+          {msg.cardTimestamp}
+        </Typography>
+      </div>
+      {msg.canvasTitle && !isCanvasOpen ? (
+        <ButtonNext
+          ref={isLastMessage ? latestOpenBtnRef : undefined}
+          variant="default"
+          variantType="secondary"
+          size="small"
+          onClick={() => onOpenCanvas(messageIndex, msg.canvasTitle)}
+          aria-label={`Open canvas for ${msg.cardTitle}`}
+        >
+          Open
+        </ButtonNext>
+      ) : null}
+    </div>
+  );
+}
+
+function MessageFollowUpActions({
+  msg,
+  messages,
+  messageIndex,
+  onSend,
+}: {
+  msg: CopilotMessage;
+  messages: CopilotMessage[];
+  messageIndex: number;
+  onSend: (messageOverride?: string) => void;
+}) {
+  if (messages.slice(messageIndex + 1).some((m) => m.role === "user")) {
+    return null;
+  }
+
+  if (msg.workflowStepId === "request-vat-approval") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="VAT return approval actions"
+      >
+        {VAT_APPROVAL_FOLLOW_UP_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            // PROTOTYPE: approval not hooked up yet
+            onClick={() => undefined}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
+  if (msg.workflowStepId === "show-health-brief") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Daily business brief actions"
+      >
+        {DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            onClick={() => onSend(label)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
+  if (msg.workflowStepId === "advise-threshold") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="VAT registration threshold actions"
+      >
+        {VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            onClick={() => onSend(label)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
+  if (msg.workflowStepId === "show-belmont-quote") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Belmont quote actions"
+      >
+        {BELMONT_QUOTE_FOLLOW_UP_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            onClick={() => onSend(label)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
+  if (msg.invoiceDocument && msg.workflowStepId === "show-created-invoice") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Invoice follow-up actions"
+      >
+        {INVOICE_FOLLOW_UP_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            className="sage-copilot-follow-up-action"
+            onClick={() => {
+              if (label === EMAIL_INVOICE_FOLLOW_UP_LABEL) {
+                onSend(EMAIL_INVOICE_FOLLOW_UP_LABEL);
+                return;
+              }
+              if (label === APPLY_DISCOUNT_FOLLOW_UP_LABEL) {
+                onSend(APPLY_DISCOUNT_FOLLOW_UP_LABEL);
+              }
+            }}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
+  if (msg.workflowStepId === "flag-anderton-fuels-hold") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Supplier payment hold actions"
+      >
+        {PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            className="sage-copilot-follow-up-action"
+            onClick={() => onSend(label)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
+  if (msg.role === "assistant" && msg.workflowStepId === "email-invoice-confirm") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Email recipient confirmation"
+      >
+        {EMAIL_INVOICE_CONFIRM_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            className="sage-copilot-follow-up-action"
+            onClick={() => onSend(USE_CANNY_CAKES_EMAIL_LABEL)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
+  if (msg.role === "assistant" && msg.workflowStepId === "apply-discount") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Invoice follow-up actions"
+      >
+        {POST_DISCOUNT_FOLLOW_UP_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            className="sage-copilot-follow-up-action"
+            onClick={() => onSend(EMAIL_INVOICE_FOLLOW_UP_LABEL)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
+  return null;
+}
+
 type CopilotChatMessageListProps = {
-  variant: CopilotVariant;
   messages: CopilotMessage[];
   openCanvasIndex: OpenCanvasIndex;
   isWaitingForResponse: boolean;
@@ -90,7 +367,6 @@ type CopilotChatMessageListProps = {
 };
 
 export function CopilotChatMessageList({
-  variant,
   messages,
   openCanvasIndex,
   isWaitingForResponse,
@@ -119,6 +395,17 @@ export function CopilotChatMessageList({
   chatColumnWidthPx = CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX,
 }: CopilotChatMessageListProps) {
   const keepChatVisibleForEmailDraft = hasPendingEmailDraft(messages);
+  const [showMoreSuggestions, setShowMoreSuggestions] = useState(false);
+
+  const visibleRandomSuggestions = showMoreSuggestions
+    ? welcomeSuggestions
+    : welcomeSuggestions.slice(0, 1);
+  const hasMoreSuggestions = welcomeSuggestions.length > 1;
+  const isMultiPersonThread = messages.some(
+    (m) =>
+      m.role === "participant" ||
+      (m.speaker != null && m.speaker.id !== "copilot")
+  );
 
   if (((canvasOpen && isMobile) || isFullScreen) && !keepChatVisibleForEmailDraft) {
     return null;
@@ -126,15 +413,12 @@ export function CopilotChatMessageList({
 
   return (
     <div
-      className="sage-copilot-chat-column"
-      style={{
-        flex: canvasOpen && !isMobile ? `0 0 ${chatColumnWidthPx}px` : "1",
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0,
-        minHeight: 0,
-        position: "relative",
-      }}
+      className={`sage-copilot-chat-column${canvasOpen && !isMobile ? " sage-copilot-chat-column--canvas-open" : ""}`}
+      style={
+        canvasOpen && !isMobile
+          ? ({ "--sage-copilot-chat-column-width": `${chatColumnWidthPx}px` } as CSSProperties)
+          : undefined
+      }
     >
       <div
         ref={chatScrollRef}
@@ -143,30 +427,13 @@ export function CopilotChatMessageList({
             ? "sage-copilot-chat-log sage-copilot-chat-log--aboveQuickPick"
             : "sage-copilot-chat-log"
         }
+        data-mobile={isMobile ? "true" : "false"}
         onScroll={onChatScroll}
-        style={{
-          flex: 1,
-          minHeight: 0,
-          overflow: "auto",
-          padding: isMobile ? "16px" : "24px",
-          ...(quickPickOpen
-            ? {}
-            : { paddingBottom: isMobile ? "16px" : "8px" }),
-        }}
         role="log"
         aria-live="polite"
         aria-label="Chat messages"
       >
-        <div
-          style={{
-            minHeight: "100%",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "flex-end",
-            gap: "32px",
-            margin: 0,
-          }}
-        >
+        <div className="sage-copilot-chat-log__inner">
           {messages.length === 0 && !isWaitingForResponse && (
             <Box
               display="flex"
@@ -175,30 +442,14 @@ export function CopilotChatMessageList({
               justifyContent="center"
               flex={1}
               minHeight="100%"
-              padding="24px"
-              marginBottom="16px"
+              className="sage-copilot-welcome"
             >
-              <Typography
-                variant="h2"
-                as="h2"
-                id="copilot-welcome-heading"
-                display="block"
-                marginBottom="24px"
-                marginTop={0}
-                fontWeight="700"
-              >
+              <h2 id="copilot-welcome-heading" className="sage-copilot-welcome__heading">
                 What would you like me to do?
-              </Typography>
+              </h2>
               {!isComposerInert ? (
                 <>
-                  <Box
-                    display="flex"
-                    flexDirection="column"
-                    gap="12px"
-                    width="100%"
-                    maxWidth="560px"
-                    marginBottom="24px"
-                  >
+                  <Box className="sage-copilot-welcome__composer">
                     <CopilotChatComposer
                       question={question}
                       setQuestion={setQuestion}
@@ -210,12 +461,12 @@ export function CopilotChatMessageList({
                       defaultMultilineLayout
                     />
                   </Box>
-                  <Box display="flex" flexDirection="column" gap="8px" width="100%" maxWidth="560px">
+                  <div className="sage-copilot-welcome__suggestions">
                     {featuredWorkflowPrompts.map((label) => (
                       <ButtonNext
                         key={label}
                         variant="default"
-                        variantType="secondary"
+                        variantType="subtle"
                         size="small"
                         noWrap={false}
                         onClick={() => onSend(label)}
@@ -224,11 +475,11 @@ export function CopilotChatMessageList({
                         {label}
                       </ButtonNext>
                     ))}
-                    {welcomeSuggestions.map((label) => (
+                    {visibleRandomSuggestions.map((label) => (
                       <ButtonNext
                         key={label}
                         variant="default"
-                        variantType="secondary"
+                        variantType="subtle"
                         size="small"
                         noWrap={false}
                         onClick={() => onSend(label)}
@@ -237,77 +488,44 @@ export function CopilotChatMessageList({
                         {label}
                       </ButtonNext>
                     ))}
-                    <ButtonNext
-                      variant="default"
-                      variantType="secondary"
-                      size="small"
-                      noWrap={false}
-                      onClick={() => onSend("Learn more about Sage Copilot")}
+                    {hasMoreSuggestions && !showMoreSuggestions ? (
+                      <ButtonNext
+                        variant="default"
+                        variantType="subtle"
+                        size="small"
+                        onClick={() => setShowMoreSuggestions(true)}
+                        className="sage-copilot-welcome-suggestion"
+                      >
+                        More suggestions
+                      </ButtonNext>
+                    ) : null}
+                    <Link
+                      href="#"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        onSend("Learn more about Sage Copilot");
+                      }}
                       aria-label="Learn more about Sage Copilot"
-                      className="sage-copilot-welcome-suggestion"
+                      className="sage-copilot-welcome__learn-more"
                     >
                       Learn more about Sage Copilot
-                    </ButtonNext>
-                  </Box>
+                    </Link>
+                  </div>
                 </>
               ) : null}
             </Box>
           )}
 
           {messages.map((msg, i) => {
-            const isActivePreview =
-              !!msg.canvasTitle &&
-              ((typeof openCanvasIndex === "number" && openCanvasIndex === i) ||
-                (openCanvasIndex === "getting-started" &&
-                  msg.canvasTitle === GETTING_STARTED_CANVAS_TITLE));
-
-            const baseActiveCardBackground =
-              variant === "v3" ||
-              variant === "v4" ||
-              variant === "v5" ||
-              variant === "v6" ||
-              variant === "v7" ||
-              variant === "v8"
-                ? "#F4F5F6"
-                : "#EEEEEE";
-
-            const messageBackgroundColor =
-              variant === "v5" && isActivePreview ? baseActiveCardBackground : "#FFFFFF";
-
-            const cardBackgroundColor =
-              variant === "v5"
-                ? isActivePreview
-                  ? "#FFFFFF"
-                  : "#F4F5F6"
-                : variant === "v6" || variant === "v7" || variant === "v8" || variant === "v9"
-                ? "#F4F5F6"
-                : isActivePreview
-                ? baseActiveCardBackground
-                : "#F4F5F6";
-
-            const cardBoxShadow =
-              isActivePreview && (variant === "v6" || variant === "v7" || variant === "v8")
-                ? variant === "v7"
-                  ? "rgba(0, 0, 0, 0.06) 0px 2px 4px 0px inset"
-                  : variant === "v8"
-                  ? "rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.06) 0px 1px 2px 0px"
-                  : "inset 0 0 4px rgba(0, 0, 0, 0.15)"
-                : "none";
+            const isCanvasOpen =
+              (typeof openCanvasIndex === "number" && openCanvasIndex === i) ||
+              (openCanvasIndex === "getting-started" &&
+                msg.canvasTitle === GETTING_STARTED_CANVAS_TITLE);
 
             if (msg.role === "user") {
               return (
-                <Box key={i} display="flex" justifyContent="flex-end">
-                  <div
-                    style={{
-                      padding: "16px",
-                      maxWidth: "85%",
-                      backgroundColor: "#EEEEEE",
-                      border: "1px solid #75838F",
-                      borderRadius: "var(--borderRadius200)",
-                      overflowWrap: "break-word",
-                      wordBreak: "break-word",
-                    }}
-                  >
+                <div key={i} className="sage-copilot-message--user-wrap">
+                  <div className="sage-copilot-message--user">
                     {msg.content ? (
                       <Typography variant="p" margin={0} className="sage-copilot-message__body">
                         {msg.content}
@@ -336,176 +554,52 @@ export function CopilotChatMessageList({
                       </Box>
                     ) : null}
                   </div>
-                </Box>
+                </div>
               );
             }
 
-            // Priya (and other named participants) + attributed Copilot replies stay on the left
-            if (msg.role === "participant" || (msg.role === "assistant" && msg.speaker)) {
+            // Priya (and other named participants) + attributed Copilot replies in multi-person threads
+            if (
+              msg.role === "participant" ||
+              (isMultiPersonThread && msg.role === "assistant" && msg.speaker)
+            ) {
               return (
                 <Box
                   key={i}
                   display="flex"
                   flexDirection="column"
                   alignItems="flex-start"
-                  maxWidth="85%"
                   gap="8px"
                   className="sage-copilot-message--participant"
                 >
-                  {msg.speaker ? <MessageSpeakerLabel speaker={msg.speaker} /> : null}
-                  <div
-                    style={{
-                      padding: "12px 16px",
-                      width: "100%",
-                      backgroundColor: messageBackgroundColor,
-                      border: "1px solid rgba(0, 0, 0, 0.3)",
-                      borderRadius: "16px",
-                      overflowWrap: "break-word",
-                      wordBreak: "break-word",
-                    }}
-                  >
-                    <Typography
-                      variant="p"
-                      marginBottom={msg.cardTitle ? "12px" : 0}
-                      className="sage-copilot-message__body"
-                    >
-                      {linkifyMessageContent(msg.content)}
-                    </Typography>
-                    {msg.cardTitle ? (
-                      <div
-                        style={{
-                          padding: "16px",
-                          backgroundColor: cardBackgroundColor,
-                          borderRadius: "8px",
-                          display: "flex",
-                          flexDirection: "row",
-                          alignItems: "center",
-                          gap: "16px",
-                          border: "1px solid #A3ADB5",
-                          boxShadow: cardBoxShadow,
-                        }}
+                  {isMultiPersonThread && msg.speaker ? (
+                    <MessageSpeakerLabel speaker={msg.speaker} />
+                  ) : null}
+                  <div className="sage-copilot-message--assistant-bubble">
+                    {msg.content ? (
+                      <Typography
+                        variant="p"
+                        margin={0}
+                        className="sage-copilot-message__body"
                       >
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <Typography variant="b" display="block" marginBottom="4px">
-                            {msg.cardTitle}
-                          </Typography>
-                          <Typography variant="small" color="var(--colorsUtilityYin065)">
-                            {msg.cardTimestamp}
-                          </Typography>
-                        </div>
-                        {msg.canvasTitle &&
-                        !(
-                          (typeof openCanvasIndex === "number" && openCanvasIndex === i) ||
-                          (openCanvasIndex === "getting-started" &&
-                            msg.canvasTitle === GETTING_STARTED_CANVAS_TITLE)
-                        ) ? (
-                          <ButtonNext
-                            ref={i === messages.length - 1 ? latestOpenBtnRef : undefined}
-                            variant="default"
-                            variantType="secondary"
-                            size="small"
-                            onClick={() => onOpenCanvas(i, msg.canvasTitle)}
-                            aria-label={`Open canvas for ${msg.cardTitle}`}
-                          >
-                            Open
-                          </ButtonNext>
-                        ) : null}
-                      </div>
+                        {linkifyMessageContent(msg.content)}
+                      </Typography>
                     ) : null}
+                    <CanvasPreviewCard
+                      msg={msg}
+                      messageIndex={i}
+                      isCanvasOpen={isCanvasOpen}
+                      latestOpenBtnRef={latestOpenBtnRef}
+                      isLastMessage={i === messages.length - 1}
+                      onOpenCanvas={onOpenCanvas}
+                    />
                   </div>
-                  {msg.workflowStepId === "request-vat-approval" &&
-                  !messages.slice(i + 1).some((m) => m.role === "user") ? (
-                    <Box
-                      className="sage-copilot-invoice-follow-up-actions"
-                      display="flex"
-                      flexWrap="wrap"
-                      role="group"
-                      aria-label="VAT return approval actions"
-                    >
-                      {VAT_APPROVAL_FOLLOW_UP_ACTIONS.map((label) => (
-                        <ButtonNext
-                          key={label}
-                          variant="default"
-                          variantType="secondary"
-                          size="small"
-                          // PROTOTYPE: approval not hooked up yet
-                          onClick={() => undefined}
-                          aria-label={label}
-                        >
-                          {label}
-                        </ButtonNext>
-                      ))}
-                    </Box>
-                  ) : null}
-                  {msg.workflowStepId === "show-health-brief" &&
-                  !messages.slice(i + 1).some((m) => m.role === "user") ? (
-                    <Box
-                      className="sage-copilot-invoice-follow-up-actions"
-                      display="flex"
-                      flexWrap="wrap"
-                      role="group"
-                      aria-label="Daily business brief actions"
-                    >
-                      {DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS.map((label) => (
-                        <ButtonNext
-                          key={label}
-                          variant="default"
-                          variantType="secondary"
-                          size="small"
-                          onClick={() => onSend(label)}
-                          aria-label={label}
-                        >
-                          {label}
-                        </ButtonNext>
-                      ))}
-                    </Box>
-                  ) : null}
-                  {msg.workflowStepId === "advise-threshold" &&
-                  !messages.slice(i + 1).some((m) => m.role === "user") ? (
-                    <Box
-                      className="sage-copilot-invoice-follow-up-actions"
-                      display="flex"
-                      flexWrap="wrap"
-                      role="group"
-                      aria-label="VAT registration threshold actions"
-                    >
-                      {VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS.map((label) => (
-                        <ButtonNext
-                          key={label}
-                          variant="default"
-                          variantType="secondary"
-                          size="small"
-                          onClick={() => onSend(label)}
-                          aria-label={label}
-                        >
-                          {label}
-                        </ButtonNext>
-                      ))}
-                    </Box>
-                  ) : null}
-                  {msg.workflowStepId === "show-belmont-quote" &&
-                  !messages.slice(i + 1).some((m) => m.role === "user") ? (
-                    <Box
-                      className="sage-copilot-invoice-follow-up-actions"
-                      display="flex"
-                      flexWrap="wrap"
-                      role="group"
-                      aria-label="Belmont quote actions"
-                    >
-                      {BELMONT_QUOTE_FOLLOW_UP_ACTIONS.map((label) => (
-                        <ButtonNext
-                          key={label}
-                          variant="default"
-                          variantType="secondary"
-                          size="small"
-                          onClick={() => onSend(label)}
-                          aria-label={label}
-                        >
-                          {label}
-                        </ButtonNext>
-                      ))}
-                    </Box>
-                  ) : null}
+                  <MessageFollowUpActions
+                    msg={msg}
+                    messages={messages}
+                    messageIndex={i}
+                    onSend={onSend}
+                  />
                 </Box>
               );
             }
@@ -516,200 +610,40 @@ export function CopilotChatMessageList({
                 display="flex"
                 flexDirection="column"
                 alignItems="flex-start"
-                maxWidth="85%"
                 gap="8px"
                 className="sage-copilot-message--participant"
               >
-                <MessageSpeakerLabel speaker={msg.speaker ?? COPILOT_SPEAKER} />
-                <div
-                  style={{
-                    padding: "12px 16px",
-                    width: "100%",
-                    backgroundColor: messageBackgroundColor,
-                    border: "1px solid rgba(0, 0, 0, 0.3)",
-                    borderRadius: "16px",
-                    overflowWrap: "break-word",
-                    wordBreak: "break-word",
-                  }}
-                >
-                  <Typography
-                    variant="p"
-                    marginBottom={msg.cardTitle || msg.workflowStepId === "email-invoice-draft" ? "12px" : 0}
-                    className="sage-copilot-message__body"
-                  >
-                    {linkifyMessageContent(msg.content)}
-                  </Typography>
+                {isMultiPersonThread ? (
+                  <MessageSpeakerLabel speaker={msg.speaker ?? COPILOT_SPEAKER} />
+                ) : null}
+                <div className="sage-copilot-message--assistant-bubble">
+                  {msg.content || msg.workflowStepId === "email-invoice-draft" ? (
+                    <Typography
+                      variant="p"
+                      margin={0}
+                      className="sage-copilot-message__body"
+                    >
+                      {linkifyMessageContent(msg.content)}
+                    </Typography>
+                  ) : null}
                   {msg.workflowStepId === "email-invoice-draft" ? (
                     <CopilotEmailDraftCard messages={messages} onSend={onSend} />
                   ) : null}
-                  {msg.cardTitle ? (
-                  <div
-                    style={{
-                      padding: "16px",
-                      paddingRight: variant === "v9" && isActivePreview ? "24px" : "16px",
-                      backgroundColor: cardBackgroundColor,
-                      borderRadius: "8px",
-                      display: "flex",
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: "16px",
-                      border: "1px solid #A3ADB5",
-                      boxShadow: cardBoxShadow,
-                    }}
-                  >
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <Typography
-                        variant="b"
-                        display="block"
-                        marginBottom="4px"
-                        color={
-                          variant === "v4" && isActivePreview
-                            ? "var(--colorsActionMajor500)"
-                            : undefined
-                        }
-                      >
-                        {msg.cardTitle}
-                      </Typography>
-                      <Typography variant="small" color="var(--colorsUtilityYin065)">
-                        {msg.cardTimestamp}
-                      </Typography>
-                    </div>
-                    {variant === "v9" && isActivePreview ? (
-                      <div
-                        style={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: "50%",
-                          backgroundColor: "var(--colorsActionMajor500)",
-                          flexShrink: 0,
-                        }}
-                        aria-label="Canvas is open"
-                      />
-                    ) : (
-                      msg.canvasTitle &&
-                      !(
-                        (typeof openCanvasIndex === "number" && openCanvasIndex === i) ||
-                        (openCanvasIndex === "getting-started" &&
-                          msg.canvasTitle === GETTING_STARTED_CANVAS_TITLE)
-                      ) && (
-                        <ButtonNext
-                          ref={i === messages.length - 1 ? latestOpenBtnRef : undefined}
-                          variant="default"
-                          variantType="secondary"
-                          size="small"
-                          onClick={() => onOpenCanvas(i, msg.canvasTitle)}
-                          aria-label={`Open canvas for ${msg.cardTitle}`}
-                        >
-                          Open
-                        </ButtonNext>
-                      )
-                    )}
-                  </div>
-                  ) : null}
+                  <CanvasPreviewCard
+                    msg={msg}
+                    messageIndex={i}
+                    isCanvasOpen={isCanvasOpen}
+                    latestOpenBtnRef={latestOpenBtnRef}
+                    isLastMessage={i === messages.length - 1}
+                    onOpenCanvas={onOpenCanvas}
+                  />
                 </div>
-                {msg.invoiceDocument &&
-                msg.workflowStepId === "show-created-invoice" &&
-                !messages.slice(i + 1).some((m) => m.role === "user") ? (
-                  <Box
-                    className="sage-copilot-invoice-follow-up-actions"
-                    display="flex"
-                    flexWrap="wrap"
-                    role="group"
-                    aria-label="Invoice follow-up actions"
-                  >
-                    {INVOICE_FOLLOW_UP_ACTIONS.map((label) => (
-                      <ButtonNext
-                        key={label}
-                        variant="default"
-                        variantType="secondary"
-                        size="small"
-                        onClick={() => {
-                          if (label === EMAIL_INVOICE_FOLLOW_UP_LABEL) {
-                            onSend(EMAIL_INVOICE_FOLLOW_UP_LABEL);
-                            return;
-                          }
-                          if (label === APPLY_DISCOUNT_FOLLOW_UP_LABEL) {
-                            onSend(APPLY_DISCOUNT_FOLLOW_UP_LABEL);
-                          }
-                        }}
-                        aria-label={label}
-                      >
-                        {label}
-                      </ButtonNext>
-                    ))}
-                  </Box>
-                ) : null}
-                {msg.workflowStepId === "flag-anderton-fuels-hold" &&
-                !messages.slice(i + 1).some((m) => m.role === "user") ? (
-                  <Box
-                    className="sage-copilot-invoice-follow-up-actions"
-                    display="flex"
-                    flexWrap="wrap"
-                    role="group"
-                    aria-label="Supplier payment hold actions"
-                  >
-                    {PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS.map((label) => (
-                      <ButtonNext
-                        key={label}
-                        variant="default"
-                        variantType="secondary"
-                        size="small"
-                        onClick={() => onSend(label)}
-                        aria-label={label}
-                      >
-                        {label}
-                      </ButtonNext>
-                    ))}
-                  </Box>
-                ) : null}
-                {msg.role === "assistant" &&
-                msg.workflowStepId === "email-invoice-confirm" &&
-                !messages.slice(i + 1).some((m) => m.role === "user") ? (
-                  <Box
-                    className="sage-copilot-invoice-follow-up-actions"
-                    display="flex"
-                    flexWrap="wrap"
-                    role="group"
-                    aria-label="Email recipient confirmation"
-                  >
-                    {EMAIL_INVOICE_CONFIRM_ACTIONS.map((label) => (
-                      <ButtonNext
-                        key={label}
-                        variant="default"
-                        variantType="secondary"
-                        size="small"
-                        onClick={() => onSend(USE_CANNY_CAKES_EMAIL_LABEL)}
-                        aria-label={label}
-                      >
-                        {label}
-                      </ButtonNext>
-                    ))}
-                  </Box>
-                ) : null}
-                {msg.role === "assistant" &&
-                msg.workflowStepId === "apply-discount" &&
-                !messages.slice(i + 1).some((m) => m.role === "user") ? (
-                  <Box
-                    className="sage-copilot-invoice-follow-up-actions"
-                    display="flex"
-                    flexWrap="wrap"
-                    role="group"
-                    aria-label="Invoice follow-up actions"
-                  >
-                    {POST_DISCOUNT_FOLLOW_UP_ACTIONS.map((label) => (
-                      <ButtonNext
-                        key={label}
-                        variant="default"
-                        variantType="secondary"
-                        size="small"
-                        onClick={() => onSend(EMAIL_INVOICE_FOLLOW_UP_LABEL)}
-                        aria-label={label}
-                      >
-                        {label}
-                      </ButtonNext>
-                    ))}
-                  </Box>
-                ) : null}
+                <MessageFollowUpActions
+                  msg={msg}
+                  messages={messages}
+                  messageIndex={i}
+                  onSend={onSend}
+                />
               </Box>
             );
           })}

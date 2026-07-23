@@ -1,0 +1,272 @@
+import { lazy, Suspense, useMemo } from "react";
+import { IconX } from "@tabler/icons-react";
+import ShellIcon from "../../components/product-shell/ShellIcon";
+import type { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { hasPendingEmailDraft } from "../../components/copilot-sidebar/invoiceEmailDraft";
+import RouteFallback from "../../components/RouteFallback";
+import "../../components/copilot-sidebar/copilot-sidebar.css";
+
+const CopilotChatMessageList = lazy(async () => {
+  const module = await import("../../components/copilot-sidebar/CopilotChatMessageList");
+  return { default: module.CopilotChatMessageList };
+});
+
+const CopilotGettingStartedCanvas = lazy(async () => {
+  const module = await import("../../components/copilot-sidebar/CopilotGettingStartedCanvas");
+  return { default: module.CopilotGettingStartedCanvas };
+});
+
+const CopilotInvoiceCanvas = lazy(async () => {
+  const module = await import("../../components/copilot-sidebar/CopilotInvoiceCanvas");
+  return { default: module.CopilotInvoiceCanvas };
+});
+
+const CopilotVatReturnCanvas = lazy(async () => {
+  const module = await import("../../components/copilot-sidebar/CopilotVatReturnCanvas");
+  return { default: module.CopilotVatReturnCanvas };
+});
+
+const CopilotBusinessHealthCanvas = lazy(async () => {
+  const module = await import("../../components/copilot-sidebar/CopilotBusinessHealthCanvas");
+  return { default: module.CopilotBusinessHealthCanvas };
+});
+
+const CopilotDataCanvas = lazy(async () => {
+  const module = await import("../../components/copilot-sidebar/CopilotDataCanvas");
+  return { default: module.CopilotDataCanvas };
+});
+
+const CopilotRecentsMenu = lazy(() => import("../../components/copilot-sidebar/CopilotRecentsMenu"));
+
+type AskSageChatViewProps = {
+  chat: ReturnType<typeof useAskSageCopilot>["chat"];
+  taskTitle: string | null;
+  onCloseChat: () => void;
+};
+
+/**
+ * Copilot chat + canvas panel — loaded on demand so the Business feed hub stays lean.
+ */
+export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSageChatViewProps) {
+  const dataMessage =
+    typeof chat.openCanvasIndex === "number" ? chat.messages[chat.openCanvasIndex] : undefined;
+
+  const showInvoiceCanvas =
+    chat.openCanvasIndex !== null &&
+    chat.openCanvasIndex !== "getting-started" &&
+    !!dataMessage?.invoiceDocument;
+
+  const showVatReturnCanvas =
+    chat.openCanvasIndex !== null &&
+    chat.openCanvasIndex !== "getting-started" &&
+    !!dataMessage?.vatReturn;
+
+  const showBusinessHealthCanvas =
+    chat.openCanvasIndex !== null &&
+    chat.openCanvasIndex !== "getting-started" &&
+    !!dataMessage?.businessHealth;
+
+  const showDataCanvas =
+    chat.openCanvasIndex !== null &&
+    chat.openCanvasIndex !== "getting-started" &&
+    !showBusinessHealthCanvas &&
+    !!(dataMessage?.invoices || dataMessage?.profitChartData);
+
+  const keepChatVisibleForEmailDraft = hasPendingEmailDraft(chat.messages);
+
+  const composerPills = useMemo(() => {
+    if (!dataMessage?.invoices || chat.selectedInvoiceIds.size === 0) {
+      return [];
+    }
+
+    return [...chat.selectedInvoiceIds].map((invoiceId) => ({
+      id: invoiceId,
+      label: invoiceId,
+    }));
+  }, [chat.selectedInvoiceIds, dataMessage?.invoices]);
+
+  const showChatColumn =
+    (!(chat.canvasOpen && chat.isMobile) && !chat.isFullScreen) || keepChatVisibleForEmailDraft;
+
+  const canvasInstanceKey =
+    chat.chatScenario?.id ??
+    (typeof chat.openCanvasIndex === "number"
+      ? `msg-${chat.openCanvasIndex}-${dataMessage?.canvasTitle ?? "canvas"}`
+      : String(chat.openCanvasIndex));
+
+  return (
+    <>
+      {taskTitle ? (
+        <header className="ask-sage__task-header">
+          <div className="ask-sage__task-header-leading">
+            <h2 className="ask-sage__task-header-title" title={taskTitle}>
+              {taskTitle}
+            </h2>
+            <Suspense fallback={null}>
+              <CopilotRecentsMenu />
+            </Suspense>
+          </div>
+          <div className="ask-sage__task-header-actions">
+            <button
+              type="button"
+              className="ask-sage__task-header-close"
+              aria-label="Close Copilot"
+              onClick={onCloseChat}
+            >
+              <ShellIcon icon={IconX} size={18} />
+            </button>
+          </div>
+        </header>
+      ) : null}
+      <div
+        className={`ask-sage__chat-row${
+          chat.canvasOpen && !chat.isMobile ? " ask-sage__chat-row--with-canvas" : ""
+        }`}
+      >
+        {showChatColumn ? (
+          <Suspense fallback={<RouteFallback />}>
+            <CopilotChatMessageList
+              messages={chat.messages}
+              openCanvasIndex={chat.openCanvasIndex}
+              isWaitingForResponse={chat.isWaitingForResponse}
+              loadingPhase={chat.loadingPhase}
+              isMobile={chat.isMobile}
+              canvasOpen={chat.canvasOpen}
+              isFullScreen={chat.isFullScreen}
+              chatScrolled={chat.chatScrolled}
+              question={chat.question}
+              setQuestion={chat.setQuestion}
+              isCanvasLoading={chat.isCanvasLoading}
+              welcomeSuggestions={chat.welcomeSuggestions}
+              featuredWorkflowPrompts={chat.featuredWorkflowPrompts}
+              latestOpenBtnRef={chat.latestOpenBtnRef}
+              chatScrollRef={chat.chatScrollRef}
+              onSend={chat.handleSend}
+              onChatScroll={chat.handleChatScroll}
+              onOpenCanvas={chat.openCanvasForMessage}
+              chatScenario={chat.chatScenario}
+              quickPickOpen={chat.quickPickOpen}
+              activeQuickPick={chat.activeQuickPick}
+              isComposerInert={chat.isComposerInert}
+              onQuickPickExchange={chat.handleQuickPickExchange}
+              composerPills={composerPills}
+              onRemoveComposerPill={chat.removeSelectedInvoice}
+              chatColumnWidthPx={chat.chatColumnWidthPx}
+            />
+          </Suspense>
+        ) : null}
+
+        {chat.openCanvasIndex === "getting-started" ? (
+          <Suspense fallback={<RouteFallback />}>
+            <CopilotGettingStartedCanvas
+              key={canvasInstanceKey}
+              isMobile={chat.isMobile}
+              isFullScreen={chat.isFullScreen}
+              chatPosition={chat.chatPosition}
+              isCanvasLoading={chat.isCanvasLoading}
+              gettingStartedPrompts={chat.gettingStartedPrompts}
+              onBackToChat={() => chat.setOpenCanvasIndex(null)}
+              onMinimise={() => chat.setIsCanvasExpanded(false)}
+              onExpand={() => chat.setIsCanvasExpanded(true)}
+              onHide={() => chat.setOpenCanvasIndex(null)}
+              onSendPrompt={chat.handleSend}
+            />
+          </Suspense>
+        ) : null}
+
+        {showInvoiceCanvas && dataMessage ? (
+          <Suspense fallback={<RouteFallback />}>
+            <CopilotInvoiceCanvas
+              key={canvasInstanceKey}
+              message={dataMessage}
+              isMobile={chat.isMobile}
+              isFullScreen={chat.isFullScreen}
+              chatPosition={chat.chatPosition}
+              isCanvasLoading={chat.isCanvasLoading}
+              onBackToChat={() => chat.setOpenCanvasIndex(null)}
+              onMinimise={() => chat.setIsCanvasExpanded(false)}
+              onExpand={() => chat.setIsCanvasExpanded(true)}
+              onHide={() => {
+                chat.setIsCanvasExpanded(false);
+                chat.setOpenCanvasIndex(null);
+              }}
+              chatColumnWidthPx={chat.chatColumnWidthPx}
+              onChatColumnWidthChange={chat.setChatColumnWidthPx}
+            />
+          </Suspense>
+        ) : null}
+
+        {showVatReturnCanvas && dataMessage ? (
+          <Suspense fallback={<RouteFallback />}>
+            <CopilotVatReturnCanvas
+              key={canvasInstanceKey}
+              message={dataMessage}
+              isMobile={chat.isMobile}
+              isFullScreen={chat.isFullScreen}
+              chatPosition={chat.chatPosition}
+              isCanvasLoading={chat.isCanvasLoading}
+              onBackToChat={() => chat.setOpenCanvasIndex(null)}
+              onMinimise={() => chat.setIsCanvasExpanded(false)}
+              onExpand={() => chat.setIsCanvasExpanded(true)}
+              onHide={() => {
+                chat.setIsCanvasExpanded(false);
+                chat.setOpenCanvasIndex(null);
+              }}
+              chatColumnWidthPx={chat.chatColumnWidthPx}
+              onChatColumnWidthChange={chat.setChatColumnWidthPx}
+            />
+          </Suspense>
+        ) : null}
+
+        {showBusinessHealthCanvas && dataMessage ? (
+          <Suspense fallback={<RouteFallback />}>
+            <CopilotBusinessHealthCanvas
+              key={canvasInstanceKey}
+              message={dataMessage}
+              isMobile={chat.isMobile}
+              isFullScreen={chat.isFullScreen}
+              chatPosition={chat.chatPosition}
+              isCanvasLoading={chat.isCanvasLoading}
+              onBackToChat={() => chat.setOpenCanvasIndex(null)}
+              onMinimise={() => chat.setIsCanvasExpanded(false)}
+              onExpand={() => chat.setIsCanvasExpanded(true)}
+              onHide={() => {
+                chat.setIsCanvasExpanded(false);
+                chat.setOpenCanvasIndex(null);
+              }}
+              chatColumnWidthPx={chat.chatColumnWidthPx}
+              onChatColumnWidthChange={chat.setChatColumnWidthPx}
+            />
+          </Suspense>
+        ) : null}
+
+        {showDataCanvas && dataMessage ? (
+          <Suspense fallback={<RouteFallback />}>
+            <CopilotDataCanvas
+              key={canvasInstanceKey}
+              message={dataMessage}
+              isMobile={chat.isMobile}
+              isFullScreen={chat.isFullScreen}
+              chatPosition={chat.chatPosition}
+              isCanvasLoading={chat.isCanvasLoading}
+              pagerPage={chat.pagerPage}
+              onPagerChange={chat.setPagerPage}
+              selectedInvoiceIds={chat.selectedInvoiceIds}
+              onToggleInvoiceSelection={chat.toggleInvoiceSelection}
+              onToggleAllInvoiceSelection={chat.toggleAllInvoiceSelection}
+              onBackToChat={() => chat.setOpenCanvasIndex(null)}
+              onMinimise={() => chat.setIsCanvasExpanded(false)}
+              onExpand={() => chat.setIsCanvasExpanded(true)}
+              onHide={() => {
+                chat.setIsCanvasExpanded(false);
+                chat.setOpenCanvasIndex(null);
+              }}
+              chatColumnWidthPx={chat.chatColumnWidthPx}
+              onChatColumnWidthChange={chat.setChatColumnWidthPx}
+            />
+          </Suspense>
+        ) : null}
+      </div>
+    </>
+  );
+}

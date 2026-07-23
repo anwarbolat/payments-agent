@@ -26,6 +26,7 @@ import {
 import { CopilotChatComposerDrawer } from "./CopilotChatComposerDrawer";
 import { playMicButtonSound } from "./utils";
 import type { CopilotChatComposerProps } from "./types";
+import "./copilot-sidebar.css";
 
 export function CopilotChatComposer({
   question,

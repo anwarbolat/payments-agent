@@ -1,4 +1,5 @@
 import Preview from "carbon-react/lib/components/preview";
+import { CanvasPanelHeaderSkeleton } from "./CanvasPanelHeaderSkeleton";
 
 const VAT_BOX_SKELETON_COUNT = 9;
 
@@ -8,9 +9,7 @@ const VAT_BOX_SKELETON_COUNT = 9;
 export function CopilotVatReturnCanvasSkeleton() {
   return (
     <>
-      <div className="sage-copilot-invoice-canvas__header">
-        <Preview loading width="240px" height="20px" shape="text" />
-      </div>
+      <CanvasPanelHeaderSkeleton titleWidth="240px" showDownload />
 
       <div
         className="sage-copilot-invoice-canvas__body sage-copilot-invoice-canvas__body--full-bleed"
@@ -26,15 +25,15 @@ export function CopilotVatReturnCanvasSkeleton() {
           <header className="sage-copilot-invoice-document__hero">
             <div className="sage-copilot-invoice-document__issuer">
               <Preview loading width="72px" height="10px" shape="text" />
-              <Preview loading width="min(100%, 220px)" height="20px" shape="text" mt="8px" />
+              <Preview loading width="min(100%, 220px)" height="22px" shape="text" mt="4px" />
               <Preview loading width="min(100%, 140px)" height="12px" shape="text" mt="8px" />
             </div>
 
             <div className="sage-copilot-invoice-document__summary">
               <div className="sage-copilot-invoice-document__amount-due">
                 <Preview loading width="96px" height="10px" shape="text" />
-                <Preview loading width="120px" height="28px" shape="text" mt="8px" />
-                <Preview loading width="88px" height="12px" shape="text" mt="8px" />
+                <Preview loading width="120px" height="22px" shape="text" mt="4px" />
+                <Preview loading width="88px" height="14px" shape="text" mt="4px" />
               </div>
             </div>
           </header>

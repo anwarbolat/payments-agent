@@ -1,4 +1,5 @@
 import Preview from "carbon-react/lib/components/preview";
+import { CanvasPanelHeaderSkeleton } from "./CanvasPanelHeaderSkeleton";
 
 const KPI_SKELETON_COUNT = 4;
 const ACCOUNT_SKELETON_COUNT = 3;
@@ -14,16 +15,7 @@ const BILL_SKELETON_COUNT = 2;
 export function CopilotBusinessHealthCanvasSkeleton() {
   return (
     <>
-      <div className="sage-copilot-invoice-canvas__header">
-        <div className="sage-copilot-health-skeleton__header">
-          <Preview loading width="260px" height="24px" shape="text" />
-          <div className="sage-copilot-health-skeleton__header-actions">
-            <span className="sage-copilot-health-skeleton__btn" />
-            <span className="sage-copilot-health-skeleton__btn sage-copilot-health-skeleton__btn--icon" />
-            <span className="sage-copilot-health-skeleton__btn sage-copilot-health-skeleton__btn--icon" />
-          </div>
-        </div>
-      </div>
+      <CanvasPanelHeaderSkeleton titleWidth="260px" showListen />
 
       <div
         className="sage-copilot-invoice-canvas__body sage-copilot-health-canvas__body"

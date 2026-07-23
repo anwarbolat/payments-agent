@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import { useLocation, useNavigate, Routes, Route, Navigate } from "react-router-dom";
 import Box from "carbon-react/lib/components/box";
 import {
@@ -8,32 +8,38 @@ import {
 import GlobalNav from "./components/GlobalNav";
 import ProductShellLayout from "./components/product-shell/ProductShellLayout";
 import RouteErrorBoundary from "./components/RouteErrorBoundary";
-import { CopilotSidebars } from "./components/copilot-sidebar";
+import RouteFallback from "./components/RouteFallback";
 import { SidebarContext } from "./context/SidebarContext";
 import type { CopilotChatScenario, SidebarMode } from "./context/SidebarContext";
 import useDocumentTitle from "./hooks/useDocumentTitle";
 import { PRODUCT_SHELL_ROUTES } from "./data/productShellNav";
-import CarbonComponentsPage from "./pages/CarbonComponentsPage";
-import ExamplePage1 from "./pages/ExamplePage1";
-import ExamplePage2 from "./pages/ExamplePage2";
-import ExamplePage3 from "./pages/ExamplePage3";
-import ExamplePage4 from "./pages/ExamplePage4";
-import ExamplePage5 from "./pages/ExamplePage5";
-import ChatDrivenActionsPage from "./pages/chat-driven-actions/ChatDrivenActionsPage";
-import NotFoundPage from "./pages/NotFoundPage";
-import VendorsPage from "./pages/spend/VendorsPage";
-import SpendPlaceholderPage from "./pages/spend/SpendPlaceholderPage";
-import SetupGuidePage from "./pages/spend/SetupGuidePage";
-import InsightsPage from "./pages/spend/InsightsPage";
-import PulsePage from "./pages/spend/PulsePage";
+
+const CopilotSidebars = lazy(async () => {
+  const module = await import("./components/copilot-sidebar");
+  return { default: module.CopilotSidebars };
+});
+
+const CarbonComponentsPage = lazy(() => import("./pages/CarbonComponentsPage"));
+const ExamplePage1 = lazy(() => import("./pages/ExamplePage1"));
+const ExamplePage2 = lazy(() => import("./pages/ExamplePage2"));
+const ExamplePage3 = lazy(() => import("./pages/ExamplePage3"));
+const ExamplePage4 = lazy(() => import("./pages/ExamplePage4"));
+const ExamplePage5 = lazy(() => import("./pages/ExamplePage5"));
+const ChatDrivenActionsPage = lazy(() => import("./pages/chat-driven-actions/ChatDrivenActionsPage"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
+const VendorsPage = lazy(() => import("./pages/spend/VendorsPage"));
+const SpendPlaceholderPage = lazy(() => import("./pages/spend/SpendPlaceholderPage"));
+const SetupGuidePage = lazy(() => import("./pages/spend/SetupGuidePage"));
+const InsightsPage = lazy(() => import("./pages/spend/InsightsPage"));
+const PulsePage = lazy(() => import("./pages/spend/PulsePage"));
 import AskSageCopilotPage from "./pages/spend/AskSageCopilotPage";
-import BillsPage from "./pages/spend/BillsPage";
-import InvoicesPage from "./pages/spend/InvoicesPage";
-import InvoiceDetailPage from "./pages/spend/InvoiceDetailPage";
-import BankAccountPage from "./pages/spend/BankAccountPage";
-import BankAccountsPage from "./pages/spend/BankAccountsPage";
-import SettingsPage from "./pages/settings/SettingsPage";
-import ConnectionsPage from "./pages/settings/ConnectionsPage";
+const BillsPage = lazy(() => import("./pages/spend/BillsPage"));
+const InvoicesPage = lazy(() => import("./pages/spend/InvoicesPage"));
+const InvoiceDetailPage = lazy(() => import("./pages/spend/InvoiceDetailPage"));
+const BankAccountPage = lazy(() => import("./pages/spend/BankAccountPage"));
+const BankAccountsPage = lazy(() => import("./pages/spend/BankAccountsPage"));
+const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
+const ConnectionsPage = lazy(() => import("./pages/settings/ConnectionsPage"));
 
 export const ROUTES = {
   home: PRODUCT_SHELL_ROUTES.home,
@@ -52,6 +58,10 @@ function isDesignPlaygroundRoute(pathname: string) {
     pathname === ROUTES.chatDrivenActions ||
     pathname.startsWith("/example-page-")
   );
+}
+
+function LazyPage({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<RouteFallback />}>{children}</Suspense>;
 }
 
 export default function App() {
@@ -80,38 +90,178 @@ export default function App() {
         <Routes>
           <Route element={<ProductShellLayout />}>
             <Route index element={<AskSageCopilotPage />} />
-            <Route path="setup-guide" element={<SetupGuidePage />} />
+            <Route
+              path="setup-guide"
+              element={
+                <LazyPage>
+                  <SetupGuidePage />
+                </LazyPage>
+              }
+            />
             <Route path="business-feed" element={<Navigate to="/" replace />} />
-            <Route path="insights" element={<InsightsPage />} />
-            <Route path="pulse" element={<PulsePage />} />
+            <Route
+              path="insights"
+              element={
+                <LazyPage>
+                  <InsightsPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="pulse"
+              element={
+                <LazyPage>
+                  <PulsePage />
+                </LazyPage>
+              }
+            />
             <Route path="settings">
               <Route index element={<Navigate to="/settings/preferences" replace />} />
-              <Route path="connections" element={<ConnectionsPage />} />
+              <Route
+                path="connections"
+                element={
+                  <LazyPage>
+                    <ConnectionsPage />
+                  </LazyPage>
+                }
+              />
               <Route
                 path="connected-apps"
                 element={<Navigate to="/settings/connections" replace />}
               />
-              <Route path=":section" element={<SettingsPage />} />
+              <Route
+                path=":section"
+                element={
+                  <LazyPage>
+                    <SettingsPage />
+                  </LazyPage>
+                }
+              />
             </Route>
             <Route path="spend">
               <Route index element={<Navigate to={ROUTES.home} replace />} />
               <Route path="home" element={<Navigate to={ROUTES.home} replace />} />
               <Route path="business-feed" element={<Navigate to="/" replace />} />
-              <Route path="banking" element={<BankAccountsPage />} />
-              <Route path="banking/:accountId" element={<BankAccountPage />} />
-              <Route path="customers" element={<SpendPlaceholderPage />} />
-              <Route path="invoices/:invoiceId" element={<InvoiceDetailPage />} />
-              <Route path="invoices" element={<InvoicesPage />} />
-              <Route path="expenses" element={<SpendPlaceholderPage />} />
-              <Route path="bills" element={<BillsPage />} />
-              <Route path="suppliers" element={<VendorsPage />} />
-              <Route path="employees" element={<SpendPlaceholderPage />} />
-              <Route path="pay-runs" element={<SpendPlaceholderPage />} />
-              <Route path="leave" element={<SpendPlaceholderPage />} />
-              <Route path="pensions" element={<SpendPlaceholderPage />} />
-              <Route path="reports" element={<SpendPlaceholderPage />} />
-              <Route path="vat" element={<SpendPlaceholderPage />} />
-              <Route path="settings" element={<SpendPlaceholderPage />} />
+              <Route
+                path="banking"
+                element={
+                  <LazyPage>
+                    <BankAccountsPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="banking/:accountId"
+                element={
+                  <LazyPage>
+                    <BankAccountPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="customers"
+                element={
+                  <LazyPage>
+                    <SpendPlaceholderPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="invoices/:invoiceId"
+                element={
+                  <LazyPage>
+                    <InvoiceDetailPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="invoices"
+                element={
+                  <LazyPage>
+                    <InvoicesPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="expenses"
+                element={
+                  <LazyPage>
+                    <SpendPlaceholderPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="bills"
+                element={
+                  <LazyPage>
+                    <BillsPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="suppliers"
+                element={
+                  <LazyPage>
+                    <VendorsPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="employees"
+                element={
+                  <LazyPage>
+                    <SpendPlaceholderPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="pay-runs"
+                element={
+                  <LazyPage>
+                    <SpendPlaceholderPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="leave"
+                element={
+                  <LazyPage>
+                    <SpendPlaceholderPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="pensions"
+                element={
+                  <LazyPage>
+                    <SpendPlaceholderPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="reports"
+                element={
+                  <LazyPage>
+                    <SpendPlaceholderPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="vat"
+                element={
+                  <LazyPage>
+                    <SpendPlaceholderPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="settings"
+                element={
+                  <LazyPage>
+                    <SpendPlaceholderPage />
+                  </LazyPage>
+                }
+              />
               <Route path="ask-sage" element={<Navigate to="/" replace />} />
               {/* Legacy paths */}
               <Route path="vendors" element={<Navigate to="../suppliers" replace />} />
@@ -192,23 +342,83 @@ export default function App() {
                 <Route
                   path={ROUTES.carbonComponents}
                   element={
-                    <RouteErrorBoundary>
-                      <CarbonComponentsPage />
-                    </RouteErrorBoundary>
+                    <LazyPage>
+                      <RouteErrorBoundary>
+                        <CarbonComponentsPage />
+                      </RouteErrorBoundary>
+                    </LazyPage>
                   }
                 />
-                <Route path={ROUTES.chatDrivenActions} element={<ChatDrivenActionsPage />} />
-                <Route path={ROUTES.choicePicker} element={<ExamplePage1 />} />
-                <Route path="/example-page-1" element={<ExamplePage1 />} />
-                <Route path="/example-page-2" element={<ExamplePage2 />} />
-                <Route path="/example-page-3" element={<ExamplePage3 />} />
-                <Route path="/example-page-4" element={<ExamplePage4 />} />
-                <Route path="/example-page-5" element={<ExamplePage5 />} />
-                <Route path="*" element={<NotFoundPage />} />
+                <Route
+                  path={ROUTES.chatDrivenActions}
+                  element={
+                    <LazyPage>
+                      <ChatDrivenActionsPage />
+                    </LazyPage>
+                  }
+                />
+                <Route
+                  path={ROUTES.choicePicker}
+                  element={
+                    <LazyPage>
+                      <ExamplePage1 />
+                    </LazyPage>
+                  }
+                />
+                <Route
+                  path="/example-page-1"
+                  element={
+                    <LazyPage>
+                      <ExamplePage1 />
+                    </LazyPage>
+                  }
+                />
+                <Route
+                  path="/example-page-2"
+                  element={
+                    <LazyPage>
+                      <ExamplePage2 />
+                    </LazyPage>
+                  }
+                />
+                <Route
+                  path="/example-page-3"
+                  element={
+                    <LazyPage>
+                      <ExamplePage3 />
+                    </LazyPage>
+                  }
+                />
+                <Route
+                  path="/example-page-4"
+                  element={
+                    <LazyPage>
+                      <ExamplePage4 />
+                    </LazyPage>
+                  }
+                />
+                <Route
+                  path="/example-page-5"
+                  element={
+                    <LazyPage>
+                      <ExamplePage5 />
+                    </LazyPage>
+                  }
+                />
+                <Route
+                  path="*"
+                  element={
+                    <LazyPage>
+                      <NotFoundPage />
+                    </LazyPage>
+                  }
+                />
               </Routes>
             </Box>
           </Box>
-          <CopilotSidebars variant="v3" />
+          <Suspense fallback={null}>
+            <CopilotSidebars />
+          </Suspense>
         </Box>
       )}
     </SidebarContext.Provider>

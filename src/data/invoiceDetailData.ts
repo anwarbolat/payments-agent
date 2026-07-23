@@ -15,6 +15,7 @@ export const INVOICE_DOCUMENTS: Record<string, InvoiceDocument> = {
     dueDate: "04 Aug 2026",
     status: "Draft",
     sentStatus: "Unsent",
+    paymentTermsLabel: "Net 14",
     from: {
       name: "Rose & Rye Bakery Ltd",
       addressLines: ["14 Mill Lane", "Leeds", "LS1 4DY"],
