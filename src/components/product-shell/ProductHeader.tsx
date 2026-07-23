@@ -1,4 +1,11 @@
-import { IconBell, IconHelpCircle, IconMenu2, IconX } from "@tabler/icons-react";
+import {
+  IconBell,
+  IconHelpCircle,
+  IconLayoutSidebarLeftCollapse,
+  IconLayoutSidebarLeftExpand,
+  IconMenu2,
+  IconX,
+} from "@tabler/icons-react";
 import Portrait from "carbon-react/lib/components/portrait";
 import { PRODUCT_SHELL_USER } from "../../data/productShellNav";
 import UniversalSearch from "../universal-search/UniversalSearch";
@@ -9,6 +16,9 @@ type ProductHeaderProps = {
   navOpen: boolean;
   showNavToggle: boolean;
   onToggleNav: () => void;
+  focusMode: boolean;
+  showFocusToggle: boolean;
+  onToggleFocus: () => void;
 };
 
 export default function ProductHeader({
@@ -16,6 +26,9 @@ export default function ProductHeader({
   navOpen,
   showNavToggle,
   onToggleNav,
+  focusMode,
+  showFocusToggle,
+  onToggleFocus,
 }: ProductHeaderProps) {
   return (
     <header className="product-shell-header">
@@ -29,6 +42,21 @@ export default function ProductHeader({
           onClick={onToggleNav}
         >
           <ShellIcon icon={navOpen ? IconX : IconMenu2} size={18} />
+        </button>
+      ) : null}
+
+      {showFocusToggle ? (
+        <button
+          type="button"
+          className="product-shell-header__icon-btn"
+          aria-label={focusMode ? "Exit focus mode" : "Enter focus mode"}
+          aria-pressed={focusMode}
+          onClick={onToggleFocus}
+        >
+          <ShellIcon
+            icon={focusMode ? IconLayoutSidebarLeftExpand : IconLayoutSidebarLeftCollapse}
+            size={18}
+          />
         </button>
       ) : null}
 

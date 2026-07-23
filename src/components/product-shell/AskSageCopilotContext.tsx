@@ -14,10 +14,12 @@ import {
 } from "../../context/AskSageCopilotContext";
 import {
   AGENT_HUB_TASK_SECTIONS,
+  applyAgentHubTaskActivity,
   buildAgentHubDisplaySections,
   cloneAgentHubTaskSections,
   completeAgentHubTask,
   countAgentHubAttentionTasks,
+  createAgentHubTaskFromPrompt,
   toggleAgentHubTaskPin as toggleTaskPinInSections,
   type AgentHubTask,
 } from "../../data/agentHubData";
@@ -50,6 +52,14 @@ export function AskSageCopilotProvider({
   const [taskSections, setTaskSections] = useState(() =>
     cloneAgentHubTaskSections(AGENT_HUB_TASK_SECTIONS),
   );
+  /** Feed task whose Copilot chat is currently open — used to mirror chat activity back to the feed */
+  const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
+  /**
+   * Number of messages the active task's chat opened with (seeded length, or 0
+   * for a fresh chat). Messages beyond this count are genuine additions and
+   * bubble the task to the top of Today.
+   */
+  const openTaskBaselineRef = useRef(0);
   /** PROTOTYPE: attention task id to clear (orange dot) when the user returns to the hub */
   const pendingCompleteTaskIdRef = useRef<string | null>(null);
   /** PROTOTYPE: chat to open once Business feed becomes active (e.g. from Universal search). */
@@ -104,7 +114,32 @@ export function AskSageCopilotProvider({
     (prompt: string, id?: string) => {
       setChatScenario(null);
       setSelectedId(id ?? null);
-      setTaskName(resolveTaskName(prompt, id));
+
+      const title = resolveTaskName(prompt, id);
+
+      // Brand-new hub composer prompts spawn a Today feed task and stay linked
+      // so chat activity mirrors back (preview + bubble-to-top). History ids are
+      // Universal Search / recents — those are not feed rows.
+      if (!id) {
+        let createdTask: AgentHubTask | null = null;
+        setTaskSections((previous) => {
+          const created = createAgentHubTaskFromPrompt(previous, {
+            title,
+            prompt,
+          });
+          createdTask = created.task;
+          return created.sections;
+        });
+        if (createdTask) {
+          setActiveTaskId(createdTask.id);
+          openTaskBaselineRef.current = 0;
+          pendingCompleteTaskIdRef.current = createdTask.id;
+        }
+      } else {
+        setActiveTaskId(null);
+      }
+
+      setTaskName(title);
       setView("chat");
       handleSend(prompt);
     },
@@ -122,6 +157,8 @@ export function AskSageCopilotProvider({
 
       clearChat();
       setSelectedId(historyItem.id);
+      // Universal-search history chat — not a feed task.
+      setActiveTaskId(null);
       setTaskName(historyItem.title);
       setView("chat");
 
@@ -167,6 +204,12 @@ export function AskSageCopilotProvider({
         task.status === "attention" ? task.id : null;
       returnPathAfterCloseRef.current = returnPath ?? null;
 
+      // Tie this chat to its feed task so new messages sync back to the feed.
+      // Messages already present at open (the seed) are the baseline — only
+      // messages added beyond it bubble the task to the top of Today.
+      setActiveTaskId(task.id);
+      openTaskBaselineRef.current = seededState ? seededState.messages.length : 0;
+
       clearChat();
       setSelectedId(null);
       setTaskName(task.title);
@@ -210,6 +253,7 @@ export function AskSageCopilotProvider({
     clearChat();
     setChatScenario(null);
     setSelectedId(null);
+    setActiveTaskId(null);
     setTaskName(null);
     setView("hub");
   }, [clearChat, completePendingTask]);
@@ -256,6 +300,7 @@ export function AskSageCopilotProvider({
         clearChat();
         setChatScenario(null);
         setSelectedId(null);
+        setActiveTaskId(null);
         setTaskName(null);
         setView("hub");
       }
@@ -263,6 +308,37 @@ export function AskSageCopilotProvider({
 
     prevActiveRef.current = active;
   }, [active, clearChat, completePendingTask, openExistingChatNow, startAgentHubTaskNow]);
+
+  // Mirror the open task's live chat back onto its feed row: the preview always
+  // shows the latest line spoken, and any new message bubbles the task to the
+  // top of Today with a "now" timestamp.
+  const chatMessages = chat.messages;
+  useEffect(() => {
+    if (!activeTaskId) {
+      return;
+    }
+
+    // Latest non-empty line in the thread — regardless of who spoke it.
+    let lastMessage: string | undefined;
+    for (let i = chatMessages.length - 1; i >= 0; i -= 1) {
+      const content = chatMessages[i]?.content?.trim();
+      if (content) {
+        lastMessage = content;
+        break;
+      }
+    }
+
+    // Messages beyond the count the chat opened with are genuine additions.
+    const bumpToNow = chatMessages.length > openTaskBaselineRef.current;
+
+    if (lastMessage === undefined && !bumpToNow) {
+      return;
+    }
+
+    setTaskSections((previous) =>
+      applyAgentHubTaskActivity(previous, activeTaskId, { lastMessage, bumpToNow }),
+    );
+  }, [chatMessages, activeTaskId]);
 
   const value = useMemo<AskSageCopilotContextValue>(
     () => ({

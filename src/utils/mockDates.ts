@@ -131,39 +131,39 @@ export function formatMonthRangeLong(startMonthOffset: number, endMonthOffset: n
   return `${startLabel} ${start.getFullYear()} to ${endLabel}`;
 }
 
-/** 4:49 p.m — clock time only (e.g. Business feed Today rows) */
+/** 4:49 pm — clock time only (e.g. Business feed Today rows) */
 export function formatClockTime(hours: number, minutes: number): string {
-  const period = hours >= 12 ? "p.m" : "a.m";
+  const period = hours >= 12 ? "pm" : "am";
   const hour12 = hours % 12 || 12;
   const minuteLabel = minutes.toString().padStart(2, "0");
   return `${hour12}:${minuteLabel} ${period}`;
 }
 
 /**
- * Minutes since midnight from a `formatClockTime` label (e.g. `4:53 p.m`).
+ * Minutes since midnight from a `formatClockTime` label (e.g. `4:53 pm`).
  * Returns null when the stamp isn’t a clock time (dates, relative labels, etc.).
  */
 export function parseClockTimeToMinutes(timestamp: string): number | null {
-  const match = timestamp.trim().match(/^(\d{1,2}):(\d{2})\s*(a\.m|p\.m)$/i);
+  const match = timestamp.trim().match(/^(\d{1,2}):(\d{2})\s*(a\.?m|p\.?m)$/i);
   if (!match) {
     return null;
   }
 
   let hours = Number(match[1]);
   const minutes = Number(match[2]);
-  const period = match[3].toLowerCase();
+  const period = match[3].toLowerCase().replace(".", "");
 
-  if (period === "p.m" && hours !== 12) {
+  if (period === "pm" && hours !== 12) {
     hours += 12;
   }
-  if (period === "a.m" && hours === 12) {
+  if (period === "am" && hours === 12) {
     hours = 0;
   }
 
   return hours * 60 + minutes;
 }
 
-/** Today, 4:49 p.m */
+/** Today, 4:49 pm */
 export function formatTodayTime(hours: number, minutes: number): string {
   return `Today, ${formatClockTime(hours, minutes)}`;
 }

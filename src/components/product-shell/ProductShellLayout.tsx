@@ -29,18 +29,23 @@ export default function ProductShellLayout() {
   const colorScheme = usePreferredColorScheme();
   const isBusinessFeed = isBusinessFeedRoute(pathname);
   const [navOpen, setNavOpen] = useState(false);
+  // Focus mode hides the left nav to give the centre (and embedded Copilot) full width.
+  const [focusMode, setFocusMode] = useState(false);
   const [isMobileNav, setIsMobileNav] = useState(() =>
     typeof window !== "undefined" ? window.matchMedia(MOBILE_NAV_QUERY).matches : false,
   );
 
   const closeNav = useCallback(() => setNavOpen(false), []);
   const toggleNav = useCallback(() => setNavOpen((open) => !open), []);
+  const toggleFocus = useCallback(() => setFocusMode((focus) => !focus), []);
 
   useEffect(() => {
     const media = window.matchMedia(MOBILE_NAV_QUERY);
     const onChange = () => {
       setIsMobileNav(media.matches);
       if (!media.matches) setNavOpen(false);
+      // The focus toggle is desktop-only, so don't leave focus mode active on mobile.
+      if (media.matches) setFocusMode(false);
     };
 
     onChange();
@@ -70,7 +75,23 @@ export default function ProductShellLayout() {
     };
   }, [navOpen, isMobileNav, closeNav]);
 
-  const shellClassName = ["product-shell", navOpen ? "product-shell--nav-open" : ""]
+  // Allow Escape to leave focus mode, mirroring the mobile drawer behaviour.
+  useEffect(() => {
+    if (!focusMode) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFocusMode(false);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [focusMode]);
+
+  const shellClassName = [
+    "product-shell",
+    navOpen ? "product-shell--nav-open" : "",
+    focusMode ? "product-shell--focus" : "",
+  ]
     .filter(Boolean)
     .join(" ");
 
@@ -94,6 +115,9 @@ export default function ProductShellLayout() {
             navOpen={navOpen}
             showNavToggle={isMobileNav}
             onToggleNav={toggleNav}
+            focusMode={focusMode}
+            showFocusToggle={!isMobileNav}
+            onToggleFocus={toggleFocus}
           />
           <main
             className={`product-shell__main${isBusinessFeed ? " product-shell__main--ask-sage" : ""}`}
@@ -104,6 +128,8 @@ export default function ProductShellLayout() {
                 navOpen,
                 navId,
                 onToggleNav: toggleNav,
+                focusMode,
+                onToggleFocus: toggleFocus,
               }}
             />
           </main>

@@ -130,6 +130,23 @@
   position: relative;
   z-index: 1;
   box-sizing: border-box;
+  transition:
+    width var(--copilot-nav-dur) var(--copilot-nav-ease),
+    max-width var(--copilot-nav-dur) var(--copilot-nav-ease),
+    margin-left var(--copilot-nav-dur) var(--copilot-nav-ease);
+}
+
+/* ─── Focus mode ─────────────────────────────────────────── */
+/* Hide the left nav so the centre (and embedded Copilot) span full width. */
+.product-shell--focus .product-shell-sidebar {
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+.product-shell--focus .product-shell__column {
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
 }
 
 .product-shell__main {
@@ -366,6 +383,7 @@
   background: var(--product-shell-sidebar-bg);
   border-right: none;
   box-sizing: border-box;
+  transition: transform var(--copilot-nav-dur) var(--copilot-nav-ease);
 }
 
 .product-shell-sidebar *,

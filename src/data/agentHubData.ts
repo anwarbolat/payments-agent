@@ -150,8 +150,9 @@ export type AgentHubTask = {
   /** Right-hand stamp: clock time for Today (`formatClockTime`), DD MMM for older */
   timestamp: string;
   /**
-   * PROTOTYPE: last line from the related Copilot conversation — keyed to the
-   * task title for now; replace with the real thread’s latest message.
+   * PROTOTYPE: last line from the related Copilot conversation. Seeded here, but
+   * kept in sync live — whenever the task's chat gains a new message we mirror
+   * that message here so the feed preview matches "what was last spoken".
    */
   lastMessage: string;
   status: AgentHubTaskStatus;
@@ -162,6 +163,12 @@ export type AgentHubTask = {
    * Prefer this over parsing the display timestamp.
    */
   daysAgo?: number;
+  /**
+   * PROTOTYPE: epoch ms of the most recent live chat activity. When a task's
+   * conversation gains a new message we stamp this so the task sorts to the very
+   * top of Today, independent of the seeded clock-time stamps.
+   */
+  lastActivityAt?: number;
   /** PROTOTYPE: opens Copilot with this prompt when the task title is clicked */
   workflowPrompt?: string;
   /** PROTOTYPE: resume Copilot mid-workflow instead of auto-sending the prompt */
@@ -224,6 +231,111 @@ export function completeAgentHubTask(
         : task,
     ),
   }));
+}
+
+/**
+ * PROTOTYPE: spawn a new Today feed task from a hub composer prompt.
+ * Prepends into the inbox so display bucketing can place it at the top of Today.
+ */
+export function createAgentHubTaskFromPrompt(
+  sections: AgentHubTaskSection[],
+  options: { title: string; prompt: string },
+): { sections: AgentHubTaskSection[]; task: AgentHubTask } {
+  const now = mockNow();
+  const prompt = options.prompt.trim();
+  const task: AgentHubTask = {
+    id: `task-new-${now.getTime()}`,
+    title: options.title.trim() || "New task",
+    timestamp: formatClockTime(now.getHours(), now.getMinutes()),
+    daysAgo: 0,
+    lastMessage: prompt,
+    status: "attention",
+    lastActivityAt: now.getTime(),
+    workflowPrompt: prompt,
+  };
+
+  let inboxFound = false;
+  const nextSections = sections.map((section) => {
+    if (section.id !== AGENT_HUB_INBOX_SECTION_ID) {
+      return section;
+    }
+    inboxFound = true;
+    return {
+      ...section,
+      tasks: [task, ...section.tasks],
+    };
+  });
+
+  return {
+    sections: inboxFound
+      ? nextSections
+      : [
+          {
+            id: AGENT_HUB_INBOX_SECTION_ID,
+            title: "Inbox",
+            tasks: [task],
+          },
+          ...nextSections,
+        ],
+    task,
+  };
+}
+
+/**
+ * PROTOTYPE: reflect live Copilot chat activity back onto a feed task.
+ *
+ * - `lastMessage` mirrors the latest line spoken in the task's conversation so
+ *   the feed preview always matches the chat.
+ * - When `bumpToNow` is set (a new message was added), the task is stamped with
+ *   the current time and moved into Today so it bubbles to the top of the feed.
+ *
+ * Returns the original array unchanged when nothing actually changed, so callers
+ * can safely run this inside an effect without triggering render loops.
+ */
+export function applyAgentHubTaskActivity(
+  sections: AgentHubTaskSection[],
+  taskId: string,
+  options: { lastMessage?: string; bumpToNow?: boolean },
+): AgentHubTaskSection[] {
+  let changed = false;
+
+  const nextSections = sections.map((section) => ({
+    ...section,
+    tasks: section.tasks.map((task) => {
+      if (task.id !== taskId) {
+        return task;
+      }
+
+      const updated: AgentHubTask = { ...task };
+      let taskChanged = false;
+
+      if (
+        typeof options.lastMessage === "string" &&
+        options.lastMessage.length > 0 &&
+        options.lastMessage !== task.lastMessage
+      ) {
+        updated.lastMessage = options.lastMessage;
+        taskChanged = true;
+      }
+
+      if (options.bumpToNow) {
+        const now = mockNow();
+        const stamp = formatClockTime(now.getHours(), now.getMinutes());
+        updated.timestamp = stamp;
+        updated.daysAgo = 0;
+        updated.lastActivityAt = now.getTime();
+        taskChanged = true;
+      }
+
+      if (taskChanged) {
+        changed = true;
+        return updated;
+      }
+      return task;
+    }),
+  }));
+
+  return changed ? nextSections : sections;
 }
 
 /** Toggle Pin — item moves between Pin and time buckets in the display sections. */
@@ -307,8 +419,14 @@ export function buildAgentHubDisplaySections(
     const tasks = unpinnedTasks
       .filter((task) => getAgentHubTimeBucketId(task) === bucket.id)
       .sort((a, b) => {
-        // Today: latest clock time first (e.g. 4:53 p.m before 8:15 a.m)
+        // Today: a task with fresh live chat activity always floats to the top,
+        // then fall back to latest clock time (e.g. 4:53 pm before 8:15 am)
         if (bucket.id === "today") {
+          const aActivity = a.lastActivityAt ?? -1;
+          const bActivity = b.lastActivityAt ?? -1;
+          if (aActivity !== bActivity) {
+            return bActivity - aActivity;
+          }
           const aMinutes = parseClockTimeToMinutes(a.timestamp) ?? -1;
           const bMinutes = parseClockTimeToMinutes(b.timestamp) ?? -1;
           return bMinutes - aMinutes;
