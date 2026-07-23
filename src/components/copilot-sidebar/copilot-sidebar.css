@@ -2263,7 +2263,7 @@ body.sage-copilot-canvas-resizing * {
   width: 100%;
   max-width: none;
   box-sizing: border-box;
-  padding: var(--spacing400) var(--spacing300);
+  padding: var(--spacing400) calc(var(--spacing300) + var(--spacing100));
   margin: 0;
 }
 
@@ -2630,7 +2630,7 @@ body.sage-copilot-canvas-resizing * {
 
 @media (max-width: 767px) {
   .sage-copilot-health {
-    padding: var(--spacing300) var(--spacing200);
+    padding: var(--spacing300) calc(var(--spacing200) + var(--spacing100));
   }
 
   .sage-copilot-health__bar-row {
