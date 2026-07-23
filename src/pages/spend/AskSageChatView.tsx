@@ -103,7 +103,7 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
       : String(chat.openCanvasIndex));
 
   return (
-    <>
+    <div className="ask-sage__chat-panel">
       {taskTitle ? (
         <header className="ask-sage__task-header">
           <div className="ask-sage__task-header-leading">
@@ -276,6 +276,6 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
           </Suspense>
         ) : null}
       </div>
-    </>
+    </div>
   );
 }

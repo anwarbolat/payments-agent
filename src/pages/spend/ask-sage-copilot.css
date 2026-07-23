@@ -142,6 +142,14 @@
   box-shadow: var(--focus-shadow-default);
 }
 
+.product-shell__main--ask-sage .ask-sage {
+  background: transparent;
+}
+
+.product-shell__main--ask-sage .ask-sage__workspace {
+  background: transparent;
+}
+
 .ask-sage__workspace {
   position: relative;
   flex: 1;
@@ -166,9 +174,19 @@
   /* Very soft AI wash — implies Copilot without competing with content */
   background-color: var(--ask-sage-ai-wash-base);
   background-image: var(--ask-sage-ai-wash-layers);
-  margin-inline: 0;
-  border: none;
-  border-image: none;
+}
+
+.ask-sage__chat-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ask-sage-surface);
+}
+
+.ask-sage__chat-panel .ask-sage__chat-row {
+  flex: 1;
+  min-height: 0;
 }
 
 .ask-sage__task-header {
@@ -582,6 +600,7 @@
 }
 
 .ask-sage--fullscreen .ask-sage__workspace,
+.ask-sage--fullscreen .ask-sage__chat-panel,
 .ask-sage--fullscreen .ask-sage__chat-row {
   flex: 1;
   min-height: 0;

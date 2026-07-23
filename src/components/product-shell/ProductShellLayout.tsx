@@ -122,16 +122,18 @@ export default function ProductShellLayout() {
           <main
             className={`product-shell__main${isBusinessFeed ? " product-shell__main--ask-sage" : ""}`}
           >
-            <Outlet
-              context={{
-                isMobileNav,
-                navOpen,
-                navId,
-                onToggleNav: toggleNav,
-                focusMode,
-                onToggleFocus: toggleFocus,
-              }}
-            />
+            <div className="product-shell__panel">
+              <Outlet
+                context={{
+                  isMobileNav,
+                  navOpen,
+                  navId,
+                  onToggleNav: toggleNav,
+                  focusMode,
+                  onToggleFocus: toggleFocus,
+                }}
+              />
+            </div>
           </main>
         </div>
       </div>
