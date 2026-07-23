@@ -1529,10 +1529,16 @@
     --product-shell-sidebar-width: min(calc(var(--spacing800) * 3 + var(--spacing400)), 86vw);
   }
 
+  .product-shell .product-shell__column,
   .product-shell__column {
     width: 100%;
     max-width: 100%;
     margin-left: 0;
+    padding-inline: 0;
+  }
+
+  .product-shell--focus:not(:has(.ask-sage--fullscreen)) .product-shell__column {
+    padding-inline: 0;
   }
 
   .product-shell-header {
