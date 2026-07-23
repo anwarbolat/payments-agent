@@ -1694,13 +1694,13 @@ body.sage-copilot-canvas-resizing * {
   min-width: 0;
 }
 
-/* Match left nav Winter background — same as the product shell sidebar */
+/* Match Sage black — same as the product shell sidebar / S logo plate */
 .sage-copilot-message-speaker__portrait--copilot {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  background-color: var(--colorsComponentsLeftnavWinterStandardBackground) !important;
-  border-color: var(--colorsComponentsLeftnavWinterStandardBackground) !important;
+  background-color: var(--colorsUtilityYin100, #000000) !important;
+  border-color: var(--colorsUtilityYin100, #000000) !important;
   color: var(--colorsUtilityYang100);
 }
 

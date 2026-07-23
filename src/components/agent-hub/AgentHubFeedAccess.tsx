@@ -57,7 +57,7 @@ export function AgentHubFeedAccess() {
             <Tooltip
               message={connector.tooltip}
               position="top"
-              bgColor="var(--colorsComponentsLeftnavWinterStandardBackground, #00141e)"
+              bgColor="var(--colorsUtilityYin100, #000000)"
               fontColor="var(--colorsComponentsLeftnavWinterStandardContent, #ffffff)"
             >
               <button

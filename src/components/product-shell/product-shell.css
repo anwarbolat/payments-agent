@@ -19,10 +19,10 @@
   color: var(--product-shell-ink);
 }
 
-/* Dark mode — dark grey sidebar + header chrome */
+/* Dark mode — Sage black sidebar + header (matches S logo plate) */
 .product-shell[data-theme="dark"] {
-  /* Sidebar — Leftnav Winter standard background */
-  --product-shell-sidebar-bg: var(--colorsComponentsLeftnavWinterStandardBackground);
+  /* Sidebar — Sage black (colorsUtilityYin100), same as behind the S logo */
+  --product-shell-sidebar-bg: var(--colorsUtilityYin100);
   /* Slightly darker than BackgroundChild (#404040) for hover */
   --product-shell-hover: color-mix(
     in srgb,
@@ -47,8 +47,8 @@
   --product-shell-badge: var(--colorsSemanticCaution500);
   --product-shell-badge-ink: var(--colorsUtilityYang100);
 
-  /* Header — dark grey, one step lighter than sidebar */
-  --product-shell-header-bg: #262626;
+  /* Header — same Sage black as sidebar */
+  --product-shell-header-bg: var(--colorsUtilityYin100);
   --product-shell-header-border: transparent;
   --product-shell-header-divider-left: transparent;
   --product-shell-header-hover: #333333;

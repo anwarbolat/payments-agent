@@ -14,7 +14,7 @@ body {
   height: 100%;
   margin: 0;
   /* Safari 26+ ignores theme-color and tints chrome from body (or a full-width
-     fixed top bar). Match Leftnav Winter (#262626) so docked Safari chrome
+     fixed top bar). Match Sage black (#000000) so docked Safari chrome
      picks up the product nav colour. */
   background-color: #ffffff;
 }
@@ -22,7 +22,7 @@ body {
 @media (prefers-color-scheme: dark) {
   html,
   body {
-    background-color: #262626; /* colorsComponentsLeftnavWinterStandardBackground */
+    background-color: #000000; /* colorsUtilityYin100 — Sage black */
   }
 }
 

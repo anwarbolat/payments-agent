@@ -31,7 +31,7 @@ export function AgentHubConnectors() {
             <Tooltip
               message={`${connector.label} — ${connector.detail}`}
               position="bottom"
-              bgColor="var(--colorsComponentsLeftnavWinterStandardBackground, #00141e)"
+              bgColor="var(--colorsUtilityYin100, #000000)"
               fontColor="var(--colorsComponentsLeftnavWinterStandardContent, #ffffff)"
             >
               <span className="agent-hub-connectors__name">
