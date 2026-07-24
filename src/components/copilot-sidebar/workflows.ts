@@ -246,7 +246,8 @@ export function getInvoiceDiscountValueQuestion(typeOptionId: string): ThreadedC
 
   return {
     id: "discount-value",
-    prompt: "What percentage discount would you like to apply?",
+    prompt:
+      "What percentage discount would you like to apply? In the past you've given a 5% discount to Canny Cakes.",
     options: [
       { id: "pct-5", label: "5%" },
       { id: "pct-10", label: "10%" },
@@ -1166,22 +1167,12 @@ export function buildSeededChatForWorkflow(
       {
         role: "participant",
         speaker: PRIYA_SPEAKER,
-        content: [
-          "Thanks Copilot I've reviewed those checks against the sales and purchase ledgers.",
-          "",
-          "Everything looks consistent. Boxes 1 to 5 add up and boxes 8 and 9 are correctly nil for this period.",
-        ].join("\n"),
-      },
-      {
-        role: "participant",
-        speaker: PRIYA_SPEAKER,
         workflowId: "review-vat-return",
         workflowStepId: "request-vat-approval",
         content: [
-          `Kyle are you happy for me to submit the ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong} VAT return to HMRC and do you approve?`,
-          "",
-          `Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}.`,
-        ].join("\n"),
+          "I've reviewed Copilot's work against the sales and purchase ledgers. Everything looks consistent. Boxes 1 to 5 add up and boxes 8 and 9 are correctly nil for this period.",
+          `@kyle are you happy for me to submit the ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong} VAT return to HMRC and do you approve? Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}.`,
+        ].join(" "),
       },
     ];
 

@@ -173,6 +173,11 @@ export type AgentHubTask = {
   workflowPrompt?: string;
   /** PROTOTYPE: resume Copilot mid-workflow instead of auto-sending the prompt */
   seededWorkflowId?: CopilotWorkflowId;
+  /**
+   * PROTOTYPE: @ mention beside the date — unread (orange) until the task chat is
+   * opened, then read (bold ink); cleared when the conversation moves on.
+   */
+  mentionIndicator?: "unread" | "read";
 };
 
 export type AgentHubTaskSection = {
@@ -228,6 +233,34 @@ export function completeAgentHubTask(
     tasks: section.tasks.map((task) =>
       task.id === taskId && task.status === "attention"
         ? { ...task, status: "completed" }
+        : task,
+    ),
+  }));
+}
+
+export function markAgentHubTaskMentionRead(
+  sections: AgentHubTaskSection[],
+  taskId: string,
+): AgentHubTaskSection[] {
+  return sections.map((section) => ({
+    ...section,
+    tasks: section.tasks.map((task) =>
+      task.id === taskId && task.mentionIndicator === "unread"
+        ? { ...task, mentionIndicator: "read" as const }
+        : task,
+    ),
+  }));
+}
+
+export function clearAgentHubTaskMention(
+  sections: AgentHubTaskSection[],
+  taskId: string,
+): AgentHubTaskSection[] {
+  return sections.map((section) => ({
+    ...section,
+    tasks: section.tasks.map((task) =>
+      task.id === taskId && task.mentionIndicator != null
+        ? { ...task, mentionIndicator: undefined }
         : task,
     ),
   }));
@@ -324,6 +357,9 @@ export function applyAgentHubTaskActivity(
         updated.timestamp = stamp;
         updated.daysAgo = 0;
         updated.lastActivityAt = now.getTime();
+        if (updated.mentionIndicator != null) {
+          updated.mentionIndicator = undefined;
+        }
         taskChanged = true;
       }
 
@@ -605,8 +641,9 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         timestamp: formatDDMMM(mockDaysAgo(1)),
         daysAgo: 1,
         lastMessage:
-          "Kyle are you happy for me to submit this VAT return to HMRC and do you approve?",
+          "@kyle are you happy for me to submit this VAT return to HMRC and do you approve?",
         status: "attention",
+        mentionIndicator: "unread",
         workflowPrompt: `Help me review the VAT return for ${MOCK_VAT_PERIOD_LABEL}`,
         seededWorkflowId: "review-vat-return",
       },

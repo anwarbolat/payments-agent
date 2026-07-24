@@ -56,6 +56,21 @@ export function findPendingEmailDraft(
   return invoiceDocument ? buildInvoiceEmailDraft(invoiceDocument) : null;
 }
 
+/** Persist user edits on the latest email-invoice-draft assistant message */
+export function applyEmailDraftEdits(
+  messages: CopilotMessage[],
+  emailDraft: InvoiceEmailDraft
+): CopilotMessage[] {
+  const draftIndex = findLatestEmailDraftIndex(messages);
+  if (draftIndex === -1) {
+    return messages;
+  }
+
+  return messages.map((message, index) =>
+    index === draftIndex ? { ...message, emailDraft } : message
+  );
+}
+
 export function hasPendingEmailDraft(messages: CopilotMessage[]): boolean {
   const draftIndex = findLatestEmailDraftIndex(messages);
   if (draftIndex === -1) {

@@ -23,10 +23,35 @@ import { QUICK_PICK_SCENARIO_IDS } from "./CopilotQuickPickOverlay";
 import { pickRandom, focusCopilotTextarea } from "./utils";
 import { formatTodayTime } from "../../utils/mockDates";
 import type { ButtonHandle } from "carbon-react/lib/components/button/__next__";
-import type { ActiveWorkflowState, CopilotChatScenario, CopilotMessage, CopilotQuickPickConfig, OpenCanvasIndex } from "./types";
+import type { ActiveWorkflowState, CopilotChatScenario, CopilotMessage, CopilotQuickPickConfig, CopilotSendOptions, OpenCanvasIndex } from "./types";
+import {
+  applyEmailDraftEdits,
+  buildInvoiceEmailDraft,
+  findLatestInvoiceDocument,
+} from "./invoiceEmailDraft";
 
 /** PROTOTYPE: simulated canvas fetch — keep in sync across open paths */
 const CANVAS_LOADING_MS = 2000;
+
+function enrichAssistantPayload(
+  messages: CopilotMessage[],
+  payload: Omit<CopilotMessage, "role">
+): Omit<CopilotMessage, "role"> {
+  if (
+    payload.workflowStepId === "email-invoice-draft" &&
+    !payload.emailDraft
+  ) {
+    const invoice = findLatestInvoiceDocument(messages);
+    if (invoice) {
+      return {
+        ...payload,
+        emailDraft: buildInvoiceEmailDraft(invoice),
+      };
+    }
+  }
+
+  return payload;
+}
 
 export function useCopilotChat(
   chatSidebarOpen: boolean,
@@ -298,7 +323,7 @@ export function useCopilotChat(
     setIsCanvasLoading(false);
   };
 
-  const handleSend = (messageOverride?: string) => {
+  const handleSend = (messageOverride?: string, sendOptions?: CopilotSendOptions) => {
     const fromSuggestion = typeof messageOverride === "string";
     const text = fromSuggestion ? messageOverride : question;
     const trimmed = text.trim();
@@ -318,14 +343,21 @@ export function useCopilotChat(
         ? `Chase invoice ${selectedIds[0]}`
         : `Chase invoices ${selectedIds.join(", ")}`);
 
-    setMessages((prev) => [
-      ...prev,
-      {
-        role: "user",
-        content,
-        ...(attachment ? { attachmentNames: [attachment.name] } : {}),
-      },
-    ]);
+    setMessages((prev) => {
+      const withDraft =
+        sendOptions?.emailDraft != null
+          ? applyEmailDraftEdits(prev, sendOptions.emailDraft)
+          : prev;
+
+      return [
+        ...withDraft,
+        {
+          role: "user",
+          content,
+          ...(attachment ? { attachmentNames: [attachment.name] } : {}),
+        },
+      ];
+    });
     setQuestion("");
     setComposerAttachment(null);
 
@@ -406,7 +438,7 @@ export function useCopilotChat(
 
             const newMessage: CopilotMessage = {
               role: "assistant",
-              ...workflowResult.assistantMessage!,
+              ...enrichAssistantPayload(withSentStatus, workflowResult.assistantMessage!),
             };
             const next = [...withSentStatus, newMessage];
 

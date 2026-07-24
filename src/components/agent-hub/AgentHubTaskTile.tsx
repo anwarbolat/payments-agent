@@ -12,6 +12,7 @@ import {
   type AgentHubTask,
 } from "../../data/agentHubData";
 import ShellIcon from "../product-shell/ShellIcon";
+import { linkifyMessageContent } from "../copilot-sidebar/linkifyMessageContent";
 import { buildSeededChatForWorkflow } from "../copilot-sidebar/workflows";
 
 type AgentHubTaskTileProps = {
@@ -107,23 +108,39 @@ export const AgentHubTaskTile = memo(function AgentHubTaskTile({
               as="p"
               mb={0}
             >
-              {task.lastMessage}
+              {linkifyMessageContent(task.lastMessage)}
             </Typography>
           </span>
         </button>
 
         <span className="agent-hub-task-tile__end">
-          <Typography
-            className="agent-hub-task-tile__timestamp"
-            variant="small"
-            as="span"
-            mb={0}
-          >
-            {timestampLabel}
-          </Typography>
+          {task.mentionIndicator ? (
+            <span
+              className={[
+                "agent-hub-task-tile__mention",
+                task.mentionIndicator === "read"
+                  ? "agent-hub-task-tile__mention--read"
+                  : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              aria-hidden
+            >
+              @
+            </span>
+          ) : null}
+          <span className="agent-hub-task-tile__stamp">
+            <Typography
+              className="agent-hub-task-tile__timestamp"
+              variant="small"
+              as="span"
+              mb={0}
+            >
+              {timestampLabel}
+            </Typography>
 
-          {/* Stacked over the date on hover — icon only, no sibling actions */}
-          <span className="agent-hub-task-tile__menu">
+            {/* Stacked over the date on hover — icon only, no sibling actions */}
+            <span className="agent-hub-task-tile__menu">
             <ActionPopover
               aria-label={`More actions for ${task.title}`}
               rightAlignMenu
@@ -169,6 +186,7 @@ export const AgentHubTaskTile = memo(function AgentHubTaskTile({
                 {menuItemLabel(IconTrash, "Delete")}
               </ActionPopoverItem>
             </ActionPopover>
+          </span>
           </span>
         </span>
       </div>

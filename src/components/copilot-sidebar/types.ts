@@ -151,6 +151,11 @@ export type CopilotMessage = {
   emailDraft?: InvoiceEmailDraft;
 };
 
+/** Optional payload when sending from inline chat actions (e.g. edited email draft) */
+export type CopilotSendOptions = {
+  emailDraft?: InvoiceEmailDraft;
+};
+
 /** Pre-built chat thread when resuming a workflow from Agent Hub or similar entry points */
 export type CopilotChatSeededState = {
   messages: CopilotMessage[];

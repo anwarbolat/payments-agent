@@ -12,7 +12,7 @@ import { CopilotEmailDraftCard } from "./CopilotEmailDraftCard";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import { CopilotQuickPickOverlay } from "./CopilotQuickPickOverlay";
 import { linkifyMessageContent } from "./linkifyMessageContent";
-import type { CopilotChatScenario, CopilotComposerPill, CopilotMessage, CopilotMessageSpeaker, CopilotQuickPickConfig, OpenCanvasIndex } from "./types";
+import type { CopilotChatScenario, CopilotComposerPill, CopilotMessage, CopilotMessageSpeaker, CopilotQuickPickConfig, CopilotSendOptions, OpenCanvasIndex } from "./types";
 import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
 import "./copilot-sidebar.css";
 
@@ -114,7 +114,7 @@ function MessageFollowUpActions({
   msg: CopilotMessage;
   messages: CopilotMessage[];
   messageIndex: number;
-  onSend: (messageOverride?: string) => void;
+  onSend: (messageOverride?: string, sendOptions?: CopilotSendOptions) => void;
 }) {
   if (messages.slice(messageIndex + 1).some((m) => m.role === "user")) {
     return null;
@@ -352,7 +352,7 @@ type CopilotChatMessageListProps = {
   featuredWorkflowPrompts: string[];
   latestOpenBtnRef: RefObject<ButtonHandle>;
   chatScrollRef: RefObject<HTMLDivElement>;
-  onSend: (messageOverride?: string) => void;
+  onSend: (messageOverride?: string, sendOptions?: CopilotSendOptions) => void;
   onChatScroll: () => void;
   onOpenCanvas: (messageIndex: number, canvasTitle?: string) => void;
   chatScenario?: CopilotChatScenario | null;

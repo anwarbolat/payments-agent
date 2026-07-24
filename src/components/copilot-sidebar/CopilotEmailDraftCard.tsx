@@ -9,11 +9,11 @@ import {
   findPendingEmailDraft,
   hasPendingEmailDraft,
 } from "./invoiceEmailDraft";
-import type { CopilotMessage } from "./types";
+import type { CopilotMessage, CopilotSendOptions } from "./types";
 
 type CopilotEmailDraftCardProps = {
   messages: CopilotMessage[];
-  onSend: (messageOverride?: string) => void;
+  onSend: (messageOverride?: string, sendOptions?: CopilotSendOptions) => void;
 };
 
 export function CopilotEmailDraftCard({
@@ -32,7 +32,7 @@ export function CopilotEmailDraftCard({
       setSubject(initialDraft.subject);
       setBody(initialDraft.body);
     }
-  }, [initialDraft]);
+  }, [initialDraft?.subject, initialDraft?.body]);
 
   if (!initialDraft) {
     return null;
@@ -46,7 +46,14 @@ export function CopilotEmailDraftCard({
     if (!canSendEmail) {
       return;
     }
-    onSend(SEND_INVOICE_EMAIL_LABEL);
+
+    onSend(SEND_INVOICE_EMAIL_LABEL, {
+      emailDraft: {
+        ...initialDraft,
+        subject,
+        body,
+      },
+    });
   };
 
   return (

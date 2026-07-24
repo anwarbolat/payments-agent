@@ -2074,6 +2074,11 @@ body.sage-copilot-canvas-resizing * {
   font-weight: var(--fontWeights500, 500);
 }
 
+.sage-copilot-message__user-mention {
+  font-weight: var(--fontWeights600, 600);
+  color: var(--product-shell-badge, var(--colorsSemanticCaution500));
+}
+
 /* Full-bleed document — fills the canvas body edge-to-edge (VAT return) */
 .sage-copilot-invoice-canvas__body--full-bleed {
   padding: 0;

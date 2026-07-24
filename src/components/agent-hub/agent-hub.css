@@ -164,17 +164,16 @@
   --agent-hub-card-gap: var(--spacing150);
   --agent-hub-row-min-height: var(--spacing800);
   /*
-   * Soft Copilot teal wash — matches Ask Sage gradient / insight-card feedback
-   * instead of a grey ink slab on the tinted canvas.
+   * Soft ink wash on task rows — neutral hover on the tinted hub canvas.
    */
   --agent-hub-task-hover: color-mix(
     in srgb,
-    var(--ask-sage-ai-teal, #00b4aa) 5%,
+    var(--colorsUtilityYin090) 2%,
     transparent
   );
   --agent-hub-task-active: color-mix(
     in srgb,
-    var(--ask-sage-ai-teal, #00b4aa) 8%,
+    var(--colorsUtilityYin090) 4%,
     transparent
   );
 
@@ -801,18 +800,40 @@ h2.agent-hub-task-section__title[data-component="typography"] {
   color: var(--colorsUtilityYin065);
 }
 
+.agent-hub-task-tile__preview .sage-copilot-message__user-mention {
+  font-weight: var(--agent-hub-weight-semibold);
+  color: var(--product-shell-badge, var(--colorsSemanticCaution500));
+}
+
 .agent-hub-task-tile__end {
-  /* Date and menu share one cell so swap doesn't change row height or padding */
+  /* @ stays visible; date and menu swap in the stamp cell */
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing050) + var(--spacing050));
+  flex-shrink: 0;
+  color: var(--colorsUtilityYin065);
+}
+
+.agent-hub-task-tile__stamp {
   display: inline-grid;
   align-items: center;
   justify-items: end;
-  flex-shrink: 0;
-  color: var(--colorsUtilityYin065);
 }
 
 .agent-hub-task-tile__timestamp,
 .agent-hub-task-tile__menu {
   grid-area: 1 / 1;
+}
+
+.agent-hub-task-tile__mention {
+  font-size: var(--fontSizes100);
+  line-height: var(--agent-hub-type-caption-leading);
+  font-weight: var(--agent-hub-weight-semibold);
+  color: var(--product-shell-badge, var(--colorsSemanticCaution500));
+}
+
+.agent-hub-task-tile__mention--read {
+  color: var(--colorsUtilityYin090);
 }
 
 .agent-hub-task-tile__timestamp {

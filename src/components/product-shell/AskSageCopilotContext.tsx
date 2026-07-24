@@ -20,6 +20,7 @@ import {
   completeAgentHubTask,
   countAgentHubAttentionTasks,
   createAgentHubTaskFromPrompt,
+  markAgentHubTaskMentionRead,
   toggleAgentHubTaskPin as toggleTaskPinInSections,
   type AgentHubTask,
 } from "../../data/agentHubData";
@@ -206,6 +207,10 @@ export function AskSageCopilotProvider({
       // messages added beyond it bubble the task to the top of Today.
       setActiveTaskId(task.id);
       openTaskBaselineRef.current = seededState ? seededState.messages.length : 0;
+
+      if (task.mentionIndicator === "unread") {
+        setTaskSections((previous) => markAgentHubTaskMentionRead(previous, task.id));
+      }
 
       clearChat();
       setSelectedId(null);

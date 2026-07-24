@@ -618,3 +618,28 @@ html:has(.product-shell__main--ask-sage) body {
     --invoice-canvas-pad-x: var(--global-space-comp-l, 16px);
   }
 }
+
+/* Softer split and section dividers (Major050) — light and dark */
+.ask-sage__task-header {
+  border-bottom-color: var(--colorsUtilityMajor050);
+}
+
+.ask-sage .sage-copilot-invoice-canvas__panel,
+.ask-sage
+  .sage-copilot-invoice-canvas__panel[data-mobile="false"][data-fullscreen="false"][data-chat-position="left"],
+.ask-sage
+  .sage-copilot-invoice-canvas__panel[data-mobile="false"][data-fullscreen="false"][data-chat-position="right"] {
+  border-left-color: var(--colorsUtilityMajor050);
+}
+
+.ask-sage .sage-copilot-invoice-canvas__header {
+  border-bottom-color: var(--colorsUtilityMajor050);
+}
+
+.ask-sage .sage-copilot-getting-started-canvas__panel {
+  border-left-color: var(--colorsUtilityMajor050);
+}
+
+.ask-sage .sage-copilot-invoice-document__info::before {
+  border-top-color: var(--colorsUtilityMajor050);
+}
