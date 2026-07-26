@@ -1350,6 +1350,8 @@ body.sage-copilot-canvas-resizing * {
   border: 1px solid var(--container-standard-border-default, #a3adb5);
   border-radius: var(--global-radius-container-m, 8px);
   overflow: hidden;
+  container-type: inline-size;
+  container-name: invoice-canvas;
 }
 
 .sage-copilot-invoice-canvas__panel[data-mobile="true"] {
@@ -1389,8 +1391,6 @@ body.sage-copilot-canvas-resizing * {
 }
 
 .sage-copilot-invoice-canvas__body {
-  container-type: inline-size;
-  container-name: invoice-canvas;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;

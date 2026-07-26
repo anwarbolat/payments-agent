@@ -614,8 +614,13 @@ html:has(.product-shell__main--ask-sage) body {
 }
 
 @container invoice-canvas (max-width: 640px) {
-  .ask-sage .sage-copilot-invoice-canvas__panel {
+  /* Container is the panel — only descendants can be styled by @container rules */
+  .ask-sage .sage-copilot-invoice-canvas__header {
     --invoice-canvas-pad-x: var(--global-space-comp-l, 16px);
+  }
+
+  .ask-sage .sage-copilot-canvas__header-row {
+    padding-inline: var(--global-space-comp-l, 16px);
   }
 }
 

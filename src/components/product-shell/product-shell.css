@@ -15,7 +15,8 @@
   max-width: 100vw;
   min-height: 100vh;
   overflow-x: visible;
-  background: var(--product-shell-surface);
+  /* Match header/sidebar chrome — white lives in .product-shell__panel only */
+  background: var(--product-shell-header-bg);
   color: var(--product-shell-ink);
 }
 
@@ -130,6 +131,10 @@
   position: relative;
   z-index: 1;
   box-sizing: border-box;
+}
+
+/* Animate only for focus mode — avoid width/margin transitions during manual resize */
+.product-shell--focus .product-shell__column {
   transition:
     width var(--copilot-nav-dur) var(--copilot-nav-ease),
     max-width var(--copilot-nav-dur) var(--copilot-nav-ease),
@@ -1614,6 +1619,7 @@
   .product-shell-sidebar__view--product,
   .product-shell-sidebar__copilot-logo,
   .product-shell-header,
+  .product-shell__column,
   .product-shell__main,
   .product-shell__main--ask-sage {
     transition: none;
