@@ -12,3 +12,10 @@ export function formatTimeOfDayGreeting(firstName: string, date: Date = new Date
   const period = getTimeOfDayPeriod(date);
   return `Good ${period}, ${firstName}!`;
 }
+
+/** For you workflow pod — e.g. Morning admin / Afternoon admin / Evening admin */
+export function formatTimeOfDayAdminPodTitle(date: Date = new Date()): string {
+  const period = getTimeOfDayPeriod(date);
+  const label = period.charAt(0).toUpperCase() + period.slice(1);
+  return `${label} admin`;
+}

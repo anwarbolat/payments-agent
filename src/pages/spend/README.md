@@ -58,6 +58,9 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-07-27 — UIFork: renamed Business feed **v3** to **v2** (v1 baseline + v2 feed with skills composer); localStorage `v3` migrates to `v2` automatically.
+- 2026-07-27 — Business feed v2: Create quick action opens slash skills (`/create-invoice`, `/create-quote`, `/create-estimate`) with hover preview and click to prefill the ask box.
+- 2026-07-27 — Business feed v3: subtle quick-action chips under Copilot ask box (Create, Report, Chase, Reconcile, Pay).
 - 2026-07-27 — Business feed Copilot: opening a seeded thread (e.g. Morning admin) scrolls to the latest message; scroll up to read history.
 - 2026-07-27 — Business feed v3: top Latest activity time (Morning admin workflow) is always two minutes before the feed opened, formatted as clock time.
 - 2026-07-27 — Business feed v1: removed completed “Quote SQ-1184 sent to Belmont Kitchens” tile (kept on v3 Latest activity).
@@ -65,6 +68,13 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 - 2026-07-27 — Business feed v3 polish: activity row hover/focus green underline, matched section headings, tighter For you rhythm.
 - 2026-07-27 — Business feed v3: Latest activity rail excludes tasks that duplicate For you priority pods (VAT threshold, Anderton Fuels hold, submitted VAT return); shows other completed history instead.
 - 2026-07-27 — Business feed v3: Copilot ask box opens at two lines with inline actions (no bottom action footer); composer drawer grab handle hidden.
+- 2026-07-27 — Business feed v2/v3: Today’s priorities workflow pod title follows time of day (Morning / Afternoon / Evening admin), aligned with the page greeting.
+- 2026-07-27 — Business feed v2: centred layout max width matches v3 (~1267px).
+- 2026-07-27 — Business feed v2: restored centred ~1152px layout and soft Copilot gradient wash (UIFork v2 only; v3 stays flat grey).
+- 2026-07-27 — Business feed v2: dropped `ask-sage--feed-v3` hook and default Copilot composer so v3-only layout/CSS no longer applies under UIFork v2.
+- 2026-07-27 — Business feed v3: centred layout max width increased 10% (~1267px, was ~1152px).
+- 2026-07-27 — Business feed v3: structural borders use `colorsUtilityMajor075` (pods, task rows, composer, Latest activity rail).
+- 2026-07-27 — Business feed v3: removed Copilot AI gradient wash; page canvas matches v2 flat grey with solid white feed cards.
 - 2026-07-27 — Business feed v3: page canvas uses the same soft Copilot AI gradient wash as v1 (replacing the flat white canvas).
 - 2026-07-27 — Business feed v3: Latest activity sits in a top-aligned right column beside the greeting and main feed (two-column layout from the header down).
 - 2026-07-27 — Business feed v3: centred layout max width reduced 10% (~1152px).

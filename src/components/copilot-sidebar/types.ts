@@ -199,6 +199,8 @@ export type CopilotChatComposerProps = {
   onRemoveComposerPill?: (pillId: string) => void;
   /** Keep send as an enabled primary control when the field is empty (Enter still requires text). */
   sendAlwaysEnabled?: boolean;
+  /** Increment to focus the field and place the caret at the end (after the value has updated). */
+  focusAtEndRequest?: number;
 };
 
 export type CopilotSidebarsProps = {

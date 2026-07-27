@@ -641,7 +641,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
       },
       {
         id: "task-v3-morning-admin-activity",
-        title: "Morning admin workflow",
+        title: "Admin workflow",
         // Static fallback — Latest activity rail overrides to 2 min before feed load
         timestamp: formatClockTime(17, 2),
         daysAgo: 0,

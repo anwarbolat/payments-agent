@@ -16,7 +16,7 @@ import {
 } from "../../data/agentHubPriorityPodData";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { PRODUCT_SHELL_USER } from "../../data/productShellNav";
-import { formatTimeOfDayGreeting } from "../../utils/timeOfDayGreeting";
+import { formatTimeOfDayAdminPodTitle, formatTimeOfDayGreeting } from "../../utils/timeOfDayGreeting";
 import { formatClockTime } from "../../utils/mockDates";
 import {
   collapseAgentHubFeedSections,
@@ -79,6 +79,14 @@ export default function BusinessFeed() {
     return formatTimeOfDayGreeting(firstName);
   }, []);
 
+  const morningAdminPod = useMemo(
+    () => ({
+      ...AGENT_HUB_PRIORITY_POD_V3_MORNING,
+      title: formatTimeOfDayAdminPodTitle(),
+    }),
+    [],
+  );
+
   const payingSuppliersTask = useMemo(
     () =>
       taskSections.flatMap((section) => section.tasks).find((task) => task.id === "task-paying-suppliers"),
@@ -91,7 +99,7 @@ export default function BusinessFeed() {
   );
 
   const startMorningAdminWorkflow = () => {
-    const pod = AGENT_HUB_PRIORITY_POD_V3_MORNING;
+    const pod = morningAdminPod;
     startAgentHubTask({
       id: pod.id ?? "v3-morning-admin",
       title: pod.title,
@@ -114,7 +122,7 @@ export default function BusinessFeed() {
       <AgentHubPriorityPod
         titleAs="h3"
         showActionsMenu
-        pod={AGENT_HUB_PRIORITY_POD_V3_MORNING}
+        pod={morningAdminPod}
         onContinue={startMorningAdminWorkflow}
       />
       <AgentHubPriorityPod

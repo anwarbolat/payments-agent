@@ -708,14 +708,11 @@ html:has(.product-shell__main--ask-sage) body {
   border-bottom-color: var(--colorsUtilityMajor050);
 }
 
-/* Business feed v3 — very soft Copilot wash (same motion as v1, ~quarter of v1 tint strength) */
-.ask-sage--feed-v3 {
+/* Business feed v2 (UIFork v2 only) — centred layout + soft Copilot wash; v3 uses flat grey below */
+.ask-sage--feed-v2:not(.ask-sage--feed-v3) {
   animation: ask-sage-wash-drift 22s ease-in-out infinite;
   color-scheme: light;
   background: var(--ask-sage-surface);
-  /* Priority pod eyebrow pill — design-spec hex (Today’s priorities) */
-  --agent-hub-priority-pill-bg: #f6f8ff;
-  --agent-hub-priority-pill-stroke: #2f6fbd;
   --ask-sage-ai-wash-layers:
     radial-gradient(
       ellipse 90% 55% at var(--ask-sage-wash-a-x) var(--ask-sage-wash-a-y),
@@ -736,19 +733,101 @@ html:has(.product-shell__main--ask-sage) body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ask-sage--feed-v3 {
+  .ask-sage--feed-v2:not(.ask-sage--feed-v3) {
     animation: none;
   }
 }
 
-.product-shell__main--ask-sage .ask-sage--feed-v3,
-.product-shell__main--ask-sage .ask-sage--feed-v3 .ask-sage__workspace {
+.product-shell__main--ask-sage .ask-sage--feed-v2:not(.ask-sage--feed-v3),
+.product-shell__main--ask-sage .ask-sage--feed-v2:not(.ask-sage--feed-v3) .ask-sage__workspace {
   background: transparent;
 }
 
-.ask-sage--feed-v3 .ask-sage__hub {
+.ask-sage--feed-v2:not(.ask-sage--feed-v3) .ask-sage__hub {
   background-color: var(--ask-sage-ai-wash-base);
   background-image: var(--ask-sage-ai-wash-layers);
+}
+
+.ask-sage--feed-v2:not(.ask-sage--feed-v3) .agent-hub-feed-sticky-chrome {
+  background-color: var(--ask-sage-ai-wash-base);
+  background-image: var(--ask-sage-ai-wash-layers);
+}
+
+.ask-sage--feed-v2:not(.ask-sage--feed-v3) .agent-hub-composer--stuck {
+  background-color: var(--ask-sage-ai-wash-base);
+  background-image: var(--ask-sage-ai-wash-layers);
+  background-size: auto;
+}
+
+.ask-sage--feed-v2:not(.ask-sage--feed-v3) .agent-hub-page--feed-tabs {
+  --agent-hub-feed-layout-width: 100%;
+  --agent-hub-feed-v2-layout-max: calc(1280px * 0.9 * 1.1);
+  --agent-hub-page-max-width: var(--agent-hub-feed-v2-layout-max);
+  width: 100%;
+  max-width: min(var(--agent-hub-feed-v2-layout-max), 100%);
+  margin-inline: auto;
+  background: transparent;
+}
+
+@media (max-width: 900px) {
+  .ask-sage--feed-v2:not(.ask-sage--feed-v3) .agent-hub-page--feed-tabs {
+    max-width: 100%;
+  }
+}
+
+@media (min-width: 1025px) {
+  .ask-sage--feed-v2:not(.ask-sage--feed-v3) .agent-hub-page__columns {
+    align-items: start;
+  }
+
+  .ask-sage--feed-v2:not(.ask-sage--feed-v3) .agent-hub-page__aside {
+    position: sticky;
+    top: var(--spacing200);
+    align-self: start;
+    z-index: 2;
+    max-height: calc(100vh - var(--spacing400));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@supports (height: 1cqh) {
+  @media (min-width: 1025px) {
+    .ask-sage--feed-v2:not(.ask-sage--feed-v3) .ask-sage__hub .agent-hub-page__aside {
+      max-height: calc(100cqh - var(--spacing400));
+    }
+  }
+}
+
+/* Business feed v3 — flat canvas (inherits ask-sage--feed-v2 grey); v3-only tokens below */
+.ask-sage--feed-v3 {
+  /* Priority pod eyebrow pill — design-spec hex (Today’s priorities) */
+  --agent-hub-priority-pill-bg: #f6f8ff;
+  --agent-hub-priority-pill-stroke: #2f6fbd;
+  --agent-hub-feed-v3-stroke: var(--colorsUtilityMajor075);
+}
+
+/* v3 — structural borders use Major075 (v2 feed uses Major050) */
+.ask-sage--feed-v3 .agent-hub-page {
+  --agent-hub-surface-border: var(--borderWidth100) solid var(--agent-hub-feed-v3-stroke);
+}
+
+.ask-sage--feed-v3 .agent-hub-priority-pod {
+  border-color: var(--agent-hub-feed-v3-stroke);
+}
+
+.ask-sage--feed-v3 .agent-hub-task-section--pin .agent-hub-task-tile,
+.ask-sage--feed-v3 .agent-hub-task-section--today .agent-hub-task-tile,
+.ask-sage--feed-v3 .agent-hub-task-section--yesterday .agent-hub-task-tile,
+.ask-sage--feed-v3 .agent-hub-task-section--last-week .agent-hub-task-tile,
+.ask-sage--feed-v3 .agent-hub-task-section--this-month .agent-hub-task-tile,
+.ask-sage--feed-v3 .agent-hub-task-section--last-month .agent-hub-task-tile,
+.ask-sage--feed-v3 .agent-hub-task-section--inbox .agent-hub-task-tile,
+.ask-sage--feed-v3 .agent-hub-task-section--requires-attention .agent-hub-task-tile,
+.ask-sage--feed-v3 .agent-hub-task-section--completed .agent-hub-task-tile,
+.ask-sage--feed-v3 .agent-hub-task-section--feed-stream .agent-hub-task-tile {
+  border-top-color: var(--agent-hub-feed-v3-stroke);
+  border-bottom-color: var(--agent-hub-feed-v3-stroke);
 }
 
 .ask-sage--feed-v3 .agent-hub-composer--scroll-with-page,
@@ -758,6 +837,7 @@ html:has(.product-shell__main--ask-sage) body {
   z-index: auto;
   margin-top: 0;
   padding-bottom: 0;
+  gap: var(--spacing150);
   background: transparent;
   background-image: none;
 }
@@ -770,14 +850,6 @@ html:has(.product-shell__main--ask-sage) body {
     margin-inline: 0;
     padding-inline: 0;
   }
-}
-
-.ask-sage--feed-v3 .agent-hub-feed-sticky-chrome {
-  background: transparent;
-}
-
-.ask-sage--feed-v3 .agent-hub-page--feed-tabs {
-  background: transparent;
 }
 
 /* Greeting → ask box: 24px tighter than default primary column gap */
@@ -805,6 +877,7 @@ html:has(.product-shell__main--ask-sage) body {
 .ask-sage--feed-v3 .agent-hub-feed-section__header {
   margin-top: var(--spacing200);
   margin-bottom: var(--spacing200);
+  padding-inline: 0;
 }
 
 .ask-sage--feed-v3 .agent-hub-work-column:has(.agent-hub-feed-section__header) .agent-hub-tasks {
@@ -814,7 +887,7 @@ html:has(.product-shell__main--ask-sage) body {
 /* Business feed v3 — centred dashboard wrapper (main + Latest activity), GitHub-style */
 .ask-sage--feed-v3 .agent-hub-page--feed-tabs {
   --agent-hub-feed-layout-width: 100%;
-  --agent-hub-feed-v3-layout-max: calc(1280px * 0.9);
+  --agent-hub-feed-v3-layout-max: calc(1280px * 0.9 * 1.1);
   --agent-hub-page-max-width: var(--agent-hub-feed-v3-layout-max);
   width: 100%;
   max-width: min(var(--agent-hub-feed-v3-layout-max), 100%);
@@ -856,11 +929,18 @@ html:has(.product-shell__main--ask-sage) body {
   display: none;
 }
 
-/* v3 side cards — frosted panel (40% white) on gradient canvas; Major050 border */
+/* v3 side cards — solid panels on flat grey canvas */
 .ask-sage--feed-v3 .agent-hub-activity-panel,
 .ask-sage--feed-v3 .agent-hub-priority-pod {
-  background: color-mix(in srgb, var(--colorsUtilityYang100) 40%, transparent);
-  border-color: var(--colorsUtilityMajor050);
+  background: var(--colorsUtilityYang100);
+}
+
+.ask-sage--feed-v3 .agent-hub-activity-panel {
+  border-color: var(--agent-hub-feed-v3-stroke);
+}
+
+.ask-sage--feed-v3 .agent-hub-activity-panel__timeline::before {
+  background: var(--agent-hub-feed-v3-stroke);
 }
 
 .ask-sage--feed-v3 .agent-hub-priority-pod [data-role="agent-hub-priority-pill"][data-component="pill"] {
@@ -899,6 +979,7 @@ html:has(.product-shell__main--ask-sage) body {
 
 /* Flat composer — no drop shadow; keep Carbon focus ring when focused */
 .ask-sage--feed-v3 .sage-copilot-chat-composer {
+  border-color: var(--agent-hub-feed-v3-stroke);
   box-shadow:
     0 0 0 2px transparent,
     0 0 0 4px transparent;
@@ -944,7 +1025,7 @@ html:has(.product-shell__main--ask-sage) body {
   flex: none;
   min-width: 0;
   align-self: stretch;
-  padding-inline-start: 0;
+  padding-inline-start: var(--spacing100);
 }
 
 .ask-sage--feed-v3
@@ -965,6 +1046,75 @@ html:has(.product-shell__main--ask-sage) body {
   grid-row: 2;
   flex-shrink: 0;
   align-self: end;
+}
+
+/* v3 — GitHub-style subtle action chips under the ask box */
+.ask-sage--feed-v3 .agent-hub-composer-quick-actions {
+  margin-top: 0;
+  justify-content: center;
+  align-items: center;
+}
+
+.ask-sage--feed-v3 .agent-hub-composer-quick-actions__button[data-component="button"] {
+  border-radius: var(--borderRadius400);
+  border: var(--borderWidth100) solid var(--agent-hub-feed-v3-stroke);
+  background-color: var(--colorsUtilityYang100);
+}
+
+.ask-sage--feed-v3 .agent-hub-composer-quick-actions__button[data-component="button"]:hover {
+  background-color: var(--colorsUtilityMajor010);
+}
+
+.ask-sage--feed-v3 .agent-hub-composer-quick-actions__button[aria-pressed="true"][data-component="button"] {
+  background-color: var(--colorsUtilityMajor010);
+  border-color: var(--colorsUtilityMajor075);
+}
+
+/* Create flow — gap from ask box to portaled skills menu */
+.ask-sage--feed-v3 .agent-hub-composer--create-skills-open {
+  --agent-hub-create-skills-menu-gap: var(--spacing050);
+}
+
+/* Create flow — GitHub-style skill list card + action-blue ask box */
+.ask-sage--feed-v3 .agent-hub-composer--create-skills-open .sage-copilot-chat-composer {
+  border-color: var(--colorsActionMajor500);
+  border-width: var(--borderWidth200);
+}
+
+.ask-sage--feed-v3 .agent-hub-composer--skill-preview .sage-copilot-chat-composer textarea {
+  color: var(--colorsActionMajor500);
+}
+
+.ask-sage--feed-v3 .agent-hub-composer-skills-panel {
+  border: var(--borderWidth100) solid var(--agent-hub-feed-v3-stroke);
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityYang100);
+  box-shadow: 0 var(--spacing025) var(--spacing100) color-mix(in srgb, var(--colorsUtilityYin100) 8%, transparent);
+  overflow: hidden;
+  max-height: min(60vh, calc(100vh - var(--spacing800)));
+  overflow-y: auto;
+}
+
+.ask-sage--feed-v3 .agent-hub-composer--create-skills-open .agent-hub-composer-quick-actions {
+  pointer-events: none;
+}
+
+.ask-sage--feed-v3 .agent-hub-composer-skills__slash {
+  color: var(--colorsUtilityYin055);
+}
+
+.ask-sage--feed-v3 .agent-hub-composer-skills__description {
+  color: var(--colorsUtilityYin090);
+}
+
+.ask-sage--feed-v3 .agent-hub-composer-skills__row--highlighted,
+.ask-sage--feed-v3 .agent-hub-composer-skills__row:hover {
+  background: var(--colorsUtilityMajor010);
+}
+
+.ask-sage--feed-v3 .agent-hub-composer-skills__row--highlighted .agent-hub-composer-skills__slash,
+.ask-sage--feed-v3 .agent-hub-composer-skills__row:hover .agent-hub-composer-skills__slash {
+  color: var(--colorsUtilityYin065);
 }
 
 /* Business feed v2 — hub loading skeleton (Carbon Preview) */
@@ -998,6 +1148,7 @@ html:has(.product-shell__main--ask-sage) body {
 .ask-sage--feed-v3 .agent-hub-feed-v3-skeleton__composer-grid [data-component="preview"]:first-child {
   grid-column: 1 / -1;
   grid-row: 1;
+  padding-inline-start: var(--spacing100);
 }
 
 .ask-sage--feed-v3 .agent-hub-feed-v3-skeleton__composer-grid [data-component="preview"]:nth-child(2) {
@@ -1013,7 +1164,7 @@ html:has(.product-shell__main--ask-sage) body {
 .ask-sage--feed-v3 .agent-hub-feed-v3-skeleton__pod {
   pointer-events: none;
   background: color-mix(in srgb, var(--colorsUtilityYang100) 40%, transparent);
-  border-color: var(--colorsUtilityMajor050);
+  border-color: var(--agent-hub-feed-v3-stroke);
   animation: agent-hub-feed-v3-skeleton-rise 520ms cubic-bezier(0.25, 1, 0.5, 1) both;
 }
 
@@ -1085,7 +1236,7 @@ html:has(.product-shell__main--ask-sage) body {
 .ask-sage--feed-v3 .agent-hub-feed-v3-skeleton__activity {
   pointer-events: none;
   background: color-mix(in srgb, var(--colorsUtilityYang100) 40%, transparent);
-  border-color: var(--colorsUtilityMajor050);
+  border-color: var(--agent-hub-feed-v3-stroke);
   animation: agent-hub-feed-v3-skeleton-rise 520ms cubic-bezier(0.25, 1, 0.5, 1) 120ms both;
 }
 

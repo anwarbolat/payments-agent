@@ -1,0 +1,51 @@
+import type { AgentHubComposerSkill } from "../../data/agentHubComposerSkills";
+
+type AgentHubComposerSkillsProps = {
+  skills: AgentHubComposerSkill[];
+  listAriaLabel?: string;
+  highlightedSkillId?: string | null;
+  onHoverSkill: (skill: AgentHubComposerSkill | null) => void;
+  onSelectSkill: (skill: AgentHubComposerSkill) => void;
+};
+
+/** v3 — slash-command skill list under the ask box (GitHub-style quick actions). */
+export function AgentHubComposerSkills({
+  skills,
+  listAriaLabel = "Copilot skills",
+  highlightedSkillId,
+  onHoverSkill,
+  onSelectSkill,
+}: AgentHubComposerSkillsProps) {
+  return (
+    <div className="agent-hub-composer-skills-panel">
+      <ul
+        className="agent-hub-composer-skills__list"
+        role="listbox"
+        aria-label={listAriaLabel}
+        onMouseLeave={() => onHoverSkill(null)}
+      >
+        {skills.map((skill) => {
+          const isHighlighted = highlightedSkillId === skill.id;
+
+          return (
+            <li key={skill.id} className="agent-hub-composer-skills__item" role="presentation">
+              <button
+                type="button"
+                role="option"
+                aria-selected={isHighlighted}
+                className={`agent-hub-composer-skills__row${
+                  isHighlighted ? " agent-hub-composer-skills__row--highlighted" : ""
+                }`}
+                onMouseEnter={() => onHoverSkill(skill)}
+                onClick={() => onSelectSkill(skill)}
+              >
+                <span className="agent-hub-composer-skills__slash">{skill.slash}</span>
+                <span className="agent-hub-composer-skills__description">{skill.description}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

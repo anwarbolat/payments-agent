@@ -469,6 +469,126 @@
   background: transparent;
 }
 
+/* v3 — intent chips under the Copilot ask box */
+.agent-hub-composer-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing100);
+  width: 100%;
+  min-width: 0;
+}
+
+.agent-hub-composer-quick-actions__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+  white-space: nowrap;
+}
+
+.agent-hub-composer-skills-panel {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: var(--borderWidth100) solid var(--agent-hub-feed-v3-stroke, var(--colorsUtilityMajor075));
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityYang100);
+  box-shadow: 0 var(--spacing025) var(--spacing100)
+    color-mix(in srgb, var(--colorsUtilityYin100) 8%, transparent);
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: min(60vh, calc(100vh - var(--spacing800)));
+}
+
+.agent-hub-composer-skills__slash {
+  flex: 0 0 auto;
+  font-family: var(--fontFamiliesMono, ui-monospace, monospace);
+  font-size: var(--fontSizes100);
+  line-height: var(--lineHeights200);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--colorsUtilityYin055);
+}
+
+.agent-hub-composer-skills__description {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--fontSizes100);
+  line-height: var(--lineHeights200);
+  overflow-wrap: anywhere;
+  color: var(--colorsUtilityYin090);
+}
+
+.agent-hub-composer-skills__row--highlighted,
+.agent-hub-composer-skills__row:hover {
+  background: var(--colorsUtilityMajor010);
+}
+
+.agent-hub-composer-skills__row--highlighted .agent-hub-composer-skills__slash,
+.agent-hub-composer-skills__row:hover .agent-hub-composer-skills__slash {
+  color: var(--colorsUtilityYin065);
+}
+
+.agent-hub-composer__quick-actions-layer {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  isolation: isolate;
+}
+
+/* Portaled create-skills menu — stacks above hub scroll content (For you, etc.) */
+.agent-hub-composer-skills-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.agent-hub-composer-skills-portal {
+  position: fixed;
+  z-index: 1;
+  pointer-events: auto;
+  box-sizing: border-box;
+}
+
+.agent-hub-composer-skills__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent-hub-composer-skills__item {
+  margin: 0;
+  padding: 0;
+}
+
+.agent-hub-composer-skills__row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing200);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--spacing200) var(--spacing300);
+  border: none;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.agent-hub-composer-skills__row:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: var(--focus-shadow-default);
+  z-index: 1;
+  position: relative;
+}
+
 /* Connectors feeding the inbox — quiet meta under the ask box */
 .agent-hub-connectors {
   display: flex;

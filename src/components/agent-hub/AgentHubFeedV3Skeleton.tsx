@@ -6,6 +6,7 @@ import {
   AGENT_HUB_PRIORITY_POD_V3_VAT_THRESHOLD,
   type AgentHubPriorityPod,
 } from "../../data/agentHubPriorityPodData";
+import { formatTimeOfDayAdminPodTitle } from "../../utils/timeOfDayGreeting";
 
 /** Rough text preview width from copy length (keeps skeleton aligned with loaded content). */
 function previewWidthForText(text: string, minPx = 72, maxPx = 420): string {
@@ -107,6 +108,11 @@ function AgentHubPriorityPodSkeleton({ pod }: AgentHubPriorityPodSkeletonProps) 
 
 /** For you priority pods — deferred load on Business feed v2 */
 export function AgentHubFeedForYouSkeleton() {
+  const morningAdminPod: AgentHubPriorityPod = {
+    ...AGENT_HUB_PRIORITY_POD_V3_MORNING,
+    title: formatTimeOfDayAdminPodTitle(),
+  };
+
   return (
     <div
       className="agent-hub-feed-v3-skeleton__for-you"
@@ -115,7 +121,7 @@ export function AgentHubFeedForYouSkeleton() {
       aria-busy="true"
       aria-label="Loading For you recommendations"
     >
-      <AgentHubPriorityPodSkeleton pod={AGENT_HUB_PRIORITY_POD_V3_MORNING} />
+      <AgentHubPriorityPodSkeleton pod={morningAdminPod} />
       <AgentHubPriorityPodSkeleton pod={AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK} />
       <AgentHubPriorityPodSkeleton pod={AGENT_HUB_PRIORITY_POD_V3_VAT_THRESHOLD} />
     </div>

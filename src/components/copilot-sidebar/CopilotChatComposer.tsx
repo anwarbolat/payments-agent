@@ -3,6 +3,8 @@ import {
   useRef,
   useCallback,
   useState,
+  useEffect,
+  type FocusEvent,
   type KeyboardEvent,
 } from "react";
 import Box from "carbon-react/lib/components/box";
@@ -47,9 +49,12 @@ export function CopilotChatComposer({
   composerPills = [],
   onRemoveComposerPill,
   sendAlwaysEnabled = false,
+  focusAtEndRequest = 0,
 }: CopilotChatComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  /** Carbon legacy Input selects all on focus when the caret is at the end — override after that runs. */
+  const caretAtEndAfterFocusRef = useRef(false);
   const isLarge = composerSize === "large";
   const usesMultilineLayout = defaultMultilineLayout || isLarge;
   const inlineMultilineActions =
@@ -144,6 +149,58 @@ export function CopilotChatComposer({
     multilineSectionMaxPx,
     composerPills.length,
   ]);
+
+  useLayoutEffect(() => {
+    if (!focusAtEndRequest) return;
+
+    caretAtEndAfterFocusRef.current = true;
+    const el = textareaRef.current;
+    if (!el) return;
+
+    try {
+      el.focus({ preventScroll: true });
+    } catch {
+      el.focus();
+    }
+  }, [focusAtEndRequest]);
+
+  useEffect(() => {
+    if (!focusAtEndRequest) return;
+
+    const el = textareaRef.current;
+    if (!el) return;
+
+    const placeCaretAtEnd = () => {
+      const end = el.value.length;
+      el.setSelectionRange(end, end);
+    };
+
+    // Runs after Carbon's focus handler (setTimeout 0) which selects all when caret was at end.
+    const t1 = window.setTimeout(placeCaretAtEnd, 1);
+    const t2 = window.setTimeout(() => {
+      placeCaretAtEnd();
+      caretAtEndAfterFocusRef.current = false;
+    }, 4);
+
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [focusAtEndRequest]);
+
+  const handleTextareaFocus = useCallback((_event: FocusEvent<HTMLInputElement>) => {
+    if (!caretAtEndAfterFocusRef.current) return;
+
+    const el = textareaRef.current;
+    if (!el) return;
+    const placeCaretAtEnd = () => {
+      const end = el.value.length;
+      el.setSelectionRange(end, end);
+    };
+
+    placeCaretAtEnd();
+    window.setTimeout(placeCaretAtEnd, 1);
+  }, []);
 
   const hasPills = composerPills.length > 0;
 
@@ -307,6 +364,7 @@ export function CopilotChatComposer({
                     aria-labelledby={ariaLabelledBy}
                     value={question}
                     onChange={(e) => setQuestion(e.target.value)}
+                    onFocus={handleTextareaFocus}
                     onKeyDown={handleKeyDown}
                     placeholder={placeholder}
                     rows={1}

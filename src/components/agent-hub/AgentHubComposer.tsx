@@ -1,9 +1,52 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { SidebarContext } from "../../context/SidebarContext";
 import { CopilotChatComposer } from "../copilot-sidebar/CopilotChatComposer";
 import { AGENT_HUB_COMPOSER_TEXTAREA_ID } from "../copilot-sidebar/constants";
+import type { AgentHubComposerQuickAction } from "../../data/agentHubComposerQuickActions";
+import {
+  AGENT_HUB_COMPOSER_SKILLS_BY_QUICK_ACTION,
+  getAgentHubComposerSkillPickerListLabel,
+  getAgentHubComposerSkillsForQuickAction,
+  type AgentHubComposerSkill,
+} from "../../data/agentHubComposerSkills";
+import { AgentHubComposerQuickActions } from "./AgentHubComposerQuickActions";
+import { AgentHubComposerSkills } from "./AgentHubComposerSkills";
 
 const AGENT_HUB_COMPOSER_ARIA_LABEL = "Ask Sage Copilot a question or request a task";
+
+function getCreateSkillsMenuGapPx(root: HTMLElement): number {
+  const raw = getComputedStyle(root)
+    .getPropertyValue("--agent-hub-create-skills-menu-gap")
+    .trim();
+  const parsed = parseFloat(raw);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 4;
+}
+
+function getComposerTextarea(): HTMLTextAreaElement | null {
+  const byId = document.getElementById(AGENT_HUB_COMPOSER_TEXTAREA_ID);
+  if (byId instanceof HTMLTextAreaElement) return byId;
+  if (byId instanceof HTMLElement) {
+    const nested = byId.querySelector("textarea");
+    if (nested instanceof HTMLTextAreaElement) return nested;
+  }
+  return null;
+}
+
+function findComposerSkillById(skillId: string | null): AgentHubComposerSkill | undefined {
+  if (!skillId) return undefined;
+  for (const skills of Object.values(AGENT_HUB_COMPOSER_SKILLS_BY_QUICK_ACTION)) {
+    const match = skills.find((skill) => skill.id === skillId);
+    if (match) return match;
+  }
+  return undefined;
+}
+
+type SkillsPanelRect = {
+  top: number;
+  left: number;
+  width: number;
+};
 
 type AgentHubComposerProps = {
   onSend?: (prompt: string) => void;
@@ -15,8 +58,32 @@ export function AgentHubComposer({ onSend, variant = "default" }: AgentHubCompos
   const [taskPrompt, setTaskPrompt] = useState("");
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
   const [isStuck, setIsStuck] = useState(false);
+  const [openSkillPickerActionId, setOpenSkillPickerActionId] = useState<string | null>(null);
+  const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
+  const [previewSkillId, setPreviewSkillId] = useState<string | null>(null);
+  const promptBeforeSkillPreviewRef = useRef("");
+  const promptWhenSkillPickerOpenedRef = useRef("");
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const composerRootRef = useRef<HTMLDivElement>(null);
+  const quickActionsLayerRef = useRef<HTMLDivElement>(null);
+  const skillsOverlayRef = useRef<HTMLDivElement>(null);
+  const [focusAtEndRequest, setFocusAtEndRequest] = useState(0);
+  const [skillsPanelRect, setSkillsPanelRect] = useState<SkillsPanelRect | null>(null);
   const { setOpen, setSidebarMode, setChatScenario } = useContext(SidebarContext);
+
+  const skillPickerOpen = openSkillPickerActionId !== null;
+
+  const activeSkillPickerSkills = useMemo(
+    () =>
+      openSkillPickerActionId
+        ? getAgentHubComposerSkillsForQuickAction(openSkillPickerActionId)
+        : [],
+    [openSkillPickerActionId],
+  );
+
+  const activeSkillPickerListLabel = openSkillPickerActionId
+    ? getAgentHubComposerSkillPickerListLabel(openSkillPickerActionId)
+    : "Copilot skills";
 
   // PROTOTYPE: detect sticky state so we only paint the AI wash while stuck —
   // when free-scrolling, stay transparent so the page wash shows through seamlessly.
@@ -40,6 +107,137 @@ export function AgentHubComposer({ onSend, variant = "default" }: AgentHubCompos
 
   const isFeedV3Composer = variant === "feed-v3";
 
+  const closeSkillPicker = useCallback(() => {
+    setOpenSkillPickerActionId(null);
+    setSelectedSkillId(null);
+    setPreviewSkillId(null);
+    setTaskPrompt(promptWhenSkillPickerOpenedRef.current);
+  }, []);
+
+  const dismissSkillPickerPanel = useCallback(() => {
+    setOpenSkillPickerActionId(null);
+    setPreviewSkillId(null);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!isFeedV3Composer || !skillPickerOpen) {
+      setSkillsPanelRect(null);
+      return;
+    }
+
+    const updateSkillsPanelRect = () => {
+      const root = composerRootRef.current;
+      const layer = quickActionsLayerRef.current;
+      const composerField = root?.querySelector(".sage-copilot-chat-composer");
+      if (!root || !layer || !(composerField instanceof HTMLElement)) return;
+
+      const layerRect = layer.getBoundingClientRect();
+      const composerRect = composerField.getBoundingClientRect();
+      const menuGapPx = getCreateSkillsMenuGapPx(root);
+
+      setSkillsPanelRect({
+        top: composerRect.bottom + menuGapPx,
+        left: layerRect.left,
+        width: layerRect.width,
+      });
+    };
+
+    updateSkillsPanelRect();
+    const hub = composerRootRef.current?.closest(".ask-sage__hub");
+    hub?.addEventListener("scroll", updateSkillsPanelRect, { passive: true });
+    window.addEventListener("resize", updateSkillsPanelRect);
+    window.addEventListener("scroll", updateSkillsPanelRect, true);
+
+    return () => {
+      hub?.removeEventListener("scroll", updateSkillsPanelRect);
+      window.removeEventListener("resize", updateSkillsPanelRect);
+      window.removeEventListener("scroll", updateSkillsPanelRect, true);
+    };
+  }, [isFeedV3Composer, skillPickerOpen]);
+
+  useEffect(() => {
+    if (!isFeedV3Composer || !skillPickerOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const root = composerRootRef.current;
+      if (!root || !(event.target instanceof Node)) return;
+      if (root.contains(event.target)) return;
+      if (skillsOverlayRef.current?.contains(event.target)) return;
+      closeSkillPicker();
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [closeSkillPicker, isFeedV3Composer, skillPickerOpen]);
+
+  const restorePromptAfterSkillPreview = useCallback(() => {
+    const selected = findComposerSkillById(selectedSkillId);
+    if (selected) {
+      setTaskPrompt(selected.fullSkill);
+      return;
+    }
+    setTaskPrompt(promptWhenSkillPickerOpenedRef.current);
+  }, [selectedSkillId]);
+
+  const handleSkillHover = useCallback(
+    (skill: AgentHubComposerSkill | null) => {
+      if (!skillPickerOpen) return;
+
+      if (skill) {
+        setPreviewSkillId(skill.id);
+        setTaskPrompt(skill.slash);
+        return;
+      }
+
+      setPreviewSkillId(null);
+      restorePromptAfterSkillPreview();
+    },
+    [restorePromptAfterSkillPreview, skillPickerOpen],
+  );
+
+  const handleSkillSelect = useCallback(
+    (skill: AgentHubComposerSkill) => {
+      getComposerTextarea()?.blur();
+
+      setSelectedSkillId(skill.id);
+      setPreviewSkillId(null);
+      promptBeforeSkillPreviewRef.current = skill.fullSkill;
+      promptWhenSkillPickerOpenedRef.current = skill.fullSkill;
+      setTaskPrompt(skill.fullSkill);
+      dismissSkillPickerPanel();
+      setFocusAtEndRequest((n) => n + 1);
+    },
+    [dismissSkillPickerPanel],
+  );
+
+  const handleQuickActionClick = useCallback(
+    (action: AgentHubComposerQuickAction) => {
+      if (!action.opensSkillPicker) return;
+
+      if (openSkillPickerActionId === action.id) {
+        closeSkillPicker();
+        return;
+      }
+
+      const switchingPicker =
+        openSkillPickerActionId !== null && openSkillPickerActionId !== action.id;
+      const baselinePrompt = switchingPicker
+        ? promptWhenSkillPickerOpenedRef.current
+        : taskPrompt;
+
+      if (switchingPicker) {
+        setPreviewSkillId(null);
+        setSelectedSkillId(null);
+        setTaskPrompt(baselinePrompt);
+      }
+
+      promptWhenSkillPickerOpenedRef.current = baselinePrompt;
+      promptBeforeSkillPreviewRef.current = baselinePrompt;
+      setOpenSkillPickerActionId(action.id);
+    },
+    [closeSkillPicker, openSkillPickerActionId, taskPrompt],
+  );
+
   const handleSend = () => {
     const trimmed = taskPrompt.trim();
     if (!trimmed && !attachedFile) {
@@ -54,6 +252,10 @@ export function AgentHubComposer({ onSend, variant = "default" }: AgentHubCompos
       onSend(prompt);
       setTaskPrompt("");
       setAttachedFile(null);
+      setOpenSkillPickerActionId(null);
+      setSelectedSkillId(null);
+      setPreviewSkillId(null);
+      promptBeforeSkillPreviewRef.current = "";
       return;
     }
 
@@ -68,7 +270,48 @@ export function AgentHubComposer({ onSend, variant = "default" }: AgentHubCompos
     setOpen(true);
     setTaskPrompt("");
     setAttachedFile(null);
+    setOpenSkillPickerActionId(null);
+    setSelectedSkillId(null);
+    setPreviewSkillId(null);
+    promptBeforeSkillPreviewRef.current = "";
   };
+
+  const handlePromptChange = (value: string) => {
+    setTaskPrompt(value);
+    promptBeforeSkillPreviewRef.current = value;
+    const selected = findComposerSkillById(selectedSkillId);
+    if (selectedSkillId && value !== selected?.fullSkill) {
+      setSelectedSkillId(null);
+    }
+  };
+
+  const skillPickerPortal =
+    isFeedV3Composer && skillPickerOpen && skillsPanelRect
+      ? createPortal(
+          <div
+            ref={skillsOverlayRef}
+            className="ask-sage ask-sage--feed-v3 agent-hub-composer-skills-overlay"
+          >
+            <div
+              className="agent-hub-composer-skills-portal"
+              style={{
+                top: skillsPanelRect.top,
+                left: skillsPanelRect.left,
+                width: skillsPanelRect.width,
+              }}
+            >
+              <AgentHubComposerSkills
+                skills={activeSkillPickerSkills}
+                listAriaLabel={activeSkillPickerListLabel}
+                highlightedSkillId={previewSkillId ?? selectedSkillId}
+                onHoverSkill={handleSkillHover}
+                onSelectSkill={handleSkillSelect}
+              />
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
 
   return (
     <>
@@ -78,13 +321,16 @@ export function AgentHubComposer({ onSend, variant = "default" }: AgentHubCompos
         aria-hidden="true"
       />
       <div
+        ref={composerRootRef}
         className={`agent-hub-composer${
           isStuck && !isFeedV3Composer ? " agent-hub-composer--stuck" : ""
-        }${isFeedV3Composer ? " agent-hub-composer--scroll-with-page" : ""}`}
+        }${isFeedV3Composer ? " agent-hub-composer--scroll-with-page" : ""}${
+          skillPickerOpen ? " agent-hub-composer--create-skills-open" : ""
+        }${previewSkillId ? " agent-hub-composer--skill-preview" : ""}`}
       >
         <CopilotChatComposer
           question={taskPrompt}
-          setQuestion={setTaskPrompt}
+          setQuestion={handlePromptChange}
           onSend={handleSend}
           isWaitingForResponse={false}
           textareaId={AGENT_HUB_COMPOSER_TEXTAREA_ID}
@@ -103,11 +349,21 @@ export function AgentHubComposer({ onSend, variant = "default" }: AgentHubCompos
                 defaultMultilineLayout: true,
                 multilineActionsPlacement: "inline" as const,
                 sendAlwaysEnabled: true,
+                focusAtEndRequest,
               }
             : {})}
         />
+        {isFeedV3Composer ? (
+          <div ref={quickActionsLayerRef} className="agent-hub-composer__quick-actions-layer">
+            <AgentHubComposerQuickActions
+              activeActionId={openSkillPickerActionId}
+              onActionClick={handleQuickActionClick}
+            />
+          </div>
+        ) : null}
         {/* PROTOTYPE: AgentHubConnectors hidden for now — re-add under the composer when ready */}
       </div>
+      {skillPickerPortal}
     </>
   );
 }

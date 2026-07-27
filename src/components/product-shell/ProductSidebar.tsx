@@ -23,6 +23,20 @@ type ProductSidebarProps = {
 /** Matches ForkedComponent id in BusinessFeed.tsx — uifork stores the active version under this key. */
 const BUSINESS_FEED_UIFORK_STORAGE_KEY = "uifork-component-BusinessFeed";
 
+function migrateBusinessFeedUiforkVersionFromV3() {
+  if (typeof window === "undefined") return;
+  try {
+    const stored = window.localStorage.getItem(BUSINESS_FEED_UIFORK_STORAGE_KEY);
+    if (stored === "v3" || stored === '"v3"') {
+      window.localStorage.setItem(BUSINESS_FEED_UIFORK_STORAGE_KEY, "v2");
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+migrateBusinessFeedUiforkVersionFromV3();
+
 function SidebarNavItem({
   item,
   onNavigate,
@@ -73,7 +87,7 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
   const { pathname } = useLocation();
   const { returnToHub, businessFeedBadgeCount } = useAskSageCopilot();
   const [businessFeedUiforkVersion] = useLocalStorage(BUSINESS_FEED_UIFORK_STORAGE_KEY, "v1", true);
-  const hideBusinessFeedNavBadge = businessFeedUiforkVersion === "v2";
+  const showBusinessFeedNavBadge = businessFeedUiforkVersion === "v1";
   const isSettings = pathname.startsWith(PRODUCT_SHELL_ROUTES.accountSettings);
 
   useEffect(() => {
@@ -161,9 +175,9 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
                       item={item}
                       badgeOverride={
                         item.id === "business-feed"
-                          ? hideBusinessFeedNavBadge
-                            ? 0
-                            : businessFeedBadgeCount
+                          ? showBusinessFeedNavBadge
+                            ? businessFeedBadgeCount
+                            : 0
                           : undefined
                       }
                       onNavigate={item.id === "business-feed" ? returnToHub : undefined}

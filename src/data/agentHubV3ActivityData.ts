@@ -2,6 +2,7 @@
 
 import type { AgentHubTask, AgentHubTaskSection } from "./agentHubData";
 import { formatClockTimeMinutesBefore } from "../utils/mockDates";
+import { formatTimeOfDayAdminPodTitle } from "../utils/timeOfDayGreeting";
 
 /** v3 Latest activity rail — fixed order (newest at top), six items */
 export const AGENT_HUB_V3_LATEST_ACTIVITY_TASK_IDS = [
@@ -28,15 +29,18 @@ export function buildAgentHubV3LatestActivityTasks(
 
   return AGENT_HUB_V3_LATEST_ACTIVITY_TASK_IDS.map((id) => byId.get(id))
     .filter((task): task is AgentHubTask => task != null)
-    .map((task) =>
-      task.id === AGENT_HUB_V3_LATEST_ACTIVITY_FRESHNESS_TASK_ID
-        ? {
-            ...task,
-            timestamp: formatClockTimeMinutesBefore(
-              AGENT_HUB_V3_LATEST_ACTIVITY_FRESHNESS_MINUTES_BEFORE,
-              referenceTime,
-            ),
-          }
-        : task,
-    );
+    .map((task) => {
+      if (task.id !== AGENT_HUB_V3_LATEST_ACTIVITY_FRESHNESS_TASK_ID) {
+        return task;
+      }
+
+      return {
+        ...task,
+        title: formatTimeOfDayAdminPodTitle(referenceTime),
+        timestamp: formatClockTimeMinutesBefore(
+          AGENT_HUB_V3_LATEST_ACTIVITY_FRESHNESS_MINUTES_BEFORE,
+          referenceTime,
+        ),
+      };
+    });
 }
