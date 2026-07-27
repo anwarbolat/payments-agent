@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
+import { useLocalStorage } from "uifork";
 import { IconCircleCheck } from "@tabler/icons-react";
 import {
   PRODUCT_SHELL_NAV_GROUPS,
@@ -18,6 +19,9 @@ type ProductSidebarProps = {
   /** When true, sidebar is off-canvas and should be excluded from focus. */
   inert?: boolean;
 };
+
+/** Matches ForkedComponent id in BusinessFeed.tsx — uifork stores the active version under this key. */
+const BUSINESS_FEED_UIFORK_STORAGE_KEY = "uifork-component-BusinessFeed";
 
 function SidebarNavItem({
   item,
@@ -68,6 +72,8 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
   const navRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const { returnToHub, businessFeedBadgeCount } = useAskSageCopilot();
+  const [businessFeedUiforkVersion] = useLocalStorage(BUSINESS_FEED_UIFORK_STORAGE_KEY, "v1", true);
+  const hideBusinessFeedNavBadge = businessFeedUiforkVersion === "v2";
   const isSettings = pathname.startsWith(PRODUCT_SHELL_ROUTES.accountSettings);
 
   useEffect(() => {
@@ -154,7 +160,11 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
                       key={item.id}
                       item={item}
                       badgeOverride={
-                        item.id === "business-feed" ? businessFeedBadgeCount : undefined
+                        item.id === "business-feed"
+                          ? hideBusinessFeedNavBadge
+                            ? 0
+                            : businessFeedBadgeCount
+                          : undefined
                       }
                       onNavigate={item.id === "business-feed" ? returnToHub : undefined}
                     />

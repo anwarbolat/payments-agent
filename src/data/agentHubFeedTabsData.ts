@@ -33,6 +33,9 @@ export const AGENT_HUB_FEED_V3_EXCLUDED_TASK_IDS = [
   "task-4",
 ] as const;
 
+/** v1 baseline — morning admin is v2 For you / Latest activity content only */
+export const AGENT_HUB_FEED_V1_EXCLUDED_TASK_IDS = ["task-v3-morning-admin-activity"] as const;
+
 /** v3 Latest activity rail — same stories must not repeat For you priority pods */
 export const AGENT_HUB_FEED_V3_ACTIVITY_EXCLUDED_TASK_IDS = [
   "task-5",

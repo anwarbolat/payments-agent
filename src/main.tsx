@@ -10,8 +10,9 @@ import { UIFork } from "uifork";
 import App from "./App";
 import { dismissSageSplash } from "./utils/dismissSageSplash";
 
-/** Dev-only UI version switcher — not included in production builds. */
-const showUIFork = import.meta.env.DEV;
+/** Local dev always; deployed previews when VITE_ENABLE_UIFORK=true (.env.production). */
+const showUIFork =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_UIFORK === "true";
 
 // Register a minimal service worker in production so the app is installable.
 // No offline caching — install eligibility only.

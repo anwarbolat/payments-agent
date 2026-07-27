@@ -1,8 +1,10 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import { AgentHubContent } from "../../components/agent-hub/AgentHubContent";
 import RouteFallback from "../../components/RouteFallback";
+import { AGENT_HUB_FEED_V1_EXCLUDED_TASK_IDS } from "../../data/agentHubFeedTabsData";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { PRODUCT_SHELL_BUSINESS_FEED } from "../../data/productShellNav";
+import { omitAgentHubTasksFromSections } from "../../utils/agentHubFeedTabs";
 import "../../components/agent-hub/agent-hub.css";
 import "./ask-sage-copilot.css";
 
@@ -15,6 +17,11 @@ const AskSageChatView = lazy(() => import("./AskSageChatView"));
 export default function BusinessFeed() {
   const { chat, view, taskName, taskSections, sendPrompt, startAgentHubTask, toggleAgentHubTaskPin, closeChat } =
     useAskSageCopilot();
+
+  const displayTaskSections = useMemo(
+    () => omitAgentHubTasksFromSections(taskSections, AGENT_HUB_FEED_V1_EXCLUDED_TASK_IDS),
+    [taskSections],
+  );
 
   const showChatView = view === "chat";
   const taskTitle = taskName ?? chat.chatScenario?.title ?? null;
@@ -38,7 +45,7 @@ export default function BusinessFeed() {
             <AgentHubContent
               className="agent-hub-page ask-sage__agent-hub"
               title={PRODUCT_SHELL_BUSINESS_FEED.label}
-              taskSections={taskSections}
+              taskSections={displayTaskSections}
               onSendPrompt={sendPrompt}
               onStartTask={startAgentHubTask}
               onToggleTaskPin={toggleAgentHubTaskPin}

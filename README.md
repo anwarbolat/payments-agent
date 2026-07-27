@@ -61,7 +61,7 @@ Please:
 
 Once it's running, you'll see a local URL to open in your browser — that's your live preview.
 
-**Optional — compare UI variations with UIFork:** To flip between multiple versions of the same component without reloading, run a second terminal tab with `npm run uifork:watch` while the app is running. A small widget appears in the corner in local dev. Ask Copilot to *"Fork a version of [component] and …"* after running `npx uifork src/path/to/YourComponent.tsx` on a screen you want to explore. See [UIFork](https://github.com/sambernhardt/uifork) for details.
+**Optional — compare UI variations with UIFork:** A small widget in the corner lets you switch forked versions (local dev and Netlify branch previews). Run `npm run uifork:watch` in a second terminal to create or fork versions from the UI. Ask Copilot to *"Fork a version of [component] and …"* after running `npx uifork src/path/to/YourComponent.tsx`. See [UIFork](https://github.com/sambernhardt/uifork) for details.
 
 ### 5. Start prototyping
 

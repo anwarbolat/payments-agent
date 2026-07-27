@@ -113,7 +113,7 @@ export default function BusinessFeed() {
             <AskSageChatView chat={chat} taskTitle={taskTitle} onCloseChat={closeChat} />
           </Suspense>
         ) : (
-          <div className="ask-sage__hub">
+          <div className={`ask-sage__hub${isHubLoading ? "" : " ask-sage__hub--loaded"}`}>
             {isHubLoading ? (
               <AgentHubFeedV3Skeleton />
             ) : (
