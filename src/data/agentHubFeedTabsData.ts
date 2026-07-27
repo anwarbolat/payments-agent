@@ -31,10 +31,14 @@ export const AGENT_HUB_FEED_V3_EXCLUDED_TASK_IDS = [
   "task-1",
   "task-2",
   "task-4",
+  "task-canny-cakes-invoice",
 ] as const;
 
-/** v1 baseline — morning admin is v2 For you / Latest activity content only */
-export const AGENT_HUB_FEED_V1_EXCLUDED_TASK_IDS = ["task-v3-morning-admin-activity"] as const;
+/** v1 baseline — morning admin and sent-quote history are v3 For you / Latest activity only */
+export const AGENT_HUB_FEED_V1_EXCLUDED_TASK_IDS = [
+  "task-v3-morning-admin-activity",
+  "task-belmont-quote-sent",
+] as const;
 
 /** v3 Latest activity rail — same stories must not repeat For you priority pods */
 export const AGENT_HUB_FEED_V3_ACTIVITY_EXCLUDED_TASK_IDS = [

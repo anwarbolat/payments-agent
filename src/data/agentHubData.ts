@@ -218,7 +218,8 @@ export function cloneAgentHubTaskSections(
 export function countAgentHubAttentionTasks(sections: AgentHubTaskSection[]): number {
   return sections.reduce(
     (count, section) =>
-      count + section.tasks.filter((task) => task.status === "attention").length,
+      count +
+      section.tasks.filter((task) => task.status === "attention" && !task.snoozed).length,
     0,
   );
 }
@@ -628,20 +629,20 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         seededWorkflowId: "daily-health-brief",
       },
       {
-        // Activity (history): invoice already created — not unfinished work
         id: "task-canny-cakes-invoice",
-        title: "Invoice SI-2847 created",
+        title: "Sales invoice for Canny Cakes Ltd for £523.14",
         timestamp: formatClockTime(16, 53),
         daysAgo: 0,
         lastMessage:
-          "Canny Cakes Ltd · £523.14. Created by Sage from a forwarded email.",
-        status: "completed",
+          "Based on the email forwarded from Canny Cakes a sales invoice SI-2847 has been created and the total is £523.14 including VAT.",
+        status: "attention",
         workflowPrompt: "Create an invoice to Canny Cakes",
         seededWorkflowId: "create-invoice-canny-cakes",
       },
       {
         id: "task-v3-morning-admin-activity",
         title: "Morning admin workflow",
+        // Static fallback — Latest activity rail overrides to 2 min before feed load
         timestamp: formatClockTime(17, 2),
         daysAgo: 0,
         lastMessage:
@@ -680,7 +681,6 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         daysAgo: 0,
         lastMessage: BELMONT_QUOTE_MESSAGE,
         status: "attention",
-        pinned: true,
         workflowPrompt: BELMONT_QUOTE_TITLE,
         seededWorkflowId: "belmont-quote-follow-up",
       },
@@ -691,7 +691,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         timestamp: formatClockTime(9, 40),
         daysAgo: 0,
         lastMessage: "Reminded for Monday — three quotes ready to review.",
-        status: "attention",
+        status: "completed",
         snoozed: true,
         workflowPrompt: "Help me compare van insurance quotes",
       },

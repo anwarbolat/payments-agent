@@ -144,6 +144,15 @@ export function formatClockTime(hours: number, minutes: number): string {
   return `${hour12}:${minuteLabel} ${period}`;
 }
 
+/** Clock time N minutes before a reference instant (default: now). */
+export function formatClockTimeMinutesBefore(
+  minutesBefore: number,
+  reference: Date = new Date(),
+): string {
+  const at = new Date(reference.getTime() - minutesBefore * 60_000);
+  return formatClockTime(at.getHours(), at.getMinutes());
+}
+
 /**
  * Minutes since midnight from a `formatClockTime` label (e.g. `4:53 pm`).
  * Returns null when the stamp isn’t a clock time (dates, relative labels, etc.).

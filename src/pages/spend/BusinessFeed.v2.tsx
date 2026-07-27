@@ -1,7 +1,10 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { AgentHubActivityPanel } from "../../components/agent-hub/AgentHubActivityPanel";
 import { AgentHubContent } from "../../components/agent-hub/AgentHubContent";
-import { AgentHubFeedV3Skeleton } from "../../components/agent-hub/AgentHubFeedV3Skeleton";
+import {
+  AgentHubFeedForYouSkeleton,
+  AgentHubFeedLatestActivitySkeleton,
+} from "../../components/agent-hub/AgentHubFeedV3Skeleton";
 import { AgentHubPriorityPod } from "../../components/agent-hub/AgentHubPriorityPod";
 import RouteFallback from "../../components/RouteFallback";
 import { AGENT_HUB_FEED_SECTION_FOR_YOU, AGENT_HUB_FEED_V3_EXCLUDED_TASK_IDS } from "../../data/agentHubFeedTabsData";
@@ -29,8 +32,8 @@ const AskSageChatView = lazy(() => import("./AskSageChatView"));
 const FEED_TAB = "todo" as const;
 const TODO_FILTER = "all" as const;
 
-/** PROTOTYPE: simulated hub load — replace with real API readiness */
-const FEED_V3_HUB_LOAD_MS = 1000;
+/** PROTOTYPE: simulated load for For you pods + Latest activity — replace with real API readiness */
+const FEED_V2_DEFERRED_SECTIONS_MS = 450;
 
 /**
  * Business feed — Agent Hub landing with task board; drills into Copilot chat on demand.
@@ -39,10 +42,13 @@ const FEED_V3_HUB_LOAD_MS = 1000;
 export default function BusinessFeed() {
   const { chat, view, taskName, taskSections, sendPrompt, startAgentHubTask, toggleAgentHubTaskPin, closeChat } =
     useAskSageCopilot();
-  const [isHubLoading, setIsHubLoading] = useState(true);
+  const [isDeferredSectionsLoading, setIsDeferredSectionsLoading] = useState(true);
 
   useEffect(() => {
-    const timeoutId = window.setTimeout(() => setIsHubLoading(false), FEED_V3_HUB_LOAD_MS);
+    const timeoutId = window.setTimeout(
+      () => setIsDeferredSectionsLoading(false),
+      FEED_V2_DEFERRED_SECTIONS_MS,
+    );
     return () => window.clearTimeout(timeoutId);
   }, []);
 
@@ -59,10 +65,13 @@ export default function BusinessFeed() {
     return collapseAgentHubFeedSections(filtered, FEED_TAB, TODO_FILTER);
   }, [taskSections]);
 
+  // PROTOTYPE: fixed anchor so Latest activity “2 min ago” matches when the feed opened
+  const latestActivityReferenceTime = useMemo(() => new Date(), []);
+
   // v2's Activity tab history, condensed into the Latest activity rail (v3 omits For you duplicates)
   const latestActivityTasks = useMemo(
-    () => buildAgentHubV3LatestActivityTasks(taskSections),
-    [taskSections],
+    () => buildAgentHubV3LatestActivityTasks(taskSections, latestActivityReferenceTime),
+    [taskSections, latestActivityReferenceTime],
   );
 
   const pageTitle = useMemo(() => {
@@ -98,6 +107,53 @@ export default function BusinessFeed() {
   const showChatView = view === "chat";
   const taskTitle = taskName ?? chat.chatScenario?.title ?? null;
 
+  const forYouLead = isDeferredSectionsLoading ? (
+    <AgentHubFeedForYouSkeleton />
+  ) : (
+    <>
+      <AgentHubPriorityPod
+        titleAs="h3"
+        showActionsMenu
+        pod={AGENT_HUB_PRIORITY_POD_V3_MORNING}
+        onContinue={startMorningAdminWorkflow}
+      />
+      <AgentHubPriorityPod
+        titleAs="h3"
+        showActionsMenu
+        pod={AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK}
+        onContinue={() => {
+          if (payingSuppliersTask) {
+            startAgentHubTask(payingSuppliersTask);
+            return;
+          }
+          sendPrompt(AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK.ctaPrompt);
+        }}
+      />
+      <AgentHubPriorityPod
+        titleAs="h3"
+        showActionsMenu
+        pod={AGENT_HUB_PRIORITY_POD_V3_VAT_THRESHOLD}
+        onContinue={() => {
+          if (vatThresholdTask) {
+            startAgentHubTask(vatThresholdTask);
+            return;
+          }
+          sendPrompt(AGENT_HUB_PRIORITY_POD_V3_VAT_THRESHOLD.ctaPrompt);
+        }}
+      />
+    </>
+  );
+
+  const latestActivityAside = isDeferredSectionsLoading ? (
+    <AgentHubFeedLatestActivitySkeleton tasks={latestActivityTasks} maxItems={6} />
+  ) : (
+    <AgentHubActivityPanel
+      tasks={latestActivityTasks}
+      maxItems={6}
+      onStartTask={startAgentHubTask}
+    />
+  );
+
   return (
     <div
       className={`ask-sage ask-sage--feed-v2 ask-sage--feed-v3${
@@ -113,64 +169,20 @@ export default function BusinessFeed() {
             <AskSageChatView chat={chat} taskTitle={taskTitle} onCloseChat={closeChat} />
           </Suspense>
         ) : (
-          <div className={`ask-sage__hub${isHubLoading ? "" : " ask-sage__hub--loaded"}`}>
-            {isHubLoading ? (
-              <AgentHubFeedV3Skeleton />
-            ) : (
-              <AgentHubContent
+          <div className="ask-sage__hub ask-sage__hub--loaded">
+            <AgentHubContent
               className="agent-hub-page ask-sage__agent-hub agent-hub-page--feed-tabs"
               title={pageTitle}
               taskSections={filteredTaskSections}
-              // To do is one continuous list (no Today / Yesterday headings)
               hideSectionHeadings
               feedSectionTitle={AGENT_HUB_FEED_SECTION_FOR_YOU}
               composerVariant="feed-v3"
-              feedLead={
-                <>
-                  <AgentHubPriorityPod
-                    titleAs="h3"
-                    showActionsMenu
-                    pod={AGENT_HUB_PRIORITY_POD_V3_MORNING}
-                    onContinue={startMorningAdminWorkflow}
-                  />
-                  <AgentHubPriorityPod
-                    titleAs="h3"
-                    showActionsMenu
-                    pod={AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK}
-                    onContinue={() => {
-                      if (payingSuppliersTask) {
-                        startAgentHubTask(payingSuppliersTask);
-                        return;
-                      }
-                      sendPrompt(AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK.ctaPrompt);
-                    }}
-                  />
-                  <AgentHubPriorityPod
-                    titleAs="h3"
-                    showActionsMenu
-                    pod={AGENT_HUB_PRIORITY_POD_V3_VAT_THRESHOLD}
-                    onContinue={() => {
-                      if (vatThresholdTask) {
-                        startAgentHubTask(vatThresholdTask);
-                        return;
-                      }
-                      sendPrompt(AGENT_HUB_PRIORITY_POD_V3_VAT_THRESHOLD.ctaPrompt);
-                    }}
-                  />
-                </>
-              }
-              asideContent={
-                <AgentHubActivityPanel
-                  tasks={latestActivityTasks}
-                  maxItems={6}
-                  onStartTask={startAgentHubTask}
-                />
-              }
+              feedLead={forYouLead}
+              asideContent={latestActivityAside}
               onSendPrompt={sendPrompt}
               onStartTask={startAgentHubTask}
               onToggleTaskPin={toggleAgentHubTaskPin}
             />
-            )}
           </div>
         )}
       </section>

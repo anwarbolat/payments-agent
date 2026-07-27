@@ -58,6 +58,8 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-07-27 — Business feed v3: top Latest activity time (Morning admin workflow) is always two minutes before the feed opened, formatted as clock time.
+- 2026-07-27 — Business feed v1: removed completed “Quote SQ-1184 sent to Belmont Kitchens” tile (kept on v3 Latest activity).
 - 2026-07-27 — Business feed v3: Carbon Preview skeleton while hub data loads (~1s prototype delay); matches greeting, composer, For you pods, and Latest activity layout.
 - 2026-07-27 — Business feed v3 polish: activity row hover/focus green underline, matched section headings, tighter For you rhythm.
 - 2026-07-27 — Business feed v3: Latest activity rail excludes tasks that duplicate For you priority pods (VAT threshold, Anderton Fuels hold, submitted VAT return); shows other completed history instead.
@@ -72,7 +74,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 - 2026-07-27 — Business feed v3: added “For you” section heading above the priority pod and attention list; pod workflow title is h3 for heading order.
 - 2026-07-27 — Business feed v2/v3: priority pod and task tile borders use Major050 to match copilot chat/canvas dividers.
 - 2026-07-27 — Business feed v3: page title is a time-of-day greeting (Good morning / afternoon / evening, Kyle!) instead of “Business feed”.
-- 2026-07-27 — Business feed v3: removed To do / Activity tab bar and All / Pinned / Snoozed filters; feed is a single To do stream with today’s priorities pod.
+- 2026-07-27 — Business feed v2: skeleton loading only for For you priority pods and Latest activity; hero, composer, and task list render immediately.
 - 2026-07-27 — Business feed v2: simplified IA to To do + Activity; Pinned / Snoozed are filters inside To do. Activity is history-only (completed events).
 - 2026-07-27 — Business feed v2: added a “Today’s priorities” workflow pod (Morning admin) above the Recommended feed with step checklist, progress, and Continue workflow CTA.
 - 2026-07-27 — Business feed v2: tab bar (Recommended, Activity, Pinned, Snoozed) between Copilot composer and feed lists.

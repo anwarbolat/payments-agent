@@ -1,155 +1,206 @@
-import Box from "carbon-react/lib/components/box";
 import Preview from "carbon-react/lib/components/preview";
+import type { AgentHubTask } from "../../data/agentHubData";
+import {
+  AGENT_HUB_PRIORITY_POD_V3_MORNING,
+  AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK,
+  AGENT_HUB_PRIORITY_POD_V3_VAT_THRESHOLD,
+  type AgentHubPriorityPod,
+} from "../../data/agentHubPriorityPodData";
 
-const ACTIVITY_SKELETON_ROWS = 6;
-const CONNECTOR_AVATAR_COUNT = 3;
+/** Rough text preview width from copy length (keeps skeleton aligned with loaded content). */
+function previewWidthForText(text: string, minPx = 72, maxPx = 420): string {
+  const px = Math.min(maxPx, Math.max(minPx, Math.round(text.length * 6.5)));
+  return `min(100%, ${px}px)`;
+}
+
+function previewWidthForButton(label: string): string {
+  return `min(100%, ${Math.max(120, Math.round(label.length * 7.5))}px)`;
+}
 
 type AgentHubPriorityPodSkeletonProps = {
-  /** Morning admin — full workflow with progress and estimate */
-  variant?: "workflow" | "compact";
+  pod: AgentHubPriorityPod;
 };
 
-function AgentHubPriorityPodSkeleton({ variant = "compact" }: AgentHubPriorityPodSkeletonProps) {
-  const stepCount = variant === "workflow" ? 3 : 1;
-  const stepWidths =
-    variant === "workflow"
-      ? ["min(100%, 220px)", "min(100%, 200px)", "min(100%, 160px)"]
-      : ["min(100%, 280px)"];
+function AgentHubPriorityPodSkeleton({ pod }: AgentHubPriorityPodSkeletonProps) {
+  const showProgress = pod.showProgress !== false;
+  const showTimeEstimate = pod.showTimeEstimate !== false;
+  const completedCount = pod.steps.filter((step) => step.completed).length;
+  const totalCount = pod.steps.length;
+  const progressLabel = `${completedCount} of ${totalCount} completed`;
 
   return (
     <section
       className="agent-hub-priority-pod agent-hub-priority-pod--has-menu agent-hub-feed-v3-skeleton__pod"
       aria-hidden="true"
     >
+      <div className="agent-hub-priority-pod__menu agent-hub-priority-pod__menu--corner">
+        <Preview loading width="32px" height="32px" shape="rectangle-round" />
+      </div>
+
       <div className="agent-hub-priority-pod__heading">
-        <Preview loading width="min(100%, 240px)" height="21px" shape="text" />
-        <Preview loading width="min(100%, 420px)" height="16px" shape="text" mt="8px" />
+        <Preview
+          loading
+          width={previewWidthForText(pod.title, 120, 320)}
+          height="21px"
+          shape="text"
+        />
+        <Preview
+          loading
+          width={previewWidthForText(pod.subtitle, 200, 480)}
+          height="16px"
+          shape="text"
+        />
       </div>
 
       <ul className="agent-hub-priority-pod__steps agent-hub-feed-v3-skeleton__steps">
-        {Array.from({ length: stepCount }, (_, index) => (
-          <li key={index} className="agent-hub-priority-pod__step agent-hub-feed-v3-skeleton__step">
+        {pod.steps.map((step) => (
+          <li key={step.id} className="agent-hub-priority-pod__step agent-hub-feed-v3-skeleton__step">
             <Preview loading width="18px" height="18px" shape="circle" />
-            <Preview loading width={stepWidths[index] ?? "min(100%, 200px)"} height="16px" shape="text" />
+            <Preview
+              loading
+              width={previewWidthForText(step.label, 100, 360)}
+              height="16px"
+              shape="text"
+            />
           </li>
         ))}
       </ul>
 
-      {variant === "workflow" ? (
-        <div className="agent-hub-priority-pod__progress">
-          <Preview loading width="100%" height="6px" shape="rectangle-round" />
+      {showProgress ? (
+        <div className="agent-hub-priority-pod__progress agent-hub-feed-v3-skeleton__progress">
+          <Preview
+            loading
+            width={previewWidthForText(progressLabel, 100, 160)}
+            height="14px"
+            shape="text"
+          />
+          <Preview loading width="100%" height="8px" shape="rectangle-round" />
         </div>
       ) : null}
 
-      <div className="agent-hub-priority-pod__footer">
-        {variant === "workflow" ? (
-          <Preview loading width="min(100%, 200px)" height="14px" shape="text" />
+      <div
+        className={[
+          "agent-hub-priority-pod__footer",
+          !showTimeEstimate ? "agent-hub-feed-v3-skeleton__footer--cta-only" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        {showTimeEstimate ? (
+          <Preview
+            loading
+            width={previewWidthForText(`Estimated time to complete: ${pod.estimatedTimeLabel}`, 160, 280)}
+            height="14px"
+            shape="text"
+          />
         ) : null}
-        <Preview loading width="155px" height="40px" shape="rectangle-round" />
-      </div>
-
-      <div className="agent-hub-priority-pod__menu agent-hub-priority-pod__menu--corner">
-        <Preview loading width="32px" height="32px" shape="rectangle-round" />
+        <Preview
+          loading
+          width={previewWidthForButton(pod.ctaLabel)}
+          height="40px"
+          shape="rectangle-round"
+        />
       </div>
     </section>
   );
 }
 
-function AgentHubFeedAccessSkeleton() {
-  return (
-    <div className="agent-hub-feed-access" aria-hidden="true">
-      <div className="agent-hub-feed-access__stack">
-        {Array.from({ length: CONNECTOR_AVATAR_COUNT }, (_, index) => (
-          <span key={index} className="agent-hub-feed-access__avatar">
-            <Preview loading width="32px" height="32px" shape="circle" />
-          </span>
-        ))}
-      </div>
-      <div className="agent-hub-feed-access__menu">
-        <Preview loading width="32px" height="32px" shape="rectangle-round" />
-      </div>
-    </div>
-  );
-}
-
-function AgentHubComposerSkeleton() {
-  return (
-    <div className="agent-hub-composer agent-hub-composer--scroll-with-page">
-      <div
-        className="sage-copilot-chat-composer sage-copilot-chat-composer--multiline sage-copilot-chat-composer--multiline-inline-actions agent-hub-feed-v3-skeleton__composer-shell"
-        aria-hidden="true"
-      >
-        <div className="sage-copilot-chat-composer__input-section agent-hub-feed-v3-skeleton__composer-grid">
-          <Preview loading width="100%" height="20px" shape="text" />
-          <Preview loading width="32px" height="32px" shape="circle" />
-          <Preview loading width="32px" height="32px" shape="circle" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/**
- * Business feed v2 loading placeholder — mirrors hero, composer, For you pods, and Latest activity.
- */
-export function AgentHubFeedV3Skeleton() {
+/** For you priority pods — deferred load on Business feed v2 */
+export function AgentHubFeedForYouSkeleton() {
   return (
     <div
-      className="agent-hub-page ask-sage__agent-hub agent-hub-page--feed-tabs agent-hub-feed-v3-skeleton"
+      className="agent-hub-feed-v3-skeleton__for-you"
       role="status"
       aria-live="polite"
       aria-busy="true"
-      aria-label="Loading business feed"
+      aria-label="Loading For you recommendations"
     >
-      <div className="agent-hub-page__columns">
-        <div className="agent-hub-page__primary agent-hub-feed-v3-skeleton__primary">
-          <Box className="agent-hub-page__hero">
-            <Box className="agent-hub-page__intro">
-              <div className="agent-hub-page__title-block">
-                <Preview loading width="min(100%, 140px)" height="14px" shape="text" />
-                <Preview loading width="min(100%, 320px)" height="38px" shape="text" mt="4px" />
-              </div>
-            </Box>
-            <AgentHubFeedAccessSkeleton />
-          </Box>
-
-          <div className="agent-hub-workspace">
-            <AgentHubComposerSkeleton />
-
-            <div className="agent-hub-work-column">
-              <header className="agent-hub-feed-section__header">
-                <Preview loading width="72px" height="22px" shape="text" />
-              </header>
-              <AgentHubPriorityPodSkeleton variant="workflow" />
-              <AgentHubPriorityPodSkeleton variant="compact" />
-              <AgentHubPriorityPodSkeleton variant="compact" />
-            </div>
-          </div>
-        </div>
-
-        <aside className="agent-hub-page__aside">
-          <section className="agent-hub-activity-panel agent-hub-feed-v3-skeleton__activity" aria-hidden="true">
-            <Preview loading width="120px" height="22px" shape="text" />
-            <div className="agent-hub-activity-panel__timeline">
-              <ol className="agent-hub-activity-panel__list">
-                {Array.from({ length: ACTIVITY_SKELETON_ROWS }, (_, index) => (
-                  <li key={index} className="agent-hub-activity-panel__item agent-hub-feed-v3-skeleton__activity-item">
-                    <Preview loading width="56px" height="14px" shape="text" />
-                    <Preview
-                      loading
-                      width={index % 3 === 0 ? "min(100%, 200px)" : index % 3 === 1 ? "min(100%, 160px)" : "min(100%, 180px)"}
-                      height="16px"
-                      shape="text"
-                      mt="4px"
-                    />
-                  </li>
-                ))}
-              </ol>
-              <Preview loading width="108px" height="16px" shape="text" />
-            </div>
-          </section>
-        </aside>
-      </div>
+      <AgentHubPriorityPodSkeleton pod={AGENT_HUB_PRIORITY_POD_V3_MORNING} />
+      <AgentHubPriorityPodSkeleton pod={AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK} />
+      <AgentHubPriorityPodSkeleton pod={AGENT_HUB_PRIORITY_POD_V3_VAT_THRESHOLD} />
     </div>
+  );
+}
+
+type AgentHubFeedLatestActivitySkeletonProps = {
+  /** Same tasks as the loaded panel — sizes placeholders to match real copy */
+  tasks: AgentHubTask[];
+  maxItems?: number;
+};
+
+/** Latest activity rail — deferred load on Business feed v2 */
+export function AgentHubFeedLatestActivitySkeleton({
+  tasks,
+  maxItems = 6,
+}: AgentHubFeedLatestActivitySkeletonProps) {
+  const visibleTasks = tasks.slice(0, maxItems);
+  const rowCount = Math.max(visibleTasks.length, maxItems);
+
+  return (
+    <section
+      className="agent-hub-activity-panel agent-hub-feed-v3-skeleton__activity"
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label="Loading latest activity"
+    >
+      <Preview
+        loading
+        className="agent-hub-activity-panel__heading agent-hub-feed-v3-skeleton__activity-heading"
+        width="120px"
+        height="22px"
+        shape="text"
+      />
+
+      <div className="agent-hub-activity-panel__timeline">
+        <ol className="agent-hub-activity-panel__list">
+          {Array.from({ length: rowCount }, (_, index) => {
+            const task = visibleTasks[index];
+            const timeWidth = task
+              ? previewWidthForText(task.timestamp, 48, 88)
+              : "56px";
+            const titleWidth = task
+              ? previewWidthForText(task.title, 120, 320)
+              : index % 3 === 0
+                ? "min(100%, 200px)"
+                : index % 3 === 1
+                  ? "min(100%, 160px)"
+                  : "min(100%, 180px)";
+
+            return (
+              <li key={task?.id ?? `activity-skeleton-${index}`} className="agent-hub-activity-panel__item">
+                <div
+                  className="agent-hub-activity-panel__item-button agent-hub-feed-v3-skeleton__activity-button"
+                  aria-hidden="true"
+                >
+                  <Preview
+                    loading
+                    className="agent-hub-activity-panel__time"
+                    width={timeWidth}
+                    height="14px"
+                    shape="text"
+                  />
+                  <Preview
+                    loading
+                    className="agent-hub-activity-panel__title"
+                    width={titleWidth}
+                    height="16px"
+                    shape="text"
+                  />
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+
+        <span
+          className="agent-hub-activity-panel__view-all agent-hub-feed-v3-skeleton__view-all"
+          aria-hidden="true"
+        >
+          <Preview loading width="88px" height="16px" shape="text" />
+          <Preview loading width="16px" height="16px" shape="rectangle-round" />
+        </span>
+      </div>
+    </section>
   );
 }
