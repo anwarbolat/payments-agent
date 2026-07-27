@@ -1051,7 +1051,7 @@ html:has(.product-shell__main--ask-sage) body {
 /* v3 — GitHub-style subtle action chips under the ask box */
 .ask-sage--feed-v3 .agent-hub-composer-quick-actions {
   margin-top: 0;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
 }
 
