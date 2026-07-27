@@ -144,13 +144,9 @@ export function AgentHubFeedLatestActivitySkeleton({
       aria-busy="true"
       aria-label="Loading latest activity"
     >
-      <Preview
-        loading
-        className="agent-hub-activity-panel__heading agent-hub-feed-v3-skeleton__activity-heading"
-        width="120px"
-        height="22px"
-        shape="text"
-      />
+      <div className="agent-hub-activity-panel__heading agent-hub-feed-v3-skeleton__activity-heading">
+        <Preview loading width="120px" height="22px" shape="text" />
+      </div>
 
       <div className="agent-hub-activity-panel__timeline">
         <ol className="agent-hub-activity-panel__list">
@@ -173,20 +169,22 @@ export function AgentHubFeedLatestActivitySkeleton({
                   className="agent-hub-activity-panel__item-button agent-hub-feed-v3-skeleton__activity-button"
                   aria-hidden="true"
                 >
-                  <Preview
-                    loading
-                    className="agent-hub-activity-panel__time"
-                    width={timeWidth}
-                    height="14px"
-                    shape="text"
-                  />
-                  <Preview
-                    loading
-                    className="agent-hub-activity-panel__title"
-                    width={titleWidth}
-                    height="16px"
-                    shape="text"
-                  />
+                  <span className="agent-hub-activity-panel__time">
+                    <Preview
+                      loading
+                      width={timeWidth}
+                      height="14px"
+                      shape="text"
+                    />
+                  </span>
+                  <span className="agent-hub-activity-panel__title">
+                    <Preview
+                      loading
+                      width={titleWidth}
+                      height="16px"
+                      shape="text"
+                    />
+                  </span>
                 </div>
               </li>
             );
