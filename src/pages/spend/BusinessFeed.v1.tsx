@@ -12,7 +12,7 @@ const AskSageChatView = lazy(() => import("./AskSageChatView"));
  * Business feed — Agent Hub landing with task board; drills into Copilot chat on demand.
  * Uses the standard product shell sidebar and header like any other main nav page.
  */
-export default function AskSageCopilotPage() {
+export default function BusinessFeed() {
   const { chat, view, taskName, taskSections, sendPrompt, startAgentHubTask, toggleAgentHubTaskPin, closeChat } =
     useAskSageCopilot();
 

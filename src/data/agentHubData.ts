@@ -9,6 +9,7 @@ import {
   VAT_REGISTRATION_THRESHOLD_MESSAGE,
   VAT_REGISTRATION_THRESHOLD_TITLE,
 } from "../components/copilot-sidebar/constants";
+import { AGENT_HUB_PRIORITY_POD_V3_MORNING } from "./agentHubPriorityPodData";
 import {
   formatClockTime,
   formatDDMMM,
@@ -158,6 +159,8 @@ export type AgentHubTask = {
   status: AgentHubTaskStatus;
   /** PROTOTYPE: pinned into the Pin section above time buckets */
   pinned?: boolean;
+  /** PROTOTYPE: deferred To do item — shown under the Snoozed filter until due again */
+  snoozed?: boolean;
   /**
    * Days before today — drives Today / Yesterday / Last week / This month / Last month.
    * Prefer this over parsing the display timestamp.
@@ -439,7 +442,7 @@ export function buildAgentHubDisplaySections(
 ): AgentHubTaskSection[] {
   const allTasks = sections.flatMap((section) => section.tasks);
   const pinnedTasks = allTasks.filter((task) => task.pinned);
-  const unpinnedTasks = allTasks.filter((task) => !task.pinned);
+  const unpinnedTasks = allTasks.filter((task) => !task.pinned && !task.snoozed);
 
   const display: AgentHubTaskSection[] = [];
 
@@ -625,15 +628,38 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         seededWorkflowId: "daily-health-brief",
       },
       {
+        // Activity (history): invoice already created — not unfinished work
         id: "task-canny-cakes-invoice",
-        title: "Sales invoice for Canny Cakes Ltd for £523.14",
+        title: "Invoice SI-2847 created",
         timestamp: formatClockTime(16, 53),
         daysAgo: 0,
         lastMessage:
-          "Based on the email forwarded from Canny Cakes a sales invoice SI-2847 has been created and the total is £523.14 including VAT.",
-        status: "attention",
+          "Canny Cakes Ltd · £523.14. Created by Sage from a forwarded email.",
+        status: "completed",
         workflowPrompt: "Create an invoice to Canny Cakes",
         seededWorkflowId: "create-invoice-canny-cakes",
+      },
+      {
+        id: "task-v3-morning-admin-activity",
+        title: "Morning admin workflow",
+        timestamp: formatClockTime(17, 2),
+        daysAgo: 0,
+        lastMessage:
+          "Bank lines matched, overdue reminders sent — VAT return waiting on your review in Copilot.",
+        status: "completed",
+        workflowPrompt: AGENT_HUB_PRIORITY_POD_V3_MORNING.ctaPrompt,
+        seededWorkflowId: "morning-admin-workflow",
+      },
+      {
+        id: "task-belmont-quote-sent",
+        title: "Quote SQ-1184 sent to Belmont Kitchens",
+        timestamp: formatClockTime(16, 41),
+        daysAgo: 0,
+        lastMessage:
+          "Updated wholesale quote emailed with delivery window and 5% introductory discount.",
+        status: "completed",
+        workflowPrompt: BELMONT_QUOTE_TITLE,
+        seededWorkflowId: "belmont-quote-follow-up",
       },
       {
         id: "task-2",
@@ -654,8 +680,20 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         daysAgo: 0,
         lastMessage: BELMONT_QUOTE_MESSAGE,
         status: "attention",
+        pinned: true,
         workflowPrompt: BELMONT_QUOTE_TITLE,
         seededWorkflowId: "belmont-quote-follow-up",
+      },
+      {
+        // To do → Snoozed filter demo (deferred recommendation)
+        id: "task-van-insurance",
+        title: "Compare van insurance quotes",
+        timestamp: formatClockTime(9, 40),
+        daysAgo: 0,
+        lastMessage: "Reminded for Monday — three quotes ready to review.",
+        status: "attention",
+        snoozed: true,
+        workflowPrompt: "Help me compare van insurance quotes",
       },
       {
         id: "task-5",

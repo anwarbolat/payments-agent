@@ -1,0 +1,56 @@
+// MOCK DATA — replace with real API responses
+
+import type { InvoiceRow } from "../components/copilot-sidebar/types";
+import { ROSE_AND_RYE_BUSINESS_HEALTH } from "./businessHealthData";
+import { mockSlashedDate, MOCK_MONTH } from "../utils/mockDates";
+
+/** Three Barclays lines waiting on match details in the morning admin workflow */
+export const MORNING_ADMIN_UNMATCHED_BANK_LINES: InvoiceRow[] = [
+  {
+    id: "TX-77291",
+    date: mockSlashedDate(MOCK_MONTH.current, 24),
+    customer: "Stripe payout · Rose & Rye tills",
+    total: "£1,847.50",
+    outstanding: "Needs sales batch",
+    issued: "—",
+    status: "Unmatched",
+  },
+  {
+    id: "TX-77304",
+    date: mockSlashedDate(MOCK_MONTH.current, 25),
+    customer: "Flour & Grain Co",
+    total: "£420.00",
+    outstanding: "Needs purchase ref",
+    issued: "—",
+    status: "Unmatched",
+  },
+  {
+    id: "TX-77318",
+    date: mockSlashedDate(MOCK_MONTH.current, 25),
+    customer: "HMRC VAT charge",
+    total: "£186.40",
+    outstanding: "Needs tax ledger",
+    issued: "—",
+    status: "Unmatched",
+  },
+];
+
+/** Overdue sales invoices — reminders already sent in the seeded thread */
+export function buildMorningAdminOverdueInvoiceRows(): InvoiceRow[] {
+  return ROSE_AND_RYE_BUSINESS_HEALTH.customersToChase.map((row) => ({
+    id: row.invoiceId,
+    date: mockSlashedDate(MOCK_MONTH.lastMonth, 12),
+    customer: row.customer,
+    total: row.outstanding,
+    outstanding: row.outstanding,
+    issued: "Yes",
+    status: "Reminder sent",
+    daysOverdue: row.daysOverdue,
+  }));
+}
+
+export const MORNING_ADMIN_OVERDUE_INVOICE_COUNT =
+  ROSE_AND_RYE_BUSINESS_HEALTH.customersToChase.length;
+
+export const MORNING_ADMIN_OVERDUE_INVOICE_TOTAL =
+  ROSE_AND_RYE_BUSINESS_HEALTH.totalOverdue;

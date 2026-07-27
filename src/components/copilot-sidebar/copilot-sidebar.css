@@ -1114,6 +1114,66 @@
   min-height: 67px !important;
 }
 
+/* Agent Hub v3 — two-line field, actions on the same row (no bottom action footer) */
+.sage-copilot-chat-composer--multiline-inline-actions.sage-copilot-chat-composer--multiline:not(
+    .sage-copilot-chat-composer--large
+  )
+  .sage-copilot-chat-composer__input-section {
+  flex-direction: row;
+  align-items: flex-end;
+  max-height: none;
+  min-height: calc(var(--global-space-comp-m, 12px) + 42px + var(--global-space-comp-l, 16px));
+  padding-block: var(--global-space-comp-l, 16px);
+  padding-inline: var(--spacing200) var(--global-space-comp-m, 12px);
+  overflow: visible;
+}
+
+.sage-copilot-chat-composer--multiline-inline-actions.sage-copilot-chat-composer--multiline:not(
+    .sage-copilot-chat-composer--large
+  )
+  .sage-copilot-chat-composer__field {
+  align-self: stretch;
+}
+
+.sage-copilot-chat-composer--multiline-inline-actions.sage-copilot-chat-composer--landing.sage-copilot-chat-composer--multiline:not(
+    .sage-copilot-chat-composer--large
+  ) {
+  min-height: calc(
+    var(--global-space-comp-l, 16px) + 42px + var(--spacing100) + var(--spacing400) +
+      var(--global-space-comp-l, 16px)
+  );
+}
+
+.sage-copilot-chat-composer--multiline-inline-actions.sage-copilot-chat-composer--landing.sage-copilot-chat-composer--multiline:not(
+    .sage-copilot-chat-composer--large
+  )
+  .sage-copilot-chat-composer__field
+  textarea {
+  min-height: 42px !important;
+}
+
+/* Agent Hub large + inline — three-line field */
+.sage-copilot-chat-composer--large.sage-copilot-chat-composer--multiline-inline-actions.sage-copilot-chat-composer--multiline
+  .sage-copilot-chat-composer__input-section {
+  flex-direction: row;
+  align-items: flex-end;
+  max-height: none;
+  min-height: calc(var(--global-space-comp-m, 12px) + 67px + var(--global-space-comp-l, 16px));
+  padding: var(--global-space-comp-l, 16px) var(--global-space-comp-m, 12px);
+  overflow: visible;
+}
+
+.sage-copilot-chat-composer--large.sage-copilot-chat-composer--multiline-inline-actions.sage-copilot-chat-composer--multiline
+  .sage-copilot-chat-composer__field {
+  align-self: stretch;
+}
+
+.sage-copilot-chat-composer--large.sage-copilot-chat-composer--landing.sage-copilot-chat-composer--multiline-inline-actions.sage-copilot-chat-composer--multiline {
+  min-height: calc(
+    var(--global-space-comp-l, 16px) + 67px + var(--global-space-comp-l, 16px)
+  );
+}
+
 .sage-copilot-chat-composer__field {
   position: relative;
   z-index: 1;

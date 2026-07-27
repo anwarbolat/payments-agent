@@ -1,0 +1,14 @@
+export type TimeOfDayPeriod = "morning" | "afternoon" | "evening";
+
+/** Local clock — morning before noon, afternoon until 6 p.m., evening after. */
+export function getTimeOfDayPeriod(date: Date = new Date()): TimeOfDayPeriod {
+  const hour = date.getHours();
+  if (hour < 12) return "morning";
+  if (hour < 18) return "afternoon";
+  return "evening";
+}
+
+export function formatTimeOfDayGreeting(firstName: string, date: Date = new Date()): string {
+  const period = getTimeOfDayPeriod(date);
+  return `Good ${period}, ${firstName}!`;
+}

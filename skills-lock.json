@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "uifork": {
+      "source": "sambernhardt/uifork",
+      "sourceType": "github",
+      "skillPath": "skills/uifork/SKILL.md",
+      "computedHash": "e963180ab397e32e6cabafca0133d6cacd181b6bd2cecde817e4f7c679e8b97e"
+    }
+  }
+}

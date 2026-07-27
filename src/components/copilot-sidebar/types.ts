@@ -23,6 +23,7 @@ export type CopilotWorkflowId =
   | "outstanding-invoices-last-month"
   | "create-invoice-canny-cakes"
   | "review-vat-return"
+  | "morning-admin-workflow"
   | "daily-health-brief"
   | "paying-suppliers"
   | "vat-registration-threshold"
@@ -182,16 +183,22 @@ export type CopilotChatComposerProps = {
   ariaLabelledBy?: string;
   /** Landing screen: split layout (field above, actions below) even before text wraps */
   defaultMultilineLayout?: boolean;
+  /** Multiline only — keep mic/send on the same row as the field (no bottom action bar) */
+  multilineActionsPlacement?: "footer" | "inline";
   /** Agent Hub and other full-width contexts use a taller default field */
   composerSize?: "default" | "large";
   placeholder?: string;
   /** Shows an attachment picker in the composer action row. */
   showFileUpload?: boolean;
+  /** Where the file control sits when actions are inline with the field */
+  fileUploadPlacement?: "start" | "end";
   /** PROTOTYPE: receives the locally selected file; replace with upload API handling. */
   onFileSelect?: (file: File) => void;
   /** Invoice (or other) context pills shown in the composer drawer above the input */
   composerPills?: CopilotComposerPill[];
   onRemoveComposerPill?: (pillId: string) => void;
+  /** Keep send as an enabled primary control when the field is empty (Enter still requires text). */
+  sendAlwaysEnabled?: boolean;
 };
 
 export type CopilotSidebarsProps = {

@@ -551,6 +551,10 @@
   .agent-hub-composer--stuck {
     background-size: 100cqw 100cqh;
   }
+
+  .ask-sage--feed-v2 .agent-hub-composer--stuck {
+    background-size: auto;
+  }
 }
 
 .agent-hub-workspace {
@@ -562,6 +566,189 @@
   min-width: 0;
 }
 
+/* v3 — header + feed (left) and Latest activity (right) from the top of the page */
+.agent-hub-page__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  column-gap: var(--spacing400);
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+
+.agent-hub-page__primary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing400);
+  min-width: 0;
+}
+
+.agent-hub-page__aside {
+  min-width: 0;
+  position: sticky;
+  top: var(--spacing300);
+}
+
+@media (max-width: 1024px) {
+  .agent-hub-page__columns {
+    grid-template-columns: 1fr;
+    row-gap: var(--spacing400);
+  }
+
+  .agent-hub-page__aside {
+    position: static;
+  }
+}
+
+/* Latest activity — quiet changelog-style timeline card */
+.agent-hub-activity-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+  box-sizing: border-box;
+  padding: var(--spacing300);
+  background: var(--colorsUtilityYang100);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor050);
+  border-radius: var(--agent-hub-surface-radius);
+}
+
+h2.agent-hub-activity-panel__heading[data-component="typography"] {
+  margin: 0;
+  font-size: var(--agent-hub-type-heading-size) !important;
+  font-weight: var(--agent-hub-weight-semibold);
+  line-height: var(--agent-hub-type-heading-leading);
+  color: var(--colorsUtilityYin090);
+}
+
+/* Timeline rail — shared X so dots sit on the line centre */
+.agent-hub-activity-panel__timeline {
+  --agent-hub-activity-rail-x: var(--spacing150);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing300);
+}
+
+.agent-hub-activity-panel__timeline::before {
+  content: "";
+  position: absolute;
+  top: var(--spacing100);
+  bottom: var(--spacing100);
+  left: var(--agent-hub-activity-rail-x);
+  width: var(--borderWidth100);
+  transform: translateX(-50%);
+  background: var(--colorsUtilityMajor050);
+}
+
+.agent-hub-activity-panel__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing300);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent-hub-activity-panel__item {
+  position: relative;
+  min-width: 0;
+  padding-inline-start: calc(var(--agent-hub-activity-rail-x) + var(--spacing200));
+}
+
+.agent-hub-activity-panel__item-button {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: var(--spacing100) 0;
+  border: none;
+  border-radius: var(--borderRadius100);
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.agent-hub-activity-panel__item-button:is(:hover, :focus-visible)
+  .agent-hub-activity-panel__title[data-component="typography"] {
+  color: var(--colorsActionMajor500) !important;
+  text-decoration: underline !important;
+  text-decoration-color: var(--colorsActionMajor500) !important;
+  text-underline-offset: var(--spacing025);
+}
+
+.agent-hub-activity-panel__item-button:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: 0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500);
+}
+
+.agent-hub-activity-panel__item-button .agent-hub-activity-panel__title {
+  display: block;
+}
+
+/* Timeline dot — centred on the rail */
+.agent-hub-activity-panel__item::before {
+  content: "";
+  position: absolute;
+  top: var(--spacing125);
+  left: var(--agent-hub-activity-rail-x);
+  width: var(--spacing150);
+  height: var(--spacing150);
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: var(--colorsUtilityMajor100);
+  box-shadow: 0 0 0 var(--spacing050) var(--colorsUtilityYang100);
+}
+
+/* Beat Carbon Typography — variant="small" sets regular weight */
+.agent-hub-activity-panel__time[data-component="typography"] {
+  font-size: var(--agent-hub-type-caption-size) !important;
+  line-height: var(--agent-hub-type-caption-leading) !important;
+  font-weight: var(--agent-hub-weight-semibold) !important;
+  color: var(--colorsUtilityYin090) !important;
+}
+
+.agent-hub-activity-panel__title {
+  margin-top: var(--spacing025);
+  font-size: var(--agent-hub-type-body-size);
+  line-height: var(--agent-hub-type-body-leading);
+  color: var(--colorsUtilityYin090);
+  overflow-wrap: anywhere;
+  transition:
+    color 0.15s ease-out,
+    text-decoration-color 0.15s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-hub-activity-panel__title {
+    transition: none;
+  }
+}
+
+.agent-hub-activity-panel__view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing050);
+  align-self: flex-start;
+  margin-inline-start: calc(var(--agent-hub-activity-rail-x, var(--spacing150)) + var(--spacing200));
+  font-size: var(--agent-hub-type-body-size);
+  line-height: var(--agent-hub-type-body-leading);
+  font-weight: var(--agent-hub-weight-medium);
+  color: var(--colorsActionMajor500);
+  text-decoration: underline;
+  text-underline-offset: var(--spacing025);
+}
+
+.agent-hub-activity-panel__view-all:hover {
+  color: var(--colorsActionMajor600);
+}
+
+.agent-hub-activity-panel__view-all:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  border-radius: var(--borderRadius050);
+  box-shadow: 0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500);
+}
+
 .agent-hub-work-column {
   display: flex;
   flex-direction: column;
@@ -569,6 +756,410 @@
   width: 100%;
   min-width: 0;
   margin-top: var(--spacing400);
+}
+
+.agent-hub-feed-section__header {
+  padding-inline: var(--spacing150);
+  margin-top: var(--spacing300);
+  margin-bottom: var(--spacing200);
+}
+
+/* Tighter rhythm when a feed section label sits above the pod */
+.agent-hub-work-column:has(.agent-hub-feed-section__header) {
+  gap: 0;
+}
+
+.agent-hub-work-column:has(.agent-hub-feed-section__header) .agent-hub-tasks {
+  margin-top: var(--spacing400);
+}
+
+h2.agent-hub-feed-section__title[data-component="typography"] {
+  margin: 0;
+}
+
+/* v2 priority pod — Agent Hub section size; v3 pod title is h3 + Carbon variant */
+h2.agent-hub-priority-pod__title[data-component="typography"] {
+  margin: 0;
+  font-size: var(--agent-hub-type-heading-size) !important;
+  font-weight: var(--agent-hub-weight-semibold);
+  line-height: var(--agent-hub-type-heading-leading);
+  letter-spacing: normal;
+  color: var(--colorsUtilityYin090);
+}
+
+/* v2 — composer + tabs stick together; tab panel scrolls underneath */
+.agent-hub-feed-sticky-sentinel {
+  flex: 0 0 0;
+  height: 0;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.agent-hub-feed-sticky-chrome {
+  /* Stick flush to the top; 16px pad keeps a gutter above the input when stuck */
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding-top: var(--spacing200);
+  margin-top: calc(var(--spacing200) * -1);
+  padding-bottom: var(--spacing200);
+}
+
+.agent-hub-feed-sticky-chrome--stuck {
+  padding-bottom: 0;
+}
+
+/* On scroll: drop the tablist’s bottom pad so the stroke sits flush */
+.agent-hub-feed-sticky-chrome--stuck .agent-hub-feed-tabs [role="tablist"] {
+  padding-bottom: 0;
+}
+
+.agent-hub-feed-sticky-chrome--stuck .agent-hub-feed-tabs [role="tablist"]::after {
+  bottom: 0;
+}
+
+.agent-hub-feed-sticky-chrome .agent-hub-composer {
+  /* Chrome owns sticky + top gutter — drop the composer’s own sticky offset */
+  position: relative;
+  top: auto;
+  z-index: auto;
+  background: transparent;
+  padding-top: 0;
+  margin-top: 0;
+}
+
+.agent-hub-feed-sticky-chrome .agent-hub-feed-tabs {
+  margin-top: var(--spacing100);
+}
+
+.agent-hub-page--feed-tabs .agent-hub-work-column {
+  margin-top: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.agent-hub-page--feed-tabs {
+  --agent-hub-feed-layout-width: 75%;
+  width: var(--agent-hub-feed-layout-width);
+  max-width: var(--agent-hub-feed-layout-width);
+  margin-inline: 0;
+  background: var(--agent-hub-feed-v2-canvas, var(--colorsUtilityMajor010, #f9f9f9));
+  color: var(--product-shell-ink, var(--colorsUtilityYin090));
+}
+
+@media (max-width: 900px) {
+  .agent-hub-page--feed-tabs {
+    --agent-hub-feed-layout-width: 100%;
+  }
+}
+
+.agent-hub-feed-tabs {
+  --tab-border-default: var(--colorsUtilityMajor200);
+  --tab-border-active-alt: var(--colorsUtilityMajor200);
+  --tab-bg-active: var(--agent-hub-feed-v2-canvas, var(--colorsUtilityMajor010, #f9f9f9));
+  --tab-label-default: var(--colorsUtilityYin065);
+  --tab-label-active: var(--colorsUtilityYin090);
+  width: 100%;
+  min-width: 0;
+  margin-top: var(--spacing300);
+  padding-inline: 0;
+  box-sizing: border-box;
+}
+
+.agent-hub-feed-tabs > div,
+.agent-hub-feed-tabs [data-role="tab-list-wrapper"] {
+  width: 100%;
+  overflow: visible;
+}
+
+.agent-hub-feed-tabs [data-component="tab-list"],
+.agent-hub-feed-tabs [role="tablist"] {
+  position: relative;
+  margin-bottom: 0;
+  /* Vertical pad rooms the focus ring; no horizontal pad so the stroke matches pod width */
+  padding-block: var(--spacing075);
+  padding-inline: 0;
+  width: 100%;
+  display: flex;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+/* Full-width stroke aligned to the pods below */
+.agent-hub-feed-tabs [role="tablist"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--spacing075);
+  height: var(--borderWidth100);
+  background: var(--colorsUtilityMajor200);
+  pointer-events: none;
+}
+
+.agent-hub-feed-tabs [role="tab"] {
+  flex: 0 0 auto;
+  min-width: 0;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  border-bottom: none;
+}
+
+.agent-hub-feed-tabs [role="tab"][aria-selected="true"] {
+  border-width: var(--borderWidth100);
+  border-color: var(--colorsUtilityMajor200);
+  border-bottom: none;
+  color: var(--colorsUtilityYin090);
+  z-index: 2;
+}
+
+/* Drop Carbon’s active-tab bottom indicator bar */
+.agent-hub-feed-tabs [role="tab"][aria-selected="true"]::after {
+  content: none;
+}
+
+.agent-hub-feed-tabs [role="tab"]:not([aria-selected="true"]) {
+  color: var(--colorsUtilityYin065);
+}
+
+/* Spacer line replaced by the full-width ::after stroke */
+.agent-hub-feed-tabs [role="tablist"] > div:last-child {
+  display: none;
+}
+
+.agent-hub-feed-tabs [role="tab"] .tab-title-content-wrapper {
+  justify-content: center;
+  width: 100%;
+}
+
+.agent-hub-feed-tabs__panel-anchor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* To do filters (All / Pinned / Snoozed) — sit above the priority pod / list */
+.agent-hub-todo-filters {
+  width: 100%;
+  margin-bottom: var(--spacing200);
+}
+
+.agent-hub-todo-filters [data-component="button-toggle-group"],
+.agent-hub-todo-filters [role="group"] {
+  width: auto;
+}
+
+.agent-hub-feed-empty {
+  padding-inline: var(--spacing150);
+  padding-block: var(--spacing200);
+}
+
+/* Today's priorities — simple pod above the Recommended feed */
+.agent-hub-priority-pod {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  gap: var(--spacing200);
+  min-width: 0;
+  box-sizing: border-box;
+  margin-block: 0 var(--spacing300);
+  padding: var(--spacing300);
+  background: var(--colorsUtilityYang100);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor200);
+  border-radius: var(--agent-hub-surface-radius);
+}
+
+.agent-hub-priority-pod--has-menu {
+  position: relative;
+  /* Keep title copy clear of the corner overflow control */
+  padding-inline-end: calc(var(--spacing300) + var(--spacing400));
+}
+
+.agent-hub-priority-pod__menu--corner {
+  position: absolute;
+  top: var(--spacing300);
+  inset-inline-end: var(--spacing300);
+  z-index: 1;
+  margin-inline-start: 0;
+}
+
+/* Matches the invoice canvas status pill */
+.agent-hub-priority-pod [data-role="agent-hub-priority-pill"][data-component="pill"] {
+  padding-left: var(--spacing050, 4px) !important;
+  padding-right: var(--spacing050, 4px) !important;
+  border-radius: var(--borderRadius050, 4px) !important;
+  background-color: var(--container-standard-bg-alt, #f4f5f6) !important;
+  border-color: var(--colorsUtilityMajor100) !important;
+  color: var(--colorsUtilityYin065, rgba(0, 0, 0, 0.65)) !important;
+}
+
+.agent-hub-priority-pod__menu-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+  padding-inline-end: var(--spacing200);
+}
+
+.agent-hub-priority-pod__menu-item svg {
+  flex-shrink: 0;
+  color: var(--colorsUtilityYin065);
+}
+
+.agent-hub-priority-pod__menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  width: var(--spacing400);
+  height: var(--spacing400);
+  border: none;
+  border-radius: var(--borderRadius050);
+  background: transparent;
+  color: var(--colorsActionMinor500);
+  cursor: pointer;
+  line-height: 0;
+}
+
+.agent-hub-priority-pod__menu-button:hover {
+  color: var(--colorsActionMinor600);
+}
+
+.agent-hub-priority-pod__menu-button:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500),
+    0 0 0 var(--borderWidth600) var(--colorsUtilityYin090);
+}
+
+.agent-hub-priority-pod__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+  min-width: 0;
+}
+
+.ask-sage--feed-v3 h3.agent-hub-priority-pod__title[data-component="typography"] {
+  margin: 0;
+}
+
+.agent-hub-priority-pod__subtitle {
+  font-size: var(--agent-hub-type-body-size);
+  line-height: var(--agent-hub-type-body-leading);
+  color: var(--colorsUtilityYin065);
+}
+
+.agent-hub-priority-pod__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent-hub-priority-pod__step {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing100);
+  min-width: 0;
+  font-size: var(--agent-hub-type-body-size);
+  line-height: var(--agent-hub-type-body-leading);
+  color: var(--colorsUtilityYin090);
+}
+
+.agent-hub-priority-pod__step-icon {
+  flex-shrink: 0;
+  color: var(--colorsUtilityMajor200);
+}
+
+.agent-hub-priority-pod__step--complete .agent-hub-priority-pod__step-icon {
+  color: var(--colorsSemanticPositive500);
+}
+
+.agent-hub-priority-pod__step--complete .agent-hub-priority-pod__step-label {
+  color: var(--colorsUtilityYin055);
+  text-decoration: line-through;
+}
+
+.agent-hub-priority-pod__step-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agent-hub-priority-pod__progress {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Match footer CTA trailing edge (see .agent-hub-priority-pod--has-menu footer button) */
+.agent-hub-priority-pod--has-menu .agent-hub-priority-pod__progress {
+  width: calc(100% + var(--spacing400));
+  max-width: calc(100% + var(--spacing400));
+  margin-inline-end: calc(-1 * var(--spacing400));
+}
+
+.agent-hub-priority-pod--has-menu .agent-hub-priority-pod__progress [data-component="progress-tracker"] {
+  width: 100%;
+  max-width: 100%;
+}
+
+.agent-hub-priority-pod__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing150) var(--spacing300);
+  width: 100%;
+  min-width: 0;
+}
+
+.agent-hub-priority-pod__estimate {
+  font-size: var(--agent-hub-type-caption-size);
+  line-height: var(--agent-hub-type-caption-leading);
+  color: var(--colorsUtilityYin055);
+}
+
+.agent-hub-priority-pod__footer [data-component="button"] {
+  margin-inline-start: auto;
+}
+
+/* Trailing edge lines up with ⋮ menu (menu sits in the extra padding-inline-end gutter) */
+.agent-hub-priority-pod--has-menu .agent-hub-priority-pod__footer [data-component="button"] {
+  margin-inline-end: calc(-1 * var(--spacing400));
+}
+
+.agent-hub-priority-pod__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.agent-hub-page--feed-tabs .agent-hub-tasks {
+  gap: var(--spacing200);
 }
 
 .agent-hub-tasks {

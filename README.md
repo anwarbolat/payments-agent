@@ -61,6 +61,8 @@ Please:
 
 Once it's running, you'll see a local URL to open in your browser — that's your live preview.
 
+**Optional — compare UI variations with UIFork:** To flip between multiple versions of the same component without reloading, run a second terminal tab with `npm run uifork:watch` while the app is running. A small widget appears in the corner in local dev. Ask Copilot to *"Fork a version of [component] and …"* after running `npx uifork src/path/to/YourComponent.tsx` on a screen you want to explore. See [UIFork](https://github.com/sambernhardt/uifork) for details.
+
 ### 5. Start prototyping
 
 Use this prompt in Copilot Chat whenever you want to create or update a screen:
@@ -148,6 +150,7 @@ When you **delete the branch** on GitHub, the **Branch preview cleanup** workflo
 | `src/pages/*` | Prototype screens |
 | `src/data/*` | Shared mock data (named exports; see `AGENTS.md`) |
 | `src/components/*` | Shared components built from Carbon primitives |
+| `.agents/skills/uifork` | Agent skill for UIFork (UI version switching) |
 
 ---
 

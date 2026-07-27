@@ -7,9 +7,11 @@ const AGENT_HUB_COMPOSER_ARIA_LABEL = "Ask Sage Copilot a question or request a 
 
 type AgentHubComposerProps = {
   onSend?: (prompt: string) => void;
+  /** v3 feed — two-line ask box; actions inline (no bottom footer row) */
+  variant?: "default" | "feed-v3";
 };
 
-export function AgentHubComposer({ onSend }: AgentHubComposerProps) {
+export function AgentHubComposer({ onSend, variant = "default" }: AgentHubComposerProps) {
   const [taskPrompt, setTaskPrompt] = useState("");
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
   const [isStuck, setIsStuck] = useState(false);
@@ -19,6 +21,8 @@ export function AgentHubComposer({ onSend }: AgentHubComposerProps) {
   // PROTOTYPE: detect sticky state so we only paint the AI wash while stuck —
   // when free-scrolling, stay transparent so the page wash shows through seamlessly.
   useEffect(() => {
+    if (variant === "feed-v3") return;
+
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
 
@@ -32,11 +36,18 @@ export function AgentHubComposer({ onSend }: AgentHubComposerProps) {
 
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, []);
+  }, [variant]);
+
+  const isFeedV3Composer = variant === "feed-v3";
 
   const handleSend = () => {
     const trimmed = taskPrompt.trim();
-    if (!trimmed && !attachedFile) return;
+    if (!trimmed && !attachedFile) {
+      if (isFeedV3Composer) {
+        document.getElementById(AGENT_HUB_COMPOSER_TEXTAREA_ID)?.focus();
+      }
+      return;
+    }
     const prompt = trimmed || `Review the attached file: ${attachedFile?.name}`;
 
     if (onSend) {
@@ -67,7 +78,9 @@ export function AgentHubComposer({ onSend }: AgentHubComposerProps) {
         aria-hidden="true"
       />
       <div
-        className={`agent-hub-composer${isStuck ? " agent-hub-composer--stuck" : ""}`}
+        className={`agent-hub-composer${
+          isStuck && !isFeedV3Composer ? " agent-hub-composer--stuck" : ""
+        }${isFeedV3Composer ? " agent-hub-composer--scroll-with-page" : ""}`}
       >
         <CopilotChatComposer
           question={taskPrompt}
@@ -85,6 +98,13 @@ export function AgentHubComposer({ onSend }: AgentHubComposerProps) {
               : []
           }
           onRemoveComposerPill={() => setAttachedFile(null)}
+          {...(isFeedV3Composer
+            ? {
+                defaultMultilineLayout: true,
+                multilineActionsPlacement: "inline" as const,
+                sendAlwaysEnabled: true,
+              }
+            : {})}
         />
         {/* PROTOTYPE: AgentHubConnectors hidden for now — re-add under the composer when ready */}
       </div>

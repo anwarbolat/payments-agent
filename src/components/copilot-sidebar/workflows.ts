@@ -42,6 +42,12 @@ import {
   ROSE_AND_RYE_BUSINESS_HEALTH,
 } from "../../data/businessHealthData";
 import { INVOICE_DOCUMENTS } from "../../data/invoiceDetailData";
+import {
+  buildMorningAdminOverdueInvoiceRows,
+  MORNING_ADMIN_OVERDUE_INVOICE_COUNT,
+  MORNING_ADMIN_OVERDUE_INVOICE_TOTAL,
+  MORNING_ADMIN_UNMATCHED_BANK_LINES,
+} from "../../data/morningAdminWorkflowData";
 import { ROSE_AND_RYE_VAT_RETURN } from "../../data/vatReturnData";
 import {
   formatDDMMMYYYY,
@@ -568,6 +574,16 @@ function matchesPayBills(text: string) {
   );
 }
 
+function matchesMorningAdminWorkflow(text: string) {
+  const normalized = normalizeMessage(text);
+  return (
+    normalized.includes("morning admin") ||
+    (normalized.includes("continue") &&
+      normalized.includes("workflow") &&
+      normalized.includes("vat"))
+  );
+}
+
 function matchesReviewVatReturnFollowUp(text: string) {
   const normalized = normalizeMessage(text);
   return (
@@ -732,6 +748,33 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
           vatReturn: ROSE_AND_RYE_VAT_RETURN,
           workflowId: "review-vat-return",
           workflowStepId: "show-vat-return",
+        }),
+      },
+    ],
+  },
+  {
+    id: "morning-admin-workflow",
+    label: "Continue my morning admin workflow and help me complete the VAT return",
+    matchUserMessage: matchesMorningAdminWorkflow,
+    steps: [
+      {
+        id: "complete-vat-return",
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          content: [
+            `I've prepared the VAT return for ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong} and completed the usual checks:`,
+            "",
+            ...ROSE_AND_RYE_VAT_RETURN.checks.map((check) => `• ${check}`),
+            "",
+            `Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}. The nine-box return is open on the canvas for review.`,
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          cardTitle: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
+          cardTimestamp: formatTodayTime(9, 5),
+          canvasTitle: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong}`,
+          vatReturn: ROSE_AND_RYE_VAT_RETURN,
+          workflowId: "morning-admin-workflow",
+          workflowStepId: "complete-vat-return",
         }),
       },
     ],
@@ -1124,6 +1167,135 @@ export function workflowHasMoreSteps(
   return stepIndex + 1 < workflow.steps.length;
 }
 
+/** PROTOTYPE: v3 morning admin — Copilot-led workflow; user reviews and approves each step */
+function buildMorningAdminSeededState(): CopilotChatSeededState {
+  const workflowId: CopilotWorkflowId = "morning-admin-workflow";
+  const userPrompt =
+    "Continue my morning admin workflow and help me complete the VAT return";
+
+  const messages: CopilotMessage[] = [
+    { role: "user", content: userPrompt },
+    {
+      role: "assistant",
+      speaker: COPILOT_SPEAKER,
+      content: [
+        "I'll run through what's left on your morning admin workflow — you review each step and confirm any actions.",
+        "",
+        "First: three bank lines on Barclays Business Current are unmatched. Open the table on the canvas.",
+        "",
+        "I need a little more from you before I can post the matches:",
+        "• TX-77291 (£1,847.50 Stripe payout) — which card takings or sales batch should this settle?",
+        "• TX-77304 (£420.00 Flour & Grain Co) — which purchase invoice or PINV reference?",
+        "• TX-77318 (£186.40 HMRC) — which VAT or tax ledger account should this hit?",
+        "",
+        "Reply with the details for each line and I'll reconcile them.",
+      ].join("\n"),
+      cardTitle: "3 unmatched transactions",
+      cardTimestamp: formatTodayTime(8, 12),
+      canvasTitle: "Unmatched bank transactions",
+      invoices: MORNING_ADMIN_UNMATCHED_BANK_LINES,
+      totalRecords: 3,
+      workflowId,
+      workflowStepId: "match-transactions",
+    },
+    {
+      role: "user",
+      content: [
+        "TX-77291 — match to card takings batch 24 Jul (Stripe settlement for the shop tills).",
+        "TX-77304 — PINV-8821 from Flour & Grain Co.",
+        "TX-77318 — post to VAT on account; it's the Q1 payment on account to HMRC.",
+      ].join("\n"),
+    },
+    {
+      role: "assistant",
+      speaker: COPILOT_SPEAKER,
+      content: [
+        "Thanks — I've matched all three on Barclays Business Current:",
+        "• TX-77291 → card takings batch 24 Jul",
+        "• TX-77304 → purchase PINV-8821 (Flour & Grain Co)",
+        "• TX-77318 → VAT on account (Q1 payment on account)",
+        "",
+        "They're cleared from the unmatched queue.",
+      ].join("\n"),
+      workflowId,
+      workflowStepId: "match-transactions-complete",
+    },
+    {
+      role: "assistant",
+      speaker: COPILOT_SPEAKER,
+      content: [
+        `Next: three customer invoices are overdue — Whisk & Whip, The Cookie Jar, and Savory Sweets (${MORNING_ADMIN_OVERDUE_INVOICE_TOTAL} outstanding). I've drafted polite payment reminders for each.`,
+        "",
+        "Review the customers on the canvas. Reply Send reminders when you want me to email them.",
+      ].join("\n"),
+      cardTitle: "Overdue invoices to chase",
+      cardTimestamp: formatTodayTime(8, 24),
+      canvasTitle: "Overdue customer invoices",
+      invoices: buildMorningAdminOverdueInvoiceRows(),
+      totalRecords: MORNING_ADMIN_OVERDUE_INVOICE_COUNT,
+      workflowId,
+      workflowStepId: "chase-overdue",
+    },
+    {
+      role: "user",
+      content: "Send reminders.",
+    },
+    {
+      role: "assistant",
+      speaker: COPILOT_SPEAKER,
+      content:
+        "Reminders are sent. I'll surface any replies in your inbox and update the invoice status when customers respond.",
+      workflowId,
+      workflowStepId: "chase-overdue-complete",
+    },
+    {
+      role: "assistant",
+      speaker: COPILOT_SPEAKER,
+      content: [
+        `Last step: your VAT return for ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong}. I've completed the usual checks:`,
+        "",
+        ...ROSE_AND_RYE_VAT_RETURN.checks.map((check) => `• ${check}`),
+        "",
+        `Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}. The nine-box return is on the canvas — review the figures, then tell Priya if you're happy to submit to HMRC.`,
+      ].join("\n"),
+      cardTitle: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
+      cardTimestamp: formatTodayTime(9, 5),
+      canvasTitle: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong}`,
+      vatReturn: ROSE_AND_RYE_VAT_RETURN,
+      workflowId,
+      workflowStepId: "complete-vat-return",
+    },
+    {
+      role: "user",
+      content: "I've reviewed the return — Priya can submit once she's happy.",
+    },
+    {
+      role: "participant",
+      speaker: PRIYA_SPEAKER,
+      workflowId,
+      workflowStepId: "vat-approval-request",
+      content: [
+        "I've checked the return against the ledgers — boxes 1 to 5 reconcile and boxes 8 and 9 are correctly nil.",
+        `@kyle are you happy for me to submit this VAT return to HMRC? Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}.`,
+      ].join(" "),
+    },
+  ];
+
+  const vatCanvasIndex = messages.findIndex(
+    (message) =>
+      message.role === "assistant" && message.workflowStepId === "complete-vat-return",
+  );
+
+  return {
+    messages,
+    activeWorkflow: {
+      workflowId,
+      stepIndex: 0,
+    },
+    canvasMessageIndex: vatCanvasIndex >= 0 ? vatCanvasIndex : messages.length - 2,
+  };
+}
+
 /** PROTOTYPE: resume a workflow mid-thread — used when Agent Hub tasks open Copilot */
 export function buildSeededChatForWorkflow(
   workflowId: CopilotWorkflowId
@@ -1153,6 +1325,10 @@ export function buildSeededChatForWorkflow(
       },
       canvasMessageIndex: 0,
     };
+  }
+
+  if (workflowId === "morning-admin-workflow") {
+    return buildMorningAdminSeededState();
   }
 
   if (workflowId === "review-vat-return") {

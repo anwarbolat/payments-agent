@@ -11,6 +11,7 @@
     "setup": "npm install",
     "predev": "node scripts/ensure-deps.mjs",
     "dev": "vite --port 5173 --strictPort",
+    "uifork:watch": "uifork watch ./src",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
@@ -38,6 +39,7 @@
     "globals": "^16.5.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.48.0",
+    "uifork": "^0.0.14",
     "vite": "^7.3.1"
   }
 }

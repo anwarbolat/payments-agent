@@ -38,17 +38,22 @@ export function CopilotChatComposer({
   ariaLabel,
   ariaLabelledBy,
   defaultMultilineLayout = false,
+  multilineActionsPlacement = "footer",
   composerSize = "default",
   placeholder = "Ask Copilot a question",
   showFileUpload = false,
+  fileUploadPlacement = "start",
   onFileSelect,
   composerPills = [],
   onRemoveComposerPill,
+  sendAlwaysEnabled = false,
 }: CopilotChatComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isLarge = composerSize === "large";
   const usesMultilineLayout = defaultMultilineLayout || isLarge;
+  const inlineMultilineActions =
+    multilineActionsPlacement === "inline" && usesMultilineLayout;
   const defaultTextareaLines = isLarge
     ? AGENT_HUB_COMPOSER_TEXTAREA_LINES
     : DEFAULT_COMPOSER_TEXTAREA_LINES;
@@ -243,13 +248,17 @@ export function CopilotChatComposer({
         variantType="primary"
         size="small"
         onClick={onSend}
-        disabled={!canSend}
+        disabled={sendAlwaysEnabled ? inputLocked : !canSend}
         aria-label="Send message"
       >
         <ShellIcon icon={IconArrowUp} size={16} />
       </ButtonNext>
     </div>
   );
+
+  const showMultilineLayout = isMultilineLayout || inlineMultilineActions;
+  const showActionsInInputRow = !showMultilineLayout || inlineMultilineActions;
+  const showActionsFooter = showMultilineLayout && !inlineMultilineActions;
 
   return (
     <Box display="flex" flexDirection="column" minWidth={0} width="100%">
@@ -277,13 +286,17 @@ export function CopilotChatComposer({
         <div
           className={`sage-copilot-chat-composer${
             inputLocked ? " sage-copilot-chat-composer--disabled" : ""
-          }${isMultilineLayout || isLarge ? " sage-copilot-chat-composer--multiline" : ""}${
+          }${showMultilineLayout || isLarge ? " sage-copilot-chat-composer--multiline" : ""}${
             usesMultilineLayout ? " sage-copilot-chat-composer--landing" : ""
-          }${isLarge ? " sage-copilot-chat-composer--large" : ""}`}
+          }${isLarge ? " sage-copilot-chat-composer--large" : ""}${
+            inlineMultilineActions ? " sage-copilot-chat-composer--multiline-inline-actions" : ""
+          }`}
         >
           <div className="sage-copilot-chat-composer__input-section">
-            {/* Compact single-line: upload | textarea | mic + send */}
-            {!isMultilineLayout && fileUploadControl}
+            {/* Compact / inline-multiline: field first when upload is on the end */}
+            {showActionsInInputRow && fileUploadPlacement === "start"
+              ? fileUploadControl
+              : null}
             <div className="sage-copilot-chat-composer__field">
               <div className="sage-copilot-chat-composer__field-inner">
                 <div className="sage-copilot-chat-composer__textarea-wrap">
@@ -305,9 +318,14 @@ export function CopilotChatComposer({
                 </div>
               </div>
             </div>
-            {!isMultilineLayout && endActions}
+            {showActionsInInputRow ? (
+              <>
+                {fileUploadPlacement === "end" ? fileUploadControl : null}
+                {endActions}
+              </>
+            ) : null}
           </div>
-          {isMultilineLayout ? (
+          {showActionsFooter ? (
             <div className="sage-copilot-chat-composer__actions">
               {fileUploadControl}
               {endActions}

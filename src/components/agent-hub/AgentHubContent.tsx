@@ -1,9 +1,12 @@
 import Box from "carbon-react/lib/components/box";
 import Typography from "carbon-react/lib/components/typography";
 import { Link } from "react-router-dom";
+import type { ReactNode } from "react";
+import type { AgentHubFeedTabId } from "../../data/agentHubFeedTabsData";
 import type { AgentHubTask, AgentHubTaskSection } from "../../data/agentHubData";
 import { PRODUCT_SHELL_BUSINESS_FEED, PRODUCT_SHELL_ORG } from "../../data/productShellNav";
 import { AgentHubComposer } from "./AgentHubComposer";
+import { AgentHubFeedStickyChrome } from "./AgentHubFeedStickyChrome";
 import { AgentHubFeedAccess } from "./AgentHubFeedAccess";
 import { AgentHubTaskTile } from "./AgentHubTaskTile";
 import "./agent-hub.css";
@@ -16,6 +19,22 @@ type AgentHubContentProps = {
   title?: string;
   businessName?: string;
   className?: string;
+  /** v2: tab strip rendered between composer and task list */
+  feedTabBar?: ReactNode;
+  /** v2: drives layout tweaks (e.g. section headings on Activity vs continuous To do) */
+  feedTab?: AgentHubFeedTabId;
+  /** Shown when the active feed tab has no tasks */
+  feedEmptyMessage?: string;
+  /** v2: hide Today / Yesterday / … section titles; sections stay labelled for screen readers */
+  hideSectionHeadings?: boolean;
+  /** v2: content pinned above the feed list, e.g. today's priorities workflow */
+  feedLead?: ReactNode;
+  /** v3: H2 above feedLead + task list (e.g. "For you") */
+  feedSectionTitle?: string;
+  /** v3: two-line Copilot ask box without a separate bottom action row */
+  composerVariant?: "default" | "feed-v3";
+  /** v3: right column aligned with page header (Latest activity) */
+  asideContent?: ReactNode;
 };
 
 export function AgentHubContent({
@@ -26,38 +45,100 @@ export function AgentHubContent({
   title = PRODUCT_SHELL_BUSINESS_FEED.label,
   businessName = PRODUCT_SHELL_ORG.name,
   className = "agent-hub-page",
+  feedTabBar,
+  feedTab,
+  feedEmptyMessage,
+  hideSectionHeadings = false,
+  feedLead,
+  feedSectionTitle,
+  composerVariant = "default",
+  asideContent,
 }: AgentHubContentProps) {
-  return (
-    <Box className={className}>
-      <Box className="agent-hub-page__hero">
-        <Box className="agent-hub-page__intro">
-          <div className="agent-hub-page__title-block">
+  const feedTabAttr = feedTab ? { "data-feed-tab": feedTab } : {};
+
+  const hero = (
+    <Box className="agent-hub-page__hero">
+      <Box className="agent-hub-page__intro">
+        <div className="agent-hub-page__title-block">
+          <Typography
+            variant="small"
+            as="p"
+            className="agent-hub-page__business-name"
+            mb={0}
+          >
+            {businessName}
+          </Typography>
+          <Typography variant="h1" as="h1">
+            {title}
+          </Typography>
+        </div>
+      </Box>
+      <AgentHubFeedAccess />
+    </Box>
+  );
+
+  const workspace = (
+    <div className="agent-hub-workspace">
+      {feedTabBar ? (
+        <AgentHubFeedStickyChrome>
+          <AgentHubComposer onSend={onSendPrompt} variant={composerVariant} />
+          {feedTabBar}
+        </AgentHubFeedStickyChrome>
+      ) : (
+        <AgentHubComposer onSend={onSendPrompt} variant={composerVariant} />
+      )}
+      <div
+        className="agent-hub-work-column"
+        role={feedTab ? "tabpanel" : undefined}
+        aria-labelledby={
+          feedTab
+            ? `agent-hub-feed-tab-${feedTab}`
+            : feedSectionTitle
+              ? "agent-hub-feed-section-title"
+              : undefined
+        }
+      >
+        {feedSectionTitle ? (
+          <header className="agent-hub-feed-section__header">
             <Typography
-              variant="small"
-              as="p"
-              className="agent-hub-page__business-name"
+              id="agent-hub-feed-section-title"
+              className="agent-hub-feed-section__title"
+              variant="h2"
+              as="h2"
               mb={0}
             >
-              {businessName}
+              {feedSectionTitle}
             </Typography>
-            <Typography variant="h1" as="h1">
-              {title}
+          </header>
+        ) : null}
+        {feedLead}
+        <div
+          className="agent-hub-tasks"
+          {...(feedSectionTitle
+            ? { role: "group", "aria-labelledby": "agent-hub-feed-section-title" }
+            : {})}
+        >
+          {taskSections.length === 0 && feedEmptyMessage ? (
+            <Typography
+              variant="p"
+              as="p"
+              className="agent-hub-feed-empty"
+              mb={0}
+              color="blackOpacity65"
+            >
+              {feedEmptyMessage}
             </Typography>
-          </div>
-        </Box>
-        <AgentHubFeedAccess />
-      </Box>
-
-      <div className="agent-hub-workspace">
-        <AgentHubComposer onSend={onSendPrompt} />
-        <div className="agent-hub-work-column">
-          <div className="agent-hub-tasks">
-            {taskSections.map((section) => (
-              <section
-                key={section.id}
-                className={`agent-hub-task-section agent-hub-task-section--${section.id}`}
-                aria-labelledby={`agent-hub-section-${section.id}`}
-              >
+          ) : null}
+          {taskSections.map((section) => (
+            <section
+              key={section.id}
+              className={`agent-hub-task-section agent-hub-task-section--${section.id}`}
+              aria-labelledby={
+                hideSectionHeadings ? undefined : `agent-hub-section-${section.id}`
+              }
+              aria-label={hideSectionHeadings ? section.title : undefined}
+            >
+              {hideSectionHeadings ? null : (
                 <header className="agent-hub-task-section__header">
                   <div className="agent-hub-task-section__heading">
                     <div className="agent-hub-task-section__title-line">
@@ -73,33 +154,52 @@ export function AgentHubContent({
                     </div>
                   </div>
                 </header>
-                <div className="agent-hub-task-section__body">
-                  <div className="agent-hub-task-section__list">
-                    {section.tasks.map((task) => (
-                      <AgentHubTaskTile
-                        key={task.id}
-                        task={task}
-                        onStartTask={onStartTask}
-                        onTogglePin={onToggleTaskPin}
-                      />
-                    ))}
-                  </div>
-                  {section.viewAllLabel ? (
-                    <div className="agent-hub-task-section__footer">
-                      <Link
-                        to={section.viewAllPath ?? "#"}
-                        className="agent-hub-task-section__view-all"
-                      >
-                        {section.viewAllLabel}
-                      </Link>
-                    </div>
-                  ) : null}
+              )}
+              <div className="agent-hub-task-section__body">
+                <div className="agent-hub-task-section__list">
+                  {section.tasks.map((task) => (
+                    <AgentHubTaskTile
+                      key={task.id}
+                      task={task}
+                      onStartTask={onStartTask}
+                      onTogglePin={onToggleTaskPin}
+                    />
+                  ))}
                 </div>
-              </section>
-            ))}
-          </div>
+                {section.viewAllLabel ? (
+                  <div className="agent-hub-task-section__footer">
+                    <Link
+                      to={section.viewAllPath ?? "#"}
+                      className="agent-hub-task-section__view-all"
+                    >
+                      {section.viewAllLabel}
+                    </Link>
+                  </div>
+                ) : null}
+              </div>
+            </section>
+          ))}
         </div>
       </div>
+    </div>
+  );
+
+  return (
+    <Box className={className} {...feedTabAttr}>
+      {asideContent ? (
+        <div className="agent-hub-page__columns">
+          <div className="agent-hub-page__primary">
+            {hero}
+            {workspace}
+          </div>
+          <aside className="agent-hub-page__aside">{asideContent}</aside>
+        </div>
+      ) : (
+        <>
+          {hero}
+          {workspace}
+        </>
+      )}
     </Box>
   );
 }

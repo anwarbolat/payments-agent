@@ -58,8 +58,27 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-07-27 — Business feed v3: Carbon Preview skeleton while hub data loads (~1s prototype delay); matches greeting, composer, For you pods, and Latest activity layout.
+- 2026-07-27 — Business feed v3 polish: activity row hover/focus green underline, matched section headings, tighter For you rhythm.
+- 2026-07-27 — Business feed v3: Latest activity rail excludes tasks that duplicate For you priority pods (VAT threshold, Anderton Fuels hold, submitted VAT return); shows other completed history instead.
+- 2026-07-27 — Business feed v3: Copilot ask box opens at two lines with inline actions (no bottom action footer); composer drawer grab handle hidden.
+- 2026-07-27 — Business feed v3: page canvas uses the same soft Copilot AI gradient wash as v1 (replacing the flat white canvas).
+- 2026-07-27 — Business feed v3: Latest activity sits in a top-aligned right column beside the greeting and main feed (two-column layout from the header down).
+- 2026-07-27 — Business feed v3: centred layout max width reduced 10% (~1152px).
+- 2026-07-27 — Business feed v3: Latest activity items open their seeded Copilot chat and canvas (same flow as feed task tiles).
+- 2026-07-27 — Business feed v3: added “Latest activity” side rail (changelog-style timeline of completed work) at a 75/25 split beside the composer and For you feed.
+- 2026-07-27 — Business feed v3: morning admin pod lists reconciliation progress (2 done, VAT return remaining); supplier bank verification is a second pod in For you with seeded paying-suppliers chat.
+- 2026-07-27 — Business feed v3: feed section and pod titles use Carbon heading ramp (h1 30px, h2 24px, h3 21px).
+- 2026-07-27 — Business feed v3: added “For you” section heading above the priority pod and attention list; pod workflow title is h3 for heading order.
+- 2026-07-27 — Business feed v2/v3: priority pod and task tile borders use Major050 to match copilot chat/canvas dividers.
+- 2026-07-27 — Business feed v3: page title is a time-of-day greeting (Good morning / afternoon / evening, Kyle!) instead of “Business feed”.
+- 2026-07-27 — Business feed v3: removed To do / Activity tab bar and All / Pinned / Snoozed filters; feed is a single To do stream with today’s priorities pod.
+- 2026-07-27 — Business feed v2: simplified IA to To do + Activity; Pinned / Snoozed are filters inside To do. Activity is history-only (completed events).
+- 2026-07-27 — Business feed v2: added a “Today’s priorities” workflow pod (Morning admin) above the Recommended feed with step checklist, progress, and Continue workflow CTA.
+- 2026-07-27 — Business feed v2: tab bar (Recommended, Activity, Pinned, Snoozed) between Copilot composer and feed lists.
+- 2026-07-27 — Renamed page component `AskSageCopilotPage` to `BusinessFeed` (UIFork wrapper and v1/v2 version files).
 - 2026-07-23 — Dark mode nav chrome uses Sage black (`colorsUtilityYin100` / `#000000`) to match the S logo plate; splash, theme-color, and body background aligned.
-- 2026-07-21 — Aligned Business feed task titles and previews tone removed middle dots colons semicolons and em dashes connecting clauses with and.
+- 2026-07-27 — Enabled UIFork on Business feed (`BusinessFeed`) for comparing page-level UI variations (v1 baseline, v2 fork).
 - 2026-07-21 — Replaced bank-transactions Yesterday item with Belmont £7,400 unanswered quote; opens seeded chat + sales quote canvas (SQ-1904).
 - 2026-07-21 — Renamed Flagged to Pin (section, Pin/Unpin actions, Pin icons).
 - 2026-07-21 — Renamed “Business inbox” back to “Business feed” in nav, page title, and related UI copy; nav icon is now Rss (feed) instead of Inbox.
