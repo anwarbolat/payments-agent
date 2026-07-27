@@ -58,6 +58,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-07-27 — Business feed Copilot: opening a seeded thread (e.g. Morning admin) scrolls to the latest message; scroll up to read history.
 - 2026-07-27 — Business feed v3: top Latest activity time (Morning admin workflow) is always two minutes before the feed opened, formatted as clock time.
 - 2026-07-27 — Business feed v1: removed completed “Quote SQ-1184 sent to Belmont Kitchens” tile (kept on v3 Latest activity).
 - 2026-07-27 — Business feed v3: Carbon Preview skeleton while hub data loads (~1s prototype delay); matches greeting, composer, For you pods, and Latest activity layout.

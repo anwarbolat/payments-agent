@@ -33,3 +33,20 @@ export function focusCopilotTextarea() {
     textarea.focus();
   }
 }
+
+/** Scroll the Copilot message log so the newest messages are in view. */
+export function scrollChatLogToBottom(container: HTMLDivElement | null): void {
+  if (!container) return;
+  container.scrollTop = container.scrollHeight;
+}
+
+/** Run after paint — content height often settles on the next frame(s). */
+export function scrollChatLogToBottomAfterLayout(
+  getContainer: () => HTMLDivElement | null,
+): void {
+  scrollChatLogToBottom(getContainer());
+  requestAnimationFrame(() => {
+    scrollChatLogToBottom(getContainer());
+    requestAnimationFrame(() => scrollChatLogToBottom(getContainer()));
+  });
+}

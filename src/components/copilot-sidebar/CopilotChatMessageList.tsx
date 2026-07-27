@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type RefObject } from "react";
+import { useState, useLayoutEffect, type CSSProperties, type RefObject } from "react";
 import Box from "carbon-react/lib/components/box";
 import Portrait from "carbon-react/lib/components/portrait";
 import Typography from "carbon-react/lib/components/typography";
@@ -12,6 +12,7 @@ import { CopilotEmailDraftCard } from "./CopilotEmailDraftCard";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import { CopilotQuickPickOverlay } from "./CopilotQuickPickOverlay";
 import { linkifyMessageContent } from "./linkifyMessageContent";
+import { scrollChatLogToBottomAfterLayout } from "./utils";
 import type { CopilotChatScenario, CopilotComposerPill, CopilotMessage, CopilotMessageSpeaker, CopilotQuickPickConfig, CopilotSendOptions, OpenCanvasIndex } from "./types";
 import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
 import "./copilot-sidebar.css";
@@ -408,6 +409,14 @@ export function CopilotChatMessageList({
       m.role === "participant" ||
       (m.speaker != null && m.speaker.id !== "copilot")
   );
+
+  // Business feed lazy-loads this list after seeded messages exist — scroll once the log mounts
+  useLayoutEffect(() => {
+    if (messages.length === 0) {
+      return;
+    }
+    scrollChatLogToBottomAfterLayout(() => chatScrollRef.current);
+  }, [messages, isWaitingForResponse, chatScenario?.id, chatScrollRef]);
 
   if (((canvasOpen && isMobile) || isFullScreen) && !keepChatVisibleForEmailDraft) {
     return null;

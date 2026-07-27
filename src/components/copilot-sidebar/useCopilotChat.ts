@@ -20,7 +20,7 @@ import {
   workflowHasMoreSteps,
 } from "./workflows";
 import { QUICK_PICK_SCENARIO_IDS } from "./CopilotQuickPickOverlay";
-import { pickRandom, focusCopilotTextarea } from "./utils";
+import { pickRandom, focusCopilotTextarea, scrollChatLogToBottomAfterLayout } from "./utils";
 import { formatTodayTime } from "../../utils/mockDates";
 import type { ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import type { ActiveWorkflowState, CopilotChatScenario, CopilotMessage, CopilotQuickPickConfig, CopilotSendOptions, OpenCanvasIndex } from "./types";
@@ -93,6 +93,8 @@ export function useCopilotChat(
   const appliedSeededScenarioIdRef = useRef<string | null>(null);
   const openCanvasIndexRef = useRef(openCanvasIndex);
   openCanvasIndexRef.current = openCanvasIndex;
+  const prevMessageCountRef = useRef(0);
+  const prevChatScenarioIdRef = useRef<string | null>(null);
   const canvasWasClosedRef = useRef(true);
   const prevIsCanvasLoadingRef = useRef(isCanvasLoading);
   const canvasLoadingTimeoutRef = useRef<ReturnType<typeof window.setTimeout> | null>(null);
@@ -198,13 +200,37 @@ export function useCopilotChat(
     }
   }, [chatSidebarOpen, chatScenario, isQuickPickScenario]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = chatScrollRef.current;
-    if (el) {
-      el.scrollTop = el.scrollHeight;
+    const scenarioId = chatScenario?.id ?? null;
+    const scenarioChanged = scenarioId !== prevChatScenarioIdRef.current;
+    prevChatScenarioIdRef.current = scenarioId;
+
+    const countIncreased = messages.length > prevMessageCountRef.current;
+    prevMessageCountRef.current = messages.length;
+
+    if (messages.length === 0) {
+      return;
+    }
+
+    const isAtBottom = el
+      ? el.scrollHeight - el.scrollTop - el.clientHeight <= 2
+      : true;
+
+    // New thread or new messages: show latest at bottom; respect manual scroll-up in the same thread
+    if (scenarioChanged || countIncreased || isWaitingForResponse || isAtBottom) {
+      scrollChatLogToBottomAfterLayout(() => chatScrollRef.current);
       setChatScrolled(false);
     }
-  }, [messages.length, isWaitingForResponse]);
+  }, [messages.length, isWaitingForResponse, chatScenario?.id]);
+
+  useLayoutEffect(() => {
+    if (isCanvasLoading || messages.length === 0) {
+      return;
+    }
+    scrollChatLogToBottomAfterLayout(() => chatScrollRef.current);
+    setChatScrolled(false);
+  }, [isCanvasLoading, openCanvasIndex, messages.length]);
 
   useEffect(() => {
     if (typeof openCanvasIndex !== "number") {
@@ -309,6 +335,8 @@ export function useCopilotChat(
     setActiveQuickPick(null);
     autoSentScenarioRef.current = false;
     appliedSeededScenarioIdRef.current = null;
+    prevMessageCountRef.current = 0;
+    prevChatScenarioIdRef.current = null;
   };
 
   const openGettingStarted = () => {
