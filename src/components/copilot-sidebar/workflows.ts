@@ -34,7 +34,39 @@ import {
   BELMONT_QUOTE_TITLE,
   BELMONT_FOLLOW_UP_LABEL,
   BELMONT_APPLY_SWEETENER_LABEL,
+  BANK_REVIEW_WORKFLOW_PROMPT,
 } from "./constants";
+import {
+  buildBankReviewAllocation,
+  buildBankReviewAllocationCanvas,
+  joinInvoiceIds,
+  BANK_REVIEW_AUTO_PROCESSED,
+  BANK_REVIEW_AUTO_PROCESSED_COUNT,
+  BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN,
+  BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT,
+  BANK_REVIEW_DIRECT_DEBIT_AS_AT_DAY_LABEL,
+  BANK_REVIEW_DIRECT_DEBIT_CANVAS,
+  BANK_REVIEW_DIRECT_DEBIT_EXPECTED_AMOUNT,
+  BANK_REVIEW_DIRECT_DEBIT_EXPECTED_DAY_LABEL,
+  BANK_REVIEW_DIRECT_DEBIT_SUPPLIER,
+  BANK_REVIEW_DUPLICATE_MERCHANT,
+  BANK_REVIEW_DUPLICATE_SINGLE_AMOUNT,
+  BANK_REVIEW_DUPLICATES_CANVAS,
+  BANK_REVIEW_DUPLICATES_COUNT,
+  BANK_REVIEW_DUPLICATES_DATE,
+  BANK_REVIEW_DUPLICATES_TOTAL,
+  BANK_REVIEW_HOTEL_SPEND_AMOUNT,
+  BANK_REVIEW_HOTEL_SPEND_CANVAS,
+  BANK_REVIEW_HOTEL_SPEND_MERCHANT,
+  BANK_REVIEW_HOTEL_SPEND_WEEKDAY,
+  BANK_REVIEW_RECEIPT_AMOUNT,
+  BANK_REVIEW_RECEIPT_CANVAS,
+  BANK_REVIEW_RECEIPT_CUSTOMER,
+  BANK_REVIEW_RULE_CANVAS,
+  BANK_REVIEW_RULE_CATEGORY,
+  BANK_REVIEW_RULE_CONFIRMED_COUNT,
+  BANK_REVIEW_RULE_MERCHANT,
+} from "../../data/bankReviewWorkflowData";
 import { buildInvoiceReminderEmailDraft } from "./invoiceEmailDraft";
 import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
 import {
@@ -46,6 +78,8 @@ import {
   buildMorningAdminOverdueInvoiceRows,
   MORNING_ADMIN_OVERDUE_INVOICE_COUNT,
   MORNING_ADMIN_OVERDUE_INVOICE_TOTAL,
+  MORNING_ADMIN_PURCHASE_RECEIPT_COUNT,
+  MORNING_ADMIN_PURCHASE_RECEIPTS,
   MORNING_ADMIN_UNMATCHED_BANK_LINES,
 } from "../../data/morningAdminWorkflowData";
 import { ROSE_AND_RYE_VAT_RETURN } from "../../data/vatReturnData";
@@ -577,11 +611,58 @@ function matchesPayBills(text: string) {
 function matchesMorningAdminWorkflow(text: string) {
   const normalized = normalizeMessage(text);
   return (
+    normalized.includes("morning bookkeeping") ||
     normalized.includes("morning admin") ||
     (normalized.includes("continue") &&
       normalized.includes("workflow") &&
-      normalized.includes("vat"))
+      (normalized.includes("receipt") || normalized.includes("bookkeeping")))
   );
+}
+
+function matchesBankTransactionReview(text: string) {
+  const normalized = normalizeMessage(text);
+  return (
+    normalized === normalizeMessage(BANK_REVIEW_WORKFLOW_PROMPT) ||
+    (normalized.includes("bank") &&
+      (normalized.includes("processed") || normalized.includes("automatic")))
+  );
+}
+
+/**
+ * Short replies people give when they aren't clicking a chip. Matching these lets
+ * any answer move the banking review on by exactly one question, because
+ * resolveWorkflowStep takes the first matching step after the current one.
+ */
+const BANK_REVIEW_GENERIC_REPLIES = [
+  "yes",
+  "yep",
+  "yeah",
+  "ok",
+  "okay",
+  "sure",
+  "please",
+  "go ahead",
+  "do it",
+  "no",
+  "nope",
+  "not",
+  "skip",
+  "next",
+  "continue",
+];
+
+function matchesBankReviewReply(text: string, keywords: string[]) {
+  const normalized = normalizeMessage(text);
+  return (
+    keywords.some((keyword) => normalized.includes(keyword)) ||
+    BANK_REVIEW_GENERIC_REPLIES.some((reply) => normalized.includes(reply))
+  );
+}
+
+/** True when the user turned the suggestion down rather than accepting it */
+function isBankReviewDecline(text: string, declineKeywords: string[]) {
+  const normalized = normalizeMessage(text);
+  return declineKeywords.some((keyword) => normalized.includes(keyword));
 }
 
 function matchesReviewVatReturnFollowUp(text: string) {
@@ -754,28 +835,203 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
   },
   {
     id: "morning-admin-workflow",
-    label: "Continue my morning admin workflow and help me complete the VAT return",
+    label:
+      "Continue my morning bookkeeping workflow and help me code the purchase receipts",
     matchUserMessage: matchesMorningAdminWorkflow,
     steps: [
       {
-        id: "complete-vat-return",
+        id: "code-purchase-receipts",
         opensCanvas: true,
         buildAssistantMessage: () => ({
           content: [
-            `I've prepared the VAT return for ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong} and completed the usual checks:`,
+            "Last step: four purchase receipts still need coding before they hit the ledgers.",
             "",
-            ...ROSE_AND_RYE_VAT_RETURN.checks.map((check) => `• ${check}`),
+            "I've suggested a category for each on the canvas:",
+            "• RCP-4412 Flour & Grain Co (£94.80) → Cost of goods sold",
+            "• RCP-4418 Dairy Fresh Ltd (£62.40) → Cost of goods sold",
+            "• RCP-4425 Pack & Wrap Supplies (£38.50) → Packaging",
+            "• RCP-4431 City Office Direct (£24.99) → Office expenses",
             "",
-            `Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}. The nine-box return is open on the canvas for review.`,
+            "Review the suggestions, then reply Confirm categories when you're happy for me to post them.",
           ].join("\n"),
           speaker: COPILOT_SPEAKER,
-          cardTitle: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
+          cardTitle: "Code purchase receipts",
           cardTimestamp: formatTodayTime(9, 5),
-          canvasTitle: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong}`,
-          vatReturn: ROSE_AND_RYE_VAT_RETURN,
+          canvasTitle: "Uncoded purchase receipts",
+          invoices: MORNING_ADMIN_PURCHASE_RECEIPTS,
+          totalRecords: MORNING_ADMIN_PURCHASE_RECEIPT_COUNT,
           workflowId: "morning-admin-workflow",
-          workflowStepId: "complete-vat-return",
+          workflowStepId: "code-purchase-receipts",
         }),
+      },
+    ],
+  },
+  {
+    // Bank feed review — Copilot reports what it processed alone, then asks about the exceptions.
+    // Each step acknowledges the previous answer and poses the next question, so one
+    // reply always moves the review on by one transaction.
+    id: "bank-transactions-review",
+    label: BANK_REVIEW_WORKFLOW_PROMPT,
+    matchUserMessage: matchesBankTransactionReview,
+    steps: [
+      {
+        id: "bank-review-summary",
+        // Canvas stays shut so the preview card's Open button is the "view them" action
+        opensCanvas: false,
+        buildAssistantMessage: () => ({
+          content: [
+            `I processed ${BANK_REVIEW_AUTO_PROCESSED_COUNT} transactions for you automatically this month — ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT} out and ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN} in, all coded and matched without needing you.`,
+            "",
+            "Five need a decision from you before I can close the month off. Shall we work through them?",
+          ].join("\n"),
+          cardTitle: `${BANK_REVIEW_AUTO_PROCESSED_COUNT} transactions processed automatically`,
+          cardTimestamp: formatTodayTime(7, 40),
+          canvasTitle: "Transactions processed automatically",
+          bankReview: {
+            summary: `Every line below was coded and matched without your input, between ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT} of spend and ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN} of takings.`,
+            transactions: BANK_REVIEW_AUTO_PROCESSED,
+            transactionsCaption: "Processed this month",
+          },
+          workflowId: "bank-transactions-review",
+          workflowStepId: "bank-review-summary",
+        }),
+      },
+      {
+        id: "bank-review-hotel-spend",
+        opensCanvas: true,
+        matchUserMessage: (text) =>
+          matchesBankReviewReply(text, ["start", "review", "work through", "them"]),
+        buildAssistantMessage: () => ({
+          content: [
+            `${BANK_REVIEW_HOTEL_SPEND_AMOUNT} at ${BANK_REVIEW_HOTEL_SPEND_MERCHANT} on ${BANK_REVIEW_HOTEL_SPEND_WEEKDAY} — do you want me to file it as client entertainment? It matches the client meeting in your calendar that day.`,
+            "",
+            "If so, I'll make that the rule for hotel spend on client-meeting days.",
+          ].join("\n"),
+          cardTitle: `${BANK_REVIEW_HOTEL_SPEND_MERCHANT} — ${BANK_REVIEW_HOTEL_SPEND_AMOUNT}`,
+          cardTimestamp: formatTodayTime(7, 41),
+          canvasTitle: "Hotel spend on a client-meeting day",
+          bankReview: BANK_REVIEW_HOTEL_SPEND_CANVAS,
+          workflowId: "bank-transactions-review",
+          workflowStepId: "bank-review-hotel-spend",
+        }),
+      },
+      {
+        id: "bank-review-direct-debit",
+        opensCanvas: true,
+        matchUserMessage: (text) =>
+          matchesBankReviewReply(text, ["entertainment", "client", "personal"]),
+        buildAssistantMessage: (userText) => ({
+          content: [
+            isBankReviewDecline(userText, ["not", "no", "personal"])
+              ? "Understood — I've left it uncategorised and I won't create the rule. You can code it from Banking whenever you're ready."
+              : "Done — filed as client entertainment, with no VAT reclaimed. Hotel spend on client-meeting days will follow that rule from now on, and you can edit or delete it at any time.",
+            "",
+            `${BANK_REVIEW_DIRECT_DEBIT_SUPPLIER} usually collects around the ${BANK_REVIEW_DIRECT_DEBIT_EXPECTED_DAY_LABEL} — nothing has arrived and it's the ${BANK_REVIEW_DIRECT_DEBIT_AS_AT_DAY_LABEL}. A failed direct debit can mean late fees.`,
+            "",
+            "Do you want me to check the mandate with the bank, and set up a manual payment if it's lapsed?",
+          ].join("\n"),
+          cardTitle: `${BANK_REVIEW_DIRECT_DEBIT_SUPPLIER} direct debit missing`,
+          cardTimestamp: formatTodayTime(7, 43),
+          canvasTitle: "Direct debit that hasn't arrived",
+          bankReview: BANK_REVIEW_DIRECT_DEBIT_CANVAS,
+          workflowId: "bank-transactions-review",
+          workflowStepId: "bank-review-direct-debit",
+        }),
+      },
+      {
+        id: "bank-review-coding-rule",
+        opensCanvas: true,
+        matchUserMessage: (text) =>
+          matchesBankReviewReply(text, ["mandate", "leave it", "bank"]),
+        buildAssistantMessage: (userText) => ({
+          content: [
+            isBankReviewDecline(userText, ["leave", "no", "later"])
+              ? `Fine — I'll keep watching for it and raise it again if nothing lands by the end of the week.`
+              : `I'll check the mandate with Barclays. If it has lapsed I'll prepare a manual payment of ${BANK_REVIEW_DIRECT_DEBIT_EXPECTED_AMOUNT} for you to approve — no money moves without you.`,
+            "",
+            `I've coded ${BANK_REVIEW_RULE_MERCHANT} as ${BANK_REVIEW_RULE_CATEGORY} ${BANK_REVIEW_RULE_CONFIRMED_COUNT} times with your confirmation. Do you want me to make that a standing rule? You can edit or delete it at any time.`,
+          ].join("\n"),
+          cardTitle: `${BANK_REVIEW_RULE_MERCHANT} coding rule`,
+          cardTimestamp: formatTodayTime(7, 45),
+          canvasTitle: "Repeat coding that could be a rule",
+          bankReview: BANK_REVIEW_RULE_CANVAS,
+          workflowId: "bank-transactions-review",
+          workflowStepId: "bank-review-coding-rule",
+        }),
+      },
+      {
+        id: "bank-review-duplicates",
+        opensCanvas: true,
+        matchUserMessage: (text) =>
+          matchesBankReviewReply(text, ["rule", "ask me", "each time"]),
+        buildAssistantMessage: (userText) => ({
+          content: [
+            isBankReviewDecline(userText, ["ask me", "each time", "no"])
+              ? `No problem — I'll keep asking each time ${BANK_REVIEW_RULE_MERCHANT} appears.`
+              : `Rule created: ${BANK_REVIEW_RULE_MERCHANT} to ${BANK_REVIEW_RULE_CATEGORY}. It's in Settings, Rules if you want to change it.`,
+            "",
+            `${BANK_REVIEW_DUPLICATES_COUNT} charges at ${BANK_REVIEW_DUPLICATE_MERCHANT} on ${BANK_REVIEW_DUPLICATES_DATE}, each for ${BANK_REVIEW_DUPLICATE_SINGLE_AMOUNT}. Are these duplicate data, or genuine multiple purchases?`,
+          ].join("\n"),
+          cardTitle: `${BANK_REVIEW_DUPLICATES_COUNT} identical ${BANK_REVIEW_DUPLICATE_MERCHANT} charges`,
+          cardTimestamp: formatTodayTime(7, 47),
+          canvasTitle: "Possible duplicate transactions",
+          bankReview: BANK_REVIEW_DUPLICATES_CANVAS,
+          workflowId: "bank-transactions-review",
+          workflowStepId: "bank-review-duplicates",
+        }),
+      },
+      {
+        id: "bank-review-receipt",
+        opensCanvas: true,
+        matchUserMessage: (text) =>
+          matchesBankReviewReply(text, ["genuine", "duplicate", "purchases"]),
+        buildAssistantMessage: (userText) => ({
+          content: [
+            isBankReviewDecline(userText, ["duplicate"])
+              ? `Thanks — I've kept one charge and excluded the other two, so Repairs and maintenance shows ${BANK_REVIEW_DUPLICATE_SINGLE_AMOUNT} for that day. Worth checking your card statement in case the terminal retried.`
+              : `Noted — all ${BANK_REVIEW_DUPLICATES_COUNT} kept as genuine purchases, ${BANK_REVIEW_DUPLICATES_TOTAL} to Repairs and maintenance. I won't flag same-day ${BANK_REVIEW_DUPLICATE_MERCHANT} charges again.`,
+            "",
+            `Last one: I have received ${BANK_REVIEW_RECEIPT_AMOUNT} from ${BANK_REVIEW_RECEIPT_CUSTOMER}, but there's no indication what it's for. Here are their outstanding invoices — can you select those that match?`,
+          ].join("\n"),
+          cardTitle: `${BANK_REVIEW_RECEIPT_AMOUNT} from ${BANK_REVIEW_RECEIPT_CUSTOMER}`,
+          cardTimestamp: formatTodayTime(7, 49),
+          canvasTitle: "Receipt waiting to be allocated",
+          bankReview: BANK_REVIEW_RECEIPT_CANVAS,
+          workflowId: "bank-transactions-review",
+          workflowStepId: "bank-review-receipt",
+        }),
+      },
+      {
+        id: "bank-review-allocation",
+        opensCanvas: true,
+        matchUserMessage: (text) =>
+          matchesBankReviewReply(text, ["allocate", "si-", "match"]),
+        buildAssistantMessage: (userText) => {
+          const allocation = buildBankReviewAllocation(userText);
+          const invoiceList = joinInvoiceIds(
+            allocation.invoices.map((invoice) => invoice.id),
+          );
+
+          const outcome = allocation.isExactMatch
+            ? `${invoiceList} come to exactly ${allocation.allocatedAmount}. Both are marked paid and the receipt is fully allocated.`
+            : allocation.invoices.length === 0
+              ? `I couldn't tell which invoices to use, so I've held the ${BANK_REVIEW_RECEIPT_AMOUNT} as a payment on account against ${BANK_REVIEW_RECEIPT_CUSTOMER}.`
+              : `${invoiceList} account for ${allocation.allocatedAmount}, so ${allocation.remainingAmount} is left over. I've held that as a payment on account against ${BANK_REVIEW_RECEIPT_CUSTOMER}.`;
+
+          return {
+            content: [
+              outcome,
+              "",
+              `That's the month's bank feed clear: ${BANK_REVIEW_AUTO_PROCESSED_COUNT} coded automatically and five settled with you.`,
+            ].join("\n"),
+            cardTitle: "Receipt allocated",
+            cardTimestamp: formatTodayTime(7, 52),
+            canvasTitle: "Receipt allocated",
+            bankReview: buildBankReviewAllocationCanvas(allocation),
+            workflowId: "bank-transactions-review",
+            workflowStepId: "bank-review-allocation",
+          };
+        },
       },
     ],
   },
@@ -1167,11 +1423,11 @@ export function workflowHasMoreSteps(
   return stepIndex + 1 < workflow.steps.length;
 }
 
-/** PROTOTYPE: v3 morning admin — Copilot-led workflow; user reviews and approves each step */
+/** PROTOTYPE: v3 morning bookkeeping — Copilot-led workflow; user reviews and approves each step */
 function buildMorningAdminSeededState(): CopilotChatSeededState {
   const workflowId: CopilotWorkflowId = "morning-admin-workflow";
   const userPrompt =
-    "Continue my morning admin workflow and help me complete the VAT return";
+    "Continue my morning bookkeeping workflow and help me code the purchase receipts";
 
   const messages: CopilotMessage[] = [
     { role: "user", content: userPrompt },
@@ -1179,7 +1435,7 @@ function buildMorningAdminSeededState(): CopilotChatSeededState {
       role: "assistant",
       speaker: COPILOT_SPEAKER,
       content: [
-        "I'll run through what's left on your morning admin workflow — you review each step and confirm any actions.",
+        "I'll run through what's left on your morning bookkeeping workflow — you review each step and confirm any actions.",
         "",
         "First: three bank lines on Barclays Business Current are unmatched. Open the table on the canvas.",
         "",
@@ -1252,38 +1508,29 @@ function buildMorningAdminSeededState(): CopilotChatSeededState {
       role: "assistant",
       speaker: COPILOT_SPEAKER,
       content: [
-        `Last step: your VAT return for ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong}. I've completed the usual checks:`,
+        "Last step: four purchase receipts still need coding before they hit the ledgers.",
         "",
-        ...ROSE_AND_RYE_VAT_RETURN.checks.map((check) => `• ${check}`),
+        "I've suggested a category for each on the canvas:",
+        "• RCP-4412 Flour & Grain Co (£94.80) → Cost of goods sold",
+        "• RCP-4418 Dairy Fresh Ltd (£62.40) → Cost of goods sold",
+        "• RCP-4425 Pack & Wrap Supplies (£38.50) → Packaging",
+        "• RCP-4431 City Office Direct (£24.99) → Office expenses",
         "",
-        `Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}. The nine-box return is on the canvas — review the figures, then tell Priya if you're happy to submit to HMRC.`,
+        "Review the suggestions, then reply Confirm categories when you're happy for me to post them.",
       ].join("\n"),
-      cardTitle: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
+      cardTitle: "Code purchase receipts",
       cardTimestamp: formatTodayTime(9, 5),
-      canvasTitle: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong}`,
-      vatReturn: ROSE_AND_RYE_VAT_RETURN,
+      canvasTitle: "Uncoded purchase receipts",
+      invoices: MORNING_ADMIN_PURCHASE_RECEIPTS,
+      totalRecords: MORNING_ADMIN_PURCHASE_RECEIPT_COUNT,
       workflowId,
-      workflowStepId: "complete-vat-return",
-    },
-    {
-      role: "user",
-      content: "I've reviewed the return — Priya can submit once she's happy.",
-    },
-    {
-      role: "participant",
-      speaker: PRIYA_SPEAKER,
-      workflowId,
-      workflowStepId: "vat-approval-request",
-      content: [
-        "I've checked the return against the ledgers — boxes 1 to 5 reconcile and boxes 8 and 9 are correctly nil.",
-        `@kyle are you happy for me to submit this VAT return to HMRC? Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}.`,
-      ].join(" "),
+      workflowStepId: "code-purchase-receipts",
     },
   ];
 
-  const vatCanvasIndex = messages.findIndex(
+  const receiptsCanvasIndex = messages.findIndex(
     (message) =>
-      message.role === "assistant" && message.workflowStepId === "complete-vat-return",
+      message.role === "assistant" && message.workflowStepId === "code-purchase-receipts",
   );
 
   return {
@@ -1292,7 +1539,7 @@ function buildMorningAdminSeededState(): CopilotChatSeededState {
       workflowId,
       stepIndex: 0,
     },
-    canvasMessageIndex: vatCanvasIndex >= 0 ? vatCanvasIndex : messages.length - 2,
+    canvasMessageIndex: receiptsCanvasIndex >= 0 ? receiptsCanvasIndex : messages.length - 1,
   };
 }
 

@@ -140,3 +140,36 @@ export const DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS = [
   PAY_BILLS_LABEL,
   REVIEW_VAT_RETURN_LABEL,
 ] as const;
+
+/** Bank feed review — Copilot walks the user through the transactions it couldn't decide alone */
+export const BANK_REVIEW_WORKFLOW_PROMPT =
+  "Show me the bank transactions you processed automatically this month";
+
+export const START_BANK_REVIEW_LABEL = "Start review";
+export const FILE_AS_CLIENT_ENTERTAINMENT_LABEL = "File as client entertainment";
+export const NOT_CLIENT_ENTERTAINMENT_LABEL = "Not client entertainment";
+export const CHECK_DIRECT_DEBIT_MANDATE_LABEL = "Check the mandate";
+export const LEAVE_DIRECT_DEBIT_LABEL = "Leave it for now";
+export const CREATE_STANDING_RULE_LABEL = "Make it a standing rule";
+export const KEEP_ASKING_LABEL = "Ask me each time";
+export const GENUINE_PURCHASES_LABEL = "Genuine purchases";
+export const DUPLICATE_TRANSACTIONS_LABEL = "They're duplicates";
+
+/**
+ * Follow-up chips per banking step. The opening summary relies on the canvas
+ * preview card's Open button as its "view them" secondary action, so it only
+ * offers the action that moves the review forward.
+ */
+export const BANK_REVIEW_FOLLOW_UP_ACTIONS: Record<string, readonly string[]> = {
+  "bank-review-summary": [START_BANK_REVIEW_LABEL],
+  "bank-review-hotel-spend": [
+    FILE_AS_CLIENT_ENTERTAINMENT_LABEL,
+    NOT_CLIENT_ENTERTAINMENT_LABEL,
+  ],
+  "bank-review-direct-debit": [
+    CHECK_DIRECT_DEBIT_MANDATE_LABEL,
+    LEAVE_DIRECT_DEBIT_LABEL,
+  ],
+  "bank-review-coding-rule": [CREATE_STANDING_RULE_LABEL, KEEP_ASKING_LABEL],
+  "bank-review-duplicates": [GENUINE_PURCHASES_LABEL, DUPLICATE_TRANSACTIONS_LABEL],
+};

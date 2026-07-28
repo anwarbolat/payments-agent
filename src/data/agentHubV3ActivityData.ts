@@ -9,9 +9,9 @@ export const AGENT_HUB_V3_LATEST_ACTIVITY_TASK_IDS = [
   "task-v3-morning-admin-activity",
   "task-canny-cakes-invoice",
   "task-belmont-quote-sent",
+  "task-bank-feed-auto-coded",
   "task-7",
   "task-8",
-  "task-9",
 ] as const;
 
 /** Top Latest activity row — shows as “just finished” relative to feed load */

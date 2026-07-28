@@ -5,7 +5,7 @@ import Typography from "carbon-react/lib/components/typography";
 import Link from "carbon-react/lib/components/link";
 import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import sparkleIcon from "../../assets/sparkle-loading.png";
-import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS } from "./constants";
+import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS } from "./constants";
 import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
 import { CopilotEmailDraftCard } from "./CopilotEmailDraftCard";
@@ -119,6 +119,36 @@ function MessageFollowUpActions({
 }) {
   if (messages.slice(messageIndex + 1).some((m) => m.role === "user")) {
     return null;
+  }
+
+  const bankReviewActions = msg.workflowStepId
+    ? BANK_REVIEW_FOLLOW_UP_ACTIONS[msg.workflowStepId]
+    : undefined;
+
+  if (bankReviewActions) {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Bank transaction review actions"
+      >
+        {bankReviewActions.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            className="sage-copilot-follow-up-action"
+            onClick={() => onSend(label)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
   }
 
   if (msg.workflowStepId === "request-vat-approval") {

@@ -193,7 +193,6 @@ export function CopilotDataCanvas({
                   <div className="sage-copilot-data-canvas__table-block">
                     <FlatTable
                       caption={message.canvasTitle}
-                      hasStickyHead
                       colorTheme="light"
                       size="medium"
                     >

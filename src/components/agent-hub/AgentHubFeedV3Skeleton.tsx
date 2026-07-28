@@ -1,9 +1,10 @@
 import Preview from "carbon-react/lib/components/preview";
 import type { AgentHubTask } from "../../data/agentHubData";
 import {
+  AGENT_HUB_PRIORITY_POD_V2_BANKING,
+  AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN,
   AGENT_HUB_PRIORITY_POD_V3_MORNING,
   AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK,
-  AGENT_HUB_PRIORITY_POD_V3_VAT_THRESHOLD,
   type AgentHubPriorityPod,
 } from "../../data/agentHubPriorityPodData";
 import { formatTimeOfDayAdminPodTitle } from "../../utils/timeOfDayGreeting";
@@ -25,6 +26,8 @@ type AgentHubPriorityPodSkeletonProps = {
 function AgentHubPriorityPodSkeleton({ pod }: AgentHubPriorityPodSkeletonProps) {
   const showProgress = pod.showProgress !== false;
   const showTimeEstimate = pod.showTimeEstimate !== false;
+  const showSteps = pod.showSteps !== false && pod.steps.length > 0;
+  const showEyebrowPill = Boolean(pod.showEyebrow && pod.eyebrow);
   const completedCount = pod.steps.filter((step) => step.completed).length;
   const totalCount = pod.steps.length;
   const progressLabel = `${completedCount} of ${totalCount} completed`;
@@ -39,6 +42,10 @@ function AgentHubPriorityPodSkeleton({ pod }: AgentHubPriorityPodSkeletonProps) 
           <Preview loading width="32px" height="32px" shape="rectangle-round" />
         </div>
       </div>
+
+      {showEyebrowPill ? (
+        <Preview loading width="108px" height="20px" shape="rectangle-round" />
+      ) : null}
 
       <div className="agent-hub-priority-pod__heading">
         <Preview
@@ -55,19 +62,21 @@ function AgentHubPriorityPodSkeleton({ pod }: AgentHubPriorityPodSkeletonProps) 
         />
       </div>
 
-      <ul className="agent-hub-priority-pod__steps agent-hub-feed-v3-skeleton__steps">
-        {pod.steps.map((step) => (
-          <li key={step.id} className="agent-hub-priority-pod__step agent-hub-feed-v3-skeleton__step">
-            <Preview loading width="18px" height="18px" shape="circle" />
-            <Preview
-              loading
-              width={previewWidthForText(step.label, 100, 360)}
-              height="16px"
-              shape="text"
-            />
-          </li>
-        ))}
-      </ul>
+      {showSteps ? (
+        <ul className="agent-hub-priority-pod__steps agent-hub-feed-v3-skeleton__steps">
+          {pod.steps.map((step) => (
+            <li key={step.id} className="agent-hub-priority-pod__step agent-hub-feed-v3-skeleton__step">
+              <Preview loading width="18px" height="18px" shape="circle" />
+              <Preview
+                loading
+                width={previewWidthForText(step.label, 100, 360)}
+                height="16px"
+                shape="text"
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       {showProgress ? (
         <div className="agent-hub-priority-pod__progress agent-hub-feed-v3-skeleton__progress">
@@ -123,9 +132,10 @@ export function AgentHubFeedForYouSkeleton() {
       aria-busy="true"
       aria-label="Loading For you recommendations"
     >
+      <AgentHubPriorityPodSkeleton pod={AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN} />
       <AgentHubPriorityPodSkeleton pod={morningAdminPod} />
+      <AgentHubPriorityPodSkeleton pod={AGENT_HUB_PRIORITY_POD_V2_BANKING} />
       <AgentHubPriorityPodSkeleton pod={AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK} />
-      <AgentHubPriorityPodSkeleton pod={AGENT_HUB_PRIORITY_POD_V3_VAT_THRESHOLD} />
     </div>
   );
 }

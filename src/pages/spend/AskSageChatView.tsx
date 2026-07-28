@@ -36,6 +36,11 @@ const CopilotDataCanvas = lazy(async () => {
   return { default: module.CopilotDataCanvas };
 });
 
+const CopilotBankReviewCanvas = lazy(async () => {
+  const module = await import("../../components/copilot-sidebar/CopilotBankReviewCanvas");
+  return { default: module.CopilotBankReviewCanvas };
+});
+
 const CopilotRecentsMenu = lazy(() => import("../../components/copilot-sidebar/CopilotRecentsMenu"));
 
 type AskSageChatViewProps = {
@@ -66,10 +71,16 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
     chat.openCanvasIndex !== "getting-started" &&
     !!dataMessage?.businessHealth;
 
+  const showBankReviewCanvas =
+    chat.openCanvasIndex !== null &&
+    chat.openCanvasIndex !== "getting-started" &&
+    !!dataMessage?.bankReview;
+
   const showDataCanvas =
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
     !showBusinessHealthCanvas &&
+    !showBankReviewCanvas &&
     !!(dataMessage?.invoices || dataMessage?.profitChartData);
 
   const keepChatVisibleForEmailDraft = hasPendingEmailDraft(chat.messages);
@@ -243,6 +254,29 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
                 chat.setIsCanvasExpanded(false);
                 chat.setOpenCanvasIndex(null);
               }}
+              chatColumnWidthPx={chat.chatColumnWidthPx}
+              onChatColumnWidthChange={chat.setChatColumnWidthPx}
+            />
+          </Suspense>
+        ) : null}
+
+        {showBankReviewCanvas && dataMessage ? (
+          <Suspense fallback={<RouteFallback />}>
+            <CopilotBankReviewCanvas
+              key={canvasInstanceKey}
+              message={dataMessage}
+              isMobile={chat.isMobile}
+              isFullScreen={chat.isFullScreen}
+              chatPosition={chat.chatPosition}
+              isCanvasLoading={chat.isCanvasLoading}
+              onBackToChat={() => chat.setOpenCanvasIndex(null)}
+              onMinimise={() => chat.setIsCanvasExpanded(false)}
+              onExpand={() => chat.setIsCanvasExpanded(true)}
+              onHide={() => {
+                chat.setIsCanvasExpanded(false);
+                chat.setOpenCanvasIndex(null);
+              }}
+              onSendPrompt={chat.handleSend}
               chatColumnWidthPx={chat.chatColumnWidthPx}
               onChatColumnWidthChange={chat.setChatColumnWidthPx}
             />

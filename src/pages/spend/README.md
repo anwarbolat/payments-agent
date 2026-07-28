@@ -54,11 +54,17 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 - Most destinations are placeholders except Setup guide, Bills, and Ask Sage Copilot.
 - File upload on Bills is local-only (no OCR / draft creation).
 - Business feed is a standard main-nav page (same sidebar and header as other areas); chat opens when you send a prompt or pick a task.
+- The bank review conversation is anchored to a fixed review date (19th of the current month) so the “direct debit is four days late” story always holds; a real feed would use the bank's as-at timestamp. Rules, mandate checks and manual payments are described but not created.
 - `/spend` URL prefix not renamed.
 
 ## Change log
 
+- 2026-07-28 — Business feed v2 only: **Bank transactions to review** is a For you pod (third, after the VAT return and bookkeeping workflow) and pins, snoozes and dismisses like the others — no separate Banking tab. Review with Copilot opens a six-exchange conversation: 42 transactions processed automatically, hotel spend on a client-meeting day, a direct debit that never arrived, a repeat coding rule, three identical Screwfix charges, and an unexplained £1,000 receipt. Each question has a matching canvas view (focus card + supporting bank feed lines), and the receipt step is settled by ticking invoices on the canvas, which sends the allocation back into the chat. Allocation arithmetic is derived from the selection, so the reply always matches what was ticked.
+- 2026-07-28 — Business feed v2 only: “42 bank transactions coded automatically” (7:40 am) sits in the Latest activity rail as completed history and opens the same review conversation. Excluded from the v1 baseline feed.
 - 2026-07-28 — UIFork: renamed Business feed **v3** to **v2** (v1 baseline + current Home feed); localStorage `v3` migrates to `v2` automatically.
+- 2026-07-28 — Business feed: For you priority pod renamed from time-of-day “admin” to “bookkeeping” (e.g. Morning bookkeeping); Copilot CTA and seeded chat copy aligned.
+- 2026-07-28 — Business feed: morning bookkeeping pod’s remaining step is “Code 4 purchase receipts” (replacing VAT return); Continue workflow opens uncoded receipts on the canvas instead of the VAT nine-box.
+- 2026-07-28 — Business feed v2 only: added a “Today’s priority” VAT return pod (due in 7 days, net VAT amount, completed compliance checks) with Review and submit opening the seeded VAT chat and canvas.
 - 2026-07-28 — Business feed: replaced the priority pod's inert "Remind me later" action with a Snooze submenu (Later today, This evening, Tomorrow, This weekend, Next week, Choose a date, Unsnooze). Snoozing a pod moves it to the Snoozed tab in v3 and clears its pin; preset return times are relative to now, so past options are omitted.
 - 2026-07-28 — Business feed v3: renamed the root sidebar destination from Business feed to Home and replaced the feed icon with a home icon.
 - 2026-07-28 — Business feed v3: when pinned or snoozed items exist, For you becomes a For you, Pinned, and Snoozed tab group with helpful empty states; otherwise the original For you heading remains.

@@ -193,6 +193,14 @@
   margin-bottom: 0 !important;
 }
 
+/* Canvas tables grow with their rows — scroll lives on the canvas body, not the table */
+.sage-copilot-canvas [data-component="flat-table-wrapper"],
+.sage-copilot-canvas [data-role="flat-table-wrapper"] {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
 /* Dark variant header background */
 .sage-copilot-canvas [data-component="flat-table"] [data-component="flat-table-header"] {
   background-color: var(--colorsUtilityMajor400) !important;
@@ -2856,4 +2864,222 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-health__kpi-value {
   font: var(--global-font-static-section-heading-s);
+}
+
+/* —— Bank review canvas (Business feed v2, For you) ——
+   Flat content fills the canvas; horizontal inset matches the canvas header. */
+
+.sage-copilot-data-canvas__content.sage-copilot-bank-review {
+  width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-layout-xs, 24px);
+  box-sizing: border-box;
+  /* Grow with content — the canvas body is the scroll container */
+  overflow: visible;
+  background: var(--container-standard-bg-default, #ffffff);
+  /* Match canvas header row — Ask Sage sets --invoice-canvas-pad-x to 32px */
+  padding: var(--global-space-layout-xs, 24px)
+    var(--invoice-canvas-pad-x, var(--global-space-layout-s, 32px));
+}
+
+.sage-copilot-bank-review__summary {
+  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
+  font: var(--global-font-static-comp-regular-m);
+}
+
+.sage-copilot-bank-review__hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--global-space-layout-m, 40px);
+  flex-shrink: 0;
+}
+
+.sage-copilot-bank-review__hero-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-xs, 4px);
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.sage-copilot-bank-review__title,
+.sage-copilot-bank-review__title[data-component="typography"] {
+  margin: 0 !important;
+  font: var(--global-font-static-section-heading-m) !important;
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
+}
+
+.sage-copilot-bank-review__meta,
+.sage-copilot-bank-review__meta[data-component="typography"],
+.sage-copilot-bank-review__note,
+.sage-copilot-bank-review__note[data-component="typography"] {
+  margin: 0 !important;
+  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55)) !important;
+  font: var(--global-font-static-comp-regular-s);
+}
+
+.sage-copilot-bank-review__amount-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--global-space-comp-xs, 4px);
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.sage-copilot-bank-review__amount-label,
+.sage-copilot-bank-review__amount-label[data-component="typography"] {
+  margin: 0 !important;
+  font: var(--global-font-static-comp-medium-s) !important;
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
+}
+
+.sage-copilot-bank-review__amount {
+  margin: 0;
+  font: var(--global-font-static-section-heading-m);
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  font-variant-numeric: tabular-nums;
+}
+
+.sage-copilot-bank-review__amount-block [data-role="bank-review-focus-status"][data-component="pill"] {
+  margin-top: var(--global-space-comp-xs, 4px);
+}
+
+.sage-copilot-bank-review__info {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-l, 16px);
+  padding-top: var(--global-space-layout-xs, 24px);
+}
+
+.sage-copilot-bank-review__info::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+}
+
+.sage-copilot-bank-review__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--global-space-layout-xs, 24px);
+  margin: 0;
+}
+
+@container invoice-canvas (max-width: 44rem) {
+  .sage-copilot-bank-review__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container invoice-canvas (max-width: 28rem) {
+  .sage-copilot-bank-review__hero {
+    flex-direction: column;
+    gap: var(--global-space-layout-xs, 24px);
+  }
+
+  .sage-copilot-bank-review__amount-block {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .sage-copilot-bank-review__facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sage-copilot-bank-review__fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-xs, 4px);
+  min-width: 0;
+}
+
+.sage-copilot-bank-review__fact-label {
+  margin: 0;
+  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
+  font: var(--global-font-static-comp-regular-s);
+}
+
+.sage-copilot-bank-review__fact-value {
+  margin: 0;
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  font: var(--global-font-static-comp-medium-s);
+}
+
+.sage-copilot-bank-review__lines,
+.sage-copilot-bank-review__match {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-l, 16px);
+  flex-shrink: 0;
+}
+
+.sage-copilot-bank-review__table-block,
+.sage-copilot-bank-review__table-block [data-component="flat-table"] {
+  width: 100%;
+}
+
+/* Close the table with a clear bottom stroke */
+.sage-copilot-bank-review__table-block {
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor150, #ccd6db);
+}
+
+.sage-copilot-bank-review__table-block [data-component="flat-table"] [data-component="flat-table-header"],
+.sage-copilot-bank-review__table-block [data-element="flat-table-checkbox-header"] {
+  background-color: var(--colorsComponentsLeftnavWinterStandardBackgroundChild) !important;
+  color: var(--colorsComponentsLeftnavWinterStandardContent) !important;
+}
+
+.sage-copilot-bank-review__table-block [data-component="flat-table"] th,
+.sage-copilot-bank-review__table-block [data-component="flat-table"] td {
+  font: var(--global-font-static-comp-regular-m);
+}
+
+/* Close the table with a bottom stroke so the last row doesn't float */
+.sage-copilot-bank-review__table-block [data-component="flat-table"] tbody tr:last-child td,
+.sage-copilot-bank-review__table-block [data-component="flat-table"] tbody tr:last-child th {
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100, #e0e0e0) !important;
+}
+
+/* Dates, references and amounts stay on one line so figures line up for scanning */
+.sage-copilot-bank-review__table-block--transactions td:nth-child(1),
+.sage-copilot-bank-review__table-block--transactions td:nth-child(5),
+.sage-copilot-bank-review__table-block--transactions th:nth-child(5),
+.sage-copilot-bank-review__table-block--invoices td:nth-child(2),
+.sage-copilot-bank-review__table-block--invoices td:nth-child(3),
+.sage-copilot-bank-review__table-block--invoices td:nth-child(6),
+.sage-copilot-bank-review__table-block--invoices th:nth-child(6) {
+  white-space: nowrap;
+}
+
+.sage-copilot-bank-review__table-block--transactions th:nth-child(5),
+.sage-copilot-bank-review__table-block--transactions td:nth-child(5),
+.sage-copilot-bank-review__table-block--invoices th:nth-child(6),
+.sage-copilot-bank-review__table-block--invoices td:nth-child(6) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sage-copilot-bank-review__match-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--global-space-comp-l, 16px);
+  flex-wrap: wrap;
+  padding-top: var(--global-space-comp-s, 8px);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+}
+
+.sage-copilot-bank-review__match-balance {
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-comp-regular-s);
+  font-variant-numeric: tabular-nums;
 }

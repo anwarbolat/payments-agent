@@ -47,8 +47,7 @@ type AgentHubPriorityPodProps = {
   onContinue?: (prompt: string) => void;
 };
 
-/**
- * Carbon types ActionPopoverItem children as `string`. Tabler icons match the
+/** Carbon types ActionPopoverItem children as `string`. Tabler icons match the
  * product shell / task tile menus; a fixed icon slot keeps labels column-aligned.
  */
 function menuItemLabel(icon: TablerIcon, label: string) {
@@ -61,9 +60,6 @@ function menuItemLabel(icon: TablerIcon, label: string) {
     </span>
   ) as unknown as string;
 }
-
-/** PROTOTYPE: eyebrow pill (e.g. "Today's priorities") — hidden temporarily; set true to restore */
-const SHOW_PRIORITY_EYEBROW_PILL = false;
 
 /**
  * Grouped "do this next" workflow in a simple bordered pod above the Recommended feed.
@@ -106,6 +102,8 @@ export function AgentHubPriorityPod({
   };
   const showProgress = pod.showProgress !== false;
   const showTimeEstimate = pod.showTimeEstimate !== false;
+  const showSteps = pod.showSteps !== false && pod.steps.length > 0;
+  const eyebrowPillLabel = pod.showEyebrow ? pod.eyebrow : undefined;
   const completedCount = pod.steps.filter((step) => step.completed).length;
   const totalCount = pod.steps.length;
   const percentComplete = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
@@ -191,7 +189,7 @@ export function AgentHubPriorityPod({
         </div>
       ) : null}
 
-      {SHOW_PRIORITY_EYEBROW_PILL && pod.eyebrow ? (
+      {eyebrowPillLabel ? (
         <Pill
           data-role="agent-hub-priority-pill"
           pillRole="status"
@@ -199,7 +197,7 @@ export function AgentHubPriorityPod({
           colorVariant="neutral"
           fill
         >
-          {pod.eyebrow}
+          {eyebrowPillLabel}
         </Pill>
       ) : null}
 
@@ -218,26 +216,28 @@ export function AgentHubPriorityPod({
         </Typography>
       </div>
 
-      <ul className="agent-hub-priority-pod__steps">
-        {pod.steps.map((step) => (
-          <li
-            key={step.id}
-            className={`agent-hub-priority-pod__step${
-              step.completed ? " agent-hub-priority-pod__step--complete" : ""
-            }`}
-          >
-            <ShellIcon
-              icon={step.completed ? IconCircleCheckFilled : IconCircle}
-              size={18}
-              className="agent-hub-priority-pod__step-icon"
-            />
-            <span className="agent-hub-priority-pod__step-label">{step.label}</span>
-            <span className="agent-hub-priority-pod__sr-only">
-              {step.completed ? "Completed" : "Not started"}
-            </span>
-          </li>
-        ))}
-      </ul>
+      {showSteps ? (
+        <ul className="agent-hub-priority-pod__steps">
+          {pod.steps.map((step) => (
+            <li
+              key={step.id}
+              className={`agent-hub-priority-pod__step${
+                step.completed ? " agent-hub-priority-pod__step--complete" : ""
+              }`}
+            >
+              <ShellIcon
+                icon={step.completed ? IconCircleCheckFilled : IconCircle}
+                size={18}
+                className="agent-hub-priority-pod__step-icon"
+              />
+              <span className="agent-hub-priority-pod__step-label">{step.label}</span>
+              <span className="agent-hub-priority-pod__sr-only">
+                {step.completed ? "Completed" : "Not started"}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       {showProgress ? (
         <div className="agent-hub-priority-pod__progress">

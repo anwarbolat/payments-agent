@@ -48,10 +48,11 @@ export const AGENT_HUB_FEED_V3_EXCLUDED_TASK_IDS = [
   "task-canny-cakes-invoice",
 ] as const;
 
-/** v1 baseline — morning admin and sent-quote history are v3 For you / Latest activity only */
+/** v1 baseline — bookkeeping, sent-quote and bank feed history are v2 / v3 only */
 export const AGENT_HUB_FEED_V1_EXCLUDED_TASK_IDS = [
   "task-v3-morning-admin-activity",
   "task-belmont-quote-sent",
+  "task-bank-feed-auto-coded",
 ] as const;
 
 /** v3 Latest activity rail — same stories must not repeat For you priority pods */

@@ -15,9 +15,10 @@ import {
 } from "../../data/agentHubFeedTabsData";
 import { buildAgentHubV3LatestActivityTasks } from "../../data/agentHubV3ActivityData";
 import {
+  AGENT_HUB_PRIORITY_POD_V2_BANKING,
+  AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN,
   AGENT_HUB_PRIORITY_POD_V3_MORNING,
   AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK,
-  AGENT_HUB_PRIORITY_POD_V3_VAT_THRESHOLD,
   type AgentHubPriorityPod as AgentHubPriorityPodData,
 } from "../../data/agentHubPriorityPodData";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
@@ -179,8 +180,8 @@ export default function BusinessFeed() {
     [taskSections],
   );
 
-  const vatThresholdTask = useMemo(
-    () => taskSections.flatMap((section) => section.tasks).find((task) => task.id === "task-5"),
+  const vatReturnTask = useMemo(
+    () => taskSections.flatMap((section) => section.tasks).find((task) => task.id === "task-2"),
     [taskSections],
   );
 
@@ -195,6 +196,36 @@ export default function BusinessFeed() {
       status: "attention",
       seededWorkflowId: pod.seededWorkflowId,
       workflowPrompt: pod.ctaPrompt,
+    });
+  };
+
+  const startVatReturnWorkflow = () => {
+    if (vatReturnTask) {
+      startAgentHubTask(vatReturnTask);
+      return;
+    }
+    startAgentHubTask({
+      id: AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN.id ?? "v2-vat-return",
+      title: AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN.title,
+      timestamp: formatClockTime(9, 5),
+      daysAgo: 0,
+      lastMessage: AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN.subtitle,
+      status: "attention",
+      seededWorkflowId: AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN.seededWorkflowId,
+      workflowPrompt: AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN.ctaPrompt,
+    });
+  };
+
+  // Banking review starts fresh rather than seeded — the user answers each question in turn
+  const startBankReviewWorkflow = () => {
+    startAgentHubTask({
+      id: AGENT_HUB_PRIORITY_POD_V2_BANKING.id ?? "v2-bank-transaction-review",
+      title: AGENT_HUB_PRIORITY_POD_V2_BANKING.title,
+      timestamp: formatClockTime(7, 40),
+      daysAgo: 0,
+      lastMessage: AGENT_HUB_PRIORITY_POD_V2_BANKING.subtitle,
+      status: "attention",
+      workflowPrompt: AGENT_HUB_PRIORITY_POD_V2_BANKING.ctaPrompt,
     });
   };
 
@@ -231,8 +262,16 @@ export default function BusinessFeed() {
   const priorityPods = useMemo(
     () => [
       {
+        pod: AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN,
+        onContinue: startVatReturnWorkflow,
+      },
+      {
         pod: morningAdminPod,
         onContinue: startMorningAdminWorkflow,
+      },
+      {
+        pod: AGENT_HUB_PRIORITY_POD_V2_BANKING,
+        onContinue: startBankReviewWorkflow,
       },
       {
         pod: AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK,
@@ -244,23 +283,13 @@ export default function BusinessFeed() {
           sendPrompt(AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK.ctaPrompt);
         },
       },
-      {
-        pod: AGENT_HUB_PRIORITY_POD_V3_VAT_THRESHOLD,
-        onContinue: () => {
-          if (vatThresholdTask) {
-            startAgentHubTask(vatThresholdTask);
-            return;
-          }
-          sendPrompt(AGENT_HUB_PRIORITY_POD_V3_VAT_THRESHOLD.ctaPrompt);
-        },
-      },
     ],
     [
       morningAdminPod,
       payingSuppliersTask,
       sendPrompt,
       startAgentHubTask,
-      vatThresholdTask,
+      vatReturnTask,
     ],
   );
 
@@ -312,6 +341,7 @@ export default function BusinessFeed() {
   const snoozedItemCount =
     snoozedPodCount +
     snoozedTaskSections.reduce((count, section) => count + section.tasks.length, 0);
+
   const showFeedTabs = pinnedItemCount > 0 || snoozedItemCount > 0;
   const visibleFeedTab = showFeedTabs ? activeFeedTab : "for-you";
 

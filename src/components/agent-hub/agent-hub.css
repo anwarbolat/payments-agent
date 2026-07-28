@@ -1311,6 +1311,7 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
   font-size: var(--agent-hub-type-body-size);
   line-height: var(--agent-hub-type-body-leading);
   color: var(--colorsUtilityYin065);
+  white-space: pre-line;
 }
 
 .agent-hub-priority-pod__steps {

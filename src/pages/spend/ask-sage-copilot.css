@@ -537,7 +537,8 @@
 }
 
 .ask-sage .sage-copilot-data-canvas__content {
-  padding: var(--global-space-layout-xs, 24px);
+  /* Horizontal inset matches .sage-copilot-canvas__header-row */
+  padding: var(--global-space-layout-xs, 24px) var(--invoice-canvas-pad-x);
 }
 
 .ask-sage .sage-copilot-invoice-canvas__header h2,
@@ -801,9 +802,6 @@ html:has(.product-shell__main--ask-sage) body {
 
 /* Business feed v3 — flat canvas (inherits ask-sage--feed-v2 grey); v3-only tokens below */
 .ask-sage--feed-v3 {
-  /* Priority pod eyebrow pill — design-spec hex (Today’s priorities) */
-  --agent-hub-priority-pill-bg: #f6f8ff;
-  --agent-hub-priority-pill-stroke: #2f6fbd;
   --agent-hub-feed-v3-stroke: var(--colorsUtilityMajor075);
 }
 
@@ -960,14 +958,6 @@ html:has(.product-shell__main--ask-sage) body {
 
 .ask-sage--feed-v3 .agent-hub-activity-panel__timeline::before {
   background: var(--agent-hub-feed-v3-stroke);
-}
-
-.ask-sage--feed-v3 .agent-hub-priority-pod [data-role="agent-hub-priority-pill"][data-component="pill"] {
-  background-color: var(--agent-hub-priority-pill-bg) !important;
-  border-width: var(--borderWidth100) !important;
-  border-style: solid !important;
-  border-color: var(--agent-hub-priority-pill-stroke) !important;
-  color: var(--colorsUtilityYin100) !important;
 }
 
 .ask-sage--feed-v3 .agent-hub-activity-panel__item::before {

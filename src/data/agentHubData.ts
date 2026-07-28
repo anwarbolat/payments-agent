@@ -4,12 +4,18 @@ import type { CopilotWorkflowId } from "../components/copilot-sidebar/types";
 import {
   ANDERTON_FUELS_HOLD_MESSAGE,
   ANDERTON_FUELS_HOLD_TITLE,
+  BANK_REVIEW_WORKFLOW_PROMPT,
   BELMONT_QUOTE_MESSAGE,
   BELMONT_QUOTE_TITLE,
   VAT_REGISTRATION_THRESHOLD_MESSAGE,
   VAT_REGISTRATION_THRESHOLD_TITLE,
 } from "../components/copilot-sidebar/constants";
 import { AGENT_HUB_PRIORITY_POD_V3_MORNING } from "./agentHubPriorityPodData";
+import {
+  BANK_REVIEW_AUTO_PROCESSED_COUNT,
+  BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN,
+  BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT,
+} from "./bankReviewWorkflowData";
 import {
   formatClockTime,
   formatDDMMM,
@@ -641,15 +647,24 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
       },
       {
         id: "task-v3-morning-admin-activity",
-        title: "Admin workflow",
+        title: "Bookkeeping workflow",
         // Static fallback — Latest activity rail overrides to 2 min before feed load
         timestamp: formatClockTime(17, 2),
         daysAgo: 0,
         lastMessage:
-          "Bank lines matched, overdue reminders sent — VAT return waiting on your review in Copilot.",
+          "Bank lines matched, overdue reminders sent — purchase receipts waiting to be coded in Copilot.",
         status: "completed",
         workflowPrompt: AGENT_HUB_PRIORITY_POD_V3_MORNING.ctaPrompt,
         seededWorkflowId: "morning-admin-workflow",
+      },
+      {
+        id: "task-bank-feed-auto-coded",
+        title: `${BANK_REVIEW_AUTO_PROCESSED_COUNT} bank transactions coded automatically`,
+        timestamp: formatClockTime(7, 40),
+        daysAgo: 0,
+        lastMessage: `Copilot matched ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT} out and ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN} in against suppliers and customers this month.`,
+        status: "completed",
+        workflowPrompt: BANK_REVIEW_WORKFLOW_PROMPT,
       },
       {
         id: "task-belmont-quote-sent",

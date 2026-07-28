@@ -4,7 +4,7 @@ import type { InvoiceRow } from "../components/copilot-sidebar/types";
 import { ROSE_AND_RYE_BUSINESS_HEALTH } from "./businessHealthData";
 import { mockSlashedDate, MOCK_MONTH } from "../utils/mockDates";
 
-/** Three Barclays lines waiting on match details in the morning admin workflow */
+/** Three Barclays lines waiting on match details in the morning bookkeeping workflow */
 export const MORNING_ADMIN_UNMATCHED_BANK_LINES: InvoiceRow[] = [
   {
     id: "TX-77291",
@@ -54,3 +54,45 @@ export const MORNING_ADMIN_OVERDUE_INVOICE_COUNT =
 
 export const MORNING_ADMIN_OVERDUE_INVOICE_TOTAL =
   ROSE_AND_RYE_BUSINESS_HEALTH.totalOverdue;
+
+/** Purchase receipts waiting on expense categories in the morning bookkeeping workflow */
+export const MORNING_ADMIN_PURCHASE_RECEIPTS: InvoiceRow[] = [
+  {
+    id: "RCP-4412",
+    date: mockSlashedDate(MOCK_MONTH.current, 22),
+    customer: "Flour & Grain Co",
+    total: "£94.80",
+    outstanding: "Suggest: Cost of goods",
+    issued: "—",
+    status: "Uncoded",
+  },
+  {
+    id: "RCP-4418",
+    date: mockSlashedDate(MOCK_MONTH.current, 23),
+    customer: "Dairy Fresh Ltd",
+    total: "£62.40",
+    outstanding: "Suggest: Cost of goods",
+    issued: "—",
+    status: "Uncoded",
+  },
+  {
+    id: "RCP-4425",
+    date: mockSlashedDate(MOCK_MONTH.current, 24),
+    customer: "Pack & Wrap Supplies",
+    total: "£38.50",
+    outstanding: "Suggest: Packaging",
+    issued: "—",
+    status: "Uncoded",
+  },
+  {
+    id: "RCP-4431",
+    date: mockSlashedDate(MOCK_MONTH.current, 25),
+    customer: "City Office Direct",
+    total: "£24.99",
+    outstanding: "Suggest: Office expenses",
+    issued: "—",
+    status: "Uncoded",
+  },
+];
+
+export const MORNING_ADMIN_PURCHASE_RECEIPT_COUNT = MORNING_ADMIN_PURCHASE_RECEIPTS.length;

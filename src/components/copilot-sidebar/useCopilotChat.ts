@@ -468,7 +468,8 @@ export function useCopilotChat(
                 newMessage.profitChartData != null ||
                 newMessage.invoiceDocument != null ||
                 newMessage.vatReturn != null ||
-                newMessage.businessHealth != null)
+                newMessage.businessHealth != null ||
+                newMessage.bankReview != null)
             ) {
               const newCanvasIndex = next.length - 1;
               window.setTimeout(() => {

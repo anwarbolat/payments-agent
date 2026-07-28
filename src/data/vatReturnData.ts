@@ -49,7 +49,7 @@ export const ROSE_AND_RYE_VAT_RETURN: VatReturnDocument = {
     "Sales invoices match box 6 net outputs",
     "Purchase invoices match box 7 net inputs",
     "No EU acquisitions in the period (boxes 2, 8 and 9 are £0.00)",
-    "VAT rates applied correctly on standard-rated lines",
+    "VAT rates applied correctly",
   ],
   boxes: [
     {

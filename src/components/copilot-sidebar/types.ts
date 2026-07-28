@@ -24,6 +24,7 @@ export type CopilotWorkflowId =
   | "create-invoice-canny-cakes"
   | "review-vat-return"
   | "morning-admin-workflow"
+  | "bank-transactions-review"
   | "daily-health-brief"
   | "paying-suppliers"
   | "vat-registration-threshold"
@@ -116,6 +117,7 @@ export type InvoiceDocument = {
   paymentMethodLabel?: string;
 };
 
+import type { BankReviewCanvasData } from "../../data/bankReviewWorkflowData";
 import type { BusinessHealthDocument } from "../../data/businessHealthData";
 import type { VatReturnDocument } from "../../data/vatReturnData";
 import type { InvoiceEmailDraft } from "./invoiceEmailDraft";
@@ -146,6 +148,8 @@ export type CopilotMessage = {
   vatReturn?: VatReturnDocument;
   /** Daily business dashboard shown on the canvas */
   businessHealth?: BusinessHealthDocument;
+  /** Bank transaction under review — focus card, transaction table, invoice matching */
+  bankReview?: BankReviewCanvasData;
   workflowId?: CopilotWorkflowId;
   workflowStepId?: string;
   /** Pre-built email draft for the email-invoice-draft step (e.g. payment reminders) */
