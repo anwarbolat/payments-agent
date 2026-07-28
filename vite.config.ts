@@ -33,6 +33,8 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 5173,
     strictPort: true,
+    // Keep HMR on IPv4 — embedded previews (Cursor Simple Browser) often open 127.0.0.1
+    hmr: { host: "127.0.0.1" },
     open: "/",
   },
   resolve: {

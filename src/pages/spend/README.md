@@ -23,7 +23,7 @@ Default landing: `/` (Business feed)
 Setup guide: `/setup-guide` (sidebar card above nav groups)
 Insights: `/insights` (sidebar **Insights**)
 Pulse: `/pulse` (sidebar **Pulse**)
-Business feed / Copilot: `/` (sidebar **Business feed**; legacy `/business-feed` redirects)
+Business feed / Copilot: `/` (sidebar **Home** in v2, **Business feed** in v1; legacy `/business-feed` redirects)
 
 Bills: `/spend/bills` (sidebar **Expenses → Bills**)  
 VAT: `/spend/vat` (sidebar **Reports → VAT**)
@@ -58,6 +58,10 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-07-28 — UIFork: renamed Business feed **v3** to **v2** (v1 baseline + current Home feed); localStorage `v3` migrates to `v2` automatically.
+- 2026-07-28 — Business feed: replaced the priority pod's inert "Remind me later" action with a Snooze submenu (Later today, This evening, Tomorrow, This weekend, Next week, Choose a date, Unsnooze). Snoozing a pod moves it to the Snoozed tab in v3 and clears its pin; preset return times are relative to now, so past options are omitted.
+- 2026-07-28 — Business feed v3: renamed the root sidebar destination from Business feed to Home and replaced the feed icon with a home icon.
+- 2026-07-28 — Business feed v3: when pinned or snoozed items exist, For you becomes a For you, Pinned, and Snoozed tab group with helpful empty states; otherwise the original For you heading remains.
 - 2026-07-27 — UIFork: renamed Business feed **v3** to **v2** (v1 baseline + v2 feed with skills composer); localStorage `v3` migrates to `v2` automatically.
 - 2026-07-27 — Business feed v2: Create quick action opens slash skills (`/create-invoice`, `/create-quote`, `/create-estimate`) with hover preview and click to prefill the ask box.
 - 2026-07-27 — Business feed v3: subtle quick-action chips under Copilot ask box (Create, Report, Chase, Reconcile, Pay).

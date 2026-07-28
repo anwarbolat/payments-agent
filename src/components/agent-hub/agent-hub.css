@@ -885,12 +885,30 @@ h2.agent-hub-activity-panel__heading[data-component="typography"] {
 }
 
 /* Tighter rhythm when a feed section label sits above the pod */
-.agent-hub-work-column:has(.agent-hub-feed-section__header) {
+.agent-hub-work-column:has(.agent-hub-feed-section__header),
+.agent-hub-work-column--tabbed {
   gap: 0;
 }
 
-.agent-hub-work-column:has(.agent-hub-feed-section__header) .agent-hub-tasks {
+.agent-hub-work-column:has(.agent-hub-feed-section__header) .agent-hub-tasks,
+.agent-hub-work-column--tabbed .agent-hub-tasks {
   margin-top: var(--spacing400);
+}
+
+.agent-hub-feed-pinned {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing300);
+}
+
+.agent-hub-work-column:has(.agent-hub-feed-pinned) .agent-hub-feed-section__header + .agent-hub-feed-pinned {
+  margin-bottom: var(--spacing100);
+}
+
+.agent-hub-feed-pinned__tasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
 }
 
 h2.agent-hub-feed-section__title[data-component="typography"] {
@@ -955,6 +973,14 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
 
 .agent-hub-feed-sticky-chrome .agent-hub-feed-tabs {
   margin-top: var(--spacing100);
+}
+
+/*
+ * v3 quick-action buttons → visible tab buttons: 32px total.
+ * Carbon's tablist contributes 6px of internal top padding.
+ */
+.agent-hub-feed-sticky-chrome .agent-hub-feed-tabs--v3 {
+  margin-top: calc(var(--spacing400) - var(--spacing075));
 }
 
 .agent-hub-page--feed-tabs .agent-hub-work-column {
@@ -1109,12 +1135,27 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
   padding-inline-end: calc(var(--spacing300) + var(--spacing400));
 }
 
-.agent-hub-priority-pod__menu--corner {
+.agent-hub-priority-pod__corner {
   position: absolute;
   top: var(--spacing300);
   inset-inline-end: var(--spacing300);
   z-index: 1;
-  margin-inline-start: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing100);
+  max-width: min(100%, 18rem);
+}
+
+.agent-hub-priority-pod__menu {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Keep the title clear of the snoozed caption without shifting the footer CTA */
+.agent-hub-priority-pod--snoozed .agent-hub-priority-pod__heading {
+  padding-inline-end: 11rem;
 }
 
 /* Matches the invoice canvas status pill */
@@ -1127,16 +1168,105 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
   color: var(--colorsUtilityYin065, rgba(0, 0, 0, 0.65)) !important;
 }
 
+/* Tabler icons in the pod overflow menu — same set as task tiles / product shell */
 .agent-hub-priority-pod__menu-item {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing100);
-  padding-inline-end: var(--spacing200);
 }
 
-.agent-hub-priority-pod__menu-item svg {
+.agent-hub-priority-pod__menu-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  width: var(--spacing200);
   color: var(--colorsUtilityYin065);
+}
+
+.agent-hub-priority-pod__menu-item-label {
+  min-width: 0;
+}
+
+.agent-hub-priority-pod__menu-item--submenu {
+  width: 100%;
+  box-sizing: border-box;
+  padding-inline-end: var(--spacing100);
+}
+
+.agent-hub-priority-pod__menu-item-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  transform: translateX(var(--spacing100));
+  color: var(--colorsUtilityYin065);
+}
+
+/*
+ * Carbon always paints its own submenu chevron (Sage icon font). Hide it when we
+ * supply a Tabler caret, and collapse the empty chevron column so Pin / Delete
+ * stay aligned.
+ */
+[data-component="action-popover"]
+  button:has(.agent-hub-priority-pod__menu-item--submenu)
+  [data-element="action-popover-menu-item-chevron"] {
+  display: none;
+}
+
+/*
+ * Carbon portals the ActionPopover menu to document.body, so this cannot be
+ * scoped under .agent-hub-priority-pod__menu. InnerText only drops its padding
+ * when it's an only-child; Snooze also has a submenu chevron, which would push
+ * the Tabler icon right without this override.
+ */
+[data-element="action-popover-menu-item-inner-text"]:has(.agent-hub-priority-pod__menu-item) {
+  padding: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Snooze submenu row — preset on the left, return time trailing */
+.agent-hub-snooze-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing500);
+  width: 100%;
+  min-width: 0;
+}
+
+.agent-hub-snooze-option__label {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.agent-hub-snooze-option__time {
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--colorsUtilityYin055);
+}
+
+/* Snoozed pod — right-aligned caption beside the overflow control */
+.agent-hub-priority-pod__snoozed-until {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: end;
+  font-size: var(--agent-hub-type-caption-size);
+  line-height: var(--agent-hub-type-caption-leading);
+  font-weight: var(--agent-hub-weight-medium);
+  color: var(--colorsUtilityYin055);
+}
+
+.agent-hub-snooze-dialog__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing200);
 }
 
 .agent-hub-priority-pod__menu-button {

@@ -11,7 +11,6 @@ import Typography from "carbon-react/lib/components/typography";
 import {
   IconCircle,
   IconCircleCheckFilled,
-  IconClock,
   IconPin,
   IconPinnedOff,
   IconTrash,
@@ -22,6 +21,14 @@ import {
   AGENT_HUB_PRIORITY_POD,
   type AgentHubPriorityPod as AgentHubPriorityPodData,
 } from "../../data/agentHubPriorityPodData";
+import {
+  buildAgentHubSnoozeOptions,
+  buildChosenDateSnoozeOption,
+  formatAgentHubSnoozedUntil,
+  type AgentHubSnoozeOption,
+} from "../../data/agentHubSnoozeOptions";
+import { AgentHubSnoozeDateDialog } from "./AgentHubSnoozeDateDialog";
+import { createAgentHubSnoozeMenuItem } from "./AgentHubSnoozeMenuItem";
 
 type AgentHubPriorityPodProps = {
   pod?: AgentHubPriorityPodData;
@@ -29,15 +36,28 @@ type AgentHubPriorityPodProps = {
   titleAs?: "h2" | "h3";
   /** v3 For you — overflow menu (pin, remind, delete) */
   showActionsMenu?: boolean;
+  /** When set with onTogglePin, pin state is controlled by the feed (Pinned section). */
+  pinned?: boolean;
+  onTogglePin?: () => void;
+  /** When set with onSnooze, snooze state is controlled by the feed (Snoozed tab). */
+  snoozedUntil?: Date | null;
+  onSnooze?: (returnsAt: Date) => void;
+  onUnsnooze?: () => void;
   /** PROTOTYPE: resumes the grouped workflow in Copilot */
   onContinue?: (prompt: string) => void;
 };
 
+/**
+ * Carbon types ActionPopoverItem children as `string`. Tabler icons match the
+ * product shell / task tile menus; a fixed icon slot keeps labels column-aligned.
+ */
 function menuItemLabel(icon: TablerIcon, label: string) {
   return (
     <span className="agent-hub-priority-pod__menu-item">
-      <ShellIcon icon={icon} size={16} />
-      {label}
+      <span className="agent-hub-priority-pod__menu-item-icon" aria-hidden>
+        <ShellIcon icon={icon} size={16} />
+      </span>
+      <span className="agent-hub-priority-pod__menu-item-label">{label}</span>
     </span>
   ) as unknown as string;
 }
@@ -52,11 +72,38 @@ export function AgentHubPriorityPod({
   pod = AGENT_HUB_PRIORITY_POD,
   titleAs = "h2",
   showActionsMenu = false,
+  pinned: pinnedProp,
+  onTogglePin,
+  snoozedUntil: snoozedUntilProp,
+  onSnooze,
+  onUnsnooze,
   onContinue,
 }: AgentHubPriorityPodProps) {
   const titleId = useId();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isPinned, setIsPinned] = useState(false);
+  const [localPinned, setLocalPinned] = useState(false);
+  const [localSnoozedUntil, setLocalSnoozedUntil] = useState<Date | null>(null);
+  const [isSnoozeDateDialogOpen, setIsSnoozeDateDialogOpen] = useState(false);
+  const isControlledPin = onTogglePin !== undefined;
+  const isPinned = isControlledPin ? Boolean(pinnedProp) : localPinned;
+  const isControlledSnooze = onSnooze !== undefined;
+  const snoozedUntil = isControlledSnooze ? snoozedUntilProp ?? null : localSnoozedUntil;
+
+  const applySnooze = (option: AgentHubSnoozeOption) => {
+    if (isControlledSnooze) {
+      onSnooze?.(option.returnsAt);
+      return;
+    }
+    setLocalSnoozedUntil(option.returnsAt);
+  };
+
+  const clearSnooze = () => {
+    if (isControlledSnooze) {
+      onUnsnooze?.();
+      return;
+    }
+    setLocalSnoozedUntil(null);
+  };
   const showProgress = pod.showProgress !== false;
   const showTimeEstimate = pod.showTimeEstimate !== false;
   const completedCount = pod.steps.filter((step) => step.completed).length;
@@ -71,50 +118,76 @@ export function AgentHubPriorityPod({
         showActionsMenu ? " agent-hub-priority-pod--has-menu" : "",
         isMenuOpen ? " agent-hub-priority-pod--menu-open" : "",
         isPinned ? " agent-hub-priority-pod--pinned" : "",
+        snoozedUntil ? " agent-hub-priority-pod--snoozed" : "",
       ]
         .filter(Boolean)
         .join(" ")}
       aria-labelledby={titleId}
     >
       {showActionsMenu ? (
-        <div className="agent-hub-priority-pod__menu agent-hub-priority-pod__menu--corner">
-          <ActionPopover
-            aria-label={`More actions for ${menuSubject}`}
-            rightAlignMenu
-            onOpen={() => setIsMenuOpen(true)}
-            onClose={() => setIsMenuOpen(false)}
-            renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
-              const {
-                "aria-expanded": ariaExpanded,
-                "aria-haspopup": ariaHasPopup,
-                ...restAria
-              } = ariaAttributes;
+        <div className="agent-hub-priority-pod__corner">
+          {snoozedUntil ? (
+            <Typography
+              className="agent-hub-priority-pod__snoozed-until"
+              variant="small"
+              as="p"
+              mb={0}
+            >
+              {formatAgentHubSnoozedUntil(snoozedUntil)}
+            </Typography>
+          ) : null}
+          <div className="agent-hub-priority-pod__menu">
+            <ActionPopover
+              aria-label={`More actions for ${menuSubject}`}
+              rightAlignMenu
+              submenuPosition="right"
+              onOpen={() => setIsMenuOpen(true)}
+              onClose={() => setIsMenuOpen(false)}
+              renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
+                const {
+                  "aria-expanded": ariaExpanded,
+                  "aria-haspopup": ariaHasPopup,
+                  ...restAria
+                } = ariaAttributes;
 
-              return (
-                <button
-                  type="button"
-                  className="agent-hub-priority-pod__menu-button"
-                  tabIndex={tabIndex}
-                  data-element={dataElement}
-                  aria-haspopup={ariaHasPopup as "true"}
-                  aria-expanded={ariaExpanded === "true"}
-                  {...restAria}
-                >
-                  <Icon type="ellipsis_vertical" />
-                </button>
-              );
-            }}
-          >
-            <ActionPopoverItem onClick={() => setIsPinned((pinned) => !pinned)}>
-              {menuItemLabel(isPinned ? IconPinnedOff : IconPin, isPinned ? "Unpin" : "Pin")}
-            </ActionPopoverItem>
-            <ActionPopoverItem onClick={() => undefined}>
-              {menuItemLabel(IconClock, "Remind me later")}
-            </ActionPopoverItem>
-            <ActionPopoverItem onClick={() => undefined}>
-              {menuItemLabel(IconTrash, "Delete")}
-            </ActionPopoverItem>
-          </ActionPopover>
+                return (
+                  <button
+                    type="button"
+                    className="agent-hub-priority-pod__menu-button"
+                    tabIndex={tabIndex}
+                    data-element={dataElement}
+                    aria-haspopup={ariaHasPopup as "true"}
+                    aria-expanded={ariaExpanded === "true"}
+                    {...restAria}
+                  >
+                    <Icon type="ellipsis_vertical" />
+                  </button>
+                );
+              }}
+            >
+              <ActionPopoverItem
+                onClick={() => {
+                  if (isControlledPin) {
+                    onTogglePin?.();
+                    return;
+                  }
+                  setLocalPinned((pinned) => !pinned);
+                }}
+              >
+                {menuItemLabel(isPinned ? IconPinnedOff : IconPin, isPinned ? "Unpin" : "Pin")}
+              </ActionPopoverItem>
+              {createAgentHubSnoozeMenuItem({
+                options: buildAgentHubSnoozeOptions(),
+                snoozed: Boolean(snoozedUntil),
+                onSnooze: applySnooze,
+                onChooseDate: () => setIsSnoozeDateDialogOpen(true),
+                onUnsnooze: clearSnooze,
+              })}
+              <ActionPopoverItem onClick={() => undefined}>
+                {menuItemLabel(IconTrash, "Delete")}
+              </ActionPopoverItem>
+            </ActionPopover>
+          </div>
         </div>
       ) : null}
 
@@ -192,6 +265,17 @@ export function AgentHubPriorityPod({
           {pod.ctaLabel}
         </ButtonNext>
       </div>
+
+      {isSnoozeDateDialogOpen ? (
+        <AgentHubSnoozeDateDialog
+          subject={pod.title}
+          onCancel={() => setIsSnoozeDateDialogOpen(false)}
+          onConfirm={(date) => {
+            applySnooze(buildChosenDateSnoozeOption(date));
+            setIsSnoozeDateDialogOpen(false);
+          }}
+        />
+      ) : null}
     </section>
   );
 }

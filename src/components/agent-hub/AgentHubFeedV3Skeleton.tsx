@@ -34,8 +34,10 @@ function AgentHubPriorityPodSkeleton({ pod }: AgentHubPriorityPodSkeletonProps) 
       className="agent-hub-priority-pod agent-hub-priority-pod--has-menu agent-hub-feed-v3-skeleton__pod"
       aria-hidden="true"
     >
-      <div className="agent-hub-priority-pod__menu agent-hub-priority-pod__menu--corner">
-        <Preview loading width="32px" height="32px" shape="rectangle-round" />
+      <div className="agent-hub-priority-pod__corner">
+        <div className="agent-hub-priority-pod__menu">
+          <Preview loading width="32px" height="32px" shape="rectangle-round" />
+        </div>
       </div>
 
       <div className="agent-hub-priority-pod__heading">

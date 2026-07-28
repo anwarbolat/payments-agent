@@ -3,7 +3,21 @@
 /** v3 — section heading above priority pod and attention list */
 export const AGENT_HUB_FEED_SECTION_FOR_YOU = "For you";
 
+/** v2/v3 — pinned pods and tasks sit above For you when non-empty */
+export const AGENT_HUB_FEED_SECTION_PINNED = "Pinned";
+
 export type AgentHubFeedTabId = "todo" | "activity";
+export type AgentHubFeedV3TabId = "for-you" | "pinned" | "snoozed";
+
+export const AGENT_HUB_FEED_V3_TABS: {
+  id: AgentHubFeedV3TabId;
+  label: string;
+  panelId: string;
+}[] = [
+  { id: "for-you", label: "For you", panelId: "agent-hub-feed-panel-for-you" },
+  { id: "pinned", label: "Pinned", panelId: "agent-hub-feed-panel-pinned" },
+  { id: "snoozed", label: "Snoozed", panelId: "agent-hub-feed-panel-snoozed" },
+];
 
 /** Filters within To do — not top-level destinations */
 export type AgentHubTodoFilterId = "all" | "pinned" | "snoozed";

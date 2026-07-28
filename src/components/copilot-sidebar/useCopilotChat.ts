@@ -224,14 +224,6 @@ export function useCopilotChat(
     }
   }, [messages.length, isWaitingForResponse, chatScenario?.id]);
 
-  useLayoutEffect(() => {
-    if (isCanvasLoading || messages.length === 0) {
-      return;
-    }
-    scrollChatLogToBottomAfterLayout(() => chatScrollRef.current);
-    setChatScrolled(false);
-  }, [isCanvasLoading, openCanvasIndex, messages.length]);
-
   useEffect(() => {
     if (typeof openCanvasIndex !== "number") {
       setSelectedInvoiceIds(new Set());

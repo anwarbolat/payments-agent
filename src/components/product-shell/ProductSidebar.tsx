@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useLocalStorage } from "uifork";
-import { IconCircleCheck } from "@tabler/icons-react";
+import { IconCircleCheck, IconHome } from "@tabler/icons-react";
 import {
   PRODUCT_SHELL_NAV_GROUPS,
   PRODUCT_SHELL_ROUTES,
@@ -23,19 +23,10 @@ type ProductSidebarProps = {
 /** Matches ForkedComponent id in BusinessFeed.tsx — uifork stores the active version under this key. */
 const BUSINESS_FEED_UIFORK_STORAGE_KEY = "uifork-component-BusinessFeed";
 
-function migrateBusinessFeedUiforkVersionFromV3() {
-  if (typeof window === "undefined") return;
-  try {
-    const stored = window.localStorage.getItem(BUSINESS_FEED_UIFORK_STORAGE_KEY);
-    if (stored === "v3" || stored === '"v3"') {
-      window.localStorage.setItem(BUSINESS_FEED_UIFORK_STORAGE_KEY, "v2");
-    }
-  } catch {
-    /* ignore */
-  }
+/** PROTOTYPE: former v3 id after rename — treat as the current Home feed version. */
+function resolveBusinessFeedUiforkVersion(stored: string): string {
+  return stored === "v3" ? "v2" : stored;
 }
-
-migrateBusinessFeedUiforkVersionFromV3();
 
 function SidebarNavItem({
   item,
@@ -87,7 +78,9 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
   const { pathname } = useLocation();
   const { returnToHub, businessFeedBadgeCount } = useAskSageCopilot();
   const [businessFeedUiforkVersion] = useLocalStorage(BUSINESS_FEED_UIFORK_STORAGE_KEY, "v1", true);
-  const showBusinessFeedNavBadge = businessFeedUiforkVersion === "v1";
+  const feedVersion = resolveBusinessFeedUiforkVersion(businessFeedUiforkVersion);
+  const showBusinessFeedNavBadge = feedVersion === "v1";
+  const useHomeNavigation = feedVersion === "v2";
   const isSettings = pathname.startsWith(PRODUCT_SHELL_ROUTES.accountSettings);
 
   useEffect(() => {
@@ -166,13 +159,18 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
                   ? { "aria-labelledby": headingId }
                   : { "aria-label": "Shortcuts" })}
               >
-                {group.items.map((item) =>
-                  item.opensSubmenu ? (
-                    <ProductBankAccountsNavItem key={item.id} item={item} disabled={inert} />
+                {group.items.map((item) => {
+                  const visibleItem =
+                    item.id === "business-feed" && useHomeNavigation
+                      ? { ...item, label: "Home", icon: IconHome }
+                      : item;
+
+                  return item.opensSubmenu ? (
+                    <ProductBankAccountsNavItem key={item.id} item={visibleItem} disabled={inert} />
                   ) : (
                     <SidebarNavItem
                       key={item.id}
-                      item={item}
+                      item={visibleItem}
                       badgeOverride={
                         item.id === "business-feed"
                           ? showBusinessFeedNavBadge
@@ -182,8 +180,8 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
                       }
                       onNavigate={item.id === "business-feed" ? returnToHub : undefined}
                     />
-                  ),
-                )}
+                  );
+                })}
               </ul>
             </div>
           );

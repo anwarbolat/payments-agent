@@ -31,6 +31,10 @@ type AgentHubContentProps = {
   feedLead?: ReactNode;
   /** v3: H2 above feedLead + task list (e.g. "For you") */
   feedSectionTitle?: string;
+  /** v2/v3: optional Pinned block above feedSectionTitle — omitted when nothing is pinned */
+  feedPinnedSectionTitle?: string;
+  pinnedFeedLead?: ReactNode;
+  pinnedTasks?: AgentHubTask[];
   /** v3: two-line Copilot ask box without a separate bottom action row */
   composerVariant?: "default" | "feed-v3";
   /** v3: right column aligned with page header (Latest activity) */
@@ -51,10 +55,26 @@ export function AgentHubContent({
   hideSectionHeadings = false,
   feedLead,
   feedSectionTitle,
+  feedPinnedSectionTitle,
+  pinnedFeedLead,
+  pinnedTasks = [],
   composerVariant = "default",
   asideContent,
 }: AgentHubContentProps) {
   const feedTabAttr = feedTab ? { "data-feed-tab": feedTab } : {};
+  const showPinnedSection =
+    Boolean(pinnedFeedLead) || pinnedTasks.length > 0;
+  const pinnedSectionTitle = feedPinnedSectionTitle ?? "Pinned";
+
+  const taskTileList = (tasks: AgentHubTask[]) =>
+    tasks.map((task) => (
+      <AgentHubTaskTile
+        key={task.id}
+        task={task}
+        onStartTask={onStartTask}
+        onTogglePin={onToggleTaskPin}
+      />
+    ));
 
   const hero = (
     <Box className="agent-hub-page__hero">
@@ -88,7 +108,9 @@ export function AgentHubContent({
         <AgentHubComposer onSend={onSendPrompt} variant={composerVariant} />
       )}
       <div
-        className="agent-hub-work-column"
+        className={`agent-hub-work-column${
+          feedTabBar ? " agent-hub-work-column--tabbed" : ""
+        }`}
         role={feedTab ? "tabpanel" : undefined}
         aria-labelledby={
           feedTab
@@ -98,6 +120,33 @@ export function AgentHubContent({
               : undefined
         }
       >
+        {showPinnedSection ? (
+          <>
+            <header className="agent-hub-feed-section__header">
+              <Typography
+                id="agent-hub-feed-pinned-section-title"
+                className="agent-hub-feed-section__title"
+                variant="h2"
+                as="h2"
+                mb={0}
+              >
+                {pinnedSectionTitle}
+              </Typography>
+            </header>
+            <div
+              className="agent-hub-feed-pinned"
+              role="group"
+              aria-labelledby="agent-hub-feed-pinned-section-title"
+            >
+              {pinnedFeedLead}
+              {pinnedTasks.length > 0 ? (
+                <div className="agent-hub-task-section__list agent-hub-feed-pinned__tasks">
+                  {taskTileList(pinnedTasks)}
+                </div>
+              ) : null}
+            </div>
+          </>
+        ) : null}
         {feedSectionTitle ? (
           <header className="agent-hub-feed-section__header">
             <Typography
@@ -157,14 +206,7 @@ export function AgentHubContent({
               )}
               <div className="agent-hub-task-section__body">
                 <div className="agent-hub-task-section__list">
-                  {section.tasks.map((task) => (
-                    <AgentHubTaskTile
-                      key={task.id}
-                      task={task}
-                      onStartTask={onStartTask}
-                      onTogglePin={onToggleTaskPin}
-                    />
-                  ))}
+                  {taskTileList(section.tasks)}
                 </div>
                 {section.viewAllLabel ? (
                   <div className="agent-hub-task-section__footer">
