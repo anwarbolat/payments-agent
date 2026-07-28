@@ -160,7 +160,7 @@ export function AgentHubFeedLatestActivitySkeleton({
       role="status"
       aria-live="polite"
       aria-busy="true"
-      aria-label="Loading latest activity"
+      aria-label="Loading recent activity"
     >
       <div className="agent-hub-activity-panel__heading agent-hub-feed-v3-skeleton__activity-heading">
         <Preview loading width="120px" height="22px" shape="text" />

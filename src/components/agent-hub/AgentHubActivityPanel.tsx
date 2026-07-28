@@ -41,7 +41,7 @@ export function AgentHubActivityPanel({
         as="h2"
         mb={0}
       >
-        Latest activity
+        Recent activity
       </Typography>
 
       <div className="agent-hub-activity-panel__timeline">
