@@ -6,7 +6,6 @@
  */
 import BusinessFeedV1 from "./BusinessFeed.v1"
 import BusinessFeedV2 from "./BusinessFeed.v2"
-import BusinessFeedV3 from "./BusinessFeed.v3"
 export const VERSIONS = {
   "v1": {
     render: BusinessFeedV1,
@@ -14,10 +13,6 @@ export const VERSIONS = {
   },
   "v2": {
     render: BusinessFeedV2,
-    label: "",
-  },
-  "v3": {
-    render: BusinessFeedV3,
     label: "",
   },
 }
