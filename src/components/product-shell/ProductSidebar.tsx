@@ -144,6 +144,13 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
 
       <div className="product-shell-sidebar__nav">
         {PRODUCT_SHELL_NAV_GROUPS.map((group) => {
+          // v2 Home feed: drop Insights and Pulse — Home is the sole overview shortcut.
+          const items = useHomeNavigation
+            ? group.items.filter((item) => item.id !== "insights" && item.id !== "pulse")
+            : group.items;
+
+          if (items.length === 0) return null;
+
           const headingId = group.label ? `product-shell-nav-${group.id}` : undefined;
 
           return (
@@ -159,7 +166,7 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
                   ? { "aria-labelledby": headingId }
                   : { "aria-label": "Shortcuts" })}
               >
-                {group.items.map((item) => {
+                {items.map((item) => {
                   const visibleItem =
                     item.id === "business-feed" && useHomeNavigation
                       ? { ...item, label: "Home", icon: IconHome }

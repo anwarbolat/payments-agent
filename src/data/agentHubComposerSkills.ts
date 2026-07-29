@@ -4,6 +4,8 @@ export type AgentHubComposerSkill = {
   id: string;
   /** Shown on the skill chip (slash command) */
   slash: string;
+  /** Optional display name in the skills list — overrides auto-formatted slash */
+  label?: string;
   /** One-line helper shown beside the slash in the skills list */
   description: string;
   /** PROTOTYPE: full text placed in the ask box when the skill is chosen */
@@ -40,6 +42,7 @@ export const AGENT_HUB_REPORT_COMPOSER_SKILLS: AgentHubComposerSkill[] = [
   {
     id: "report-pl",
     slash: "/report-pl",
+    label: "Report P&L",
     description: "Profit and loss for this month compared with last month.",
     fullSkill:
       "/report-pl Show me a profit and loss report for this month and compare it to last month. Highlight the biggest changes in revenue and costs.",
@@ -61,6 +64,7 @@ export const AGENT_HUB_REPORT_COMPOSER_SKILLS: AgentHubComposerSkill[] = [
   {
     id: "report-vat",
     slash: "/report-vat",
+    label: "Report VAT",
     description: "VAT collected and paid ready for the next return.",
     fullSkill:
       "/report-vat Summarise VAT for the current quarter. Show output tax on sales, input tax on purchases, and the net amount due to HMRC.",
@@ -190,4 +194,12 @@ export function getAgentHubComposerSkillsForQuickAction(
 
 export function getAgentHubComposerSkillPickerListLabel(quickActionId: string): string {
   return SKILL_PICKER_LIST_LABELS[quickActionId] ?? "Copilot skills";
+}
+
+/** Prompt text for the ask box — fullSkill without the leading slash command. */
+export function getAgentHubComposerSkillPrompt(skill: AgentHubComposerSkill): string {
+  if (skill.fullSkill.startsWith(skill.slash)) {
+    return skill.fullSkill.slice(skill.slash.length).trimStart();
+  }
+  return skill.fullSkill.replace(/^\/\S+\s*/, "").trimStart();
 }

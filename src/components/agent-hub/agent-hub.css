@@ -502,12 +502,12 @@
 
 .agent-hub-composer-skills__slash {
   flex: 0 0 auto;
-  font-family: var(--fontFamiliesMono, ui-monospace, monospace);
+  font-family: inherit;
   font-size: var(--fontSizes100);
+  font-weight: var(--fontWeights600, 600);
   line-height: var(--lineHeights200);
-  letter-spacing: 0.01em;
   white-space: nowrap;
-  color: var(--colorsUtilityYin055);
+  color: var(--colorsUtilityYin090);
 }
 
 .agent-hub-composer-skills__description {
@@ -526,7 +526,7 @@
 
 .agent-hub-composer-skills__row--highlighted .agent-hub-composer-skills__slash,
 .agent-hub-composer-skills__row:hover .agent-hub-composer-skills__slash {
-  color: var(--colorsUtilityYin065);
+  color: var(--colorsUtilityYin090);
 }
 
 .agent-hub-composer__quick-actions-layer {

@@ -26,6 +26,13 @@ export function AgentHubComposerSkills({
       >
         {skills.map((skill) => {
           const isHighlighted = highlightedSkillId === skill.id;
+          // Display as sentence case without slash or hyphens (e.g. /create-invoice → Create invoice)
+          const skillLabel =
+            skill.label ??
+            skill.slash
+              .replace(/^\//, "")
+              .replace(/-/g, " ")
+              .replace(/^./, (char) => char.toUpperCase());
 
           return (
             <li key={skill.id} className="agent-hub-composer-skills__item" role="presentation">
@@ -39,7 +46,7 @@ export function AgentHubComposerSkills({
                 onMouseEnter={() => onHoverSkill(skill)}
                 onClick={() => onSelectSkill(skill)}
               >
-                <span className="agent-hub-composer-skills__slash">{skill.slash}</span>
+                <span className="agent-hub-composer-skills__slash">{skillLabel}</span>
                 <span className="agent-hub-composer-skills__description">{skill.description}</span>
               </button>
             </li>

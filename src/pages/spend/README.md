@@ -59,6 +59,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-07-29 — Business feed v2: added a **Daily briefing** For you pod (after bookkeeping) that opens the seeded business health canvas.
 - 2026-07-29 — UIFork: renamed Business feed **v3** to **v2** (v1 baseline + current Home feed); localStorage `v3` migrates to `v2` automatically.
 - 2026-07-29 — Business feed v3: removed For you / Pinned / Snoozed tabs; Pinned is a section at the top and Snoozed at the bottom, each only when they have items.
 - 2026-07-29 — Business feed v3: “Today’s priorities” pill matches Figma — Carbon outlined information, size M.

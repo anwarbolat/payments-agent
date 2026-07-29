@@ -99,6 +99,8 @@ export const PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS = [
 export const CHASE_OVERDUE_INVOICES_LABEL = "Chase overdue invoices";
 export const PAY_BILLS_LABEL = "Pay bills";
 export const REVIEW_VAT_RETURN_LABEL = "Review VAT return";
+/** Canvas / chat action after the VAT return is open for review */
+export const SUBMIT_VAT_LABEL = "Submit VAT";
 
 /** VAT registration threshold advisory (Business feed + seeded chat) */
 export const VAT_REGISTRATION_THRESHOLD_TITLE =
@@ -140,6 +142,21 @@ export const DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS = [
   PAY_BILLS_LABEL,
   REVIEW_VAT_RETURN_LABEL,
 ] as const;
+
+/** Maps a completed brief follow-up assistant step to its chip label */
+export const DAILY_HEALTH_BRIEF_FOLLOW_UP_STEP_LABELS: Record<string, string> = {
+  "chase-overdue-invoices": CHASE_OVERDUE_INVOICES_LABEL,
+  "pay-bills": PAY_BILLS_LABEL,
+  "review-vat-return": REVIEW_VAT_RETURN_LABEL,
+};
+
+/** Assistant steps that can show remaining daily-brief action chips */
+export const DAILY_HEALTH_BRIEF_ACTION_MESSAGE_STEPS = new Set([
+  "show-health-brief",
+  "chase-overdue-invoices",
+  "pay-bills",
+  "review-vat-return",
+]);
 
 /** Bank feed review — Copilot walks the user through the transactions it couldn't decide alone */
 export const BANK_REVIEW_WORKFLOW_PROMPT =

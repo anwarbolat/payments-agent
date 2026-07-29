@@ -7,6 +7,7 @@ import type { AgentHubComposerQuickAction } from "../../data/agentHubComposerQui
 import {
   AGENT_HUB_COMPOSER_SKILLS_BY_QUICK_ACTION,
   getAgentHubComposerSkillPickerListLabel,
+  getAgentHubComposerSkillPrompt,
   getAgentHubComposerSkillsForQuickAction,
   type AgentHubComposerSkill,
 } from "../../data/agentHubComposerSkills";
@@ -177,7 +178,7 @@ export function AgentHubComposer({ onSend, variant = "default" }: AgentHubCompos
   const restorePromptAfterSkillPreview = useCallback(() => {
     const selected = findComposerSkillById(selectedSkillId);
     if (selected) {
-      setTaskPrompt(selected.fullSkill);
+      setTaskPrompt(getAgentHubComposerSkillPrompt(selected));
       return;
     }
     setTaskPrompt(promptWhenSkillPickerOpenedRef.current);
@@ -189,7 +190,7 @@ export function AgentHubComposer({ onSend, variant = "default" }: AgentHubCompos
 
       if (skill) {
         setPreviewSkillId(skill.id);
-        setTaskPrompt(skill.slash);
+        setTaskPrompt(getAgentHubComposerSkillPrompt(skill));
         return;
       }
 
@@ -203,11 +204,12 @@ export function AgentHubComposer({ onSend, variant = "default" }: AgentHubCompos
     (skill: AgentHubComposerSkill) => {
       getComposerTextarea()?.blur();
 
+      const prompt = getAgentHubComposerSkillPrompt(skill);
       setSelectedSkillId(skill.id);
       setPreviewSkillId(null);
-      promptBeforeSkillPreviewRef.current = skill.fullSkill;
-      promptWhenSkillPickerOpenedRef.current = skill.fullSkill;
-      setTaskPrompt(skill.fullSkill);
+      promptBeforeSkillPreviewRef.current = prompt;
+      promptWhenSkillPickerOpenedRef.current = prompt;
+      setTaskPrompt(prompt);
       dismissSkillPickerPanel();
       setFocusAtEndRequest((n) => n + 1);
     },
@@ -296,7 +298,7 @@ export function AgentHubComposer({ onSend, variant = "default" }: AgentHubCompos
     setTaskPrompt(value);
     promptBeforeSkillPreviewRef.current = value;
     const selected = findComposerSkillById(selectedSkillId);
-    if (selectedSkillId && value !== selected?.fullSkill) {
+    if (selectedSkillId && selected && value !== getAgentHubComposerSkillPrompt(selected)) {
       setSelectedSkillId(null);
     }
   };

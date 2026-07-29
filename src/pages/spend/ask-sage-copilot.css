@@ -1107,7 +1107,7 @@ html:has(.product-shell__main--ask-sage) body {
 }
 
 .ask-sage--feed-v3 .agent-hub-composer--skill-preview .sage-copilot-chat-composer textarea {
-  color: var(--colorsActionMajor500);
+  color: var(--colorsUtilityYin090);
 }
 
 .ask-sage--feed-v3 .agent-hub-composer-skills-panel {
@@ -1125,7 +1125,7 @@ html:has(.product-shell__main--ask-sage) body {
 }
 
 .ask-sage--feed-v3 .agent-hub-composer-skills__slash {
-  color: var(--colorsUtilityYin055);
+  color: var(--colorsUtilityYin090);
 }
 
 .ask-sage--feed-v3 .agent-hub-composer-skills__description {
@@ -1139,7 +1139,7 @@ html:has(.product-shell__main--ask-sage) body {
 
 .ask-sage--feed-v3 .agent-hub-composer-skills__row--highlighted .agent-hub-composer-skills__slash,
 .ask-sage--feed-v3 .agent-hub-composer-skills__row:hover .agent-hub-composer-skills__slash {
-  color: var(--colorsUtilityYin065);
+  color: var(--colorsUtilityYin090);
 }
 
 /* Business feed v2 — hub loading skeleton (Carbon Preview) */

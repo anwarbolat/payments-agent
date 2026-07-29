@@ -4,7 +4,7 @@ import type { InvoiceRow } from "../components/copilot-sidebar/types";
 import { ROSE_AND_RYE_BUSINESS_HEALTH } from "./businessHealthData";
 import { mockSlashedDate, MOCK_MONTH } from "../utils/mockDates";
 
-/** Three Barclays lines waiting on match details in the morning bookkeeping workflow */
+/** Five Barclays lines waiting on match details in the morning bookkeeping workflow */
 export const MORNING_ADMIN_UNMATCHED_BANK_LINES: InvoiceRow[] = [
   {
     id: "TX-77291",
@@ -30,6 +30,24 @@ export const MORNING_ADMIN_UNMATCHED_BANK_LINES: InvoiceRow[] = [
     customer: "HMRC VAT charge",
     total: "£186.40",
     outstanding: "Needs tax ledger",
+    issued: "—",
+    status: "Unmatched",
+  },
+  {
+    id: "TX-77329",
+    date: mockSlashedDate(MOCK_MONTH.current, 26),
+    customer: "Dairy Fresh Ltd",
+    total: "£156.75",
+    outstanding: "Needs purchase ref",
+    issued: "—",
+    status: "Unmatched",
+  },
+  {
+    id: "TX-77341",
+    date: mockSlashedDate(MOCK_MONTH.current, 26),
+    customer: "Whisk & Whip Cafe",
+    total: "£312.00",
+    outstanding: "Needs invoice match",
     issued: "—",
     status: "Unmatched",
   },

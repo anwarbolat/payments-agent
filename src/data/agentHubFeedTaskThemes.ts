@@ -28,11 +28,13 @@ export const AGENT_HUB_FEED_TASK_THEMES: {
  */
 export const AGENT_HUB_FEED_ITEM_THEMES: Record<string, readonly AgentHubFeedTaskThemeId[]> = {
   // Priority pods
+  "v2-daily-briefing": ["sales", "purchases", "vat", "banking"],
   "v2-vat-return": ["vat"],
   "v3-morning-admin": ["sales", "purchases", "banking"],
   "v2-bank-transaction-review": ["banking"],
   "v3-supplier-bank": ["purchases"],
   "v3-vat-registration-threshold": ["vat"],
+  "task-1": ["sales", "purchases", "vat", "banking"],
 
   // Task tiles / activity counterparts that may appear in the feed
   "task-canny-cakes-invoice": ["sales"],

@@ -27,6 +27,7 @@ import {
   CHASE_OVERDUE_INVOICES_LABEL,
   PAY_BILLS_LABEL,
   REVIEW_VAT_RETURN_LABEL,
+  SUBMIT_VAT_LABEL,
   VAT_REGISTRATION_THRESHOLD_MESSAGE,
   VAT_REGISTRATION_THRESHOLD_TITLE,
   PREPARE_VAT_REGISTRATION_LABEL,
@@ -673,6 +674,14 @@ function matchesReviewVatReturnFollowUp(text: string) {
   );
 }
 
+function matchesSubmitVat(text: string) {
+  const normalized = normalizeMessage(text);
+  return (
+    normalized === normalizeMessage(SUBMIT_VAT_LABEL) ||
+    (normalized.includes("submit") && normalized.includes("vat"))
+  );
+}
+
 function matchesPrepareVatRegistration(text: string) {
   const normalized = normalizeMessage(text);
   return (
@@ -821,6 +830,8 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
             ...ROSE_AND_RYE_VAT_RETURN.checks.map((check) => `• ${check}`),
             "",
             `Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}. The nine-box return is open on the canvas for review.`,
+            "",
+            "When you're happy with the figures, choose Submit VAT below.",
           ].join("\n"),
           speaker: COPILOT_SPEAKER,
           cardTitle: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
@@ -829,6 +840,20 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
           vatReturn: ROSE_AND_RYE_VAT_RETURN,
           workflowId: "review-vat-return",
           workflowStepId: "show-vat-return",
+        }),
+      },
+      {
+        id: "submit-vat",
+        matchUserMessage: matchesSubmitVat,
+        buildAssistantMessage: () => ({
+          content: [
+            `I've submitted the ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong} VAT return to HMRC.`,
+            "",
+            `Net VAT of ${ROSE_AND_RYE_VAT_RETURN.netVatDue} is due by ${ROSE_AND_RYE_VAT_RETURN.dueDate}. You'll get a confirmation reference once HMRC accepts the filing.`,
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          workflowId: "review-vat-return",
+          workflowStepId: "submit-vat",
         }),
       },
     ],
@@ -1128,6 +1153,8 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
             ...ROSE_AND_RYE_VAT_RETURN.checks.map((check) => `• ${check}`),
             "",
             `Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}, due ${ROSE_AND_RYE_VAT_RETURN.dueDate}. The nine-box return is open beside this chat.`,
+            "",
+            "When you're happy with the figures, choose Submit VAT below.",
           ].join("\n"),
           speaker: COPILOT_SPEAKER,
           cardTitle: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
@@ -1136,6 +1163,20 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
           vatReturn: ROSE_AND_RYE_VAT_RETURN,
           workflowId: "daily-health-brief",
           workflowStepId: "review-vat-return",
+        }),
+      },
+      {
+        id: "submit-vat",
+        matchUserMessage: matchesSubmitVat,
+        buildAssistantMessage: () => ({
+          content: [
+            `I've submitted the ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong} VAT return to HMRC.`,
+            "",
+            `Net VAT of ${ROSE_AND_RYE_VAT_RETURN.netVatDue} is due by ${ROSE_AND_RYE_VAT_RETURN.dueDate}. You'll get a confirmation reference once HMRC accepts the filing.`,
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          workflowId: "daily-health-brief",
+          workflowStepId: "submit-vat",
         }),
       },
     ],
@@ -1363,9 +1404,14 @@ export function resolveWorkflowStep(
     return null;
   }
 
+  // Daily briefing follow-ups are independent — always scan from the first
+  // actionable step so Pay bills still works after Chase, and vice versa.
+  const scanFrom =
+    workflow.id === "daily-health-brief" ? 1 : activeWorkflow.stepIndex + 1;
+
   // Follow-up actions (e.g. Email invoice vs Apply discount) are not always sequential —
   // scan remaining steps and run the first one that matches the user's message.
-  for (let stepIndex = activeWorkflow.stepIndex + 1; stepIndex < workflow.steps.length; stepIndex++) {
+  for (let stepIndex = scanFrom; stepIndex < workflow.steps.length; stepIndex++) {
     const step = workflow.steps[stepIndex];
 
     if (step.matchUserMessage) {
@@ -1383,7 +1429,8 @@ export function resolveWorkflowStep(
       opensQuickPick: step.opensQuickPick,
       nextWorkflowState: {
         workflowId: workflow.id,
-        stepIndex,
+        // Keep the brief as the anchor so other suggested actions stay available
+        stepIndex: workflow.id === "daily-health-brief" ? 0 : stepIndex,
       },
     };
   }
@@ -1437,20 +1484,22 @@ function buildMorningAdminSeededState(): CopilotChatSeededState {
       content: [
         "I'll run through what's left on your morning bookkeeping workflow — you review each step and confirm any actions.",
         "",
-        "First: three bank lines on Barclays Business Current are unmatched. Open the table on the canvas.",
+        "First: five bank lines on Barclays Business Current are unmatched. Open the table on the canvas.",
         "",
         "I need a little more from you before I can post the matches:",
         "• TX-77291 (£1,847.50 Stripe payout) — which card takings or sales batch should this settle?",
         "• TX-77304 (£420.00 Flour & Grain Co) — which purchase invoice or PINV reference?",
         "• TX-77318 (£186.40 HMRC) — which VAT or tax ledger account should this hit?",
+        "• TX-77329 (£156.75 Dairy Fresh Ltd) — which purchase invoice or PINV reference?",
+        "• TX-77341 (£312.00 Whisk & Whip Cafe) — which sales invoice should this settle?",
         "",
         "Reply with the details for each line and I'll reconcile them.",
       ].join("\n"),
-      cardTitle: "3 unmatched transactions",
+      cardTitle: "5 unmatched transactions",
       cardTimestamp: formatTodayTime(8, 12),
       canvasTitle: "Unmatched bank transactions",
       invoices: MORNING_ADMIN_UNMATCHED_BANK_LINES,
-      totalRecords: 3,
+      totalRecords: 5,
       workflowId,
       workflowStepId: "match-transactions",
     },
@@ -1460,16 +1509,20 @@ function buildMorningAdminSeededState(): CopilotChatSeededState {
         "TX-77291 — match to card takings batch 24 Jul (Stripe settlement for the shop tills).",
         "TX-77304 — PINV-8821 from Flour & Grain Co.",
         "TX-77318 — post to VAT on account; it's the Q1 payment on account to HMRC.",
+        "TX-77329 — PINV-8834 from Dairy Fresh Ltd.",
+        "TX-77341 — INV-1042 to Whisk & Whip Cafe.",
       ].join("\n"),
     },
     {
       role: "assistant",
       speaker: COPILOT_SPEAKER,
       content: [
-        "Thanks — I've matched all three on Barclays Business Current:",
+        "Thanks — I've matched all five on Barclays Business Current:",
         "• TX-77291 → card takings batch 24 Jul",
         "• TX-77304 → purchase PINV-8821 (Flour & Grain Co)",
         "• TX-77318 → VAT on account (Q1 payment on account)",
+        "• TX-77329 → purchase PINV-8834 (Dairy Fresh Ltd)",
+        "• TX-77341 → sales INV-1042 (Whisk & Whip Cafe)",
         "",
         "They're cleared from the unmatched queue.",
       ].join("\n"),

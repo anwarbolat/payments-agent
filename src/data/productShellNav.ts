@@ -131,19 +131,6 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
     ],
   },
   {
-    id: "banking",
-    label: "Banking",
-    items: [
-      {
-        id: "accounts",
-        label: "Bank Accounts",
-        path: "/spend/banking",
-        icon: IconBuildingBank,
-        opensSubmenu: true,
-      },
-    ],
-  },
-  {
     id: "sales",
     label: "Sales",
     items: [
@@ -182,6 +169,19 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
         label: "Suppliers",
         path: "/spend/suppliers",
         icon: IconBuildingStore,
+      },
+    ],
+  },
+  {
+    id: "banking",
+    label: "Banking",
+    items: [
+      {
+        id: "accounts",
+        label: "Bank Accounts",
+        path: "/spend/banking",
+        icon: IconBuildingBank,
+        opensSubmenu: true,
       },
     ],
   },

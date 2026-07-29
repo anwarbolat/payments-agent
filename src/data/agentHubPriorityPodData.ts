@@ -17,6 +17,10 @@ import {
   BANK_REVIEW_RULE_CATEGORY,
   BANK_REVIEW_RULE_MERCHANT,
 } from "./bankReviewWorkflowData";
+import {
+  BUSINESS_HEALTH_BRIEF_DATE_SHORT,
+  ROSE_AND_RYE_BUSINESS_HEALTH,
+} from "./businessHealthData";
 import { ROSE_AND_RYE_VAT_RETURN } from "./vatReturnData";
 
 /**
@@ -67,6 +71,40 @@ export const AGENT_HUB_PRIORITY_POD: AgentHubPriorityPod = {
   ctaPrompt: "Continue my morning bookkeeping workflow",
 };
 
+/**
+ * v2-style — daily business briefing in For you.
+ * Checklist mirrors afternoon bookkeeping: suggested actions Sage can help complete.
+ */
+export const AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING: AgentHubPriorityPod = {
+  id: "v2-daily-briefing",
+  eyebrow: "Today's focus",
+  showEyebrow: true,
+  title: "Daily briefing",
+  subtitle:
+    `Cash sits at ${ROSE_AND_RYE_BUSINESS_HEALTH.totalCash} and today's sales of ${ROSE_AND_RYE_BUSINESS_HEALTH.todayTurnover} are the strongest this week. A few overdue invoices, bills due soon, and the VAT return still need attention.`,
+  steps: [
+    {
+      id: "chase-debt",
+      label: `Chase ${ROSE_AND_RYE_BUSINESS_HEALTH.totalOverdue} across ${ROSE_AND_RYE_BUSINESS_HEALTH.customersToChase.length} overdue invoices`,
+      completed: false,
+    },
+    {
+      id: "pay-bill",
+      label: `Pay ${ROSE_AND_RYE_BUSINESS_HEALTH.payablesDueSoon.length} bills due this week totalling ${ROSE_AND_RYE_BUSINESS_HEALTH.totalPayablesDueSoon}`,
+      completed: false,
+    },
+    {
+      id: "complete-vat",
+      label: `Submit the ${ROSE_AND_RYE_VAT_RETURN.periodLabel} VAT return for ${ROSE_AND_RYE_VAT_RETURN.netVatDue}`,
+      completed: false,
+    },
+  ],
+  estimatedTimeLabel: "8 minutes",
+  ctaLabel: "View briefing",
+  ctaPrompt: `Show me the daily business brief for ${BUSINESS_HEALTH_BRIEF_DATE_SHORT}`,
+  seededWorkflowId: "daily-health-brief",
+};
+
 /** v3 — morning bookkeeping workflow in the For you column */
 export const AGENT_HUB_PRIORITY_POD_V3_MORNING: AgentHubPriorityPod = {
   id: "v3-morning-admin",
@@ -75,7 +113,7 @@ export const AGENT_HUB_PRIORITY_POD_V3_MORNING: AgentHubPriorityPod = {
   title: "Morning bookkeeping tasks",
   subtitle: "Sage Copilot has grouped these actions into a single workflow",
   steps: [
-    { id: "unmatched-transactions", label: "3 unmatched transactions", completed: true },
+    { id: "unmatched-transactions", label: "5 unmatched transactions", completed: true },
     { id: "chase-overdue-invoices", label: "Chase overdue invoices", completed: true },
     { id: "code-purchase-receipts", label: "Code 4 purchase receipts", completed: false },
   ],
