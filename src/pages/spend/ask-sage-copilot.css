@@ -689,10 +689,13 @@ html:has(.product-shell__main--ask-sage) body {
   border-color: var(--colorsUtilityMajor050);
 }
 
+/* Carbon Pill hardcodes 2px + 0.7px letter-spacing — match pod stroke, reset tracking */
 .ask-sage--feed-v2:not(.ask-sage--feed-v3)
   .agent-hub-priority-pod
   [data-role="agent-hub-priority-pill"][data-component="pill"] {
+  border-width: var(--borderWidth100) !important;
   border-color: var(--colorsUtilityMajor050) !important;
+  letter-spacing: 0.4px !important;
 }
 
 .ask-sage--feed-v2 .agent-hub-task-section--pin .agent-hub-task-tile,
@@ -814,6 +817,15 @@ html:has(.product-shell__main--ask-sage) body {
   border-color: var(--agent-hub-feed-v3-stroke);
 }
 
+/* Carbon Pill hardcodes 2px + 0.7px letter-spacing — match pod stroke, reset tracking */
+.ask-sage--feed-v3
+  .agent-hub-priority-pod
+  [data-role="agent-hub-priority-pill"][data-component="pill"] {
+  border-width: var(--borderWidth100) !important;
+  border-color: var(--agent-hub-feed-v3-stroke) !important;
+  letter-spacing: 0.4px !important;
+}
+
 .ask-sage--feed-v3 .agent-hub-task-section--pin .agent-hub-task-tile,
 .ask-sage--feed-v3 .agent-hub-task-section--today .agent-hub-task-tile,
 .ask-sage--feed-v3 .agent-hub-task-section--yesterday .agent-hub-task-tile,
@@ -869,6 +881,11 @@ html:has(.product-shell__main--ask-sage) body {
   gap: calc(var(--spacing400) - var(--spacing300));
 }
 
+/* Latest activity rail — 10% wider than the prior 3fr/1fr split; wrapper grows below */
+.ask-sage--feed-v3 .agent-hub-page__columns {
+  grid-template-columns: minmax(0, 3fr) minmax(15.5rem, 1.2fr);
+}
+
 /* For you — 22px section label on v3 */
 .ask-sage--feed-v3 h2.agent-hub-feed-section__title[data-component="typography"],
 .ask-sage--feed-v3 h2.agent-hub-activity-panel__heading[data-component="typography"] {
@@ -880,6 +897,10 @@ html:has(.product-shell__main--ask-sage) body {
 
 .ask-sage--feed-v3 .agent-hub-work-column {
   margin-top: var(--spacing200);
+}
+
+.ask-sage--feed-v3 .agent-hub-tasks {
+  gap: var(--spacing200);
 }
 
 .ask-sage--feed-v3 .agent-hub-work-column--tabbed {
@@ -902,9 +923,10 @@ html:has(.product-shell__main--ask-sage) body {
 }
 
 /* Business feed v3 — centred dashboard wrapper (main + Latest activity), GitHub-style */
-.ask-sage--feed-v3 .agent-hub-page--feed-tabs {
+.ask-sage--feed-v3 .agent-hub-page {
   --agent-hub-feed-layout-width: 100%;
-  --agent-hub-feed-v3-layout-max: calc(1280px * 0.9 * 1.1);
+  /* Primary column +10% vs prior width (~717px → ~789px); aside keeps its share */
+  --agent-hub-feed-v3-layout-max: calc(1280px * 0.9 * 1.1 * 0.88 * 1.1);
   --agent-hub-page-max-width: var(--agent-hub-feed-v3-layout-max);
   width: 100%;
   max-width: min(var(--agent-hub-feed-v3-layout-max), 100%);
@@ -912,7 +934,7 @@ html:has(.product-shell__main--ask-sage) body {
 }
 
 @media (max-width: 900px) {
-  .ask-sage--feed-v3 .agent-hub-page--feed-tabs {
+  .ask-sage--feed-v3 .agent-hub-page {
     max-width: 100%;
   }
 }
@@ -1082,12 +1104,6 @@ html:has(.product-shell__main--ask-sage) body {
 /* Create flow — gap from ask box to portaled skills menu */
 .ask-sage--feed-v3 .agent-hub-composer--create-skills-open {
   --agent-hub-create-skills-menu-gap: var(--spacing050);
-}
-
-/* Create flow — GitHub-style skill list card + action-blue ask box */
-.ask-sage--feed-v3 .agent-hub-composer--create-skills-open .sage-copilot-chat-composer {
-  border-color: var(--colorsActionMajor500);
-  border-width: var(--borderWidth200);
 }
 
 .ask-sage--feed-v3 .agent-hub-composer--skill-preview .sage-copilot-chat-composer textarea {

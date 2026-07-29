@@ -321,14 +321,14 @@
   border: none;
   border-radius: var(--borderRadius050);
   background: transparent;
-  color: var(--colorsActionMinor500);
+  color: var(--colorsUtilityYin090);
   cursor: pointer;
   line-height: 0;
 }
 
 .agent-hub-feed-access__menu-button:hover,
 .agent-hub-feed-access--menu-open .agent-hub-feed-access__menu-button {
-  color: var(--colorsActionMinor600);
+  color: var(--colorsUtilityYin100);
 }
 
 .agent-hub-feed-access__menu-button:focus-visible {
@@ -884,6 +884,164 @@ h2.agent-hub-activity-panel__heading[data-component="typography"] {
   margin-bottom: var(--spacing200);
 }
 
+.agent-hub-feed-section__header--with-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing200);
+  min-width: 0;
+}
+
+/* Filter alone (no section title) — keep a compact trailing row */
+.agent-hub-feed-section__header--with-actions:not(:has(.agent-hub-feed-section__title)) {
+  margin-top: var(--spacing200);
+  margin-bottom: var(--spacing100);
+  justify-content: flex-end;
+}
+
+.agent-hub-feed-section__actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+
+.agent-hub-feed-section__sr-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* For you task filter — GitHub-style multi-select; trigger aligns with feed-access ⋯ */
+.agent-hub-feed-task-filter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  /* Match AgentHubFeedAccess menu button footprint (32×32) */
+  width: var(--spacing400);
+  height: var(--spacing400);
+  justify-content: center;
+}
+
+.agent-hub-feed-task-filter__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+.agent-hub-feed-task-filter__button[data-component="button"],
+.agent-hub-feed-task-filter__button[data-component="button"] [data-role="button-child-container"],
+.agent-hub-feed-task-filter__button[data-component="button"] svg {
+  /* Match feed-access / pod ⋯ — 90% black (overrides Carbon subtle label) */
+  color: var(--colorsUtilityYin090) !important;
+}
+
+.agent-hub-feed-task-filter__button[data-component="button"]:hover,
+.agent-hub-feed-task-filter__button[data-component="button"]:hover [data-role="button-child-container"],
+.agent-hub-feed-task-filter__button[data-component="button"]:hover svg,
+.agent-hub-feed-task-filter--open .agent-hub-feed-task-filter__button[data-component="button"],
+.agent-hub-feed-task-filter--open .agent-hub-feed-task-filter__button[data-component="button"] [data-role="button-child-container"],
+.agent-hub-feed-task-filter--open .agent-hub-feed-task-filter__button[data-component="button"] svg {
+  color: var(--colorsUtilityYin100) !important;
+}
+
+.agent-hub-feed-task-filter__close-slot {
+  display: none;
+}
+
+.agent-hub-feed-task-filter__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+  width: max-content;
+  min-width: 10.4rem; /* ~166px — 10% wider than the compact checklist */
+  max-width: min(16rem, 80vw);
+  padding: var(--spacing150);
+}
+
+.agent-hub-feed-task-filter__heading {
+  padding-inline: var(--spacing100);
+  padding-block: var(--spacing050);
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes100);
+  white-space: nowrap;
+}
+
+.agent-hub-feed-task-filter__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing025);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent-hub-feed-task-filter__option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing100);
+  width: 100%;
+  margin: 0;
+  padding: var(--spacing100);
+  border: var(--borderWidth100) solid transparent;
+  border-radius: var(--borderRadius100);
+  background: transparent;
+  color: var(--colorsUtilityYin090);
+  cursor: pointer;
+  text-align: start;
+  font: inherit;
+  line-height: var(--agent-hub-type-body-leading);
+  white-space: nowrap;
+}
+
+.agent-hub-feed-task-filter__option:hover {
+  background: var(--colorsUtilityMajor025);
+}
+
+.agent-hub-feed-task-filter__option:focus-visible {
+  outline: none;
+  border-color: var(--colorsSemanticFocus500);
+  box-shadow: 0 0 0 var(--borderWidth100) var(--colorsSemanticFocus500);
+}
+
+.agent-hub-feed-task-filter__check {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--sizing200);
+  height: var(--sizing200);
+  margin-top: 0.1em;
+  color: var(--colorsUtilityYin065);
+}
+
+.agent-hub-feed-task-filter__label {
+  min-width: 0;
+  flex: 1;
+}
+
+/* Portaled popover content — target via :has(panel), not the trigger wrapper */
+[data-element="popover-container-content"]:has(.agent-hub-feed-task-filter__panel) {
+  /* Carbon defaults to min-width: 300px — shrink to the short theme labels */
+  min-width: 0 !important;
+  width: max-content;
+  padding: 0 !important;
+  box-shadow:
+    0 var(--spacing050) var(--spacing200) 0 rgb(0 0 0 / 8%),
+    0 0 0 var(--borderWidth100) var(--colorsUtilityMajor050);
+}
+
+[data-element="popover-container-content"]:has(.agent-hub-feed-task-filter__panel) > div:first-child {
+  display: none;
+}
+
 /* Tighter rhythm when a feed section label sits above the pod */
 .agent-hub-work-column:has(.agent-hub-feed-section__header),
 .agent-hub-work-column--tabbed {
@@ -906,6 +1064,18 @@ h2.agent-hub-activity-panel__heading[data-component="typography"] {
 }
 
 .agent-hub-feed-pinned__tasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+}
+
+.agent-hub-feed-snoozed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing300);
+}
+
+.agent-hub-feed-snoozed__tasks {
   display: flex;
   flex-direction: column;
   gap: var(--spacing200);
@@ -1113,7 +1283,7 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
   padding-block: var(--spacing200);
 }
 
-/* Today's priorities — simple pod above the Recommended feed */
+/* Today's focus — simple pod above the Recommended feed */
 .agent-hub-priority-pod {
   display: flex;
   flex-direction: column;
@@ -1156,16 +1326,6 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
 /* Keep the title clear of the snoozed caption without shifting the footer CTA */
 .agent-hub-priority-pod--snoozed .agent-hub-priority-pod__heading {
   padding-inline-end: 11rem;
-}
-
-/* Matches the invoice canvas status pill */
-.agent-hub-priority-pod [data-role="agent-hub-priority-pill"][data-component="pill"] {
-  padding-left: var(--spacing050, 4px) !important;
-  padding-right: var(--spacing050, 4px) !important;
-  border-radius: var(--borderRadius050, 4px) !important;
-  background-color: var(--container-standard-bg-alt, #f4f5f6) !important;
-  border-color: var(--colorsUtilityMajor100) !important;
-  color: var(--colorsUtilityYin065, rgba(0, 0, 0, 0.65)) !important;
 }
 
 /* Tabler icons in the pod overflow menu — same set as task tiles / product shell */
@@ -1227,6 +1387,15 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
   box-sizing: border-box;
 }
 
+/*
+ * Snooze submenu can be taller than the remaining viewport. Keep it scrollable
+ * so presets stay reachable even if placement flip is a frame late.
+ */
+[data-component="action-popover"] [data-component="action-popover"] {
+  max-height: min(20rem, calc(100vh - var(--spacing800)));
+  overflow-y: auto;
+}
+
 /* Snooze submenu row — preset on the left, return time trailing */
 .agent-hub-snooze-option {
   display: flex;
@@ -1280,13 +1449,13 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
   border: none;
   border-radius: var(--borderRadius050);
   background: transparent;
-  color: var(--colorsActionMinor500);
+  color: var(--colorsUtilityYin090);
   cursor: pointer;
   line-height: 0;
 }
 
 .agent-hub-priority-pod__menu-button:hover {
-  color: var(--colorsActionMinor600);
+  color: var(--colorsUtilityYin100);
 }
 
 .agent-hub-priority-pod__menu-button:focus-visible {
@@ -1732,7 +1901,7 @@ h2.agent-hub-task-section__title[data-component="typography"] {
   color: var(--colorsUtilityYin065);
 }
 
-/* Subtle icon-only trigger — matches Carbon ActionPopover’s default chrome */
+/* Icon-only trigger — 90% black, matches feed-access / pod overflow */
 .agent-hub-task-tile__menu-button {
   display: inline-flex;
   align-items: center;
@@ -1742,13 +1911,13 @@ h2.agent-hub-task-section__title[data-component="typography"] {
   border: none;
   border-radius: var(--borderRadius050);
   background: transparent;
-  color: var(--colorsActionMinor500);
+  color: var(--colorsUtilityYin090);
   cursor: pointer;
   line-height: 0;
 }
 
 .agent-hub-task-tile__menu-button:hover {
-  color: var(--colorsActionMinor600);
+  color: var(--colorsUtilityYin100);
 }
 
 .agent-hub-task-tile__menu-button:focus-visible {

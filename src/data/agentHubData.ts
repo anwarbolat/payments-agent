@@ -700,14 +700,12 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         seededWorkflowId: "belmont-quote-follow-up",
       },
       {
-        // To do → Snoozed filter demo (deferred recommendation)
         id: "task-van-insurance",
         title: "Compare van insurance quotes",
         timestamp: formatClockTime(9, 40),
         daysAgo: 0,
         lastMessage: "Reminded for Monday — three quotes ready to review.",
         status: "completed",
-        snoozed: true,
         workflowPrompt: "Help me compare van insurance quotes",
       },
       {

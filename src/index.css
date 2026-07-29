@@ -43,6 +43,21 @@ body {
     0px 0px 0px var(--borderWidth600) var(--colorsUtilityYin090);
 }
 
+/* Carbon Pill defaults to --borderRadius025 (2px); use 4px everywhere */
+[data-component="pill"] {
+  border-radius: var(--borderRadius050) !important;
+}
+
+[data-component="pill"] [data-element="close"]:focus {
+  border-radius: var(--borderRadius000) var(--borderRadius050) var(--borderRadius050)
+    var(--borderRadius000) !important;
+}
+
+[data-component="pill"] [data-element="close"]::before {
+  border-radius: var(--borderRadius000) var(--borderRadius050) var(--borderRadius050)
+    var(--borderRadius000) !important;
+}
+
 /* ─── App shell ─────────────────────────────────────────── */
 
 nav[data-component="global-header"] {

@@ -6,6 +6,7 @@ import type { AgentHubFeedTabId } from "../../data/agentHubFeedTabsData";
 import type { AgentHubTask, AgentHubTaskSection } from "../../data/agentHubData";
 import { PRODUCT_SHELL_BUSINESS_FEED, PRODUCT_SHELL_ORG } from "../../data/productShellNav";
 import { AgentHubComposer } from "./AgentHubComposer";
+import { AgentHubComposerProvider } from "./agentHubComposerContext";
 import { AgentHubFeedStickyChrome } from "./AgentHubFeedStickyChrome";
 import { AgentHubFeedAccess } from "./AgentHubFeedAccess";
 import { AgentHubTaskTile } from "./AgentHubTaskTile";
@@ -31,12 +32,20 @@ type AgentHubContentProps = {
   feedLead?: ReactNode;
   /** v3: H2 above feedLead + task list (e.g. "For you") */
   feedSectionTitle?: string;
+  /** Trailing control in the For you header row (e.g. task filter) */
+  feedSectionActions?: ReactNode;
   /** v2/v3: optional Pinned block above feedSectionTitle — omitted when nothing is pinned */
   feedPinnedSectionTitle?: string;
   pinnedFeedLead?: ReactNode;
   pinnedTasks?: AgentHubTask[];
+  /** v3: optional Snoozed block below For you — omitted when nothing is snoozed */
+  feedSnoozedSectionTitle?: string;
+  snoozedFeedLead?: ReactNode;
+  snoozedTasks?: AgentHubTask[];
   /** v3: two-line Copilot ask box without a separate bottom action row */
   composerVariant?: "default" | "feed-v3";
+  /** v3 only — priority pods can drop removable context pills into the ask box */
+  enableComposerContextPills?: boolean;
   /** v3: right column aligned with page header (Latest activity) */
   asideContent?: ReactNode;
 };
@@ -55,16 +64,25 @@ export function AgentHubContent({
   hideSectionHeadings = false,
   feedLead,
   feedSectionTitle,
+  feedSectionActions,
   feedPinnedSectionTitle,
   pinnedFeedLead,
   pinnedTasks = [],
+  feedSnoozedSectionTitle,
+  snoozedFeedLead,
+  snoozedTasks = [],
   composerVariant = "default",
+  enableComposerContextPills = false,
   asideContent,
 }: AgentHubContentProps) {
   const feedTabAttr = feedTab ? { "data-feed-tab": feedTab } : {};
   const showPinnedSection =
     Boolean(pinnedFeedLead) || pinnedTasks.length > 0;
   const pinnedSectionTitle = feedPinnedSectionTitle ?? "Pinned";
+  const showSnoozedSection =
+    Boolean(snoozedFeedLead) || snoozedTasks.length > 0;
+  const snoozedSectionTitle = feedSnoozedSectionTitle ?? "Snoozed";
+  const showFeedSectionHeader = Boolean(feedSectionTitle || feedSectionActions);
 
   const taskTileList = (tasks: AgentHubTask[]) =>
     tasks.map((task) => (
@@ -115,7 +133,7 @@ export function AgentHubContent({
         aria-labelledby={
           feedTab
             ? `agent-hub-feed-tab-${feedTab}`
-            : feedSectionTitle
+            : showFeedSectionHeader
               ? "agent-hub-feed-section-title"
               : undefined
         }
@@ -147,23 +165,32 @@ export function AgentHubContent({
             </div>
           </>
         ) : null}
-        {feedSectionTitle ? (
-          <header className="agent-hub-feed-section__header">
-            <Typography
-              id="agent-hub-feed-section-title"
-              className="agent-hub-feed-section__title"
-              variant="h2"
-              as="h2"
-              mb={0}
-            >
-              {feedSectionTitle}
-            </Typography>
+        {showFeedSectionHeader ? (
+          <header className="agent-hub-feed-section__header agent-hub-feed-section__header--with-actions">
+            {feedSectionTitle ? (
+              <Typography
+                id="agent-hub-feed-section-title"
+                className="agent-hub-feed-section__title"
+                variant="h2"
+                as="h2"
+                mb={0}
+              >
+                {feedSectionTitle}
+              </Typography>
+            ) : (
+              <span id="agent-hub-feed-section-title" className="agent-hub-feed-section__sr-title">
+                For you
+              </span>
+            )}
+            {feedSectionActions ? (
+              <div className="agent-hub-feed-section__actions">{feedSectionActions}</div>
+            ) : null}
           </header>
         ) : null}
         {feedLead}
         <div
           className="agent-hub-tasks"
-          {...(feedSectionTitle
+          {...(showFeedSectionHeader
             ? { role: "group", "aria-labelledby": "agent-hub-feed-section-title" }
             : {})}
         >
@@ -222,11 +249,38 @@ export function AgentHubContent({
             </section>
           ))}
         </div>
+        {showSnoozedSection ? (
+          <>
+            <header className="agent-hub-feed-section__header">
+              <Typography
+                id="agent-hub-feed-snoozed-section-title"
+                className="agent-hub-feed-section__title"
+                variant="h2"
+                as="h2"
+                mb={0}
+              >
+                {snoozedSectionTitle}
+              </Typography>
+            </header>
+            <div
+              className="agent-hub-feed-snoozed"
+              role="group"
+              aria-labelledby="agent-hub-feed-snoozed-section-title"
+            >
+              {snoozedFeedLead}
+              {snoozedTasks.length > 0 ? (
+                <div className="agent-hub-task-section__list agent-hub-feed-snoozed__tasks">
+                  {taskTileList(snoozedTasks)}
+                </div>
+              ) : null}
+            </div>
+          </>
+        ) : null}
       </div>
     </div>
   );
 
-  return (
+  const page = (
     <Box className={className} {...feedTabAttr}>
       {asideContent ? (
         <div className="agent-hub-page__columns">
@@ -244,4 +298,11 @@ export function AgentHubContent({
       )}
     </Box>
   );
+
+  // Provider only on v3 — v2 must not pick up Add to Copilot / context pills
+  if (enableComposerContextPills) {
+    return <AgentHubComposerProvider>{page}</AgentHubComposerProvider>;
+  }
+
+  return page;
 }

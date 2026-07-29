@@ -3,9 +3,16 @@ import {
   ActionPopover,
   ActionPopoverItem,
 } from "carbon-react/lib/components/action-popover";
-import Icon from "carbon-react/lib/components/icon";
 import Typography from "carbon-react/lib/components/typography";
-import { IconArchive, IconPencil, IconPin, IconPinnedOff, IconTrash, type Icon as TablerIcon } from "@tabler/icons-react";
+import {
+  IconArchive,
+  IconDots,
+  IconPencil,
+  IconPin,
+  IconPinnedOff,
+  IconTrash,
+  type Icon as TablerIcon,
+} from "@tabler/icons-react";
 import { SidebarContext } from "../../context/SidebarContext";
 import {
   getAgentHubTaskDateLabel,
@@ -163,7 +170,7 @@ export const AgentHubTaskTile = memo(function AgentHubTaskTile({
                     aria-expanded={ariaExpanded === "true"}
                     {...restAria}
                   >
-                    <Icon type="ellipsis_horizontal" />
+                    <ShellIcon icon={IconDots} size={20} />
                   </button>
                 );
               }}

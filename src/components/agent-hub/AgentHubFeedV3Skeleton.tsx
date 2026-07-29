@@ -132,8 +132,8 @@ export function AgentHubFeedForYouSkeleton() {
       aria-busy="true"
       aria-label="Loading For you recommendations"
     >
-      <AgentHubPriorityPodSkeleton pod={AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN} />
       <AgentHubPriorityPodSkeleton pod={morningAdminPod} />
+      <AgentHubPriorityPodSkeleton pod={AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN} />
       <AgentHubPriorityPodSkeleton pod={AGENT_HUB_PRIORITY_POD_V2_BANKING} />
       <AgentHubPriorityPodSkeleton pod={AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK} />
     </div>

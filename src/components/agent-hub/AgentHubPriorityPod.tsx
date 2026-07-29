@@ -1,18 +1,19 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import {
   ActionPopover,
   ActionPopoverItem,
 } from "carbon-react/lib/components/action-popover";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
-import Icon from "carbon-react/lib/components/icon";
 import Pill from "carbon-react/lib/components/pill";
 import ProgressTracker from "carbon-react/lib/components/progress-tracker";
 import Typography from "carbon-react/lib/components/typography";
 import {
-  IconCircle,
   IconCircleCheckFilled,
+  IconCircleDotted,
+  IconDotsVertical,
   IconPin,
   IconPinnedOff,
+  IconSparkles,
   IconTrash,
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
@@ -29,17 +30,23 @@ import {
 } from "../../data/agentHubSnoozeOptions";
 import { AgentHubSnoozeDateDialog } from "./AgentHubSnoozeDateDialog";
 import { createAgentHubSnoozeMenuItem } from "./AgentHubSnoozeMenuItem";
+import { useAgentHubComposerContext } from "./agentHubComposerContext";
+
+/** Room for main menu + Snooze submenu (~7 rows) before we open upward instead */
+const MENU_SPACE_BELOW_PX = 360;
 
 type AgentHubPriorityPodProps = {
   pod?: AgentHubPriorityPodData;
   /** When a feed section H2 sits above the pod, use h3 for the workflow title */
   titleAs?: "h2" | "h3";
-  /** v3 For you — overflow menu (pin, remind, delete) */
+  /** v3 For you — overflow menu (pin, snooze, delete) */
   showActionsMenu?: boolean;
+  /** v3 only — first overflow item that drops a context pill into the ask box */
+  showAddToCopilot?: boolean;
   /** When set with onTogglePin, pin state is controlled by the feed (Pinned section). */
   pinned?: boolean;
   onTogglePin?: () => void;
-  /** When set with onSnooze, snooze state is controlled by the feed (Snoozed tab). */
+  /** When set with onSnooze, snooze state is controlled by the feed (Snoozed section). */
   snoozedUntil?: Date | null;
   onSnooze?: (returnsAt: Date) => void;
   onUnsnooze?: () => void;
@@ -61,6 +68,12 @@ function menuItemLabel(icon: TablerIcon, label: string) {
   ) as unknown as string;
 }
 
+function resolveMenuPlacement(trigger: HTMLElement | null): "top" | "bottom" {
+  if (!trigger) return "bottom";
+  const spaceBelow = window.innerHeight - trigger.getBoundingClientRect().bottom;
+  return spaceBelow < MENU_SPACE_BELOW_PX ? "top" : "bottom";
+}
+
 /**
  * Grouped "do this next" workflow in a simple bordered pod above the Recommended feed.
  */
@@ -68,6 +81,7 @@ export function AgentHubPriorityPod({
   pod = AGENT_HUB_PRIORITY_POD,
   titleAs = "h2",
   showActionsMenu = false,
+  showAddToCopilot = false,
   pinned: pinnedProp,
   onTogglePin,
   snoozedUntil: snoozedUntilProp,
@@ -76,14 +90,21 @@ export function AgentHubPriorityPod({
   onContinue,
 }: AgentHubPriorityPodProps) {
   const titleId = useId();
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [menuPlacement, setMenuPlacement] = useState<"top" | "bottom">("bottom");
   const [localPinned, setLocalPinned] = useState(false);
   const [localSnoozedUntil, setLocalSnoozedUntil] = useState<Date | null>(null);
   const [isSnoozeDateDialogOpen, setIsSnoozeDateDialogOpen] = useState(false);
+  const composerContext = useAgentHubComposerContext();
   const isControlledPin = onTogglePin !== undefined;
   const isPinned = isControlledPin ? Boolean(pinnedProp) : localPinned;
   const isControlledSnooze = onSnooze !== undefined;
   const snoozedUntil = isControlledSnooze ? snoozedUntilProp ?? null : localSnoozedUntil;
+
+  const refreshMenuPlacement = () => {
+    setMenuPlacement(resolveMenuPlacement(menuTriggerRef.current));
+  };
 
   const applySnooze = (option: AgentHubSnoozeOption) => {
     if (isControlledSnooze) {
@@ -100,9 +121,16 @@ export function AgentHubPriorityPod({
     }
     setLocalSnoozedUntil(null);
   };
+
+  const handleAddToCopilot = () => {
+    const pillId = `priority-pod-${pod.id ?? pod.title}`;
+    composerContext?.addContextPill({ id: pillId, label: pod.title });
+  };
   const showProgress = pod.showProgress !== false;
   const showTimeEstimate = pod.showTimeEstimate !== false;
   const showSteps = pod.showSteps !== false && pod.steps.length > 0;
+  // Snoozed pods stay compact — subtitle, checklist, progress, and CTA return when unsnoozed
+  const showWorkflowDetails = !snoozedUntil;
   const eyebrowPillLabel = pod.showEyebrow ? pod.eyebrow : undefined;
   const completedCount = pod.steps.filter((step) => step.completed).length;
   const totalCount = pod.steps.length;
@@ -139,7 +167,11 @@ export function AgentHubPriorityPod({
               aria-label={`More actions for ${menuSubject}`}
               rightAlignMenu
               submenuPosition="right"
-              onOpen={() => setIsMenuOpen(true)}
+              placement={menuPlacement}
+              onOpen={() => {
+                refreshMenuPlacement();
+                setIsMenuOpen(true);
+              }}
               onClose={() => setIsMenuOpen(false)}
               renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
                 const {
@@ -150,19 +182,27 @@ export function AgentHubPriorityPod({
 
                 return (
                   <button
+                    ref={menuTriggerRef}
                     type="button"
                     className="agent-hub-priority-pod__menu-button"
                     tabIndex={tabIndex}
                     data-element={dataElement}
                     aria-haspopup={ariaHasPopup as "true"}
                     aria-expanded={ariaExpanded === "true"}
+                    onPointerEnter={refreshMenuPlacement}
+                    onFocus={refreshMenuPlacement}
                     {...restAria}
                   >
-                    <Icon type="ellipsis_vertical" />
+                    <ShellIcon icon={IconDotsVertical} size={20} />
                   </button>
                 );
               }}
             >
+              {showAddToCopilot ? (
+                <ActionPopoverItem onClick={handleAddToCopilot}>
+                  {menuItemLabel(IconSparkles, "Add to Copilot")}
+                </ActionPopoverItem>
+              ) : null}
               <ActionPopoverItem
                 onClick={() => {
                   if (isControlledPin) {
@@ -195,7 +235,6 @@ export function AgentHubPriorityPod({
           pillRole="status"
           size="S"
           colorVariant="neutral"
-          fill
         >
           {eyebrowPillLabel}
         </Pill>
@@ -211,12 +250,14 @@ export function AgentHubPriorityPod({
         >
           {pod.title}
         </Typography>
-        <Typography className="agent-hub-priority-pod__subtitle" variant="small" as="p" mb={0}>
-          {pod.subtitle}
-        </Typography>
+        {showWorkflowDetails ? (
+          <Typography className="agent-hub-priority-pod__subtitle" variant="small" as="p" mb={0}>
+            {pod.subtitle}
+          </Typography>
+        ) : null}
       </div>
 
-      {showSteps ? (
+      {showWorkflowDetails && showSteps ? (
         <ul className="agent-hub-priority-pod__steps">
           {pod.steps.map((step) => (
             <li
@@ -226,20 +267,20 @@ export function AgentHubPriorityPod({
               }`}
             >
               <ShellIcon
-                icon={step.completed ? IconCircleCheckFilled : IconCircle}
+                icon={step.completed ? IconCircleCheckFilled : IconCircleDotted}
                 size={18}
                 className="agent-hub-priority-pod__step-icon"
               />
               <span className="agent-hub-priority-pod__step-label">{step.label}</span>
               <span className="agent-hub-priority-pod__sr-only">
-                {step.completed ? "Completed" : "Not started"}
+                {step.completed ? "Completed" : "To do"}
               </span>
             </li>
           ))}
         </ul>
       ) : null}
 
-      {showProgress ? (
+      {showWorkflowDetails && showProgress ? (
         <div className="agent-hub-priority-pod__progress">
           <ProgressTracker
             size="small"
@@ -251,20 +292,22 @@ export function AgentHubPriorityPod({
         </div>
       ) : null}
 
-      <div className="agent-hub-priority-pod__footer">
-        {showTimeEstimate ? (
-          <Typography className="agent-hub-priority-pod__estimate" variant="small" as="p" mb={0}>
-            Estimated time to complete: {pod.estimatedTimeLabel}
-          </Typography>
-        ) : null}
-        <ButtonNext
-          variantType="secondary"
-          size="medium"
-          onClick={() => onContinue?.(pod.ctaPrompt)}
-        >
-          {pod.ctaLabel}
-        </ButtonNext>
-      </div>
+      {showWorkflowDetails ? (
+        <div className="agent-hub-priority-pod__footer">
+          {showTimeEstimate ? (
+            <Typography className="agent-hub-priority-pod__estimate" variant="small" as="p" mb={0}>
+              Estimated time to complete: {pod.estimatedTimeLabel}
+            </Typography>
+          ) : null}
+          <ButtonNext
+            variantType="secondary"
+            size="medium"
+            onClick={() => onContinue?.(pod.ctaPrompt)}
+          >
+            {pod.ctaLabel}
+          </ButtonNext>
+        </div>
+      ) : null}
 
       {isSnoozeDateDialogOpen ? (
         <AgentHubSnoozeDateDialog

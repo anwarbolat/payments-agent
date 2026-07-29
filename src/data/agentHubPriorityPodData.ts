@@ -20,7 +20,7 @@ import {
 import { ROSE_AND_RYE_VAT_RETURN } from "./vatReturnData";
 
 /**
- * Business feed v2 — "Today's priorities" pod shown above the Recommended feed.
+ * Business feed v2 — "Today's focus" pod shown above the Recommended feed.
  * Copilot groups several related actions into one workflow the user can resume.
  */
 export type AgentHubPriorityStep = {
@@ -54,7 +54,7 @@ export type AgentHubPriorityPod = {
 };
 
 export const AGENT_HUB_PRIORITY_POD: AgentHubPriorityPod = {
-  eyebrow: "Today's priorities",
+  eyebrow: "Today's focus",
   title: "Morning bookkeeping tasks",
   subtitle: "Sage Copilot has grouped these actions into a single workflow",
   steps: [
@@ -63,14 +63,15 @@ export const AGENT_HUB_PRIORITY_POD: AgentHubPriorityPod = {
     { id: "verify-supplier-bank-details", label: "Verify supplier bank details", completed: false },
   ],
   estimatedTimeLabel: "3 minutes",
-  ctaLabel: "Continue workflow",
+  ctaLabel: "Continue tasks",
   ctaPrompt: "Continue my morning bookkeeping workflow",
 };
 
 /** v3 — morning bookkeeping workflow in the For you column */
 export const AGENT_HUB_PRIORITY_POD_V3_MORNING: AgentHubPriorityPod = {
   id: "v3-morning-admin",
-  eyebrow: "Today's priorities",
+  eyebrow: "Today's focus",
+  showEyebrow: true,
   title: "Morning bookkeeping tasks",
   subtitle: "Sage Copilot has grouped these actions into a single workflow",
   steps: [
@@ -79,7 +80,7 @@ export const AGENT_HUB_PRIORITY_POD_V3_MORNING: AgentHubPriorityPod = {
     { id: "code-purchase-receipts", label: "Code 4 purchase receipts", completed: false },
   ],
   estimatedTimeLabel: "5 minutes",
-  ctaLabel: "Continue workflow",
+  ctaLabel: "Continue tasks",
   ctaPrompt:
     "Continue my morning bookkeeping workflow and help me code the purchase receipts",
   seededWorkflowId: "morning-admin-workflow",
@@ -128,17 +129,23 @@ export const AGENT_HUB_PRIORITY_POD_V3_VAT_THRESHOLD: AgentHubPriorityPod = {
 /** v2 only — VAT return ready to submit (compliance checks already done by Copilot) */
 export const AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN: AgentHubPriorityPod = {
   id: "v2-vat-return",
-  eyebrow: "Today's priority",
-  showEyebrow: true,
   title: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
-  subtitle: `Needs submitting in 7 days. Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue} — Copilot has finished the checks so the return is compliant and ready to send.`,
-  steps: ROSE_AND_RYE_VAT_RETURN.checks.map((label, index) => ({
-    id: `vat-check-${index + 1}`,
-    label,
-    completed: true,
-  })),
+  subtitle: `Needs submitting in 14 days. Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue} — Copilot has finished the checks so the return is compliant and ready to send.`,
+  steps: [
+    ...ROSE_AND_RYE_VAT_RETURN.checks.map((label, index) => ({
+      id: `vat-check-${index + 1}`,
+      label,
+      completed: true,
+    })),
+    // Remaining work — checks are done; submission still needs the user
+    {
+      id: "vat-submit-hmrc",
+      label: "Submit VAT return to HMRC",
+      completed: false,
+    },
+  ],
   estimatedTimeLabel: "3 minutes",
-  ctaLabel: "Review and submit",
+  ctaLabel: "Review VAT",
   ctaPrompt: `Help me review the VAT return for ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
   seededWorkflowId: "review-vat-return",
 };
@@ -180,7 +187,7 @@ export const AGENT_HUB_PRIORITY_POD_V2_BANKING: AgentHubPriorityPod = {
     },
   ],
   estimatedTimeLabel: "4 minutes",
-  ctaLabel: "Review with Copilot",
+  ctaLabel: "Review transactions",
   ctaPrompt: BANK_REVIEW_WORKFLOW_PROMPT,
   // PROTOTYPE: checklist and progress hidden for now — subtitle carries the count
   showSteps: false,

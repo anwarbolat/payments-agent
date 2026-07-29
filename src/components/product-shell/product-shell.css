@@ -884,7 +884,7 @@
   background: transparent;
   color: var(--product-shell-nav-ink);
   font: inherit;
-  font-size: var(--fontSizes050);
+  font-size: var(--fontSizes100);
   font-weight: 500;
   line-height: var(--lineHeights400);
   text-align: left;
@@ -1062,7 +1062,7 @@
   background: transparent;
   color: var(--product-shell-sidebar-ink-muted);
   font: inherit;
-  font-size: var(--fontSizes050);
+  font-size: var(--fontSizes100);
   font-weight: 500;
   line-height: var(--lineHeights400);
   text-align: left;

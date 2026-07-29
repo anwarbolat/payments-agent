@@ -5,14 +5,19 @@ import {
   AgentHubFeedForYouSkeleton,
   AgentHubFeedLatestActivitySkeleton,
 } from "../../components/agent-hub/AgentHubFeedV3Skeleton";
-import { AgentHubFeedV3TabBar } from "../../components/agent-hub/AgentHubFeedTabBar";
+import { AgentHubFeedTaskFilter } from "../../components/agent-hub/AgentHubFeedTaskFilter";
 import { AgentHubPriorityPod } from "../../components/agent-hub/AgentHubPriorityPod";
 import RouteFallback from "../../components/RouteFallback";
 import {
   AGENT_HUB_FEED_SECTION_FOR_YOU,
+  AGENT_HUB_FEED_SECTION_PINNED,
+  AGENT_HUB_FEED_SECTION_SNOOZED,
   AGENT_HUB_FEED_V3_EXCLUDED_TASK_IDS,
-  type AgentHubFeedV3TabId,
 } from "../../data/agentHubFeedTabsData";
+import {
+  AGENT_HUB_FEED_TASK_THEMES,
+  isAgentHubFeedItemVisibleForThemes,
+} from "../../data/agentHubFeedTaskThemes";
 import { buildAgentHubV3LatestActivityTasks } from "../../data/agentHubV3ActivityData";
 import {
   AGENT_HUB_PRIORITY_POD_V2_BANKING,
@@ -35,7 +40,7 @@ import "./ask-sage-copilot.css";
 
 const AskSageChatView = lazy(() => import("./AskSageChatView"));
 
-/** v3 task source; the visible destinations are For you, Pinned, and Snoozed. */
+/** v3 task source — Pinned / Snoozed appear as sections only when they have items */
 const FEED_TAB = "todo" as const;
 const TODO_FILTER = "all" as const;
 
@@ -54,7 +59,22 @@ export default function BusinessFeed() {
   const [snoozedPodReturnTimes, setSnoozedPodReturnTimes] = useState<ReadonlyMap<string, Date>>(
     () => new Map(),
   );
-  const [activeFeedTab, setActiveFeedTab] = useState<AgentHubFeedV3TabId>("for-you");
+  /** For you area filter — all themes selected until the user toggles some off */
+  const [hiddenForYouThemeIds, setHiddenForYouThemeIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+
+  const toggleForYouFilter = useCallback((themeId: string) => {
+    setHiddenForYouThemeIds((previous) => {
+      const next = new Set(previous);
+      if (next.has(themeId)) {
+        next.delete(themeId);
+      } else {
+        next.add(themeId);
+      }
+      return next;
+    });
+  }, []);
 
   const unsnoozePriorityPod = useCallback((podId: string) => {
     setSnoozedPodReturnTimes((previous) => {
@@ -118,13 +138,13 @@ export default function BusinessFeed() {
     return collapseAgentHubFeedSections(filtered, FEED_TAB, TODO_FILTER);
   }, [taskSectionsWithoutV3Excluded]);
 
-  const snoozedTaskSections = useMemo(
+  const snoozedFeedTasks = useMemo(
     () =>
       filterAgentHubSectionsForFeedTab(
         taskSectionsWithoutV3Excluded,
         FEED_TAB,
         "snoozed",
-      ),
+      ).flatMap((section) => section.tasks),
     [taskSectionsWithoutV3Excluded],
   );
 
@@ -240,6 +260,7 @@ export default function BusinessFeed() {
           key={podId}
           titleAs="h3"
           showActionsMenu
+          showAddToCopilot
           pod={pod}
           pinned={pinnedPodIds.has(podId)}
           onTogglePin={() => togglePriorityPodPin(podId)}
@@ -262,12 +283,12 @@ export default function BusinessFeed() {
   const priorityPods = useMemo(
     () => [
       {
-        pod: AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN,
-        onContinue: startVatReturnWorkflow,
-      },
-      {
         pod: morningAdminPod,
         onContinue: startMorningAdminWorkflow,
+      },
+      {
+        pod: AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN,
+        onContinue: startVatReturnWorkflow,
       },
       {
         pod: AGENT_HUB_PRIORITY_POD_V2_BANKING,
@@ -293,14 +314,37 @@ export default function BusinessFeed() {
     ],
   );
 
-  const { pinnedFeedLead, snoozedFeedLead, forYouLead, snoozedPodCount } = useMemo(() => {
+  const forYouFilterOptions = AGENT_HUB_FEED_TASK_THEMES;
+
+  const selectedForYouThemeIds = useMemo(() => {
+    const selected = new Set<string>();
+    for (const theme of forYouFilterOptions) {
+      if (!hiddenForYouThemeIds.has(theme.id)) {
+        selected.add(theme.id);
+      }
+    }
+    return selected;
+  }, [hiddenForYouThemeIds]);
+
+  const filteredForYouTaskSections = useMemo(
+    () =>
+      forYouTaskSections
+        .map((section) => ({
+          ...section,
+          tasks: section.tasks.filter((task) =>
+            isAgentHubFeedItemVisibleForThemes(task.id, selectedForYouThemeIds),
+          ),
+        }))
+        .filter((section) => section.tasks.length > 0),
+    [forYouTaskSections, selectedForYouThemeIds],
+  );
+
+  const { pinnedFeedLead, snoozedFeedLead, forYouLead } = useMemo(() => {
     if (isDeferredSectionsLoading) {
-      const skeleton = <AgentHubFeedForYouSkeleton />;
       return {
         pinnedFeedLead: null,
         snoozedFeedLead: null,
-        forYouLead: skeleton,
-        snoozedPodCount: 0,
+        forYouLead: <AgentHubFeedForYouSkeleton />,
       };
     }
 
@@ -312,11 +356,14 @@ export default function BusinessFeed() {
         !snoozedPodReturnTimes.has(pod.id ?? pod.title) &&
         pinnedPodIds.has(pod.id ?? pod.title),
     );
-    const forYouEntries = priorityPods.filter(
-      ({ pod }) =>
-        !snoozedPodReturnTimes.has(pod.id ?? pod.title) &&
-        !pinnedPodIds.has(pod.id ?? pod.title),
-    );
+    const forYouEntries = priorityPods.filter(({ pod }) => {
+      const podId = pod.id ?? pod.title;
+      return (
+        !snoozedPodReturnTimes.has(podId) &&
+        !pinnedPodIds.has(podId) &&
+        isAgentHubFeedItemVisibleForThemes(podId, selectedForYouThemeIds)
+      );
+    });
 
     const podList = (entries: typeof priorityPods) =>
       entries.length > 0 ? (
@@ -327,65 +374,20 @@ export default function BusinessFeed() {
       pinnedFeedLead: podList(pinnedEntries),
       snoozedFeedLead: podList(snoozedEntries),
       forYouLead: podList(forYouEntries),
-      snoozedPodCount: snoozedEntries.length,
     };
   }, [
     isDeferredSectionsLoading,
     pinnedPodIds,
     priorityPods,
     renderPriorityPod,
+    selectedForYouThemeIds,
     snoozedPodReturnTimes,
   ]);
 
-  const pinnedItemCount = pinnedPodIds.size + pinnedFeedTasks.length;
-  const snoozedItemCount =
-    snoozedPodCount +
-    snoozedTaskSections.reduce((count, section) => count + section.tasks.length, 0);
-
-  const showFeedTabs = pinnedItemCount > 0 || snoozedItemCount > 0;
-  const visibleFeedTab = showFeedTabs ? activeFeedTab : "for-you";
-
-  const activeFeedContent = useMemo(() => {
-    if (visibleFeedTab === "pinned") {
-      const sections =
-        pinnedFeedTasks.length > 0
-          ? [{ id: "feed-pinned", title: "Pinned", tasks: pinnedFeedTasks }]
-          : [];
-      return {
-        lead: pinnedFeedLead,
-        sections,
-        emptyMessage:
-          !pinnedFeedLead && sections.length === 0
-            ? "Pin items from For you to keep them here."
-            : undefined,
-      };
-    }
-
-    if (visibleFeedTab === "snoozed") {
-      return {
-        lead: snoozedFeedLead,
-        sections: snoozedTaskSections,
-        emptyMessage:
-          !snoozedFeedLead && snoozedTaskSections.length === 0
-            ? "Snoozed items will appear here until they’re due again."
-            : undefined,
-      };
-    }
-
-    return {
-      lead: forYouLead,
-      sections: forYouTaskSections,
-      emptyMessage: undefined,
-    };
-  }, [
-    forYouLead,
-    forYouTaskSections,
-    pinnedFeedLead,
-    pinnedFeedTasks,
-    snoozedFeedLead,
-    snoozedTaskSections,
-    visibleFeedTab,
-  ]);
+  const forYouEmptyMessage =
+    !forYouLead && filteredForYouTaskSections.length === 0
+      ? "No areas selected — use the filter to choose what to show."
+      : undefined;
 
   const latestActivityAside = isDeferredSectionsLoading ? (
     <AgentHubFeedLatestActivitySkeleton tasks={latestActivityTasks} maxItems={6} />
@@ -414,26 +416,28 @@ export default function BusinessFeed() {
         ) : (
           <div className="ask-sage__hub ask-sage__hub--loaded">
             <AgentHubContent
-              className="agent-hub-page ask-sage__agent-hub agent-hub-page--feed-tabs"
+              className="agent-hub-page ask-sage__agent-hub"
               title={pageTitle}
-              taskSections={activeFeedContent.sections}
+              taskSections={filteredForYouTaskSections}
               hideSectionHeadings
-              feedTabBar={
-                showFeedTabs ? (
-                  <AgentHubFeedV3TabBar
-                    activeTab={visibleFeedTab}
-                    pinnedCount={pinnedItemCount}
-                    snoozedCount={snoozedItemCount}
-                    onTabChange={setActiveFeedTab}
-                  />
-                ) : undefined
+              feedPinnedSectionTitle={AGENT_HUB_FEED_SECTION_PINNED}
+              pinnedFeedLead={pinnedFeedLead}
+              pinnedTasks={pinnedFeedTasks}
+              feedSectionTitle={AGENT_HUB_FEED_SECTION_FOR_YOU}
+              feedSectionActions={
+                <AgentHubFeedTaskFilter
+                  options={forYouFilterOptions}
+                  selectedIds={selectedForYouThemeIds}
+                  onToggle={toggleForYouFilter}
+                />
               }
-              feedSectionTitle={
-                showFeedTabs ? undefined : AGENT_HUB_FEED_SECTION_FOR_YOU
-              }
-              feedEmptyMessage={activeFeedContent.emptyMessage}
+              feedEmptyMessage={forYouEmptyMessage}
+              feedSnoozedSectionTitle={AGENT_HUB_FEED_SECTION_SNOOZED}
+              snoozedFeedLead={snoozedFeedLead}
+              snoozedTasks={snoozedFeedTasks}
               composerVariant="feed-v3"
-              feedLead={activeFeedContent.lead}
+              enableComposerContextPills
+              feedLead={forYouLead}
               asideContent={latestActivityAside}
               onSendPrompt={sendPrompt}
               onStartTask={startAgentHubTask}

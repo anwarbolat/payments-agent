@@ -12,6 +12,7 @@ import {
 } from "../../data/agentHubComposerSkills";
 import { AgentHubComposerQuickActions } from "./AgentHubComposerQuickActions";
 import { AgentHubComposerSkills } from "./AgentHubComposerSkills";
+import { useAgentHubComposerContext } from "./agentHubComposerContext";
 
 const AGENT_HUB_COMPOSER_ARIA_LABEL = "Ask Sage Copilot a question or request a task";
 
@@ -70,6 +71,9 @@ export function AgentHubComposer({ onSend, variant = "default" }: AgentHubCompos
   const [focusAtEndRequest, setFocusAtEndRequest] = useState(0);
   const [skillsPanelRect, setSkillsPanelRect] = useState<SkillsPanelRect | null>(null);
   const { setOpen, setSidebarMode, setChatScenario } = useContext(SidebarContext);
+  const composerContext = useAgentHubComposerContext();
+  const contextPills = composerContext?.contextPills ?? [];
+  const focusComposerRequest = composerContext?.focusComposerRequest ?? 0;
 
   const skillPickerOpen = openSkillPickerActionId !== null;
 
@@ -240,18 +244,29 @@ export function AgentHubComposer({ onSend, variant = "default" }: AgentHubCompos
 
   const handleSend = () => {
     const trimmed = taskPrompt.trim();
-    if (!trimmed && !attachedFile) {
+    const contextLabels = contextPills.map((pill) => pill.label);
+    if (!trimmed && !attachedFile && contextLabels.length === 0) {
       if (isFeedV3Composer) {
         document.getElementById(AGENT_HUB_COMPOSER_TEXTAREA_ID)?.focus();
       }
       return;
     }
-    const prompt = trimmed || `Review the attached file: ${attachedFile?.name}`;
+
+    const contextSuffix =
+      contextLabels.length > 0 ? `Context: ${contextLabels.join(", ")}` : "";
+    const prompt = trimmed
+      ? contextSuffix
+        ? `${trimmed}\n\n${contextSuffix}`
+        : trimmed
+      : attachedFile
+        ? `Review the attached file: ${attachedFile.name}`
+        : `Help me with: ${contextLabels.join(", ")}`;
 
     if (onSend) {
       onSend(prompt);
       setTaskPrompt("");
       setAttachedFile(null);
+      composerContext?.clearContextPills();
       setOpenSkillPickerActionId(null);
       setSelectedSkillId(null);
       setPreviewSkillId(null);
@@ -270,6 +285,7 @@ export function AgentHubComposer({ onSend, variant = "default" }: AgentHubCompos
     setOpen(true);
     setTaskPrompt("");
     setAttachedFile(null);
+    composerContext?.clearContextPills();
     setOpenSkillPickerActionId(null);
     setSelectedSkillId(null);
     setPreviewSkillId(null);
@@ -284,6 +300,34 @@ export function AgentHubComposer({ onSend, variant = "default" }: AgentHubCompos
       setSelectedSkillId(null);
     }
   };
+
+  const composerPills = useMemo(() => {
+    const pills = [...contextPills];
+    if (attachedFile) {
+      pills.push({ id: "agent-hub-attachment", label: attachedFile.name });
+    }
+    return pills;
+  }, [attachedFile, contextPills]);
+
+  const handleRemoveComposerPill = useCallback(
+    (pillId: string) => {
+      if (pillId === "agent-hub-attachment") {
+        setAttachedFile(null);
+        return;
+      }
+      composerContext?.removeContextPill(pillId);
+    },
+    [composerContext],
+  );
+
+  const combinedFocusAtEndRequest = focusAtEndRequest + focusComposerRequest;
+
+  // After “Add to Copilot”, bring the ask box into view so the new pill is obvious
+  useEffect(() => {
+    if (!focusComposerRequest) return;
+    const root = composerRootRef.current;
+    root?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [focusComposerRequest]);
 
   const skillPickerPortal =
     isFeedV3Composer && skillPickerOpen && skillsPanelRect
@@ -338,18 +382,20 @@ export function AgentHubComposer({ onSend, variant = "default" }: AgentHubCompos
           placeholder="Ask Copilot to create an invoice, chase a payment, or review your books"
           showFileUpload
           onFileSelect={setAttachedFile}
-          composerPills={
-            attachedFile
-              ? [{ id: "agent-hub-attachment", label: attachedFile.name }]
-              : []
-          }
-          onRemoveComposerPill={() => setAttachedFile(null)}
+          composerPills={composerPills}
+          onRemoveComposerPill={handleRemoveComposerPill}
+          {...(composerContext
+            ? {
+                composerPillsLabel: "Item",
+                composerPillsPlacement: "inline" as const,
+              }
+            : {})}
           {...(isFeedV3Composer
             ? {
                 defaultMultilineLayout: true,
                 multilineActionsPlacement: "inline" as const,
                 sendAlwaysEnabled: true,
-                focusAtEndRequest,
+                focusAtEndRequest: combinedFocusAtEndRequest,
               }
             : {})}
         />

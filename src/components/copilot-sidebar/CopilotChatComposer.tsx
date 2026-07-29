@@ -48,6 +48,8 @@ export function CopilotChatComposer({
   onFileSelect,
   composerPills = [],
   onRemoveComposerPill,
+  composerPillsLabel = "Invoice",
+  composerPillsPlacement = "drawer",
   sendAlwaysEnabled = false,
   focusAtEndRequest = 0,
 }: CopilotChatComposerProps) {
@@ -175,16 +177,29 @@ export function CopilotChatComposer({
       el.setSelectionRange(end, end);
     };
 
-    // Runs after Carbon's focus handler (setTimeout 0) which selects all when caret was at end.
-    const t1 = window.setTimeout(placeCaretAtEnd, 1);
-    const t2 = window.setTimeout(() => {
+    const focusAndPlaceCaret = () => {
+      try {
+        el.focus({ preventScroll: true });
+      } catch {
+        el.focus();
+      }
       placeCaretAtEnd();
-      caretAtEndAfterFocusRef.current = false;
-    }, 4);
+    };
+
+    // ActionPopover restores focus to its trigger on close — retry past that
+    // so the caret lands in the ask box (after the pill) ready to type.
+    focusAndPlaceCaret();
+    const timers = [1, 4, 50, 120].map((ms) =>
+      window.setTimeout(() => {
+        focusAndPlaceCaret();
+        if (ms === 120) {
+          caretAtEndAfterFocusRef.current = false;
+        }
+      }, ms),
+    );
 
     return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
+      timers.forEach((id) => window.clearTimeout(id));
     };
   }, [focusAtEndRequest]);
 
@@ -203,14 +218,39 @@ export function CopilotChatComposer({
   }, []);
 
   const hasPills = composerPills.length > 0;
+  const pillsInDrawer = hasPills && composerPillsPlacement === "drawer";
+  const pillsInline = hasPills && composerPillsPlacement === "inline";
 
   const canSend =
     !inputLocked &&
     (question.trim().length > 0 || composerPills.length > 0);
 
+  const focusTextareaAtStart = useCallback(() => {
+    const el = textareaRef.current;
+    if (!el || el.disabled) return;
+    try {
+      el.focus({ preventScroll: true });
+    } catch {
+      el.focus();
+    }
+    el.setSelectionRange(0, 0);
+  }, []);
+
+  const focusTextareaAtEnd = useCallback(() => {
+    const el = textareaRef.current;
+    if (!el || el.disabled) return;
+    try {
+      el.focus({ preventScroll: true });
+    } catch {
+      el.focus();
+    }
+    const end = el.value.length;
+    el.setSelectionRange(end, end);
+  }, []);
+
   const handleKeyDown = (e: KeyboardEvent) => {
     if (
-      e.key === "Backspace" &&
+      (e.key === "Backspace" || e.key === "Delete") &&
       composerPills.length > 0 &&
       onRemoveComposerPill
     ) {
@@ -227,11 +267,47 @@ export function CopilotChatComposer({
       }
     }
 
+    // From the start of the field, ← moves focus onto the last inline pill’s remove control
+    if (e.key === "ArrowLeft" && pillsInline && composerPills.length > 0) {
+      const el = textareaRef.current;
+      if (el && el.selectionStart === 0 && el.selectionEnd === 0) {
+        const removeButtons = el
+          .closest(".sage-copilot-chat-composer__field-inner")
+          ?.querySelectorAll<HTMLElement>(
+            ".sage-copilot-chat-composer__inline-pill [data-element='close']",
+          );
+        const last = removeButtons?.[removeButtons.length - 1];
+        if (last) {
+          e.preventDefault();
+          last.focus();
+          return;
+        }
+      }
+    }
+
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       if (canSend) {
         onSend();
       }
+    }
+  };
+
+  const handleInlinePillKeyDown = (
+    e: KeyboardEvent<HTMLDivElement>,
+    pillId: string,
+  ) => {
+    if (e.key === "Backspace" || e.key === "Delete") {
+      e.preventDefault();
+      e.stopPropagation();
+      onRemoveComposerPill?.(pillId);
+      // Return caret to the ask box after removing via keyboard on the pill
+      window.requestAnimationFrame(() => focusTextareaAtStart());
+      return;
+    }
+    if (e.key === "ArrowRight" || e.key === "Escape") {
+      e.preventDefault();
+      focusTextareaAtStart();
     }
   };
 
@@ -321,11 +397,11 @@ export function CopilotChatComposer({
     <Box display="flex" flexDirection="column" minWidth={0} width="100%">
       <div
         className={`sage-copilot-chat-composer-stack${
-          hasPills ? " sage-copilot-chat-composer-stack--has-drawer" : ""
+          pillsInDrawer ? " sage-copilot-chat-composer-stack--has-drawer" : ""
         }`}
       >
-        {hasPills ? (
-          <CopilotChatComposerDrawer count={composerPills.length} label="Invoices">
+        {pillsInDrawer ? (
+          <CopilotChatComposerDrawer count={composerPills.length} label={composerPillsLabel}>
             {composerPills.map((pill) => (
               <div key={pill.id} role="listitem">
                 <Pill
@@ -347,7 +423,7 @@ export function CopilotChatComposer({
             usesMultilineLayout ? " sage-copilot-chat-composer--landing" : ""
           }${isLarge ? " sage-copilot-chat-composer--large" : ""}${
             inlineMultilineActions ? " sage-copilot-chat-composer--multiline-inline-actions" : ""
-          }`}
+          }${pillsInline ? " sage-copilot-chat-composer--inline-pills" : ""}`}
         >
           <div className="sage-copilot-chat-composer__input-section">
             {/* Compact / inline-multiline: field first when upload is on the end */}
@@ -355,7 +431,45 @@ export function CopilotChatComposer({
               ? fileUploadControl
               : null}
             <div className="sage-copilot-chat-composer__field">
-              <div className="sage-copilot-chat-composer__field-inner">
+              <div
+                className={`sage-copilot-chat-composer__field-inner${
+                  pillsInline ? " sage-copilot-chat-composer__field-inner--inline-pills" : ""
+                }`}
+              >
+                {pillsInline ? (
+                  <div
+                    className="sage-copilot-chat-composer__inline-pills"
+                    role="list"
+                    aria-label="Added to Copilot"
+                    onMouseDown={(event) => {
+                      // Click empty space in the pill row — land the caret so typing continues
+                      if (event.target === event.currentTarget) {
+                        event.preventDefault();
+                        focusTextareaAtEnd();
+                      }
+                    }}
+                  >
+                    {composerPills.map((pill) => (
+                      <div
+                        key={pill.id}
+                        className="sage-copilot-chat-composer__inline-pill"
+                        role="listitem"
+                        onKeyDown={(event) => handleInlinePillKeyDown(event, pill.id)}
+                      >
+                        <Pill
+                          size="M"
+                          onDelete={() => {
+                            onRemoveComposerPill?.(pill.id);
+                            window.requestAnimationFrame(() => focusTextareaAtEnd());
+                          }}
+                          ariaLabelOfRemoveButton={`Remove ${pill.label}`}
+                        >
+                          {pill.label}
+                        </Pill>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
                 <div className="sage-copilot-chat-composer__textarea-wrap">
                   <Textarea
                     ref={textareaRef}
@@ -366,7 +480,7 @@ export function CopilotChatComposer({
                     onChange={(e) => setQuestion(e.target.value)}
                     onFocus={handleTextareaFocus}
                     onKeyDown={handleKeyDown}
-                    placeholder={placeholder}
+                    placeholder={pillsInline && hasPills ? "" : placeholder}
                     rows={1}
                     expandable={false}
                     hideBorders

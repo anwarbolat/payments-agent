@@ -4,10 +4,9 @@ import {
   ActionPopover,
   ActionPopoverItem,
 } from "carbon-react/lib/components/action-popover";
-import Icon from "carbon-react/lib/components/icon";
 import Portrait from "carbon-react/lib/components/portrait";
 import Tooltip from "carbon-react/lib/components/tooltip";
-import { IconPlug, IconRss, type Icon as TablerIcon } from "@tabler/icons-react";
+import { IconDots, IconPlug, IconRss, type Icon as TablerIcon } from "@tabler/icons-react";
 import { AGENT_HUB_FEED_CONNECTORS } from "../../data/agentHubData";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import ShellIcon from "../product-shell/ShellIcon";
@@ -107,7 +106,7 @@ export function AgentHubFeedAccess() {
                 aria-label="Business feed actions"
                 {...restAria}
               >
-                <Icon type="ellipsis_horizontal" />
+                <ShellIcon icon={IconDots} size={20} />
               </button>
             );
           }}

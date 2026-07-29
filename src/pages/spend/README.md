@@ -59,6 +59,16 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-07-29 — UIFork: renamed Business feed **v3** to **v2** (v1 baseline + current Home feed); localStorage `v3` migrates to `v2` automatically.
+- 2026-07-29 — Business feed v3: removed For you / Pinned / Snoozed tabs; Pinned is a section at the top and Snoozed at the bottom, each only when they have items.
+- 2026-07-29 — Business feed v3: “Today’s priorities” pill matches Figma — Carbon outlined information, size M.
+- 2026-07-29 — Business feed v3: “Today’s priority” pill sits on Morning bookkeeping (not the VAT return pod).
+- 2026-07-29 — Business feed v3: Morning bookkeeping pod is first in For you (above VAT return).
+- 2026-07-29 — Business feed VAT return pod: due copy is 14 days (was 7); removed the “Today’s priority” pill.
+- 2026-07-29 — Business feed: overflow “more” triggers (feed access, priority pods, task tiles) use Tabler `IconDots` / `IconDotsVertical` via ShellIcon instead of Carbon’s Sage ellipsis icon font.
+- 2026-07-29 — Business feed v3 only: priority pod overflow **Add to Copilot** drops a removable context pill **inside** the ask field (not the invoice-style drawer). Backspace/Delete at the start of an empty field removes the last pill; ← moves focus to the pill remove control; users can keep typing in the same composer.
+- 2026-07-28 — Business feed v2: For you filter uses accounting areas (Sales, Purchases, VAT, Banking, Payroll) instead of individual task titles; pods and tasks map to those themes.
+- 2026-07-28 — Business feed v2: For you gains a filter menu (top right) to select or deselect which tasks and priority pods appear in the feed.
 - 2026-07-28 — Business feed v2 only: **Bank transactions to review** is a For you pod (third, after the VAT return and bookkeeping workflow) and pins, snoozes and dismisses like the others — no separate Banking tab. Review with Copilot opens a six-exchange conversation: 42 transactions processed automatically, hotel spend on a client-meeting day, a direct debit that never arrived, a repeat coding rule, three identical Screwfix charges, and an unexplained £1,000 receipt. Each question has a matching canvas view (focus card + supporting bank feed lines), and the receipt step is settled by ticking invoices on the canvas, which sends the allocation back into the chat. Allocation arithmetic is derived from the selection, so the reply always matches what was ticked.
 - 2026-07-28 — Business feed v2 only: “42 bank transactions coded automatically” (7:40 am) sits in the Latest activity rail as completed history and opens the same review conversation. Excluded from the v1 baseline feed.
 - 2026-07-28 — UIFork: renamed Business feed **v3** to **v2** (v1 baseline + current Home feed); localStorage `v3` migrates to `v2` automatically.

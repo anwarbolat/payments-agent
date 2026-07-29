@@ -6,9 +6,14 @@ export const AGENT_HUB_FEED_SECTION_FOR_YOU = "For you";
 /** v2/v3 — pinned pods and tasks sit above For you when non-empty */
 export const AGENT_HUB_FEED_SECTION_PINNED = "Pinned";
 
+/** v3 — snoozed pods and tasks sit below For you when non-empty */
+export const AGENT_HUB_FEED_SECTION_SNOOZED = "Snoozed";
+
 export type AgentHubFeedTabId = "todo" | "activity";
+/** @deprecated v3 no longer uses destination tabs — kept for older forks */
 export type AgentHubFeedV3TabId = "for-you" | "pinned" | "snoozed";
 
+/** @deprecated v3 uses Pinned / Snoozed sections instead of tabs */
 export const AGENT_HUB_FEED_V3_TABS: {
   id: AgentHubFeedV3TabId;
   label: string;

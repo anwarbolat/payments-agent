@@ -1201,6 +1201,38 @@
   min-width: 0;
 }
 
+/* v3 Add to Copilot — pills live inside the ask field (not the invoice drawer) */
+.sage-copilot-chat-composer__field-inner--inline-pills {
+  gap: var(--global-space-comp-s, 8px);
+}
+
+.sage-copilot-chat-composer__inline-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--global-space-comp-xs, 4px);
+  width: 100%;
+  min-width: 0;
+}
+
+.sage-copilot-chat-composer__inline-pill {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.sage-copilot-chat-composer__inline-pill [data-component="pill"] {
+  max-width: 100%;
+  /* Requested #f4f5f6 / #576573 → closest tokens */
+  background-color: var(--colorsUtilityMajor025) !important; /* #f2f5f6 */
+  border-color: var(--colorsUtilityMajor400) !important; /* #335b70 */
+  color: var(--colorsUtilityYin090) !important;
+}
+
+.sage-copilot-chat-composer__inline-pill [data-component="pill"] [data-element="close"] {
+  color: var(--colorsUtilityYin090) !important;
+}
+
 .sage-copilot-chat-composer__textarea-wrap {
   flex: 1 1 auto;
   width: 100%;
@@ -1233,6 +1265,12 @@
   padding-block: 0 !important;
   padding-left: 0 !important;
   padding-right: 0 !important;
+}
+
+/* Carbon has no selection token — soft info blue keeps highlight light and readable */
+.sage-copilot-chat-composer textarea::selection {
+  background-color: var(--colorsSemanticInfo150);
+  color: var(--colorsUtilityYin090);
 }
 
 .sage-copilot-chat-composer textarea::placeholder {
