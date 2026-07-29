@@ -1,7 +1,6 @@
 import { useId, useState } from "react";
 import type { MutableRefObject, RefObject } from "react";
 import { IconCheck, IconFilter2 } from "@tabler/icons-react";
-import ButtonNext from "carbon-react/lib/components/button/__next__";
 import PopoverContainer from "carbon-react/lib/components/popover-container";
 import Typography from "carbon-react/lib/components/typography";
 import ShellIcon from "../product-shell/ShellIcon";
@@ -20,19 +19,18 @@ type AgentHubFeedTaskFilterProps = {
 
 /**
  * PopoverContainer expects an HTMLButtonElement ref for focus + positioning.
- * ButtonNext’s ref is a handle, so we point the popover at the real DOM button.
  */
 function assignPopoverButtonRef(
-  wrapper: HTMLSpanElement | null,
+  button: HTMLButtonElement | null,
   popoverRef: RefObject<HTMLButtonElement>,
 ) {
-  const button = wrapper?.querySelector("button") ?? null;
   (popoverRef as MutableRefObject<HTMLButtonElement | null>).current = button;
 }
 
 /**
  * For you filter — multi-select checklist of accounting areas (Sales, VAT, …).
- * Trigger is Carbon’s subtle icon button, right-aligned with the feed-access ⋯ above.
+ * Native icon button (same footprint as feed-access ⋯); Carbon ButtonNext omits
+ * tabIndex / aria-expanded which PopoverContainer needs.
  */
 export function AgentHubFeedTaskFilter({
   options,
@@ -79,26 +77,20 @@ export function AgentHubFeedTaskFilter({
           "data-element": dataElement,
           id,
         }) => (
-          <span
-            className="agent-hub-feed-task-filter__trigger"
+          <button
+            type="button"
+            className="agent-hub-feed-task-filter__button"
             ref={(node) => assignPopoverButtonRef(node, ref)}
+            tabIndex={tabIndex}
+            onClick={onClick}
+            id={id}
+            data-element={dataElement}
+            aria-label={ariaLabel}
+            aria-expanded={ariaExpanded}
+            aria-haspopup={ariaHasPopup}
           >
-            <ButtonNext
-              className="agent-hub-feed-task-filter__button"
-              variant="default"
-              variantType="subtle"
-              size="small"
-              tabIndex={tabIndex}
-              onClick={onClick}
-              id={id}
-              data-element={dataElement}
-              aria-label={ariaLabel}
-              aria-expanded={ariaExpanded}
-              aria-haspopup={ariaHasPopup}
-            >
-              <ShellIcon icon={IconFilter2} size={16} />
-            </ButtonNext>
-          </span>
+            <ShellIcon icon={IconFilter2} size={16} />
+          </button>
         )}
         renderCloseComponent={() => <span className="agent-hub-feed-task-filter__close-slot" />}
       >

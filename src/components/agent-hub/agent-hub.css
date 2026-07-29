@@ -936,20 +936,33 @@ h2.agent-hub-activity-panel__heading[data-component="typography"] {
   line-height: 0;
 }
 
-.agent-hub-feed-task-filter__button[data-component="button"],
-.agent-hub-feed-task-filter__button[data-component="button"] [data-role="button-child-container"],
-.agent-hub-feed-task-filter__button[data-component="button"] svg {
-  /* Match feed-access / pod ⋯ — 90% black (overrides Carbon subtle label) */
-  color: var(--colorsUtilityYin090) !important;
+/* Match feed-access / pod ⋯ footprint and ink */
+.agent-hub-feed-task-filter__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  width: var(--spacing400);
+  height: var(--spacing400);
+  border: none;
+  border-radius: var(--borderRadius050);
+  background: transparent;
+  color: var(--colorsUtilityYin090);
+  cursor: pointer;
+  line-height: 0;
 }
 
-.agent-hub-feed-task-filter__button[data-component="button"]:hover,
-.agent-hub-feed-task-filter__button[data-component="button"]:hover [data-role="button-child-container"],
-.agent-hub-feed-task-filter__button[data-component="button"]:hover svg,
-.agent-hub-feed-task-filter--open .agent-hub-feed-task-filter__button[data-component="button"],
-.agent-hub-feed-task-filter--open .agent-hub-feed-task-filter__button[data-component="button"] [data-role="button-child-container"],
-.agent-hub-feed-task-filter--open .agent-hub-feed-task-filter__button[data-component="button"] svg {
-  color: var(--colorsUtilityYin100) !important;
+.agent-hub-feed-task-filter__button:hover,
+.agent-hub-feed-task-filter--open .agent-hub-feed-task-filter__button {
+  color: var(--colorsUtilityYin100);
+}
+
+.agent-hub-feed-task-filter__button:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500),
+    0 0 0 var(--borderWidth600) var(--colorsUtilityYin090);
 }
 
 .agent-hub-feed-task-filter__close-slot {
