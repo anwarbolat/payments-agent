@@ -46,6 +46,8 @@ type AgentHubContentProps = {
   composerVariant?: "default" | "feed-v3";
   /** v3 only — priority pods can drop removable context pills into the ask box */
   enableComposerContextPills?: boolean;
+  /** How context items render in the ask box when enabled (v3 pills, v4 cards) */
+  composerPillsPlacement?: "inline" | "cards";
   /** v3: right column aligned with page header (Latest activity) */
   asideContent?: ReactNode;
 };
@@ -73,6 +75,7 @@ export function AgentHubContent({
   snoozedTasks = [],
   composerVariant = "default",
   enableComposerContextPills = false,
+  composerPillsPlacement = "inline",
   asideContent,
 }: AgentHubContentProps) {
   const feedTabAttr = feedTab ? { "data-feed-tab": feedTab } : {};
@@ -119,11 +122,19 @@ export function AgentHubContent({
     <div className="agent-hub-workspace">
       {feedTabBar ? (
         <AgentHubFeedStickyChrome>
-          <AgentHubComposer onSend={onSendPrompt} variant={composerVariant} />
+          <AgentHubComposer
+            onSend={onSendPrompt}
+            variant={composerVariant}
+            composerPillsPlacement={composerPillsPlacement}
+          />
           {feedTabBar}
         </AgentHubFeedStickyChrome>
       ) : (
-        <AgentHubComposer onSend={onSendPrompt} variant={composerVariant} />
+        <AgentHubComposer
+          onSend={onSendPrompt}
+          variant={composerVariant}
+          composerPillsPlacement={composerPillsPlacement}
+        />
       )}
       <div
         className={`agent-hub-work-column${

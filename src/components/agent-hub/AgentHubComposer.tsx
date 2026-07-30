@@ -54,9 +54,18 @@ type AgentHubComposerProps = {
   onSend?: (prompt: string) => void;
   /** v3 feed — two-line ask box; actions inline (no bottom footer row) */
   variant?: "default" | "feed-v3";
+  /**
+   * How “Add to Copilot” context renders inside the ask box.
+   * Defaults to inline pills when context is enabled; v4 uses attachment cards.
+   */
+  composerPillsPlacement?: "inline" | "cards";
 };
 
-export function AgentHubComposer({ onSend, variant = "default" }: AgentHubComposerProps) {
+export function AgentHubComposer({
+  onSend,
+  variant = "default",
+  composerPillsPlacement = "inline",
+}: AgentHubComposerProps) {
   const [taskPrompt, setTaskPrompt] = useState("");
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
   const [isStuck, setIsStuck] = useState(false);
@@ -304,9 +313,19 @@ export function AgentHubComposer({ onSend, variant = "default" }: AgentHubCompos
   };
 
   const composerPills = useMemo(() => {
-    const pills = [...contextPills];
+    const pills = contextPills.map((pill) => ({
+      ...pill,
+      subtitle: pill.subtitle ?? "Task",
+    }));
     if (attachedFile) {
-      pills.push({ id: "agent-hub-attachment", label: attachedFile.name });
+      const extension = attachedFile.name.includes(".")
+        ? attachedFile.name.split(".").pop()?.toUpperCase()
+        : undefined;
+      pills.push({
+        id: "agent-hub-attachment",
+        label: attachedFile.name,
+        subtitle: extension ?? "File",
+      });
     }
     return pills;
   }, [attachedFile, contextPills]);
@@ -389,7 +408,7 @@ export function AgentHubComposer({ onSend, variant = "default" }: AgentHubCompos
           {...(composerContext
             ? {
                 composerPillsLabel: "Item",
-                composerPillsPlacement: "inline" as const,
+                composerPillsPlacement,
               }
             : {})}
           {...(isFeedV3Composer

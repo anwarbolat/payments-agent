@@ -21,9 +21,13 @@ function previewWidthForButton(label: string): string {
 
 type AgentHubPriorityPodSkeletonProps = {
   pod: AgentHubPriorityPod;
+  actionsMenuPlacement?: "corner" | "footer";
 };
 
-function AgentHubPriorityPodSkeleton({ pod }: AgentHubPriorityPodSkeletonProps) {
+function AgentHubPriorityPodSkeleton({
+  pod,
+  actionsMenuPlacement = "corner",
+}: AgentHubPriorityPodSkeletonProps) {
   const showProgress = pod.showProgress !== false;
   const showTimeEstimate = pod.showTimeEstimate !== false;
   const showSteps = pod.showSteps !== false && pod.steps.length > 0;
@@ -31,29 +35,40 @@ function AgentHubPriorityPodSkeleton({ pod }: AgentHubPriorityPodSkeletonProps) 
   const completedCount = pod.steps.filter((step) => step.completed).length;
   const totalCount = pod.steps.length;
   const progressLabel = `${completedCount} of ${totalCount} completed`;
+  const menuInFooter = actionsMenuPlacement === "footer";
 
   return (
     <section
-      className="agent-hub-priority-pod agent-hub-priority-pod--has-menu agent-hub-feed-v3-skeleton__pod"
+      className={[
+        "agent-hub-priority-pod",
+        "agent-hub-priority-pod--has-menu",
+        menuInFooter ? "agent-hub-priority-pod--menu-in-footer" : "",
+        "agent-hub-feed-v3-skeleton__pod",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       aria-hidden="true"
     >
-      <div className="agent-hub-priority-pod__corner">
-        <div className="agent-hub-priority-pod__menu">
-          <Preview loading width="32px" height="32px" shape="rectangle-round" />
+      {!menuInFooter ? (
+        <div className="agent-hub-priority-pod__corner">
+          <div className="agent-hub-priority-pod__menu">
+            <Preview loading width="32px" height="32px" shape="rectangle-round" />
+          </div>
         </div>
-      </div>
-
-      {showEyebrowPill ? (
-        <Preview loading width="108px" height="20px" shape="rectangle-round" />
       ) : null}
 
       <div className="agent-hub-priority-pod__heading">
-        <Preview
-          loading
-          width={previewWidthForText(pod.title, 120, 320)}
-          height="21px"
-          shape="text"
-        />
+        <div className="agent-hub-priority-pod__title-row">
+          {showEyebrowPill ? (
+            <Preview loading width="108px" height="20px" shape="rectangle-round" />
+          ) : null}
+          <Preview
+            loading
+            width={previewWidthForText(pod.title, 120, 320)}
+            height="21px"
+            shape="text"
+          />
+        </div>
         <Preview
           loading
           width={previewWidthForText(pod.subtitle, 200, 480)}
@@ -106,23 +121,42 @@ function AgentHubPriorityPodSkeleton({ pod }: AgentHubPriorityPodSkeletonProps) 
             shape="text"
           />
         ) : null}
-        <Preview
-          loading
-          width={previewWidthForButton(pod.ctaLabel)}
-          height="40px"
-          shape="rectangle-round"
-        />
+        <div className="agent-hub-priority-pod__footer-actions">
+          <Preview
+            loading
+            width={previewWidthForButton(pod.ctaLabel)}
+            height="40px"
+            shape="rectangle-round"
+          />
+          {menuInFooter ? (
+            <Preview loading width="32px" height="32px" shape="rectangle-round" />
+          ) : null}
+        </div>
       </div>
     </section>
   );
 }
 
 /** For you priority pods — deferred load on Business feed v2 */
-export function AgentHubFeedForYouSkeleton() {
-  const morningAdminPod: AgentHubPriorityPod = {
-    ...AGENT_HUB_PRIORITY_POD_V3_MORNING,
-    title: formatTimeOfDayAdminPodTitle(),
-  };
+export function AgentHubFeedForYouSkeleton({
+  actionsMenuPlacement = "corner",
+  hideEyebrowPills = false,
+  leadPod,
+}: {
+  actionsMenuPlacement?: "corner" | "footer";
+  hideEyebrowPills?: boolean;
+  /** First For you pod — defaults to time-of-day morning admin */
+  leadPod?: AgentHubPriorityPod;
+} = {}) {
+  const withEyebrow = (pod: AgentHubPriorityPod): AgentHubPriorityPod =>
+    hideEyebrowPills ? { ...pod, showEyebrow: false } : pod;
+
+  const firstPod: AgentHubPriorityPod = withEyebrow(
+    leadPod ?? {
+      ...AGENT_HUB_PRIORITY_POD_V3_MORNING,
+      title: formatTimeOfDayAdminPodTitle(),
+    },
+  );
 
   return (
     <div
@@ -132,10 +166,22 @@ export function AgentHubFeedForYouSkeleton() {
       aria-busy="true"
       aria-label="Loading For you recommendations"
     >
-      <AgentHubPriorityPodSkeleton pod={morningAdminPod} />
-      <AgentHubPriorityPodSkeleton pod={AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN} />
-      <AgentHubPriorityPodSkeleton pod={AGENT_HUB_PRIORITY_POD_V2_BANKING} />
-      <AgentHubPriorityPodSkeleton pod={AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK} />
+      <AgentHubPriorityPodSkeleton
+        pod={firstPod}
+        actionsMenuPlacement={actionsMenuPlacement}
+      />
+      <AgentHubPriorityPodSkeleton
+        pod={withEyebrow(AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN)}
+        actionsMenuPlacement={actionsMenuPlacement}
+      />
+      <AgentHubPriorityPodSkeleton
+        pod={withEyebrow(AGENT_HUB_PRIORITY_POD_V2_BANKING)}
+        actionsMenuPlacement={actionsMenuPlacement}
+      />
+      <AgentHubPriorityPodSkeleton
+        pod={withEyebrow(AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK)}
+        actionsMenuPlacement={actionsMenuPlacement}
+      />
     </div>
   );
 }

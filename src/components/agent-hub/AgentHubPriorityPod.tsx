@@ -41,6 +41,11 @@ type AgentHubPriorityPodProps = {
   titleAs?: "h2" | "h3";
   /** v3 For you — overflow menu (pin, snooze, delete) */
   showActionsMenu?: boolean;
+  /**
+   * Where the overflow control sits when the pod is active.
+   * `footer` places it beside the CTA (v4). Snoozed pods always keep the corner control.
+   */
+  actionsMenuPlacement?: "corner" | "footer";
   /** v3 only — first overflow item that drops a context pill into the ask box */
   showAddToCopilot?: boolean;
   /** When set with onTogglePin, pin state is controlled by the feed (Pinned section). */
@@ -81,6 +86,7 @@ export function AgentHubPriorityPod({
   pod = AGENT_HUB_PRIORITY_POD,
   titleAs = "h2",
   showActionsMenu = false,
+  actionsMenuPlacement = "corner",
   showAddToCopilot = false,
   pinned: pinnedProp,
   onTogglePin,
@@ -124,33 +130,103 @@ export function AgentHubPriorityPod({
 
   const handleAddToCopilot = () => {
     const pillId = `priority-pod-${pod.id ?? pod.title}`;
-    composerContext?.addContextPill({ id: pillId, label: pod.title });
+    composerContext?.addContextPill({ id: pillId, label: pod.title, subtitle: "Task" });
   };
   const showProgress = pod.showProgress !== false;
   const showTimeEstimate = pod.showTimeEstimate !== false;
   const showSteps = pod.showSteps !== false && pod.steps.length > 0;
   // Snoozed pods stay compact — subtitle, checklist, progress, and CTA return when unsnoozed
   const showWorkflowDetails = !snoozedUntil;
+  const menuInFooter = showActionsMenu && actionsMenuPlacement === "footer" && showWorkflowDetails;
+  const menuInCorner = showActionsMenu && !menuInFooter;
   const eyebrowPillLabel = pod.showEyebrow ? pod.eyebrow : undefined;
   const completedCount = pod.steps.filter((step) => step.completed).length;
   const totalCount = pod.steps.length;
   const percentComplete = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
   const menuSubject = pod.title;
 
+  const actionsMenu = showActionsMenu ? (
+    <div className="agent-hub-priority-pod__menu">
+      <ActionPopover
+        aria-label={`More actions for ${menuSubject}`}
+        rightAlignMenu
+        submenuPosition={menuInFooter ? "left" : "right"}
+        placement={menuPlacement}
+        onOpen={() => {
+          refreshMenuPlacement();
+          setIsMenuOpen(true);
+        }}
+        onClose={() => setIsMenuOpen(false)}
+        renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
+          const {
+            "aria-expanded": ariaExpanded,
+            "aria-haspopup": ariaHasPopup,
+            ...restAria
+          } = ariaAttributes;
+
+          return (
+            <button
+              ref={menuTriggerRef}
+              type="button"
+              className="agent-hub-priority-pod__menu-button"
+              tabIndex={tabIndex}
+              data-element={dataElement}
+              aria-haspopup={ariaHasPopup as "true"}
+              aria-expanded={ariaExpanded === "true"}
+              onPointerEnter={refreshMenuPlacement}
+              onFocus={refreshMenuPlacement}
+              {...restAria}
+            >
+              <ShellIcon icon={IconDotsVertical} size={20} />
+            </button>
+          );
+        }}
+      >
+        {showAddToCopilot ? (
+          <ActionPopoverItem onClick={handleAddToCopilot}>
+            {menuItemLabel(IconSparkles, "Add to Copilot")}
+          </ActionPopoverItem>
+        ) : null}
+        <ActionPopoverItem
+          onClick={() => {
+            if (isControlledPin) {
+              onTogglePin?.();
+              return;
+            }
+            setLocalPinned((pinned) => !pinned);
+          }}
+        >
+          {menuItemLabel(isPinned ? IconPinnedOff : IconPin, isPinned ? "Unpin" : "Pin")}
+        </ActionPopoverItem>
+        {createAgentHubSnoozeMenuItem({
+          options: buildAgentHubSnoozeOptions(),
+          snoozed: Boolean(snoozedUntil),
+          onSnooze: applySnooze,
+          onChooseDate: () => setIsSnoozeDateDialogOpen(true),
+          onUnsnooze: clearSnooze,
+        })}
+        <ActionPopoverItem onClick={() => undefined}>
+          {menuItemLabel(IconTrash, "Delete")}
+        </ActionPopoverItem>
+      </ActionPopover>
+    </div>
+  ) : null;
+
   return (
     <section
       className={[
         "agent-hub-priority-pod",
-        showActionsMenu ? " agent-hub-priority-pod--has-menu" : "",
-        isMenuOpen ? " agent-hub-priority-pod--menu-open" : "",
-        isPinned ? " agent-hub-priority-pod--pinned" : "",
-        snoozedUntil ? " agent-hub-priority-pod--snoozed" : "",
+        showActionsMenu ? "agent-hub-priority-pod--has-menu" : "",
+        menuInFooter ? "agent-hub-priority-pod--menu-in-footer" : "",
+        isMenuOpen ? "agent-hub-priority-pod--menu-open" : "",
+        isPinned ? "agent-hub-priority-pod--pinned" : "",
+        snoozedUntil ? "agent-hub-priority-pod--snoozed" : "",
       ]
         .filter(Boolean)
         .join(" ")}
       aria-labelledby={titleId}
     >
-      {showActionsMenu ? (
+      {menuInCorner ? (
         <div className="agent-hub-priority-pod__corner">
           {snoozedUntil ? (
             <Typography
@@ -162,94 +238,32 @@ export function AgentHubPriorityPod({
               {formatAgentHubSnoozedUntil(snoozedUntil)}
             </Typography>
           ) : null}
-          <div className="agent-hub-priority-pod__menu">
-            <ActionPopover
-              aria-label={`More actions for ${menuSubject}`}
-              rightAlignMenu
-              submenuPosition="right"
-              placement={menuPlacement}
-              onOpen={() => {
-                refreshMenuPlacement();
-                setIsMenuOpen(true);
-              }}
-              onClose={() => setIsMenuOpen(false)}
-              renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
-                const {
-                  "aria-expanded": ariaExpanded,
-                  "aria-haspopup": ariaHasPopup,
-                  ...restAria
-                } = ariaAttributes;
-
-                return (
-                  <button
-                    ref={menuTriggerRef}
-                    type="button"
-                    className="agent-hub-priority-pod__menu-button"
-                    tabIndex={tabIndex}
-                    data-element={dataElement}
-                    aria-haspopup={ariaHasPopup as "true"}
-                    aria-expanded={ariaExpanded === "true"}
-                    onPointerEnter={refreshMenuPlacement}
-                    onFocus={refreshMenuPlacement}
-                    {...restAria}
-                  >
-                    <ShellIcon icon={IconDotsVertical} size={20} />
-                  </button>
-                );
-              }}
-            >
-              {showAddToCopilot ? (
-                <ActionPopoverItem onClick={handleAddToCopilot}>
-                  {menuItemLabel(IconSparkles, "Add to Copilot")}
-                </ActionPopoverItem>
-              ) : null}
-              <ActionPopoverItem
-                onClick={() => {
-                  if (isControlledPin) {
-                    onTogglePin?.();
-                    return;
-                  }
-                  setLocalPinned((pinned) => !pinned);
-                }}
-              >
-                {menuItemLabel(isPinned ? IconPinnedOff : IconPin, isPinned ? "Unpin" : "Pin")}
-              </ActionPopoverItem>
-              {createAgentHubSnoozeMenuItem({
-                options: buildAgentHubSnoozeOptions(),
-                snoozed: Boolean(snoozedUntil),
-                onSnooze: applySnooze,
-                onChooseDate: () => setIsSnoozeDateDialogOpen(true),
-                onUnsnooze: clearSnooze,
-              })}
-              <ActionPopoverItem onClick={() => undefined}>
-                {menuItemLabel(IconTrash, "Delete")}
-              </ActionPopoverItem>
-            </ActionPopover>
-          </div>
+          {actionsMenu}
         </div>
       ) : null}
 
-      {eyebrowPillLabel ? (
-        <Pill
-          data-role="agent-hub-priority-pill"
-          pillRole="status"
-          size="S"
-          colorVariant="neutral"
-        >
-          {eyebrowPillLabel}
-        </Pill>
-      ) : null}
-
       <div className="agent-hub-priority-pod__heading">
-        <Typography
-          id={titleId}
-          className="agent-hub-priority-pod__title"
-          variant={titleAs}
-          as={titleAs}
-          mb={0}
-        >
-          {pod.title}
-        </Typography>
+        <div className="agent-hub-priority-pod__title-row">
+          {eyebrowPillLabel ? (
+            <Pill
+              data-role="agent-hub-priority-pill"
+              pillRole="status"
+              size="S"
+              colorVariant="neutral"
+            >
+              {eyebrowPillLabel}
+            </Pill>
+          ) : null}
+          <Typography
+            id={titleId}
+            className="agent-hub-priority-pod__title"
+            variant={titleAs}
+            as={titleAs}
+            mb={0}
+          >
+            {pod.title}
+          </Typography>
+        </div>
         {showWorkflowDetails ? (
           <Typography className="agent-hub-priority-pod__subtitle" variant="small" as="p" mb={0}>
             {pod.subtitle}
@@ -299,13 +313,16 @@ export function AgentHubPriorityPod({
               Estimated time to complete: {pod.estimatedTimeLabel}
             </Typography>
           ) : null}
-          <ButtonNext
-            variantType="secondary"
-            size="medium"
-            onClick={() => onContinue?.(pod.ctaPrompt)}
-          >
-            {pod.ctaLabel}
-          </ButtonNext>
+          <div className="agent-hub-priority-pod__footer-actions">
+            <ButtonNext
+              variantType="secondary"
+              size="medium"
+              onClick={() => onContinue?.(pod.ctaPrompt)}
+            >
+              {pod.ctaLabel}
+            </ButtonNext>
+            {menuInFooter ? actionsMenu : null}
+          </div>
         </div>
       ) : null}
 

@@ -197,6 +197,20 @@ export default function BusinessFeed() {
     [taskSections],
   );
 
+  const startDailyBriefingWorkflow = () => {
+    const pod = AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING;
+    startAgentHubTask({
+      id: pod.id ?? "v2-daily-briefing",
+      title: pod.title,
+      timestamp: formatClockTime(8, 15),
+      daysAgo: 0,
+      lastMessage: pod.subtitle,
+      status: "attention",
+      seededWorkflowId: pod.seededWorkflowId,
+      workflowPrompt: pod.ctaPrompt,
+    });
+  };
+
   const startVatReturnWorkflow = () => {
     if (vatReturnTask) {
       startAgentHubTask(vatReturnTask);
@@ -227,20 +241,6 @@ export default function BusinessFeed() {
     });
   };
 
-  const startDailyBriefingWorkflow = () => {
-    const pod = AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING;
-    startAgentHubTask({
-      id: pod.id ?? "v2-daily-briefing",
-      title: pod.title,
-      timestamp: formatClockTime(8, 15),
-      daysAgo: 0,
-      lastMessage: pod.subtitle,
-      status: "attention",
-      seededWorkflowId: pod.seededWorkflowId,
-      workflowPrompt: pod.ctaPrompt,
-    });
-  };
-
   const showChatView = view === "chat";
   const taskTitle = taskName ?? chat.chatScenario?.title ?? null;
 
@@ -252,8 +252,9 @@ export default function BusinessFeed() {
           key={podId}
           titleAs="h3"
           showActionsMenu
+          actionsMenuPlacement="footer"
           showAddToCopilot
-          pod={pod}
+          pod={{ ...pod, showProgress: false, showEyebrow: false }}
           pinned={pinnedPodIds.has(podId)}
           onTogglePin={() => togglePriorityPodPin(podId)}
           snoozedUntil={snoozedPodReturnTimes.get(podId) ?? null}
@@ -335,7 +336,13 @@ export default function BusinessFeed() {
       return {
         pinnedFeedLead: null,
         snoozedFeedLead: null,
-        forYouLead: <AgentHubFeedForYouSkeleton />,
+        forYouLead: (
+          <AgentHubFeedForYouSkeleton
+            actionsMenuPlacement="footer"
+            hideEyebrowPills
+            leadPod={AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING}
+          />
+        ),
       };
     }
 
@@ -392,7 +399,7 @@ export default function BusinessFeed() {
 
   return (
     <div
-      className={`ask-sage ask-sage--feed-v2 ask-sage--feed-v3${
+      className={`ask-sage ask-sage--feed-v2 ask-sage--feed-v3 ask-sage--feed-v4${
         showChatView && chat.canvasOpen ? " ask-sage--canvas-open" : ""
       }${showChatView && chat.isFullScreen ? " ask-sage--fullscreen" : ""}`}
     >
@@ -428,6 +435,7 @@ export default function BusinessFeed() {
               snoozedTasks={snoozedFeedTasks}
               composerVariant="feed-v3"
               enableComposerContextPills
+              composerPillsPlacement="cards"
               feedLead={forYouLead}
               asideContent={latestActivityAside}
               onSendPrompt={sendPrompt}

@@ -1221,13 +1221,8 @@ html:has(.product-shell__main--ask-sage) body {
   min-width: 0;
 }
 
-.ask-sage--feed-v3 .agent-hub-feed-v3-skeleton__pod .agent-hub-priority-pod__footer > [data-component="preview"]:last-child {
-  margin-inline-start: auto;
-  margin-inline-end: calc(-1 * var(--spacing400));
-}
-
-.ask-sage--feed-v3 .agent-hub-feed-v3-skeleton__footer--cta-only > [data-component="preview"]:last-child {
-  margin-inline-start: auto;
+.ask-sage--feed-v3 .agent-hub-feed-v3-skeleton__pod:not(.agent-hub-priority-pod--menu-in-footer)
+  .agent-hub-priority-pod__footer-actions {
   margin-inline-end: calc(-1 * var(--spacing400));
 }
 
@@ -1304,4 +1299,80 @@ html:has(.product-shell__main--ask-sage) body {
   .ask-sage--feed-v3 .ask-sage__hub--loaded > .agent-hub-page:not(.agent-hub-feed-v3-skeleton) {
     animation: none;
   }
+}
+
+/* Business feed v4 — same layout as v3, on the v2 flat grey canvas */
+.ask-sage--feed-v4 {
+  /* Softer strokes than v3 (075) — pods, activity rail, tiles, composer */
+  --agent-hub-feed-v3-stroke: var(--colorsUtilityMajor050);
+  animation: none;
+  color-scheme: inherit;
+  background: var(--agent-hub-feed-v2-canvas);
+}
+
+.product-shell__main--ask-sage .ask-sage--feed-v4,
+.product-shell__main--ask-sage .ask-sage--feed-v4 .ask-sage__workspace {
+  background: var(--agent-hub-feed-v2-canvas);
+}
+
+.ask-sage--feed-v4 .ask-sage__hub {
+  background-color: var(--agent-hub-feed-v2-canvas);
+  background-image: none;
+}
+
+.ask-sage--feed-v4 .agent-hub-feed-sticky-chrome {
+  background-color: var(--agent-hub-feed-v2-canvas);
+  background-image: none;
+}
+
+.ask-sage--feed-v4 .agent-hub-composer--stuck {
+  background-color: var(--agent-hub-feed-v2-canvas);
+  background-image: none;
+  background-size: auto;
+}
+
+/* Soft translucent cards on the grey canvas — Major050 stroke */
+.ask-sage--feed-v4 .agent-hub-priority-pod {
+  background: color-mix(in srgb, var(--colorsUtilityYang100) 78%, transparent);
+  border-color: var(--colorsUtilityMajor050);
+}
+
+/* Recent activity — no card chrome on v4 */
+.ask-sage--feed-v4 .agent-hub-activity-panel {
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Timeline rail + dots flush with the left edge of “Recent activity” */
+.ask-sage--feed-v4 .agent-hub-activity-panel__timeline {
+  --agent-hub-activity-rail-x: 0px;
+}
+
+.ask-sage--feed-v4 .agent-hub-activity-panel__timeline::before {
+  left: 0;
+  transform: none;
+}
+
+.ask-sage--feed-v4 .agent-hub-activity-panel__item::before {
+  left: 0;
+}
+
+.ask-sage--feed-v4 .agent-hub-activity-panel__item {
+  /* Clear the centred dots (half of spacing150) plus a reading gap */
+  padding-inline-start: calc(var(--spacing150) / 2 + var(--spacing200));
+}
+
+/* v4 pods omit progress trackers (including skeleton placeholders) */
+.ask-sage--feed-v4 .agent-hub-priority-pod__progress {
+  display: none;
+}
+
+/* v4 — completed steps keep the check icon, no strikethrough on the label */
+.ask-sage--feed-v4 .agent-hub-priority-pod__step--complete .agent-hub-priority-pod__step-label {
+  text-decoration: none;
+}
+
+/* Replace the green filled check with a darker Major grey */
+.ask-sage--feed-v4 .agent-hub-priority-pod__step--complete .agent-hub-priority-pod__step-icon {
+  color: var(--colorsUtilityMajor200);
 }

@@ -1318,6 +1318,11 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
   padding-inline-end: calc(var(--spacing300) + var(--spacing400));
 }
 
+/* Footer menu sits beside the CTA — no corner gutter needed */
+.agent-hub-priority-pod--menu-in-footer {
+  padding-inline-end: var(--spacing300);
+}
+
 .agent-hub-priority-pod__corner {
   position: absolute;
   top: var(--spacing300);
@@ -1485,6 +1490,19 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
   min-width: 0;
 }
 
+.agent-hub-priority-pod__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing150);
+  min-width: 0;
+}
+
+.agent-hub-priority-pod__title-row .agent-hub-priority-pod__title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .ask-sage--feed-v3 h3.agent-hub-priority-pod__title[data-component="typography"] {
   margin: 0;
 }
@@ -1544,7 +1562,8 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
 }
 
 /* Match footer CTA trailing edge (see .agent-hub-priority-pod--has-menu footer button) */
-.agent-hub-priority-pod--has-menu .agent-hub-priority-pod__progress {
+.agent-hub-priority-pod--has-menu:not(.agent-hub-priority-pod--menu-in-footer)
+  .agent-hub-priority-pod__progress {
   width: calc(100% + var(--spacing400));
   max-width: calc(100% + var(--spacing400));
   margin-inline-end: calc(-1 * var(--spacing400));
@@ -1564,6 +1583,14 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
   min-width: 0;
 }
 
+.agent-hub-priority-pod__footer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+  margin-inline-start: auto;
+  min-width: 0;
+}
+
 .agent-hub-priority-pod__estimate {
   font-size: var(--agent-hub-type-caption-size);
   line-height: var(--agent-hub-type-caption-leading);
@@ -1571,11 +1598,13 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
 }
 
 .agent-hub-priority-pod__footer [data-component="button"] {
-  margin-inline-start: auto;
+  margin-inline-start: 0;
 }
 
 /* Trailing edge lines up with ⋮ menu (menu sits in the extra padding-inline-end gutter) */
-.agent-hub-priority-pod--has-menu .agent-hub-priority-pod__footer [data-component="button"] {
+.agent-hub-priority-pod--has-menu:not(.agent-hub-priority-pod--menu-in-footer)
+  .agent-hub-priority-pod__footer
+  [data-component="button"] {
   margin-inline-end: calc(-1 * var(--spacing400));
 }
 

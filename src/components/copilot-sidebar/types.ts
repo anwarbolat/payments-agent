@@ -174,6 +174,8 @@ export type OpenCanvasIndex = number | "getting-started" | null;
 export type CopilotComposerPill = {
   id: string;
   label: string;
+  /** Optional secondary line for attachment-style cards (e.g. "Task", "PDF") */
+  subtitle?: string;
 };
 
 export type CopilotChatComposerProps = {
@@ -204,10 +206,12 @@ export type CopilotChatComposerProps = {
   /** Drawer summary label (singular). Defaults to "Invoice" → "Invoices" when pluralised. */
   composerPillsLabel?: string;
   /**
-   * Where pills render. `drawer` = collapsible strip above the shell (invoice chat).
-   * `inline` = inside the ask field so caret / Backspace stay with the typing surface (feed v3).
+   * Where context items render.
+   * `drawer` = collapsible strip above the shell (invoice chat).
+   * `inline` = Carbon pills inside the ask field (feed v3).
+   * `cards` = attachment-style cards inside the composer (feed v4).
    */
-  composerPillsPlacement?: "drawer" | "inline";
+  composerPillsPlacement?: "drawer" | "inline" | "cards";
   /** Keep send as an enabled primary control when the field is empty (Enter still requires text). */
   sendAlwaysEnabled?: boolean;
   /** Increment to focus the field and place the caret at the end (after the value has updated). */

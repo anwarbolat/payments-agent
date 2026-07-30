@@ -12,7 +12,7 @@ import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Pill from "carbon-react/lib/components/pill";
 import Textarea from "carbon-react/lib/components/textarea";
 import Tooltip from "carbon-react/lib/components/tooltip";
-import { IconArrowUp, IconMicrophone, IconPlus } from "@tabler/icons-react";
+import { IconArrowUp, IconClipboardList, IconMicrophone, IconPlus, IconX } from "@tabler/icons-react";
 import { useCopilotSpeechRecognition } from "../../hooks/useCopilotSpeechRecognition";
 import ShellIcon from "../product-shell/ShellIcon";
 import {
@@ -220,6 +220,8 @@ export function CopilotChatComposer({
   const hasPills = composerPills.length > 0;
   const pillsInDrawer = hasPills && composerPillsPlacement === "drawer";
   const pillsInline = hasPills && composerPillsPlacement === "inline";
+  const pillsAsCards = hasPills && composerPillsPlacement === "cards";
+  const pillsInsideComposer = pillsInline || pillsAsCards;
 
   const canSend =
     !inputLocked &&
@@ -267,14 +269,14 @@ export function CopilotChatComposer({
       }
     }
 
-    // From the start of the field, ← moves focus onto the last inline pill’s remove control
-    if (e.key === "ArrowLeft" && pillsInline && composerPills.length > 0) {
+    // From the start of the field, ← moves focus onto the last context item’s remove control
+    if (e.key === "ArrowLeft" && pillsInsideComposer && composerPills.length > 0) {
       const el = textareaRef.current;
       if (el && el.selectionStart === 0 && el.selectionEnd === 0) {
         const removeButtons = el
           .closest(".sage-copilot-chat-composer__field-inner")
           ?.querySelectorAll<HTMLElement>(
-            ".sage-copilot-chat-composer__inline-pill [data-element='close']",
+            ".sage-copilot-chat-composer__inline-pill [data-element='close'], .sage-copilot-chat-composer__context-card-remove",
           );
         const last = removeButtons?.[removeButtons.length - 1];
         if (last) {
@@ -293,15 +295,15 @@ export function CopilotChatComposer({
     }
   };
 
-  const handleInlinePillKeyDown = (
-    e: KeyboardEvent<HTMLDivElement>,
+  const handleContextItemKeyDown = (
+    e: KeyboardEvent<HTMLElement>,
     pillId: string,
   ) => {
     if (e.key === "Backspace" || e.key === "Delete") {
       e.preventDefault();
       e.stopPropagation();
       onRemoveComposerPill?.(pillId);
-      // Return caret to the ask box after removing via keyboard on the pill
+      // Return caret to the ask box after removing via keyboard
       window.requestAnimationFrame(() => focusTextareaAtStart());
       return;
     }
@@ -423,7 +425,9 @@ export function CopilotChatComposer({
             usesMultilineLayout ? " sage-copilot-chat-composer--landing" : ""
           }${isLarge ? " sage-copilot-chat-composer--large" : ""}${
             inlineMultilineActions ? " sage-copilot-chat-composer--multiline-inline-actions" : ""
-          }${pillsInline ? " sage-copilot-chat-composer--inline-pills" : ""}`}
+          }${pillsInline ? " sage-copilot-chat-composer--inline-pills" : ""}${
+            pillsAsCards ? " sage-copilot-chat-composer--context-cards" : ""
+          }`}
         >
           <div className="sage-copilot-chat-composer__input-section">
             {/* Compact / inline-multiline: field first when upload is on the end */}
@@ -434,7 +438,7 @@ export function CopilotChatComposer({
               <div
                 className={`sage-copilot-chat-composer__field-inner${
                   pillsInline ? " sage-copilot-chat-composer__field-inner--inline-pills" : ""
-                }`}
+                }${pillsAsCards ? " sage-copilot-chat-composer__field-inner--context-cards" : ""}`}
               >
                 {pillsInline ? (
                   <div
@@ -454,7 +458,7 @@ export function CopilotChatComposer({
                         key={pill.id}
                         className="sage-copilot-chat-composer__inline-pill"
                         role="listitem"
-                        onKeyDown={(event) => handleInlinePillKeyDown(event, pill.id)}
+                        onKeyDown={(event) => handleContextItemKeyDown(event, pill.id)}
                       >
                         <Pill
                           size="M"
@@ -466,6 +470,51 @@ export function CopilotChatComposer({
                         >
                           {pill.label}
                         </Pill>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+                {pillsAsCards ? (
+                  <div
+                    className="sage-copilot-chat-composer__context-cards"
+                    role="list"
+                    aria-label="Added to Copilot"
+                    onMouseDown={(event) => {
+                      if (event.target === event.currentTarget) {
+                        event.preventDefault();
+                        focusTextareaAtEnd();
+                      }
+                    }}
+                  >
+                    {composerPills.map((pill) => (
+                      <div
+                        key={pill.id}
+                        className="sage-copilot-chat-composer__context-card"
+                        role="listitem"
+                      >
+                        <span className="sage-copilot-chat-composer__context-card-icon" aria-hidden>
+                          <ShellIcon icon={IconClipboardList} size={16} />
+                        </span>
+                        <span className="sage-copilot-chat-composer__context-card-copy">
+                          <span className="sage-copilot-chat-composer__context-card-title">
+                            {pill.label}
+                          </span>
+                          <span className="sage-copilot-chat-composer__context-card-subtitle">
+                            {pill.subtitle ?? "Task"}
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          className="sage-copilot-chat-composer__context-card-remove"
+                          aria-label={`Remove ${pill.label}`}
+                          onClick={() => {
+                            onRemoveComposerPill?.(pill.id);
+                            window.requestAnimationFrame(() => focusTextareaAtEnd());
+                          }}
+                          onKeyDown={(event) => handleContextItemKeyDown(event, pill.id)}
+                        >
+                          <ShellIcon icon={IconX} size={14} />
+                        </button>
                       </div>
                     ))}
                   </div>

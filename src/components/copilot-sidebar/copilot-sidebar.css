@@ -1233,6 +1233,103 @@
   color: var(--colorsUtilityYin090) !important;
 }
 
+/* v4 Add to Copilot — attachment-style cards inside the composer (not pills / drawer) */
+.sage-copilot-chat-composer__field-inner--context-cards {
+  gap: var(--global-space-comp-s, 8px);
+}
+
+.sage-copilot-chat-composer__context-cards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--global-space-comp-s, 8px);
+  width: 100%;
+  min-width: 0;
+}
+
+.sage-copilot-chat-composer__context-card {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+  box-sizing: border-box;
+  max-width: min(100%, 14rem);
+  min-width: 0;
+  padding: var(--spacing100) calc(var(--spacing300) + var(--spacing100))
+    var(--spacing100) var(--spacing100);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor050);
+  border-radius: var(--borderRadius100);
+  background: transparent;
+}
+
+.sage-copilot-chat-composer__context-card-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing400);
+  height: var(--spacing400);
+  border-radius: var(--borderRadius050);
+  background: var(--colorsUtilityMajor040);
+  color: var(--colorsUtilityYin090);
+}
+
+.sage-copilot-chat-composer__context-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing025);
+  min-width: 0;
+}
+
+.sage-copilot-chat-composer__context-card-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fontSizes050);
+  font-weight: var(--fontWeights500, 500);
+  line-height: var(--lineHeights200);
+  color: var(--colorsUtilityYin090);
+}
+
+.sage-copilot-chat-composer__context-card-subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fontSizes025);
+  line-height: var(--lineHeights100, 1.25);
+  color: var(--colorsUtilityYin055);
+}
+
+.sage-copilot-chat-composer__context-card-remove {
+  position: absolute;
+  top: var(--spacing050);
+  inset-inline-end: var(--spacing050);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing300);
+  height: var(--spacing300);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--borderRadius050);
+  background: transparent;
+  color: var(--colorsUtilityYin065);
+  box-shadow: none;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.sage-copilot-chat-composer__context-card-remove:hover {
+  color: var(--colorsUtilityYin090);
+  background: transparent;
+}
+
+.sage-copilot-chat-composer__context-card-remove:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: var(--focus-shadow-default);
+}
+
 .sage-copilot-chat-composer__textarea-wrap {
   flex: 1 1 auto;
   width: 100%;
