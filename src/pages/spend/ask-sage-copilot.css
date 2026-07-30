@@ -1301,32 +1301,33 @@ html:has(.product-shell__main--ask-sage) body {
   }
 }
 
-/* Business feed v4 — same layout as v3, on the v2 flat grey canvas */
+/* Business feed (UIFork v2/v3 visual system) — white app canvas */
 .ask-sage--feed-v4 {
-  /* Softer strokes than v3 (075) — pods, activity rail, tiles, composer */
+  /* Softer strokes than legacy v3 (075) — pods, activity rail, tiles, composer */
   --agent-hub-feed-v3-stroke: var(--colorsUtilityMajor050);
+  --agent-hub-feed-v4-canvas: var(--colorsUtilityYang100, #ffffff);
   animation: none;
   color-scheme: inherit;
-  background: var(--agent-hub-feed-v2-canvas);
+  background: var(--agent-hub-feed-v4-canvas);
 }
 
 .product-shell__main--ask-sage .ask-sage--feed-v4,
 .product-shell__main--ask-sage .ask-sage--feed-v4 .ask-sage__workspace {
-  background: var(--agent-hub-feed-v2-canvas);
+  background: var(--agent-hub-feed-v4-canvas);
 }
 
 .ask-sage--feed-v4 .ask-sage__hub {
-  background-color: var(--agent-hub-feed-v2-canvas);
+  background-color: var(--agent-hub-feed-v4-canvas);
   background-image: none;
 }
 
 .ask-sage--feed-v4 .agent-hub-feed-sticky-chrome {
-  background-color: var(--agent-hub-feed-v2-canvas);
+  background-color: var(--agent-hub-feed-v4-canvas);
   background-image: none;
 }
 
 .ask-sage--feed-v4 .agent-hub-composer--stuck {
-  background-color: var(--agent-hub-feed-v2-canvas);
+  background-color: var(--agent-hub-feed-v4-canvas);
   background-image: none;
   background-size: auto;
 }
