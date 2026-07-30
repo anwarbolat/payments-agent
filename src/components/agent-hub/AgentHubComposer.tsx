@@ -59,12 +59,15 @@ type AgentHubComposerProps = {
    * Defaults to inline pills when context is enabled; v4 uses attachment cards.
    */
   composerPillsPlacement?: "inline" | "cards";
+  /** Ask-box placeholder — v2/v3 use a shorter prompt */
+  placeholder?: string;
 };
 
 export function AgentHubComposer({
   onSend,
   variant = "default",
   composerPillsPlacement = "inline",
+  placeholder = "Ask Copilot to create an invoice, chase a payment, or review your books",
 }: AgentHubComposerProps) {
   const [taskPrompt, setTaskPrompt] = useState("");
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
@@ -400,7 +403,7 @@ export function AgentHubComposer({
           isWaitingForResponse={false}
           textareaId={AGENT_HUB_COMPOSER_TEXTAREA_ID}
           ariaLabel={AGENT_HUB_COMPOSER_ARIA_LABEL}
-          placeholder="Ask Copilot to create an invoice, chase a payment, or review your books"
+          placeholder={placeholder}
           showFileUpload
           onFileSelect={setAttachedFile}
           composerPills={composerPills}

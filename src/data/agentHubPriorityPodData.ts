@@ -60,7 +60,7 @@ export type AgentHubPriorityPod = {
 export const AGENT_HUB_PRIORITY_POD: AgentHubPriorityPod = {
   eyebrow: "Today's focus",
   title: "Morning bookkeeping tasks",
-  subtitle: "Sage Copilot has grouped these actions into a single workflow",
+  subtitle: "Sage Copilot has grouped these actions into a single workflow.",
   steps: [
     { id: "vat-return", label: "VAT return", completed: true },
     { id: "chase-overdue-invoices", label: "Chase overdue invoices", completed: true },
@@ -111,7 +111,7 @@ export const AGENT_HUB_PRIORITY_POD_V3_MORNING: AgentHubPriorityPod = {
   eyebrow: "Today's focus",
   showEyebrow: true,
   title: "Morning bookkeeping tasks",
-  subtitle: "Sage Copilot has grouped these actions into a single workflow",
+  subtitle: "Sage Copilot has grouped these actions into a single workflow.",
   steps: [
     { id: "unmatched-transactions", label: "5 unmatched transactions", completed: true },
     { id: "chase-overdue-invoices", label: "Chase overdue invoices", completed: true },

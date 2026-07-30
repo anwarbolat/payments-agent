@@ -48,6 +48,8 @@ type AgentHubContentProps = {
   enableComposerContextPills?: boolean;
   /** How context items render in the ask box when enabled (v3 pills, v4 cards) */
   composerPillsPlacement?: "inline" | "cards";
+  /** Ask-box placeholder copy */
+  composerPlaceholder?: string;
   /** v3: right column aligned with page header (Latest activity) */
   asideContent?: ReactNode;
 };
@@ -76,6 +78,7 @@ export function AgentHubContent({
   composerVariant = "default",
   enableComposerContextPills = false,
   composerPillsPlacement = "inline",
+  composerPlaceholder,
   asideContent,
 }: AgentHubContentProps) {
   const feedTabAttr = feedTab ? { "data-feed-tab": feedTab } : {};
@@ -126,6 +129,7 @@ export function AgentHubContent({
             onSend={onSendPrompt}
             variant={composerVariant}
             composerPillsPlacement={composerPillsPlacement}
+            placeholder={composerPlaceholder}
           />
           {feedTabBar}
         </AgentHubFeedStickyChrome>
@@ -134,6 +138,7 @@ export function AgentHubContent({
           onSend={onSendPrompt}
           variant={composerVariant}
           composerPillsPlacement={composerPillsPlacement}
+          placeholder={composerPlaceholder}
         />
       )}
       <div

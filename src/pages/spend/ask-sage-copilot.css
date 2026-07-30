@@ -1377,3 +1377,13 @@ html:has(.product-shell__main--ask-sage) body {
 .ask-sage--feed-v4 .agent-hub-priority-pod__step--complete .agent-hub-priority-pod__step-icon {
   color: var(--colorsUtilityMajor200);
 }
+
+/*
+ * Priority pod titles — requested 19px; no Sage token at 19.
+ * Using fontSizes300 (18px). Switch to fontSizes400 (20px) if this feels small.
+ */
+.ask-sage--feed-v4 h3.agent-hub-priority-pod__title[data-component="typography"] {
+  margin: 0;
+  font-size: var(--fontSizes300) !important;
+  line-height: var(--lineHeights500);
+}

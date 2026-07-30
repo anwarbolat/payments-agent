@@ -444,6 +444,7 @@ export default function BusinessFeed() {
               composerVariant="feed-v3"
               enableComposerContextPills
               composerPillsPlacement="cards"
+              composerPlaceholder="Message Sage Copilot"
               feedLead={forYouLead}
               asideContent={latestActivityAside}
               onSendPrompt={sendPrompt}
