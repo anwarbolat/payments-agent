@@ -1,12 +1,14 @@
 /* Bank Accounts screen (Sage tokens) */
 
 .bank-accounts-page {
+  --product-tabs-background: var(--colorsUtilityMajor010);
+
   width: 100%;
   max-width: 100%;
   min-height: 100%;
   padding: var(--spacing400) var(--spacing500) var(--spacing600);
   box-sizing: border-box;
-  background: var(--product-shell-surface, var(--colorsUtilityYang100));
+  background: var(--colorsUtilityMajor010);
   color: var(--colorsUtilityYin090);
 }
 
@@ -23,15 +25,9 @@
   letter-spacing: -0.02em;
 }
 
-/* Carbon Tabs provide their own selected underline; keep our chrome minimal */
 .bank-accounts-page__tabs {
   margin: 0;
   padding: 0;
-}
-
-.bank-accounts-page__tabs [data-component="tab-list"],
-.bank-accounts-page__tabs [role="tablist"] {
-  margin-bottom: 0;
 }
 
 .bank-accounts-page__panel {

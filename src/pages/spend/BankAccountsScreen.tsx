@@ -29,7 +29,7 @@ export default function BankAccountsScreen({ title }: BankAccountsScreenProps) {
         <h1 className="bank-accounts-page__title">{title}</h1>
       </header>
 
-      <div className="bank-accounts-page__tabs">
+      <div className="bank-accounts-page__tabs product-shell-tabs">
         <Tabs selectedTabId={activeTab} size="medium">
           <TabList
             ariaLabel="Bank account sections"

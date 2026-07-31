@@ -221,6 +221,11 @@
   color: var(--colorsUtilityYin090);
 }
 
+/* V2 and V3 use a quieter medium weight for Copilot conversation titles. */
+.ask-sage--feed-v2 .ask-sage__task-header-title {
+  font-weight: var(--fontWeights500, 500);
+}
+
 .ask-sage__task-header-actions {
   display: inline-flex;
   align-items: center;

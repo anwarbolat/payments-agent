@@ -209,6 +209,82 @@
   -webkit-overflow-scrolling: touch;
 }
 
+/* Shared Carbon tab chrome used by Ask Copilot and product-area pages. */
+.product-shell-tabs {
+  --tab-border-default: var(--colorsUtilityMajor200);
+  --tab-border-active-alt: var(--colorsUtilityMajor200);
+  --tab-bg-active: var(--product-tabs-background, var(--colorsUtilityMajor010));
+  --tab-label-default: var(--colorsUtilityYin065);
+  --tab-label-active: var(--colorsUtilityYin090);
+  width: 100%;
+  min-width: 0;
+  padding-inline: 0;
+  box-sizing: border-box;
+}
+
+.product-shell-tabs > div,
+.product-shell-tabs [data-role="tab-list-wrapper"] {
+  width: 100%;
+  overflow: visible;
+}
+
+.product-shell-tabs [data-component="tab-list"],
+.product-shell-tabs [role="tablist"] {
+  position: relative;
+  display: flex;
+  width: 100%;
+  margin-bottom: 0;
+  padding-block: var(--spacing075);
+  padding-inline: 0;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+.product-shell-tabs [role="tablist"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--spacing075);
+  height: var(--borderWidth100);
+  background: var(--colorsUtilityMajor200);
+  pointer-events: none;
+}
+
+.product-shell-tabs [role="tab"] {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  min-width: 0;
+  justify-content: center;
+  text-align: center;
+  border-bottom: none;
+}
+
+.product-shell-tabs [role="tab"][aria-selected="true"] {
+  z-index: 2;
+  border-width: var(--borderWidth100);
+  border-color: var(--colorsUtilityMajor200);
+  border-bottom: none;
+  color: var(--colorsUtilityYin090);
+}
+
+.product-shell-tabs [role="tab"][aria-selected="true"]::after {
+  content: none;
+}
+
+.product-shell-tabs [role="tab"]:not([aria-selected="true"]) {
+  color: var(--colorsUtilityYin065);
+}
+
+.product-shell-tabs [role="tablist"] > div:last-child {
+  display: none;
+}
+
+.product-shell-tabs [role="tab"] .tab-title-content-wrapper {
+  justify-content: center;
+  width: 100%;
+}
+
 .product-shell:has(.ask-sage--fullscreen) .product-shell__column {
   padding-right: 0;
   padding-left: 0;

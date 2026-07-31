@@ -1265,84 +1265,8 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
 }
 
 .agent-hub-feed-tabs {
-  --tab-border-default: var(--colorsUtilityMajor200);
-  --tab-border-active-alt: var(--colorsUtilityMajor200);
-  --tab-bg-active: var(--agent-hub-feed-v2-canvas, var(--colorsUtilityMajor010, #f9f9f9));
-  --tab-label-default: var(--colorsUtilityYin065);
-  --tab-label-active: var(--colorsUtilityYin090);
-  width: 100%;
-  min-width: 0;
+  --product-tabs-background: var(--agent-hub-feed-v2-canvas, var(--colorsUtilityMajor010));
   margin-top: var(--spacing300);
-  padding-inline: 0;
-  box-sizing: border-box;
-}
-
-.agent-hub-feed-tabs > div,
-.agent-hub-feed-tabs [data-role="tab-list-wrapper"] {
-  width: 100%;
-  overflow: visible;
-}
-
-.agent-hub-feed-tabs [data-component="tab-list"],
-.agent-hub-feed-tabs [role="tablist"] {
-  position: relative;
-  margin-bottom: 0;
-  /* Vertical pad rooms the focus ring; no horizontal pad so the stroke matches pod width */
-  padding-block: var(--spacing075);
-  padding-inline: 0;
-  width: 100%;
-  display: flex;
-  overflow: visible;
-  box-sizing: border-box;
-}
-
-/* Full-width stroke aligned to the pods below */
-.agent-hub-feed-tabs [role="tablist"]::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: var(--spacing075);
-  height: var(--borderWidth100);
-  background: var(--colorsUtilityMajor200);
-  pointer-events: none;
-}
-
-.agent-hub-feed-tabs [role="tab"] {
-  flex: 0 0 auto;
-  min-width: 0;
-  justify-content: center;
-  text-align: center;
-  position: relative;
-  z-index: 1;
-  border-bottom: none;
-}
-
-.agent-hub-feed-tabs [role="tab"][aria-selected="true"] {
-  border-width: var(--borderWidth100);
-  border-color: var(--colorsUtilityMajor200);
-  border-bottom: none;
-  color: var(--colorsUtilityYin090);
-  z-index: 2;
-}
-
-/* Drop Carbon’s active-tab bottom indicator bar */
-.agent-hub-feed-tabs [role="tab"][aria-selected="true"]::after {
-  content: none;
-}
-
-.agent-hub-feed-tabs [role="tab"]:not([aria-selected="true"]) {
-  color: var(--colorsUtilityYin065);
-}
-
-/* Spacer line replaced by the full-width ::after stroke */
-.agent-hub-feed-tabs [role="tablist"] > div:last-child {
-  display: none;
-}
-
-.agent-hub-feed-tabs [role="tab"] .tab-title-content-wrapper {
-  justify-content: center;
-  width: 100%;
 }
 
 .agent-hub-feed-tabs__panel-anchor {

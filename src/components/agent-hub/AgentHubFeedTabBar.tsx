@@ -20,7 +20,7 @@ export function AgentHubFeedTabBar({ activeTab, onTabChange }: AgentHubFeedTabBa
   const panelId = AGENT_HUB_FEED_TABS.find((tab) => tab.id === activeTab)?.panelId;
 
   return (
-    <div className="agent-hub-feed-tabs">
+    <div className="agent-hub-feed-tabs product-shell-tabs">
       <Tabs selectedTabId={activeTab} size="medium">
         <TabList
           ariaLabel="Business feed views"
@@ -63,7 +63,7 @@ export function AgentHubFeedV3TabBar({
   };
 
   return (
-    <div className="agent-hub-feed-tabs agent-hub-feed-tabs--v3">
+    <div className="agent-hub-feed-tabs agent-hub-feed-tabs--v3 product-shell-tabs">
       <Tabs selectedTabId={activeTab} size="medium">
         <TabList
           ariaLabel="Business feed items"

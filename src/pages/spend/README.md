@@ -63,6 +63,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 - 2026-07-31 — VAT return detail, app v3 only: aligned `/spend/vat/2026-q2` to the Agentic UX vision frame with the current-return header, £15,470 summary, two Copilot review actions, expandable nine-box breakdown, HMRC confirmation flow, and sticky VAT activity rail. `/spend/vat` remains the VAT landing route.
 
+- 2026-07-31 — Bank Accounts adopts the Ask Copilot `Major010` canvas and shared Carbon tab chrome so navigation patterns remain visually consistent across product areas.
 - 2026-07-31 — Business feed V2 and V3 use a connected hierarchy icon for **My workflows**, including its empty state, separating workflow orchestration from the sparkle reserved for **Ask Copilot**.
 - 2026-07-31 — Business feed V3 adds a separate **Home** page above **Ask Copilot**. Home uses the house icon and Ask Copilot uses the sparkle icon; V1 and V2 remain unchanged.
 - 2026-07-31 — Business feed V3 labels the primary sidebar destination **Ask Copilot**. V2 remains **Home**, and the obsolete V3-to-V2 local-storage migration has been removed so the V3 selection survives refresh.
