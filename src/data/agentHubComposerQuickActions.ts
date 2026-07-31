@@ -7,6 +7,7 @@ import {
   IconMailForward,
   IconReportAnalytics,
   IconScale,
+  IconSparkles,
 } from "@tabler/icons-react";
 
 export type AgentHubComposerQuickAction = {
@@ -15,6 +16,14 @@ export type AgentHubComposerQuickAction = {
   icon: Icon;
   /** Opens slash-skill menu under the ask box instead of sending immediately */
   opensSkillPicker?: boolean;
+};
+
+/** Business feed v2 — opens the full saved-skills list (shown before category chips). */
+export const AGENT_HUB_COMPOSER_MY_SKILLS_QUICK_ACTION: AgentHubComposerQuickAction = {
+  id: "my-skills",
+  label: "My skills",
+  icon: IconSparkles,
+  opensSkillPicker: true,
 };
 
 export const AGENT_HUB_COMPOSER_QUICK_ACTIONS_V3: AgentHubComposerQuickAction[] = [

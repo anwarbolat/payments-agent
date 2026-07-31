@@ -97,7 +97,7 @@ export function useCopilotChat(
   const prevChatScenarioIdRef = useRef<string | null>(null);
   const canvasWasClosedRef = useRef(true);
   const prevIsCanvasLoadingRef = useRef(isCanvasLoading);
-  const canvasLoadingTimeoutRef = useRef<ReturnType<typeof window.setTimeout> | null>(null);
+  const canvasLoadingTimeoutRef = useRef<number | null>(null);
 
   const canvasOpen = openCanvasIndex !== null;
   const isFullScreen = isCanvasExpanded;

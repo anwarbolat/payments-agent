@@ -493,7 +493,7 @@ export function CopilotChatComposer({
                         role="listitem"
                       >
                         <span className="sage-copilot-chat-composer__context-card-icon" aria-hidden>
-                          <ShellIcon icon={IconClipboardList} size={16} />
+                          <ShellIcon icon={pill.icon ?? IconClipboardList} size={16} />
                         </span>
                         <span className="sage-copilot-chat-composer__context-card-copy">
                           <span className="sage-copilot-chat-composer__context-card-title">

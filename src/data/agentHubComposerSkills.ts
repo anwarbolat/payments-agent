@@ -167,10 +167,14 @@ export const AGENT_HUB_PAY_COMPOSER_SKILLS: AgentHubComposerSkill[] = [
   },
 ];
 
+/** Business feed v2 “My skills” — pinned skills list (empty until user saves skills). */
+export const AGENT_HUB_MY_SKILLS_COMPOSER_SKILLS: AgentHubComposerSkill[] = [];
+
 export const AGENT_HUB_COMPOSER_SKILLS_BY_QUICK_ACTION: Record<
   string,
   AgentHubComposerSkill[]
 > = {
+  "my-skills": AGENT_HUB_MY_SKILLS_COMPOSER_SKILLS,
   create: AGENT_HUB_CREATE_COMPOSER_SKILLS,
   report: AGENT_HUB_REPORT_COMPOSER_SKILLS,
   chase: AGENT_HUB_CHASE_COMPOSER_SKILLS,
@@ -179,6 +183,7 @@ export const AGENT_HUB_COMPOSER_SKILLS_BY_QUICK_ACTION: Record<
 };
 
 const SKILL_PICKER_LIST_LABELS: Record<string, string> = {
+  "my-skills": "My skills",
   create: "Create skills",
   report: "Report skills",
   chase: "Chase skills",

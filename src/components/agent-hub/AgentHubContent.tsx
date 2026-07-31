@@ -43,13 +43,15 @@ type AgentHubContentProps = {
   snoozedFeedLead?: ReactNode;
   snoozedTasks?: AgentHubTask[];
   /** v3: two-line Copilot ask box without a separate bottom action row */
-  composerVariant?: "default" | "feed-v3";
+  composerVariant?: "default" | "feed-v3" | "feed-v4";
   /** v3 only — priority pods can drop removable context pills into the ask box */
   enableComposerContextPills?: boolean;
   /** How context items render in the ask box when enabled (v3 pills, v4 cards) */
   composerPillsPlacement?: "inline" | "cards";
   /** Ask-box placeholder copy */
   composerPlaceholder?: string;
+  /** Business feed v2 — show “My skills” before category quick actions */
+  showMySkillsQuickAction?: boolean;
   /** v3: right column aligned with page header (Latest activity) */
   asideContent?: ReactNode;
 };
@@ -79,6 +81,7 @@ export function AgentHubContent({
   enableComposerContextPills = false,
   composerPillsPlacement = "inline",
   composerPlaceholder,
+  showMySkillsQuickAction = false,
   asideContent,
 }: AgentHubContentProps) {
   const feedTabAttr = feedTab ? { "data-feed-tab": feedTab } : {};
@@ -130,6 +133,7 @@ export function AgentHubContent({
             variant={composerVariant}
             composerPillsPlacement={composerPillsPlacement}
             placeholder={composerPlaceholder}
+            showMySkillsQuickAction={showMySkillsQuickAction}
           />
           {feedTabBar}
         </AgentHubFeedStickyChrome>
@@ -139,6 +143,7 @@ export function AgentHubContent({
           variant={composerVariant}
           composerPillsPlacement={composerPillsPlacement}
           placeholder={composerPlaceholder}
+          showMySkillsQuickAction={showMySkillsQuickAction}
         />
       )}
       <div

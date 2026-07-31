@@ -652,7 +652,7 @@ html:has(.product-shell__main--ask-sage) body {
 
 /* Business feed v2 — lightest grey app canvas (no Copilot gradient wash) */
 .ask-sage--feed-v2 {
-  --agent-hub-feed-v2-canvas: var(--colorsUtilityMajor010, #f9f9f9);
+  --agent-hub-feed-v2-canvas: var(--colorsUtilityMajor010, #fafbfb);
   animation: none;
   color-scheme: inherit;
   background: var(--agent-hub-feed-v2-canvas);
@@ -1301,11 +1301,12 @@ html:has(.product-shell__main--ask-sage) body {
   }
 }
 
-/* Business feed (UIFork v2/v3 visual system) — white app canvas */
+/* Business feed (UIFork v2/v3 visual system) — lightest soft blue-grey canvas */
 .ask-sage--feed-v4 {
   /* Softer strokes than legacy v3 (075) — pods, activity rail, tiles, composer */
   --agent-hub-feed-v3-stroke: var(--colorsUtilityMajor050);
-  --agent-hub-feed-v4-canvas: var(--colorsUtilityYang100, #ffffff);
+  /* Major010 (#fafbfb) — lightest Utility Major grey; cool soft-blue tint */
+  --agent-hub-feed-v4-canvas: var(--colorsUtilityMajor010, #fafbfb);
   animation: none;
   color-scheme: inherit;
   background: var(--agent-hub-feed-v4-canvas);

@@ -1,4 +1,5 @@
 import type { AgentHubComposerSkill } from "../../data/agentHubComposerSkills";
+import { AgentHubComposerMySkillsEmpty } from "./AgentHubComposerMySkillsEmpty";
 
 type AgentHubComposerSkillsProps = {
   skills: AgentHubComposerSkill[];
@@ -6,6 +7,9 @@ type AgentHubComposerSkillsProps = {
   highlightedSkillId?: string | null;
   onHoverSkill: (skill: AgentHubComposerSkill | null) => void;
   onSelectSkill: (skill: AgentHubComposerSkill) => void;
+  /** v2 — show empty pinned-skills state instead of a list */
+  mySkillsEmptyState?: boolean;
+  onCreateSkill?: () => void;
 };
 
 /** v3 — slash-command skill list under the ask box (GitHub-style quick actions). */
@@ -15,7 +19,13 @@ export function AgentHubComposerSkills({
   highlightedSkillId,
   onHoverSkill,
   onSelectSkill,
+  mySkillsEmptyState = false,
+  onCreateSkill,
 }: AgentHubComposerSkillsProps) {
+  if (mySkillsEmptyState && skills.length === 0 && onCreateSkill) {
+    return <AgentHubComposerMySkillsEmpty onCreateSkill={onCreateSkill} />;
+  }
+
   return (
     <div className="agent-hub-composer-skills-panel">
       <ul

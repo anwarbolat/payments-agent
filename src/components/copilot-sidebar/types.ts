@@ -176,6 +176,8 @@ export type CopilotComposerPill = {
   label: string;
   /** Optional secondary line for attachment-style cards (e.g. "Task", "PDF") */
   subtitle?: string;
+  /** Optional Tabler icon for attachment-style cards (feed v4 action/workflow context) */
+  icon?: import("@tabler/icons-react").Icon;
 };
 
 export type CopilotChatComposerProps = {

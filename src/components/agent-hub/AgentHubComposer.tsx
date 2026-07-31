@@ -1,9 +1,13 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import TokensWrapper from "carbon-react/lib/components/tokens-wrapper";
 import { SidebarContext } from "../../context/SidebarContext";
 import { CopilotChatComposer } from "../copilot-sidebar/CopilotChatComposer";
 import { AGENT_HUB_COMPOSER_TEXTAREA_ID } from "../copilot-sidebar/constants";
-import type { AgentHubComposerQuickAction } from "../../data/agentHubComposerQuickActions";
+import {
+  AGENT_HUB_COMPOSER_MY_SKILLS_QUICK_ACTION,
+  type AgentHubComposerQuickAction,
+} from "../../data/agentHubComposerQuickActions";
 import {
   AGENT_HUB_COMPOSER_SKILLS_BY_QUICK_ACTION,
   getAgentHubComposerSkillPickerListLabel,
@@ -13,6 +17,7 @@ import {
 } from "../../data/agentHubComposerSkills";
 import { AgentHubComposerQuickActions } from "./AgentHubComposerQuickActions";
 import { AgentHubComposerSkills } from "./AgentHubComposerSkills";
+import { AgentHubComposerV4 } from "./composer-v4/AgentHubComposerV4";
 import { useAgentHubComposerContext } from "./agentHubComposerContext";
 
 const AGENT_HUB_COMPOSER_ARIA_LABEL = "Ask Sage Copilot a question or request a task";
@@ -53,7 +58,7 @@ type SkillsPanelRect = {
 type AgentHubComposerProps = {
   onSend?: (prompt: string) => void;
   /** v3 feed — two-line ask box; actions inline (no bottom footer row) */
-  variant?: "default" | "feed-v3";
+  variant?: "default" | "feed-v3" | "feed-v4";
   /**
    * How “Add to Copilot” context renders inside the ask box.
    * Defaults to inline pills when context is enabled; v4 uses attachment cards.
@@ -61,6 +66,8 @@ type AgentHubComposerProps = {
   composerPillsPlacement?: "inline" | "cards";
   /** Ask-box placeholder — v2/v3 use a shorter prompt */
   placeholder?: string;
+  /** Business feed v2 — “My skills” chip before Create / Report / … */
+  showMySkillsQuickAction?: boolean;
 };
 
 export function AgentHubComposer({
@@ -68,6 +75,7 @@ export function AgentHubComposer({
   variant = "default",
   composerPillsPlacement = "inline",
   placeholder = "Ask Copilot to create an invoice, chase a payment, or review your books",
+  showMySkillsQuickAction = false,
 }: AgentHubComposerProps) {
   const [taskPrompt, setTaskPrompt] = useState("");
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
@@ -105,7 +113,7 @@ export function AgentHubComposer({
   // PROTOTYPE: detect sticky state so we only paint the AI wash while stuck —
   // when free-scrolling, stay transparent so the page wash shows through seamlessly.
   useEffect(() => {
-    if (variant === "feed-v3") return;
+    if (variant === "feed-v3" || variant === "feed-v4") return;
 
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
@@ -123,6 +131,12 @@ export function AgentHubComposer({
   }, [variant]);
 
   const isFeedV3Composer = variant === "feed-v3";
+
+  const composerPrependQuickActions = useMemo(
+    (): AgentHubComposerQuickAction[] | undefined =>
+      showMySkillsQuickAction ? [AGENT_HUB_COMPOSER_MY_SKILLS_QUICK_ACTION] : undefined,
+    [showMySkillsQuickAction],
+  );
 
   const closeSkillPicker = useCallback(() => {
     setOpenSkillPickerActionId(null);
@@ -256,6 +270,14 @@ export function AgentHubComposer({
     [closeSkillPicker, openSkillPickerActionId, taskPrompt],
   );
 
+  const handleCreateSkillFromMySkills = useCallback(() => {
+    setPreviewSkillId(null);
+    setSelectedSkillId(null);
+    promptWhenSkillPickerOpenedRef.current = taskPrompt;
+    promptBeforeSkillPreviewRef.current = taskPrompt;
+    setOpenSkillPickerActionId("create");
+  }, [taskPrompt]);
+
   const handleSend = () => {
     const trimmed = taskPrompt.trim();
     const contextLabels = contextPills.map((pill) => pill.label);
@@ -348,10 +370,21 @@ export function AgentHubComposer({
 
   // After “Add to Copilot”, bring the ask box into view so the new pill is obvious
   useEffect(() => {
+    if (variant === "feed-v4") return;
     if (!focusComposerRequest) return;
     const root = composerRootRef.current;
     root?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [focusComposerRequest]);
+  }, [focusComposerRequest, variant]);
+
+  if (variant === "feed-v4") {
+    return (
+      <AgentHubComposerV4
+        onSend={onSend}
+        composerPillsPlacement={composerPillsPlacement === "inline" ? "inline" : "cards"}
+        placeholder={placeholder}
+      />
+    );
+  }
 
   const skillPickerPortal =
     isFeedV3Composer && skillPickerOpen && skillsPanelRect
@@ -368,13 +401,19 @@ export function AgentHubComposer({
                 width: skillsPanelRect.width,
               }}
             >
-              <AgentHubComposerSkills
-                skills={activeSkillPickerSkills}
-                listAriaLabel={activeSkillPickerListLabel}
-                highlightedSkillId={previewSkillId ?? selectedSkillId}
-                onHoverSkill={handleSkillHover}
-                onSelectSkill={handleSkillSelect}
-              />
+              {/* Portaled to document.body — Carbon scopes its design tokens to
+                  TokensWrapper, so components inside need their own wrapper. */}
+              <TokensWrapper>
+                <AgentHubComposerSkills
+                  skills={activeSkillPickerSkills}
+                  listAriaLabel={activeSkillPickerListLabel}
+                  highlightedSkillId={previewSkillId ?? selectedSkillId}
+                  onHoverSkill={handleSkillHover}
+                  onSelectSkill={handleSkillSelect}
+                  mySkillsEmptyState={openSkillPickerActionId === "my-skills"}
+                  onCreateSkill={handleCreateSkillFromMySkills}
+                />
+              </TokensWrapper>
             </div>
           </div>,
           document.body,
@@ -426,6 +465,7 @@ export function AgentHubComposer({
         {isFeedV3Composer ? (
           <div ref={quickActionsLayerRef} className="agent-hub-composer__quick-actions-layer">
             <AgentHubComposerQuickActions
+              prependActions={composerPrependQuickActions}
               activeActionId={openSkillPickerActionId}
               onActionClick={handleQuickActionClick}
             />

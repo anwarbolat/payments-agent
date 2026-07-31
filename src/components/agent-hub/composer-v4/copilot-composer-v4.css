@@ -1,0 +1,307 @@
+.ask-sage--feed-v4 .agent-hub-composer-quick-actions--v4 {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: var(--spacing050);
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-quick-actions__button[aria-pressed="true"][data-component="button"] {
+  background-color: var(--colorsUtilityYin090);
+  border-color: var(--colorsUtilityYin090);
+  color: var(--colorsUtilityYang100);
+}
+
+.ask-sage--feed-v4
+  .agent-hub-composer-quick-actions__button[aria-pressed="true"][data-component="button"]
+  svg {
+  color: var(--colorsUtilityYang100);
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-panel-slot {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-panel {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-top: var(--spacing100);
+  padding: var(--spacing200) 0;
+  border: var(--borderWidth100) solid var(--agent-hub-feed-v3-stroke, var(--colorsUtilityMajor075));
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityYang100);
+  box-shadow: 0 var(--spacing025) var(--spacing100)
+    color-mix(in srgb, var(--colorsUtilityYin100) 8%, transparent);
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: min(60vh, calc(100vh - var(--spacing800)));
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-action-panel__section + .agent-hub-composer-v4-action-panel__section {
+  margin-top: var(--spacing200);
+  padding-top: var(--spacing200);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-action-panel__section-title {
+  margin-bottom: var(--spacing100);
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-action-panel__list,
+.ask-sage--feed-v4 .agent-hub-composer-v4-workflow-panel__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-action-panel__pin[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-action-panel__row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--spacing100);
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-action-panel__row--focused,
+.ask-sage--feed-v4 .agent-hub-composer-v4-action-panel__row:hover {
+  background: var(--colorsUtilityMajor010);
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-action-panel__select {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing200);
+  min-width: 0;
+  margin: 0;
+  padding: var(--spacing200) var(--spacing100) var(--spacing200) var(--spacing300);
+  border: none;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-action-panel__select:focus-visible {
+  outline: var(--borderWidth200) solid var(--colorsActionMajor500);
+  outline-offset: calc(var(--borderWidth100) * -1);
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-action-panel__name {
+  flex: 0 0 auto;
+  font-weight: var(--fontWeights600, 600);
+  font-size: var(--fontSizes100);
+  color: var(--colorsUtilityYin090);
+  white-space: nowrap;
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-action-panel__description {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--fontSizes100);
+  color: var(--colorsUtilityYin090);
+  overflow-wrap: anywhere;
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-action-panel__pin {
+  flex: 0 0 auto;
+  align-self: center;
+  margin-inline-end: var(--spacing100);
+  opacity: 0;
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-action-panel__row:hover .agent-hub-composer-v4-action-panel__pin,
+.ask-sage--feed-v4 .agent-hub-composer-v4-action-panel__row--focused .agent-hub-composer-v4-action-panel__pin,
+.ask-sage--feed-v4 .agent-hub-composer-v4-action-panel__pin:focus-within {
+  opacity: 1;
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-workflow-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing200);
+  padding: var(--spacing200) var(--spacing300);
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-workflow-panel__row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--spacing100);
+  padding: var(--spacing100) var(--spacing200);
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-workflow-panel__row:hover {
+  background: var(--colorsUtilityMajor010);
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-workflow-panel__select {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing200);
+  min-width: 0;
+  margin: 0;
+  padding: var(--spacing100);
+  border: none;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-workflow-panel__name {
+  font-weight: var(--fontWeights600, 600);
+  font-size: var(--fontSizes100);
+  white-space: nowrap;
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-workflow-panel__description {
+  font-size: var(--fontSizes100);
+  color: var(--colorsUtilityYin090);
+  overflow-wrap: anywhere;
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-workflow-panel__meta {
+  font-size: var(--fontSizes100);
+  color: var(--colorsUtilityYin065);
+  white-space: nowrap;
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-workflow-panel__menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: var(--spacing100);
+  border: none;
+  border-radius: var(--borderRadius100);
+  background: transparent;
+  cursor: pointer;
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-workflow-panel__menu-button:focus-visible {
+  outline: var(--borderWidth200) solid var(--colorsActionMajor500);
+  outline-offset: var(--borderWidth100);
+}
+
+.ask-sage--feed-v4 .agent-hub-composer-v4-workflow-panel__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing050);
+  flex: 0 0 auto;
+}
+
+.agent-hub-composer-v4-workflow-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing300);
+}
+
+.agent-hub-composer-v4-workflow-editor__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing200);
+}
+
+.agent-hub-composer-v4-workflow-editor__icons {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.agent-hub-composer-v4-workflow-editor__icon-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing100);
+  margin-top: var(--spacing100);
+}
+
+.agent-hub-composer-v4-workflow-editor__icon-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+  padding: var(--spacing100) var(--spacing200);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadius100);
+  cursor: pointer;
+}
+
+.agent-hub-composer-v4-workflow-editor__icon-option:has(input:checked) {
+  border-color: var(--colorsActionMajor500);
+  background: var(--colorsUtilityMajor010);
+}
+
+.agent-hub-composer-v4-workflow-editor__icon-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.agent-hub-composer-v4-workflow-editor__step-list {
+  margin: 0 0 var(--spacing200);
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+}
+
+.agent-hub-composer-v4-workflow-editor__step {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing200);
+}
+
+.agent-hub-composer-v4-workflow-editor__step-label {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing200);
+  min-width: 0;
+}
+
+.agent-hub-composer-v4-workflow-editor__step-index {
+  flex: 0 0 auto;
+  width: var(--spacing500);
+  text-align: center;
+  font-weight: var(--fontWeights600, 600);
+}
+
+.agent-hub-composer-v4-workflow-editor__step-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--spacing100) var(--spacing200);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadius100);
+  font: inherit;
+  background: var(--colorsUtilityYang100);
+}
+
+.agent-hub-composer-v4-workflow-editor__step-controls {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--spacing050);
+}
+
+@media (max-width: 768px) {
+  .ask-sage--feed-v4 .agent-hub-composer-v4-panel {
+    position: relative;
+    width: 100%;
+    max-height: min(70vh, calc(100vh - var(--spacing600)));
+  }
+
+  .ask-sage--feed-v4 .agent-hub-composer-v4-action-panel__select {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing050);
+  }
+
+  .ask-sage--feed-v4 .agent-hub-composer-v4-action-panel__name {
+    white-space: normal;
+  }
+}

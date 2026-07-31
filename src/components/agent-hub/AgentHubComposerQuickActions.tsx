@@ -9,37 +9,49 @@ const QUICK_ACTION_ICON_SIZE = 16;
 
 type AgentHubComposerQuickActionsProps = {
   actions?: AgentHubComposerQuickAction[];
+  /** Rendered before category chips (e.g. Business feed v2 “My skills”). */
+  prependActions?: AgentHubComposerQuickAction[];
   activeActionId?: string | null;
   onActionClick: (action: AgentHubComposerQuickAction) => void;
 };
 
 /** v3 — subtle intent chips under the Copilot ask box (GitHub-style quick actions). */
+function renderQuickActionButton(
+  action: AgentHubComposerQuickAction,
+  activeActionId: string | null | undefined,
+  onActionClick: (action: AgentHubComposerQuickAction) => void,
+) {
+  const isActive = activeActionId === action.id;
+
+  return (
+    <ButtonNext
+      key={action.id}
+      className="agent-hub-composer-quick-actions__button"
+      variant="default"
+      variantType="subtle"
+      size="small"
+      aria-pressed={isActive}
+      onClick={() => onActionClick(action)}
+    >
+      <span className="agent-hub-composer-quick-actions__label">
+        <ShellIcon icon={action.icon} size={QUICK_ACTION_ICON_SIZE} />
+        {action.label}
+      </span>
+    </ButtonNext>
+  );
+}
+
 export function AgentHubComposerQuickActions({
   actions = AGENT_HUB_COMPOSER_QUICK_ACTIONS_V3,
+  prependActions,
   activeActionId,
   onActionClick,
 }: AgentHubComposerQuickActionsProps) {
   return (
     <div className="agent-hub-composer-quick-actions" role="group" aria-label="Quick Copilot actions">
+      {prependActions?.map((action) => renderQuickActionButton(action, activeActionId, onActionClick))}
       {actions.map((action) => {
-        const isActive = activeActionId === action.id;
-
-        return (
-          <ButtonNext
-            key={action.id}
-            className="agent-hub-composer-quick-actions__button"
-            variant="default"
-            variantType="subtle"
-            size="small"
-            aria-pressed={isActive}
-            onClick={() => onActionClick(action)}
-          >
-            <span className="agent-hub-composer-quick-actions__label">
-              <ShellIcon icon={action.icon} size={QUICK_ACTION_ICON_SIZE} />
-              {action.label}
-            </span>
-          </ButtonNext>
-        );
+        return renderQuickActionButton(action, activeActionId, onActionClick);
       })}
     </div>
   );

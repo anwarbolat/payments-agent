@@ -500,6 +500,46 @@
   max-height: min(60vh, calc(100vh - var(--spacing800)));
 }
 
+.agent-hub-composer-my-skills-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing150);
+  padding: var(--spacing400) var(--spacing300) var(--spacing400) var(--spacing400);
+}
+
+.agent-hub-composer-my-skills-empty__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing150);
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityMajor010);
+  color: var(--colorsUtilityYin055);
+}
+
+.agent-hub-composer-my-skills-empty__lead {
+  margin: 0;
+  font-size: var(--fontSizes200);
+  font-weight: var(--fontWeights500, 500);
+  line-height: var(--lineHeights300);
+  color: var(--colorsUtilityYin090);
+}
+
+.agent-hub-composer-my-skills-empty__hint {
+  margin: 0;
+  max-width: 36ch;
+  font-size: var(--fontSizes100);
+  line-height: var(--lineHeights200);
+  color: var(--colorsUtilityYin065);
+}
+
+/* Optical alignment: pull the subtle button back by its own padding and border
+   so its label sits on the same left edge as the text above it. */
+.agent-hub-composer-my-skills-empty [data-component="button"] {
+  margin-inline-start: calc(-1 * (var(--global-space-comp-m) + var(--borderWidth200)));
+}
+
 .agent-hub-composer-skills__slash {
   flex: 0 0 auto;
   font-family: inherit;
