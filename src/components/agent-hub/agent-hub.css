@@ -772,6 +772,11 @@
   border-radius: var(--agent-hub-surface-radius);
 }
 
+/* V3 aligns the activity heading with the greeting across the two-column grid. */
+.agent-hub-page--feed-v3 .agent-hub-activity-panel {
+  padding-block-start: 0;
+}
+
 h2.agent-hub-activity-panel__heading[data-component="typography"] {
   margin: 0;
   font-size: var(--agent-hub-type-heading-size) !important;

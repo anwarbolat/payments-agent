@@ -434,8 +434,9 @@ export default function BusinessFeed() {
         ) : (
           <div className="ask-sage__hub ask-sage__hub--loaded">
             <AgentHubContent
-              className="agent-hub-page ask-sage__agent-hub"
+              className="agent-hub-page agent-hub-page--feed-v3 ask-sage__agent-hub"
               title={pageTitle}
+              showBusinessName={false}
               taskSections={filteredForYouTaskSections}
               hideSectionHeadings
               feedPinnedSectionTitle={AGENT_HUB_FEED_SECTION_PINNED}

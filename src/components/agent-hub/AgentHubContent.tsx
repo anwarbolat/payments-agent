@@ -25,6 +25,8 @@ type AgentHubContentProps = {
   taskSections: AgentHubTaskSection[];
   title?: string;
   businessName?: string;
+  /** Controls the organisation-name eyebrow above the page heading. */
+  showBusinessName?: boolean;
   className?: string;
   /** v2: tab strip rendered between composer and task list */
   feedTabBar?: ReactNode;
@@ -70,6 +72,7 @@ export function AgentHubContent({
   taskSections,
   title = PRODUCT_SHELL_BUSINESS_FEED.label,
   businessName = PRODUCT_SHELL_ORG.name,
+  showBusinessName = true,
   className = "agent-hub-page",
   feedTabBar,
   feedTab,
@@ -114,14 +117,16 @@ export function AgentHubContent({
     <Box className="agent-hub-page__hero">
       <Box className="agent-hub-page__intro">
         <div className="agent-hub-page__title-block">
-          <Typography
-            variant="small"
-            as="p"
-            className="agent-hub-page__business-name"
-            mb={0}
-          >
-            {businessName}
-          </Typography>
+          {showBusinessName ? (
+            <Typography
+              variant="small"
+              as="p"
+              className="agent-hub-page__business-name"
+              mb={0}
+            >
+              {businessName}
+            </Typography>
+          ) : null}
           <Typography variant="h1" as="h1">
             {title}
           </Typography>
