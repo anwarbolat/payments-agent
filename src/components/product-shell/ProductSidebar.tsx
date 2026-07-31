@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useLocalStorage } from "uifork";
-import { IconCircleCheck, IconHome } from "@tabler/icons-react";
+import { IconCircleCheck, IconHome, IconSparkles } from "@tabler/icons-react";
 import {
   PRODUCT_SHELL_NAV_GROUPS,
   PRODUCT_SHELL_ROUTES,
@@ -23,10 +23,12 @@ type ProductSidebarProps = {
 /** Matches ForkedComponent id in BusinessFeed.tsx — uifork stores the active version under this key. */
 const BUSINESS_FEED_UIFORK_STORAGE_KEY = "uifork-component-BusinessFeed";
 
-/** PROTOTYPE: former v3 id after rename — treat as the current Home feed version. */
-function resolveBusinessFeedUiforkVersion(stored: string): string {
-  return stored === "v3" ? "v2" : stored;
-}
+const V3_HOME_NAV_ITEM: ProductShellNavItem = {
+  id: "home-v3",
+  label: "Home",
+  path: PRODUCT_SHELL_ROUTES.v3Home,
+  icon: IconHome,
+};
 
 function SidebarNavItem({
   item,
@@ -78,9 +80,10 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
   const { pathname } = useLocation();
   const { returnToHub, businessFeedBadgeCount } = useAskSageCopilot();
   const [businessFeedUiforkVersion] = useLocalStorage(BUSINESS_FEED_UIFORK_STORAGE_KEY, "v1", true);
-  const feedVersion = resolveBusinessFeedUiforkVersion(businessFeedUiforkVersion);
+  const feedVersion = businessFeedUiforkVersion;
   const showBusinessFeedNavBadge = feedVersion === "v1";
-  const useHomeNavigation = feedVersion === "v2";
+  const useHomeNavigation = feedVersion === "v2" || feedVersion === "v3";
+  const useAskCopilotNavigation = feedVersion === "v3";
   const isSettings = pathname.startsWith(PRODUCT_SHELL_ROUTES.accountSettings);
 
   useEffect(() => {
@@ -144,10 +147,14 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
 
       <div className="product-shell-sidebar__nav">
         {PRODUCT_SHELL_NAV_GROUPS.map((group) => {
-          // v2 Home feed: drop Insights and Pulse — Home is the sole overview shortcut.
-          const items = useHomeNavigation
+          // V2/V3 feeds use one primary overview destination, so hide Insights and Pulse.
+          const overviewItems = useHomeNavigation
             ? group.items.filter((item) => item.id !== "insights" && item.id !== "pulse")
             : group.items;
+          const items =
+            feedVersion === "v3" && group.id === "overview"
+              ? [V3_HOME_NAV_ITEM, ...overviewItems]
+              : overviewItems;
 
           if (items.length === 0) return null;
 
@@ -169,7 +176,11 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
                 {items.map((item) => {
                   const visibleItem =
                     item.id === "business-feed" && useHomeNavigation
-                      ? { ...item, label: "Home", icon: IconHome }
+                      ? {
+                          ...item,
+                          label: useAskCopilotNavigation ? "Ask Copilot" : "Home",
+                          icon: useAskCopilotNavigation ? IconSparkles : IconHome,
+                        }
                       : item;
 
                   return item.opensSubmenu ? (

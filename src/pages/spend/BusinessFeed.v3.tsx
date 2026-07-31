@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { AgentHubActivityPanel } from "../../components/agent-hub/AgentHubActivityPanel";
+import type { AgentHubComposerSendMetadata } from "../../components/agent-hub/AgentHubComposer";
 import { AgentHubContent } from "../../components/agent-hub/AgentHubContent";
 import {
   AgentHubFeedForYouSkeleton,
@@ -21,14 +22,14 @@ import {
 import { buildAgentHubV3LatestActivityTasks } from "../../data/agentHubV3ActivityData";
 import {
   AGENT_HUB_PRIORITY_POD_V2_BANKING,
-  AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING,
   AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN,
+  AGENT_HUB_PRIORITY_POD_V3_MORNING,
   AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK,
   type AgentHubPriorityPod as AgentHubPriorityPodData,
 } from "../../data/agentHubPriorityPodData";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { PRODUCT_SHELL_USER } from "../../data/productShellNav";
-import { formatTimeOfDayGreeting } from "../../utils/timeOfDayGreeting";
+import { formatTimeOfDayAdminPodTitle, formatTimeOfDayGreeting } from "../../utils/timeOfDayGreeting";
 import { formatClockTime } from "../../utils/mockDates";
 import {
   collapseAgentHubFeedSections,
@@ -52,7 +53,7 @@ const FEED_V2_DEFERRED_SECTIONS_MS = 450;
  * Uses the standard product shell sidebar and header like any other main nav page.
  */
 export default function BusinessFeed() {
-  const { chat, view, taskName, taskSections, sendPrompt, startAgentHubTask, toggleAgentHubTaskPin, closeChat } =
+  const { chat, view, taskName, taskSections, sendPrompt, runCopilotAction, startAgentHubTask, toggleAgentHubTaskPin, closeChat } =
     useAskSageCopilot();
   const [isDeferredSectionsLoading, setIsDeferredSectionsLoading] = useState(true);
   const [pinnedPodIds, setPinnedPodIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -181,10 +182,29 @@ export default function BusinessFeed() {
     [taskSections, latestActivityReferenceTime],
   );
 
+  const sendComposerPrompt = useCallback(
+    (prompt: string, metadata?: AgentHubComposerSendMetadata) => {
+      if (metadata?.actionId) {
+        runCopilotAction(metadata.actionId, prompt);
+        return;
+      }
+      sendPrompt(prompt);
+    },
+    [runCopilotAction, sendPrompt],
+  );
+
   const pageTitle = useMemo(() => {
     const firstName = PRODUCT_SHELL_USER.name.split(" ")[0] ?? "there";
     return formatTimeOfDayGreeting(firstName);
   }, []);
+
+  const morningAdminPod = useMemo(
+    () => ({
+      ...AGENT_HUB_PRIORITY_POD_V3_MORNING,
+      title: formatTimeOfDayAdminPodTitle(),
+    }),
+    [],
+  );
 
   const payingSuppliersTask = useMemo(
     () =>
@@ -197,12 +217,12 @@ export default function BusinessFeed() {
     [taskSections],
   );
 
-  const startDailyBriefingWorkflow = () => {
-    const pod = AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING;
+  const startMorningAdminWorkflow = () => {
+    const pod = morningAdminPod;
     startAgentHubTask({
-      id: pod.id ?? "v2-daily-briefing",
+      id: pod.id ?? "v3-morning-admin",
       title: pod.title,
-      timestamp: formatClockTime(8, 15),
+      timestamp: formatClockTime(9, 5),
       daysAgo: 0,
       lastMessage: pod.subtitle,
       status: "attention",
@@ -276,8 +296,8 @@ export default function BusinessFeed() {
   const priorityPods = useMemo(
     () => [
       {
-        pod: AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING,
-        onContinue: startDailyBriefingWorkflow,
+        pod: morningAdminPod,
+        onContinue: startMorningAdminWorkflow,
       },
       {
         pod: AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN,
@@ -299,6 +319,7 @@ export default function BusinessFeed() {
       },
     ],
     [
+      morningAdminPod,
       payingSuppliersTask,
       sendPrompt,
       startAgentHubTask,
@@ -340,7 +361,6 @@ export default function BusinessFeed() {
           <AgentHubFeedForYouSkeleton
             actionsMenuPlacement="footer"
             hideEyebrowPills
-            leadPod={AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING}
           />
         ),
       };
@@ -434,12 +454,13 @@ export default function BusinessFeed() {
               snoozedFeedLead={snoozedFeedLead}
               snoozedTasks={snoozedFeedTasks}
               composerVariant="feed-v3"
+              showMySkillsQuickAction
               enableComposerContextPills
               composerPillsPlacement="cards"
               composerPlaceholder="Message Sage Copilot"
               feedLead={forYouLead}
               asideContent={latestActivityAside}
-              onSendPrompt={sendPrompt}
+              onSendPrompt={sendComposerPrompt}
               onStartTask={startAgentHubTask}
               onToggleTaskPin={toggleAgentHubTaskPin}
             />

@@ -14,6 +14,7 @@ import {
 } from "../../context/AskSageCopilotContext";
 import {
   AGENT_HUB_TASK_SECTIONS,
+  AGENT_HUB_INBOX_SECTION_ID,
   applyAgentHubTaskActivity,
   buildAgentHubDisplaySections,
   cloneAgentHubTaskSections,
@@ -26,8 +27,12 @@ import {
 } from "../../data/agentHubData";
 import { ASK_SAGE_CHAT_HISTORY } from "../../data/askSageCopilotData";
 import { generateTaskNameFromPrompt } from "../../utils/generateTaskName";
+import { formatClockTime } from "../../utils/mockDates";
 import { buildSeededChatForWorkflow } from "../copilot-sidebar/workflows";
-import type { CopilotChatScenario } from "../copilot-sidebar/types";
+import type {
+  CopilotChatScenario,
+  CopilotChatSeededState,
+} from "../copilot-sidebar/types";
 import { useCopilotChat } from "../copilot-sidebar/useCopilotChat";
 
 type PendingAgentHubTask = {
@@ -55,6 +60,12 @@ export function AskSageCopilotProvider({
   );
   /** Feed task whose Copilot chat is currently open — used to mirror chat activity back to the feed */
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
+  /** Synchronous mirror used by close handlers before React has committed the latest state. */
+  const activeTaskIdRef = useRef<string | null>(null);
+  /** Conversation snapshots let Recent activity restore the exact chat and canvas state. */
+  const taskChatSnapshotsRef = useRef<Map<string, CopilotChatSeededState>>(
+    new Map(),
+  );
   /**
    * Number of messages the active task's chat opened with (seeded length, or 0
    * for a fresh chat). Messages beyond this count are genuine additions and
@@ -81,14 +92,51 @@ export function AskSageCopilotProvider({
     [taskSections],
   );
 
+  const activeTaskName = useMemo(
+    () =>
+      activeTaskId
+        ? taskSections
+            .flatMap((section) => section.tasks)
+            .find((task) => task.id === activeTaskId)?.title ?? null
+        : null,
+    [activeTaskId, taskSections],
+  );
+  const displayedTaskName = activeTaskName ?? taskName;
+
   const completePendingTask = useCallback(() => {
-    const taskId = pendingCompleteTaskIdRef.current;
+    // The pending marker is the normal path. The active task is a deliberate
+    // fallback for seeded workflows, whose setup can span multiple React renders.
+    const taskId =
+      pendingCompleteTaskIdRef.current ?? activeTaskIdRef.current;
     if (!taskId) {
       return;
     }
+
     pendingCompleteTaskIdRef.current = null;
-    setTaskSections((previous) => completeAgentHubTask(previous, taskId));
+    activeTaskIdRef.current = null;
+    setTaskSections((previous) => {
+      const completedSections = completeAgentHubTask(previous, taskId);
+      return taskId.startsWith("task-action-")
+        ? applyAgentHubTaskActivity(completedSections, taskId, {
+            bumpToNow: true,
+          })
+        : completedSections;
+    });
   }, []);
+
+  const saveActiveTaskChatSnapshot = useCallback(() => {
+    const taskId = activeTaskIdRef.current;
+    if (!taskId || chat.messages.length === 0) {
+      return;
+    }
+
+    taskChatSnapshotsRef.current.set(taskId, {
+      messages: [...chat.messages],
+      ...(typeof chat.openCanvasIndex === "number"
+        ? { canvasMessageIndex: chat.openCanvasIndex }
+        : {}),
+    });
+  }, [chat.messages, chat.openCanvasIndex]);
 
   const toggleAgentHubTaskPin = useCallback((taskId: string) => {
     setTaskSections((previous) => toggleTaskPinInSections(previous, taskId));
@@ -130,10 +178,12 @@ export function AskSageCopilotProvider({
             id: newTaskId,
           }).sections,
         );
+        activeTaskIdRef.current = newTaskId;
         setActiveTaskId(newTaskId);
         openTaskBaselineRef.current = 0;
         pendingCompleteTaskIdRef.current = newTaskId;
       } else {
+        activeTaskIdRef.current = null;
         setActiveTaskId(null);
       }
 
@@ -156,6 +206,7 @@ export function AskSageCopilotProvider({
       clearChat();
       setSelectedId(historyItem.id);
       // Universal-search history chat — not a feed task.
+      activeTaskIdRef.current = null;
       setActiveTaskId(null);
       setTaskName(historyItem.title);
       setView("chat");
@@ -191,9 +242,12 @@ export function AskSageCopilotProvider({
 
   const startAgentHubTaskNow = useCallback(
     (task: AgentHubTask, returnPath?: string) => {
-      const seededState = task.seededWorkflowId
-        ? buildSeededChatForWorkflow(task.seededWorkflowId)
-        : null;
+      const savedChatState = taskChatSnapshotsRef.current.get(task.id);
+      const seededState =
+        savedChatState ??
+        (task.seededWorkflowId
+          ? buildSeededChatForWorkflow(task.seededWorkflowId)
+          : null);
       const starterQuestion =
         task.workflowPrompt ?? `Show me details for ${task.title}`;
 
@@ -205,6 +259,7 @@ export function AskSageCopilotProvider({
       // Tie this chat to its feed task so new messages sync back to the feed.
       // Messages already present at open (the seed) are the baseline — only
       // messages added beyond it bubble the task to the top of Today.
+      activeTaskIdRef.current = task.id;
       setActiveTaskId(task.id);
       openTaskBaselineRef.current = seededState ? seededState.messages.length : 0;
 
@@ -250,15 +305,74 @@ export function AskSageCopilotProvider({
     [active, startAgentHubTaskNow],
   );
 
+  const runCopilotAction = useCallback(
+    (actionId: string, prompt: string) => {
+      if (actionId !== "create-invoice") {
+        sendPrompt(prompt);
+        return;
+      }
+
+      const now = new Date();
+      const task: AgentHubTask = {
+        id: "task-action-create-invoice",
+        title: "Create a sales invoice",
+        actionedBy: { type: "copilot", label: "Copilot" },
+        timestamp: formatClockTime(now.getHours(), now.getMinutes()),
+        daysAgo: 0,
+        lastActivityAt: now.getTime(),
+        lastMessage: "Copilot is gathering the invoice details.",
+        status: "attention",
+        workflowPrompt: prompt,
+        seededWorkflowId: "create-invoice-canny-cakes",
+      };
+
+      // PROTOTYPE: keep one activity row for this demo action if it is run again.
+      setTaskSections((previous) => {
+        const withoutPreviousRun = previous.map((section) => ({
+          ...section,
+          tasks: section.tasks.filter((item) => item.id !== task.id),
+        }));
+        const inbox = withoutPreviousRun.find(
+          (section) => section.id === AGENT_HUB_INBOX_SECTION_ID,
+        );
+
+        if (!inbox) {
+          return [
+            {
+              id: AGENT_HUB_INBOX_SECTION_ID,
+              title: "Inbox",
+              tasks: [task],
+            },
+            ...withoutPreviousRun,
+          ];
+        }
+
+        return withoutPreviousRun.map((section) =>
+          section.id === AGENT_HUB_INBOX_SECTION_ID
+            ? { ...section, tasks: [task, ...section.tasks] }
+            : section,
+        );
+      });
+
+      // Start this as a fresh conversation. The stored task keeps its seeded
+      // workflow so the finished invoice remains recoverable from Recent activity.
+      taskChatSnapshotsRef.current.delete(task.id);
+      startAgentHubTaskNow({ ...task, seededWorkflowId: undefined });
+    },
+    [sendPrompt, startAgentHubTaskNow],
+  );
+
   const resetChatToHub = useCallback(() => {
+    saveActiveTaskChatSnapshot();
     completePendingTask();
     clearChat();
     setChatScenario(null);
     setSelectedId(null);
+    activeTaskIdRef.current = null;
     setActiveTaskId(null);
     setTaskName(null);
     setView("hub");
-  }, [clearChat, completePendingTask]);
+  }, [clearChat, completePendingTask, saveActiveTaskChatSnapshot]);
 
   const closeChat = useCallback(() => {
     const returnPath = returnPathAfterCloseRef.current;
@@ -283,6 +397,7 @@ export function AskSageCopilotProvider({
 
     // Leaving Business feed while a review is open counts as closing it
     if (becameInactive) {
+      saveActiveTaskChatSnapshot();
       completePendingTask();
     }
 
@@ -302,6 +417,7 @@ export function AskSageCopilotProvider({
         clearChat();
         setChatScenario(null);
         setSelectedId(null);
+        activeTaskIdRef.current = null;
         setActiveTaskId(null);
         setTaskName(null);
         setView("hub");
@@ -309,7 +425,14 @@ export function AskSageCopilotProvider({
     }
 
     prevActiveRef.current = active;
-  }, [active, clearChat, completePendingTask, openExistingChatNow, startAgentHubTaskNow]);
+  }, [
+    active,
+    clearChat,
+    completePendingTask,
+    openExistingChatNow,
+    saveActiveTaskChatSnapshot,
+    startAgentHubTaskNow,
+  ]);
 
   // Mirror the open task's live chat back onto its feed row: the preview always
   // shows the latest line spoken, and any new message bubbles the task to the
@@ -332,13 +455,28 @@ export function AskSageCopilotProvider({
 
     // Messages beyond the count the chat opened with are genuine additions.
     const bumpToNow = chatMessages.length > openTaskBaselineRef.current;
+    const generatedInvoiceMessage = [...chatMessages]
+      .reverse()
+      .find(
+        (message) =>
+          message.role === "assistant" &&
+          message.workflowId === "create-invoice-guided" &&
+          message.invoiceDocument,
+      );
+    const generatedTaskTitle = generatedInvoiceMessage?.invoiceDocument
+      ? `Sales Invoice for ${generatedInvoiceMessage.invoiceDocument.billTo.name}`
+      : undefined;
 
-    if (lastMessage === undefined && !bumpToNow) {
+    if (lastMessage === undefined && !bumpToNow && !generatedTaskTitle) {
       return;
     }
 
     setTaskSections((previous) =>
-      applyAgentHubTaskActivity(previous, activeTaskId, { lastMessage, bumpToNow }),
+      applyAgentHubTaskActivity(previous, activeTaskId, {
+        lastMessage,
+        bumpToNow,
+        title: generatedTaskTitle,
+      }),
     );
   }, [chatMessages, activeTaskId]);
 
@@ -346,12 +484,13 @@ export function AskSageCopilotProvider({
     () => ({
       chat,
       view,
-      taskName,
+      taskName: displayedTaskName,
       selectedId,
       taskSections: displayTaskSections,
       businessFeedBadgeCount,
       applyPrompt,
       sendPrompt,
+      runCopilotAction,
       openExistingChat,
       startAgentHubTask,
       toggleAgentHubTaskPin,
@@ -362,12 +501,13 @@ export function AskSageCopilotProvider({
     [
       chat,
       view,
-      taskName,
+      displayedTaskName,
       selectedId,
       displayTaskSections,
       businessFeedBadgeCount,
       applyPrompt,
       sendPrompt,
+      runCopilotAction,
       openExistingChat,
       startAgentHubTask,
       toggleAgentHubTaskPin,

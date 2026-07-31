@@ -14,16 +14,6 @@ import { dismissSageSplash } from "./utils/dismissSageSplash";
 const showUIFork =
   import.meta.env.DEV || import.meta.env.VITE_ENABLE_UIFORK === "true";
 
-// PROTOTYPE: Business feed UIFork v3 was renamed to v2 — keep the active selection.
-try {
-  const businessFeedKey = "uifork-component-BusinessFeed";
-  if (localStorage.getItem(businessFeedKey) === "v3") {
-    localStorage.setItem(businessFeedKey, "v2");
-  }
-} catch {
-  // Ignore private-mode / blocked storage
-}
-
 // Register a minimal service worker in production so the app is installable.
 // No offline caching — install eligibility only.
 if (import.meta.env.PROD && "serviceWorker" in navigator) {

@@ -46,7 +46,7 @@ export default function BusinessFeed() {
               className="agent-hub-page ask-sage__agent-hub"
               title={PRODUCT_SHELL_BUSINESS_FEED.label}
               taskSections={displayTaskSections}
-              onSendPrompt={sendPrompt}
+              onSendPrompt={(prompt) => sendPrompt(prompt)}
               onStartTask={startAgentHubTask}
               onToggleTaskPin={toggleAgentHubTaskPin}
             />

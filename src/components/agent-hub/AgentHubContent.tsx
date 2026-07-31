@@ -5,7 +5,10 @@ import type { ReactNode } from "react";
 import type { AgentHubFeedTabId } from "../../data/agentHubFeedTabsData";
 import type { AgentHubTask, AgentHubTaskSection } from "../../data/agentHubData";
 import { PRODUCT_SHELL_BUSINESS_FEED, PRODUCT_SHELL_ORG } from "../../data/productShellNav";
-import { AgentHubComposer } from "./AgentHubComposer";
+import {
+  AgentHubComposer,
+  type AgentHubComposerSendMetadata,
+} from "./AgentHubComposer";
 import { AgentHubComposerProvider } from "./agentHubComposerContext";
 import { AgentHubFeedStickyChrome } from "./AgentHubFeedStickyChrome";
 import { AgentHubFeedAccess } from "./AgentHubFeedAccess";
@@ -13,7 +16,10 @@ import { AgentHubTaskTile } from "./AgentHubTaskTile";
 import "./agent-hub.css";
 
 type AgentHubContentProps = {
-  onSendPrompt: (prompt: string) => void;
+  onSendPrompt: (
+    prompt: string,
+    metadata?: AgentHubComposerSendMetadata,
+  ) => void;
   onStartTask: (task: AgentHubTask) => void;
   onToggleTaskPin?: (taskId: string) => void;
   taskSections: AgentHubTaskSection[];
@@ -50,8 +56,9 @@ type AgentHubContentProps = {
   composerPillsPlacement?: "inline" | "cards";
   /** Ask-box placeholder copy */
   composerPlaceholder?: string;
-  /** Business feed v2 — show “My skills” before category quick actions */
+  /** Business feed v2 — show “My workflows” before category quick actions */
   showMySkillsQuickAction?: boolean;
+  /** Optional version-specific icon for the My workflows quick action. */
   /** v3: right column aligned with page header (Latest activity) */
   asideContent?: ReactNode;
 };

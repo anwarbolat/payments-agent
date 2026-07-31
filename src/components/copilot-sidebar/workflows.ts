@@ -506,6 +506,133 @@ function matchesCreateInvoiceCannyCakes(text: string) {
   );
 }
 
+function matchesGuidedCreateInvoice(text: string) {
+  const normalized = normalizeMessage(text);
+  return (
+    !normalized.includes("canny cakes") &&
+    ((normalized.includes("create") && normalized.includes("invoice")) ||
+      normalized.startsWith("/create-invoice"))
+  );
+}
+
+function matchesInvoiceCustomerDetails(text: string) {
+  return normalizeMessage(text).length > 1;
+}
+
+type GuidedInvoiceRequest = {
+  customerName: string;
+  lineItems: InvoiceDocument["lineItems"];
+};
+
+const GUIDED_INVOICE_UNIT_PRICES = [
+  { match: "croissant", unitPrice: 2.75 },
+  { match: "sourdough", unitPrice: 4.5 },
+] as const;
+
+function formatGbp(value: number) {
+  return new Intl.NumberFormat("en-GB", {
+    style: "currency",
+    currency: "GBP",
+    minimumFractionDigits: 2,
+  }).format(value);
+}
+
+function capitaliseDescription(value: string) {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+function parseGuidedInvoiceRequest(text: string): GuidedInvoiceRequest {
+  const trimmed = text.trim();
+  const customerMatch = trimmed.match(
+    /invoice\s+for\s+(.+?)(?=\s+for\s+\d+\b|$)/i,
+  );
+  const customerName =
+    customerMatch?.[1]?.trim() ||
+    trimmed
+      .split("\n")[0]
+      ?.replace(
+        /^(?:it(?:'s| is)\s+for|the invoice is for|invoice for|for)\s+/i,
+        "",
+      )
+      .trim() ||
+    "Canny Cakes Ltd";
+
+  const itemSource = customerMatch
+    ? trimmed.slice((customerMatch.index ?? 0) + customerMatch[0].length)
+    : trimmed;
+  const lineItems: InvoiceDocument["lineItems"] = [];
+  const itemPattern = /(\d+)\s+(.+?)(?=(?:\s+and\s+|\s*,\s*)\d+\s+|$)/gi;
+  let match: RegExpExecArray | null;
+
+  while ((match = itemPattern.exec(itemSource.replace(/^\s*for\s+/i, "")))) {
+    const quantity = Number(match[1]);
+    const rawDescription = match[2]?.trim().replace(/[.,]$/, "") ?? "Item";
+    const unitPrice =
+      GUIDED_INVOICE_UNIT_PRICES.find(({ match: product }) =>
+        normalizeMessage(rawDescription).includes(product),
+      )?.unitPrice ?? 10;
+    const netAmount = quantity * unitPrice;
+    const vatAmount = netAmount * 0.2;
+
+    lineItems.push({
+      description: capitaliseDescription(rawDescription),
+      quantity,
+      unitPrice: formatGbp(unitPrice),
+      amount: formatGbp(netAmount),
+      vatRate: "20%",
+      vatAmount: formatGbp(vatAmount),
+    });
+  }
+
+  return {
+    customerName,
+    lineItems: lineItems.length > 0 ? lineItems : CANNY_CAKES_INVOICE.lineItems,
+  };
+}
+
+function buildGuidedInvoice(request: GuidedInvoiceRequest): InvoiceDocument {
+  const subtotal = request.lineItems.reduce(
+    (total, item) => total + parseMoneyGBP(item.amount),
+    0,
+  );
+  const vatAmount = request.lineItems.reduce(
+    (total, item) => total + parseMoneyGBP(item.vatAmount),
+    0,
+  );
+  const issueDate = mockNow();
+  const dueDate = mockAddDays(issueDate, 14);
+  const isGreenfieldCafe = normalizeMessage(request.customerName).includes(
+    "greenfield café",
+  );
+
+  return {
+    ...CANNY_CAKES_INVOICE,
+    invoiceNumber: "SI-2848",
+    issueDate: formatDDMMMYYYY(issueDate),
+    dueDate: formatDDMMMYYYY(dueDate),
+    billTo: {
+      name: request.customerName,
+      addressLines: isGreenfieldCafe
+        ? ["27 Fossgate", "York", "YO1 9TA"]
+        : [],
+      ...(isGreenfieldCafe
+        ? { email: "accounts@greenfieldcafe.co.uk" }
+        : {}),
+    },
+    deliverTo: {
+      name: request.customerName,
+      addressLines: isGreenfieldCafe
+        ? ["27 Fossgate", "York", "YO1 9TA"]
+        : [],
+    },
+    lineItems: request.lineItems,
+    subtotal: formatGbp(subtotal),
+    deliveryFee: undefined,
+    vatAmount: formatGbp(vatAmount),
+    total: formatGbp(subtotal + vatAmount),
+  };
+}
+
 function matchesEmailInvoiceFollowUp(text: string) {
   return normalizeMessage(text) === normalizeMessage(EMAIL_INVOICE_FOLLOW_UP_LABEL);
 }
@@ -806,6 +933,43 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
           workflowId: "create-invoice-canny-cakes",
           workflowStepId: "email-invoice-send",
         }),
+      },
+    ],
+  },
+  {
+    id: "create-invoice-guided",
+    label: "Create a sales invoice",
+    matchUserMessage: matchesGuidedCreateInvoice,
+    steps: [
+      {
+        id: "ask-invoice-details",
+        buildAssistantMessage: () => ({
+          content:
+            "Who is the invoice for? Send me the customer name and, if you have them, the line items, amount and due date.",
+          workflowId: "create-invoice-guided",
+          workflowStepId: "ask-invoice-details",
+        }),
+      },
+      {
+        id: "show-created-invoice",
+        matchUserMessage: matchesInvoiceCustomerDetails,
+        opensCanvas: true,
+        buildAssistantMessage: (userText) => {
+          const request = parseGuidedInvoiceRequest(userText);
+          const invoice = buildGuidedInvoice(request);
+          return {
+            content: `I've created draft invoice ${invoice.invoiceNumber} for ${request.customerName}. The total is ${invoice.total} including VAT. Review it and tell me if anything needs changing.`,
+            cardTitle: `Invoice ${invoice.invoiceNumber}`,
+            cardTimestamp: formatTodayTime(
+              mockNow().getHours(),
+              mockNow().getMinutes(),
+            ),
+            canvasTitle: `Invoice ${invoice.invoiceNumber}`,
+            invoiceDocument: invoice,
+            workflowId: "create-invoice-guided",
+            workflowStepId: "show-created-invoice",
+          };
+        },
       },
     ],
   },

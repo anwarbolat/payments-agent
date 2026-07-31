@@ -17,6 +17,7 @@ import {
 } from "../../../data/copilotActionCatalog";
 import { useCopilotComposerPreferences } from "../../../hooks/useCopilotComposerPreferences";
 import { useAgentHubComposerContext } from "../agentHubComposerContext";
+import type { AgentHubComposerSendMetadata } from "../AgentHubComposer";
 import { AgentHubComposerActionPanel } from "./AgentHubComposerActionPanel";
 import {
   AgentHubComposerQuickActionsV4,
@@ -38,7 +39,7 @@ const AGENT_HUB_COMPOSER_ARIA_LABEL = "Ask Sage Copilot a question or request a 
 type ComposerContextKind = "action" | "workflow" | null;
 
 type AgentHubComposerV4Props = {
-  onSend?: (prompt: string) => void;
+  onSend?: (prompt: string, metadata?: AgentHubComposerSendMetadata) => void;
   composerPillsPlacement?: "inline" | "cards";
   placeholder?: string;
 };
@@ -215,7 +216,12 @@ export function AgentHubComposerV4({
         ? `Review the attached file: ${attachedFile.name}`
         : `Help me with: ${contextLabels.join(", ")}`;
 
-    onSend?.(prompt);
+    onSend?.(
+      prompt,
+      composerContextKind === "action" && composerContextId
+        ? { actionId: composerContextId }
+        : undefined,
+    );
     setTaskPrompt("");
     setAttachedFile(null);
     setComposerContextKind(null);

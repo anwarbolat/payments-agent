@@ -631,7 +631,11 @@ export function useCopilotChat(
     }
 
     const seeded = chatScenario?.seededState;
-    if (!seeded || appliedSeededScenarioIdRef.current === chatScenario.id) {
+    if (!seeded) {
+      appliedSeededScenarioIdRef.current = null;
+      return;
+    }
+    if (appliedSeededScenarioIdRef.current === chatScenario.id) {
       return;
     }
 

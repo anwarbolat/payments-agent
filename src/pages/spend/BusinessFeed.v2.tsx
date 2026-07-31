@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { AgentHubActivityPanel } from "../../components/agent-hub/AgentHubActivityPanel";
+import type { AgentHubComposerSendMetadata } from "../../components/agent-hub/AgentHubComposer";
 import { AgentHubContent } from "../../components/agent-hub/AgentHubContent";
 import {
   AgentHubFeedForYouSkeleton,
@@ -52,7 +53,7 @@ const FEED_V2_DEFERRED_SECTIONS_MS = 450;
  * Uses the standard product shell sidebar and header like any other main nav page.
  */
 export default function BusinessFeed() {
-  const { chat, view, taskName, taskSections, sendPrompt, startAgentHubTask, toggleAgentHubTaskPin, closeChat } =
+  const { chat, view, taskName, taskSections, sendPrompt, runCopilotAction, startAgentHubTask, toggleAgentHubTaskPin, closeChat } =
     useAskSageCopilot();
   const [isDeferredSectionsLoading, setIsDeferredSectionsLoading] = useState(true);
   const [pinnedPodIds, setPinnedPodIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -179,6 +180,17 @@ export default function BusinessFeed() {
   const latestActivityTasks = useMemo(
     () => buildAgentHubV3LatestActivityTasks(taskSections, latestActivityReferenceTime),
     [taskSections, latestActivityReferenceTime],
+  );
+
+  const sendComposerPrompt = useCallback(
+    (prompt: string, metadata?: AgentHubComposerSendMetadata) => {
+      if (metadata?.actionId) {
+        runCopilotAction(metadata.actionId, prompt);
+        return;
+      }
+      sendPrompt(prompt);
+    },
+    [runCopilotAction, sendPrompt],
   );
 
   const pageTitle = useMemo(() => {
@@ -448,7 +460,7 @@ export default function BusinessFeed() {
               composerPlaceholder="Message Sage Copilot"
               feedLead={forYouLead}
               asideContent={latestActivityAside}
-              onSendPrompt={sendPrompt}
+              onSendPrompt={sendComposerPrompt}
               onStartTask={startAgentHubTask}
               onToggleTaskPin={toggleAgentHubTaskPin}
             />

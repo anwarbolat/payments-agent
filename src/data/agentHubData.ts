@@ -38,6 +38,11 @@ import { PRODUCT_SHELL_ASK_COPILOT } from "./productShellNav";
 
 export type AgentHubTaskStatus = "attention" | "completed";
 
+export type AgentHubTaskActor =
+  | { type: "copilot"; label: "Copilot" }
+  | { type: "user"; label: string }
+  | { type: "account"; label: string };
+
 export type AgentHubFeedAccessMember = {
   id: string;
   name: string;
@@ -154,6 +159,8 @@ export const AGENT_HUB_CONNECTORS: AgentHubConnector[] = [
 export type AgentHubTask = {
   id: string;
   title: string;
+  /** Who completed the activity, shown in the recent activity timeline */
+  actionedBy?: AgentHubTaskActor;
   /** Right-hand stamp: clock time for Today (`formatClockTime`), DD MMM for older */
   timestamp: string;
   /**
@@ -338,7 +345,7 @@ export function createAgentHubTaskFromPrompt(
 export function applyAgentHubTaskActivity(
   sections: AgentHubTaskSection[],
   taskId: string,
-  options: { lastMessage?: string; bumpToNow?: boolean },
+  options: { lastMessage?: string; bumpToNow?: boolean; title?: string },
 ): AgentHubTaskSection[] {
   let changed = false;
 
@@ -351,6 +358,15 @@ export function applyAgentHubTaskActivity(
 
       const updated: AgentHubTask = { ...task };
       let taskChanged = false;
+
+      if (
+        typeof options.title === "string" &&
+        options.title.length > 0 &&
+        options.title !== task.title
+      ) {
+        updated.title = options.title;
+        taskChanged = true;
+      }
 
       if (
         typeof options.lastMessage === "string" &&
@@ -637,6 +653,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
       {
         id: "task-canny-cakes-invoice",
         title: "Sales invoice for Canny Cakes Ltd for £523.14",
+        actionedBy: { type: "copilot", label: "Copilot" },
         timestamp: formatClockTime(16, 53),
         daysAgo: 0,
         lastMessage:
@@ -648,6 +665,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
       {
         id: "task-v3-morning-admin-activity",
         title: "Bookkeeping workflow",
+        actionedBy: { type: "user", label: "You" },
         // Static fallback — Latest activity rail overrides to 2 min before feed load
         timestamp: formatClockTime(17, 2),
         daysAgo: 0,
@@ -660,6 +678,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
       {
         id: "task-bank-feed-auto-coded",
         title: `${BANK_REVIEW_AUTO_PROCESSED_COUNT} bank transactions coded automatically`,
+        actionedBy: { type: "copilot", label: "Copilot" },
         timestamp: formatClockTime(7, 40),
         daysAgo: 0,
         lastMessage: `Copilot matched ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT} out and ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN} in against suppliers and customers this month.`,
@@ -669,6 +688,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
       {
         id: "task-belmont-quote-sent",
         title: "Quote SQ-1184 sent to Belmont Kitchens",
+        actionedBy: { type: "copilot", label: "Copilot" },
         timestamp: formatClockTime(16, 41),
         daysAgo: 0,
         lastMessage:
@@ -731,6 +751,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
       {
         id: "task-6",
         title: `VAT return submitted for ${MOCK_VAT_PERIOD_LABEL}`,
+        actionedBy: { type: "account", label: "HMRC account" },
         timestamp: formatDDMMM(mockDaysAgo(3)),
         daysAgo: 3,
         lastMessage: `Your VAT return for ${MOCK_VAT_PERIOD_LABEL} has been submitted to HMRC.`,
@@ -739,6 +760,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
       {
         id: "task-7",
         title: "Supplier payment run approved for £18,420.60",
+        actionedBy: { type: "user", label: "You" },
         timestamp: formatDDMMM(mockDaysAgo(4)),
         daysAgo: 4,
         lastMessage:
@@ -748,8 +770,9 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
       {
         id: "task-8",
         title: `Payroll FPS filed for 14 employees ${formatMonthNameLong(MOCK_MONTH.lastMonth)}`,
-        timestamp: formatDDMMM(mockDaysAgo(6)),
-        daysAgo: 6,
+        actionedBy: { type: "user", label: "Priya" },
+        timestamp: formatClockTime(16, 12),
+        daysAgo: 0,
         lastMessage: `FPS filed successfully for 14 employees for ${formatMonthNameLong(MOCK_MONTH.lastMonth)}.`,
         status: "completed",
       },

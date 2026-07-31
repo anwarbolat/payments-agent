@@ -26,6 +26,10 @@ export function getPageTitle(pathname: string): string {
     return PRODUCT_SHELL_BUSINESS_FEED.label;
   }
 
+  if (pathname === "/home") {
+    return "Home";
+  }
+
   if (pathname === "/setup-guide") {
     return PRODUCT_SHELL_SETUP.label;
   }

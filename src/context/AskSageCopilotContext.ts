@@ -19,6 +19,8 @@ export type AskSageCopilotContextValue = {
   applyPrompt: (prompt: string, id?: string) => void;
   /** Send a prompt through the embedded Copilot chat. */
   sendPrompt: (prompt: string, id?: string) => void;
+  /** Run a structured composer action and link its Copilot thread to feed history. */
+  runCopilotAction: (actionId: string, prompt: string) => void;
   /**
    * Reopen an existing Copilot chat (from history / Universal search).
    * Seeded chats hop straight into chat + canvas; others send the stored prompt.

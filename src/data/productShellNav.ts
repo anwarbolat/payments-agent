@@ -344,6 +344,7 @@ export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
 export const PRODUCT_SHELL_ROUTES = {
   root: "/",
   home: "/",
+  v3Home: "/home",
   setupGuide: "/setup-guide",
   businessFeed: "/",
   insights: "/insights",

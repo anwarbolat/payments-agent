@@ -32,6 +32,7 @@ const SpendPlaceholderPage = lazy(() => import("./pages/spend/SpendPlaceholderPa
 const SetupGuidePage = lazy(() => import("./pages/spend/SetupGuidePage"));
 const InsightsPage = lazy(() => import("./pages/spend/InsightsPage"));
 const PulsePage = lazy(() => import("./pages/spend/PulsePage"));
+const HomePage = lazy(() => import("./pages/spend/home/HomePage"));
 import BusinessFeed from "./pages/spend/BusinessFeed";
 const BillsPage = lazy(() => import("./pages/spend/BillsPage"));
 const InvoicesPage = lazy(() => import("./pages/spend/InvoicesPage"));
@@ -90,6 +91,14 @@ export default function App() {
         <Routes>
           <Route element={<ProductShellLayout />}>
             <Route index element={<BusinessFeed />} />
+            <Route
+              path="home"
+              element={
+                <LazyPage>
+                  <HomePage />
+                </LazyPage>
+              }
+            />
             <Route
               path="setup-guide"
               element={

@@ -55,8 +55,12 @@ type SkillsPanelRect = {
   width: number;
 };
 
+export type AgentHubComposerSendMetadata = {
+  actionId?: string;
+};
+
 type AgentHubComposerProps = {
-  onSend?: (prompt: string) => void;
+  onSend?: (prompt: string, metadata?: AgentHubComposerSendMetadata) => void;
   /** v3 feed — two-line ask box; actions inline (no bottom footer row) */
   variant?: "default" | "feed-v3" | "feed-v4";
   /**
@@ -66,7 +70,7 @@ type AgentHubComposerProps = {
   composerPillsPlacement?: "inline" | "cards";
   /** Ask-box placeholder — v2/v3 use a shorter prompt */
   placeholder?: string;
-  /** Business feed v2 — “My skills” chip before Create / Report / … */
+  /** Business feed v2 — “My workflows” chip before Create / Report / … */
   showMySkillsQuickAction?: boolean;
 };
 
@@ -134,7 +138,9 @@ export function AgentHubComposer({
 
   const composerPrependQuickActions = useMemo(
     (): AgentHubComposerQuickAction[] | undefined =>
-      showMySkillsQuickAction ? [AGENT_HUB_COMPOSER_MY_SKILLS_QUICK_ACTION] : undefined,
+      showMySkillsQuickAction
+        ? [AGENT_HUB_COMPOSER_MY_SKILLS_QUICK_ACTION]
+        : undefined,
     [showMySkillsQuickAction],
   );
 
@@ -299,7 +305,13 @@ export function AgentHubComposer({
         : `Help me with: ${contextLabels.join(", ")}`;
 
     if (onSend) {
-      onSend(prompt);
+      // Preserve the selected skill identity through the send boundary. The
+      // Business feed uses it to launch the matching Copilot workflow and add
+      // the resulting conversation to Recent activity when it closes.
+      onSend(
+        prompt,
+        selectedSkillId ? { actionId: selectedSkillId } : undefined,
+      );
       setTaskPrompt("");
       setAttachedFile(null);
       composerContext?.clearContextPills();

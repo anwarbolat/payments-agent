@@ -59,6 +59,12 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-07-31 — Business feed V2 and V3 use a connected hierarchy icon for **My workflows**, including its empty state, separating workflow orchestration from the sparkle reserved for **Ask Copilot**.
+- 2026-07-31 — Business feed V3 adds a separate **Home** page above **Ask Copilot**. Home uses the house icon and Ask Copilot uses the sparkle icon; V1 and V2 remain unchanged.
+- 2026-07-31 — Business feed V3 labels the primary sidebar destination **Ask Copilot**. V2 remains **Home**, and the obsolete V3-to-V2 local-storage migration has been removed so the V3 selection survives refresh.
+- 2026-07-31 — Running **Create invoice** now starts a new Copilot conversation with the action prompt, asks for the customer and invoice details, then generates the draft invoice in the existing canvas after the user's reply. Closing the thread saves its messages and canvas state into Recent activity so selecting the row resumes the exact conversation.
+- 2026-07-31 — Guided invoice replies now parse the customer, product quantities and products from the user's message. The Greenfield Café example generates a new billing address, priced croissant and sourdough rows, accurate VAT and totals, concise review copy, and the conversation title **Sales Invoice for Greenfield Café**.
+- 2026-07-31 — Recent activity follows a three-level timeline hierarchy: muted actor and timestamp metadata, a stronger task title, and a quiet one-line preview of the latest chat response. Copilot is the default actor, with explicit user and connected-account exceptions.
 - 2026-07-30 — Business feed **v4 only**: Copilot composer gains structured action discovery (Pinned / Recently used / All actions), pin/unpin, localStorage persistence, and custom workflows with a + Workflow chip, editor dialog, and composer context cards (Send still required to run).
 - 2026-07-29 — Business feed v2: added a **Daily briefing** For you pod (after bookkeeping) that opens the seeded business health canvas.
 - 2026-07-29 — UIFork: renamed Business feed **v3** to **v2** (v1 baseline + current Home feed); localStorage `v3` migrates to `v2` automatically.

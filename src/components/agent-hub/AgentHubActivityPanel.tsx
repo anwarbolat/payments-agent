@@ -2,10 +2,15 @@ import Typography from "carbon-react/lib/components/typography";
 import { Link } from "react-router-dom";
 import { IconArrowRight } from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
-import type { AgentHubTask } from "../../data/agentHubData";
+import type { AgentHubTask, AgentHubTaskActor } from "../../data/agentHubData";
 import "./agent-hub.css";
 
 const DEFAULT_MAX_ITEMS = 4;
+
+const DEFAULT_ACTIVITY_ACTOR: AgentHubTaskActor = {
+  type: "copilot",
+  label: "Copilot",
+};
 
 type AgentHubActivityPanelProps = {
   /** Completed history items, newest first (see filterAgentHubSectionsForFeedTab "activity") */
@@ -51,33 +56,45 @@ export function AgentHubActivityPanel({
           </Typography>
         ) : (
           <ol className="agent-hub-activity-panel__list">
-            {visibleTasks.map((task) => (
-              <li key={task.id} className="agent-hub-activity-panel__item">
-                <button
-                  type="button"
-                  className="agent-hub-activity-panel__item-button"
-                  onClick={() => onStartTask?.(task)}
-                  aria-label={`View conversation: ${task.title}`}
-                >
-                  <Typography
-                    className="agent-hub-activity-panel__time"
-                    variant="small"
-                    as="span"
-                    mb={0}
+            {visibleTasks.map((task) => {
+              const actor = task.actionedBy ?? DEFAULT_ACTIVITY_ACTOR;
+
+              return (
+                <li key={task.id} className="agent-hub-activity-panel__item">
+                  <button
+                    type="button"
+                    className="agent-hub-activity-panel__item-button"
+                    onClick={() => onStartTask?.(task)}
+                    aria-label={`View conversation: ${task.title}. Actioned by ${actor.label}. Last message: ${task.lastMessage}`}
                   >
-                    {task.timestamp}
-                  </Typography>
-                  <Typography
-                    className="agent-hub-activity-panel__title"
-                    variant="p"
-                    as="span"
-                    mb={0}
-                  >
-                    {task.title}
-                  </Typography>
-                </button>
-              </li>
-            ))}
+                    <span className="agent-hub-activity-panel__metadata">
+                      <span className="agent-hub-activity-panel__actor-label">
+                        {actor.label}
+                      </span>
+                      <Typography
+                        className="agent-hub-activity-panel__time"
+                        variant="small"
+                        as="span"
+                        mb={0}
+                      >
+                        {task.timestamp}
+                      </Typography>
+                    </span>
+                    <Typography
+                      className="agent-hub-activity-panel__title"
+                      variant="p"
+                      as="span"
+                      mb={0}
+                    >
+                      {task.title}
+                    </Typography>
+                    <span className="agent-hub-activity-panel__preview">
+                      {task.lastMessage}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
           </ol>
         )}
 

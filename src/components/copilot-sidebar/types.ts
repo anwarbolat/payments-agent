@@ -21,6 +21,7 @@ export type CopilotQuickPickConfig = {
 
 export type CopilotWorkflowId =
   | "outstanding-invoices-last-month"
+  | "create-invoice-guided"
   | "create-invoice-canny-cakes"
   | "review-vat-return"
   | "morning-admin-workflow"

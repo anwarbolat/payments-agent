@@ -4,10 +4,10 @@ import type { Icon } from "@tabler/icons-react";
 import {
   IconCash,
   IconFilePlus,
+  IconHierarchy2,
   IconMailForward,
   IconReportAnalytics,
   IconScale,
-  IconSparkles,
 } from "@tabler/icons-react";
 
 export type AgentHubComposerQuickAction = {
@@ -18,11 +18,11 @@ export type AgentHubComposerQuickAction = {
   opensSkillPicker?: boolean;
 };
 
-/** Business feed v2 — opens the full saved-skills list (shown before category chips). */
+/** Business feed v2 — opens the saved-workflows panel before category chips. */
 export const AGENT_HUB_COMPOSER_MY_SKILLS_QUICK_ACTION: AgentHubComposerQuickAction = {
   id: "my-skills",
-  label: "My skills",
-  icon: IconSparkles,
+  label: "My workflows",
+  icon: IconHierarchy2,
   opensSkillPicker: true,
 };
 

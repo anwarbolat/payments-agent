@@ -9,7 +9,7 @@ const QUICK_ACTION_ICON_SIZE = 16;
 
 type AgentHubComposerQuickActionsProps = {
   actions?: AgentHubComposerQuickAction[];
-  /** Rendered before category chips (e.g. Business feed v2 “My skills”). */
+  /** Rendered before category chips (e.g. Business feed v2 “My workflows”). */
   prependActions?: AgentHubComposerQuickAction[];
   activeActionId?: string | null;
   onActionClick: (action: AgentHubComposerQuickAction) => void;
