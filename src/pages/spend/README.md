@@ -26,7 +26,7 @@ Pulse: `/pulse` (sidebar **Pulse**)
 Business feed / Copilot: `/` (sidebar **Home** in v2, **Business feed** in v1; legacy `/business-feed` redirects)
 
 Bills: `/spend/bills` (sidebar **Expenses → Bills**)  
-VAT: `/spend/vat` (sidebar **Reports → VAT**)
+VAT: `/spend/vat` (sidebar **Reports → VAT**); V3 return detail: `/spend/vat/2026-q2`
 Payroll: `/spend/employees`, `/spend/pay-runs`, `/spend/leave`, `/spend/pensions` (sidebar **Payroll**)
 Bank accounts: `/spend/banking` (landing) and `/spend/banking/:accountId` (account detail from the submenu)
 
@@ -58,6 +58,10 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 - `/spend` URL prefix not renamed.
 
 ## Change log
+
+- 2026-07-31 — VAT overview, app v3 only: `/spend/vat` now lists the Q2 2026 return as a single summary row linking to `/spend/vat/2026-q2`.
+
+- 2026-07-31 — VAT return detail, app v3 only: aligned `/spend/vat/2026-q2` to the Agentic UX vision frame with the current-return header, £15,470 summary, two Copilot review actions, expandable nine-box breakdown, HMRC confirmation flow, and sticky VAT activity rail. `/spend/vat` remains the VAT landing route.
 
 - 2026-07-31 — Business feed V2 and V3 use a connected hierarchy icon for **My workflows**, including its empty state, separating workflow orchestration from the sparkle reserved for **Ask Copilot**.
 - 2026-07-31 — Business feed V3 adds a separate **Home** page above **Ask Copilot**. Home uses the house icon and Ask Copilot uses the sparkle icon; V1 and V2 remain unchanged.
