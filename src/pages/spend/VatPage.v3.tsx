@@ -11,8 +11,8 @@ import VatSubmitSection from "./VatSubmitSection";
 import "./vat-page.css";
 
 /**
- * V3-only VAT page shell.
- * This deliberately duplicates the Business Feed composition so VAT can evolve independently.
+ * Shared VAT page shell, available regardless of the selected Business Feed version.
+ * The composition remains independent so the VAT experience can evolve on its own.
  */
 export default function VatPageV3() {
   return (

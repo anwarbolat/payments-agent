@@ -59,9 +59,9 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
-- 2026-07-31 — VAT overview, app v3 only: `/spend/vat` now lists the Q2 2026 return as a single summary row linking to `/spend/vat/2026-q2`.
+- 2026-07-31 — VAT overview, shared across all app versions: `/spend/vat` lists the Q2 2026 return as a single summary row linking to `/spend/vat/2026-q2`.
 
-- 2026-07-31 — VAT return detail, app v3 only: aligned `/spend/vat/2026-q2` to the Agentic UX vision frame with the current-return header, £15,470 summary, two Copilot review actions, expandable nine-box breakdown, HMRC confirmation flow, and sticky VAT activity rail. `/spend/vat` remains the VAT landing route.
+- 2026-07-31 — VAT return detail, shared across all app versions: aligned `/spend/vat/2026-q2` to the Agentic UX vision frame with the current-return header, £15,470 summary, two Copilot review actions, expandable nine-box breakdown, HMRC confirmation flow, and sticky VAT activity rail. `/spend/vat` remains the VAT landing route.
 
 - 2026-07-31 — Bank Accounts adopts the Ask Copilot `Major010` canvas and shared Carbon tab chrome so navigation patterns remain visually consistent across product areas.
 - 2026-07-31 — Business feed V2 and V3 use a connected hierarchy icon for **My workflows**, including its empty state, separating workflow orchestration from the sparkle reserved for **Ask Copilot**.
