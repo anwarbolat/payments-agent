@@ -49,6 +49,10 @@ export function getPageTitle(pathname: string): string {
     return `Invoice ${decodeURIComponent(invoiceDetailMatch[1])}`;
   }
 
+  if (pathname === "/spend/vat/2026-q2") {
+    return "VAT return";
+  }
+
   for (const group of PRODUCT_SHELL_NAV_GROUPS) {
     const match = group.items.find((item) => item.path === pathname);
     if (match) return match.label;

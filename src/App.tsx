@@ -29,6 +29,8 @@ const ChatDrivenActionsPage = lazy(() => import("./pages/chat-driven-actions/Cha
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const VendorsPage = lazy(() => import("./pages/spend/VendorsPage"));
 const SpendPlaceholderPage = lazy(() => import("./pages/spend/SpendPlaceholderPage"));
+const VatOverviewPage = lazy(() => import("./pages/spend/VatOverviewPage"));
+const VatPage = lazy(() => import("./pages/spend/VatPage"));
 const SetupGuidePage = lazy(() => import("./pages/spend/SetupGuidePage"));
 const InsightsPage = lazy(() => import("./pages/spend/InsightsPage"));
 const PulsePage = lazy(() => import("./pages/spend/PulsePage"));
@@ -255,14 +257,24 @@ export default function App() {
                   </LazyPage>
                 }
               />
-              <Route
-                path="vat"
-                element={
-                  <LazyPage>
-                    <SpendPlaceholderPage />
-                  </LazyPage>
-                }
-              />
+              <Route path="vat">
+                <Route
+                  index
+                  element={
+                    <LazyPage>
+                      <VatOverviewPage />
+                    </LazyPage>
+                  }
+                />
+                <Route
+                  path="2026-q2"
+                  element={
+                    <LazyPage>
+                      <VatPage />
+                    </LazyPage>
+                  }
+                />
+              </Route>
               <Route
                 path="settings"
                 element={
