@@ -14,6 +14,7 @@ import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { Option, Select } from "carbon-react/lib/components/select";
 import Tooltip from "carbon-react/lib/components/tooltip";
 import {
+  IconArrowsSplit,
   IconCheck,
   IconChevronDown,
   IconCornerDownLeft,
@@ -404,15 +405,29 @@ export default function BankTransactionEditorRow({
               </ActionPopoverItem>
             ) : null}
             {hasMatchedInvoice ? <ActionPopoverDivider /> : null}
-            <ActionPopoverItem onClick={() => {
-              setSaved(false);
-              setRowMessage("Editing enabled");
-            }}>
-              {menuItemLabel(IconPencil, "Edit")}
-            </ActionPopoverItem>
-            <ActionPopoverItem disabled={!canSave} onClick={postRow}>
-              {menuItemLabel(IconCheck, "Post")}
-            </ActionPopoverItem>
+            {mode === "create" ? (
+              <ActionPopoverItem
+                onClick={() => {
+                  // PROTOTYPE: open the split-transaction flow when it exists.
+                  setRowMessage("Split opened");
+                }}
+              >
+                {menuItemLabel(IconArrowsSplit, "Split")}
+              </ActionPopoverItem>
+            ) : null}
+            {mode !== "create" ? (
+              <ActionPopoverItem onClick={() => {
+                setSaved(false);
+                setRowMessage("Editing enabled");
+              }}>
+                {menuItemLabel(IconPencil, "Edit")}
+              </ActionPopoverItem>
+            ) : null}
+            {mode !== "create" ? (
+              <ActionPopoverItem disabled={!canSave} onClick={postRow}>
+                {menuItemLabel(IconCheck, "Post")}
+              </ActionPopoverItem>
+            ) : null}
             <ActionPopoverDivider />
             <ActionPopoverItem onClick={() => {
               setAttachmentCount((current) => current + 1);
