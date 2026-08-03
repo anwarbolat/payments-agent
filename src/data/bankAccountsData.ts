@@ -26,7 +26,7 @@ export type BankAccountTransaction = {
   description: string;
   merchantName: string;
   merchantType: string;
-  /** Official merchant domain used to load a lightweight brand favicon in the prototype. */
+  /** Official merchant domain used to resolve a sharp brand mark in the prototype. */
   merchantDomain?: string;
   /** Intentional fallback for local merchants without an available brand logo. */
   merchantIcon?: "store" | "workspace";
