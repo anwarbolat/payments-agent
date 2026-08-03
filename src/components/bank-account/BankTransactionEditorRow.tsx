@@ -1,0 +1,526 @@
+import { type FormEvent, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  ActionPopover,
+  ActionPopoverDivider,
+  ActionPopoverItem,
+} from "carbon-react/lib/components/action-popover";
+import {
+  FlatTableCell,
+  FlatTableCheckbox,
+  FlatTableRow,
+} from "carbon-react/lib/components/flat-table";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
+import { Option, Select } from "carbon-react/lib/components/select";
+import Tooltip from "carbon-react/lib/components/tooltip";
+import {
+  IconCheck,
+  IconChevronDown,
+  IconCornerDownLeft,
+  IconEye,
+  IconMessage,
+  IconPaperclip,
+  IconPencil,
+  IconSparkles,
+  IconTrash,
+  IconUnlink,
+  IconUserCircle,
+  type Icon as TablerIcon,
+} from "@tabler/icons-react";
+import {
+  BANK_CATEGORY_OPTIONS,
+  BANK_CONTACT_OPTIONS,
+  BANK_VAT_RATE_OPTIONS,
+  formatBankAmount,
+  getBankCategoryConfidence,
+  getBankInvoiceReference,
+  type BankAccountTransaction,
+  type BankTransactionPostUpdates,
+  type BankTransactionProcessingMode,
+  type BankTransactionVatRate,
+} from "../../data/bankAccountsData";
+import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
+import ShellIcon from "../product-shell/ShellIcon";
+import MerchantIdentity from "./MerchantIdentity";
+import BankTransactionMatchResult from "./BankTransactionMatchResult";
+
+type CategoryFeedbackStatus = "idle" | "acknowledging" | "closing";
+
+const PENDING_TABLE_COLUMN_COUNT = 9;
+const CATEGORY_ACKNOWLEDGEMENT_HOLD_MS = 4000;
+const CATEGORY_FOLLOW_UP_EXIT_MS = 280;
+const CATEGORY_COMMENT_PLACEHOLDER =
+  "Explain like you’re training someone new, so we’ll get it right next time";
+const CATEGORY_COMMENT_ACKNOWLEDGEMENT =
+  "Thank you for the response. We'll take this into account the next time this transaction lands in your bank.";
+const PROCESSING_MODE_OPTIONS: { id: BankTransactionProcessingMode; label: string }[] = [
+  { id: "match", label: "Match" },
+  { id: "create", label: "Create" },
+];
+
+type BankTransactionEditorRowProps = {
+  transaction: BankAccountTransaction;
+  selected: boolean;
+  onSelectedChange: (selected: boolean) => void;
+  onPosted: (updates: BankTransactionPostUpdates) => void;
+};
+
+function uniqueOptions(current: string, options: readonly string[]) {
+  return current && !options.includes(current) ? [current, ...options] : [...options];
+}
+
+/** Carbon types the label as a string; runtime supports the established icon + label pattern. */
+function menuItemLabel(icon: TablerIcon, label: string, destructive = false) {
+  return (
+    <span className={destructive
+      ? "bank-transaction-row__menu-item bank-transaction-row__menu-item--destructive"
+      : "bank-transaction-row__menu-item"}
+    >
+      <ShellIcon icon={icon} size={16} />
+      {label}
+    </span>
+  ) as unknown as string;
+}
+
+export default function BankTransactionEditorRow({
+  transaction,
+  selected,
+  onSelectedChange,
+  onPosted,
+}: BankTransactionEditorRowProps) {
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<BankTransactionProcessingMode>(
+    transaction.defaultProcessingMode
+      ?? (transaction.matchingStatus === "Full match" ? "match" : "create"),
+  );
+  const [contact, setContact] = useState(transaction.contact ?? "");
+  const [category, setCategory] = useState(transaction.category ?? "");
+  const [categoryChange, setCategoryChange] = useState<{ from: string; to: string } | null>(null);
+  const [categoryCommentOpen, setCategoryCommentOpen] = useState(false);
+  const [categoryComment, setCategoryComment] = useState("");
+  const [submittedCategoryComment, setSubmittedCategoryComment] = useState("");
+  const [categoryFeedbackStatus, setCategoryFeedbackStatus] =
+    useState<CategoryFeedbackStatus>("idle");
+  const [vatRate, setVatRate] = useState<BankTransactionVatRate | "">(
+    transaction.vatRate ?? "",
+  );
+  const [, setAttachmentCount] = useState(transaction.attachmentCount ?? 0);
+  const [, setSaved] = useState(false);
+  const [rowMessage, setRowMessage] = useState("");
+  const [matchedInvoiceReference, setMatchedInvoiceReference] = useState<string | null>(
+    transaction.matchingStatus === "Full match" ? getBankInvoiceReference(transaction) : null,
+  );
+
+  const contactOptions = useMemo(
+    () => uniqueOptions(contact, BANK_CONTACT_OPTIONS),
+    [contact],
+  );
+  const categoryOptions = useMemo(
+    () => uniqueOptions(category, BANK_CATEGORY_OPTIONS),
+    [category],
+  );
+  const categoryConfidence = useMemo(
+    () => getBankCategoryConfidence(transaction),
+    [transaction],
+  );
+  const categoryConfidenceId = `bank-category-confidence-${transaction.id}`;
+  const hasMatchedInvoice = mode === "match" && Boolean(matchedInvoiceReference);
+
+  useEffect(() => {
+    if (categoryFeedbackStatus === "acknowledging") {
+      const acknowledgementTimer = window.setTimeout(
+        () => setCategoryFeedbackStatus("closing"),
+        CATEGORY_ACKNOWLEDGEMENT_HOLD_MS,
+      );
+
+      return () => window.clearTimeout(acknowledgementTimer);
+    }
+
+    if (categoryFeedbackStatus === "closing") {
+      const exitTimer = window.setTimeout(() => {
+        setCategoryChange(null);
+        setCategoryComment("");
+        setSubmittedCategoryComment("");
+        setCategoryFeedbackStatus("idle");
+      }, CATEGORY_FOLLOW_UP_EXIT_MS);
+
+      return () => window.clearTimeout(exitTimer);
+    }
+
+    return undefined;
+  }, [categoryFeedbackStatus]);
+
+  const markChanged = () => {
+    setSaved(false);
+    setRowMessage("");
+  };
+  const changeMode = (nextMode: BankTransactionProcessingMode) => {
+    if (nextMode === "match" && mode !== "match") {
+      setMatchedInvoiceReference(null);
+    }
+
+    setMode(nextMode);
+    markChanged();
+  };
+  const canSave = mode === "match"
+    ? Boolean(matchedInvoiceReference)
+    : Boolean(category && vatRate);
+  const findMatch = () => {
+    const invoiceReference = getBankInvoiceReference(transaction);
+    setMatchedInvoiceReference(invoiceReference);
+    setSaved(false);
+    setRowMessage(`Matched to ${invoiceReference}`);
+  };
+  const undoMatch = () => {
+    setMatchedInvoiceReference(null);
+    setSaved(false);
+    setRowMessage("Match removed");
+  };
+  const viewMatch = () => {
+    if (!matchedInvoiceReference) return;
+    navigate(`${PRODUCT_SHELL_ROUTES.invoices}/${matchedInvoiceReference}`);
+  };
+  const postRow = () => {
+    setSaved(true);
+    setRowMessage("Transaction posted");
+    onPosted({
+      defaultProcessingMode: mode,
+      contact,
+      category,
+      vatRate: vatRate || undefined,
+    });
+  };
+  const submitCategoryComment = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const nextComment = categoryComment.trim();
+    if (!nextComment) return;
+    setSubmittedCategoryComment(nextComment);
+    setCategoryComment(nextComment);
+    setCategoryCommentOpen(false);
+    setCategoryFeedbackStatus("acknowledging");
+  };
+
+  return (
+    <>
+      <FlatTableRow selected={selected}>
+      <FlatTableCheckbox
+        checked={selected}
+        onChange={(event) => onSelectedChange(event.target.checked)}
+        ariaLabelledBy={`bank-transaction-${transaction.id}-label`}
+        id={`bank-transaction-${transaction.id}-checkbox`}
+      />
+      <FlatTableCell id={`bank-transaction-${transaction.id}-label`}>
+        <MerchantIdentity transaction={transaction} message={rowMessage} />
+      </FlatTableCell>
+      <FlatTableCell align="right">
+        <span className={transaction.amount > 0
+          ? "bank-transaction-row__amount bank-transaction-row__amount--credit"
+          : "bank-transaction-row__amount"}
+        >
+          {formatBankAmount(transaction.amount)}
+        </span>
+      </FlatTableCell>
+      <FlatTableCell>
+        <span className="bank-transaction-row__date">{transaction.date}</span>
+      </FlatTableCell>
+      <FlatTableCell>
+        <div
+          className={`bank-transaction-row__mode bank-transaction-row__mode--animated bank-transaction-row__mode--${mode}`}
+          role="group"
+          aria-label={`Bookkeeping action for ${transaction.description}`}
+        >
+          {PROCESSING_MODE_OPTIONS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={mode === option.id}
+              onClick={() => changeMode(option.id)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </FlatTableCell>
+      {mode === "match" ? (
+        <FlatTableCell colspan={3}>
+          <BankTransactionMatchResult
+            invoiceReference={matchedInvoiceReference}
+            onFindMatch={findMatch}
+          />
+        </FlatTableCell>
+      ) : (
+        <>
+          <FlatTableCell>
+            <Select
+              aria-label={`Contact for ${transaction.description}`}
+              size="small"
+              transparent
+              value={contact}
+              onChange={(event) => {
+                setContact(event.target.value);
+                markChanged();
+              }}
+            >
+              <Option text="Choose contact" value="" />
+              {contactOptions.map((option) => (
+                <Option key={option} text={option} value={option} />
+              ))}
+            </Select>
+          </FlatTableCell>
+          <FlatTableCell>
+            <div className="bank-transaction-row__ai-select">
+              {categoryChange ? (
+                <span
+                  key="user"
+                  className="bank-transaction-row__ai-select-icon"
+                  aria-hidden="true"
+                >
+                  <ShellIcon icon={IconUserCircle} size={16} />
+                </span>
+              ) : (
+                <Tooltip
+                  id={categoryConfidenceId}
+                  position="left"
+                  bgColor="var(--colorsUtilityYang100)"
+                  fontColor="var(--colorsUtilityYin090)"
+                  message={(
+                    <div className="bank-transaction-row__confidence-card">
+                      <div className="bank-transaction-row__confidence-heading">
+                        <span
+                          className="bank-transaction-row__confidence-badge"
+                          data-confidence={categoryConfidence.level.toLowerCase()}
+                        >
+                          {categoryConfidence.level} confidence
+                        </span>
+                      </div>
+                      <p>{categoryConfidence.explanation}</p>
+                    </div>
+                  )}
+                >
+                  <button
+                    type="button"
+                    className="bank-transaction-row__ai-select-icon bank-transaction-row__confidence-trigger"
+                    aria-describedby={categoryConfidenceId}
+                    aria-label={`Why Copilot suggested ${category || "this category"}: ${categoryConfidence.level} confidence`}
+                  >
+                    <ShellIcon icon={IconSparkles} size={16} />
+                  </button>
+                </Tooltip>
+              )}
+              <Select
+                aria-label={`${categoryChange ? "User-selected" : "AI-suggested"} category for ${transaction.description}`}
+                size="small"
+                transparent
+                value={category}
+                onChange={(event) => {
+                  const nextCategory = event.target.value;
+                  const suggestedCategory = transaction.category ?? "";
+                  setCategory(nextCategory);
+                  setCategoryChange(nextCategory === suggestedCategory
+                    ? null
+                    : {
+                        from: suggestedCategory || "Uncategorised",
+                        to: nextCategory || "Uncategorised",
+                      });
+                  setCategoryCommentOpen(false);
+                  setCategoryComment("");
+                  setSubmittedCategoryComment("");
+                  setCategoryFeedbackStatus("idle");
+                  markChanged();
+                }}
+              >
+                <Option text="Choose category" value="" />
+                {categoryOptions.map((option) => (
+                  <Option key={option} text={option} value={option} />
+                ))}
+              </Select>
+            </div>
+          </FlatTableCell>
+          <FlatTableCell>
+            <Select
+              aria-label={`VAT rate for ${transaction.description}`}
+              size="small"
+              transparent
+              value={vatRate}
+              onChange={(event) => {
+                setVatRate(event.target.value as BankTransactionVatRate);
+                markChanged();
+              }}
+            >
+              <Option text="Choose rate" value="" />
+              {BANK_VAT_RATE_OPTIONS.map((option) => (
+                <Option key={option} text={option} value={option} />
+              ))}
+            </Select>
+          </FlatTableCell>
+        </>
+      )}
+      <FlatTableCell align="left">
+        <div className="bank-transaction-row__actions">
+          <ButtonNext
+            type="button"
+            className="bank-transaction-row__save-button"
+            size="small"
+            variant="default"
+            variantType="subtle"
+            disabled={!canSave}
+            onClick={postRow}
+          >
+            Post
+          </ButtonNext>
+          <ActionPopover
+            aria-label={`More actions for ${transaction.description}`}
+            rightAlignMenu
+            renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
+              const {
+                "aria-expanded": ariaExpanded,
+                "aria-haspopup": ariaHasPopup,
+                ...restAria
+              } = ariaAttributes;
+
+              return (
+                <button
+                  type="button"
+                  className="bank-transaction-row__menu-button"
+                  tabIndex={tabIndex}
+                  data-element={dataElement}
+                  aria-haspopup={ariaHasPopup as "true"}
+                  aria-expanded={ariaExpanded === "true"}
+                  {...restAria}
+                >
+                  <ShellIcon icon={IconChevronDown} size={16} />
+                </button>
+              );
+            }}
+          >
+            {hasMatchedInvoice ? (
+              <ActionPopoverItem onClick={viewMatch}>
+                {menuItemLabel(IconEye, "View match")}
+              </ActionPopoverItem>
+            ) : null}
+            {hasMatchedInvoice ? (
+              <ActionPopoverItem onClick={undoMatch}>
+                {menuItemLabel(IconUnlink, "Undo match")}
+              </ActionPopoverItem>
+            ) : null}
+            {hasMatchedInvoice ? <ActionPopoverDivider /> : null}
+            <ActionPopoverItem onClick={() => {
+              setSaved(false);
+              setRowMessage("Editing enabled");
+            }}>
+              {menuItemLabel(IconPencil, "Edit")}
+            </ActionPopoverItem>
+            <ActionPopoverItem disabled={!canSave} onClick={postRow}>
+              {menuItemLabel(IconCheck, "Post")}
+            </ActionPopoverItem>
+            <ActionPopoverDivider />
+            <ActionPopoverItem onClick={() => {
+              setAttachmentCount((current) => current + 1);
+              setRowMessage("Attachment added");
+              setSaved(false);
+            }}>
+              {menuItemLabel(IconPaperclip, "Add attachment")}
+            </ActionPopoverItem>
+            <ActionPopoverItem onClick={() => setRowMessage("Comment added")}>
+              {menuItemLabel(IconMessage, "Add comment")}
+            </ActionPopoverItem>
+            <ActionPopoverDivider />
+            {/* PROTOTYPE: deletion needs a confirmation flow before it can remove data. */}
+            <ActionPopoverItem onClick={() => setRowMessage("Delete needs confirmation") }>
+              {menuItemLabel(IconTrash, "Delete", true)}
+            </ActionPopoverItem>
+          </ActionPopover>
+        </div>
+      </FlatTableCell>
+      </FlatTableRow>
+      {categoryChange && mode !== "match" ? (
+        <FlatTableRow data-role="category-change-follow-up">
+          <FlatTableCell colspan={PENDING_TABLE_COLUMN_COUNT}>
+            <div
+              className={categoryFeedbackStatus === "closing"
+                ? "bank-transaction-row__category-collapse bank-transaction-row__category-collapse--closing"
+                : "bank-transaction-row__category-collapse"}
+            >
+            <div className="bank-transaction-row__category-collapse-content">
+              <div
+                className={categoryFeedbackStatus === "closing"
+                  ? "bank-transaction-row__category-follow-up bank-transaction-row__category-follow-up--closing"
+                  : "bank-transaction-row__category-follow-up"}
+              >
+              <ShellIcon icon={IconSparkles} size={16} />
+              {categoryFeedbackStatus !== "idle" ? (
+                <span
+                  className="bank-transaction-row__category-acknowledgement"
+                  role="status"
+                >
+                  {CATEGORY_COMMENT_ACKNOWLEDGEMENT}
+                </span>
+              ) : categoryCommentOpen ? (
+                <form
+                  className="bank-transaction-row__category-comment-form"
+                  onSubmit={submitCategoryComment}
+                >
+                  <div
+                    className="bank-transaction-row__category-comment-field"
+                    data-has-value={Boolean(categoryComment)}
+                    data-replicated-value={categoryComment || CATEGORY_COMMENT_PLACEHOLDER}
+                  >
+                    <textarea
+                      aria-label={`Reason for changing category from ${categoryChange.from} to ${categoryChange.to}`}
+                      autoFocus
+                      placeholder={CATEGORY_COMMENT_PLACEHOLDER}
+                      rows={1}
+                      value={categoryComment}
+                      onChange={(event) => setCategoryComment(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" && !event.shiftKey) {
+                          event.preventDefault();
+                          event.currentTarget.form?.requestSubmit();
+                        }
+                      }}
+                    />
+                  </div>
+                  {categoryComment.trim() ? (
+                    <ButtonNext
+                      className="bank-transaction-row__category-comment-submit"
+                      size="small"
+                      type="submit"
+                      variant="default"
+                      variantType="subtle"
+                    >
+                      <span className="bank-transaction-row__category-comment-submit-label">
+                        Submit
+                        <ShellIcon icon={IconCornerDownLeft} size={16} />
+                      </span>
+                    </ButtonNext>
+                  ) : null}
+                </form>
+              ) : submittedCategoryComment ? (
+                <button
+                  type="button"
+                  className="bank-transaction-row__category-comment-trigger"
+                  aria-label="Edit category change comment"
+                  onClick={() => setCategoryCommentOpen(true)}
+                >
+                  <span role="status">{submittedCategoryComment}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="bank-transaction-row__category-comment-trigger"
+                  aria-live="polite"
+                  onClick={() => setCategoryCommentOpen(true)}
+                >
+                  Why did you change the category from <strong>{categoryChange.from}</strong> to{` `}
+                  <strong>{categoryChange.to}</strong>?
+                </button>
+              )}
+              </div>
+            </div>
+            </div>
+          </FlatTableCell>
+        </FlatTableRow>
+      ) : null}
+    </>
+  );
+}

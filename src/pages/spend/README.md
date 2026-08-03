@@ -59,6 +59,21 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-08-03 — Unified pending-row commitment actions under a compact Post split button, moved matched-invoice View and Undo actions into its contextual menu, and added the same reduced-motion-safe sliding selection surface to the Match / Create control used by the account status switcher.
+- 2026-08-03 — Replaced the bank transaction status tabs with a compact Pending / Posted / Excluded segmented control while preserving the three table views and their existing workflows.
+- 2026-08-03 — Simplified the transaction processing choice to Match or Create, removing Transfer from the toggle, saved state model, Posted view, and table heading.
+- 2026-08-03 — Posted bank transactions now reuse the Pending table structure in a read-only form, preserve the saved processing choice and accounting values, and provide an Undo action that restores the transaction to Pending.
+- 2026-08-03 — The first two Barclays transactions now start in Create mode, and the compact Bookkeeping selector adds Transfer as a third reversible path alongside Match and Create.
+- 2026-08-03 — Match mode now replaces Contact, Category, and VAT with a single compact result: confirmed matches show a seeded SI reference and Undo match, while unmatched transactions offer Find a match. Create mode restores the editable accounting fields.
+- 2026-08-03 — Category suggestion sparkles now reveal a keyboard-accessible confidence overlay with High, Medium, or Low confidence and a conversational Copilot explanation derived from the merchant, transaction type, selected category, and matching history.
+- 2026-08-03 — Submitting a category-override explanation now confirms that Copilot will learn from the response, holds the acknowledgement briefly, then slides and collapses the coaching row so subsequent transactions move up smoothly while preserving the selected category.
+- 2026-08-03 — Category overrides now distinguish Copilot suggestions from user decisions: selecting a different category swaps the category sparkle for a profile icon and reveals a reduced-motion-safe follow-up row. The Copilot question opens an inline Carbon comment field, reveals Submit only after the user types, supports Enter-key submission, and keeps the saved explanation available for editing.
+- 2026-08-03 — Reframed the bank transaction Description column as Merchant: rows now use a two-line merchant identity with name, business type, circular brand favicon where an official domain is available, and an initials fallback for local or fictional businesses.
+- 2026-08-03 — Flattened the pending-row controls after browser review: Match/Create is now a subtle token-based segmented choice, and Save plus its ActionPopover chevron render as one continuous accessible component instead of visually separate Carbon controls.
+- 2026-08-03 — Consolidated each pending transaction’s row actions into a single split Save control backed by Carbon ActionPopover. The menu now groups Edit and Save, Add attachment and Add comment, plus a destructive Delete placeholder that requires a future confirmation flow.
+- 2026-08-03 — Upgraded pending bank transactions to the supplied interactive bookkeeping-table pattern: added Carbon row selection, select-all, sortable date/description/amount columns, attachment counts, Match/Create controls, editable contact/category/VAT fields, Sage suggestions, per-row Save feedback, and compact read-only history views.
+- 2026-08-03 — Rebuilt the Barclays Business Current account detail from the AI-driven banking wireframe: added derived reconciliation balances, Pending / Posted / Excluded / All transaction views, matching and category context, responsive pagination, and disabled Copilot/row Review actions while the interaction remains out of scope.
+
 - 2026-07-31 — VAT overview, shared across all app versions: `/spend/vat` lists the Q2 2026 return as a single summary row linking to `/spend/vat/2026-q2`.
 
 - 2026-07-31 — VAT return detail, shared across all app versions: aligned `/spend/vat/2026-q2` to the Agentic UX vision frame with the current-return header, £15,470 summary, two Copilot review actions, expandable nine-box breakdown, HMRC confirmation flow, and sticky VAT activity rail. `/spend/vat` remains the VAT landing route.

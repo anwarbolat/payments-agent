@@ -1,52 +1,106 @@
-import { useState } from "react";
-import {
-  Tabs,
-  Tab,
-  TabList,
-  TabPanel,
-} from "carbon-react/lib/components/tabs/__next__";
+import { useEffect, useState } from "react";
 import {
   BANK_ACCOUNT_TABS,
+  postBankTransaction,
+  undoPostedBankTransaction,
   type BankAccountTabId,
+  type BankAccountDetail,
 } from "../../data/bankAccountsData";
+import BankAccountSummary from "../../components/bank-account/BankAccountSummary";
+import BankTransactionTable from "../../components/bank-account/BankTransactionTable";
 import "./bank-accounts.css";
 
 type BankAccountsScreenProps = {
   /** Page heading — “Bank Accounts” or a specific account name. */
   title: string;
+  account?: BankAccountDetail;
 };
 
 /**
- * Shared Bank Accounts chrome: title + To review / Suggested / Complete tabs.
- * Tab panels are empty placeholders for now.
+ * Shared Bank Accounts chrome. Account detail routes add the wireframe summary
+ * and transaction workflow; the Bank Accounts landing page stays lightweight.
  */
-export default function BankAccountsScreen({ title }: BankAccountsScreenProps) {
-  const [activeTab, setActiveTab] = useState<BankAccountTabId>("to-review");
+export default function BankAccountsScreen({ title, account }: BankAccountsScreenProps) {
+  const [activeTab, setActiveTab] = useState<BankAccountTabId>("pending");
+  const [transactions, setTransactions] = useState(account?.transactions ?? []);
+
+  useEffect(() => {
+    setTransactions(account?.transactions ?? []);
+  }, [account]);
+
+  const currentAccount = account ? { ...account, transactions } : undefined;
+  const pendingTransactionCount = transactions.filter(
+    (transaction) => transaction.status === "unprocessed",
+  ).length;
+
+  const activeSection = BANK_ACCOUNT_TABS.find((tab) => tab.id === activeTab)
+    ?? BANK_ACCOUNT_TABS[0];
 
   return (
     <div className="bank-accounts-page" aria-label={title}>
       <header className="bank-accounts-page__header">
         <h1 className="bank-accounts-page__title">{title}</h1>
+        {account ? (
+          <p className="bank-accounts-page__subtitle">
+            Account {account.accountNumber}
+            {account.sortCode ? ` · Sort code ${account.sortCode}` : ""}
+            {` · Last synced ${account.lastSyncedAt}`}
+          </p>
+        ) : null}
       </header>
 
-      <div className="bank-accounts-page__tabs product-shell-tabs">
-        <Tabs selectedTabId={activeTab} size="medium">
-          <TabList
-            ariaLabel="Bank account sections"
-            onTabChange={(tabId) => setActiveTab(tabId as BankAccountTabId)}
-          >
-            {BANK_ACCOUNT_TABS.map((tab) => (
-              <Tab key={tab.id} id={tab.id} controls={tab.panelId} label={tab.label} />
-            ))}
-          </TabList>
+      {currentAccount ? <BankAccountSummary account={currentAccount} /> : null}
 
-          {BANK_ACCOUNT_TABS.map((tab) => (
-            <TabPanel key={tab.panelId} id={tab.panelId} tabId={tab.id}>
-              {/* PROTOTYPE: tab content TBD — panels intentionally empty */}
-              <div className="bank-accounts-page__panel" />
-            </TabPanel>
-          ))}
-        </Tabs>
+      <div className="bank-accounts-page__tabs">
+        <div
+          className={`bank-account-status-control bank-account-status-control--${activeTab} bank-transaction-row__mode`}
+          role="group"
+          aria-label="Bank account sections"
+        >
+          {BANK_ACCOUNT_TABS.map((tab) => {
+            const tabLabel = tab.id === "pending"
+              ? `${tab.label} (${pendingTransactionCount})`
+              : tab.label;
+
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={activeTab === tab.id}
+                aria-controls={tab.panelId}
+                onClick={() => setActiveTab(tab.id)}
+              >
+                {tabLabel}
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          className="bank-accounts-page__panel"
+          id={activeSection.panelId}
+          role="region"
+          aria-label={`${activeSection.label} transactions`}
+        >
+          {currentAccount ? (
+            <BankTransactionTable
+              key={activeTab}
+              account={currentAccount}
+              activeTab={activeTab}
+              isVisible
+              onTransactionPosted={(transactionId, updates) => {
+                setTransactions((current) => (
+                  postBankTransaction(current, transactionId, updates)
+                ));
+              }}
+              onTransactionUndone={(transactionId) => {
+                setTransactions((current) => (
+                  undoPostedBankTransaction(current, transactionId)
+                ));
+              }}
+            />
+          ) : null}
+        </div>
       </div>
     </div>
   );

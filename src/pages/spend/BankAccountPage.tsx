@@ -15,5 +15,5 @@ export default function BankAccountPage() {
     return <Navigate to={PRODUCT_SHELL_ROUTES.banking} replace />;
   }
 
-  return <BankAccountsScreen title={account.name} />;
+  return <BankAccountsScreen title={account.name} account={account} />;
 }

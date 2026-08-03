@@ -66,6 +66,13 @@ export function formatDDMMMYYYY(date: Date): string {
   return `${day} ${MONTH_NAMES_SHORT[date.getMonth()]} ${date.getFullYear()}`;
 }
 
+/** DD MMM YY — e.g. 06 Jul 26 */
+export function formatDDMMMYY(date: Date): string {
+  const day = date.getDate().toString().padStart(2, "0");
+  const year = date.getFullYear().toString().slice(-2);
+  return `${day} ${MONTH_NAMES_SHORT[date.getMonth()]} ${year}`;
+}
+
 /** DD MMM — e.g. 06 Jul */
 export function formatDDMMM(date: Date): string {
   const day = date.getDate().toString().padStart(2, "0");
