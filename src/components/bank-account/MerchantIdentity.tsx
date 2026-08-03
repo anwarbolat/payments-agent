@@ -18,16 +18,12 @@ function MerchantFallbackIcon({ merchantIcon }: Pick<BankAccountTransaction, "me
 }
 
 function merchantLogoUrl(domain: string) {
-  const token = import.meta.env.VITE_LOGOKIT_TOKEN;
-  if (!token) return null;
-
   const query = new URLSearchParams({
+    domain,
     size: "64",
-    fallback: "404",
-    token,
   });
-  // PROTOTYPE: LogoKit is hotlinked as documented; use an approved token and plan in production.
-  return `https://img.logokit.com/${domain}?${query.toString()}`;
+  // PROTOTYPE: use Google's favicon service for recognisable merchant marks.
+  return `https://www.google.com/s2/favicons?${query.toString()}`;
 }
 
 export default function MerchantIdentity({ transaction, message }: MerchantIdentityProps) {

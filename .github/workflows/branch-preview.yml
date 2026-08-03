@@ -24,8 +24,6 @@ jobs:
 
       - name: Build
         run: npm run build
-        env:
-          VITE_LOGOKIT_TOKEN: ${{ secrets.VITE_LOGOKIT_TOKEN }}
 
       - name: Deploy branch preview to Netlify
         run: |
