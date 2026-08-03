@@ -57,7 +57,19 @@
   line-height: var(--lineHeights400);
 }
 
-.vat-overview-v3__connection-status svg {
+.vat-overview-v3__tab-variant-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--colorsSemanticPositive400);
+  cursor: pointer;
+}
+
+.vat-overview-v3__tab-variant-toggle svg {
   color: var(--colorsSemanticPositive400);
 }
 
@@ -210,6 +222,7 @@ a.vat-obligation-card__title:hover {
 }
 
 .vat-overview-v3__connection-link:focus-visible,
+.vat-overview-v3__tab-variant-toggle:focus-visible,
 .vat-obligation-card__title:focus-visible {
   outline: transparent var(--borderWidth300) solid;
   border-radius: var(--borderRadius050);

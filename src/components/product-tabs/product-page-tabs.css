@@ -23,3 +23,52 @@
 .product-page-tabs [role="tabpanel"] {
   padding: var(--spacing400) 0 0;
 }
+
+/*
+ * Optional flat underline treatment. The baseline sits inside Carbon's focus
+ * gutter, while the native tab focus ring remains unchanged and unclipped.
+ */
+.product-page-tabs--underline [data-component="tab-list"],
+.product-page-tabs--underline [role="tablist"] {
+  position: relative;
+}
+
+.product-page-tabs--underline [data-component="tab-list"]::before,
+.product-page-tabs--underline [role="tablist"]::before {
+  position: absolute;
+  right: var(--spacing075);
+  bottom: var(--spacing075);
+  left: var(--spacing075);
+  height: var(--borderWidth100);
+  background: var(--colorsUtilityMajor075);
+  content: "";
+}
+
+.product-page-tabs--underline [data-component="tab-list"] > :last-child,
+.product-page-tabs--underline [role="tablist"] > :last-child {
+  height: var(--borderWidth100);
+  background: transparent;
+}
+
+.product-page-tabs--underline [role="tab"] {
+  border: 0;
+  border-radius: var(--borderRadius000);
+  background-color: transparent;
+}
+
+.product-page-tabs--underline [role="tab"][aria-selected="true"] {
+  padding: var(--spacing100) var(--spacing200);
+  border: 0;
+  border-radius: var(--borderRadius000);
+  background-color: transparent;
+}
+
+.product-page-tabs--underline [role="tab"][aria-selected="true"]::after {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  min-width: 0;
+  height: var(--borderWidth400);
+  border-radius: 24px;
+  background-color: var(--colorsUtilityYin100);
+}

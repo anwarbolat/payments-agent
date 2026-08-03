@@ -18,6 +18,7 @@ type ProductPageTabsProps<TabId extends string> = {
   onTabChange: (tabId: TabId) => void;
   selectedTabId: TabId;
   tabs: readonly ProductPageTab<TabId>[];
+  variant?: "default" | "underline";
 };
 
 /**
@@ -31,9 +32,14 @@ export default function ProductPageTabs<TabId extends string>({
   onTabChange,
   selectedTabId,
   tabs,
+  variant = "default",
 }: ProductPageTabsProps<TabId>) {
   return (
-    <div className="product-page-tabs" data-component="product-page-tabs">
+    <div
+      className={`product-page-tabs product-page-tabs--${variant}`}
+      data-component="product-page-tabs"
+      data-variant={variant}
+    >
       <Tabs selectedTabId={selectedTabId} size="medium">
         <TabList
           ariaLabel={ariaLabel}

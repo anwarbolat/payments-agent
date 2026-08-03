@@ -202,7 +202,9 @@ function VatObligationCard({
 
 export default function VatOverviewPageV3() {
   const [activeTab, setActiveTab] = useState<VatOverviewTab>("in-progress");
+  const [tabVariant, setTabVariant] = useState<"default" | "underline">("underline");
   const currentReturnDaysUntilDue = getDaysUntil(getSubmissionDueDate(CURRENT_RETURN.periodEnd));
+  const alternativeTabVariant = tabVariant === "underline" ? "original Carbon" : "custom";
 
   return (
     <div className="vat-overview-v3">
@@ -213,7 +215,19 @@ export default function VatOverviewPageV3() {
 
         <div className="vat-overview-v3__connection">
           <span className="vat-overview-v3__connection-status">
-            <ShellIcon icon={IconCircleCheckFilled} size={20} />
+            <button
+              type="button"
+              className="vat-overview-v3__tab-variant-toggle"
+              aria-label={`Switch to ${alternativeTabVariant} tab bar`}
+              title={`Switch to ${alternativeTabVariant} tab bar`}
+              onClick={() =>
+                setTabVariant((currentVariant) =>
+                  currentVariant === "underline" ? "default" : "underline",
+                )
+              }
+            >
+              <ShellIcon icon={IconCircleCheckFilled} size={20} />
+            </button>
             Connected to HMRC
           </span>
           <button type="button" className="vat-overview-v3__connection-link">
@@ -227,6 +241,7 @@ export default function VatOverviewPageV3() {
         selectedTabId={activeTab}
         tabs={VAT_OVERVIEW_TABS}
         onTabChange={setActiveTab}
+        variant={tabVariant}
       >
         <TabPanel id="vat-panel-in-progress" tabId="in-progress">
           <section className="vat-overview-v3__returns" aria-label="VAT returns in progress">
