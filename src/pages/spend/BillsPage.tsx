@@ -6,12 +6,7 @@ import {
 import Button from "carbon-react/lib/components/button";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import MultiActionButton from "carbon-react/lib/components/multi-action-button";
-import {
-  Tabs,
-  Tab,
-  TabList,
-  TabPanel,
-} from "carbon-react/lib/components/tabs/__next__";
+import { TabPanel } from "carbon-react/lib/components/tabs/__next__";
 import {
   IconFileOff,
   IconMail,
@@ -19,6 +14,7 @@ import {
   IconUpload,
 } from "@tabler/icons-react";
 import ShellIcon from "../../components/product-shell/ShellIcon";
+import ProductPageTabs from "../../components/product-tabs/ProductPageTabs";
 import {
   BILLS_ALT_METHODS,
   BILLS_EMPTY_TAB_COPY,
@@ -145,19 +141,14 @@ export default function BillsPage() {
         </div>
       </header>
 
-      <div className="bills-page__tabs">
-        <Tabs selectedTabId={activeTab} size="medium">
-          <TabList
-            ariaLabel="Bills sections"
-            onTabChange={(tabId) => setActiveTab(tabId as BillsTabId)}
-          >
-            {BILLS_TABS.map((tab) => (
-              <Tab key={tab.id} id={tab.id} controls={tab.panelId} label={tab.label} />
-            ))}
-          </TabList>
-
-          <TabPanel id="bills-panel-overview" tabId="overview">
-            <div className="bills-page__content">
+      <ProductPageTabs
+        ariaLabel="Bills sections"
+        selectedTabId={activeTab}
+        tabs={BILLS_TABS}
+        onTabChange={setActiveTab}
+      >
+        <TabPanel id="bills-panel-overview" tabId="overview">
+          <div className="bills-page__content">
             <section aria-labelledby="bills-upload-heading">
               <h2 id="bills-upload-heading" className="bills-page__section-title">
                 {BILLS_PAGE.upload.title}
@@ -298,29 +289,28 @@ export default function BillsPage() {
                 })}
               </div>
             </section>
-            </div>
-          </TabPanel>
+          </div>
+        </TabPanel>
 
-          {(Object.keys(BILLS_EMPTY_TAB_COPY) as Array<keyof typeof BILLS_EMPTY_TAB_COPY>).map(
-            (tabId) => {
-              const tab = BILLS_TABS.find((item) => item.id === tabId);
-              if (!tab) return null;
-              const copy = BILLS_EMPTY_TAB_COPY[tabId];
+        {(Object.keys(BILLS_EMPTY_TAB_COPY) as Array<keyof typeof BILLS_EMPTY_TAB_COPY>).map(
+          (tabId) => {
+            const tab = BILLS_TABS.find((item) => item.id === tabId);
+            if (!tab) return null;
+            const copy = BILLS_EMPTY_TAB_COPY[tabId];
 
-              return (
-                <TabPanel key={tab.panelId} id={tab.panelId} tabId={tab.id}>
-                  <div className="bills-page__content">
-                    <div className="bills-page__empty">
-                      <h2 className="bills-page__empty-title">{copy.title}</h2>
-                      <p className="bills-page__empty-body">{copy.body}</p>
-                    </div>
+            return (
+              <TabPanel key={tab.panelId} id={tab.panelId} tabId={tab.id}>
+                <div className="bills-page__content">
+                  <div className="bills-page__empty">
+                    <h2 className="bills-page__empty-title">{copy.title}</h2>
+                    <p className="bills-page__empty-body">{copy.body}</p>
                   </div>
-                </TabPanel>
-              );
-            },
-          )}
-        </Tabs>
-      </div>
+                </div>
+              </TabPanel>
+            );
+          },
+        )}
+      </ProductPageTabs>
     </div>
   );
 }

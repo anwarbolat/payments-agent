@@ -59,6 +59,10 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-08-03 — VAT overview, app v3 only: added an independent copy of the Business Feed V3 Morning bookkeeping tasks pod below the Q2 2026 VAT return card; its content and controls are local to the VAT overview rather than linked to the Business Feed workflow.
+
+- 2026-08-03 — VAT overview, app v3 only: aligned `/spend/vat` to the Copilot Tax Assistant Workshop foundation with a pure-white canvas, the Bills page's Carbon tab treatment, HMRC connection status, and the Business Feed V3 pod surface, type scale, spacing, footer and secondary action while retaining the Q2 2026 return data and detail link.
+
 - 2026-07-31 — VAT overview, app v3 only: `/spend/vat` now lists the Q2 2026 return as a single summary row linking to `/spend/vat/2026-q2`.
 
 - 2026-07-31 — VAT return detail, app v3 only: aligned `/spend/vat/2026-q2` to the Agentic UX vision frame with the current-return header, £15,470 summary, two Copilot review actions, expandable nine-box breakdown, HMRC confirmation flow, and sticky VAT activity rail. `/spend/vat` remains the VAT landing route.

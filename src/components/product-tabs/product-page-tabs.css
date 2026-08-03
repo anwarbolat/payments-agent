@@ -1,0 +1,25 @@
+.product-page-tabs {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+ * Carbon's tablist clips horizontal overflow to support its scroll buttons.
+ * Keep a 6px internal gutter around the 4px outward focus shadow, then offset
+ * that gutter so the visible tab edge remains aligned with the page content.
+ */
+.product-page-tabs [data-component="tab-list"],
+.product-page-tabs [role="tablist"] {
+  width: calc(100% + var(--spacing150));
+  margin-bottom: 0;
+  margin-inline: var(--spacingNeg075);
+  padding-block: var(--spacing075);
+  padding-inline: var(--spacing075);
+  box-sizing: border-box;
+}
+
+.product-page-tabs [role="tabpanel"] {
+  padding: var(--spacing400) 0 0;
+}

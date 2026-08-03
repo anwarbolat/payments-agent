@@ -49,24 +49,6 @@
   align-items: center;
 }
 
-/* Carbon Tabs provide their own selected underline; keep our chrome minimal */
-.bills-page__tabs {
-  margin: 0;
-  padding: 0;
-}
-
-.bills-page__tabs [data-component="tab-list"],
-.bills-page__tabs [role="tablist"] {
-  margin-bottom: 0;
-  padding-left: 0;
-  padding-right: 0;
-}
-
-/* Neutralise Carbon panel side padding so content aligns with the page */
-.bills-page__tabs [role="tabpanel"] {
-  padding: var(--spacing400) 0 0;
-}
-
 /* Keep overview / empty-state content from stretching on wide screens */
 .bills-page__content {
   width: 100%;
