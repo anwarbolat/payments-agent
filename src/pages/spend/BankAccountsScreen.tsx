@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
 import {
   BANK_ACCOUNT_TABS,
   postBankTransaction,
@@ -39,13 +40,38 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
   return (
     <div className="bank-accounts-page" aria-label={title}>
       <header className="bank-accounts-page__header">
-        <h1 className="bank-accounts-page__title">{title}</h1>
+        <div className="bank-accounts-page__header-copy">
+          <h1 className="bank-accounts-page__title">{title}</h1>
+          {account ? (
+            <p className="bank-accounts-page__subtitle">
+              Account {account.accountNumber}
+              {account.sortCode ? ` · Sort code ${account.sortCode}` : ""}
+              {` · Last synced ${account.lastSyncedAt}`}
+            </p>
+          ) : null}
+        </div>
         {account ? (
-          <p className="bank-accounts-page__subtitle">
-            Account {account.accountNumber}
-            {account.sortCode ? ` · Sort code ${account.sortCode}` : ""}
-            {` · Last synced ${account.lastSyncedAt}`}
-          </p>
+          <div className="bank-accounts-page__header-actions">
+            {/* PROTOTYPE: connect this to the account refresh endpoint. */}
+            <ButtonNext
+              type="button"
+              size="medium"
+              variant="default"
+              variantType="subtle"
+              onClick={() => undefined}
+            >
+              Refresh now
+            </ButtonNext>
+            {/* PROTOTYPE: connect this to the new transaction flow. */}
+            <ButtonNext
+              type="button"
+              buttonType="secondary"
+              size="medium"
+              onClick={() => undefined}
+            >
+              New
+            </ButtonNext>
+          </div>
         ) : null}
       </header>
 

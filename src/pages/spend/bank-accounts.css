@@ -3,17 +3,39 @@
 .bank-accounts-page {
   --product-tabs-background: var(--colorsUtilityMajor010);
 
+  flex: 1 1 0;
   width: 100%;
   max-width: 100%;
-  min-height: 100%;
+  height: 100%;
+  min-height: 0;
   padding: var(--spacing800) var(--spacing500) var(--spacing600);
   box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
   background: var(--colorsUtilityMajor010);
   color: var(--colorsUtilityYin090);
 }
 
 .bank-accounts-page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing300);
   margin-bottom: var(--spacing300);
+}
+
+.bank-accounts-page__header-copy {
+  min-width: 0;
+}
+
+.bank-accounts-page__header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-self: center;
+  align-items: center;
+  gap: var(--spacing100);
+  margin-left: auto;
 }
 
 .bank-accounts-page__title {
@@ -991,6 +1013,10 @@
 }
 
 @media (max-width: 48rem) {
+  .bank-accounts-page__header {
+    flex-wrap: wrap;
+  }
+
   .bank-account-summary__balances {
     grid-template-columns: 1fr;
   }
