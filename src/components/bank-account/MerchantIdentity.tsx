@@ -20,7 +20,7 @@ function MerchantFallbackIcon({ merchantIcon }: Pick<BankAccountTransaction, "me
 function merchantLogoUrl(domain: string) {
   const query = new URLSearchParams({
     domain,
-    size: "64",
+    size: "256",
   });
   // PROTOTYPE: use Google's favicon service for recognisable merchant marks.
   return `https://www.google.com/s2/favicons?${query.toString()}`;
@@ -40,8 +40,8 @@ export default function MerchantIdentity({ transaction, message }: MerchantIdent
           <img
             src={logoUrl!}
             alt=""
-            width="64"
-            height="64"
+            width="256"
+            height="256"
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={() => setLogoFailed(true)}
