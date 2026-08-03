@@ -8,23 +8,6 @@ type MerchantIdentityProps = {
   message?: string;
 };
 
-const MERCHANT_LOGO_URLS: Record<string, string> = {
-  "marksandspencer.com": "https://api.iconify.design/arcticons:marks-and-spencer.svg",
-  "octopus.energy": "https://api.iconify.design/cbi:octopusenergy.svg",
-  "ikea.com": "https://cdn.simpleicons.org/ikea",
-  "shell.com": "https://cdn.simpleicons.org/shell",
-  "just-eat.co.uk": "https://cdn.simpleicons.org/justeat",
-  "sage.com": "https://cdn.simpleicons.org/sage",
-  "amazon.co.uk": "https://api.iconify.design/simple-icons:amazon.svg",
-  "costa.co.uk": "https://www.costa.co.uk/icons/icon-512x512.png?v=41183af3b5ab54c18936fe36d908b421",
-  "ubereats.com": "https://cdn.simpleicons.org/ubereats",
-  "starlingbank.com": "https://cdn.simpleicons.org/starlingbank",
-  "apple.com": "https://cdn.simpleicons.org/apple",
-  "barclays.co.uk": "https://cdn.simpleicons.org/barclays",
-  "booking.com": "https://cdn.simpleicons.org/bookingdotcom",
-  "dell.com": "https://cdn.simpleicons.org/dell",
-};
-
 function MerchantFallbackIcon({ merchantIcon }: Pick<BankAccountTransaction, "merchantIcon">) {
   return (
     <ShellIcon
@@ -35,8 +18,16 @@ function MerchantFallbackIcon({ merchantIcon }: Pick<BankAccountTransaction, "me
 }
 
 function merchantLogoUrl(domain: string) {
-  // PROTOTYPE: use explicit vector brand marks rather than low-resolution favicons.
-  return MERCHANT_LOGO_URLS[domain] ?? null;
+  const token = import.meta.env.VITE_LOGOKIT_TOKEN;
+  if (!token) return null;
+
+  const query = new URLSearchParams({
+    size: "64",
+    fallback: "404",
+    token,
+  });
+  // PROTOTYPE: LogoKit is hotlinked as documented; use an approved plan in production.
+  return `https://img.logokit.com/${domain}?${query.toString()}`;
 }
 
 export default function MerchantIdentity({ transaction, message }: MerchantIdentityProps) {
@@ -56,7 +47,6 @@ export default function MerchantIdentity({ transaction, message }: MerchantIdent
             width="64"
             height="64"
             loading="lazy"
-            referrerPolicy="no-referrer"
             onError={() => setLogoFailed(true)}
           />
         ) : (
