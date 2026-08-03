@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { IconBuildingStore, IconBuildingWarehouse } from "@tabler/icons-react";
 import type { BankAccountTransaction } from "../../data/bankAccountsData";
+import { getLogoKitUrl } from "../../utils/logoKit";
 import ShellIcon from "../product-shell/ShellIcon";
 
 type MerchantIdentityProps = {
   transaction: BankAccountTransaction;
   message?: string;
 };
+
+const MERCHANT_LOGO_SIZE = 64;
 
 function MerchantFallbackIcon({ merchantIcon }: Pick<BankAccountTransaction, "merchantIcon">) {
   return (
@@ -17,23 +20,10 @@ function MerchantFallbackIcon({ merchantIcon }: Pick<BankAccountTransaction, "me
   );
 }
 
-function merchantLogoUrl(domain: string) {
-  const token = import.meta.env.VITE_LOGOKIT_TOKEN;
-  if (!token) return null;
-
-  const query = new URLSearchParams({
-    size: "64",
-    fallback: "404",
-    token,
-  });
-  // PROTOTYPE: LogoKit is hotlinked as documented; use an approved plan in production.
-  return `https://img.logokit.com/${domain}?${query.toString()}`;
-}
-
 export default function MerchantIdentity({ transaction, message }: MerchantIdentityProps) {
   const [logoFailed, setLogoFailed] = useState(false);
   const logoUrl = transaction.merchantDomain
-    ? merchantLogoUrl(transaction.merchantDomain)
+    ? getLogoKitUrl(transaction.merchantDomain, MERCHANT_LOGO_SIZE)
     : null;
   const showLogo = Boolean(logoUrl) && !logoFailed;
 
@@ -44,8 +34,8 @@ export default function MerchantIdentity({ transaction, message }: MerchantIdent
           <img
             src={logoUrl!}
             alt=""
-            width="64"
-            height="64"
+            width={MERCHANT_LOGO_SIZE}
+            height={MERCHANT_LOGO_SIZE}
             loading="lazy"
             onError={() => setLogoFailed(true)}
           />

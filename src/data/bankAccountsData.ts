@@ -131,6 +131,8 @@ export type BankAccountDetail = {
   id: string;
   name: string;
   institution: string;
+  /** Official institution domain used to resolve a sharp brand mark in the prototype. */
+  institutionDomain: string;
   accountType: string;
   /** Masked account number for display */
   accountNumber: string;
@@ -156,6 +158,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
     id: "barclays-current",
     name: "Barclays Business Current",
     institution: "Barclays",
+    institutionDomain: "barclays.co.uk",
     accountType: "Current account",
     accountNumber: "•••• 4821",
     sortCode: "20-00-00",
@@ -376,6 +379,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
     id: "starling-current",
     name: "Starling Business",
     institution: "Starling Bank",
+    institutionDomain: "starlingbank.com",
     accountType: "Current account",
     accountNumber: "•••• 9173",
     sortCode: "60-83-70",
@@ -468,6 +472,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
     id: "amex-card",
     name: "American Express",
     institution: "American Express",
+    institutionDomain: "americanexpress.com",
     accountType: "Credit card",
     accountNumber: "•••• 1004",
     lastSyncedAt: `${formatDDMMMYY(mockDaysAgo(0))}, 11:58 am`,

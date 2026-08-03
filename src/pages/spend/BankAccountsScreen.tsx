@@ -8,6 +8,7 @@ import {
   type BankAccountDetail,
 } from "../../data/bankAccountsData";
 import BankAccountSummary from "../../components/bank-account/BankAccountSummary";
+import BankInstitutionLogo from "../../components/bank-account/BankInstitutionLogo";
 import BankTransactionTable from "../../components/bank-account/BankTransactionTable";
 import "./bank-accounts.css";
 
@@ -40,15 +41,20 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
   return (
     <div className="bank-accounts-page" aria-label={title}>
       <header className="bank-accounts-page__header">
-        <div className="bank-accounts-page__header-copy">
-          <h1 className="bank-accounts-page__title">{title}</h1>
+        <div className="bank-accounts-page__heading">
           {account ? (
-            <p className="bank-accounts-page__subtitle">
-              Account {account.accountNumber}
-              {account.sortCode ? ` · Sort code ${account.sortCode}` : ""}
-              {` · Last synced ${account.lastSyncedAt}`}
-            </p>
+            <BankInstitutionLogo institutionDomain={account.institutionDomain} />
           ) : null}
+          <div className="bank-accounts-page__header-copy">
+            <h1 className="bank-accounts-page__title">{title}</h1>
+            {account ? (
+              <p className="bank-accounts-page__subtitle">
+                Account {account.accountNumber}
+                {account.sortCode ? ` · Sort code ${account.sortCode}` : ""}
+                {` · Last synced ${account.lastSyncedAt}`}
+              </p>
+            ) : null}
+          </div>
         </div>
         {account ? (
           <div className="bank-accounts-page__header-actions">

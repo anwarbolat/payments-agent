@@ -25,6 +25,36 @@
   margin-bottom: var(--spacing300);
 }
 
+.bank-accounts-page__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing200);
+  min-width: 0;
+}
+
+.bank-accounts-page__institution-logo {
+  display: inline-flex;
+  flex: 0 0 var(--spacing600);
+  width: var(--spacing600);
+  height: var(--spacing600);
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadiusCircle);
+  background: var(--colorsUtilityYang100);
+  color: var(--colorsUtilityYin055);
+}
+
+.bank-accounts-page__institution-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: contain;
+  object-position: center;
+}
+
 .bank-accounts-page__header-copy {
   min-width: 0;
 }
