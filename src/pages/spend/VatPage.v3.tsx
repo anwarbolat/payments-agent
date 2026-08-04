@@ -1,7 +1,8 @@
 import ButtonNext from "carbon-react/lib/components/button/__next__";
+import { AiIconInverse } from "carbon-react/lib/__internal__/ai-icon";
 import Pill from "carbon-react/lib/components/pill";
 import Typography from "carbon-react/lib/components/typography";
-import { IconArrowLeft, IconCircleCheckFilled, IconSparkles } from "@tabler/icons-react";
+import { IconArrowLeft, IconCircleCheckFilled } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import VatAttentionCard from "./VatAttentionCard";
@@ -11,8 +12,8 @@ import VatSubmitSection from "./VatSubmitSection";
 import "./vat-page.css";
 
 /**
- * Shared VAT page shell, available regardless of the selected Business Feed version.
- * The composition remains independent so the VAT experience can evolve on its own.
+ * V3-only VAT page shell.
+ * This deliberately duplicates the Business Feed composition so VAT can evolve independently.
  */
 export default function VatPageV3() {
   return (
@@ -36,9 +37,11 @@ export default function VatPageV3() {
             Q2 · 1 April – 30 June 2026 · due 7 August
           </Typography>
         </div>
-        <ButtonNext variant="default" variantType="subtle" size="small">
+        <ButtonNext variant="gradient" variantType="secondary" size="small">
           <span className="vat-page-v3__action-label">
-            <ShellIcon icon={IconSparkles} size={16} />
+            <span aria-hidden="true">
+              <AiIconInverse />
+            </span>
             Ask Copilot
           </span>
         </ButtonNext>

@@ -10,7 +10,13 @@ export default function VatReturnBreakdown() {
   return (
     <section className="vat-breakdown" aria-labelledby="vat-breakdown-title">
       <header className="vat-breakdown__header">
-        <Typography id="vat-breakdown-title" variant="strong" as="h2" m={0}>
+        <Typography
+          id="vat-breakdown-title"
+          className="vat-breakdown__title"
+          variant="h3"
+          as="h2"
+          m={0}
+        >
           VAT return breakdown
         </Typography>
       </header>

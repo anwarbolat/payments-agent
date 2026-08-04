@@ -1,62 +1,85 @@
 import { useState } from "react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Typography from "carbon-react/lib/components/typography";
-import { IconSparkles } from "@tabler/icons-react";
+import {
+  IconCircleCheckFilled,
+  IconCircleDotted,
+} from "@tabler/icons-react";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import { VAT_REVIEW_ITEMS } from "./vatReturnPageData";
 
 export default function VatAttentionCard() {
   const [reviewedIds, setReviewedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const allItemsReviewed = reviewedIds.size === VAT_REVIEW_ITEMS.length;
 
-  const markReviewed = (itemId: string) => {
-    setReviewedIds((current) => new Set(current).add(itemId));
+  const reviewNextItem = () => {
+    const nextItem = VAT_REVIEW_ITEMS.find((item) => !reviewedIds.has(item.id));
+    if (!nextItem) return;
+
+    setReviewedIds((current) => new Set(current).add(nextItem.id));
   };
 
   return (
-    <section className="vat-attention" aria-labelledby="vat-attention-title">
-      <div className="vat-attention__accent" aria-hidden />
-      <div className="vat-attention__content">
-        <header className="vat-attention__header">
-          <div>
-            <Typography id="vat-attention-title" variant="h2" as="h2" m={0}>
-              Needs your attention
-            </Typography>
-            <Typography variant="small" as="p" m={0}>
-              There are a few things Copilot has prepared for review.
-            </Typography>
-          </div>
-          <span className="vat-attention__powered-by">
-            <ShellIcon icon={IconSparkles} size={20} />
-            Powered by Sage Copilot
-          </span>
-        </header>
-
-        <div className="vat-attention__items">
-          {VAT_REVIEW_ITEMS.map((item) => {
-            const reviewed = reviewedIds.has(item.id);
-            return (
-              <article key={item.id} className="vat-attention__item">
-                <div className="vat-attention__item-copy">
-                  <Typography variant="strong" as="h3" m={0}>
-                    {item.title}
-                  </Typography>
-                  <Typography variant="small" as="p" m={0}>
-                    {item.description}
-                  </Typography>
-                </div>
-                <ButtonNext
-                  variantType="primary"
-                  size="small"
-                  disabled={reviewed}
-                  onClick={() => markReviewed(item.id)}
-                >
-                  {reviewed ? "Reviewed" : "Review"}
-                </ButtonNext>
-              </article>
-            );
-          })}
-        </div>
+    <section className="vat-review-pod" aria-labelledby="vat-review-pod-title">
+      <div className="vat-review-pod__heading">
+        <Typography
+          id="vat-review-pod-title"
+          className="vat-review-pod__title"
+          variant="h3"
+          as="h2"
+          m={0}
+        >
+          Needs your attention
+        </Typography>
+        <Typography className="vat-review-pod__subtitle" variant="small" as="p" m={0}>
+          There are a few things Copilot has prepared for review.
+        </Typography>
       </div>
+
+      <ul className="vat-review-pod__steps">
+        {VAT_REVIEW_ITEMS.map((item) => {
+          const reviewed = reviewedIds.has(item.id);
+
+          return (
+            <li
+              key={item.id}
+              className={`vat-review-pod__step${
+                reviewed ? " vat-review-pod__step--complete" : ""
+              }`}
+            >
+              <ShellIcon
+                icon={reviewed ? IconCircleCheckFilled : IconCircleDotted}
+                size={18}
+                className="vat-review-pod__step-icon"
+              />
+              <span className="vat-review-pod__step-copy">
+                <span className="vat-review-pod__step-title">{item.title}</span>
+                <span className="vat-review-pod__step-description">{item.description}</span>
+              </span>
+              <span className="vat-review-pod__sr-only">
+                {reviewed ? "Reviewed" : "To review"}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+
+      <footer className="vat-review-pod__footer">
+        <Typography className="vat-review-pod__estimate" variant="small" as="p" m={0}>
+          Estimated time to complete: 5 minutes
+        </Typography>
+
+        <div className="vat-review-pod__actions">
+          <ButtonNext
+            variantType="secondary"
+            size="medium"
+            disabled={allItemsReviewed}
+            onClick={reviewNextItem}
+          >
+            {allItemsReviewed ? "Review complete" : "Continue review"}
+          </ButtonNext>
+        </div>
+      </footer>
     </section>
   );
 }

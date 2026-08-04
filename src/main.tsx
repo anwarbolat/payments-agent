@@ -8,6 +8,7 @@ import "./fonts.css";
 import "./index.css";
 import { UIFork } from "uifork";
 import App from "./App";
+import UIForkBusinessFeedRegistration from "./components/uifork/UIForkBusinessFeedRegistration";
 import { dismissSageSplash } from "./utils/dismissSageSplash";
 
 /** Local dev always; deployed previews when VITE_ENABLE_UIFORK=true (.env.production). */
@@ -33,7 +34,12 @@ createRoot(document.getElementById('root')!).render(
     <TokensWrapper>
       <BrowserRouter>
         <App />
-        {showUIFork ? <UIFork /> : null}
+        {showUIFork ? (
+          <>
+            <UIForkBusinessFeedRegistration />
+            <UIFork />
+          </>
+        ) : null}
       </BrowserRouter>
     </TokensWrapper>
   </CarbonProvider>

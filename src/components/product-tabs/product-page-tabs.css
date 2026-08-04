@@ -1,0 +1,74 @@
+.product-page-tabs {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+ * Carbon's tablist clips horizontal overflow to support its scroll buttons.
+ * Keep a 6px internal gutter around the 4px outward focus shadow, then offset
+ * that gutter so the visible tab edge remains aligned with the page content.
+ */
+.product-page-tabs [data-component="tab-list"],
+.product-page-tabs [role="tablist"] {
+  width: calc(100% + var(--spacing150));
+  margin-bottom: 0;
+  margin-inline: var(--spacingNeg075);
+  padding-block: var(--spacing075);
+  padding-inline: var(--spacing075);
+  box-sizing: border-box;
+}
+
+.product-page-tabs [role="tabpanel"] {
+  padding: var(--spacing400) 0 0;
+}
+
+/*
+ * Optional flat underline treatment. The baseline sits inside Carbon's focus
+ * gutter, while the native tab focus ring remains unchanged and unclipped.
+ */
+.product-page-tabs--underline [data-component="tab-list"],
+.product-page-tabs--underline [role="tablist"] {
+  position: relative;
+}
+
+.product-page-tabs--underline [data-component="tab-list"]::before,
+.product-page-tabs--underline [role="tablist"]::before {
+  position: absolute;
+  right: var(--spacing075);
+  bottom: var(--spacing075);
+  left: var(--spacing075);
+  height: var(--borderWidth100);
+  background: var(--colorsUtilityMajor075);
+  content: "";
+}
+
+.product-page-tabs--underline [data-component="tab-list"] > :last-child,
+.product-page-tabs--underline [role="tablist"] > :last-child {
+  height: var(--borderWidth100);
+  background: transparent;
+}
+
+.product-page-tabs--underline [role="tab"] {
+  border: 0;
+  border-radius: var(--borderRadius000);
+  background-color: transparent;
+}
+
+.product-page-tabs--underline [role="tab"][aria-selected="true"] {
+  padding: var(--spacing100) var(--spacing200);
+  border: 0;
+  border-radius: var(--borderRadius000);
+  background-color: transparent;
+}
+
+.product-page-tabs--underline [role="tab"][aria-selected="true"]::after {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  min-width: 0;
+  height: var(--borderWidth400);
+  border-radius: 24px;
+  background-color: var(--colorsUtilityYin100);
+}
