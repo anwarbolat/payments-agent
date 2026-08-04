@@ -12,7 +12,7 @@ import {
 } from "carbon-react/lib/components/flat-table";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Button from "carbon-react/lib/components/button";
-import { FilterableSelect, Option, Select } from "carbon-react/lib/components/select";
+import { FilterableSelect, Option } from "carbon-react/lib/components/select";
 import Tooltip from "carbon-react/lib/components/tooltip";
 import {
   IconArrowsSplit,
@@ -366,21 +366,19 @@ export default function BankTransactionEditorRow({
       ) : (
         <>
           <FlatTableCell>
-            <Select
+            <FilterableSelect
               aria-label={`Contact for ${transaction.description}`}
               size="small"
-              transparent
               value={contact}
               onChange={(event) => {
                 setContact(event.target.value);
                 markChanged();
               }}
             >
-              <Option text="Choose contact" value="" />
               {contactOptions.map((option) => (
                 <Option key={option} text={option} value={option} />
               ))}
-            </Select>
+            </FilterableSelect>
           </FlatTableCell>
           <FlatTableCell>
             <div className="bank-transaction-row__ai-select">
@@ -461,7 +459,6 @@ export default function BankTransactionEditorRow({
                   markChanged();
                 }}
               >
-                <Option text="Choose category" value="" />
                 {categoryOptions.map((option) => (
                   <Option key={option} text={option} value={option} />
                 ))}
@@ -469,21 +466,19 @@ export default function BankTransactionEditorRow({
             </div>
           </FlatTableCell>
           <FlatTableCell>
-            <Select
+            <FilterableSelect
               aria-label={`VAT rate for ${transaction.description}`}
               size="small"
-              transparent
               value={vatRate}
               onChange={(event) => {
                 setVatRate(event.target.value as BankTransactionVatRate);
                 markChanged();
               }}
             >
-              <Option text="Choose rate" value="" />
               {BANK_VAT_RATE_OPTIONS.map((option) => (
                 <Option key={option} text={option} value={option} />
               ))}
-            </Select>
+            </FilterableSelect>
           </FlatTableCell>
         </>
       )}

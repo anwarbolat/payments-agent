@@ -1364,12 +1364,6 @@
   padding-right: 0 !important;
 }
 
-/* Carbon has no selection token — soft info blue keeps highlight light and readable */
-.sage-copilot-chat-composer textarea::selection {
-  background-color: var(--colorsSemanticInfo150);
-  color: var(--colorsUtilityYin090);
-}
-
 .sage-copilot-chat-composer textarea::placeholder {
   color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
 }

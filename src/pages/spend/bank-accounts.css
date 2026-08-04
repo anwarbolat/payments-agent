@@ -603,13 +603,10 @@
 }
 
 .bank-transactions__table [data-component="select"],
-.bank-transactions__table [data-component="simple-select"],
 .bank-transactions__table [data-component="filterable-select"] {
   min-width: calc(var(--spacing800) * 2);
 }
 
-.bank-transactions__table--workflow td:nth-child(n + 6):nth-child(-n + 8)
-  [data-component="simple-select"],
 .bank-transactions__table--workflow td:nth-child(n + 6):nth-child(-n + 8)
   [data-component="filterable-select"],
 .bank-transactions__table--workflow td:nth-child(n + 6):nth-child(-n + 8)
@@ -618,17 +615,16 @@
 }
 
 .bank-transactions__table--workflow
-  .bank-transaction-row__ai-select
+  td:nth-child(n + 6):nth-child(-n + 8)
   [data-component="filterable-select"] {
   margin-bottom: 0;
   max-width: 100%;
 }
 
-/* FilterableSelect needs a real text input for listActionButton; keep it
-   visually aligned with the neighbouring transparent SimpleSelect fields
-   without Carbon’s transparent absolute-position input styles. */
+/* FilterableSelect needs a real text input; keep Contact / Category / VAT
+   flush in the table without Carbon’s bordered absolute-position input styles. */
 .bank-transactions__table--workflow
-  .bank-transaction-row__ai-select
+  td:nth-child(n + 6):nth-child(-n + 8)
   [data-component="filterable-select"]
   [data-role="input-container"] {
   background: transparent;
@@ -636,20 +632,23 @@
   box-shadow: none;
 }
 
+/* Same specificity path + :focus-within so the focus stroke isn’t lost to
+   the flush box-shadow: none above. */
 .bank-transactions__table--workflow
-  .bank-transaction-row__ai-select
+  td:nth-child(n + 6):nth-child(-n + 8)
   [data-component="filterable-select"]
   [data-role="input-container"]:focus-within {
-  box-shadow: none;
-  outline: none;
+  z-index: 2;
+  outline: transparent 3px solid;
+  box-shadow: var(--focus-shadow-default);
 }
 
 .bank-transactions__table--workflow
-  .bank-transaction-row__ai-select
+  td:nth-child(n + 6):nth-child(-n + 8)
   [data-component="filterable-select"]
   [data-element="input"],
 .bank-transactions__table--workflow
-  .bank-transaction-row__ai-select
+  td:nth-child(n + 6):nth-child(-n + 8)
   [data-component="filterable-select"]
   input {
   position: static;
@@ -657,12 +656,27 @@
   min-width: 0;
   overflow: hidden;
   padding-block: 0;
-  padding-inline: var(--spacing400) var(--spacing100);
+  padding-inline: var(--spacing100);
   color: var(--colorsUtilityYin090);
   font-weight: var(--fontWeights400);
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Category: clear the Copilot / user icon — must match the td path above
+   or the shared padding wins and the icon overlaps the text. */
+.bank-transactions__table--workflow
+  td:nth-child(n + 6):nth-child(-n + 8)
+  .bank-transaction-row__ai-select
+  [data-component="filterable-select"]
+  [data-element="input"],
+.bank-transactions__table--workflow
+  td:nth-child(n + 6):nth-child(-n + 8)
+  .bank-transaction-row__ai-select
+  [data-component="filterable-select"]
+  input {
+  padding-inline: var(--spacing400) var(--spacing100);
 }
 
 .bank-transactions__table--posted {
@@ -731,6 +745,8 @@
 
 .bank-transaction-row__ai-select {
   position: relative;
+  /* Let the focus ring paint outside the cell without clipping the icon. */
+  overflow: visible;
 }
 
 .bank-transaction-row__ai-select [data-element="select-list-wrapper"]
@@ -756,7 +772,7 @@
 
 .bank-transaction-row__ai-select-icon {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   top: 50%;
   left: var(--spacing100);
   display: inline-flex;

@@ -30,6 +30,17 @@ body {
   min-height: 100%;
 }
 
+/* ─── Text selection — light transparent Action Major green ─── */
+
+::selection {
+  background-color: color-mix(
+    in srgb,
+    var(--colorsActionMajor500) 22%,
+    transparent
+  );
+  color: var(--colorsUtilityYin090);
+}
+
 /* ─── Global focus ring (matches Carbon's add-focus-styling) ─── */
 
 :focus:not(:where([data-component] *)) {
