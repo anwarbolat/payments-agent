@@ -1,16 +1,9 @@
 /**
- * PROTOTYPE: LogoKit brand marks for merchants and institutions.
+ * PROTOTYPE: Local brand marks for merchants and institutions.
+ * PNGs live in public/logos/ (sourced from LogoKit for offline use).
  * Replace with an approved brand-asset pipeline in production.
  */
-export function getLogoKitUrl(domain: string, size: number) {
-  const token = import.meta.env.VITE_LOGOKIT_TOKEN;
-  if (!token) return null;
-
-  const query = new URLSearchParams({
-    size: String(size),
-    fallback: "404",
-    token,
-  });
-
-  return `https://img.logokit.com/${domain}?${query.toString()}`;
+export function getLogoKitUrl(domain: string, _size?: number) {
+  if (!domain) return null;
+  return `/logos/${domain}.png`;
 }

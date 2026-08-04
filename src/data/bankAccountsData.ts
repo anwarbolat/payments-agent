@@ -26,7 +26,7 @@ export type BankAccountTransaction = {
   description: string;
   merchantName: string;
   merchantType: string;
-  /** Official merchant domain used to resolve a sharp brand mark in the prototype. */
+  /** Domain key for a local logo in public/logos/{domain}.png. */
   merchantDomain?: string;
   /** Intentional fallback for local merchants without an available brand logo. */
   merchantIcon?: "store" | "workspace";
@@ -131,7 +131,7 @@ export type BankAccountDetail = {
   id: string;
   name: string;
   institution: string;
-  /** Official institution domain used to resolve a sharp brand mark in the prototype. */
+  /** Domain key for a local logo in public/logos/{domain}.png. */
   institutionDomain: string;
   accountType: string;
   /** Masked account number for display */

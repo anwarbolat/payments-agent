@@ -10,7 +10,7 @@ type BankInstitutionLogoProps = {
   institutionDomain: string;
 };
 
-/** Fixed bank brand mark for the account header — LogoKit, same API as merchant logos. */
+/** Fixed bank brand mark for the account header — local PNG, same helper as merchant logos. */
 export default function BankInstitutionLogo({ institutionDomain }: BankInstitutionLogoProps) {
   const [logoFailed, setLogoFailed] = useState(false);
   const logoUrl = getLogoKitUrl(institutionDomain, BANK_LOGO_SIZE);
