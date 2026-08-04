@@ -49,10 +49,43 @@ export const ROUTES = {
   carbonComponents: "/carbon-components",
   choicePicker: "/choice-picker",
   chatDrivenActions: "/chat-driven-actions",
-  spend: "/spend",
   spendVendors: PRODUCT_SHELL_ROUTES.suppliers,
   example: (n: 1 | 2 | 3 | 4 | 5) => `/example-page-${n}`,
 } as const;
+
+/**
+ * Map obsolete `/spend/*` bookmarks onto the current IA paths.
+ * Prefer PRODUCT_SHELL_ROUTES for new links — this only covers legacy URLs.
+ */
+const SPEND_LEGACY_REDIRECTS: Record<string, string> = {
+  "/spend": PRODUCT_SHELL_ROUTES.home,
+  "/spend/home": PRODUCT_SHELL_ROUTES.home,
+  "/spend/ask-sage": PRODUCT_SHELL_ROUTES.home,
+  "/spend/business-feed": PRODUCT_SHELL_ROUTES.home,
+  "/spend/manage-spend": PRODUCT_SHELL_ROUTES.home,
+  "/spend/travel": PRODUCT_SHELL_ROUTES.home,
+  "/spend/insights": PRODUCT_SHELL_ROUTES.insights,
+  "/spend/vendors": PRODUCT_SHELL_ROUTES.suppliers,
+  "/spend/bill-pay": PRODUCT_SHELL_ROUTES.bills,
+  "/spend/accounting": PRODUCT_SHELL_ROUTES.reports,
+  "/spend/financial-accounts": PRODUCT_SHELL_ROUTES.banking,
+  "/spend/company": PRODUCT_SHELL_ROUTES.settings,
+  "/spend/business": PRODUCT_SHELL_ROUTES.settings,
+  "/spend/policy": PRODUCT_SHELL_ROUTES.settings,
+  "/spend/settings": PRODUCT_SHELL_ROUTES.settings,
+};
+
+function SpendLegacyRedirect() {
+  const { pathname, search } = useLocation();
+  const mapped = SPEND_LEGACY_REDIRECTS[pathname];
+  if (mapped) {
+    return <Navigate to={`${mapped}${search}`} replace />;
+  }
+
+  // Strip the obsolete `/spend` segment so `/spend/banking` → `/banking`, etc.
+  const nextPath = pathname.replace(/^\/spend/, "") || PRODUCT_SHELL_ROUTES.home;
+  return <Navigate to={`${nextPath}${search}`} replace />;
+}
 
 function isDesignPlaygroundRoute(pathname: string) {
   return (
@@ -149,154 +182,131 @@ export default function App() {
                 }
               />
             </Route>
-            <Route path="spend">
-              <Route index element={<Navigate to={ROUTES.home} replace />} />
-              <Route path="home" element={<Navigate to={ROUTES.home} replace />} />
-              <Route path="business-feed" element={<Navigate to="/" replace />} />
+            <Route
+              path="banking"
+              element={
+                <LazyPage>
+                  <BankAccountsPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="banking/:accountId"
+              element={
+                <LazyPage>
+                  <BankAccountPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="customers"
+              element={
+                <LazyPage>
+                  <SpendPlaceholderPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="invoices/:invoiceId"
+              element={
+                <LazyPage>
+                  <InvoiceDetailPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="invoices"
+              element={
+                <LazyPage>
+                  <InvoicesPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="expenses"
+              element={
+                <LazyPage>
+                  <SpendPlaceholderPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="bills"
+              element={
+                <LazyPage>
+                  <BillsPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="suppliers"
+              element={
+                <LazyPage>
+                  <VendorsPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="employees"
+              element={
+                <LazyPage>
+                  <SpendPlaceholderPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="pay-runs"
+              element={
+                <LazyPage>
+                  <SpendPlaceholderPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="leave"
+              element={
+                <LazyPage>
+                  <SpendPlaceholderPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="pensions"
+              element={
+                <LazyPage>
+                  <SpendPlaceholderPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="reports"
+              element={
+                <LazyPage>
+                  <SpendPlaceholderPage />
+                </LazyPage>
+              }
+            />
+            <Route path="vat">
               <Route
-                path="banking"
+                index
                 element={
                   <LazyPage>
-                    <BankAccountsPage />
+                    <VatOverviewPage />
                   </LazyPage>
                 }
               />
               <Route
-                path="banking/:accountId"
+                path="2026-q2"
                 element={
                   <LazyPage>
-                    <BankAccountPage />
+                    <VatPage />
                   </LazyPage>
                 }
               />
-              <Route
-                path="customers"
-                element={
-                  <LazyPage>
-                    <SpendPlaceholderPage />
-                  </LazyPage>
-                }
-              />
-              <Route
-                path="invoices/:invoiceId"
-                element={
-                  <LazyPage>
-                    <InvoiceDetailPage />
-                  </LazyPage>
-                }
-              />
-              <Route
-                path="invoices"
-                element={
-                  <LazyPage>
-                    <InvoicesPage />
-                  </LazyPage>
-                }
-              />
-              <Route
-                path="expenses"
-                element={
-                  <LazyPage>
-                    <SpendPlaceholderPage />
-                  </LazyPage>
-                }
-              />
-              <Route
-                path="bills"
-                element={
-                  <LazyPage>
-                    <BillsPage />
-                  </LazyPage>
-                }
-              />
-              <Route
-                path="suppliers"
-                element={
-                  <LazyPage>
-                    <VendorsPage />
-                  </LazyPage>
-                }
-              />
-              <Route
-                path="employees"
-                element={
-                  <LazyPage>
-                    <SpendPlaceholderPage />
-                  </LazyPage>
-                }
-              />
-              <Route
-                path="pay-runs"
-                element={
-                  <LazyPage>
-                    <SpendPlaceholderPage />
-                  </LazyPage>
-                }
-              />
-              <Route
-                path="leave"
-                element={
-                  <LazyPage>
-                    <SpendPlaceholderPage />
-                  </LazyPage>
-                }
-              />
-              <Route
-                path="pensions"
-                element={
-                  <LazyPage>
-                    <SpendPlaceholderPage />
-                  </LazyPage>
-                }
-              />
-              <Route
-                path="reports"
-                element={
-                  <LazyPage>
-                    <SpendPlaceholderPage />
-                  </LazyPage>
-                }
-              />
-              <Route path="vat">
-                <Route
-                  index
-                  element={
-                    <LazyPage>
-                      <VatOverviewPage />
-                    </LazyPage>
-                  }
-                />
-                <Route
-                  path="2026-q2"
-                  element={
-                    <LazyPage>
-                      <VatPage />
-                    </LazyPage>
-                  }
-                />
-              </Route>
-              <Route
-                path="settings"
-                element={
-                  <LazyPage>
-                    <SpendPlaceholderPage />
-                  </LazyPage>
-                }
-              />
-              <Route path="ask-sage" element={<Navigate to="/" replace />} />
-              {/* Legacy paths */}
-              <Route path="vendors" element={<Navigate to="../suppliers" replace />} />
-              <Route path="bill-pay" element={<Navigate to="../bills" replace />} />
-              <Route path="insights" element={<Navigate to="/insights" replace />} />
-              <Route path="accounting" element={<Navigate to="../reports" replace />} />
-              <Route path="financial-accounts" element={<Navigate to="../banking" replace />} />
-              <Route path="company" element={<Navigate to="../settings" replace />} />
-              <Route path="business" element={<Navigate to="../settings" replace />} />
-              <Route path="manage-spend" element={<Navigate to={ROUTES.home} replace />} />
-              <Route path="travel" element={<Navigate to={ROUTES.home} replace />} />
-              <Route path="policy" element={<Navigate to="../settings" replace />} />
-              <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
             </Route>
+            {/* Obsolete `/spend/*` URLs → current IA paths */}
+            <Route path="spend/*" element={<SpendLegacyRedirect />} />
+            <Route path="spend" element={<SpendLegacyRedirect />} />
             <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
           </Route>
         </Routes>

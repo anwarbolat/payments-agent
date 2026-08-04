@@ -27,6 +27,11 @@ export default function MerchantIdentity({ transaction, message }: MerchantIdent
     : null;
   const showLogo = Boolean(logoUrl) && !logoFailed;
 
+  // Secondary line mirrors bank remittance / narrative text from Open Banking.
+  const remittanceLine = transaction.sourceAccountName
+    ? `${transaction.description} · ${transaction.sourceAccountName}`
+    : transaction.description;
+
   return (
     <div className="bank-merchant">
       <span className="bank-merchant__logo" aria-hidden="true">
@@ -45,7 +50,7 @@ export default function MerchantIdentity({ transaction, message }: MerchantIdent
       </span>
       <span className="bank-merchant__details">
         <span className="bank-merchant__name">{transaction.merchantName}</span>
-        <span className="bank-merchant__type">{transaction.merchantType}</span>
+        <span className="bank-merchant__type">{remittanceLine}</span>
         {message ? (
           <span className="bank-transaction-row__hint" role="status" aria-live="polite">
             {message}

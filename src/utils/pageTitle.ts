@@ -38,18 +38,18 @@ export function getPageTitle(pathname: string): string {
     return PRODUCT_SHELL_BUSINESS_FEED.label;
   }
 
-  const bankingMatch = pathname.match(/^\/spend\/banking\/([^/]+)$/);
+  const bankingMatch = pathname.match(/^\/banking\/([^/]+)$/);
   if (bankingMatch) {
     const account = getBankAccountById(bankingMatch[1]);
     if (account) return account.name;
   }
 
-  const invoiceDetailMatch = pathname.match(/^\/spend\/invoices\/([^/]+)$/);
+  const invoiceDetailMatch = pathname.match(/^\/invoices\/([^/]+)$/);
   if (invoiceDetailMatch) {
     return `Invoice ${decodeURIComponent(invoiceDetailMatch[1])}`;
   }
 
-  if (pathname === "/spend/vat/2026-q2") {
+  if (pathname === "/vat/2026-q2") {
     return "VAT return";
   }
 
@@ -67,10 +67,6 @@ export function getPageTitle(pathname: string): string {
       const match = group.items.find((item) => item.path === pathname);
       if (match) return match.label;
     }
-    return "Settings";
-  }
-
-  if (pathname === "/spend/settings") {
     return "Settings";
   }
 

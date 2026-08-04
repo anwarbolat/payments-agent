@@ -1,9 +1,18 @@
+import { getCombinedBankAccount } from "../../data/bankAccountsData";
 import BankAccountsScreen from "./BankAccountsScreen";
 
 /**
- * Bank Accounts landing — opened from the Bank Accounts nav item.
- * Uses the shared tabbed shell (To review / Suggested / Complete).
+ * Bank Accounts landing — one stream across every connected account.
+ * Uses the same tabbed shell and transaction workflow as individual accounts
+ * so Match / Create / Post / Undo stay consistent as the prototype evolves.
  */
 export default function BankAccountsPage() {
-  return <BankAccountsScreen title="Bank Accounts" />;
+  const combinedAccount = getCombinedBankAccount();
+
+  return (
+    <BankAccountsScreen
+      title={combinedAccount.name}
+      account={combinedAccount}
+    />
+  );
 }

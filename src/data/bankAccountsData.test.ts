@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   BANK_ACCOUNTS,
+  COMBINED_BANK_ACCOUNT_ID,
   getBankCategoryConfidence,
   getBankInvoiceReference,
+  getCombinedBankAccount,
   postBankTransaction,
   undoPostedBankTransaction,
 } from "./bankAccountsData";
@@ -36,7 +38,7 @@ describe("postBankTransaction", () => {
     )!;
     const savedValues = {
       defaultProcessingMode: "create" as const,
-      contact: "M&S Foodhall Battersea",
+      contact: "M&S",
       category: "Bank transfer",
       vatRate: "No VAT" as const,
     };
@@ -78,6 +80,52 @@ describe("getBankInvoiceReference", () => {
       expect(getBankInvoiceReference(transaction)).toMatch(/^SI-\d{4}$/);
       expect(getBankInvoiceReference(transaction)).toBe(getBankInvoiceReference(transaction));
     });
+  });
+});
+
+describe("getCombinedBankAccount", () => {
+  it("merges every connected feed into one stream with summed balances", () => {
+    const combined = getCombinedBankAccount();
+    const expectedBalance = BANK_ACCOUNTS.reduce(
+      (total, account) => total + account.balance,
+      0,
+    );
+    const expectedPending = BANK_ACCOUNTS.flatMap((account) => account.transactions)
+      .filter((transaction) => transaction.status === "unprocessed")
+      .length;
+    const expectedTransactionCount = BANK_ACCOUNTS.reduce(
+      (total, account) => total + account.transactions.length,
+      0,
+    );
+
+    expect(combined.id).toBe(COMBINED_BANK_ACCOUNT_ID);
+    expect(combined.connectedAccountCount).toBe(BANK_ACCOUNTS.length);
+    expect(combined.balance).toBeCloseTo(expectedBalance, 2);
+    expect(combined.transactionCount).toBe(expectedPending);
+    expect(combined.transactions).toHaveLength(expectedTransactionCount);
+    expect(combined.transactions.every((transaction) => transaction.sourceAccountName)).toBe(true);
+    expect(combined.balanceHistory).toHaveLength(7);
+    expect(combined.balanceHistory.at(-1)?.balance).toBeCloseTo(expectedBalance, 2);
+  });
+
+  it("supports the same post and undo workflow as a single account", () => {
+    const combined = getCombinedBankAccount();
+    const pendingTransaction = combined.transactions.find(
+      (transaction) => transaction.status === "unprocessed",
+    )!;
+
+    const posted = postBankTransaction(combined.transactions, pendingTransaction.id, {
+      defaultProcessingMode: "create",
+      contact: "Octopus Energy",
+      category: "Utilities",
+      vatRate: "Standard 20%",
+    });
+    const restored = undoPostedBankTransaction(posted, pendingTransaction.id);
+
+    expect(posted.find((transaction) => transaction.id === pendingTransaction.id)?.status)
+      .toBe("matched");
+    expect(restored.find((transaction) => transaction.id === pendingTransaction.id)?.status)
+      .toBe("unprocessed");
   });
 });
 

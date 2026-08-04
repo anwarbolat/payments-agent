@@ -13,8 +13,8 @@ Exploring
 Kyle Mayne — 22 Jul 2026
 
 ## How to find it
-- List: `/spend/invoices` (Sales → Invoices)
-- Detail (wired draft): `/spend/invoices/SI-2851` — open from **Drafts** → SI-2851 (Greenwich Deli Co)
+- List: `/invoices` (Sales → Invoices)
+- Detail (wired draft): `/invoices/SI-2851` — open from **Drafts** → SI-2851 (Greenwich Deli Co)
 
 ## Key decisions
 - Tabs filter by status rather than one combined table with status pills.

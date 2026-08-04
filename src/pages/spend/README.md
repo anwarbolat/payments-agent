@@ -18,17 +18,20 @@ Design playground — Jul 2026
 
 ## How to find it
 
-Route prefix: `/spend` for product areas (home is at `/`)
+Routes mirror the sidebar IA (no obsolete `/spend` prefix):
 Default landing: `/` (Business feed)
 Setup guide: `/setup-guide` (sidebar card above nav groups)
 Insights: `/insights` (sidebar **Insights**)
 Pulse: `/pulse` (sidebar **Pulse**)
 Business feed / Copilot: `/` (sidebar **Home** in v2, **Business feed** in v1; legacy `/business-feed` redirects)
 
-Bills: `/spend/bills` (sidebar **Expenses → Bills**)  
-VAT: `/spend/vat` (sidebar **Reports → VAT**); V3 return detail: `/spend/vat/2026-q2`
-Payroll: `/spend/employees`, `/spend/pay-runs`, `/spend/leave`, `/spend/pensions` (sidebar **Payroll**)
-Bank accounts: `/spend/banking` (landing) and `/spend/banking/:accountId` (account detail from the submenu)
+Bills: `/bills` (sidebar **Expenses → Bills**)  
+VAT: `/vat` (sidebar **Reports → VAT**); V3 return detail: `/vat/2026-q2`
+Payroll: `/employees`, `/pay-runs`, `/leave`, `/pensions` (sidebar **Payroll**)
+Bank accounts: `/banking` (combined stream across all connected accounts) and `/banking/:accountId` (single-account detail from the submenu)
+Invoices: `/invoices` and `/invoices/:invoiceId` (sidebar **Sales → Invoices**)
+
+Old `/spend/*` bookmarks redirect to the matching IA path.
 
 ## Information architecture
 
@@ -55,10 +58,11 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 - File upload on Bills is local-only (no OCR / draft creation).
 - Business feed is a standard main-nav page (same sidebar and header as other areas); chat opens when you send a prompt or pick a task.
 - The bank review conversation is anchored to a fixed review date (19th of the current month) so the “direct debit is four days late” story always holds; a real feed would use the bank's as-at timestamp. Rules, mandate checks and manual payments are described but not created.
-- `/spend` URL prefix not renamed.
 
 ## Change log
 
+- 2026-08-04 — Removed the obsolete `/spend` URL prefix so product routes match the sidebar IA (`/banking`, `/invoices`, `/bills`, `/vat`, etc.). Legacy `/spend/*` bookmarks redirect to the new paths.
+- 2026-08-04 — Bank Accounts landing (`/banking`) now merges Barclays, Starling, and American Express into one transaction stream via the same `BankAccountsScreen` used by individual accounts, so Pending / Posted / Match / Create / Post / Undo stay consistent as the prototype evolves. Combined header shows stacked institution logos; merchant rows include the source account name.
 - 2026-08-03 — Unified pending-row commitment actions under a compact Post split button, moved matched-invoice View and Undo actions into its contextual menu, and added the same reduced-motion-safe sliding selection surface to the Match / Create control used by the account status switcher.
 - 2026-08-03 — Replaced the bank transaction status tabs with a compact Pending / Posted / Excluded segmented control while preserving the three table views and their existing workflows.
 - 2026-08-03 — Simplified the transaction processing choice to Match or Create, removing Transfer from the toggle, saved state model, Posted view, and table heading.

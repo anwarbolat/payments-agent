@@ -17,7 +17,7 @@ import "./vat-page.css";
 export default function VatPageV3() {
   return (
     <div className="product-shell-page vat-page-v3">
-      <Link to="/spend/vat" className="vat-page-v3__back-link">
+      <Link to="/vat" className="vat-page-v3__back-link">
         <ShellIcon icon={IconArrowLeft} size={13} />
         Back to overview
       </Link>

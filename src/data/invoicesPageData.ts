@@ -84,7 +84,7 @@ export const INVOICE_LIST: InvoiceListItem[] = [
     totalGbp: 312.0,
     outstandingGbp: 0,
     status: "drafts",
-    detailPath: "/spend/invoices/SI-2851",
+    detailPath: "/invoices/SI-2851",
   },
   {
     id: "draft-2",

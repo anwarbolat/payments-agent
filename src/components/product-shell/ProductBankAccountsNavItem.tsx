@@ -13,14 +13,14 @@ type ProductBankAccountsNavItemProps = {
 };
 
 function accountIdFromPath(pathname: string) {
-  const match = pathname.match(/^\/spend\/banking\/([^/]+)/);
+  const match = pathname.match(/^\/banking\/([^/]+)/);
   return match?.[1];
 }
 
 /**
  * Bank Accounts nav control — expands connected accounts directly
  * beneath the trigger. Clicking the parent opens the submenu and the
- * Bank Accounts landing page; choosing an account opens its detail screen.
+ * combined all-accounts stream; choosing an account opens its detail screen.
  */
 export default function ProductBankAccountsNavItem({
   item,
@@ -30,7 +30,7 @@ export default function ProductBankAccountsNavItem({
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const bankingPath = item.path ?? PRODUCT_SHELL_ROUTES.banking;
-  const isBankingRoute = pathname.startsWith("/spend/banking");
+  const isBankingRoute = pathname.startsWith("/banking");
   const activeAccountId = accountIdFromPath(pathname);
   const [isOpen, setIsOpen] = useState(isBankingRoute);
 
@@ -57,7 +57,7 @@ export default function ProductBankAccountsNavItem({
         disabled={disabled}
         onClick={() => {
           if (disabled) return;
-          // Open the account list and show the Bank Accounts landing page.
+          // Open the account list and show the combined all-accounts stream.
           setIsOpen(true);
           navigate(bankingPath);
         }}

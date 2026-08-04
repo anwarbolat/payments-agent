@@ -62,7 +62,7 @@ export default function InvoicesPage() {
     if (!isInvoiceTabId(tabId)) return;
     setActiveTab(tabId);
     setPage(1);
-    navigate(`/spend/invoices?tab=${tabId}`, { replace: true });
+    navigate(`/invoices?tab=${tabId}`, { replace: true });
   };
 
   return (

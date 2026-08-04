@@ -16,7 +16,7 @@ export default function VatOverviewPageV3() {
           VAT returns
         </Typography>
 
-        <Link to="/spend/vat/2026-q2" className="vat-overview-v3__return-row">
+        <Link to="/vat/2026-q2" className="vat-overview-v3__return-row">
           <span className="vat-overview-v3__return-copy">
             <span className="vat-overview-v3__return-title">Q2 2026</span>
             <span className="vat-overview-v3__return-period">1 April – 30 June 2026</span>

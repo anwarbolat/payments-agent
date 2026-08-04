@@ -15,5 +15,6 @@ export default function BankAccountPage() {
     return <Navigate to={PRODUCT_SHELL_ROUTES.banking} replace />;
   }
 
+  // Same screen as the all-accounts landing — only the account payload differs.
   return <BankAccountsScreen title={account.name} account={account} />;
 }

@@ -18,9 +18,23 @@ type BankAccountsScreenProps = {
   account?: BankAccountDetail;
 };
 
+function accountSubtitle(account: BankAccountDetail) {
+  if (account.connectedAccountCount && account.connectedAccountCount > 1) {
+    return `${account.connectedAccountCount} connected accounts · Last synced ${account.lastSyncedAt}`;
+  }
+
+  return [
+    account.accountNumber ? `Account ${account.accountNumber}` : null,
+    account.sortCode ? `Sort code ${account.sortCode}` : null,
+    `Last synced ${account.lastSyncedAt}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 /**
- * Shared Bank Accounts chrome. Account detail routes add the wireframe summary
- * and transaction workflow; the Bank Accounts landing page stays lightweight.
+ * Shared Bank Accounts chrome. Landing and account-detail routes both pass a
+ * BankAccountDetail so tabs, summary, and transaction actions stay identical.
  */
 export default function BankAccountsScreen({ title, account }: BankAccountsScreenProps) {
   const [activeTab, setActiveTab] = useState<BankAccountTabId>("pending");
@@ -38,20 +52,24 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
   const activeSection = BANK_ACCOUNT_TABS.find((tab) => tab.id === activeTab)
     ?? BANK_ACCOUNT_TABS[0];
 
+  const institutionDomains = account?.institutionDomains?.length
+    ? account.institutionDomains
+    : account?.institutionDomain
+      ? [account.institutionDomain]
+      : [];
+
   return (
     <div className="bank-accounts-page" aria-label={title}>
       <header className="bank-accounts-page__header">
         <div className="bank-accounts-page__heading">
-          {account ? (
-            <BankInstitutionLogo institutionDomain={account.institutionDomain} />
+          {institutionDomains.length ? (
+            <BankInstitutionLogo institutionDomains={institutionDomains} />
           ) : null}
           <div className="bank-accounts-page__header-copy">
             <h1 className="bank-accounts-page__title">{title}</h1>
             {account ? (
               <p className="bank-accounts-page__subtitle">
-                Account {account.accountNumber}
-                {account.sortCode ? ` · Sort code ${account.sortCode}` : ""}
-                {` · Last synced ${account.lastSyncedAt}`}
+                {accountSubtitle(account)}
               </p>
             ) : null}
           </div>

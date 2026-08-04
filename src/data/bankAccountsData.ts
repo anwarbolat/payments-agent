@@ -39,6 +39,11 @@ export type BankAccountTransaction = {
   contact?: string;
   vatRate?: BankTransactionVatRate;
   attachmentCount?: number;
+  /**
+   * Set on the combined all-accounts stream so reviewers can see which
+   * connected account a transaction came from. Single-account views omit this.
+   */
+  sourceAccountName?: string;
 };
 
 export type BankTransactionPostUpdates = Pick<
@@ -49,7 +54,7 @@ export type BankTransactionPostUpdates = Pick<
 export type BankTransactionVatRate = "Standard 20%" | "Reduced 5%" | "Zero 0%" | "No VAT";
 
 export const BANK_CONTACT_OPTIONS = [
-  "M&S Foodhall Battersea",
+  "M&S",
   "Octopus Energy",
   "Canny Cakes Ltd",
   "Booker Wholesale",
@@ -133,8 +138,13 @@ export type BankAccountDetail = {
   institution: string;
   /** Domain key for a local logo in public/logos/{domain}.png. */
   institutionDomain: string;
+  /**
+   * When more than one domain is present (all-accounts stream), the header
+   * shows a stacked set of institution logos instead of a single mark.
+   */
+  institutionDomains?: string[];
   accountType: string;
-  /** Masked account number for display */
+  /** Masked account number for display — empty on the combined stream. */
   accountNumber: string;
   sortCode?: string;
   lastSyncedAt: string;
@@ -146,7 +156,36 @@ export type BankAccountDetail = {
   balanceHistory: { date: string; balance: number }[];
   path: string;
   transactions: BankAccountTransaction[];
+  /** Connected accounts represented in a combined stream. */
+  connectedAccountCount?: number;
 };
+
+/** Route id for the Bank Accounts landing page that merges every feed. */
+export const COMBINED_BANK_ACCOUNT_ID = "all-accounts";
+
+const BANK_DATE_MONTHS: Record<string, number> = {
+  Jan: 0,
+  Feb: 1,
+  Mar: 2,
+  Apr: 3,
+  May: 4,
+  Jun: 5,
+  Jul: 6,
+  Aug: 7,
+  Sep: 8,
+  Oct: 9,
+  Nov: 10,
+  Dec: 11,
+};
+
+/** Parse display dates like `04 Aug 26` so the combined stream can sort newest first. */
+function bankTransactionDateValue(dateLabel: string) {
+  const [dayLabel, monthLabel, yearLabel] = dateLabel.split(" ");
+  const month = BANK_DATE_MONTHS[monthLabel];
+  if (month === undefined) return 0;
+  const year = 2000 + Number(yearLabel);
+  return new Date(year, month, Number(dayLabel)).getTime();
+}
 
 function gbp(amount: number) {
   return amount;
@@ -175,13 +214,13 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       { date: formatDDMMMYY(mockDaysAgo(1)), balance: gbp(18295.2) },
       { date: formatDDMMMYY(mockDaysAgo(0)), balance: gbp(18420.6) },
     ],
-    path: "/spend/banking/barclays-current",
+    path: "/banking/barclays-current",
     transactions: [
       {
         id: "bar-1",
         date: formatDDMMMYY(mockDaysAgo(0)),
-        description: "Card payment — M&S Foodhall Battersea",
-        merchantName: "M&S Foodhall Battersea",
+        description: "Card payment",
+        merchantName: "M&S",
         merchantType: "Groceries",
         merchantDomain: "marksandspencer.com",
         amount: -86.42,
@@ -189,14 +228,14 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
         defaultProcessingMode: "create",
         category: "Staff welfare",
         matchingStatus: "Full match",
-        contact: "M&S Foodhall Battersea",
+        contact: "M&S",
         vatRate: "Standard 20%",
         attachmentCount: 1,
       },
       {
         id: "bar-2",
         date: formatDDMMMYY(mockDaysAgo(0)),
-        description: "Direct debit — Octopus Energy",
+        description: "Direct debit",
         merchantName: "Octopus Energy",
         merchantType: "Utilities",
         merchantDomain: "octopus.energy",
@@ -211,7 +250,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       {
         id: "bar-3",
         date: formatDDMMMYY(mockDaysAgo(1)),
-        description: "Faster payment from Canny Cakes Ltd",
+        description: "Faster payment",
         merchantName: "Canny Cakes Ltd",
         merchantType: "Customer payment",
         merchantIcon: "store",
@@ -226,7 +265,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       {
         id: "bar-4",
         date: formatDDMMMYY(mockDaysAgo(1)),
-        description: "Card payment — IKEA Business",
+        description: "Card payment",
         merchantName: "IKEA Business",
         merchantType: "Bakery display supplies",
         merchantDomain: "ikea.com",
@@ -241,7 +280,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       {
         id: "bar-5",
         date: formatDDMMMYY(mockDaysAgo(2)),
-        description: "Standing order — Rent unit 4",
+        description: "Standing order",
         merchantName: "Battersea Workspace",
         merchantType: "Rent and property",
         merchantIcon: "workspace",
@@ -254,7 +293,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       {
         id: "bar-6",
         date: formatDDMMMYY(mockDaysAgo(2)),
-        description: "Card payment — Shell Fuel",
+        description: "Card payment",
         merchantName: "Shell Fuel",
         merchantType: "Fuel",
         merchantDomain: "shell.com",
@@ -268,7 +307,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       {
         id: "bar-7",
         date: formatDDMMMYY(mockDaysAgo(3)),
-        description: "Faster payment — Booker Wholesale",
+        description: "Faster payment",
         merchantName: "Booker Wholesale",
         merchantType: "Wholesale supplies",
         merchantDomain: "booker.co.uk",
@@ -283,7 +322,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       {
         id: "bar-8",
         date: formatDDMMMYY(mockDaysAgo(3)),
-        description: "Card payment — Just Eat",
+        description: "Card payment",
         merchantName: "Just Eat",
         merchantType: "Restaurants",
         merchantDomain: "just-eat.co.uk",
@@ -296,7 +335,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       {
         id: "bar-9",
         date: formatDDMMMYY(mockDaysAgo(4)),
-        description: "Direct debit — Sage Business Cloud",
+        description: "Direct debit",
         merchantName: "Sage Business Cloud",
         merchantType: "SaaS / Software",
         merchantDomain: "sage.com",
@@ -311,7 +350,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       {
         id: "bar-10",
         date: formatDDMMMYY(mockDaysAgo(4)),
-        description: "Card payment — Amazon Business",
+        description: "Card payment",
         merchantName: "Amazon Business",
         merchantType: "Office supplies",
         merchantDomain: "amazon.co.uk",
@@ -326,7 +365,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       {
         id: "bar-11",
         date: formatDDMMMYY(mockDaysAgo(5)),
-        description: "Faster payment from Harvest Kitchen",
+        description: "Faster payment",
         merchantName: "Harvest Kitchen",
         merchantType: "Customer payment",
         amount: 890.0,
@@ -339,7 +378,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       {
         id: "bar-12",
         date: formatDDMMMYY(mockDaysAgo(5)),
-        description: "Card payment — Costa Coffee",
+        description: "Card payment",
         merchantName: "Costa Coffee",
         merchantType: "Restaurants",
         merchantDomain: "costa.co.uk",
@@ -352,7 +391,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       {
         id: "bar-13",
         date: formatDDMMMYY(mockDaysAgo(6)),
-        description: "Salary transfer — Harper Stone",
+        description: "Salary transfer",
         merchantName: "Harper Stone",
         merchantType: "Payroll",
         amount: -3200.0,
@@ -364,7 +403,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       {
         id: "bar-14",
         date: formatDDMMMYY(mockDaysAgo(7)),
-        description: "Faster payment from Borough Market stall",
+        description: "Faster payment",
         merchantName: "Borough Market Stall",
         merchantType: "Customer payment",
         amount: 1240.5,
@@ -396,12 +435,12 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       { date: formatDDMMMYY(mockDaysAgo(1)), balance: gbp(3302.22) },
       { date: formatDDMMMYY(mockDaysAgo(0)), balance: gbp(3264.18) },
     ],
-    path: "/spend/banking/starling-current",
+    path: "/banking/starling-current",
     transactions: [
       {
         id: "star-1",
         date: formatDDMMMYY(mockDaysAgo(0)),
-        description: "Card payment — Uber Eats",
+        description: "Card payment",
         merchantName: "Uber Eats",
         merchantType: "Restaurants",
         merchantDomain: "ubereats.com",
@@ -414,7 +453,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       {
         id: "star-2",
         date: formatDDMMMYY(mockDaysAgo(1)),
-        description: "Faster payment — Packaging Hub Ltd",
+        description: "Faster payment",
         merchantName: "Packaging Hub Ltd",
         merchantType: "Packaging supplies",
         amount: -188.4,
@@ -442,7 +481,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       {
         id: "star-4",
         date: formatDDMMMYY(mockDaysAgo(3)),
-        description: "Card payment — Apple App Store",
+        description: "Card payment",
         merchantName: "Apple App Store",
         merchantType: "SaaS / Software",
         merchantDomain: "apple.com",
@@ -488,12 +527,12 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       { date: formatDDMMMYY(mockDaysAgo(1)), balance: gbp(-1062.72) },
       { date: formatDDMMMYY(mockDaysAgo(0)), balance: gbp(-1248.72) },
     ],
-    path: "/spend/banking/amex-card",
+    path: "/banking/amex-card",
     transactions: [
       {
         id: "amex-1",
         date: formatDDMMMYY(mockDaysAgo(1)),
-        description: "Card payment — Hotel Booking.com",
+        description: "Card payment",
         merchantName: "Booking.com",
         merchantType: "Travel",
         merchantDomain: "booking.com",
@@ -508,7 +547,7 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
       {
         id: "amex-2",
         date: formatDDMMMYY(mockDaysAgo(9)),
-        description: "Card payment — Dell Technologies",
+        description: "Card payment",
         merchantName: "Dell Technologies",
         merchantType: "Computer equipment",
         merchantDomain: "dell.com",
@@ -526,7 +565,63 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
 
 export function getBankAccountById(id: string | undefined) {
   if (!id) return undefined;
+  if (id === COMBINED_BANK_ACCOUNT_ID) return getCombinedBankAccount();
   return BANK_ACCOUNTS.find((account) => account.id === id);
+}
+
+/**
+ * Builds one BankAccountDetail that merges every connected feed.
+ * The landing page and single-account pages both pass this shape into
+ * BankAccountsScreen, so Pending / Posted / Match / Create stay identical.
+ */
+export function getCombinedBankAccount(
+  accounts: BankAccountDetail[] = BANK_ACCOUNTS,
+): BankAccountDetail {
+  const transactions = accounts
+    .flatMap((account) =>
+      account.transactions.map((transaction) => ({
+        ...transaction,
+        sourceAccountName: account.name,
+      })),
+    )
+    .sort((left, right) => {
+      const dateDelta = bankTransactionDateValue(right.date) - bankTransactionDateValue(left.date);
+      if (dateDelta !== 0) return dateDelta;
+      return left.id.localeCompare(right.id);
+    });
+
+  const balanceHistory = (accounts[0]?.balanceHistory ?? []).map((point, index) => ({
+    date: point.date,
+    balance: accounts.reduce(
+      (total, account) => total + (account.balanceHistory[index]?.balance ?? 0),
+      0,
+    ),
+  }));
+
+  const unprocessedCount = transactions.filter(
+    (transaction) => transaction.status === "unprocessed",
+  ).length;
+
+  // Prefer the freshest sync stamp — seeded data lists the most recent account first.
+  const lastSyncedAt = accounts[0]?.lastSyncedAt ?? formatDDMMMYY(mockDaysAgo(0));
+
+  return {
+    id: COMBINED_BANK_ACCOUNT_ID,
+    name: "Bank Accounts",
+    institution: "All accounts",
+    institutionDomain: accounts[0]?.institutionDomain ?? "",
+    institutionDomains: accounts.map((account) => account.institutionDomain),
+    accountType: "All accounts",
+    accountNumber: "",
+    lastSyncedAt,
+    balance: accounts.reduce((total, account) => total + account.balance, 0),
+    currency: "GBP",
+    transactionCount: unprocessedCount,
+    balanceHistory,
+    path: "/banking",
+    transactions,
+    connectedAccountCount: accounts.length,
+  };
 }
 
 export function postBankTransaction(

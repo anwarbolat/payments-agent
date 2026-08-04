@@ -32,6 +32,20 @@
   min-width: 0;
 }
 
+.bank-accounts-page__institution-logo-stack {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.bank-accounts-page__institution-logo-stack .bank-accounts-page__institution-logo {
+  margin-left: calc(var(--spacing200) * -1);
+}
+
+.bank-accounts-page__institution-logo-stack .bank-accounts-page__institution-logo:first-child {
+  margin-left: 0;
+}
+
 .bank-accounts-page__institution-logo {
   display: inline-flex;
   flex: 0 0 var(--spacing600);
@@ -44,6 +58,7 @@
   border-radius: var(--borderRadiusCircle);
   background: var(--colorsUtilityYang100);
   color: var(--colorsUtilityYin055);
+  box-shadow: 0 0 0 var(--borderWidth100) var(--colorsUtilityYang100);
 }
 
 .bank-accounts-page__institution-logo img {
@@ -468,7 +483,7 @@
 .bank-transactions__table--workflow {
   --bank-workflow-selection-width: var(--spacing600);
   --bank-workflow-merchant-min-width: calc(var(--spacing800) * 3);
-  --bank-workflow-amount-width: calc(var(--spacing800) + var(--spacing200));
+  --bank-workflow-amount-width: calc(var(--spacing800) + var(--spacing200) + var(--spacing400));
   --bank-workflow-date-width: calc(var(--spacing800) + var(--spacing600));
   --bank-workflow-mode-width: calc(var(--spacing800) * 2 + var(--spacing400));
   --bank-workflow-contact-width: calc(var(--spacing800) * 3);
@@ -523,6 +538,7 @@
 .bank-transactions__table--workflow td:nth-child(3) {
   width: var(--bank-workflow-amount-width);
   white-space: nowrap;
+  text-align: right;
 }
 
 .bank-transactions__table--workflow th:nth-child(4),
@@ -569,6 +585,13 @@
   white-space: nowrap;
 }
 
+.bank-transaction-row__amount {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: right;
+}
+
 .bank-transactions__table [data-component="select"],
 .bank-transactions__table [data-component="simple-select"] {
   min-width: calc(var(--spacing800) * 2);
@@ -595,6 +618,7 @@
 .bank-transactions__table--posted td:nth-child(2) {
   width: var(--bank-workflow-amount-width);
   white-space: nowrap;
+  text-align: right;
 }
 
 .bank-transactions__table--posted th:nth-child(3),

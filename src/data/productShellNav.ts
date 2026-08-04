@@ -137,13 +137,13 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
       {
         id: "invoices",
         label: "Invoices",
-        path: "/spend/invoices",
+        path: "/invoices",
         icon: IconFileText,
       },
       {
         id: "customers",
         label: "Customers",
-        path: "/spend/customers",
+        path: "/customers",
         icon: IconUsers,
       },
     ],
@@ -155,19 +155,19 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
       {
         id: "expenses",
         label: "Expenses",
-        path: "/spend/expenses",
+        path: "/expenses",
         icon: IconReceipt,
       },
       {
         id: "bills",
         label: "Bills",
-        path: "/spend/bills",
+        path: "/bills",
         icon: IconClipboardList,
       },
       {
         id: "suppliers",
         label: "Suppliers",
-        path: "/spend/suppliers",
+        path: "/suppliers",
         icon: IconBuildingStore,
       },
     ],
@@ -179,7 +179,7 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
       {
         id: "accounts",
         label: "Bank Accounts",
-        path: "/spend/banking",
+        path: "/banking",
         icon: IconBuildingBank,
         opensSubmenu: true,
       },
@@ -192,25 +192,25 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
       {
         id: "pay-runs",
         label: "Pay runs",
-        path: "/spend/pay-runs",
+        path: "/pay-runs",
         icon: IconCashBanknote,
       },
       {
         id: "leave",
         label: "Leave",
-        path: "/spend/leave",
+        path: "/leave",
         icon: IconCalendarEvent,
       },
       {
         id: "pensions",
         label: "Pensions",
-        path: "/spend/pensions",
+        path: "/pensions",
         icon: IconPigMoney,
       },
       {
         id: "employees",
         label: "Employees",
-        path: "/spend/employees",
+        path: "/employees",
         icon: IconAddressBook,
       },
     ],
@@ -222,13 +222,13 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
       {
         id: "reporting",
         label: "Reporting",
-        path: "/spend/reports",
+        path: "/reports",
         icon: IconChartBar,
       },
       {
         id: "vat",
         label: "VAT",
-        path: "/spend/vat",
+        path: "/vat",
         icon: IconPercentage,
       },
     ],
@@ -341,6 +341,10 @@ export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
   },
 ];
 
+/**
+ * Product routes mirror the sidebar IA (Sales, Expenses, Banking, Payroll, Reports).
+ * No `/spend` prefix — that was a leftover from an earlier product framing.
+ */
 export const PRODUCT_SHELL_ROUTES = {
   root: "/",
   home: "/",
@@ -349,27 +353,27 @@ export const PRODUCT_SHELL_ROUTES = {
   businessFeed: "/",
   insights: "/insights",
   pulse: "/pulse",
-  banking: "/spend/banking",
-  customers: "/spend/customers",
-  invoices: "/spend/invoices",
-  expenses: "/spend/expenses",
-  bills: "/spend/bills",
-  suppliers: "/spend/suppliers",
+  banking: "/banking",
+  customers: "/customers",
+  invoices: "/invoices",
+  expenses: "/expenses",
+  bills: "/bills",
+  suppliers: "/suppliers",
   /** @deprecated Use suppliers — kept for GlobalNav / old links. */
-  vendors: "/spend/suppliers",
-  employees: "/spend/employees",
-  payRuns: "/spend/pay-runs",
-  leave: "/spend/leave",
-  pensions: "/spend/pensions",
-  reports: "/spend/reports",
-  vat: "/spend/vat",
-  settings: "/spend/settings",
+  vendors: "/suppliers",
+  employees: "/employees",
+  payRuns: "/pay-runs",
+  leave: "/leave",
+  pensions: "/pensions",
+  reports: "/reports",
+  vat: "/vat",
   /** Account & settings drill-down (from the org menu). */
+  settings: "/settings",
   accountSettings: "/settings",
   /** Connected services (Gmail, banks, HMRC, etc.). */
   connections: "/settings/connections",
   /** @deprecated Use settings. */
-  business: "/spend/settings",
+  business: "/settings",
   /** @deprecated Use businessFeed — kept for legacy links. */
   askSage: "/",
   /** @deprecated Use businessFeed — kept for legacy links. */
