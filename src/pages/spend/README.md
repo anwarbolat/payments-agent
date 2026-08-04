@@ -61,6 +61,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-08-04 — Seeded 50 bakery-themed Posted transactions across Barclays, Starling, and Amex (wholesale, marketplace payouts, utilities, equipment), and bundled matching LogoKit brand marks into `public/logos/`.
 - 2026-08-04 — Removed the obsolete `/spend` URL prefix so product routes match the sidebar IA (`/banking`, `/invoices`, `/bills`, `/vat`, etc.). Legacy `/spend/*` bookmarks redirect to the new paths.
 - 2026-08-04 — Bank Accounts landing (`/banking`) now merges Barclays, Starling, and American Express into one transaction stream via the same `BankAccountsScreen` used by individual accounts, so Pending / Posted / Match / Create / Post / Undo stay consistent as the prototype evolves. Combined header shows stacked institution logos; merchant rows include the source account name.
 - 2026-08-03 — Unified pending-row commitment actions under a compact Post split button, moved matched-invoice View and Undo actions into its contextual menu, and added the same reduced-motion-safe sliding selection surface to the Match / Create control used by the account status switcher.

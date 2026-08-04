@@ -1,6 +1,7 @@
 // MOCK DATA — replace with real API responses
 
 import { formatDDMMMYY, mockDaysAgo } from "../utils/mockDates";
+import { BANK_POSTED_SEED_BY_ACCOUNT } from "./bankAccountsPostedSeed";
 
 /** Tabs on Bank Accounts — transaction review workflow. */
 export const BANK_ACCOUNT_TABS = [
@@ -58,12 +59,48 @@ export const BANK_CONTACT_OPTIONS = [
   "Octopus Energy",
   "Canny Cakes Ltd",
   "Booker Wholesale",
-  "Booker Wholesale",
   "Sage Business Cloud",
   "Amazon Business",
   "Harvest Kitchen",
   "Packaging Hub Ltd",
   "American Express",
+  "Tesco",
+  "Sainsbury's",
+  "Waitrose",
+  "Aldi",
+  "Lidl",
+  "Morrisons",
+  "ASDA",
+  "Brakes",
+  "Costco",
+  "Nisbets",
+  "Bakery Bits",
+  "Deliveroo",
+  "Just Eat",
+  "Uber Eats",
+  "SumUp",
+  "Stripe",
+  "Square",
+  "GoCardless",
+  "PayPal",
+  "Thames Water",
+  "British Gas",
+  "BT Business",
+  "EE Business",
+  "Hiscox",
+  "Simply Business",
+  "Nest Pensions",
+  "HMRC",
+  "Royal Mail",
+  "Post Office",
+  "Shell Fuel",
+  "BP Fuel",
+  "TfL",
+  "Screwfix",
+  "Toolstation",
+  "Viking",
+  "Lakeland",
+  "Costa Coffee",
 ] as const;
 
 export const BANK_CATEGORY_OPTIONS = [
@@ -75,6 +112,7 @@ export const BANK_CATEGORY_OPTIONS = [
   "Travel",
   "Travel and subsistence",
   "Software",
+  "Insurance",
   "Bank transfer",
   "Office equipment",
   "Rent",
@@ -191,8 +229,17 @@ function gbp(amount: number) {
   return amount;
 }
 
+function withPostedSeed(account: BankAccountDetail): BankAccountDetail {
+  const seeded = BANK_POSTED_SEED_BY_ACCOUNT[account.id] ?? [];
+  if (!seeded.length) return account;
+  return {
+    ...account,
+    transactions: [...account.transactions, ...seeded],
+  };
+}
+
 /** MOCK DATA — Rose & Rye connected bank accounts */
-export const BANK_ACCOUNTS: BankAccountDetail[] = [
+const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
   {
     id: "barclays-current",
     name: "Barclays Business Current",
@@ -562,6 +609,8 @@ export const BANK_ACCOUNTS: BankAccountDetail[] = [
     ],
   },
 ];
+
+export const BANK_ACCOUNTS: BankAccountDetail[] = BANK_ACCOUNTS_BASE.map(withPostedSeed);
 
 export function getBankAccountById(id: string | undefined) {
   if (!id) return undefined;
