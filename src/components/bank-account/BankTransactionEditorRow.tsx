@@ -11,7 +11,8 @@ import {
   FlatTableRow,
 } from "carbon-react/lib/components/flat-table";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
-import { Option, Select } from "carbon-react/lib/components/select";
+import Button from "carbon-react/lib/components/button";
+import { FilterableSelect, Option, Select } from "carbon-react/lib/components/select";
 import Tooltip from "carbon-react/lib/components/tooltip";
 import {
   IconArrowsSplit,
@@ -25,16 +26,21 @@ import {
   IconSparkles,
   IconTrash,
   IconUnlink,
-  IconUserCircle,
+  IconUser,
+  IconX,
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
 import {
   BANK_CATEGORY_OPTIONS,
   BANK_CONTACT_OPTIONS,
   BANK_VAT_RATE_OPTIONS,
+  DESCRIBE_CATEGORY_OPTION_LABEL,
   formatBankAmount,
   getBankCategoryConfidence,
   getBankInvoiceReference,
+  getRememberedCategoryForMerchant,
+  rememberBankCategorySuggestion,
+  suggestCategoryFromDescription,
   type BankAccountTransaction,
   type BankTransactionPostUpdates,
   type BankTransactionProcessingMode,
@@ -46,10 +52,19 @@ import MerchantIdentity from "./MerchantIdentity";
 import BankTransactionMatchResult from "./BankTransactionMatchResult";
 
 type CategoryFeedbackStatus = "idle" | "acknowledging" | "closing";
+/** Describe-to-categorise coaching states — like a mini wizard under the row. */
+type CategoryDescribeStatus =
+  | "idle"
+  | "open"
+  | "suggesting"
+  | "acknowledging"
+  | "closing";
 
 const PENDING_TABLE_COLUMN_COUNT = 9;
 const CATEGORY_ACKNOWLEDGEMENT_HOLD_MS = 4000;
 const CATEGORY_FOLLOW_UP_EXIT_MS = 280;
+/** PROTOTYPE: fake thinking delay so the AI suggestion feels considered. */
+const CATEGORY_DESCRIBE_THINKING_MS = 900;
 const CATEGORY_COMMENT_PLACEHOLDER =
   "Explain like you’re training someone new, so we’ll get it right next time";
 const CATEGORY_COMMENT_ACKNOWLEDGEMENT =
@@ -95,13 +110,24 @@ export default function BankTransactionEditorRow({
       ?? (transaction.matchingStatus === "Full match" ? "match" : "create"),
   );
   const [contact, setContact] = useState(transaction.contact ?? "");
-  const [category, setCategory] = useState(transaction.category ?? "");
+  const [category, setCategory] = useState(
+    () => getRememberedCategoryForMerchant(transaction.merchantName) ?? transaction.category ?? "",
+  );
+  /** Distinguishes a manual override from a Copilot suggestion for the row icon. */
+  const [categorySource, setCategorySource] = useState<"copilot" | "user">("copilot");
   const [categoryChange, setCategoryChange] = useState<{ from: string; to: string } | null>(null);
   const [categoryCommentOpen, setCategoryCommentOpen] = useState(false);
   const [categoryComment, setCategoryComment] = useState("");
   const [submittedCategoryComment, setSubmittedCategoryComment] = useState("");
   const [categoryFeedbackStatus, setCategoryFeedbackStatus] =
     useState<CategoryFeedbackStatus>("idle");
+  const [categoryDescribeStatus, setCategoryDescribeStatus] =
+    useState<CategoryDescribeStatus>("idle");
+  const [categoryDescribeText, setCategoryDescribeText] = useState("");
+  const [categoryDescribeResult, setCategoryDescribeResult] = useState<{
+    category: string;
+    fromMemory: boolean;
+  } | null>(null);
   const [vatRate, setVatRate] = useState<BankTransactionVatRate | "">(
     transaction.vatRate ?? "",
   );
@@ -126,6 +152,10 @@ export default function BankTransactionEditorRow({
   );
   const categoryConfidenceId = `bank-category-confidence-${transaction.id}`;
   const hasMatchedInvoice = mode === "match" && Boolean(matchedInvoiceReference);
+  const moneyDirection = transaction.amount > 0 ? "received" : "spent";
+  const isDescribeFollowUpOpen = categoryDescribeStatus !== "idle";
+  const isCategoryFollowUpClosing = categoryFeedbackStatus === "closing"
+    || categoryDescribeStatus === "closing";
 
   useEffect(() => {
     if (categoryFeedbackStatus === "acknowledging") {
@@ -150,6 +180,90 @@ export default function BankTransactionEditorRow({
 
     return undefined;
   }, [categoryFeedbackStatus]);
+
+  useEffect(() => {
+    if (categoryDescribeStatus === "suggesting") {
+      const thinkingTimer = window.setTimeout(() => {
+        const suggestion = suggestCategoryFromDescription(categoryDescribeText, {
+          amount: transaction.amount,
+          merchantName: transaction.merchantName,
+        });
+        rememberBankCategorySuggestion(
+          transaction.merchantName,
+          categoryDescribeText,
+          suggestion.category,
+        );
+        setCategory(suggestion.category);
+        setCategorySource("copilot");
+        setCategoryDescribeResult(suggestion);
+        setCategoryChange(null);
+        setCategoryDescribeStatus("acknowledging");
+        setSaved(false);
+        setRowMessage("");
+      }, CATEGORY_DESCRIBE_THINKING_MS);
+
+      return () => window.clearTimeout(thinkingTimer);
+    }
+
+    if (categoryDescribeStatus === "acknowledging") {
+      const acknowledgementTimer = window.setTimeout(
+        () => setCategoryDescribeStatus("closing"),
+        CATEGORY_ACKNOWLEDGEMENT_HOLD_MS,
+      );
+
+      return () => window.clearTimeout(acknowledgementTimer);
+    }
+
+    if (categoryDescribeStatus === "closing") {
+      const exitTimer = window.setTimeout(() => {
+        setCategoryDescribeText("");
+        setCategoryDescribeResult(null);
+        setCategoryDescribeStatus("idle");
+      }, CATEGORY_FOLLOW_UP_EXIT_MS);
+
+      return () => window.clearTimeout(exitTimer);
+    }
+
+    return undefined;
+  }, [
+    categoryDescribeStatus,
+    categoryDescribeText,
+    transaction.amount,
+    transaction.merchantName,
+  ]);
+
+  const openCategoryDescribe = () => {
+    setCategoryChange(null);
+    setCategoryCommentOpen(false);
+    setCategoryComment("");
+    setSubmittedCategoryComment("");
+    setCategoryFeedbackStatus("idle");
+    setCategoryDescribeResult(null);
+    setCategoryDescribeText("");
+    setCategoryDescribeStatus("open");
+  };
+
+  const submitCategoryDescribe = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!categoryDescribeText.trim() || categoryDescribeStatus !== "open") return;
+    setCategoryDescribeStatus("suggesting");
+  };
+
+  const dismissCategoryFollowUp = () => {
+    if (isDescribeFollowUpOpen) {
+      setCategoryDescribeText("");
+      setCategoryDescribeResult(null);
+      setCategoryDescribeStatus("closing");
+      return;
+    }
+
+    if (categoryChange) {
+      setCategoryComment("");
+      setSubmittedCategoryComment("");
+      setCategoryCommentOpen(false);
+      setCategoryFeedbackStatus("closing");
+    }
+  };
 
   const markChanged = () => {
     setSaved(false);
@@ -270,13 +384,13 @@ export default function BankTransactionEditorRow({
           </FlatTableCell>
           <FlatTableCell>
             <div className="bank-transaction-row__ai-select">
-              {categoryChange ? (
+              {categorySource === "user" ? (
                 <span
                   key="user"
                   className="bank-transaction-row__ai-select-icon"
                   aria-hidden="true"
                 >
-                  <ShellIcon icon={IconUserCircle} size={16} />
+                  <ShellIcon icon={IconUser} size={16} />
                 </span>
               ) : (
                 <Tooltip
@@ -308,16 +422,33 @@ export default function BankTransactionEditorRow({
                   </button>
                 </Tooltip>
               )}
-              <Select
-                aria-label={`${categoryChange ? "User-selected" : "AI-suggested"} category for ${transaction.description}`}
+              <FilterableSelect
+                aria-label={`${categorySource === "user" ? "User-selected" : "AI-suggested"} category for ${transaction.description}`}
                 size="small"
-                transparent
                 value={category}
+                listActionButton={(
+                  <Button
+                    buttonType="tertiary"
+                    size="small"
+                    className="bank-transaction-row__describe-list-action"
+                    aria-label={`Not sure about the category? Describe what you ${moneyDirection} this money on`}
+                  >
+                    {DESCRIBE_CATEGORY_OPTION_LABEL}
+                  </Button>
+                )}
+                onListAction={openCategoryDescribe}
                 onChange={(event) => {
                   const nextCategory = event.target.value;
-                  const suggestedCategory = transaction.category ?? "";
+                  const suggestedCategory = getRememberedCategoryForMerchant(transaction.merchantName)
+                    ?? transaction.category
+                    ?? "";
+                  const matchesSuggestion = nextCategory === suggestedCategory;
                   setCategory(nextCategory);
-                  setCategoryChange(nextCategory === suggestedCategory
+                  setCategorySource(matchesSuggestion ? "copilot" : "user");
+                  setCategoryDescribeStatus("idle");
+                  setCategoryDescribeText("");
+                  setCategoryDescribeResult(null);
+                  setCategoryChange(matchesSuggestion
                     ? null
                     : {
                         from: suggestedCategory || "Uncategorised",
@@ -334,7 +465,7 @@ export default function BankTransactionEditorRow({
                 {categoryOptions.map((option) => (
                   <Option key={option} text={option} value={option} />
                 ))}
-              </Select>
+              </FilterableSelect>
             </div>
           </FlatTableCell>
           <FlatTableCell>
@@ -448,22 +579,99 @@ export default function BankTransactionEditorRow({
         </div>
       </FlatTableCell>
       </FlatTableRow>
-      {categoryChange && mode !== "match" ? (
+      {(categoryChange || isDescribeFollowUpOpen) && mode !== "match" ? (
         <FlatTableRow data-role="category-change-follow-up">
           <FlatTableCell colspan={PENDING_TABLE_COLUMN_COUNT}>
             <div
-              className={categoryFeedbackStatus === "closing"
+              className={isCategoryFollowUpClosing
                 ? "bank-transaction-row__category-collapse bank-transaction-row__category-collapse--closing"
                 : "bank-transaction-row__category-collapse"}
             >
             <div className="bank-transaction-row__category-collapse-content">
               <div
-                className={categoryFeedbackStatus === "closing"
+                className={isCategoryFollowUpClosing
                   ? "bank-transaction-row__category-follow-up bank-transaction-row__category-follow-up--closing"
                   : "bank-transaction-row__category-follow-up"}
               >
               <ShellIcon icon={IconSparkles} size={16} />
-              {categoryFeedbackStatus !== "idle" ? (
+              <div className="bank-transaction-row__category-follow-up-body">
+              {isDescribeFollowUpOpen ? (
+                categoryDescribeStatus === "suggesting" ? (
+                  <span
+                    className="bank-transaction-row__category-acknowledgement"
+                    role="status"
+                    aria-live="polite"
+                  >
+                    Working out the best category…
+                  </span>
+                ) : categoryDescribeStatus === "acknowledging"
+                  || categoryDescribeStatus === "closing" ? (
+                  <span
+                    className="bank-transaction-row__category-acknowledgement"
+                    role="status"
+                  >
+                    {categoryDescribeResult?.fromMemory ? (
+                      <>
+                        Based on what you told me last time, I’ve categorised this as{` `}
+                        <strong>{categoryDescribeResult.category}</strong>.
+                      </>
+                    ) : (
+                      <>
+                        I’ve categorised this as{` `}
+                        <strong>{categoryDescribeResult?.category}</strong>.
+                        I’ll remember for similar {transaction.merchantName} transactions.
+                      </>
+                    )}
+                  </span>
+                ) : (
+                  <form
+                    className="bank-transaction-row__category-comment-form"
+                    onSubmit={submitCategoryDescribe}
+                  >
+                    <div
+                      className="bank-transaction-row__category-comment-field"
+                      data-has-value={Boolean(categoryDescribeText)}
+                      data-replicated-value={
+                        categoryDescribeText
+                        || `What did you ${moneyDirection} this on? e.g. flour for baking`
+                      }
+                    >
+                      <textarea
+                        aria-label={`Describe what you ${moneyDirection} this money on for ${transaction.merchantName}`}
+                        autoFocus
+                        placeholder={`What did you ${moneyDirection} this on? e.g. flour for baking`}
+                        rows={1}
+                        value={categoryDescribeText}
+                        onChange={(event) => setCategoryDescribeText(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" && !event.shiftKey) {
+                            event.preventDefault();
+                            event.currentTarget.form?.requestSubmit();
+                          }
+                          if (event.key === "Escape") {
+                            event.preventDefault();
+                            dismissCategoryFollowUp();
+                          }
+                        }}
+                      />
+                    </div>
+                    {categoryDescribeText.trim() ? (
+                      <ButtonNext
+                        className="bank-transaction-row__category-comment-submit"
+                        size="small"
+                        type="submit"
+                        variant="default"
+                        variantType="subtle"
+                      >
+                        <span className="bank-transaction-row__category-comment-submit-label">
+                          Suggest
+                          <ShellIcon icon={IconCornerDownLeft} size={16} />
+                        </span>
+                      </ButtonNext>
+                    ) : null}
+                  </form>
+                )
+              ) : categoryFeedbackStatus !== "idle" ? (
                 <span
                   className="bank-transaction-row__category-acknowledgement"
                   role="status"
@@ -481,7 +689,7 @@ export default function BankTransactionEditorRow({
                     data-replicated-value={categoryComment || CATEGORY_COMMENT_PLACEHOLDER}
                   >
                     <textarea
-                      aria-label={`Reason for changing category from ${categoryChange.from} to ${categoryChange.to}`}
+                      aria-label={`Reason for changing category from ${categoryChange?.from} to ${categoryChange?.to}`}
                       autoFocus
                       placeholder={CATEGORY_COMMENT_PLACEHOLDER}
                       rows={1}
@@ -491,6 +699,10 @@ export default function BankTransactionEditorRow({
                         if (event.key === "Enter" && !event.shiftKey) {
                           event.preventDefault();
                           event.currentTarget.form?.requestSubmit();
+                        }
+                        if (event.key === "Escape") {
+                          event.preventDefault();
+                          dismissCategoryFollowUp();
                         }
                       }}
                     />
@@ -526,10 +738,21 @@ export default function BankTransactionEditorRow({
                   aria-live="polite"
                   onClick={() => setCategoryCommentOpen(true)}
                 >
-                  Why did you change the category from <strong>{categoryChange.from}</strong> to{` `}
-                  <strong>{categoryChange.to}</strong>?
+                  Why did you change the category from <strong>{categoryChange?.from}</strong> to{` `}
+                  <strong>{categoryChange?.to}</strong>?
                 </button>
               )}
+              </div>
+              {!isCategoryFollowUpClosing ? (
+                <button
+                  type="button"
+                  className="bank-transaction-row__category-follow-up-close"
+                  aria-label="Dismiss category coaching"
+                  onClick={dismissCategoryFollowUp}
+                >
+                  <ShellIcon icon={IconX} size={16} />
+                </button>
+              ) : null}
               </div>
             </div>
             </div>

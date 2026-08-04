@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
+import { IconRefresh } from "@tabler/icons-react";
 import {
   BANK_ACCOUNT_TABS,
   postBankTransaction,
@@ -10,6 +11,7 @@ import {
 import BankAccountSummary from "../../components/bank-account/BankAccountSummary";
 import BankInstitutionLogo from "../../components/bank-account/BankInstitutionLogo";
 import BankTransactionTable from "../../components/bank-account/BankTransactionTable";
+import ShellIcon from "../../components/product-shell/ShellIcon";
 import "./bank-accounts.css";
 
 type BankAccountsScreenProps = {
@@ -84,7 +86,10 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
               variantType="subtle"
               onClick={() => undefined}
             >
-              Refresh now
+              <span className="bank-accounts-page__action-label">
+                <ShellIcon icon={IconRefresh} size={16} />
+                Refresh now
+              </span>
             </ButtonNext>
             {/* PROTOTYPE: connect this to the new transaction flow. */}
             <ButtonNext

@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   BANK_ACCOUNTS,
   COMBINED_BANK_ACCOUNT_ID,
+  clearRememberedBankCategories,
   getBankCategoryConfidence,
   getBankInvoiceReference,
   getCombinedBankAccount,
+  getRememberedCategoryForMerchant,
   postBankTransaction,
+  rememberBankCategorySuggestion,
+  suggestCategoryFromDescription,
   undoPostedBankTransaction,
 } from "./bankAccountsData";
 
@@ -62,6 +66,7 @@ describe("postBankTransaction", () => {
 
 describe("getBankCategoryConfidence", () => {
   it("prefills a confidence level and conversational explanation for every transaction", () => {
+    clearRememberedBankCategories();
     const transactions = BANK_ACCOUNTS.flatMap((account) => account.transactions);
     const confidenceDetails = transactions.map(getBankCategoryConfidence);
 
@@ -71,6 +76,57 @@ describe("getBankCategoryConfidence", () => {
     confidenceDetails.forEach(({ explanation }) => {
       expect(explanation.length).toBeGreaterThan(80);
     });
+  });
+
+  it("raises confidence when a merchant category was learned from a description", () => {
+    clearRememberedBankCategories();
+    rememberBankCategorySuggestion("Shell Fuel", "petrol for van deliveries", "Fuel");
+
+    const shellTransaction = BANK_ACCOUNTS
+      .flatMap((account) => account.transactions)
+      .find((transaction) => transaction.merchantName === "Shell Fuel")!;
+
+    expect(getBankCategoryConfidence(shellTransaction)).toMatchObject({
+      level: "High",
+    });
+    expect(getBankCategoryConfidence(shellTransaction).explanation)
+      .toContain("described a similar Shell Fuel transaction before");
+  });
+});
+
+describe("suggestCategoryFromDescription", () => {
+  it("maps plain-language spend descriptions to bookkeeping categories", () => {
+    clearRememberedBankCategories();
+
+    expect(suggestCategoryFromDescription("flour and sugar for this week’s baking", {
+      amount: -86,
+      merchantName: "Booker Wholesale",
+    })).toEqual({ category: "Raw materials", fromMemory: false });
+
+    expect(suggestCategoryFromDescription("team lunch for Saturday staff", {
+      amount: -24,
+      merchantName: "Costa Coffee",
+    })).toEqual({ category: "Staff welfare", fromMemory: false });
+
+    expect(suggestCategoryFromDescription("customer paying bakery invoice", {
+      amount: 420,
+      merchantName: "Harvest Kitchen",
+    })).toEqual({ category: "Sales income", fromMemory: false });
+  });
+
+  it("remembers a description and reuses it next time", () => {
+    clearRememberedBankCategories();
+    rememberBankCategorySuggestion(
+      "Amazon Business",
+      "cake boxes for wedding orders",
+      "Office supplies",
+    );
+
+    expect(getRememberedCategoryForMerchant("Amazon Business")).toBe("Office supplies");
+    expect(suggestCategoryFromDescription("cake boxes for wedding orders", {
+      amount: -40,
+      merchantName: "Viking",
+    })).toEqual({ category: "Office supplies", fromMemory: true });
   });
 });
 

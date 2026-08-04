@@ -61,6 +61,9 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-08-04 — “Not sure? Describe it” is pinned as Carbon’s sticky list action under the Category dropdown (outside the scrollable options), using FilterableSelect so categories can still scroll independently.
+- 2026-08-04 — “Describe it” sits as a quiet always-visible control under the Category field (sparkle + text link), instead of living inside the select menu, so unsure users can find it without opening the dropdown.
+- 2026-08-04 — Category dropdown adds **Not sure? Describe it…**: users type what they spent or received money on, a dummy Copilot suggestion picks a category after a short pause, and the choice is remembered for that merchant and similar descriptions later in the session.
 - 2026-08-04 — Seeded 50 bakery-themed Posted transactions across Barclays, Starling, and Amex (wholesale, marketplace payouts, utilities, equipment), and bundled matching LogoKit brand marks into `public/logos/`.
 - 2026-08-04 — Removed the obsolete `/spend` URL prefix so product routes match the sidebar IA (`/banking`, `/invoices`, `/bills`, `/vat`, etc.). Legacy `/spend/*` bookmarks redirect to the new paths.
 - 2026-08-04 — Bank Accounts landing (`/banking`) now merges Barclays, Starling, and American Express into one transaction stream via the same `BankAccountsScreen` used by individual accounts, so Pending / Posted / Match / Create / Post / Undo stay consistent as the prototype evolves. Combined header shows stacked institution logos; merchant rows include the source account name.

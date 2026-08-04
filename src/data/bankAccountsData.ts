@@ -120,12 +120,121 @@ export const BANK_CATEGORY_OPTIONS = [
   "Wages and salaries",
 ] as const;
 
+/** Label for the sticky describe action pinned under the Category list. */
+export const DESCRIBE_CATEGORY_OPTION_LABEL = "Not sure? Describe it";
+
 export const BANK_VAT_RATE_OPTIONS: BankTransactionVatRate[] = [
   "Standard 20%",
   "Reduced 5%",
   "Zero 0%",
   "No VAT",
 ];
+
+type RememberedCategoryPhrase = {
+  normalised: string;
+  category: string;
+};
+
+/**
+ * PROTOTYPE: session memory for categories learned from “describe it” coaching.
+ * Replace with a real preference / ML store keyed by merchant and description.
+ */
+const rememberedCategoriesByMerchant = new Map<string, string>();
+const rememberedCategoriesByPhrase: RememberedCategoryPhrase[] = [];
+
+/** Keyword heuristics for the describe-to-categorise dummy. First match wins. */
+const CATEGORY_DESCRIPTION_HINTS: { keywords: string[]; category: string }[] = [
+  { keywords: ["flour", "sugar", "ingredient", "wholesale", "bakery supply", "dairy"], category: "Raw materials" },
+  { keywords: ["lunch", "coffee", "breakfast", "team treat", "staff meal", "welfare"], category: "Staff welfare" },
+  { keywords: ["petrol", "fuel", "diesel", "mileage"], category: "Fuel" },
+  { keywords: ["train", "uber", "taxi", "hotel", "flight", "travel"], category: "Travel" },
+  { keywords: ["rent", "lease", "premises"], category: "Rent" },
+  { keywords: ["electric", "gas bill", "water", "energy", "utility", "utilities"], category: "Utilities" },
+  { keywords: ["software", "subscription", "saas", "licence", "license", "app "], category: "Software" },
+  { keywords: ["insurance", "cover", "policy"], category: "Insurance" },
+  { keywords: ["salary", "wages", "payroll", "pay run"], category: "Wages and salaries" },
+  { keywords: ["invoice paid", "customer payment", "customer paying", "takings", "payout"], category: "Sales income" },
+  { keywords: ["stationery", "paper", "printer ink", "office supply"], category: "Office supplies" },
+  { keywords: ["laptop", "monitor", "equipment", "furniture", "display"], category: "Office equipment" },
+  { keywords: ["transfer", "own account", "savings"], category: "Bank transfer" },
+];
+
+function normaliseCategoryDescription(value: string) {
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+/** Cleared between tests so describe-memory assertions stay isolated. */
+export function clearRememberedBankCategories() {
+  rememberedCategoriesByMerchant.clear();
+  rememberedCategoriesByPhrase.length = 0;
+}
+
+export function getRememberedCategoryForMerchant(merchantName: string) {
+  return rememberedCategoriesByMerchant.get(merchantName.trim().toLowerCase());
+}
+
+export function rememberBankCategorySuggestion(
+  merchantName: string,
+  description: string,
+  category: string,
+) {
+  const merchantKey = merchantName.trim().toLowerCase();
+  const normalised = normaliseCategoryDescription(description);
+  if (!merchantKey || !normalised || !category) return;
+
+  rememberedCategoriesByMerchant.set(merchantKey, category);
+
+  const existingIndex = rememberedCategoriesByPhrase.findIndex(
+    (entry) => entry.normalised === normalised,
+  );
+  if (existingIndex >= 0) {
+    rememberedCategoriesByPhrase.splice(existingIndex, 1);
+  }
+  rememberedCategoriesByPhrase.unshift({ normalised, category });
+  if (rememberedCategoriesByPhrase.length > 20) {
+    rememberedCategoriesByPhrase.length = 20;
+  }
+}
+
+export type BankCategorySuggestion = {
+  category: string;
+  /** True when the suggestion reused a previous describe answer. */
+  fromMemory: boolean;
+};
+
+/**
+ * PROTOTYPE: deterministic stand-in for an AI category classifier.
+ * Checks remembered phrases first, then keyword heuristics, then amount heuristics.
+ */
+export function suggestCategoryFromDescription(
+  description: string,
+  options: { amount: number; merchantName: string },
+): BankCategorySuggestion {
+  const normalised = normaliseCategoryDescription(description);
+  const rememberedPhrase = rememberedCategoriesByPhrase.find(
+    (entry) => normalised.includes(entry.normalised) || entry.normalised.includes(normalised),
+  );
+  if (rememberedPhrase) {
+    return { category: rememberedPhrase.category, fromMemory: true };
+  }
+
+  const rememberedMerchant = getRememberedCategoryForMerchant(options.merchantName);
+  if (rememberedMerchant && normalised.length < 12) {
+    return { category: rememberedMerchant, fromMemory: true };
+  }
+
+  for (const hint of CATEGORY_DESCRIPTION_HINTS) {
+    if (hint.keywords.some((keyword) => normalised.includes(keyword))) {
+      return { category: hint.category, fromMemory: false };
+    }
+  }
+
+  if (options.amount > 0) {
+    return { category: "Sales income", fromMemory: false };
+  }
+
+  return { category: "Office supplies", fromMemory: false };
+}
 
 /**
  * PROTOTYPE: explain the evidence behind Copilot's seeded category suggestion.
@@ -134,8 +243,18 @@ export const BANK_VAT_RATE_OPTIONS: BankTransactionVatRate[] = [
 export function getBankCategoryConfidence(
   transaction: BankAccountTransaction,
 ): BankCategoryConfidence {
-  const category = transaction.category ?? "Uncategorised";
+  const rememberedCategory = getRememberedCategoryForMerchant(transaction.merchantName);
+  const category = rememberedCategory
+    ?? transaction.category
+    ?? "Uncategorised";
   const transactionType = transaction.merchantType.toLowerCase();
+
+  if (rememberedCategory) {
+    return {
+      level: "High",
+      explanation: `I’m confident ${category} is the right category. You described a similar ${transaction.merchantName} transaction before, so I’m reusing what we learned.`,
+    };
+  }
 
   switch (transaction.matchingStatus) {
     case "Full match":
