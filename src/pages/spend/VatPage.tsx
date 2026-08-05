@@ -1,6 +1,6 @@
 import { useLocalStorage } from "uifork";
+import { Navigate } from "react-router-dom";
 import SpendPlaceholderPage from "./SpendPlaceholderPage";
-import VatPageV3 from "./VatPage.v3";
 
 /** Matches the version key used by the UIFork-wrapped Business Feed. */
 const BUSINESS_FEED_UIFORK_STORAGE_KEY = "uifork-component-BusinessFeed";
@@ -16,5 +16,9 @@ export default function VatPage() {
     true,
   );
 
-  return businessFeedVersion === "v3" ? <VatPageV3 /> : <SpendPlaceholderPage />;
+  return businessFeedVersion === "v3" ? (
+    <Navigate to="/spend/vat" replace />
+  ) : (
+    <SpendPlaceholderPage />
+  );
 }

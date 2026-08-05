@@ -44,6 +44,8 @@ export type ProductShellNavItem = {
    * Used for Bank Accounts → connected accounts.
    */
   opensSubmenu?: boolean;
+  /** Child destinations rendered as an expandable section beneath this item. */
+  children?: ProductShellNavItem[];
 };
 
 export type ProductShellBankAccount = {
@@ -231,6 +233,29 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
         path: "/spend/vat",
         icon: IconPercentage,
       },
+      {
+        id: "tax-compliance",
+        label: "Tax & Compliance",
+        path: "/spend/tax-compliance",
+        icon: IconShieldCheck,
+        children: [
+          {
+            id: "tax-compliance-vat",
+            label: "VAT Returns",
+            path: "/spend/vat",
+          },
+          {
+            id: "tax-compliance-income-tax",
+            label: "Income Tax",
+            path: "/spend/tax-compliance/income-tax",
+          },
+          {
+            id: "tax-compliance-cis",
+            label: "CIS",
+            path: "/spend/tax-compliance/cis",
+          },
+        ],
+      },
     ],
   },
 ];
@@ -363,6 +388,9 @@ export const PRODUCT_SHELL_ROUTES = {
   pensions: "/spend/pensions",
   reports: "/spend/reports",
   vat: "/spend/vat",
+  taxCompliance: "/spend/tax-compliance",
+  incomeTax: "/spend/tax-compliance/income-tax",
+  cis: "/spend/tax-compliance/cis",
   settings: "/spend/settings",
   /** Account & settings drill-down (from the org menu). */
   accountSettings: "/settings",

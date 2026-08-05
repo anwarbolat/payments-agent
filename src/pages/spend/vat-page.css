@@ -8,6 +8,12 @@
   background: var(--colorsUtilityMajor010);
 }
 
+.vat-page-v3--embedded {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+
 .vat-page-v3__back-link {
   display: inline-flex;
   align-items: center;
@@ -59,7 +65,8 @@
   gap: var(--spacing200);
 }
 
-.vat-page-v3__title-row h1[data-component="typography"] {
+.vat-page-v3__title-row h1[data-component="typography"],
+.vat-page-v3__title-row h2[data-component="typography"] {
   font-size: var(--fontSizes500) !important;
   line-height: var(--lineHeights500) !important;
 }
@@ -558,6 +565,10 @@ h2.vat-activity__heading[data-component="typography"] {
 @media (max-width: 900px) {
   .vat-page-v3 {
     padding: var(--spacing300) var(--spacing300) var(--spacing500);
+  }
+
+  .vat-page-v3--embedded {
+    padding: 0;
   }
 }
 

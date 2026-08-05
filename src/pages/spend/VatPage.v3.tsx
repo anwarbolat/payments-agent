@@ -11,22 +11,35 @@ import VatReturnBreakdown from "./VatReturnBreakdown";
 import VatSubmitSection from "./VatSubmitSection";
 import "./vat-page.css";
 
-/**
- * V3-only VAT page shell.
- * This deliberately duplicates the Business Feed composition so VAT can evolve independently.
- */
-export default function VatPageV3() {
+type VatPageV3Props = {
+  /** Removes route-level chrome when the return workspace is shown inside the VAT tabs. */
+  embedded?: boolean;
+};
+
+/** V3-only current-return workspace, reusable as a route or an embedded tab panel. */
+export default function VatPageV3({ embedded = false }: VatPageV3Props) {
   return (
-    <div className="product-shell-page vat-page-v3">
-      <Link to="/spend/vat" className="vat-page-v3__back-link">
-        <ShellIcon icon={IconArrowLeft} size={13} />
-        Back to overview
-      </Link>
+    <div
+      className={`${embedded ? "" : "product-shell-page "}vat-page-v3${
+        embedded ? " vat-page-v3--embedded" : ""
+      }`}
+    >
+      {!embedded ? (
+        <Link to="/spend/vat" className="vat-page-v3__back-link">
+          <ShellIcon icon={IconArrowLeft} size={13} />
+          Back to overview
+        </Link>
+      ) : null}
 
       <header className="vat-page-v3__header">
         <div className="vat-page-v3__heading">
           <div className="vat-page-v3__title-row">
-            <Typography id="vat-page-title" variant="h1" as="h1" m={0}>
+            <Typography
+              id="vat-page-title"
+              variant="h1"
+              as={embedded ? "h2" : "h1"}
+              m={0}
+            >
               Current VAT Return
             </Typography>
             <Pill pillRole="status" size="M" colorVariant="neutral">

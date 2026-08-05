@@ -29,6 +29,10 @@ const ChatDrivenActionsPage = lazy(() => import("./pages/chat-driven-actions/Cha
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const VendorsPage = lazy(() => import("./pages/spend/VendorsPage"));
 const SpendPlaceholderPage = lazy(() => import("./pages/spend/SpendPlaceholderPage"));
+const TaxCompliancePage = lazy(() => import("./pages/spend/TaxCompliancePage"));
+const TaxCompliancePlaceholderPage = lazy(
+  () => import("./pages/spend/TaxCompliancePlaceholderPage"),
+);
 const VatOverviewPage = lazy(() => import("./pages/spend/VatOverviewPage"));
 const VatPage = lazy(() => import("./pages/spend/VatPage"));
 const SetupGuidePage = lazy(() => import("./pages/spend/SetupGuidePage"));
@@ -271,6 +275,32 @@ export default function App() {
                   element={
                     <LazyPage>
                       <VatPage />
+                    </LazyPage>
+                  }
+                />
+              </Route>
+              <Route path="tax-compliance">
+                <Route
+                  index
+                  element={
+                    <LazyPage>
+                      <TaxCompliancePage />
+                    </LazyPage>
+                  }
+                />
+                <Route
+                  path="income-tax"
+                  element={
+                    <LazyPage>
+                      <TaxCompliancePlaceholderPage />
+                    </LazyPage>
+                  }
+                />
+                <Route
+                  path="cis"
+                  element={
+                    <LazyPage>
+                      <TaxCompliancePlaceholderPage />
                     </LazyPage>
                   }
                 />

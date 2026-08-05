@@ -11,6 +11,7 @@ import {
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import ProductOrgMenu from "./ProductOrgMenu";
 import ProductBankAccountsNavItem from "./ProductBankAccountsNavItem";
+import ProductNestedNavItem from "./ProductNestedNavItem";
 import ProductSettingsSidebar from "./ProductSettingsSidebar";
 import ShellIcon from "./ShellIcon";
 
@@ -147,10 +148,15 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
 
       <div className="product-shell-sidebar__nav">
         {PRODUCT_SHELL_NAV_GROUPS.map((group) => {
+          // Tax & Compliance is an independent V3 exploration and should not leak into V1/V2.
+          const versionItems =
+            feedVersion === "v3"
+              ? group.items.filter((item) => item.id !== "vat")
+              : group.items.filter((item) => item.id !== "tax-compliance");
           // V2/V3 feeds use one primary overview destination, so hide Insights and Pulse.
           const overviewItems = useHomeNavigation
-            ? group.items.filter((item) => item.id !== "insights" && item.id !== "pulse")
-            : group.items;
+            ? versionItems.filter((item) => item.id !== "insights" && item.id !== "pulse")
+            : versionItems;
           const items =
             feedVersion === "v3" && group.id === "overview"
               ? [V3_HOME_NAV_ITEM, ...overviewItems]
@@ -183,7 +189,13 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
                         }
                       : item;
 
-                  return item.opensSubmenu ? (
+                  return item.children ? (
+                    <ProductNestedNavItem
+                      key={item.id}
+                      item={{ ...visibleItem, children: item.children }}
+                      disabled={inert}
+                    />
+                  ) : item.opensSubmenu ? (
                     <ProductBankAccountsNavItem key={item.id} item={visibleItem} disabled={inert} />
                   ) : (
                     <SidebarNavItem
