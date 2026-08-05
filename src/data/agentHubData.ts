@@ -1,6 +1,6 @@
 // MOCK DATA — replace with real API responses
 
-import type { CopilotWorkflowId } from "../components/copilot-sidebar/types";
+import type { CopilotChatSeededState, CopilotWorkflowId } from "../components/copilot-sidebar/types";
 import {
   ANDERTON_FUELS_HOLD_MESSAGE,
   ANDERTON_FUELS_HOLD_TITLE,
@@ -189,6 +189,11 @@ export type AgentHubTask = {
   workflowPrompt?: string;
   /** PROTOTYPE: resume Copilot mid-workflow instead of auto-sending the prompt */
   seededWorkflowId?: CopilotWorkflowId;
+  /**
+   * PROTOTYPE: open Copilot with a pre-built thread + canvas (e.g. Ask Copilot
+   * from a bank transaction). Takes precedence over seededWorkflowId when set.
+   */
+  seededState?: CopilotChatSeededState;
   /**
    * PROTOTYPE: @ mention beside the date — unread (orange) until the task chat is
    * opened, then read (bold ink); cleared when the conversation moves on.

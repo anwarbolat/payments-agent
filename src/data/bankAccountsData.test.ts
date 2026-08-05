@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  BANK_ACTIVITY_RANGES,
   BANK_ACCOUNTS,
   COMBINED_BANK_ACCOUNT_ID,
   clearRememberedBankCategories,
   getBankCategoryConfidence,
+  getBankBalanceHistory,
   getBankInvoiceReference,
   getCombinedBankAccount,
   getRememberedCategoryForMerchant,
@@ -12,6 +14,20 @@ import {
   suggestCategoryFromDescription,
   undoPostedBankTransaction,
 } from "./bankAccountsData";
+
+describe("getBankBalanceHistory", () => {
+  it("ends every activity range at the displayed current balance", () => {
+    BANK_ACCOUNTS.forEach((account) => {
+      BANK_ACTIVITY_RANGES.forEach((range) => {
+        const history = getBankBalanceHistory(account, range.id);
+
+        expect(history).toHaveLength(7);
+        expect(history.at(-1)?.balance).toBe(account.balance);
+        expect(history.every((point) => point.date.length > 0)).toBe(true);
+      });
+    });
+  });
+});
 
 describe("postBankTransaction", () => {
   it("moves a transaction from pending to posted without mutating the source data", () => {

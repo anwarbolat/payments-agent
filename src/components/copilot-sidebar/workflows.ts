@@ -1909,5 +1909,22 @@ export function buildSeededChatForWorkflow(
     };
   }
 
+  if (workflowId === "bank-transactions-review") {
+    const step = workflow.steps[0];
+    const assistantPayload = step.buildAssistantMessage?.(workflow.label);
+    if (!assistantPayload) {
+      return null;
+    }
+
+    return {
+      messages: [{ role: "assistant", ...assistantPayload }],
+      activeWorkflow: {
+        workflowId,
+        stepIndex: 0,
+      },
+      canvasMessageIndex: 0,
+    };
+  }
+
   return null;
 }

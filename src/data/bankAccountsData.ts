@@ -21,6 +21,17 @@ export type BankCategoryConfidence = {
   explanation: string;
 };
 
+export const BANK_ACTIVITY_RANGES = [
+  { id: "7-days", label: "Last 7 days" },
+  { id: "month", label: "Last month" },
+  { id: "quarter", label: "Last quarter" },
+  { id: "6-months", label: "Last 6 months" },
+  { id: "year", label: "Last year" },
+] as const;
+
+export type BankActivityRangeId = (typeof BANK_ACTIVITY_RANGES)[number]["id"];
+export type BankBalanceHistoryPoint = { date: string; balance: number };
+
 export type BankAccountTransaction = {
   id: string;
   date: string;
@@ -310,12 +321,53 @@ export type BankAccountDetail = {
   /** Unprocessed transactions waiting in the feed */
   transactionCount: number;
   /** Seven-day closing balances for the account performance chart. */
-  balanceHistory: { date: string; balance: number }[];
+  balanceHistory: BankBalanceHistoryPoint[];
   path: string;
   transactions: BankAccountTransaction[];
   /** Connected accounts represented in a combined stream. */
   connectedAccountCount?: number;
 };
+
+const BANK_ACTIVITY_RANGE_SHAPES: Record<
+  Exclude<BankActivityRangeId, "7-days">,
+  { daysAgo: number[]; balanceDeltas: number[] }
+> = {
+  month: {
+    daysAgo: [30, 25, 20, 15, 10, 5, 0],
+    balanceDeltas: [-0.08, -0.04, -0.06, -0.01, 0.03, 0.01, 0],
+  },
+  quarter: {
+    daysAgo: [90, 75, 60, 45, 30, 15, 0],
+    balanceDeltas: [-0.16, -0.12, -0.15, -0.09, -0.04, 0.03, 0],
+  },
+  "6-months": {
+    daysAgo: [180, 150, 120, 90, 60, 30, 0],
+    balanceDeltas: [-0.22, -0.19, -0.24, -0.15, -0.11, -0.03, 0],
+  },
+  year: {
+    daysAgo: [365, 304, 243, 182, 121, 60, 0],
+    balanceDeltas: [-0.28, -0.24, -0.31, -0.18, -0.12, -0.04, 0],
+  },
+};
+
+/**
+ * PROTOTYPE: deterministic longer-range histories keep range switching believable.
+ * Replace these generated points with the bank balance-history endpoint.
+ */
+export function getBankBalanceHistory(
+  account: BankAccountDetail,
+  rangeId: BankActivityRangeId,
+): BankBalanceHistoryPoint[] {
+  if (rangeId === "7-days") return account.balanceHistory;
+
+  const rangeShape = BANK_ACTIVITY_RANGE_SHAPES[rangeId];
+  return rangeShape.daysAgo.map((daysAgo, index) => ({
+    date: formatDDMMMYY(mockDaysAgo(daysAgo)),
+    balance: Number(
+      (account.balance * (1 + rangeShape.balanceDeltas[index])).toFixed(2),
+    ),
+  }));
+}
 
 /** Route id for the Bank Accounts landing page that merges every feed. */
 export const COMBINED_BANK_ACCOUNT_ID = "all-accounts";
@@ -336,12 +388,19 @@ const BANK_DATE_MONTHS: Record<string, number> = {
 };
 
 /** Parse display dates like `04 Aug 26` so the combined stream can sort newest first. */
-function bankTransactionDateValue(dateLabel: string) {
+export function bankTransactionDateValue(dateLabel: string) {
   const [dayLabel, monthLabel, yearLabel] = dateLabel.split(" ");
   const month = BANK_DATE_MONTHS[monthLabel];
   if (month === undefined) return 0;
   const year = 2000 + Number(yearLabel);
   return new Date(year, month, Number(dayLabel)).getTime();
+}
+
+/** Category shown in the table row — remembered override wins over the seeded value. */
+export function getBankTransactionDisplayCategory(transaction: BankAccountTransaction) {
+  return getRememberedCategoryForMerchant(transaction.merchantName)
+    ?? transaction.category
+    ?? "Uncategorised";
 }
 
 function gbp(amount: number) {

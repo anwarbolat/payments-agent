@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   FlatTable,
   FlatTableBody,
@@ -11,17 +12,42 @@ import {
 import Pager from "carbon-react/lib/components/pager";
 import Pill from "carbon-react/lib/components/pill";
 import {
+  IconChevronLeft,
+  IconChevronDown,
+  IconChevronRight,
+  IconChevronUp,
+  IconChevronsLeft,
+  IconChevronsRight,
+  IconSelector,
+  type Icon as TablerIcon,
+} from "@tabler/icons-react";
+import {
+  bankTransactionDateValue,
   formatBankAmount,
+  getBankTransactionDisplayCategory,
   type BankAccountDetail,
   type BankAccountTabId,
   type BankAccountTransaction,
   type BankTransactionPostUpdates,
 } from "../../data/bankAccountsData";
+import ShellIcon from "../product-shell/ShellIcon";
 import BankTransactionEditorRow from "./BankTransactionEditorRow";
 import BankTransactionPostedRow from "./BankTransactionPostedRow";
 import MerchantIdentity from "./MerchantIdentity";
 
 const PAGE_SIZE = 8;
+const PAGE_SIZE_OPTIONS = [8, 16, 24].map((size) => ({
+  id: String(size),
+  name: size,
+}));
+
+type SortColumn = "merchant" | "amount" | "date" | "category" | "status" | "contact";
+type SortDirection = "asc" | "desc";
+
+type PagerIconTarget = {
+  button: HTMLButtonElement;
+  icon: TablerIcon;
+};
 
 type BankTransactionTableProps = {
   account: BankAccountDetail;
@@ -32,7 +58,157 @@ type BankTransactionTableProps = {
     updates: BankTransactionPostUpdates,
   ) => void;
   onTransactionUndone: (transactionId: string) => void;
+  /** Case-insensitive match across merchant, contact, category, date, amount. */
+  searchQuery?: string;
+  /** Money in / out filter. Defaults to all. */
+  directionFilter?: "all" | "in" | "out";
+  /**
+   * When provided, only rows whose display category is in the set are shown.
+   * Omit (or pass null) to skip category filtering.
+   */
+  selectedCategories?: ReadonlySet<string> | null;
 };
+
+type SortableHeaderProps = {
+  label: string;
+  column: SortColumn;
+  activeColumn: SortColumn | null;
+  direction: SortDirection;
+  align?: "left" | "right";
+  /** Letter sorts use A–Z icons; amount/date use number icons. */
+  sortKind?: "letters" | "numbers";
+  onSort: (column: SortColumn) => void;
+};
+
+const TEXT_COMPARE_OPTIONS: Intl.CollatorOptions = {
+  sensitivity: "base",
+  numeric: true,
+};
+
+/** A–Z / Z–A for labels. Empty values stay at the bottom in both directions. */
+function compareText(left: string, right: string, direction: SortDirection): number {
+  const leftValue = left.trim();
+  const rightValue = right.trim();
+  const leftEmpty = leftValue.length === 0;
+  const rightEmpty = rightValue.length === 0;
+
+  if (leftEmpty && rightEmpty) return 0;
+  if (leftEmpty) return 1;
+  if (rightEmpty) return -1;
+
+  const result = leftValue.localeCompare(rightValue, "en-GB", TEXT_COMPARE_OPTIONS);
+  return direction === "asc" ? result : -result;
+}
+
+function compareTransactions(
+  left: BankAccountTransaction,
+  right: BankAccountTransaction,
+  column: SortColumn,
+  direction: SortDirection,
+): number {
+  switch (column) {
+    case "merchant":
+      return compareText(left.merchantName, right.merchantName, direction);
+    case "contact":
+      return compareText(left.contact ?? "", right.contact ?? "", direction);
+    case "category":
+      return compareText(
+        getBankTransactionDisplayCategory(left),
+        getBankTransactionDisplayCategory(right),
+        direction,
+      );
+    case "status":
+      return compareText(
+        left.matchingStatus ?? left.status,
+        right.matchingStatus ?? right.status,
+        direction,
+      );
+    case "amount": {
+      // Asc = lowest to highest (most money out → most money in).
+      const result = left.amount - right.amount;
+      return direction === "asc" ? result : -result;
+    }
+    case "date": {
+      // Asc = oldest → newest.
+      const result = bankTransactionDateValue(left.date) - bankTransactionDateValue(right.date);
+      return direction === "asc" ? result : -result;
+    }
+    default:
+      return 0;
+  }
+}
+
+function sortIcon(
+  column: SortColumn,
+  activeColumn: SortColumn | null,
+  direction: SortDirection,
+): TablerIcon {
+  if (activeColumn !== column) {
+    return IconSelector;
+  }
+  return direction === "asc" ? IconChevronUp : IconChevronDown;
+}
+
+function sortStateLabel(
+  column: SortColumn,
+  activeColumn: SortColumn | null,
+  direction: SortDirection,
+  sortKind: "letters" | "numbers",
+): string {
+  if (activeColumn !== column) {
+    return "";
+  }
+  if (sortKind === "letters") {
+    return direction === "asc" ? ", A to Z" : ", Z to A";
+  }
+  if (column === "date") {
+    return direction === "asc" ? ", oldest to newest" : ", newest to oldest";
+  }
+  return direction === "asc" ? ", lowest to highest" : ", highest to lowest";
+}
+
+/**
+ * Compact sort control — icon slot is always reserved so toggling
+ * asc/desc doesn’t nudge column widths.
+ */
+function SortableHeader({
+  label,
+  column,
+  activeColumn,
+  direction,
+  align = "left",
+  sortKind = "letters",
+  onSort,
+}: SortableHeaderProps) {
+  const isActive = activeColumn === column;
+  const stateLabel = sortStateLabel(column, activeColumn, direction, sortKind);
+
+  return (
+    <FlatTableHeader align={align}>
+      <button
+        type="button"
+        className={align === "right"
+          ? "bank-transactions__sort-header bank-transactions__sort-header--end"
+          : "bank-transactions__sort-header"}
+        aria-label={`Sort by ${label}${stateLabel || ", currently unsorted"}`}
+        onClick={() => onSort(column)}
+      >
+        <span className="bank-transactions__sort-header-label">{label}</span>
+        <span
+          className={isActive
+            ? "bank-transactions__sort-header-icon bank-transactions__sort-header-icon--active"
+            : "bank-transactions__sort-header-icon"}
+          aria-hidden="true"
+        >
+          <ShellIcon
+            icon={sortIcon(column, activeColumn, direction)}
+            size={14}
+          />
+        </span>
+      </button>
+    </FlatTableHeader>
+  );
+}
 
 function transactionsForTab(account: BankAccountDetail, activeTab: BankAccountTabId) {
   const status = activeTab === "pending"
@@ -50,22 +226,128 @@ function TransactionStatus({ transaction }: { transaction: BankAccountTransactio
   return <Pill colorVariant={color}>{transaction.matchingStatus ?? "Needs details"}</Pill>;
 }
 
+function transactionMatchesSearch(
+  transaction: BankAccountTransaction,
+  searchQuery: string,
+): boolean {
+  const query = searchQuery.trim().toLowerCase();
+  if (!query) return true;
+
+  const haystack = [
+    transaction.merchantName,
+    transaction.description,
+    transaction.contact ?? "",
+    getBankTransactionDisplayCategory(transaction),
+    transaction.date,
+    transaction.matchingStatus ?? "",
+    formatBankAmount(transaction.amount),
+    String(Math.abs(transaction.amount)),
+  ]
+    .join(" ")
+    .toLowerCase();
+
+  return haystack.includes(query);
+}
+
+function transactionMatchesDirection(
+  transaction: BankAccountTransaction,
+  directionFilter: "all" | "in" | "out",
+): boolean {
+  if (directionFilter === "all") return true;
+  if (directionFilter === "in") return transaction.amount > 0;
+  return transaction.amount < 0;
+}
+
 export default function BankTransactionTable({
   account,
   activeTab,
   isVisible,
   onTransactionPosted,
   onTransactionUndone,
+  searchQuery = "",
+  directionFilter = "all",
+  selectedCategories = null,
 }: BankTransactionTableProps) {
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [sortColumn, setSortColumn] = useState<SortColumn | null>("date");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+  const pagerRef = useRef<HTMLDivElement>(null);
+  const [pagerIconTargets, setPagerIconTargets] = useState<PagerIconTarget[]>([]);
 
-  const transactions = transactionsForTab(account, activeTab);
+  const tabTransactions = useMemo(
+    () => transactionsForTab(account, activeTab),
+    [account, activeTab],
+  );
+
+  const hasActiveFilters = Boolean(searchQuery.trim())
+    || directionFilter !== "all"
+    || selectedCategories !== null;
+
+  const transactions = useMemo(() => {
+    const rows = tabTransactions.filter((transaction) => {
+      if (!transactionMatchesSearch(transaction, searchQuery)) return false;
+      if (!transactionMatchesDirection(transaction, directionFilter)) return false;
+      if (selectedCategories) {
+        const category = getBankTransactionDisplayCategory(transaction);
+        if (!selectedCategories.has(category)) return false;
+      }
+      return true;
+  });
+
+    if (!sortColumn) {
+      return rows;
+    }
+    return [...rows].sort((left, right) => {
+      const result = compareTransactions(left, right, sortColumn, sortDirection);
+      // Stable tie-break so equal values don’t jump around between clicks.
+      return result !== 0 ? result : left.id.localeCompare(right.id);
+    });
+  }, [
+    tabTransactions,
+    searchQuery,
+    directionFilter,
+    selectedCategories,
+    sortColumn,
+    sortDirection,
+  ]);
+
+  useLayoutEffect(() => {
+    const pager = pagerRef.current;
+    if (!pager) {
+      setPagerIconTargets([]);
+      return;
+    }
+
+    const iconByLabel: Array<[string, TablerIcon]> = [
+      ["first page", IconChevronsLeft],
+      ["previous page", IconChevronLeft],
+      ["next page", IconChevronRight],
+      ["last page", IconChevronsRight],
+    ];
+
+    setPagerIconTargets(iconByLabel.flatMap(([label, icon]) => {
+      const button = Array.from(pager.querySelectorAll<HTMLButtonElement>("button[aria-label]"))
+        .find((candidate) => candidate.getAttribute("aria-label")?.toLowerCase().includes(label));
+      return button ? [{ button, icon }] : [];
+    }));
+  }, [page, pageSize, transactions.length]);
+
+  useEffect(() => {
+    setPage(1);
+    setSortColumn("date");
+    setSortDirection("desc");
+  }, [activeTab, account.id]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchQuery, directionFilter, selectedCategories]);
 
   if (!isVisible) return null;
 
-  const start = (page - 1) * PAGE_SIZE;
-  const visibleTransactions = transactions.slice(start, start + PAGE_SIZE);
+  const start = (page - 1) * pageSize;
+  const visibleTransactions = transactions.slice(start, start + pageSize);
   const usesWorkflowColumns = activeTab === "pending" || activeTab === "posted";
   const allVisibleSelected = visibleTransactions.length > 0
     && visibleTransactions.every((transaction) => selectedIds.has(transaction.id));
@@ -80,6 +362,23 @@ export default function BankTransactionTable({
       return next;
     });
   };
+
+  const handleSort = (column: SortColumn) => {
+    setPage(1);
+    if (sortColumn === column) {
+      setSortDirection((current) => (current === "asc" ? "desc" : "asc"));
+      return;
+    }
+    setSortColumn(column);
+    setSortDirection("asc");
+  };
+
+  const emptyTitle = hasActiveFilters
+    ? "No matching transactions"
+    : `No ${activeTab} transactions`;
+  const emptyCopy = hasActiveFilters
+    ? "Try a different search or clear your filters."
+    : "Transactions will appear here when their status changes.";
 
   return (
     <div className="bank-transactions">
@@ -106,21 +405,66 @@ export default function BankTransactionTable({
                       id={`bank-select-all-${account.id}`}
                     />
                   ) : null}
-                  <FlatTableHeader align="left">Merchant</FlatTableHeader>
-                  <FlatTableHeader align="right">Amount</FlatTableHeader>
-                  <FlatTableHeader align="left">Date</FlatTableHeader>
+                  <SortableHeader
+                    label="Merchant"
+                    column="merchant"
+                    activeColumn={sortColumn}
+                    direction={sortDirection}
+                    onSort={handleSort}
+                  />
+                  <SortableHeader
+                    label="Amount"
+                    column="amount"
+                    activeColumn={sortColumn}
+                    direction={sortDirection}
+                    align="right"
+                    sortKind="numbers"
+                    onSort={handleSort}
+                  />
+                  <SortableHeader
+                    label="Date"
+                    column="date"
+                    activeColumn={sortColumn}
+                    direction={sortDirection}
+                    sortKind="numbers"
+                    onSort={handleSort}
+                  />
                   {usesWorkflowColumns ? (
                     <>
                       <FlatTableHeader align="left">Match or Create</FlatTableHeader>
-                      <FlatTableHeader align="left">Contact</FlatTableHeader>
-                      <FlatTableHeader align="left">Category</FlatTableHeader>
+                      <SortableHeader
+                        label="Contact"
+                        column="contact"
+                        activeColumn={sortColumn}
+                        direction={sortDirection}
+                        onSort={handleSort}
+                      />
+                      <SortableHeader
+                        label="Category"
+                        column="category"
+                        activeColumn={sortColumn}
+                        direction={sortDirection}
+                        onSort={handleSort}
+                      />
                       <FlatTableHeader align="left">VAT rate</FlatTableHeader>
                       <FlatTableHeader align="right">Action</FlatTableHeader>
                     </>
                   ) : (
                     <>
-                      <FlatTableHeader align="left">Status</FlatTableHeader>
-                      <FlatTableHeader align="left">Category</FlatTableHeader>
+                      <SortableHeader
+                        label="Status"
+                        column="status"
+                        activeColumn={sortColumn}
+                        direction={sortDirection}
+                        onSort={handleSort}
+                      />
+                      <SortableHeader
+                        label="Category"
+                        column="category"
+                        activeColumn={sortColumn}
+                        direction={sortDirection}
+                        onSort={handleSort}
+                      />
                     </>
                   )}
                 </FlatTableRow>
@@ -157,7 +501,7 @@ export default function BankTransactionTable({
                       <span className="bank-transaction-row__date">{transaction.date}</span>
                     </FlatTableCell>
                     <FlatTableCell><TransactionStatus transaction={transaction} /></FlatTableCell>
-                    <FlatTableCell>{transaction.category ?? "Uncategorised"}</FlatTableCell>
+                    <FlatTableCell>{getBankTransactionDisplayCategory(transaction)}</FlatTableCell>
                   </FlatTableRow>
                 ))}
               </FlatTableBody>
@@ -165,23 +509,38 @@ export default function BankTransactionTable({
           </div>
 
           {transactions.length > PAGE_SIZE ? (
-            <div className="bank-transactions__pager">
+            <div ref={pagerRef} className={`bank-transactions__pager${page === 1
+              ? " bank-transactions__pager--first-page"
+              : ""}`}
+            >
               <Pager
                 currentPage={page}
                 totalRecords={transactions.length}
-                pageSize={PAGE_SIZE}
-                onPagination={(nextPage) => setPage(nextPage)}
-                showPageSizeSelection={false}
-                showPageSizeLabelBefore={false}
-                showPageSizeLabelAfter={false}
+                pageSize={pageSize}
+                pageSizeSelectionOptions={PAGE_SIZE_OPTIONS}
+                onPagination={(nextPage, nextPageSize) => {
+                  setPage(nextPage);
+                  setPageSize(nextPageSize);
+                }}
+                showPageSizeSelection
+                size="small"
               />
+              {pagerIconTargets.map(({ button, icon }, index) => createPortal(
+                <ShellIcon
+                  icon={icon}
+                  size={16}
+                  className="bank-transactions__pager-tabler-icon"
+                />,
+                button,
+                `${button.getAttribute("aria-label") ?? "pager"}-${index}`,
+              ))}
             </div>
           ) : null}
         </>
       ) : (
         <div className="bank-transactions__empty">
-          <h2>No {activeTab} transactions</h2>
-          <p>Transactions will appear here when their status changes.</p>
+          <h2>{emptyTitle}</h2>
+          <p>{emptyCopy}</p>
         </div>
       )}
     </div>

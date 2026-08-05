@@ -61,6 +61,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-08-05 — UIFork: removed Bank Accounts **v1** (baseline) and renamed **v3** to **v1** as the current screen.
 - 2026-08-04 — “Not sure? Describe it” is pinned as Carbon’s sticky list action under the Category dropdown (outside the scrollable options), using FilterableSelect so categories can still scroll independently.
 - 2026-08-04 — “Describe it” sits as a quiet always-visible control under the Category field (sparkle + text link), instead of living inside the select menu, so unsure users can find it without opening the dropdown.
 - 2026-08-04 — Category dropdown adds **Not sure? Describe it…**: users type what they spent or received money on, a dummy Copilot suggestion picks a category after a short pause, and the choice is remembered for that merchant and similar descriptions later in the session.
@@ -108,6 +109,8 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 - 2026-07-28 — Business feed v2 only: **Bank transactions to review** is a For you pod (third, after the VAT return and bookkeeping workflow) and pins, snoozes and dismisses like the others — no separate Banking tab. Review with Copilot opens a six-exchange conversation: 42 transactions processed automatically, hotel spend on a client-meeting day, a direct debit that never arrived, a repeat coding rule, three identical Screwfix charges, and an unexplained £1,000 receipt. Each question has a matching canvas view (focus card + supporting bank feed lines), and the receipt step is settled by ticking invoices on the canvas, which sends the allocation back into the chat. Allocation arithmetic is derived from the selection, so the reply always matches what was ticked.
 - 2026-07-28 — Business feed v2 only: “42 bank transactions coded automatically” (7:40 am) sits in the Latest activity rail as completed history and opens the same review conversation. Excluded from the v1 baseline feed.
 - 2026-07-28 — UIFork: renamed Business feed **v3** to **v2** (v1 baseline + current Home feed); localStorage `v3` migrates to `v2` automatically.
+- 2026-08-05 — Bank Accounts v3: grouped Posted and Pending counts with the Copilot walkthrough in a restrained AI-gradient summary pod, making the assisted activity easier to scan.
+- 2026-08-05: Bank Accounts v3 now labels the reconciled figure “Balance in Sage” and lets reviewers switch Bank activity between seven days, one month, one quarter, six months, and one year. Each mock series ends at the displayed current balance.
 - 2026-07-28 — Business feed: For you priority pod renamed from time-of-day “admin” to “bookkeeping” (e.g. Morning bookkeeping); Copilot CTA and seeded chat copy aligned.
 - 2026-07-28 — Business feed: morning bookkeeping pod’s remaining step is “Code 4 purchase receipts” (replacing VAT return); Continue workflow opens uncoded receipts on the canvas instead of the VAT nine-box.
 - 2026-07-28 — Business feed v2 only: added a “Today’s priority” VAT return pod (due in 7 days, net VAT amount, completed compliance checks) with Review and submit opening the seeded VAT chat and canvas.

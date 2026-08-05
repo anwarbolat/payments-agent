@@ -1,6 +1,4 @@
 import ButtonNext from "carbon-react/lib/components/button/__next__";
-import { IconCircleCheck, IconSearch } from "@tabler/icons-react";
-import ShellIcon from "../product-shell/ShellIcon";
 
 type BankTransactionMatchResultProps = {
   invoiceReference: string | null;
@@ -23,9 +21,6 @@ export default function BankTransactionMatchResult({
       data-match-state={matched ? "matched" : "not-found"}
       role="status"
     >
-      <span className="bank-transaction-row__match-result-icon" aria-hidden="true">
-        <ShellIcon icon={matched ? IconCircleCheck : IconSearch} size={16} />
-      </span>
       <span className="bank-transaction-row__match-result-label">
         {matched ? (
           <>Matched to <strong>{invoiceReference}</strong></>

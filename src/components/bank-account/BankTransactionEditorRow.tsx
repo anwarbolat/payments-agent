@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   ActionPopover,
   ActionPopoverDivider,
@@ -16,13 +16,11 @@ import { FilterableSelect, Option } from "carbon-react/lib/components/select";
 import Tooltip from "carbon-react/lib/components/tooltip";
 import {
   IconArrowsSplit,
-  IconCheck,
   IconChevronDown,
   IconCornerDownLeft,
   IconEye,
   IconMessage,
   IconPaperclip,
-  IconPencil,
   IconSparkles,
   IconTrash,
   IconUnlink,
@@ -46,8 +44,14 @@ import {
   type BankTransactionProcessingMode,
   type BankTransactionVatRate,
 } from "../../data/bankAccountsData";
+import { buildBankTransactionAskCopilotSeed } from "../../data/bankTransactionAskCopilot";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
+import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { formatClockTime } from "../../utils/mockDates";
 import ShellIcon from "../product-shell/ShellIcon";
+import BankCategoryConfidenceIcon, {
+  CopilotGradientSparkles,
+} from "./BankCategoryConfidenceIcon";
 import MerchantIdentity from "./MerchantIdentity";
 import BankTransactionMatchResult from "./BankTransactionMatchResult";
 
@@ -105,6 +109,8 @@ export default function BankTransactionEditorRow({
   onPosted,
 }: BankTransactionEditorRowProps) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { startAgentHubTask } = useAskSageCopilot();
   const [mode, setMode] = useState<BankTransactionProcessingMode>(
     transaction.defaultProcessingMode
       ?? (transaction.matchingStatus === "Full match" ? "match" : "create"),
@@ -295,6 +301,23 @@ export default function BankTransactionEditorRow({
     if (!matchedInvoiceReference) return;
     navigate(`${PRODUCT_SHELL_ROUTES.invoices}/${matchedInvoiceReference}`);
   };
+  const askCopilot = () => {
+    const amount = formatBankAmount(transaction.amount);
+    // Same path as invoice Ask Copilot: seed chat + bank canvas, then open Business feed.
+    startAgentHubTask(
+      {
+        id: `bank-transaction-${transaction.id}`,
+        title: `${transaction.merchantName} — ${amount}`,
+        timestamp: formatClockTime(new Date().getHours(), new Date().getMinutes()),
+        lastMessage: `Bank transaction on ${transaction.date}.`,
+        status: "completed",
+        workflowPrompt: `Help me with this bank transaction: ${transaction.description}`,
+        seededState: buildBankTransactionAskCopilotSeed(transaction),
+      },
+      { returnPath: `${location.pathname}${location.search}` },
+    );
+    navigate(PRODUCT_SHELL_ROUTES.businessFeed);
+  };
   const postRow = () => {
     setSaved(true);
     setRowMessage("Transaction posted");
@@ -403,6 +426,7 @@ export default function BankTransactionEditorRow({
                           className="bank-transaction-row__confidence-badge"
                           data-confidence={categoryConfidence.level.toLowerCase()}
                         >
+                          <BankCategoryConfidenceIcon level={categoryConfidence.level} />
                           {categoryConfidence.level} confidence
                         </span>
                       </div>
@@ -413,10 +437,11 @@ export default function BankTransactionEditorRow({
                   <button
                     type="button"
                     className="bank-transaction-row__ai-select-icon bank-transaction-row__confidence-trigger"
+                    data-confidence={categoryConfidence.level.toLowerCase()}
                     aria-describedby={categoryConfidenceId}
                     aria-label={`Why Copilot suggested ${category || "this category"}: ${categoryConfidence.level} confidence`}
                   >
-                    <ShellIcon icon={IconSparkles} size={16} />
+                    <BankCategoryConfidenceIcon level={categoryConfidence.level} />
                   </button>
                 </Tooltip>
               )}
@@ -541,19 +566,10 @@ export default function BankTransactionEditorRow({
                 {menuItemLabel(IconArrowsSplit, "Split")}
               </ActionPopoverItem>
             ) : null}
-            {mode !== "create" ? (
-              <ActionPopoverItem onClick={() => {
-                setSaved(false);
-                setRowMessage("Editing enabled");
-              }}>
-                {menuItemLabel(IconPencil, "Edit")}
-              </ActionPopoverItem>
-            ) : null}
-            {mode !== "create" ? (
-              <ActionPopoverItem disabled={!canSave} onClick={postRow}>
-                {menuItemLabel(IconCheck, "Post")}
-              </ActionPopoverItem>
-            ) : null}
+            {mode === "create" ? <ActionPopoverDivider /> : null}
+            <ActionPopoverItem onClick={askCopilot}>
+              {menuItemLabel(IconSparkles, "Ask Copilot")}
+            </ActionPopoverItem>
             <ActionPopoverDivider />
             <ActionPopoverItem onClick={() => {
               setAttachmentCount((current) => current + 1);
@@ -588,7 +604,7 @@ export default function BankTransactionEditorRow({
                   ? "bank-transaction-row__category-follow-up bank-transaction-row__category-follow-up--closing"
                   : "bank-transaction-row__category-follow-up"}
               >
-              <ShellIcon icon={IconSparkles} size={16} />
+              <CopilotGradientSparkles variant="filled" size={16} />
               <div className="bank-transaction-row__category-follow-up-body">
               {isDescribeFollowUpOpen ? (
                 categoryDescribeStatus === "suggesting" ? (

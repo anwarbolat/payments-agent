@@ -181,7 +181,7 @@ function SearchPreview() {
     <Search
       value={val}
       onChange={(e) => setVal(e.target.value)}
-      placeholder="Search…"
+      aria-label="Search"
     />
   );
 }

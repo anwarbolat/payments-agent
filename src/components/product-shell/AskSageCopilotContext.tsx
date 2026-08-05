@@ -245,6 +245,7 @@ export function AskSageCopilotProvider({
       const savedChatState = taskChatSnapshotsRef.current.get(task.id);
       const seededState =
         savedChatState ??
+        task.seededState ??
         (task.seededWorkflowId
           ? buildSeededChatForWorkflow(task.seededWorkflowId)
           : null);
