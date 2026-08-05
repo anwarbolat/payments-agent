@@ -12,7 +12,6 @@ import {
 } from "../../data/bankAccountsData";
 import { BANK_REVIEW_AUTO_PROCESSED_COUNT } from "../../data/bankReviewWorkflowData";
 import BankCopilotSummaryBanner from "./BankCopilotSummaryBanner";
-import { CopilotGradientSparkles } from "./BankCategoryConfidenceIcon";
 
 type BankAccountSummaryProps = {
   account: BankAccountDetail;
@@ -233,10 +232,6 @@ function BankAccountSummaryWithCopilot({
             </h2>
             <p className="bank-account-summary__copilot-copy">
               {pendingCopy}
-            </p>
-            <p className="bank-account-summary__copilot-footnote">
-              <CopilotGradientSparkles variant="filled" size={12} />
-              AI generated
             </p>
           </div>
           <BankCopilotSummaryBanner

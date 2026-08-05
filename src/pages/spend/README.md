@@ -61,6 +61,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-08-05 — Replaced the compact immediate bank transaction filter menu with a tab-scoped, draft-then-apply Carbon filter panel for date range, money direction, absolute amount, and meaningful transaction statuses; added Clear all, Cancel, validation, and an applied-filter count.
 - 2026-08-05 — UIFork: removed Bank Accounts **v1** (baseline) and renamed **v3** to **v1** as the current screen.
 - 2026-08-04 — “Not sure? Describe it” is pinned as Carbon’s sticky list action under the Category dropdown (outside the scrollable options), using FilterableSelect so categories can still scroll independently.
 - 2026-08-04 — “Describe it” sits as a quiet always-visible control under the Category field (sparkle + text link), instead of living inside the select menu, so unsure users can find it without opening the dropdown.

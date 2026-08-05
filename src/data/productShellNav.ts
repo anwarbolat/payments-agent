@@ -178,7 +178,7 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
     items: [
       {
         id: "accounts",
-        label: "Bank Accounts",
+        label: "Bank transactions",
         path: "/banking",
         icon: IconBuildingBank,
         opensSubmenu: true,

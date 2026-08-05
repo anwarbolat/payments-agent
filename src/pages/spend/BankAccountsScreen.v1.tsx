@@ -1,9 +1,22 @@
-import { useEffect, useMemo, useState } from "react";
-import ButtonNext from "carbon-react/lib/components/button/__next__";
-import { IconRefresh } from "@tabler/icons-react";
+import { useEffect, useState } from "react";
+import {
+  ActionPopover,
+  ActionPopoverDivider,
+  ActionPopoverItem,
+} from "carbon-react/lib/components/action-popover";
+import {
+  IconArrowDownLeft,
+  IconArrowUpRight,
+  IconArrowsExchange,
+  IconBuildingBank,
+  IconDots,
+  IconFileImport,
+  IconRefresh,
+  IconUnlink,
+  type Icon as TablerIcon,
+} from "@tabler/icons-react";
 import {
   BANK_ACCOUNT_TABS,
-  getBankTransactionDisplayCategory,
   postBankTransaction,
   undoPostedBankTransaction,
   type BankAccountTabId,
@@ -12,10 +25,9 @@ import {
 import BankAccountSummary from "../../components/bank-account/BankAccountSummary";
 import BankInstitutionLogo from "../../components/bank-account/BankInstitutionLogo";
 import BankTransactionTable from "../../components/bank-account/BankTransactionTable";
-import BankTransactionToolbar, {
-  type BankTransactionDirectionFilter,
-} from "../../components/bank-account/BankTransactionToolbar";
+import BankTransactionToolbar from "../../components/bank-account/BankTransactionToolbar";
 import ShellIcon from "../../components/product-shell/ShellIcon";
+import { createEmptyBankTransactionFilters } from "../../utils/bankTransactionFilters";
 import "./bank-accounts.css";
 
 type BankAccountsScreenProps = {
@@ -23,6 +35,21 @@ type BankAccountsScreenProps = {
   title: string;
   account?: BankAccountDetail;
 };
+
+/**
+ * Carbon types ActionPopoverItem children as strings, but supports React nodes
+ * at runtime. A shared icon slot keeps every banking action aligned.
+ */
+function bankActionLabel(icon: TablerIcon, label: string) {
+  return (
+    <span className="bank-accounts-page__header-actions-menu-item">
+      <span aria-hidden>
+        <ShellIcon icon={icon} size={16} />
+      </span>
+      {label}
+    </span>
+  ) as unknown as string;
+}
 
 function accountSubtitle(account: BankAccountDetail) {
   if (account.connectedAccountCount && account.connectedAccountCount > 1) {
@@ -38,12 +65,6 @@ function accountSubtitle(account: BankAccountDetail) {
     .join(" · ");
 }
 
-function tabStatus(activeTab: BankAccountTabId) {
-  if (activeTab === "pending") return "unprocessed";
-  if (activeTab === "posted") return "matched";
-  return "excluded";
-}
-
 /**
  * Shared Bank Accounts chrome. Landing and account-detail routes both pass a
  * BankAccountDetail so tabs, summary, and transaction actions stay identical.
@@ -52,10 +73,10 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
   const [activeTab, setActiveTab] = useState<BankAccountTabId>("pending");
   const [transactions, setTransactions] = useState(account?.transactions ?? []);
   const [searchQuery, setSearchQuery] = useState("");
-  const [directionFilter, setDirectionFilter] = useState<BankTransactionDirectionFilter>("all");
-  const [selectedCategories, setSelectedCategories] = useState<ReadonlySet<string>>(
-    () => new Set(),
+  const [filters, setFilters] = useState(
+    () => createEmptyBankTransactionFilters(),
   );
+  const [isHeaderActionsOpen, setIsHeaderActionsOpen] = useState(false);
 
   useEffect(() => {
     setTransactions(account?.transactions ?? []);
@@ -75,40 +96,10 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
       ? [account.institutionDomain]
       : [];
 
-  const categoryOptions = useMemo(() => {
-    const status = tabStatus(activeTab);
-    const categories = new Set<string>();
-    transactions.forEach((transaction) => {
-      if (transaction.status !== status) return;
-      categories.add(getBankTransactionDisplayCategory(transaction));
-    });
-    return Array.from(categories).sort((left, right) => (
-      left.localeCompare(right, "en-GB", { sensitivity: "base" })
-    ));
-  }, [transactions, activeTab]);
-
-  const categoryOptionsKey = categoryOptions.join("|");
-
   useEffect(() => {
     setSearchQuery("");
-    setDirectionFilter("all");
+    setFilters(createEmptyBankTransactionFilters());
   }, [activeTab, account?.id]);
-
-  useEffect(() => {
-    setSelectedCategories(new Set(categoryOptions));
-  }, [categoryOptionsKey, categoryOptions]);
-
-  const allCategoriesSelected = categoryOptions.length > 0
-    && categoryOptions.every((category) => selectedCategories.has(category));
-
-  const toggleCategory = (category: string) => {
-    setSelectedCategories((current) => {
-      const next = new Set(current);
-      if (next.has(category)) next.delete(category);
-      else next.add(category);
-      return next;
-    });
-  };
 
   return (
     <div className="bank-accounts-page bank-accounts-page--v1" aria-label={title}>
@@ -127,29 +118,64 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
           </div>
         </div>
         {account ? (
-          <div className="bank-accounts-page__header-actions">
-            {/* PROTOTYPE: connect this to the account refresh endpoint. */}
-            <ButtonNext
-              type="button"
-              size="medium"
-              variant="default"
-              variantType="subtle"
-              onClick={() => undefined}
+          <div
+            className={`bank-accounts-page__header-actions${
+              isHeaderActionsOpen ? " bank-accounts-page__header-actions--open" : ""
+            }`}
+          >
+            <ActionPopover
+              aria-label="Bank account actions"
+              rightAlignMenu
+              onOpen={() => setIsHeaderActionsOpen(true)}
+              onClose={() => setIsHeaderActionsOpen(false)}
+              renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
+                const {
+                  "aria-expanded": ariaExpanded,
+                  "aria-haspopup": ariaHasPopup,
+                  ...restAria
+                } = ariaAttributes;
+
+                return (
+                  <button
+                    type="button"
+                    className="bank-accounts-page__header-actions-button"
+                    tabIndex={tabIndex}
+                    data-element={dataElement}
+                    aria-haspopup={ariaHasPopup as "true"}
+                    aria-expanded={ariaExpanded === "true"}
+                    aria-label="Bank account actions"
+                    {...restAria}
+                  >
+                    <ShellIcon icon={IconDots} size={20} />
+                  </button>
+                );
+              }}
             >
-              <span className="bank-accounts-page__action-label">
-                <ShellIcon icon={IconRefresh} size={16} />
-                Refresh now
-              </span>
-            </ButtonNext>
-            {/* PROTOTYPE: connect this to the new transaction flow. */}
-            <ButtonNext
-              type="button"
-              buttonType="secondary"
-              size="medium"
-              onClick={() => undefined}
-            >
-              New
-            </ButtonNext>
+              {/* PROTOTYPE: wire these menu items to their product flows. */}
+              <ActionPopoverItem onClick={() => undefined}>
+                {bankActionLabel(IconRefresh, "Refresh feed")}
+              </ActionPopoverItem>
+              <ActionPopoverItem onClick={() => undefined}>
+                {bankActionLabel(IconUnlink, "Disconnect bank")}
+              </ActionPopoverItem>
+              <ActionPopoverItem onClick={() => undefined}>
+                {bankActionLabel(IconBuildingBank, "Add an Account")}
+              </ActionPopoverItem>
+              <ActionPopoverDivider />
+              <ActionPopoverItem onClick={() => undefined}>
+                {bankActionLabel(IconArrowDownLeft, "New money in")}
+              </ActionPopoverItem>
+              <ActionPopoverItem onClick={() => undefined}>
+                {bankActionLabel(IconArrowUpRight, "New money out")}
+              </ActionPopoverItem>
+              <ActionPopoverItem onClick={() => undefined}>
+                {bankActionLabel(IconArrowsExchange, "New transfer")}
+              </ActionPopoverItem>
+              <ActionPopoverDivider />
+              <ActionPopoverItem onClick={() => undefined}>
+                {bankActionLabel(IconFileImport, "Import bank statement")}
+              </ActionPopoverItem>
+            </ActionPopover>
           </div>
         ) : null}
       </header>
@@ -192,13 +218,11 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
 
           {currentAccount ? (
             <BankTransactionToolbar
+              activeTab={activeTab}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
-              directionFilter={directionFilter}
-              onDirectionChange={setDirectionFilter}
-              categoryOptions={categoryOptions}
-              selectedCategories={selectedCategories}
-              onToggleCategory={toggleCategory}
+              filters={filters}
+              onFiltersChange={setFilters}
             />
           ) : null}
         </div>
@@ -216,10 +240,7 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
               activeTab={activeTab}
               isVisible
               searchQuery={searchQuery}
-              directionFilter={directionFilter}
-              selectedCategories={
-                allCategoriesSelected ? null : selectedCategories
-              }
+              filters={filters}
               onTransactionPosted={(transactionId, updates) => {
                 setTransactions((current) => (
                   postBankTransaction(current, transactionId, updates)

@@ -834,7 +834,7 @@ export function getCombinedBankAccount(
 
   return {
     id: COMBINED_BANK_ACCOUNT_ID,
-    name: "Bank Accounts",
+    name: "Bank transactions",
     institution: "All accounts",
     institutionDomain: accounts[0]?.institutionDomain ?? "",
     institutionDomains: accounts.map((account) => account.institutionDomain),

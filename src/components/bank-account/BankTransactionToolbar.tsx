@@ -1,22 +1,36 @@
-import { useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import type { MutableRefObject, RefObject } from "react";
-import { IconCheck, IconFilter2 } from "@tabler/icons-react";
+import { createPortal } from "react-dom";
+import { IconCalendar, IconFilter2 } from "@tabler/icons-react";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
+import { Checkbox } from "carbon-react/lib/components/checkbox";
+import DateInput from "carbon-react/lib/components/date";
+import Decimal from "carbon-react/lib/components/decimal";
 import PopoverContainer from "carbon-react/lib/components/popover-container";
 import Search from "carbon-react/lib/components/search";
 import Typography from "carbon-react/lib/components/typography";
+import type { BankAccountTabId } from "../../data/bankAccountsData";
+import {
+  BANK_TRANSACTION_STATUS_OPTIONS,
+  bankFilterAmountValue,
+  bankFilterDateValue,
+  cloneBankTransactionFilters,
+  countActiveBankTransactionFilters,
+  createEmptyBankTransactionFilters,
+  type BankTransactionDirectionFilter,
+  type BankTransactionFilters,
+  type BankTransactionStatusFilter,
+} from "../../utils/bankTransactionFilters";
 import ShellIcon from "../product-shell/ShellIcon";
 
-export type BankTransactionDirectionFilter = "all" | "in" | "out";
+export type { BankTransactionDirectionFilter, BankTransactionFilters };
 
 export type BankTransactionToolbarProps = {
+  activeTab: BankAccountTabId;
   searchQuery: string;
   onSearchChange: (value: string) => void;
-  directionFilter: BankTransactionDirectionFilter;
-  onDirectionChange: (value: BankTransactionDirectionFilter) => void;
-  categoryOptions: readonly string[];
-  /** Categories currently included. Empty set means “show none”. */
-  selectedCategories: ReadonlySet<string>;
-  onToggleCategory: (category: string) => void;
+  filters: BankTransactionFilters;
+  onFiltersChange: (filters: BankTransactionFilters) => void;
 };
 
 function assignPopoverButtonRef(
@@ -30,32 +44,115 @@ const DIRECTION_OPTIONS: {
   id: BankTransactionDirectionFilter;
   label: string;
 }[] = [
-  { id: "all", label: "All amounts" },
+  { id: "all", label: "All" },
   { id: "in", label: "Money in" },
   { id: "out", label: "Money out" },
 ];
 
+type BankFilterDateFieldProps = {
+  label: string;
+  value: string;
+  error?: boolean | string;
+  datePickerAriaLabel: string;
+  onChange: (value: string) => void;
+};
+
 /**
- * Search + filter controls for the bank transaction table.
- * Lives in the tabs toolbar (top right) and drives table filtering.
+ * Keeps Carbon's date-picker behaviour while replacing its font glyph inside
+ * the real icon slot with the product shell's Tabler calendar.
+ */
+function BankFilterDateField({
+  label,
+  value,
+  error,
+  datePickerAriaLabel,
+  onChange,
+}: BankFilterDateFieldProps) {
+  const [iconSlot, setIconSlot] = useState<HTMLElement | null>(null);
+  const captureField = useCallback((field: HTMLDivElement | null) => {
+    const nextIconSlot = field?.querySelector<HTMLElement>(
+      '[data-role="input-icon-toggle"]',
+    ) ?? null;
+    setIconSlot((current) => current === nextIconSlot ? current : nextIconSlot);
+  }, []);
+
+  return (
+    <div ref={captureField} className="bank-transactions-toolbar__date-field">
+      <DateInput
+        label={label}
+        value={value}
+        dateFormatOverride="dd/MM/yyyy"
+        allowEmptyValue
+        size="small"
+        maxWidth="100%"
+        error={error}
+        datePickerAriaLabel={datePickerAriaLabel}
+        onChange={(event) => onChange(event.target.value.formattedValue)}
+      />
+      {iconSlot
+        ? createPortal(<ShellIcon icon={IconCalendar} size={16} />, iconSlot)
+        : null}
+    </div>
+  );
+}
+
+/**
+ * Search + draft-then-apply filters for the bank transaction table.
+ * Filter choices are scoped to the active tab and Cancel discards draft edits.
  */
 export default function BankTransactionToolbar({
+  activeTab,
   searchQuery,
   onSearchChange,
-  directionFilter,
-  onDirectionChange,
-  categoryOptions,
-  selectedCategories,
-  onToggleCategory,
+  filters,
+  onFiltersChange,
 }: BankTransactionToolbarProps) {
-  const headingId = useId();
-  const directionHeadingId = useId();
-  const categoryHeadingId = useId();
+  const filterHeadingId = useId();
+  const checkboxIdPrefix = useId();
   const [isOpen, setIsOpen] = useState(false);
+  const [draftFilters, setDraftFilters] = useState<BankTransactionFilters>(() => (
+    cloneBankTransactionFilters(filters)
+  ));
 
-  const allCategoriesSelected = categoryOptions.length > 0
-    && categoryOptions.every((category) => selectedCategories.has(category));
-  const isFiltered = directionFilter !== "all" || !allCategoriesSelected;
+  const activeFilterCount = countActiveBankTransactionFilters(filters);
+  const draftFilterCount = countActiveBankTransactionFilters(draftFilters);
+  const statusOptions = BANK_TRANSACTION_STATUS_OPTIONS[activeTab];
+
+  const dateFromValue = bankFilterDateValue(draftFilters.dateFrom);
+  const dateToValue = bankFilterDateValue(draftFilters.dateTo);
+  const invalidDateFrom = Boolean(draftFilters.dateFrom) && dateFromValue === null;
+  const invalidDateTo = Boolean(draftFilters.dateTo) && dateToValue === null;
+  const invalidDateOrder = dateFromValue !== null
+    && dateToValue !== null
+    && dateFromValue > dateToValue;
+
+  const amountMinValue = bankFilterAmountValue(draftFilters.amountMin);
+  const amountMaxValue = bankFilterAmountValue(draftFilters.amountMax);
+  const invalidAmountMin = Boolean(draftFilters.amountMin) && amountMinValue === null;
+  const invalidAmountMax = Boolean(draftFilters.amountMax) && amountMaxValue === null;
+  const invalidAmountOrder = amountMinValue !== null
+    && amountMaxValue !== null
+    && amountMinValue > amountMaxValue;
+  const hasValidationError = invalidDateFrom
+    || invalidDateTo
+    || invalidDateOrder
+    || invalidAmountMin
+    || invalidAmountMax
+    || invalidAmountOrder;
+
+  const resetDraftAndClose = () => {
+    setDraftFilters(cloneBankTransactionFilters(filters));
+    setIsOpen(false);
+  };
+
+  const toggleStatus = (status: BankTransactionStatusFilter) => {
+    setDraftFilters((current) => {
+      const statuses = new Set(current.statuses);
+      if (statuses.has(status)) statuses.delete(status);
+      else statuses.add(status);
+      return { ...current, statuses };
+    });
+  };
 
   return (
     <div className="bank-transactions-toolbar" role="search">
@@ -71,7 +168,7 @@ export default function BankTransactionToolbar({
         className={[
           "bank-transactions-toolbar__filter",
           isOpen ? "bank-transactions-toolbar__filter--open" : "",
-          isFiltered ? "bank-transactions-toolbar__filter--active" : "",
+          activeFilterCount > 0 ? "bank-transactions-toolbar__filter--active" : "",
         ]
           .filter(Boolean)
           .join(" ")}
@@ -79,11 +176,14 @@ export default function BankTransactionToolbar({
         <PopoverContainer
           position="left"
           open={isOpen}
-          onOpen={() => setIsOpen(true)}
-          onClose={() => setIsOpen(false)}
-          openButtonAriaLabel={
-            isFiltered ? "Filter transactions (filters applied)" : "Filter transactions"
-          }
+          onOpen={() => {
+            setDraftFilters(cloneBankTransactionFilters(filters));
+            setIsOpen(true);
+          }}
+          onClose={resetDraftAndClose}
+          openButtonAriaLabel={activeFilterCount > 0
+            ? `Filter transactions, ${activeFilterCount} filter groups applied`
+            : "Filter transactions"}
           containerAriaLabel="Transaction filters"
           p={0}
           borderRadius="borderRadius200"
@@ -110,103 +210,180 @@ export default function BankTransactionToolbar({
               aria-haspopup={ariaHasPopup}
             >
               <ShellIcon icon={IconFilter2} size={16} />
+              <span>Filter</span>
+              {activeFilterCount > 0 ? (
+                <span className="bank-transactions-toolbar__filter-count" aria-hidden="true">
+                  {activeFilterCount}
+                </span>
+              ) : null}
             </button>
           )}
           renderCloseComponent={() => (
             <span className="bank-transactions-toolbar__filter-close-slot" />
           )}
         >
-          <div className="bank-transactions-toolbar__filter-panel">
-            <Typography
-              id={headingId}
-              className="bank-transactions-toolbar__filter-heading"
-              variant="strong"
-              as="h3"
-              mb={0}
-            >
-              Filter transactions
-            </Typography>
-
-            <div role="group" aria-labelledby={directionHeadingId}>
-              <p
-                id={directionHeadingId}
-                className="bank-transactions-toolbar__filter-subheading"
+          <div
+            className="bank-transactions-toolbar__filter-panel"
+            role="dialog"
+            aria-labelledby={filterHeadingId}
+          >
+            <div className="bank-transactions-toolbar__filter-content">
+              <Typography
+                id={filterHeadingId}
+                className="bank-transactions-toolbar__filter-heading"
+                variant="strong"
+                as="h3"
+                mb={0}
               >
-                Direction
-              </p>
-              <ul className="bank-transactions-toolbar__filter-list">
-                {DIRECTION_OPTIONS.map((option) => {
-                  const isSelected = directionFilter === option.id;
-                  return (
-                    <li key={option.id}>
-                      <button
-                        type="button"
-                        className={[
-                          "bank-transactions-toolbar__filter-option",
-                          isSelected
-                            ? "bank-transactions-toolbar__filter-option--selected"
-                            : "",
-                        ]
-                          .filter(Boolean)
-                          .join(" ")}
-                        aria-pressed={isSelected}
-                        onClick={() => onDirectionChange(option.id)}
-                      >
-                        <span className="bank-transactions-toolbar__filter-check" aria-hidden="true">
-                          {isSelected ? <ShellIcon icon={IconCheck} size={14} /> : null}
-                        </span>
-                        <span className="bank-transactions-toolbar__filter-label">
-                          {option.label}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
+                Filter
+              </Typography>
+
+              <section className="bank-transactions-toolbar__filter-section">
+                <div
+                  className="bank-transactions-toolbar__date-range"
+                  role="group"
+                  aria-label="Date range"
+                >
+                  <BankFilterDateField
+                    label="From"
+                    value={draftFilters.dateFrom}
+                    error={invalidDateFrom || invalidDateOrder
+                      ? invalidDateOrder ? "From must be before To" : "Enter a valid date"
+                      : undefined}
+                    datePickerAriaLabel="Choose filter start date"
+                    onChange={(dateFrom) => setDraftFilters((current) => ({
+                      ...current,
+                      dateFrom,
+                    }))}
+                  />
+                  <BankFilterDateField
+                    label="To"
+                    value={draftFilters.dateTo}
+                    error={invalidDateTo ? "Enter a valid date" : undefined}
+                    datePickerAriaLabel="Choose filter end date"
+                    onChange={(dateTo) => setDraftFilters((current) => ({
+                      ...current,
+                      dateTo,
+                    }))}
+                  />
+                </div>
+              </section>
+
+              <fieldset
+                className="bank-transactions-toolbar__filter-section"
+              >
+                <legend className="bank-transactions-toolbar__filter-label">
+                  Direction
+                </legend>
+                <div
+                  className={`bank-transaction-direction-control bank-transaction-direction-control--${draftFilters.direction} bank-transaction-row__mode bank-transaction-row__mode--animated`}
+                  role="group"
+                >
+                  {DIRECTION_OPTIONS.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={draftFilters.direction === option.id}
+                      onClick={() => setDraftFilters((current) => ({
+                        ...current,
+                        direction: option.id,
+                      }))}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+
+              <section className="bank-transactions-toolbar__filter-section">
+                <div className="bank-transactions-toolbar__amount-range">
+                  <Decimal
+                    label="Minimum"
+                    prefix="£"
+                    precision={2}
+                    allowEmptyValue
+                    size="small"
+                    value={draftFilters.amountMin}
+                    error={invalidAmountMin || invalidAmountOrder
+                      ? invalidAmountOrder ? "Minimum must not exceed maximum" : "Enter zero or more"
+                      : undefined}
+                    onChange={(event) => setDraftFilters((current) => ({
+                      ...current,
+                      amountMin: event.target.value.formattedValue,
+                    }))}
+                  />
+                  <Decimal
+                    label="Maximum"
+                    prefix="£"
+                    precision={2}
+                    allowEmptyValue
+                    size="small"
+                    value={draftFilters.amountMax}
+                    error={invalidAmountMax ? "Enter zero or more" : undefined}
+                    onChange={(event) => setDraftFilters((current) => ({
+                      ...current,
+                      amountMax: event.target.value.formattedValue,
+                    }))}
+                  />
+                </div>
+              </section>
+
+              <fieldset
+                className="bank-transactions-toolbar__filter-section"
+              >
+                <legend className="bank-transactions-toolbar__filter-label">
+                  Status
+                </legend>
+                <div className="bank-transactions-toolbar__status-list">
+                  {statusOptions.map((option) => (
+                    <Checkbox
+                      key={option.id}
+                      id={`${checkboxIdPrefix}-${option.id}`}
+                      name={`bank-transaction-status-${option.id}`}
+                      label={option.label}
+                      checked={draftFilters.statuses.has(option.id)}
+                      onChange={() => toggleStatus(option.id)}
+                    />
+                  ))}
+                </div>
+              </fieldset>
             </div>
 
-            {categoryOptions.length ? (
-              <div role="group" aria-labelledby={categoryHeadingId}>
-                <p
-                  id={categoryHeadingId}
-                  className="bank-transactions-toolbar__filter-subheading"
+            <div className="bank-transactions-toolbar__filter-footer">
+              <ButtonNext
+                type="button"
+                size="medium"
+                variant="default"
+                variantType="subtle"
+                disabled={draftFilterCount === 0}
+                onClick={() => setDraftFilters(createEmptyBankTransactionFilters())}
+              >
+                Clear all
+              </ButtonNext>
+              <div className="bank-transactions-toolbar__filter-actions">
+                <ButtonNext
+                  type="button"
+                  size="medium"
+                  variant="default"
+                  variantType="subtle"
+                  onClick={resetDraftAndClose}
                 >
-                  Category
-                </p>
-                <ul className="bank-transactions-toolbar__filter-list">
-                  {categoryOptions.map((category) => {
-                    const isSelected = selectedCategories.has(category);
-                    return (
-                      <li key={category}>
-                        <button
-                          type="button"
-                          className={[
-                            "bank-transactions-toolbar__filter-option",
-                            isSelected
-                              ? "bank-transactions-toolbar__filter-option--selected"
-                              : "",
-                          ]
-                            .filter(Boolean)
-                            .join(" ")}
-                          aria-pressed={isSelected}
-                          onClick={() => onToggleCategory(category)}
-                        >
-                          <span
-                            className="bank-transactions-toolbar__filter-check"
-                            aria-hidden="true"
-                          >
-                            {isSelected ? <ShellIcon icon={IconCheck} size={14} /> : null}
-                          </span>
-                          <span className="bank-transactions-toolbar__filter-label">
-                            {category}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
+                  Cancel
+                </ButtonNext>
+                <ButtonNext
+                  type="button"
+                  size="medium"
+                  variantType="primary"
+                  disabled={hasValidationError}
+                  onClick={() => {
+                    onFiltersChange(cloneBankTransactionFilters(draftFilters));
+                    setIsOpen(false);
+                  }}
+                >
+                  Apply
+                </ButtonNext>
               </div>
-            ) : null}
+            </div>
           </div>
         </PopoverContainer>
       </div>

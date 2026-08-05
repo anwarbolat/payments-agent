@@ -75,22 +75,54 @@
 }
 
 .bank-accounts-page__header-actions {
-  display: flex;
+  display: inline-flex;
   flex: 0 0 auto;
   align-self: center;
   align-items: center;
-  gap: var(--spacing100);
   margin-left: auto;
 }
 
-.bank-accounts-page__action-label {
+.bank-accounts-page__header-actions-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing400);
+  height: var(--spacing400);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--borderRadius050);
+  background: transparent;
+  color: var(--colorsUtilityYin090);
+  cursor: pointer;
+  line-height: 0;
+}
+
+.bank-accounts-page__header-actions-button:hover,
+.bank-accounts-page__header-actions--open .bank-accounts-page__header-actions-button {
+  color: var(--colorsUtilityYin100);
+}
+
+.bank-accounts-page__header-actions-button:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500),
+    0 0 0 var(--borderWidth600) var(--colorsUtilityYin090);
+}
+
+.bank-accounts-page__header-actions-menu-item {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing100);
+  padding-inline-end: var(--spacing200);
+  color: inherit;
 }
 
-.bank-accounts-page__action-label svg {
-  flex-shrink: 0;
+.bank-accounts-page__header-actions-menu-item > span {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  line-height: 0;
 }
 
 .bank-accounts-page__title {
@@ -149,16 +181,18 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--spacing100);
   margin: 0;
-  padding: 0;
-  width: var(--spacing500);
+  padding: 0 var(--spacing200);
+  min-width: var(--spacing500);
   height: var(--spacing500);
   border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
   border-radius: var(--borderRadius100);
   background: var(--colorsUtilityYang100);
   color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-body-s);
+  font-weight: var(--fontWeights500);
   cursor: pointer;
-  line-height: 0;
 }
 
 .bank-transactions-toolbar__filter-button:hover,
@@ -167,9 +201,20 @@
   color: var(--colorsUtilityYin100);
 }
 
-.bank-transactions-toolbar__filter--active .bank-transactions-toolbar__filter-button {
-  border-color: var(--colorsActionMajor500);
-  color: var(--colorsActionMajor500);
+.bank-transactions-toolbar__filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--spacing250);
+  height: var(--spacing250);
+  padding: 0 var(--spacing050);
+  border-radius: var(--borderRadius400);
+  background: var(--colorsSemanticCaution500);
+  color: var(--colorsUtilityYang100);
+  font-size: var(--fontSizes025);
+  font-weight: var(--fontWeights600);
+  line-height: 1;
+  flex-shrink: 0;
 }
 
 .bank-transactions-toolbar__filter-button:focus-visible {
@@ -186,71 +231,122 @@
 .bank-transactions-toolbar__filter-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing200);
-  width: max-content;
-  min-width: 12rem;
-  max-height: calc(var(--spacing800) * 5);
-  padding: var(--spacing200);
-  overflow-y: auto;
+  width: min(calc(var(--spacing800) * 7), calc(100vw - (var(--spacing400) * 2)));
+  max-height: min(calc(var(--spacing800) * 8), calc(100vh - (var(--spacing800) * 2)));
   box-sizing: border-box;
+  border-radius: var(--borderRadius200);
+  overflow: hidden;
 }
 
-.bank-transactions-toolbar__filter-heading {
-  margin: 0;
-}
-
-.bank-transactions-toolbar__filter-subheading {
-  margin: 0 0 var(--spacing100);
-  color: var(--colorsUtilityYin065);
-  font: var(--global-font-static-body-s);
-  font-weight: var(--fontWeights500);
-}
-
-.bank-transactions-toolbar__filter-list {
-  display: grid;
-  gap: var(--spacing050);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.bank-transactions-toolbar__filter-option {
+.bank-transactions-toolbar__filter-content {
   display: flex;
-  align-items: center;
-  gap: var(--spacing100);
-  width: 100%;
+  flex-direction: column;
+  gap: var(--spacing300);
+  padding: var(--spacing300);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.bank-transactions-toolbar__filter-heading[data-component="typography"] {
+  font-size: var(--fontSizes200);
+}
+
+.bank-transactions-toolbar__filter-section {
   margin: 0;
-  padding: var(--spacing075) var(--spacing100);
+  min-width: 0;
+  padding: 0;
   border: 0;
-  border-radius: var(--borderRadius050);
-  background: transparent;
-  color: var(--colorsUtilityYin090);
-  font: var(--global-font-static-body-s);
-  text-align: left;
-  cursor: pointer;
-}
-
-.bank-transactions-toolbar__filter-option:hover {
-  background: var(--colorsUtilityMajor025);
-}
-
-.bank-transactions-toolbar__filter-option:focus-visible {
-  outline: var(--borderWidth300) solid var(--colorsSemanticFocus500);
-  outline-offset: var(--spacing025);
-}
-
-.bank-transactions-toolbar__filter-check {
-  display: inline-flex;
-  flex: 0 0 var(--spacing300);
-  align-items: center;
-  justify-content: center;
-  width: var(--spacing300);
-  height: var(--spacing300);
-  color: var(--colorsActionMajor500);
 }
 
 .bank-transactions-toolbar__filter-label {
+  margin: 0 0 var(--spacing100);
+  padding: 0;
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-body-s);
+  font-weight: var(--fontWeights600);
+}
+
+.bank-transactions-toolbar__date-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing200);
+}
+
+.bank-transactions-toolbar__date-field {
+  position: relative;
   min-width: 0;
+}
+
+.bank-transactions-toolbar__date-field
+  [data-role="input-icon-toggle"]
+  [data-component="icon"] {
+  display: none;
+}
+
+.bank-transactions-toolbar__date-field [data-role="input-icon-toggle"] > svg {
+  flex: 0 0 auto;
+  color: var(--colorsUtilityYin090);
+  pointer-events: none;
+}
+
+.bank-transaction-direction-control.bank-transaction-row__mode--animated {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.bank-transaction-direction-control.bank-transaction-row__mode--animated::before {
+  width: calc((100% - (var(--spacing025) * 2)) / 3);
+}
+
+.bank-transaction-direction-control--in::before {
+  transform: translateX(100%);
+}
+
+.bank-transaction-direction-control--out::before {
+  transform: translateX(200%);
+}
+
+.bank-transaction-direction-control.bank-transaction-row__mode.bank-transaction-row__mode--animated button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--spacing100) var(--spacing200);
+}
+
+.bank-transactions-toolbar__amount-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing200);
+}
+
+.bank-transactions-toolbar__amount-range [data-component="textbox"] {
+  min-width: 0;
+}
+
+.bank-transactions-toolbar__status-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing150) var(--spacing300);
+}
+
+.bank-transactions-toolbar__status-list > div {
+  margin-bottom: 0;
+}
+
+.bank-transactions-toolbar__filter-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing200);
+  padding: var(--spacing200) var(--spacing300);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: 0 0 var(--borderRadius200) var(--borderRadius200);
+  background: var(--colorsUtilityYang100);
+}
+
+.bank-transactions-toolbar__filter-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing100);
 }
 
 [data-element="popover-container-content"]:has(.bank-transactions-toolbar__filter-panel) {
@@ -259,6 +355,28 @@
 
 [data-element="popover-container-content"]:has(.bank-transactions-toolbar__filter-panel) > div:first-child {
   display: none;
+}
+
+@media (max-width: 600px) {
+  .bank-transactions-toolbar__filter-panel {
+    width: calc(100vw - (var(--spacing300) * 2));
+    max-height: calc(100vh - (var(--spacing500) * 2));
+  }
+
+  .bank-transactions-toolbar__filter-content,
+  .bank-transactions-toolbar__filter-footer {
+    padding-right: var(--spacing200);
+    padding-left: var(--spacing200);
+  }
+
+  .bank-transactions-toolbar__date-range {
+    grid-template-columns: 1fr;
+  }
+
+  .bank-transactions-toolbar__amount-range,
+  .bank-transactions-toolbar__status-list {
+    grid-template-columns: 1fr;
+  }
 }
 
 .bank-copilot-summary {
@@ -701,7 +819,8 @@
 }
 
 .bank-account-summary__metrics--balances-row .bank-account-summary__metric {
-  /* 8px between label and value */
+  /* 8px between label and value — line-heights hug the glyphs so
+     leading doesn’t inflate the visual gap past spacing100. */
   gap: var(--spacing100);
 }
 
@@ -717,7 +836,7 @@
   color: var(--colorsUtilityYin065);
   font: var(--global-font-static-body-s);
   font-weight: var(--fontWeights500);
-  line-height: var(--lineHeights400);
+  line-height: var(--lineHeights300);
 }
 
 .bank-account-summary--with-copilot .bank-account-summary__metric dd {
@@ -725,9 +844,14 @@
   color: var(--colorsUtilityYin090);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
+  line-height: var(--lineHeights300);
 }
 
 .bank-account-summary--with-copilot .bank-account-summary__metric dd [data-component="typography"] {
+  display: block;
+  font-size: var(--fontSizes300);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights300);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
@@ -742,6 +866,7 @@
 .bank-account-summary__copilot-text {
   display: grid;
   gap: var(--spacing050);
+  transform: translateY(calc(var(--spacing200) * -1));
 }
 
 .bank-account-summary__copilot-heading {
@@ -756,16 +881,6 @@
   margin: 0;
   color: var(--colorsUtilityYin065);
   font: var(--global-font-static-body-s);
-  line-height: var(--lineHeights400);
-}
-
-.bank-account-summary__copilot-footnote {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing050);
-  margin: var(--spacing050) 0 0;
-  color: var(--colorsUtilityYin055);
-  font: var(--global-font-static-comp-regular-xs);
   line-height: var(--lineHeights400);
 }
 
@@ -1893,18 +2008,49 @@
 }
 
 .bank-transactions__pager
-  [class*="pagination-navigation-style__StyledNavigationButtonContainer"]
-  button[aria-label]
-  [data-component="icon"],
-.bank-transactions__pager
-  [class*="pagination-navigation-style__StyledNavigationButtonContainer"]
-  button[aria-label]
-  svg:not(.bank-transactions__pager-tabler-icon) {
+  [class*="pagination-navigation-style__StyledButtonWrapper"] {
+  visibility: visible;
+}
+
+.bank-transactions__pager button[data-bank-pager-action] [data-component="icon"] {
   display: none;
 }
 
-.bank-transactions__pager-tabler-icon {
-  display: block;
+.bank-transactions__pager button[data-bank-pager-action]::after {
+  width: var(--spacing200);
+  height: var(--spacing200);
+  background: currentColor;
+  content: "";
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+
+.bank-transactions__pager button[data-bank-pager-action]:disabled::after {
+  background: var(--button-typical-subtle-label-disabled);
+}
+
+.bank-transactions__pager button[data-bank-pager-action="first"]::after {
+  -webkit-mask-image: url("@tabler/icons/outline/chevrons-left.svg");
+  mask-image: url("@tabler/icons/outline/chevrons-left.svg");
+}
+
+.bank-transactions__pager button[data-bank-pager-action="previous"]::after {
+  -webkit-mask-image: url("@tabler/icons/outline/chevron-left.svg");
+  mask-image: url("@tabler/icons/outline/chevron-left.svg");
+}
+
+.bank-transactions__pager button[data-bank-pager-action="next"]::after {
+  -webkit-mask-image: url("@tabler/icons/outline/chevron-right.svg");
+  mask-image: url("@tabler/icons/outline/chevron-right.svg");
+}
+
+.bank-transactions__pager button[data-bank-pager-action="last"]::after {
+  -webkit-mask-image: url("@tabler/icons/outline/chevrons-right.svg");
+  mask-image: url("@tabler/icons/outline/chevrons-right.svg");
 }
 
 .bank-accounts-page--v1 .bank-transactions__table {
@@ -1932,12 +2078,6 @@
    InputContainer with &&& specificity — !important beats it. */
 .bank-accounts-page--v1 .bank-transactions__pager [data-role="input-container"] {
   border-color: var(--colorsUtilityMajor100) !important;
-}
-
-.bank-accounts-page--v1 .bank-transactions__pager--first-page
-  [class*="pagination-navigation-style__StyledNavigationButtonContainer"]
-  > [class*="pagination-navigation-style__StyledButtonWrapper"]:nth-child(-n + 2) {
-  display: none;
 }
 
 .bank-transactions__empty {

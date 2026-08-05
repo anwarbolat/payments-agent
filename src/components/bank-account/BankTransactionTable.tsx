@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import {
   FlatTable,
   FlatTableBody,
@@ -12,12 +11,8 @@ import {
 import Pager from "carbon-react/lib/components/pager";
 import Pill from "carbon-react/lib/components/pill";
 import {
-  IconChevronLeft,
   IconChevronDown,
-  IconChevronRight,
   IconChevronUp,
-  IconChevronsLeft,
-  IconChevronsRight,
   IconSelector,
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
@@ -30,24 +25,25 @@ import {
   type BankAccountTransaction,
   type BankTransactionPostUpdates,
 } from "../../data/bankAccountsData";
+import {
+  countActiveBankTransactionFilters,
+  transactionMatchesBankFilters,
+  type BankTransactionFilters,
+} from "../../utils/bankTransactionFilters";
 import ShellIcon from "../product-shell/ShellIcon";
 import BankTransactionEditorRow from "./BankTransactionEditorRow";
 import BankTransactionPostedRow from "./BankTransactionPostedRow";
 import MerchantIdentity from "./MerchantIdentity";
 
-const PAGE_SIZE = 8;
-const PAGE_SIZE_OPTIONS = [8, 16, 24].map((size) => ({
+const PAGE_SIZE = 10;
+const PAGE_SIZE_OPTIONS = [10, 25, 50, 100].map((size) => ({
   id: String(size),
   name: size,
 }));
 
 type SortColumn = "merchant" | "amount" | "date" | "category" | "status" | "contact";
 type SortDirection = "asc" | "desc";
-
-type PagerIconTarget = {
-  button: HTMLButtonElement;
-  icon: TablerIcon;
-};
+type PagerAction = "first" | "previous" | "next" | "last";
 
 type BankTransactionTableProps = {
   account: BankAccountDetail;
@@ -60,13 +56,8 @@ type BankTransactionTableProps = {
   onTransactionUndone: (transactionId: string) => void;
   /** Case-insensitive match across merchant, contact, category, date, amount. */
   searchQuery?: string;
-  /** Money in / out filter. Defaults to all. */
-  directionFilter?: "all" | "in" | "out";
-  /**
-   * When provided, only rows whose display category is in the set are shown.
-   * Omit (or pass null) to skip category filtering.
-   */
-  selectedCategories?: ReadonlySet<string> | null;
+  /** Applied date, direction, absolute amount, and status filters. */
+  filters: BankTransactionFilters;
 };
 
 type SortableHeaderProps = {
@@ -249,15 +240,6 @@ function transactionMatchesSearch(
   return haystack.includes(query);
 }
 
-function transactionMatchesDirection(
-  transaction: BankAccountTransaction,
-  directionFilter: "all" | "in" | "out",
-): boolean {
-  if (directionFilter === "all") return true;
-  if (directionFilter === "in") return transaction.amount > 0;
-  return transaction.amount < 0;
-}
-
 export default function BankTransactionTable({
   account,
   activeTab,
@@ -265,8 +247,7 @@ export default function BankTransactionTable({
   onTransactionPosted,
   onTransactionUndone,
   searchQuery = "",
-  directionFilter = "all",
-  selectedCategories = null,
+  filters,
 }: BankTransactionTableProps) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE);
@@ -274,7 +255,6 @@ export default function BankTransactionTable({
   const [sortColumn, setSortColumn] = useState<SortColumn | null>("date");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   const pagerRef = useRef<HTMLDivElement>(null);
-  const [pagerIconTargets, setPagerIconTargets] = useState<PagerIconTarget[]>([]);
 
   const tabTransactions = useMemo(
     () => transactionsForTab(account, activeTab),
@@ -282,18 +262,12 @@ export default function BankTransactionTable({
   );
 
   const hasActiveFilters = Boolean(searchQuery.trim())
-    || directionFilter !== "all"
-    || selectedCategories !== null;
+    || countActiveBankTransactionFilters(filters) > 0;
 
   const transactions = useMemo(() => {
     const rows = tabTransactions.filter((transaction) => {
       if (!transactionMatchesSearch(transaction, searchQuery)) return false;
-      if (!transactionMatchesDirection(transaction, directionFilter)) return false;
-      if (selectedCategories) {
-        const category = getBankTransactionDisplayCategory(transaction);
-        if (!selectedCategories.has(category)) return false;
-      }
-      return true;
+      return transactionMatchesBankFilters(transaction, filters);
   });
 
     if (!sortColumn) {
@@ -307,31 +281,33 @@ export default function BankTransactionTable({
   }, [
     tabTransactions,
     searchQuery,
-    directionFilter,
-    selectedCategories,
+    filters,
     sortColumn,
     sortDirection,
   ]);
 
   useLayoutEffect(() => {
     const pager = pagerRef.current;
-    if (!pager) {
-      setPagerIconTargets([]);
-      return;
-    }
+    if (!pager) return;
 
-    const iconByLabel: Array<[string, TablerIcon]> = [
-      ["first page", IconChevronsLeft],
-      ["previous page", IconChevronLeft],
-      ["next page", IconChevronRight],
-      ["last page", IconChevronsRight],
+    const lastPage = Math.max(1, Math.ceil(transactions.length / pageSize));
+    const controls: Array<[string, PagerAction, boolean]> = [
+      ["first page", "first", page === 1],
+      ["previous page", "previous", page === 1],
+      ["next page", "next", page >= lastPage],
+      ["last page", "last", page >= lastPage],
     ];
 
-    setPagerIconTargets(iconByLabel.flatMap(([label, icon]) => {
+    // UX INTENT: boundary controls stay visible but are disabled when unavailable.
+    // PROTOTYPE: Carbon does not expose pager icon slots, so stable markers let CSS
+    // replace only the artwork while Carbon retains button semantics and behaviour.
+    controls.forEach(([label, action, disabled]) => {
       const button = Array.from(pager.querySelectorAll<HTMLButtonElement>("button[aria-label]"))
         .find((candidate) => candidate.getAttribute("aria-label")?.toLowerCase().includes(label));
-      return button ? [{ button, icon }] : [];
-    }));
+      if (!button) return;
+      button.dataset.bankPagerAction = action;
+      button.disabled = disabled;
+    });
   }, [page, pageSize, transactions.length]);
 
   useEffect(() => {
@@ -342,7 +318,7 @@ export default function BankTransactionTable({
 
   useEffect(() => {
     setPage(1);
-  }, [searchQuery, directionFilter, selectedCategories]);
+  }, [searchQuery, filters]);
 
   if (!isVisible) return null;
 
@@ -509,10 +485,7 @@ export default function BankTransactionTable({
           </div>
 
           {transactions.length > PAGE_SIZE ? (
-            <div ref={pagerRef} className={`bank-transactions__pager${page === 1
-              ? " bank-transactions__pager--first-page"
-              : ""}`}
-            >
+            <div ref={pagerRef} className="bank-transactions__pager">
               <Pager
                 currentPage={page}
                 totalRecords={transactions.length}
@@ -525,15 +498,6 @@ export default function BankTransactionTable({
                 showPageSizeSelection
                 size="small"
               />
-              {pagerIconTargets.map(({ button, icon }, index) => createPortal(
-                <ShellIcon
-                  icon={icon}
-                  size={16}
-                  className="bank-transactions__pager-tabler-icon"
-                />,
-                button,
-                `${button.getAttribute("aria-label") ?? "pager"}-${index}`,
-              ))}
             </div>
           ) : null}
         </>
