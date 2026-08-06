@@ -101,8 +101,21 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
       });
     }
 
+    chat.selectedBankTransactionContexts.forEach((transaction) => {
+      pills.push({
+        id: `${chat.bankTransactionComposerPillPrefix}${transaction.id}`,
+        label: transaction.label,
+      });
+    });
+
     return pills;
-  }, [chat.composerAttachment, chat.selectedInvoiceIds, dataMessage?.invoices]);
+  }, [
+    chat.bankTransactionComposerPillPrefix,
+    chat.composerAttachment,
+    chat.selectedBankTransactionContexts,
+    chat.selectedInvoiceIds,
+    dataMessage?.invoices,
+  ]);
 
   const showChatColumn =
     (!(chat.canvasOpen && chat.isMobile) && !chat.isFullScreen) || keepChatVisibleForEmailDraft;
@@ -170,6 +183,9 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
               onQuickPickExchange={chat.handleQuickPickExchange}
               composerPills={composerPills}
               onRemoveComposerPill={chat.removeComposerPill}
+              composerPillsPlacement={chat.selectedBankTransactionContexts.length > 0
+                ? "inline"
+                : "drawer"}
               onFileSelect={chat.handleComposerFileSelect}
               chatColumnWidthPx={chat.chatColumnWidthPx}
             />
@@ -277,6 +293,9 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
                 chat.setOpenCanvasIndex(null);
               }}
               onSendPrompt={chat.handleSend}
+              selectedTransactionIds={chat.selectedBankTransactionIds}
+              onTransactionSelectionChange={chat.toggleBankTransactionSelection}
+              onVisibleTransactionSelectionChange={chat.toggleVisibleBankTransactionSelection}
               chatColumnWidthPx={chat.chatColumnWidthPx}
               onChatColumnWidthChange={chat.setChatColumnWidthPx}
             />

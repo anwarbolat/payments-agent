@@ -1,6 +1,9 @@
 // MOCK DATA — replace with real API responses
 
 import {
+  getPostedBankTransactions,
+} from "./bankAccountsData";
+import {
   formatDDMMMYYYY,
   mockDayInMonth,
   mockDaysOverdue,
@@ -76,6 +79,11 @@ export type BankReviewCanvasData = {
   focus?: BankReviewFocus;
   transactions?: BankReviewTransaction[];
   transactionsCaption?: string;
+  /**
+   * When true, the canvas shows the live Posted feed (same rows as Banking → Posted)
+   * instead of a one-off `transactions` list.
+   */
+  usePostedTransactions?: boolean;
   invoiceMatch?: BankReviewInvoiceMatch;
 };
 
@@ -116,8 +124,8 @@ function latestWeekdayOnOrBefore(date: Date, weekday: number): Date {
 }
 
 /**
- * Recurring merchants Copilot codes without asking. Three collections each
- * makes up the month's 42 automatically processed lines.
+ * Recurring merchants Copilot codes without asking — kept for narrative history
+ * tables on later review steps. The summary canvas uses the live Posted feed.
  */
 const AUTO_PROCESSED_MERCHANTS: {
   description: string;
@@ -143,7 +151,7 @@ const AUTO_PROCESSED_MERCHANTS: {
 /** Slight variation per collection so repeat merchants don't read as clones */
 const COLLECTION_MULTIPLIERS = [1, 1.06, 0.94];
 
-/** The month's automatically coded bank feed, newest first */
+/** @deprecated Prefer getPostedBankTransactions — summary canvas uses the Posted feed. */
 export const BANK_REVIEW_AUTO_PROCESSED: BankReviewTransaction[] =
   AUTO_PROCESSED_MERCHANTS.flatMap((merchant, merchantIndex) =>
     COLLECTION_MULTIPLIERS.map((multiplier, collection) => {
@@ -164,14 +172,21 @@ export const BANK_REVIEW_AUTO_PROCESSED: BankReviewTransaction[] =
     .sort((a, b) => b.day - a.day)
     .map((entry) => entry.transaction);
 
-export const BANK_REVIEW_AUTO_PROCESSED_COUNT = BANK_REVIEW_AUTO_PROCESSED.length;
+/** Counts / totals mirror the Posted tab so chat copy matches the canvas table. */
+const POSTED_FOR_REVIEW = getPostedBankTransactions();
+
+export const BANK_REVIEW_AUTO_PROCESSED_COUNT = POSTED_FOR_REVIEW.length;
 
 export const BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT = formatBankAmount(
-  Math.abs(sumAmounts(BANK_REVIEW_AUTO_PROCESSED.filter((row) => row.amountValue < 0))),
+  Math.abs(POSTED_FOR_REVIEW
+    .filter((row) => row.amount < 0)
+    .reduce((total, row) => total + row.amount, 0)),
 );
 
 export const BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN = formatBankAmount(
-  sumAmounts(BANK_REVIEW_AUTO_PROCESSED.filter((row) => row.amountValue > 0)),
+  POSTED_FOR_REVIEW
+    .filter((row) => row.amount > 0)
+    .reduce((total, row) => total + row.amount, 0),
 );
 
 /* ---------------------------------------------------------------------------

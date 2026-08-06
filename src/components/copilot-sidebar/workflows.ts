@@ -41,7 +41,6 @@ import {
   buildBankReviewAllocation,
   buildBankReviewAllocationCanvas,
   joinInvoiceIds,
-  BANK_REVIEW_AUTO_PROCESSED,
   BANK_REVIEW_AUTO_PROCESSED_COUNT,
   BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN,
   BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT,
@@ -1078,7 +1077,7 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
           canvasTitle: "Transactions processed automatically",
           bankReview: {
             summary: `Every line below was coded and matched without your input, between ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT} of spend and ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN} of takings.`,
-            transactions: BANK_REVIEW_AUTO_PROCESSED,
+            usePostedTransactions: true,
             transactionsCaption: "Processed this month",
           },
           workflowId: "bank-transactions-review",

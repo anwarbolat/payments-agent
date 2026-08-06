@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useMemo, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   ActionPopover,
@@ -53,6 +53,7 @@ import BankCategoryConfidenceIcon, {
   CopilotGradientSparkles,
 } from "./BankCategoryConfidenceIcon";
 import MerchantIdentity from "./MerchantIdentity";
+import BankTransactionMatchWorkspace from "./BankTransactionMatchWorkspace";
 import BankTransactionMatchResult from "./BankTransactionMatchResult";
 
 type CategoryFeedbackStatus = "idle" | "acknowledging" | "closing";
@@ -143,6 +144,8 @@ export default function BankTransactionEditorRow({
   const [matchedInvoiceReference, setMatchedInvoiceReference] = useState<string | null>(
     transaction.matchingStatus === "Full match" ? getBankInvoiceReference(transaction) : null,
   );
+  const [isMatchWorkspaceOpen, setIsMatchWorkspaceOpen] = useState(false);
+  const matchTriggerRef = useRef<HTMLElement | null>(null);
 
   const contactOptions = useMemo(
     () => uniqueOptions(contact, BANK_CONTACT_OPTIONS),
@@ -287,8 +290,18 @@ export default function BankTransactionEditorRow({
     ? Boolean(matchedInvoiceReference)
     : Boolean(category && vatRate);
   const findMatch = () => {
-    const invoiceReference = getBankInvoiceReference(transaction);
+    matchTriggerRef.current = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    setIsMatchWorkspaceOpen(true);
+  };
+  const closeMatchWorkspace = () => {
+    setIsMatchWorkspaceOpen(false);
+    window.requestAnimationFrame(() => matchTriggerRef.current?.focus());
+  };
+  const confirmMatch = (invoiceReference: string) => {
     setMatchedInvoiceReference(invoiceReference);
+    setIsMatchWorkspaceOpen(false);
     setSaved(false);
     setRowMessage(`Matched to ${invoiceReference}`);
   };
@@ -507,7 +520,10 @@ export default function BankTransactionEditorRow({
           </FlatTableCell>
         </>
       )}
-      <FlatTableCell align="left">
+      <FlatTableCell
+        align="left"
+        data-role="bank-transaction-action-column"
+      >
         <div className="bank-transaction-row__actions">
           <ButtonNext
             type="button"
@@ -769,6 +785,13 @@ export default function BankTransactionEditorRow({
             </div>
           </FlatTableCell>
         </FlatTableRow>
+      ) : null}
+      {isMatchWorkspaceOpen ? (
+        <BankTransactionMatchWorkspace
+          transaction={transaction}
+          onCancel={closeMatchWorkspace}
+          onMatch={confirmMatch}
+        />
       ) : null}
     </>
   );

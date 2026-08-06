@@ -61,6 +61,8 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-08-06 — Added selectable bank transactions to the Copilot review canvas; selected rows now appear as removable context inside the chat composer and are included with the next question.
+- 2026-08-06 — Moved “Find a match” into the same embedded split workspace used by Copilot chat, keeping the global product header and navigation visible while transaction context sits beside a searchable matching canvas.
 - 2026-08-05 — Replaced the compact immediate bank transaction filter menu with a tab-scoped, draft-then-apply Carbon filter panel for date range, money direction, absolute amount, and meaningful transaction statuses; added Clear all, Cancel, validation, and an applied-filter count.
 - 2026-08-05 — UIFork: removed Bank Accounts **v1** (baseline) and renamed **v3** to **v1** as the current screen.
 - 2026-08-04 — “Not sure? Describe it” is pinned as Carbon’s sticky list action under the Category dropdown (outside the scrollable options), using FilterableSelect so categories can still scroll independently.

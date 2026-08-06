@@ -71,6 +71,20 @@
   --product-shell-focus-outer: var(--colorsUtilityYin090);
   --product-shell-backdrop: color-mix(in srgb, var(--colorsUtilityYin090) 36%, transparent);
   --product-shell-drawer-shadow: color-mix(in srgb, var(--colorsUtilityYin090) 12%, transparent);
+  --product-shell-org-menu-bg: color-mix(
+    in srgb,
+    var(--colorsComponentsLeftnavWinterStandardBackgroundChild) 78%,
+    transparent
+  );
+  --product-shell-org-menu-border: color-mix(
+    in srgb,
+    var(--colorsUtilityYang100) 14%,
+    transparent
+  );
+  --product-shell-org-menu-filter: blur(calc(var(--spacing200) + var(--spacing025))) saturate(160%);
+  --product-shell-org-menu-shadow:
+    0 var(--spacing050) var(--spacing400) color-mix(in srgb, var(--colorsUtilityYin100) 42%, transparent),
+    inset 0 var(--borderWidth100) 0 color-mix(in srgb, var(--colorsUtilityYang100) 10%, transparent);
 
   color-scheme: dark;
 }
@@ -115,6 +129,12 @@
   --product-shell-badge-ink: var(--colorsUtilityYang100);
   --product-shell-backdrop: color-mix(in srgb, var(--colorsUtilityYin090) 36%, transparent);
   --product-shell-drawer-shadow: color-mix(in srgb, var(--colorsUtilityYin090) 12%, transparent);
+  --product-shell-org-menu-bg: var(--colorsUtilityYang100);
+  --product-shell-org-menu-border: var(--colorsUtilityMajor100);
+  --product-shell-org-menu-filter: none;
+  --product-shell-org-menu-shadow:
+    0 var(--spacing050) var(--spacing400) color-mix(in srgb, var(--colorsUtilityYin090) 14%, transparent),
+    inset 0 var(--borderWidth100) 0 var(--colorsUtilityYang100);
 
   color-scheme: light;
 }
@@ -632,18 +652,12 @@
   min-width: var(--product-shell-org-menu-min-width);
   max-width: none;
   padding: var(--spacing075);
-  border: var(--borderWidth100) solid color-mix(in srgb, var(--colorsUtilityYang100) 14%, transparent);
+  border: var(--borderWidth100) solid var(--product-shell-org-menu-border);
   border-radius: calc(var(--product-shell-radius) + var(--spacing025));
-  background: color-mix(
-    in srgb,
-    var(--colorsComponentsLeftnavWinterStandardBackgroundChild) 78%,
-    transparent
-  );
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  box-shadow:
-    0 var(--spacing050) var(--spacing400) color-mix(in srgb, #000000 42%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--colorsUtilityYang100) 10%, transparent);
+  background: var(--product-shell-org-menu-bg);
+  backdrop-filter: var(--product-shell-org-menu-filter);
+  -webkit-backdrop-filter: var(--product-shell-org-menu-filter);
+  box-shadow: var(--product-shell-org-menu-shadow);
   transform-origin: top left;
   opacity: 0;
   transform: scale(0.9) translate3d(0, calc(var(--spacing050) * -1), 0);

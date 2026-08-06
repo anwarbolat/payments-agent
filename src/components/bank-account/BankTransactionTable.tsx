@@ -58,6 +58,16 @@ type BankTransactionTableProps = {
   searchQuery?: string;
   /** Applied date, direction, absolute amount, and status filters. */
   filters: BankTransactionFilters;
+  /** Optional controlled selection for Posted rows, used by contextual canvases. */
+  selectedTransactionIds?: ReadonlySet<string>;
+  onTransactionSelectionChange?: (
+    transaction: BankAccountTransaction,
+    selected: boolean,
+  ) => void;
+  onVisibleTransactionSelectionChange?: (
+    transactions: BankAccountTransaction[],
+    selected: boolean,
+  ) => void;
 };
 
 type SortableHeaderProps = {
@@ -248,6 +258,9 @@ export default function BankTransactionTable({
   onTransactionUndone,
   searchQuery = "",
   filters,
+  selectedTransactionIds,
+  onTransactionSelectionChange,
+  onVisibleTransactionSelectionChange,
 }: BankTransactionTableProps) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE);
@@ -325,10 +338,19 @@ export default function BankTransactionTable({
   const start = (page - 1) * pageSize;
   const visibleTransactions = transactions.slice(start, start + pageSize);
   const usesWorkflowColumns = activeTab === "pending" || activeTab === "posted";
+  const postedSelectionEnabled = activeTab === "posted"
+    && selectedTransactionIds != null
+    && onTransactionSelectionChange != null;
+  const rowSelectionEnabled = activeTab === "pending" || postedSelectionEnabled;
+  const activeSelectedIds = postedSelectionEnabled ? selectedTransactionIds : selectedIds;
   const allVisibleSelected = visibleTransactions.length > 0
-    && visibleTransactions.every((transaction) => selectedIds.has(transaction.id));
+    && visibleTransactions.every((transaction) => activeSelectedIds.has(transaction.id));
 
   const toggleAllVisible = (checked: boolean) => {
+    if (postedSelectionEnabled) {
+      onVisibleTransactionSelectionChange?.(visibleTransactions, checked);
+      return;
+    }
     setSelectedIds((current) => {
       const next = new Set(current);
       visibleTransactions.forEach((transaction) => {
@@ -365,14 +387,16 @@ export default function BankTransactionTable({
           </div>
           <div className={usesWorkflowColumns
             ? `bank-transactions__table bank-transactions__table--workflow${activeTab === "posted"
-              ? " bank-transactions__table--posted"
+              ? ` bank-transactions__table--posted${postedSelectionEnabled
+                ? " bank-transactions__table--posted-selectable"
+                : ""}`
               : ""}`
             : "bank-transactions__table"}
           >
             <FlatTable caption={`${activeTab} transactions`} colorTheme="transparent-base" size="medium">
               <FlatTableHead>
                 <FlatTableRow>
-                  {activeTab === "pending" ? (
+                  {rowSelectionEnabled ? (
                     <FlatTableCheckbox
                       as="th"
                       checked={allVisibleSelected}
@@ -423,7 +447,12 @@ export default function BankTransactionTable({
                         onSort={handleSort}
                       />
                       <FlatTableHeader align="left">VAT rate</FlatTableHeader>
-                      <FlatTableHeader align="right">Action</FlatTableHeader>
+                      <FlatTableHeader
+                        align="right"
+                        data-role="bank-transaction-action-column-header"
+                      >
+                        Action
+                      </FlatTableHeader>
                     </>
                   ) : (
                     <>
@@ -464,6 +493,10 @@ export default function BankTransactionTable({
                     key={transaction.id}
                     transaction={transaction}
                     onUndo={() => onTransactionUndone(transaction.id)}
+                    selected={selectedTransactionIds?.has(transaction.id)}
+                    onSelectedChange={postedSelectionEnabled
+                      ? (selected) => onTransactionSelectionChange(transaction, selected)
+                      : undefined}
                   />
                 ) : (
                   <FlatTableRow key={transaction.id}>

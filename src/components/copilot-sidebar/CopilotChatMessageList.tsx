@@ -467,6 +467,7 @@ type CopilotChatMessageListProps = {
   onQuickPickExchange?: (userBlock: string, assistantReply: string) => void;
   composerPills?: CopilotComposerPill[];
   onRemoveComposerPill?: (pillId: string) => void;
+  composerPillsPlacement?: "drawer" | "inline";
   onFileSelect?: (file: File) => void;
   /** Chat column width when canvas is open — driven by the canvas resize handle */
   chatColumnWidthPx?: number;
@@ -498,6 +499,7 @@ export function CopilotChatMessageList({
   onQuickPickExchange,
   composerPills = [],
   onRemoveComposerPill,
+  composerPillsPlacement = "drawer",
   onFileSelect,
   chatColumnWidthPx = CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX,
 }: CopilotChatMessageListProps) {
@@ -578,6 +580,7 @@ export function CopilotChatMessageList({
                       onFileSelect={onFileSelect}
                       composerPills={composerPills}
                       onRemoveComposerPill={onRemoveComposerPill}
+                      composerPillsPlacement={composerPillsPlacement}
                     />
                   </Box>
                   <div className="sage-copilot-welcome__suggestions">
@@ -831,6 +834,7 @@ export function CopilotChatMessageList({
               onFileSelect={onFileSelect}
               composerPills={composerPills}
               onRemoveComposerPill={onRemoveComposerPill}
+              composerPillsPlacement={composerPillsPlacement}
             />
             <Box className="sage-copilot-chat-footer__disclaimer">
               <CopilotDisclaimer />

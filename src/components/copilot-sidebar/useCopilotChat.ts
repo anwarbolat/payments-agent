@@ -29,9 +29,19 @@ import {
   buildInvoiceEmailDraft,
   findLatestInvoiceDocument,
 } from "./invoiceEmailDraft";
+import {
+  formatBankAmount,
+  getPostedBankTransactions,
+} from "../../data/bankAccountsData";
 
 /** PROTOTYPE: simulated canvas fetch — keep in sync across open paths */
 const CANVAS_LOADING_MS = 2000;
+const BANK_TRANSACTION_COMPOSER_PILL_PREFIX = "bank-transaction-context:";
+
+export type BankTransactionComposerContext = {
+  id: string;
+  label: string;
+};
 
 function enrichAssistantPayload(
   messages: CopilotMessage[],
@@ -81,6 +91,9 @@ export function useCopilotChat(
   );
   const [activeQuickPick, setActiveQuickPick] = useState<CopilotQuickPickConfig | null>(null);
   const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<Set<string>>(
+    () => new Set()
+  );
+  const [selectedBankTransactionIds, setSelectedBankTransactionIds] = useState<Set<string>>(
     () => new Set()
   );
 
@@ -243,6 +256,30 @@ export function useCopilotChat(
     });
   }, [openCanvasIndex, messages]);
 
+  const bankTransactionContextOptions = useMemo<BankTransactionComposerContext[]>(() => {
+    if (typeof openCanvasIndex !== "number") return [];
+    const bankReview = messages[openCanvasIndex]?.bankReview;
+    if (!bankReview) return [];
+
+    if (bankReview.usePostedTransactions) {
+      return getPostedBankTransactions().map((transaction) => ({
+        id: transaction.id,
+        label: `${transaction.merchantName} · ${formatBankAmount(transaction.amount)} · ${transaction.date}`,
+      }));
+    }
+
+    return (bankReview.transactions ?? []).map((transaction) => ({
+      id: transaction.id,
+      label: `${transaction.description} · ${formatBankAmount(transaction.amountValue)} · ${transaction.date}`,
+    }));
+  }, [messages, openCanvasIndex]);
+
+  const selectedBankTransactionContexts = useMemo(
+    () => bankTransactionContextOptions.filter((transaction) =>
+      selectedBankTransactionIds.has(transaction.id)),
+    [bankTransactionContextOptions, selectedBankTransactionIds],
+  );
+
   const toggleInvoiceSelection = (invoiceId: string, checked: boolean) => {
     setSelectedInvoiceIds((previous) => {
       const next = new Set(previous);
@@ -257,6 +294,29 @@ export function useCopilotChat(
 
   const toggleAllInvoiceSelection = (invoiceIds: string[], checked: boolean) => {
     setSelectedInvoiceIds(checked ? new Set(invoiceIds) : new Set());
+  };
+
+  const toggleBankTransactionSelection = (transactionId: string, checked: boolean) => {
+    setSelectedBankTransactionIds((previous) => {
+      const next = new Set(previous);
+      if (checked) next.add(transactionId);
+      else next.delete(transactionId);
+      return next;
+    });
+  };
+
+  const toggleVisibleBankTransactionSelection = (
+    transactionIds: string[],
+    checked: boolean,
+  ) => {
+    setSelectedBankTransactionIds((previous) => {
+      const next = new Set(previous);
+      transactionIds.forEach((transactionId) => {
+        if (checked) next.add(transactionId);
+        else next.delete(transactionId);
+      });
+      return next;
+    });
   };
 
   const removeSelectedInvoice = (invoiceId: string) => {
@@ -277,6 +337,15 @@ export function useCopilotChat(
   const removeComposerPill = (pillId: string) => {
     if (pillId === "composer-attachment") {
       setComposerAttachment(null);
+      return;
+    }
+    if (pillId.startsWith(BANK_TRANSACTION_COMPOSER_PILL_PREFIX)) {
+      const transactionId = pillId.slice(BANK_TRANSACTION_COMPOSER_PILL_PREFIX.length);
+      setSelectedBankTransactionIds((previous) => {
+        const next = new Set(previous);
+        next.delete(transactionId);
+        return next;
+      });
       return;
     }
     removeSelectedInvoice(pillId);
@@ -321,6 +390,7 @@ export function useCopilotChat(
     setIsCanvasExpanded(false);
     setIsCanvasLoading(false);
     setSelectedInvoiceIds(new Set());
+    setSelectedBankTransactionIds(new Set());
     setComposerAttachment(null);
     setWelcomeSuggestionsKey((k) => k + 1);
     setQuickPickOpen(false);
@@ -348,14 +418,32 @@ export function useCopilotChat(
     const text = fromSuggestion ? messageOverride : question;
     const trimmed = text.trim();
     const selectedIds = [...selectedInvoiceIds];
+    const selectedTransactionLabels = selectedBankTransactionContexts.map(
+      (transaction) => transaction.label,
+    );
     const attachment = composerAttachment;
 
-    if (!trimmed && selectedIds.length === 0 && !attachment) return;
+    if (
+      !trimmed
+      && selectedIds.length === 0
+      && selectedTransactionLabels.length === 0
+      && !attachment
+    ) return;
+
+    const transactionContext = selectedTransactionLabels.length > 0
+      ? `Context: ${selectedTransactionLabels.join(", ")}`
+      : "";
 
     const content =
-      trimmed ||
+      trimmed
+        ? transactionContext
+          ? `${trimmed}\n\n${transactionContext}`
+          : trimmed
+        :
       (attachment
         ? `Review the attached file: ${attachment.name}`
+        : selectedTransactionLabels.length > 0
+        ? `Help me with: ${selectedTransactionLabels.join(", ")}`
         : selectedIds.length === REMINDER_INVOICE_IDS.length &&
           REMINDER_INVOICE_IDS.every((id) => selectedIds.includes(id))
         ? SEND_INVOICE_REMINDERS_LABEL
@@ -380,6 +468,7 @@ export function useCopilotChat(
     });
     setQuestion("");
     setComposerAttachment(null);
+    setSelectedBankTransactionIds(new Set());
 
     setIsWaitingForResponse(true);
     setLoadingPhase(0);
@@ -647,6 +736,7 @@ export function useCopilotChat(
     setQuickPickOpen(false);
     setActiveQuickPick(null);
     setSelectedInvoiceIds(new Set());
+    setSelectedBankTransactionIds(new Set());
 
     if (typeof seeded.canvasMessageIndex === "number") {
       setIsCanvasExpanded(false);
@@ -725,6 +815,11 @@ export function useCopilotChat(
     toggleInvoiceSelection,
     toggleAllInvoiceSelection,
     removeSelectedInvoice,
+    selectedBankTransactionIds,
+    selectedBankTransactionContexts,
+    toggleBankTransactionSelection,
+    toggleVisibleBankTransactionSelection,
+    bankTransactionComposerPillPrefix: BANK_TRANSACTION_COMPOSER_PILL_PREFIX,
     composerAttachment,
     handleComposerFileSelect,
     removeComposerPill,

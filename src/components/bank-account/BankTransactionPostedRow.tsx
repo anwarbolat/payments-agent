@@ -1,6 +1,7 @@
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import {
   FlatTableCell,
+  FlatTableCheckbox,
   FlatTableRow,
 } from "carbon-react/lib/components/flat-table";
 import {
@@ -12,7 +13,12 @@ import MerchantIdentity from "./MerchantIdentity";
 
 type BankTransactionPostedRowProps = {
   transaction: BankAccountTransaction;
-  onUndo: () => void;
+  onUndo?: () => void;
+  /** When false, hides the Undo control (e.g. Copilot canvas). */
+  showAction?: boolean;
+  /** Controlled selection is opt-in so the main Posted feed stays read-only. */
+  selected?: boolean;
+  onSelectedChange?: (selected: boolean) => void;
 };
 
 const PROCESSING_MODE_LABELS: Record<BankTransactionProcessingMode, string> = {
@@ -24,13 +30,24 @@ const PROCESSING_MODE_LABELS: Record<BankTransactionProcessingMode, string> = {
 export default function BankTransactionPostedRow({
   transaction,
   onUndo,
+  showAction = true,
+  selected = false,
+  onSelectedChange,
 }: BankTransactionPostedRowProps) {
   const processingMode = transaction.defaultProcessingMode
     ?? (transaction.matchingStatus === "Full match" ? "match" : "create");
 
   return (
-    <FlatTableRow>
-      <FlatTableCell>
+    <FlatTableRow selected={onSelectedChange ? selected : undefined}>
+      {onSelectedChange ? (
+        <FlatTableCheckbox
+          checked={selected}
+          onChange={(event) => onSelectedChange(event.target.checked)}
+          ariaLabelledBy={`bank-transaction-${transaction.id}-label`}
+          id={`bank-transaction-${transaction.id}-checkbox`}
+        />
+      ) : null}
+      <FlatTableCell id={`bank-transaction-${transaction.id}-label`}>
         <MerchantIdentity transaction={transaction} />
       </FlatTableCell>
       <FlatTableCell align="right">
@@ -64,18 +81,23 @@ export default function BankTransactionPostedRow({
           {transaction.vatRate ?? "Not set"}
         </span>
       </FlatTableCell>
-      <FlatTableCell align="right">
-        <ButtonNext
-          className="bank-transaction-row__undo-button"
-          size="small"
-          type="button"
-          variant="default"
-          variantType="subtle"
-          onClick={onUndo}
+      {showAction ? (
+        <FlatTableCell
+          align="right"
+          data-role="bank-transaction-action-column"
         >
-          Undo
-        </ButtonNext>
-      </FlatTableCell>
+          <ButtonNext
+            className="bank-transaction-row__undo-button"
+            size="small"
+            type="button"
+            variant="default"
+            variantType="subtle"
+            onClick={() => onUndo?.()}
+          >
+            Undo
+          </ButtonNext>
+        </FlatTableCell>
+      ) : null}
     </FlatTableRow>
   );
 }

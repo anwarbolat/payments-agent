@@ -851,6 +851,16 @@ export function getCombinedBankAccount(
   };
 }
 
+/**
+ * Posted (matched) lines newest-first — same feed the Posted tab shows.
+ * Copilot’s “processed automatically” canvas reuses this so both places match.
+ */
+export function getPostedBankTransactions(
+  account: BankAccountDetail = getCombinedBankAccount(),
+): BankAccountTransaction[] {
+  return account.transactions.filter((transaction) => transaction.status === "matched");
+}
+
 export function postBankTransaction(
   transactions: BankAccountTransaction[],
   transactionId: string,

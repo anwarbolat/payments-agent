@@ -14,6 +14,7 @@ import { CopilotDataCanvas } from "./CopilotDataCanvas";
 import { CopilotBusinessHealthCanvas } from "./CopilotBusinessHealthCanvas";
 import { CopilotInvoiceCanvas } from "./CopilotInvoiceCanvas";
 import { CopilotVatReturnCanvas } from "./CopilotVatReturnCanvas";
+import { CopilotBankReviewCanvas } from "./CopilotBankReviewCanvas";
 import { useCopilotChat } from "./useCopilotChat";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import type { CopilotChatScenario } from "./types";
@@ -56,6 +57,11 @@ export function CopilotChatSidebar({
     chat.openCanvasIndex !== "getting-started" &&
     !!dataMessage?.businessHealth;
 
+  const showBankReviewCanvas =
+    chat.openCanvasIndex !== null &&
+    chat.openCanvasIndex !== "getting-started" &&
+    !!dataMessage?.bankReview;
+
   const showDataCanvas =
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
@@ -80,8 +86,21 @@ export function CopilotChatSidebar({
       });
     }
 
+    chat.selectedBankTransactionContexts.forEach((transaction) => {
+      pills.push({
+        id: `${chat.bankTransactionComposerPillPrefix}${transaction.id}`,
+        label: transaction.label,
+      });
+    });
+
     return pills;
-  }, [chat.composerAttachment, chat.selectedInvoiceIds, dataMessage?.invoices]);
+  }, [
+    chat.bankTransactionComposerPillPrefix,
+    chat.composerAttachment,
+    chat.selectedBankTransactionContexts,
+    chat.selectedInvoiceIds,
+    dataMessage?.invoices,
+  ]);
 
   return (
     <Sidebar
@@ -214,6 +233,9 @@ export function CopilotChatSidebar({
               onQuickPickExchange={chat.handleQuickPickExchange}
               composerPills={composerPills}
               onRemoveComposerPill={chat.removeComposerPill}
+              composerPillsPlacement={chat.selectedBankTransactionContexts.length > 0
+                ? "inline"
+                : "drawer"}
               onFileSelect={chat.handleComposerFileSelect}
               chatColumnWidthPx={chat.chatColumnWidthPx}
             />
@@ -286,6 +308,29 @@ export function CopilotChatSidebar({
                 chat.setIsCanvasExpanded(false);
                 chat.setOpenCanvasIndex(null);
               }}
+              chatColumnWidthPx={chat.chatColumnWidthPx}
+              onChatColumnWidthChange={chat.setChatColumnWidthPx}
+            />
+          )}
+
+          {showBankReviewCanvas && dataMessage && (
+            <CopilotBankReviewCanvas
+              message={dataMessage}
+              isMobile={chat.isMobile}
+              isFullScreen={chat.isFullScreen}
+              chatPosition={chat.chatPosition}
+              isCanvasLoading={chat.isCanvasLoading}
+              onBackToChat={() => chat.setOpenCanvasIndex(null)}
+              onMinimise={() => chat.setIsCanvasExpanded(false)}
+              onExpand={() => chat.setIsCanvasExpanded(true)}
+              onHide={() => {
+                chat.setIsCanvasExpanded(false);
+                chat.setOpenCanvasIndex(null);
+              }}
+              onSendPrompt={chat.handleSend}
+              selectedTransactionIds={chat.selectedBankTransactionIds}
+              onTransactionSelectionChange={chat.toggleBankTransactionSelection}
+              onVisibleTransactionSelectionChange={chat.toggleVisibleBankTransactionSelection}
               chatColumnWidthPx={chat.chatColumnWidthPx}
               onChatColumnWidthChange={chat.setChatColumnWidthPx}
             />

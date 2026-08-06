@@ -1,91 +1,104 @@
-import { useState } from "react";
-import Box from "carbon-react/lib/components/box";
+import { useMemo } from "react";
 import {
-  FlatTable,
-  FlatTableHead,
-  FlatTableHeader,
-  FlatTableBody,
-  FlatTableRow,
-  FlatTableCell,
-} from "carbon-react/lib/components/flat-table";
-import Pager from "carbon-react/lib/components/pager";
+  getCombinedBankAccount,
+  getPostedBankTransactions,
+  type BankAccountDetail,
+  type BankAccountTransaction,
+} from "../../data/bankAccountsData";
+import type { BankReviewTransaction } from "../../data/bankReviewWorkflowData";
 import {
-  formatBankAmount,
-  type BankReviewTransaction,
-} from "../../data/bankReviewWorkflowData";
+  createEmptyBankTransactionFilters,
+  type BankTransactionFilters,
+} from "../../utils/bankTransactionFilters";
+import BankTransactionTable from "../bank-account/BankTransactionTable";
+import "../../pages/spend/bank-accounts.css";
 
-const DEFAULT_PAGE_SIZE = 15;
-
-const PAGE_SIZE_OPTIONS = [
-  { id: "15", name: 15 },
-  { id: "25", name: 25 },
-  { id: "50", name: 50 },
-];
+/** Stable empty filters — avoids resetting the pager on every canvas render. */
+const EMPTY_FILTERS: BankTransactionFilters = createEmptyBankTransactionFilters();
 
 type BankReviewTransactionTableProps = {
   caption: string;
-  transactions: BankReviewTransaction[];
+  /** One-off history rows for a focused question (hotel spend, prior DDs, …). */
+  transactions?: BankReviewTransaction[];
+  /**
+   * When true, show the live Posted feed — same component + styles as
+   * Banking → Posted.
+   */
+  usePostedTransactions?: boolean;
+  selectedTransactionIds: ReadonlySet<string>;
+  onTransactionSelectionChange: (transactionId: string, selected: boolean) => void;
+  onVisibleTransactionSelectionChange: (transactionIds: string[], selected: boolean) => void;
 };
 
-/** Bank feed lines behind the current question — paginated once past one screenful */
+/** Map a slim review-history line onto the Posted row shape. */
+function toPostedRowShape(transaction: BankReviewTransaction): BankAccountTransaction {
+  return {
+    id: transaction.id,
+    date: transaction.date,
+    description: transaction.description,
+    merchantName: transaction.description,
+    merchantType: transaction.category,
+    amount: transaction.amountValue,
+    status: "matched",
+    defaultProcessingMode: "create",
+    category: transaction.category,
+    matchingStatus: "Full match",
+    contact: transaction.description,
+    vatRate: "Standard 20%",
+  };
+}
+
+/**
+ * Lift-and-shift of Banking → Posted: same BankTransactionTable, same CSS
+ * (via bank-accounts-page--v1 embed), so the canvas list looks identical.
+ */
 export function BankReviewTransactionTable({
   caption,
-  transactions,
+  transactions = [],
+  usePostedTransactions = false,
+  selectedTransactionIds,
+  onTransactionSelectionChange,
+  onVisibleTransactionSelectionChange,
 }: BankReviewTransactionTableProps) {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+  const account = useMemo((): BankAccountDetail => {
+    const rows = usePostedTransactions
+      ? getPostedBankTransactions()
+      : transactions.map(toPostedRowShape);
+    const base = getCombinedBankAccount();
 
-  const showPager = transactions.length > DEFAULT_PAGE_SIZE;
-  const visibleTransactions = showPager
-    ? transactions.slice((currentPage - 1) * pageSize, currentPage * pageSize)
-    : transactions;
+    return {
+      ...base,
+      id: usePostedTransactions
+        ? "bank-review-posted-feed"
+        : `bank-review-history-${caption}`,
+      transactions: rows,
+    };
+  }, [caption, transactions, usePostedTransactions]);
+
+  if (!account.transactions.length) return null;
 
   return (
-    <section className="sage-copilot-bank-review__lines" aria-label={caption}>
-      <div className="sage-copilot-bank-review__table-block sage-copilot-bank-review__table-block--transactions">
-        <FlatTable caption={caption} colorTheme="light" size="medium">
-          <FlatTableHead>
-            <FlatTableRow>
-              <FlatTableHeader>Date</FlatTableHeader>
-              <FlatTableHeader>Description</FlatTableHeader>
-              <FlatTableHeader>Category</FlatTableHeader>
-              <FlatTableHeader>Status</FlatTableHeader>
-              <FlatTableHeader align="right">Amount</FlatTableHeader>
-            </FlatTableRow>
-          </FlatTableHead>
-          <FlatTableBody>
-            {visibleTransactions.map((transaction) => (
-              <FlatTableRow key={transaction.id}>
-                <FlatTableCell>{transaction.date}</FlatTableCell>
-                <FlatTableCell>{transaction.description}</FlatTableCell>
-                <FlatTableCell>{transaction.category}</FlatTableCell>
-                <FlatTableCell>{transaction.status}</FlatTableCell>
-                <FlatTableCell align="right">
-                  {formatBankAmount(transaction.amountValue)}
-                </FlatTableCell>
-              </FlatTableRow>
-            ))}
-          </FlatTableBody>
-        </FlatTable>
-      </div>
-
-      {showPager ? (
-        <Box marginTop="16px">
-          <Pager
-            currentPage={currentPage}
-            totalRecords={transactions.length}
-            pageSize={pageSize}
-            onPagination={(page, size) => {
-              setCurrentPage(page);
-              setPageSize(size);
-            }}
-            showPageSizeSelection
-            pageSizeSelectionOptions={PAGE_SIZE_OPTIONS}
-            showPageSizeLabelAfter
-            smallScreenBreakpoint="768px"
-          />
-        </Box>
-      ) : null}
+    <section
+      className="sage-copilot-bank-review__lines bank-accounts-page bank-accounts-page--v1 bank-accounts-page--embed"
+      aria-label={caption}
+    >
+      <BankTransactionTable
+        account={account}
+        activeTab="posted"
+        isVisible
+        // PROTOTYPE: canvas is a read-through of Posted — undo is visual only here.
+        onTransactionPosted={() => {}}
+        onTransactionUndone={() => {}}
+        filters={EMPTY_FILTERS}
+        selectedTransactionIds={selectedTransactionIds}
+        onTransactionSelectionChange={(transaction, selected) =>
+          onTransactionSelectionChange(transaction.id, selected)}
+        onVisibleTransactionSelectionChange={(visibleTransactions, selected) =>
+          onVisibleTransactionSelectionChange(
+            visibleTransactions.map((transaction) => transaction.id),
+            selected,
+          )}
+      />
     </section>
   );
 }

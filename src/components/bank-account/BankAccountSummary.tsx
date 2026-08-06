@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ResponsiveLine } from "@nivo/line";
+import baseTokens from "@sage/design-tokens/js/base/es6";
 import { Option, Select } from "carbon-react/lib/components/select";
 import Typography from "carbon-react/lib/components/typography";
 import {
@@ -106,6 +107,8 @@ function balanceHistoryChartData(history: BankBalanceHistoryPoint[]) {
   }];
 }
 
+const chartYAxisInset = Number.parseFloat(baseTokens.spacing600);
+
 /** Closing balance line chart shared by the fixed seven-day and selectable views. */
 function BalanceHistoryChart({
   account,
@@ -120,8 +123,8 @@ function BalanceHistoryChart({
     ?? BANK_ACTIVITY_RANGES[0];
   const history = getBankBalanceHistory(account, rangeId);
   const margin = compact
-    ? { top: 8, right: 4, bottom: 22, left: 40 }
-    : { top: 12, right: 8, bottom: 28, left: 48 };
+    ? { top: 8, right: 4, bottom: 22, left: chartYAxisInset }
+    : { top: 12, right: 8, bottom: 28, left: chartYAxisInset };
 
   return (
     <div

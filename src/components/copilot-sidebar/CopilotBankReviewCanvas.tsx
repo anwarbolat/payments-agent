@@ -22,6 +22,9 @@ type CopilotBankReviewCanvasProps = {
   onHide: () => void;
   /** Canvas selections are sent as chat messages so the review can move on */
   onSendPrompt: (message: string) => void;
+  selectedTransactionIds: ReadonlySet<string>;
+  onTransactionSelectionChange: (transactionId: string, selected: boolean) => void;
+  onVisibleTransactionSelectionChange: (transactionIds: string[], selected: boolean) => void;
   chatColumnWidthPx?: number;
   onChatColumnWidthChange?: (widthPx: number) => void;
 };
@@ -42,6 +45,9 @@ export function CopilotBankReviewCanvas({
   onExpand,
   onHide,
   onSendPrompt,
+  selectedTransactionIds,
+  onTransactionSelectionChange,
+  onVisibleTransactionSelectionChange,
   chatColumnWidthPx = CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX,
   onChatColumnWidthChange,
 }: CopilotBankReviewCanvasProps) {
@@ -106,10 +112,15 @@ export function CopilotBankReviewCanvas({
 
                 {bankReview.focus ? <BankReviewFocusCard focus={bankReview.focus} /> : null}
 
-                {bankReview.transactions && bankReview.transactions.length > 0 ? (
+                {bankReview.usePostedTransactions
+                  || (bankReview.transactions && bankReview.transactions.length > 0) ? (
                   <BankReviewTransactionTable
                     caption={bankReview.transactionsCaption ?? "Transactions"}
                     transactions={bankReview.transactions}
+                    usePostedTransactions={bankReview.usePostedTransactions}
+                    selectedTransactionIds={selectedTransactionIds}
+                    onTransactionSelectionChange={onTransactionSelectionChange}
+                    onVisibleTransactionSelectionChange={onVisibleTransactionSelectionChange}
                   />
                 ) : null}
 

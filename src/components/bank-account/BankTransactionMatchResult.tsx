@@ -7,7 +7,7 @@ type BankTransactionMatchResultProps = {
 
 /**
  * Compact status shown in place of the Create fields while a transaction is in Match mode.
- * PROTOTYPE: Find a match resolves immediately to seeded data; production should open matching results.
+ * Find a match opens the embedded Copilot-style workspace and returns the selected record.
  */
 export default function BankTransactionMatchResult({
   invoiceReference,
