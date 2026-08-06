@@ -61,8 +61,10 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-08-06 — Wired the Create-mode Split action to a dedicated “Split transaction” workspace that reuses the Find a match shell and transaction summary, leaving the remaining canvas blank for the split UI to be designed next.
+- 2026-08-06 — Added an accounting summary to Find a match showing the bank transaction amount, signed selected total, and remaining difference. Match transaction is now available only when the selected Sage records balance exactly to the bank amount.
 - 2026-08-06 — Added selectable bank transactions to the Copilot review canvas; selected rows now appear as removable context inside the chat composer and are included with the next question.
-- 2026-08-06 — Moved “Find a match” into the same embedded split workspace used by Copilot chat, keeping the global product header and navigation visible while transaction context sits beside a searchable matching canvas.
+- 2026-08-06 — Moved “Find a match” into the same embedded split workspace used by Copilot chat. Users can select multiple Sage records for one bank transaction, review the stacked selection beside the searchable canvas, and confirm the matches together.
 - 2026-08-05 — Replaced the compact immediate bank transaction filter menu with a tab-scoped, draft-then-apply Carbon filter panel for date range, money direction, absolute amount, and meaningful transaction statuses; added Clear all, Cancel, validation, and an applied-filter count.
 - 2026-08-05 — UIFork: removed Bank Accounts **v1** (baseline) and renamed **v3** to **v1** as the current screen.
 - 2026-08-04 — “Not sure? Describe it” is pinned as Carbon’s sticky list action under the Category dropdown (outside the scrollable options), using FilterableSelect so categories can still scroll independently.

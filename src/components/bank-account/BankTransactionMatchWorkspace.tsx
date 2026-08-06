@@ -3,14 +3,15 @@ import { createPortal } from "react-dom";
 import {
   IconArrowDownLeft,
   IconArrowUpRight,
-  IconBuildingBank,
-  IconCalendar,
+  IconChevronDown,
+  IconChevronRight,
+  IconFiles,
   IconSearch,
-  IconSparkles,
   IconX,
 } from "@tabler/icons-react";
+import { Accordion } from "carbon-react/lib/components/accordion";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
-import { RadioButton, RadioButtonGroup } from "carbon-react/lib/components/radio-button";
+import { Checkbox } from "carbon-react/lib/components/checkbox";
 import Search from "carbon-react/lib/components/search";
 import { Option, Select } from "carbon-react/lib/components/select";
 import {
@@ -31,7 +32,8 @@ import "../../pages/spend/ask-sage-copilot.css";
 type BankTransactionMatchWorkspaceProps = {
   transaction: BankAccountTransaction;
   onCancel: () => void;
-  onMatch: (reference: string) => void;
+  onMatch?: (references: string[]) => void;
+  variant?: "match" | "split";
 };
 
 type RecordTypeFilter = BankMatchRecordType | "All record types";
@@ -49,12 +51,6 @@ function MatchCandidateLabel({ candidate }: { candidate: BankTransactionMatchCan
       <span className="bank-match-dialog__record-copy">
         <span className="bank-match-dialog__record-heading">
           <strong>{candidate.reference}</strong>
-          {candidate.suggested ? (
-            <span className="bank-match-dialog__suggested-pill">
-              <ShellIcon icon={IconSparkles} size={14} />
-              Suggested
-            </span>
-          ) : null}
         </span>
         <span className="bank-match-dialog__record-contact">
           {candidate.contact} · {candidate.recordType}
@@ -63,7 +59,7 @@ function MatchCandidateLabel({ candidate }: { candidate: BankTransactionMatchCan
       </span>
       <span className="bank-match-dialog__record-values">
         <strong>{formatMatchAmount(candidate.outstandingGbp)}</strong>
-        <span>{candidate.date} · {formatMatchAmount(candidate.totalGbp)} total</span>
+        <span>{candidate.date}</span>
       </span>
     </span>
   );
@@ -73,9 +69,10 @@ export default function BankTransactionMatchWorkspace({
   transaction,
   onCancel,
   onMatch,
+  variant = "match",
 }: BankTransactionMatchWorkspaceProps) {
   const headingId = useId();
-  const radioIdPrefix = useId();
+  const checkboxIdPrefix = useId();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const candidates = useMemo(
     () => getBankTransactionMatchCandidates(transaction),
@@ -83,9 +80,22 @@ export default function BankTransactionMatchWorkspace({
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [recordType, setRecordType] = useState<RecordTypeFilter>("All record types");
-  const [selectedId, setSelectedId] = useState("");
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [differenceExpanded, setDifferenceExpanded] = useState(false);
 
   useEffect(() => {
+    const workspace = closeButtonRef.current?.closest<HTMLElement>(".bank-match-workspace");
+    const workspaceHost = workspace?.parentElement;
+    const backgroundChildren = workspaceHost
+      ? Array.from(workspaceHost.children).filter(
+        (child): child is HTMLElement => child instanceof HTMLElement && child !== workspace,
+      )
+      : [];
+    const previousInertStates = backgroundChildren.map((child) => child.inert);
+
+    backgroundChildren.forEach((child) => {
+      child.inert = true;
+    });
     closeButtonRef.current?.focus();
 
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -95,7 +105,12 @@ export default function BankTransactionMatchWorkspace({
     };
 
     window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+    return () => {
+      window.removeEventListener("keydown", closeOnEscape);
+      backgroundChildren.forEach((child, index) => {
+        child.inert = previousInertStates[index];
+      });
+    };
   }, [onCancel]);
 
   const visibleCandidates = candidates.filter((candidate) => {
@@ -110,7 +125,29 @@ export default function BankTransactionMatchWorkspace({
     ].some((value) => value.toLowerCase().includes(query));
     return matchesType && matchesQuery;
   });
-  const selectedCandidate = candidates.find(({ id }) => id === selectedId);
+  const selectedCandidates = selectedIds.flatMap((selectedId) => {
+    const candidate = candidates.find(({ id }) => id === selectedId);
+    return candidate ? [candidate] : [];
+  });
+  const bankTransactionAmountPence = Math.round(Math.abs(transaction.amount) * 100);
+  const selectedAmountPence = selectedCandidates.reduce((totalPence, candidate) => {
+    const candidateAmountPence = Math.round(candidate.outstandingGbp * 100);
+    return totalPence + (candidate.recordType === "Credit note"
+      ? -candidateAmountPence
+      : candidateAmountPence);
+  }, 0);
+  const differencePence = bankTransactionAmountPence - selectedAmountPence;
+  const amountsMatch = selectedCandidates.length > 0 && differencePence === 0;
+  const differenceGuidance = differencePence === 0
+    ? "The selected records match the bank transaction amount."
+    : differencePence > 0
+      ? `${formatMatchAmount(differencePence / 100)} remains. Select another record or adjust your selection to balance the match.`
+      : `The selected amount is ${formatMatchAmount(Math.abs(differencePence) / 100)} over. Remove a record or adjust your selection to balance the match.`;
+  const toggleCandidate = (candidateId: string) => {
+    setSelectedIds((currentIds) => currentIds.includes(candidateId)
+      ? currentIds.filter((id) => id !== candidateId)
+      : [...currentIds, candidateId]);
+  };
   const moneyReceived = transaction.amount >= 0;
   const workspaceHost = typeof document === "undefined"
     ? null
@@ -119,13 +156,17 @@ export default function BankTransactionMatchWorkspace({
   if (!workspaceHost) return null;
 
   return createPortal(
-    <div className="ask-sage ask-sage--feed-v2 bank-match-workspace">
+    <div
+      className={variant === "split"
+        ? "ask-sage ask-sage--feed-v2 bank-match-workspace bank-match-workspace--split"
+        : "ask-sage ask-sage--feed-v2 bank-match-workspace"}
+    >
       <section className="ask-sage__workspace" aria-labelledby={headingId}>
         <div className="ask-sage__chat-panel">
           <header className="ask-sage__task-header">
             <div className="ask-sage__task-header-leading">
               <h2 id={headingId} className="ask-sage__task-header-title">
-                Find a match for {transaction.merchantName}
+                {variant === "split" ? "Split transaction" : "Find a match"}
               </h2>
             </div>
             <div className="ask-sage__task-header-actions">
@@ -133,7 +174,9 @@ export default function BankTransactionMatchWorkspace({
                 ref={closeButtonRef}
                 type="button"
                 className="ask-sage__task-header-close"
-                aria-label="Close matching workspace"
+                aria-label={variant === "split"
+                  ? "Close split transaction workspace"
+                  : "Close matching workspace"}
                 onClick={onCancel}
               >
                 <ShellIcon icon={IconX} size={18} />
@@ -141,92 +184,52 @@ export default function BankTransactionMatchWorkspace({
             </div>
           </header>
 
-          <div className="ask-sage__chat-row ask-sage__chat-row--with-canvas">
-            <aside
-              className="sage-copilot-chat-column sage-copilot-chat-column--canvas-open bank-match-workspace__context"
-              aria-label="Transaction context"
+          <div className="ask-sage__chat-row bank-match-workspace__body">
+            <section
+              className="bank-match-dialog__transaction bank-match-workspace__transaction"
+              aria-label="Transaction to match"
             >
-              <div className="bank-match-workspace__context-scroll">
-                <section className="bank-match-dialog__transaction" aria-label="Transaction to match">
-                  <div className="bank-match-dialog__transaction-main">
-                    <div className="bank-match-dialog__merchant">
-                      <MerchantIdentity transaction={transaction} />
-                    </div>
-                    <div className="bank-match-dialog__transaction-meta">
-                      <span>
-                        <ShellIcon icon={IconCalendar} size={16} />
-                        {transaction.date}
-                      </span>
-                      {transaction.sourceAccountName ? (
-                        <span>
-                          <ShellIcon icon={IconBuildingBank} size={16} />
-                          {transaction.sourceAccountName}
-                        </span>
-                      ) : null}
-                    </div>
-                  </div>
-                  <div className="bank-match-dialog__transaction-amount">
-                    <span>
-                      <ShellIcon
-                        icon={moneyReceived ? IconArrowDownLeft : IconArrowUpRight}
-                        size={18}
-                      />
-                      {moneyReceived ? "Received" : "Spent"}
-                    </span>
-                    <strong>{formatBankAmount(Math.abs(transaction.amount))}</strong>
-                  </div>
-                </section>
-
-                <div className="bank-match-workspace__guidance">
-                  <h3>Match this transaction</h3>
-                  <p>
-                    Choose the record that belongs with this bank transaction. Suggested records
-                    are ranked using the contact, amount and transaction date.
-                  </p>
+              <div className="bank-match-dialog__transaction-main">
+                <div className="bank-match-dialog__merchant">
+                  <MerchantIdentity
+                    transaction={transaction}
+                    secondaryLine={[
+                      transaction.date,
+                      transaction.description,
+                      transaction.sourceAccountName,
+                    ].filter(Boolean).join(" · ")}
+                  />
                 </div>
-
-                <section className="bank-match-workspace__selection" aria-live="polite">
-                  <h3>Selected record</h3>
-                  {selectedCandidate ? (
-                    <div className="bank-match-workspace__selected-record">
-                      <span>
-                        <strong>{selectedCandidate.reference}</strong>
-                        <small>{selectedCandidate.contact} · {selectedCandidate.recordType}</small>
-                      </span>
-                      <strong>{formatMatchAmount(selectedCandidate.outstandingGbp)}</strong>
-                    </div>
-                  ) : (
-                    <p>No record selected yet. Select one from the matching canvas.</p>
-                  )}
-                </section>
               </div>
-            </aside>
+              <div className="bank-match-dialog__transaction-amount">
+                <span>
+                  <ShellIcon
+                    icon={moneyReceived ? IconArrowDownLeft : IconArrowUpRight}
+                    size={18}
+                  />
+                  {moneyReceived ? "Received" : "Spent"}
+                </span>
+                <strong>{formatBankAmount(Math.abs(transaction.amount))}</strong>
+              </div>
+            </section>
 
-            <div
-              className="sage-copilot-invoice-canvas sage-copilot-data-canvas bank-match-workspace__canvas"
-              data-mobile="false"
-            >
-              <div
-                className="sage-copilot-canvas sage-copilot-invoice-canvas__panel bank-match-workspace__canvas-panel"
-                data-mobile="false"
-                data-fullscreen="true"
-              >
-                <header className="sage-copilot-invoice-canvas__header">
-                  <div className="sage-copilot-canvas__header-row bank-match-workspace__canvas-header-row">
-                    <h2 className="sage-copilot-canvas__title">Matching records</h2>
-                  </div>
-                </header>
-
-                <div className="sage-copilot-invoice-canvas__body bank-match-workspace__canvas-body">
-                  <main className="sage-copilot-data-canvas__content bank-match-dialog__workspace">
+            {variant === "split" ? (
+              <div className="bank-split-workspace__content" />
+            ) : (
+              <>
+                <div className="bank-match-workspace__content bank-match-workspace__content--with-selection">
+              <section className="bank-match-workspace__panel bank-match-workspace__matching-panel">
+                <div className="bank-match-workspace__panel-scroll">
+                  <div className="sage-copilot-data-canvas__content bank-match-dialog__workspace">
+                    <h2 className="bank-match-workspace__section-heading">Matching records</h2>
                     <div className="bank-match-dialog__intro">
-                      <p>Search and select one record to match with this transaction.</p>
+                      <p>Search and select one or more records to match with this transaction.</p>
                     </div>
 
                     <div className="bank-match-dialog__controls" role="search">
                       <Search
                         label="Search"
-                        size="small"
+                        size="medium"
                         value={searchQuery}
                         onChange={(event) => setSearchQuery(event.target.value)}
                         searchButtonAriaLabel="Search matching records"
@@ -237,7 +240,7 @@ export default function BankTransactionMatchWorkspace({
                         label="Record type"
                         value={recordType}
                         onChange={(event) => setRecordType(event.target.value as RecordTypeFilter)}
-                        size="small"
+                        size="medium"
                       >
                         {BANK_MATCH_RECORD_TYPE_OPTIONS.map((option) => (
                           <Option key={option} text={option} value={option} />
@@ -247,27 +250,28 @@ export default function BankTransactionMatchWorkspace({
 
                     {visibleCandidates.length > 0 ? (
                       <div className="bank-match-dialog__results">
-                        <RadioButtonGroup
-                          name={`bank-match-${transaction.id}`}
-                          legend={`Matching records (${visibleCandidates.length})`}
-                          value={selectedId}
-                          size="small"
-                          onChange={(event) => setSelectedId(event.target.value)}
-                        >
+                        <fieldset>
+                          <legend>Suggested records found by Copilot</legend>
                           {visibleCandidates.map((candidate) => (
                             <div
                               key={candidate.id}
                               className="bank-match-dialog__record"
-                              data-selected={selectedId === candidate.id ? "true" : "false"}
+                              data-selected={selectedIds.includes(candidate.id) ? "true" : "false"}
                             >
-                              <RadioButton
-                                id={`${radioIdPrefix}-${candidate.id}`}
+                              <Checkbox
+                                id={`${checkboxIdPrefix}-${candidate.id}`}
+                                name={`bank-match-${transaction.id}`}
                                 value={candidate.id}
+                                size="small"
+                                labelSpacing={2}
+                                labelWidth={100}
+                                checked={selectedIds.includes(candidate.id)}
+                                onChange={() => toggleCandidate(candidate.id)}
                                 label={<MatchCandidateLabel candidate={candidate} />}
                               />
                             </div>
                           ))}
-                        </RadioButtonGroup>
+                        </fieldset>
                       </div>
                     ) : (
                       <div className="bank-match-dialog__empty" role="status">
@@ -288,29 +292,108 @@ export default function BankTransactionMatchWorkspace({
                         </ButtonNext>
                       </div>
                     )}
-                  </main>
+                  </div>
+                </div>
+              </section>
+
+              <aside
+                className="bank-match-workspace__panel bank-match-workspace__selection-panel"
+                aria-label="Selected records"
+              >
+                <div className="bank-match-workspace__panel-scroll">
+                  <section className="bank-match-workspace__selection" aria-live="polite">
+                    {selectedCandidates.length > 0 ? (
+                      <>
+                        <h2 className="bank-match-workspace__section-heading">Selected records</h2>
+                        <div className="bank-match-workspace__selected-records">
+                          {selectedCandidates.map((candidate) => (
+                            <div key={candidate.id} className="bank-match-workspace__selected-record">
+                              <span>
+                                <strong>{candidate.reference}</strong>
+                                <small>{candidate.contact} · {candidate.recordType}</small>
+                              </span>
+                              <strong>{formatMatchAmount(candidate.outstandingGbp)}</strong>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="bank-match-workspace__difference-accordion">
+                          <Accordion
+                            title={(
+                              <span className="bank-match-workspace__difference-accordion-title">
+                                <ShellIcon
+                                  icon={differenceExpanded ? IconChevronDown : IconChevronRight}
+                                  size={18}
+                                />
+                                If needed, resolve the difference
+                              </span>
+                            )}
+                            size="small"
+                            borders="none"
+                            expanded={differenceExpanded}
+                            onChange={(_event, isExpanded) => {
+                              setDifferenceExpanded(isExpanded);
+                            }}
+                          >
+                            <p>{differenceGuidance}</p>
+                          </Accordion>
+                        </div>
+                        <dl className="bank-match-workspace__match-summary">
+                          <div>
+                            <dt>Bank transaction amount:</dt>
+                            <dd>{formatMatchAmount(bankTransactionAmountPence / 100)}</dd>
+                          </div>
+                          <div>
+                            <dt>Selected amount:</dt>
+                            <dd>{formatMatchAmount(selectedAmountPence / 100)}</dd>
+                          </div>
+                          <div>
+                            <dt>Difference:</dt>
+                            <dd>{formatMatchAmount(differencePence / 100)}</dd>
+                          </div>
+                        </dl>
+                      </>
+                    ) : (
+                      <div
+                        className="bank-match-dialog__empty bank-match-workspace__selection-empty"
+                        role="status"
+                      >
+                        <span aria-hidden="true"><ShellIcon icon={IconFiles} size={24} /></span>
+                        <h3>No records selected</h3>
+                        <p>Select one or more matching records to add them here.</p>
+                      </div>
+                    )}
+                  </section>
+                </div>
+              </aside>
                 </div>
 
                 <footer className="bank-match-dialog__footer">
-                  <span className="bank-match-dialog__selection-summary" aria-live="polite">
-                    {selectedCandidate
-                      ? `${selectedCandidate.reference} selected`
-                      : "Select a record to continue"}
-                  </span>
                   <div className="bank-match-dialog__footer-actions">
                     <ButtonNext
                       type="button"
                       size="medium"
+                      variant="default"
+                      variantType="subtle"
+                      onClick={onCancel}
+                    >
+                      Cancel
+                    </ButtonNext>
+                    <ButtonNext
+                      type="button"
+                      size="medium"
                       variantType="primary"
-                      disabled={!selectedCandidate}
-                      onClick={() => selectedCandidate && onMatch(selectedCandidate.reference)}
+                      disabled={!amountsMatch}
+                      onClick={() => {
+                        if (!amountsMatch) return;
+                        onMatch?.(selectedCandidates.map(({ reference }) => reference));
+                      }}
                     >
                       Match transaction
                     </ButtonNext>
                   </div>
                 </footer>
-              </div>
-            </div>
+              </>
+            )}
           </div>
         </div>
       </section>

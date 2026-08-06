@@ -1,19 +1,19 @@
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 
 type BankTransactionMatchResultProps = {
-  invoiceReference: string | null;
+  invoiceReferences: string[];
   onFindMatch: () => void;
 };
 
 /**
  * Compact status shown in place of the Create fields while a transaction is in Match mode.
- * Find a match opens the embedded Copilot-style workspace and returns the selected record.
+ * Find a match opens the embedded Copilot-style workspace and returns the selected records.
  */
 export default function BankTransactionMatchResult({
-  invoiceReference,
+  invoiceReferences,
   onFindMatch,
 }: BankTransactionMatchResultProps) {
-  const matched = Boolean(invoiceReference);
+  const matched = invoiceReferences.length > 0;
 
   return (
     <div
@@ -23,7 +23,10 @@ export default function BankTransactionMatchResult({
     >
       <span className="bank-transaction-row__match-result-label">
         {matched ? (
-          <>Matched to <strong>{invoiceReference}</strong></>
+          <>
+            Matched to <strong>{invoiceReferences[0]}</strong>
+            {invoiceReferences.length > 1 ? ` and ${invoiceReferences.length - 1} more` : null}
+          </>
         ) : (
           "Unable to find a match"
         )}

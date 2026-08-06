@@ -7,6 +7,7 @@ import ShellIcon from "../product-shell/ShellIcon";
 type MerchantIdentityProps = {
   transaction: BankAccountTransaction;
   message?: string;
+  secondaryLine?: string;
 };
 
 const MERCHANT_LOGO_SIZE = 64;
@@ -20,7 +21,11 @@ function MerchantFallbackIcon({ merchantIcon }: Pick<BankAccountTransaction, "me
   );
 }
 
-export default function MerchantIdentity({ transaction, message }: MerchantIdentityProps) {
+export default function MerchantIdentity({
+  transaction,
+  message,
+  secondaryLine,
+}: MerchantIdentityProps) {
   const [logoFailed, setLogoFailed] = useState(false);
   const logoUrl = transaction.merchantDomain
     ? getLogoKitUrl(transaction.merchantDomain, MERCHANT_LOGO_SIZE)
@@ -50,7 +55,7 @@ export default function MerchantIdentity({ transaction, message }: MerchantIdent
       </span>
       <span className="bank-merchant__details">
         <span className="bank-merchant__name">{transaction.merchantName}</span>
-        <span className="bank-merchant__type">{remittanceLine}</span>
+        <span className="bank-merchant__type">{secondaryLine ?? remittanceLine}</span>
         {message ? (
           <span className="bank-transaction-row__hint" role="status" aria-live="polite">
             {message}

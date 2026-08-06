@@ -57,6 +57,7 @@ import BankTransactionMatchWorkspace from "./BankTransactionMatchWorkspace";
 import BankTransactionMatchResult from "./BankTransactionMatchResult";
 
 type CategoryFeedbackStatus = "idle" | "acknowledging" | "closing";
+type BankTransactionWorkspace = "match" | "split";
 /** Describe-to-categorise coaching states — like a mini wizard under the row. */
 type CategoryDescribeStatus =
   | "idle"
@@ -141,11 +142,11 @@ export default function BankTransactionEditorRow({
   const [, setAttachmentCount] = useState(transaction.attachmentCount ?? 0);
   const [, setSaved] = useState(false);
   const [rowMessage, setRowMessage] = useState("");
-  const [matchedInvoiceReference, setMatchedInvoiceReference] = useState<string | null>(
-    transaction.matchingStatus === "Full match" ? getBankInvoiceReference(transaction) : null,
+  const [matchedInvoiceReferences, setMatchedInvoiceReferences] = useState<string[]>(
+    transaction.matchingStatus === "Full match" ? [getBankInvoiceReference(transaction)] : [],
   );
-  const [isMatchWorkspaceOpen, setIsMatchWorkspaceOpen] = useState(false);
-  const matchTriggerRef = useRef<HTMLElement | null>(null);
+  const [activeWorkspace, setActiveWorkspace] = useState<BankTransactionWorkspace | null>(null);
+  const workspaceTriggerRef = useRef<HTMLElement | null>(null);
 
   const contactOptions = useMemo(
     () => uniqueOptions(contact, BANK_CONTACT_OPTIONS),
@@ -160,7 +161,7 @@ export default function BankTransactionEditorRow({
     [transaction],
   );
   const categoryConfidenceId = `bank-category-confidence-${transaction.id}`;
-  const hasMatchedInvoice = mode === "match" && Boolean(matchedInvoiceReference);
+  const hasMatchedInvoice = mode === "match" && matchedInvoiceReferences.length > 0;
   const moneyDirection = transaction.amount > 0 ? "received" : "spent";
   const isDescribeFollowUpOpen = categoryDescribeStatus !== "idle";
   const isCategoryFollowUpClosing = categoryFeedbackStatus === "closing"
@@ -280,39 +281,42 @@ export default function BankTransactionEditorRow({
   };
   const changeMode = (nextMode: BankTransactionProcessingMode) => {
     if (nextMode === "match" && mode !== "match") {
-      setMatchedInvoiceReference(null);
+      setMatchedInvoiceReferences([]);
     }
 
     setMode(nextMode);
     markChanged();
   };
   const canSave = mode === "match"
-    ? Boolean(matchedInvoiceReference)
+    ? matchedInvoiceReferences.length > 0
     : Boolean(category && vatRate);
-  const findMatch = () => {
-    matchTriggerRef.current = document.activeElement instanceof HTMLElement
+  const openWorkspace = (workspace: BankTransactionWorkspace) => {
+    workspaceTriggerRef.current = document.activeElement instanceof HTMLElement
       ? document.activeElement
       : null;
-    setIsMatchWorkspaceOpen(true);
+    setActiveWorkspace(workspace);
   };
-  const closeMatchWorkspace = () => {
-    setIsMatchWorkspaceOpen(false);
-    window.requestAnimationFrame(() => matchTriggerRef.current?.focus());
+  const closeWorkspace = () => {
+    setActiveWorkspace(null);
+    window.requestAnimationFrame(() => workspaceTriggerRef.current?.focus());
   };
-  const confirmMatch = (invoiceReference: string) => {
-    setMatchedInvoiceReference(invoiceReference);
-    setIsMatchWorkspaceOpen(false);
+  const confirmMatch = (invoiceReferences: string[]) => {
+    setMatchedInvoiceReferences(invoiceReferences);
+    setActiveWorkspace(null);
     setSaved(false);
-    setRowMessage(`Matched to ${invoiceReference}`);
+    setRowMessage(invoiceReferences.length === 1
+      ? `Matched to ${invoiceReferences[0]}`
+      : `Matched to ${invoiceReferences.length} records`);
   };
   const undoMatch = () => {
-    setMatchedInvoiceReference(null);
+    setMatchedInvoiceReferences([]);
     setSaved(false);
     setRowMessage("Match removed");
   };
   const viewMatch = () => {
-    if (!matchedInvoiceReference) return;
-    navigate(`${PRODUCT_SHELL_ROUTES.invoices}/${matchedInvoiceReference}`);
+    const firstInvoiceReference = matchedInvoiceReferences[0];
+    if (!firstInvoiceReference) return;
+    navigate(`${PRODUCT_SHELL_ROUTES.invoices}/${firstInvoiceReference}`);
   };
   const askCopilot = () => {
     const amount = formatBankAmount(transaction.amount);
@@ -395,8 +399,8 @@ export default function BankTransactionEditorRow({
       {mode === "match" ? (
         <FlatTableCell colspan={3}>
           <BankTransactionMatchResult
-            invoiceReference={matchedInvoiceReference}
-            onFindMatch={findMatch}
+            invoiceReferences={matchedInvoiceReferences}
+            onFindMatch={() => openWorkspace("match")}
           />
         </FlatTableCell>
       ) : (
@@ -563,7 +567,10 @@ export default function BankTransactionEditorRow({
           >
             {hasMatchedInvoice ? (
               <ActionPopoverItem onClick={viewMatch}>
-                {menuItemLabel(IconEye, "View match")}
+                {menuItemLabel(
+                  IconEye,
+                  matchedInvoiceReferences.length > 1 ? "View first match" : "View match",
+                )}
               </ActionPopoverItem>
             ) : null}
             {hasMatchedInvoice ? (
@@ -573,12 +580,7 @@ export default function BankTransactionEditorRow({
             ) : null}
             {hasMatchedInvoice ? <ActionPopoverDivider /> : null}
             {mode === "create" ? (
-              <ActionPopoverItem
-                onClick={() => {
-                  // PROTOTYPE: open the split-transaction flow when it exists.
-                  setRowMessage("Split opened");
-                }}
-              >
+              <ActionPopoverItem onClick={() => openWorkspace("split")}>
                 {menuItemLabel(IconArrowsSplit, "Split")}
               </ActionPopoverItem>
             ) : null}
@@ -786,10 +788,11 @@ export default function BankTransactionEditorRow({
           </FlatTableCell>
         </FlatTableRow>
       ) : null}
-      {isMatchWorkspaceOpen ? (
+      {activeWorkspace ? (
         <BankTransactionMatchWorkspace
           transaction={transaction}
-          onCancel={closeMatchWorkspace}
+          variant={activeWorkspace}
+          onCancel={closeWorkspace}
           onMatch={confirmMatch}
         />
       ) : null}
