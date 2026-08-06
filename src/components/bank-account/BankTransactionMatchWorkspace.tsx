@@ -26,6 +26,8 @@ import {
 } from "../../data/bankTransactionMatchesData";
 import ShellIcon from "../product-shell/ShellIcon";
 import MerchantIdentity from "./MerchantIdentity";
+import BankTransactionSplitWorkspace from "./BankTransactionSplitWorkspace";
+import type { BankTransactionSplitPost } from "./BankTransactionSplitWorkspace";
 import "../copilot-sidebar/copilot-sidebar.css";
 import "../../pages/spend/ask-sage-copilot.css";
 
@@ -33,6 +35,7 @@ type BankTransactionMatchWorkspaceProps = {
   transaction: BankAccountTransaction;
   onCancel: () => void;
   onMatch?: (references: string[]) => void;
+  onSplitPost?: (split: BankTransactionSplitPost) => void;
   variant?: "match" | "split";
 };
 
@@ -69,6 +72,7 @@ export default function BankTransactionMatchWorkspace({
   transaction,
   onCancel,
   onMatch,
+  onSplitPost,
   variant = "match",
 }: BankTransactionMatchWorkspaceProps) {
   const headingId = useId();
@@ -214,7 +218,11 @@ export default function BankTransactionMatchWorkspace({
             </section>
 
             {variant === "split" ? (
-              <div className="bank-split-workspace__content" />
+              <BankTransactionSplitWorkspace
+                transaction={transaction}
+                onCancel={onCancel}
+                onPost={(split) => onSplitPost?.(split)}
+              />
             ) : (
               <>
                 <div className="bank-match-workspace__content bank-match-workspace__content--with-selection">

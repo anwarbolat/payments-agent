@@ -210,12 +210,6 @@ export default function BankTransactionToolbar({
               aria-haspopup={ariaHasPopup}
             >
               <ShellIcon icon={IconFilter2} size={16} />
-              <span>Filter</span>
-              {activeFilterCount > 0 ? (
-                <span className="bank-transactions-toolbar__filter-count" aria-hidden="true">
-                  {activeFilterCount}
-                </span>
-              ) : null}
             </button>
           )}
           renderCloseComponent={() => (

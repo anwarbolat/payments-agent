@@ -14,9 +14,9 @@ body {
   height: 100%;
   margin: 0;
   /* Safari 26+ ignores theme-color and tints chrome from body (or a full-width
-     fixed top bar). Match Sage black (#000000) so docked Safari chrome
-     picks up the product nav colour. */
-  background-color: #ffffff;
+     fixed top bar). Match the light product chrome so docked Safari chrome
+     picks up the same Sage surface colour. */
+  background-color: var(--colorsUtilityMajor010);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -328,4 +328,3 @@ nav[data-component="global-header"] a[data-component="menu-item"] {
   border-radius: 8px;
   height: 180px;
 }
-

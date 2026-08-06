@@ -55,6 +55,7 @@ import BankCategoryConfidenceIcon, {
 import MerchantIdentity from "./MerchantIdentity";
 import BankTransactionMatchWorkspace from "./BankTransactionMatchWorkspace";
 import BankTransactionMatchResult from "./BankTransactionMatchResult";
+import type { BankTransactionSplitPost } from "./BankTransactionSplitWorkspace";
 
 type CategoryFeedbackStatus = "idle" | "acknowledging" | "closing";
 type BankTransactionWorkspace = "match" | "split";
@@ -307,6 +308,20 @@ export default function BankTransactionEditorRow({
     setRowMessage(invoiceReferences.length === 1
       ? `Matched to ${invoiceReferences[0]}`
       : `Matched to ${invoiceReferences.length} records`);
+  };
+  const postSplit = ({ contact: splitContact, lines }: BankTransactionSplitPost) => {
+    const primaryLine = lines[0];
+    if (!primaryLine?.category || !primaryLine.vatRate) return;
+
+    setActiveWorkspace(null);
+    // PROTOTYPE: the posted-row model stores one accounting summary. The split
+    // workspace still preserves the intended multi-line entry and balancing flow.
+    onPosted({
+      defaultProcessingMode: "create",
+      contact: splitContact,
+      category: primaryLine.category,
+      vatRate: primaryLine.vatRate,
+    });
   };
   const undoMatch = () => {
     setMatchedInvoiceReferences([]);
@@ -794,6 +809,7 @@ export default function BankTransactionEditorRow({
           variant={activeWorkspace}
           onCancel={closeWorkspace}
           onMatch={confirmMatch}
+          onSplitPost={postSplit}
         />
       ) : null}
     </>
