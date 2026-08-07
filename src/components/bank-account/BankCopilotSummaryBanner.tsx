@@ -1,7 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { IconArrowRight, IconBuildingStore } from "@tabler/icons-react";
-import { BANK_REVIEW_AUTO_PROCESSED_COUNT } from "../../data/bankReviewWorkflowData";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { formatClockTime } from "../../utils/mockDates";
@@ -11,6 +10,8 @@ import ShellIcon from "../product-shell/ShellIcon";
 type BankCopilotSummaryBannerProps = {
   /** Pending lines still waiting in the bank feed table. */
   remainingCount: number;
+  /** Lines currently in Posted for this account view. */
+  processedCount: number;
   /**
    * When true, nest inside the account summary card instead of the
    * full-bleed page banner (v3 figures section).
@@ -38,6 +39,7 @@ type BankCopilotSummaryBannerProps = {
  */
 export default function BankCopilotSummaryBanner({
   remainingCount,
+  processedCount,
   embedded = false,
   compact = false,
   linkOnly = false,
@@ -48,7 +50,7 @@ export default function BankCopilotSummaryBanner({
   const location = useLocation();
   const { startAgentHubTask } = useAskSageCopilot();
 
-  const processedLabel = BANK_REVIEW_AUTO_PROCESSED_COUNT.toLocaleString("en-GB");
+  const processedLabel = processedCount.toLocaleString("en-GB");
   const remainingLabel = remainingCount.toLocaleString("en-GB");
   const hideVisual = compact || linkOnly;
   const hideCopy = linkOnly;

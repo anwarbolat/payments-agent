@@ -13,6 +13,7 @@ import {
   buildInvoiceDiscountAssistantReply,
   findWorkflowForMessage,
   getWorkflowStepIndex,
+  getWorkflowById,
   parseInvoiceDiscount,
   parseMoneyGBP,
   resolveWorkflowStep,
@@ -43,6 +44,12 @@ export type BankTransactionComposerContext = {
   label: string;
 };
 
+export type CopilotWorkflowStepResolvedEvent = {
+  workflowId: ActiveWorkflowState["workflowId"];
+  workflowStepId: string;
+  userText: string;
+};
+
 function enrichAssistantPayload(
   messages: CopilotMessage[],
   payload: Omit<CopilotMessage, "role">
@@ -65,7 +72,8 @@ function enrichAssistantPayload(
 
 export function useCopilotChat(
   chatSidebarOpen: boolean,
-  chatScenario: CopilotChatScenario | null = null
+  chatScenario: CopilotChatScenario | null = null,
+  onWorkflowStepResolved?: (event: CopilotWorkflowStepResolvedEvent) => void,
 ) {
   const [openCanvasIndex, setOpenCanvasIndex] = useState<OpenCanvasIndex>(null);
   const [isCanvasExpanded, setIsCanvasExpanded] = useState(false);
@@ -263,6 +271,13 @@ export function useCopilotChat(
 
     if (bankReview.usePostedTransactions) {
       return getPostedBankTransactions().map((transaction) => ({
+        id: transaction.id,
+        label: `${transaction.merchantName} · ${formatBankAmount(transaction.amount)} · ${transaction.date}`,
+      }));
+    }
+
+    if (bankReview.reviewedTransactions) {
+      return bankReview.reviewedTransactions.map((transaction) => ({
         id: transaction.id,
         label: `${transaction.merchantName} · ${formatBankAmount(transaction.amount)} · ${transaction.date}`,
       }));
@@ -508,6 +523,18 @@ export function useCopilotChat(
           : null;
 
       if (workflowResult) {
+        if (workflowAtSend) {
+          const completedStep = getWorkflowById(workflowAtSend.workflowId)
+            ?.steps[workflowAtSend.stepIndex];
+          if (completedStep) {
+            onWorkflowStepResolved?.({
+              workflowId: workflowAtSend.workflowId,
+              workflowStepId: completedStep.id,
+              userText: content,
+            });
+          }
+        }
+
         setActiveWorkflow(workflowResult.nextWorkflowState);
 
         if (workflowResult.assistantMessage?.emailDraft) {

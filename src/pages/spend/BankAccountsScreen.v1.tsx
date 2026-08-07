@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ActionPopover,
   ActionPopoverDivider,
@@ -17,8 +17,6 @@ import {
 } from "@tabler/icons-react";
 import {
   BANK_ACCOUNT_TABS,
-  postBankTransaction,
-  undoPostedBankTransaction,
   type BankAccountTabId,
   type BankAccountDetail,
 } from "../../data/bankAccountsData";
@@ -27,6 +25,7 @@ import BankInstitutionLogo from "../../components/bank-account/BankInstitutionLo
 import BankTransactionTable from "../../components/bank-account/BankTransactionTable";
 import BankTransactionToolbar from "../../components/bank-account/BankTransactionToolbar";
 import ShellIcon from "../../components/product-shell/ShellIcon";
+import { useBankTransactions } from "../../context/BankTransactionsContext";
 import { createEmptyBankTransactionFilters } from "../../utils/bankTransactionFilters";
 import "./bank-accounts.css";
 
@@ -71,16 +70,37 @@ function accountSubtitle(account: BankAccountDetail) {
  */
 export default function BankAccountsScreen({ title, account }: BankAccountsScreenProps) {
   const [activeTab, setActiveTab] = useState<BankAccountTabId>("pending");
-  const [transactions, setTransactions] = useState(account?.transactions ?? []);
+  const {
+    transactions: sharedTransactions,
+    postTransaction,
+    undoTransaction,
+  } = useBankTransactions();
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState(
     () => createEmptyBankTransactionFilters(),
   );
   const [isHeaderActionsOpen, setIsHeaderActionsOpen] = useState(false);
 
-  useEffect(() => {
-    setTransactions(account?.transactions ?? []);
-  }, [account]);
+  const transactions = useMemo(() => {
+    if (!account) return [];
+
+    const sharedById = new Map(
+      sharedTransactions.map((transaction) => [transaction.id, transaction]),
+    );
+
+    return account.transactions.map((transaction) => {
+      const sharedTransaction = sharedById.get(transaction.id);
+      if (!sharedTransaction) return transaction;
+
+      return {
+        ...transaction,
+        ...sharedTransaction,
+        ...(transaction.sourceAccountName
+          ? { sourceAccountName: transaction.sourceAccountName }
+          : {}),
+      };
+    });
+  }, [account, sharedTransactions]);
 
   const currentAccount = account ? { ...account, transactions } : undefined;
   const pendingTransactionCount = transactions.filter(
@@ -242,14 +262,10 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
               searchQuery={searchQuery}
               filters={filters}
               onTransactionPosted={(transactionId, updates) => {
-                setTransactions((current) => (
-                  postBankTransaction(current, transactionId, updates)
-                ));
+                postTransaction(transactionId, updates);
               }}
               onTransactionUndone={(transactionId) => {
-                setTransactions((current) => (
-                  undoPostedBankTransaction(current, transactionId)
-                ));
+                undoTransaction(transactionId);
               }}
             />
           ) : null}

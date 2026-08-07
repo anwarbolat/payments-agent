@@ -10,6 +10,7 @@ import ProductShellLayout from "./components/product-shell/ProductShellLayout";
 import RouteErrorBoundary from "./components/RouteErrorBoundary";
 import RouteFallback from "./components/RouteFallback";
 import { SidebarContext } from "./context/SidebarContext";
+import { BankTransactionsProvider } from "./context/BankTransactionsContext";
 import type { CopilotChatScenario, SidebarMode } from "./context/SidebarContext";
 import useDocumentTitle from "./hooks/useDocumentTitle";
 import { PRODUCT_SHELL_ROUTES } from "./data/productShellNav";
@@ -82,8 +83,21 @@ function SpendLegacyRedirect() {
     return <Navigate to={`${mapped}${search}`} replace />;
   }
 
-  // Strip the obsolete `/spend` segment so `/spend/banking` → `/banking`, etc.
-  const nextPath = pathname.replace(/^\/spend/, "") || PRODUCT_SHELL_ROUTES.home;
+  // Strip the obsolete `/spend` segment and normalise the retired banking slug.
+  const strippedPath = pathname.replace(/^\/spend/, "") || PRODUCT_SHELL_ROUTES.home;
+  const nextPath = strippedPath.replace(
+    /^\/banking(?=\/|$)/,
+    PRODUCT_SHELL_ROUTES.banking,
+  );
+  return <Navigate to={`${nextPath}${search}`} replace />;
+}
+
+function BankingLegacyRedirect() {
+  const { pathname, search } = useLocation();
+  const nextPath = pathname.replace(
+    /^\/banking(?=\/|$)/,
+    PRODUCT_SHELL_ROUTES.banking,
+  );
   return <Navigate to={`${nextPath}${search}`} replace />;
 }
 
@@ -112,16 +126,17 @@ export default function App() {
   useDocumentTitle();
 
   return (
-    <SidebarContext.Provider
-      value={{
-        open: sidebarOpen,
-        setOpen: setSidebarOpen,
-        sidebarMode,
-        setSidebarMode,
-        chatScenario,
-        setChatScenario,
-      }}
-    >
+    <BankTransactionsProvider>
+      <SidebarContext.Provider
+        value={{
+          open: sidebarOpen,
+          setOpen: setSidebarOpen,
+          sidebarMode,
+          setSidebarMode,
+          chatScenario,
+          setChatScenario,
+        }}
+      >
       {!isPlayground ? (
         <Routes>
           <Route element={<ProductShellLayout />}>
@@ -183,7 +198,7 @@ export default function App() {
               />
             </Route>
             <Route
-              path="banking"
+              path="bank"
               element={
                 <LazyPage>
                   <BankAccountsPage />
@@ -191,13 +206,14 @@ export default function App() {
               }
             />
             <Route
-              path="banking/:accountId"
+              path="bank/:accountId"
               element={
                 <LazyPage>
                   <BankAccountPage />
                 </LazyPage>
               }
             />
+            <Route path="banking/*" element={<BankingLegacyRedirect />} />
             <Route
               path="customers"
               element={
@@ -452,6 +468,7 @@ export default function App() {
           </Suspense>
         </Box>
       )}
-    </SidebarContext.Provider>
+      </SidebarContext.Provider>
+    </BankTransactionsProvider>
   );
 }

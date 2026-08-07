@@ -11,7 +11,6 @@ import {
   type BankAccountDetail,
   type BankBalanceHistoryPoint,
 } from "../../data/bankAccountsData";
-import { BANK_REVIEW_AUTO_PROCESSED_COUNT } from "../../data/bankReviewWorkflowData";
 import BankCopilotSummaryBanner from "./BankCopilotSummaryBanner";
 
 type BankAccountSummaryProps = {
@@ -193,7 +192,10 @@ function BankAccountSummaryWithCopilot({
 }) {
   const [activityRange, setActivityRange] = useState<BankActivityRangeId>("7-days");
   const { transactionBalance } = summaryFigures(account);
-  const postedLabel = BANK_REVIEW_AUTO_PROCESSED_COUNT.toLocaleString("en-GB");
+  const postedCount = account.transactions.filter(
+    (transaction) => transaction.status === "matched",
+  ).length;
+  const postedLabel = postedCount.toLocaleString("en-GB");
   const pendingCopy = pendingCommentary(account, postedLabel);
   const activityRangeLabel = BANK_ACTIVITY_RANGES.find((range) => range.id === activityRange)?.label
     ?? BANK_ACTIVITY_RANGES[0].label;
@@ -239,6 +241,7 @@ function BankAccountSummaryWithCopilot({
           </div>
           <BankCopilotSummaryBanner
             remainingCount={copilotRemainingCount}
+            processedCount={postedCount}
             embedded
             linkOnly
             actionLabel="Review with Copilot"

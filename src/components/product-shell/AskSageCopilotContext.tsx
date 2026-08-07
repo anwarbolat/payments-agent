@@ -28,12 +28,19 @@ import {
 import { ASK_SAGE_CHAT_HISTORY } from "../../data/askSageCopilotData";
 import { generateTaskNameFromPrompt } from "../../utils/generateTaskName";
 import { formatClockTime } from "../../utils/mockDates";
-import { buildSeededChatForWorkflow } from "../copilot-sidebar/workflows";
+import {
+  buildSeededChatForWorkflow,
+  shouldPostBankReviewTransaction,
+} from "../copilot-sidebar/workflows";
 import type {
   CopilotChatScenario,
   CopilotChatSeededState,
 } from "../copilot-sidebar/types";
-import { useCopilotChat } from "../copilot-sidebar/useCopilotChat";
+import {
+  useCopilotChat,
+  type CopilotWorkflowStepResolvedEvent,
+} from "../copilot-sidebar/useCopilotChat";
+import { useBankTransactions } from "../../context/BankTransactionsContext";
 
 type PendingAgentHubTask = {
   task: AgentHubTask;
@@ -53,7 +60,23 @@ export function AskSageCopilotProvider({
   const prevActiveRef = useRef(false);
   const [taskName, setTaskName] = useState<string | null>(null);
   const [chatScenario, setChatScenario] = useState<CopilotChatScenario | null>(null);
-  const chat = useCopilotChat(active, chatScenario);
+  const { postTransaction } = useBankTransactions();
+  const handleWorkflowStepResolved = useCallback(({
+    workflowId,
+    workflowStepId,
+    userText,
+  }: CopilotWorkflowStepResolvedEvent) => {
+    if (
+      workflowId !== "bank-transactions-review"
+      || !workflowStepId.startsWith("bank-review-pending-")
+      || !shouldPostBankReviewTransaction(userText)
+    ) {
+      return;
+    }
+
+    postTransaction(workflowStepId.replace("bank-review-pending-", ""));
+  }, [postTransaction]);
+  const chat = useCopilotChat(active, chatScenario, handleWorkflowStepResolved);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [taskSections, setTaskSections] = useState(() =>
     cloneAgentHubTaskSections(AGENT_HUB_TASK_SECTIONS),

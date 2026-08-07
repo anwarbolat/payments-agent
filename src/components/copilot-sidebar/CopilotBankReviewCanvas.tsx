@@ -113,10 +113,13 @@ export function CopilotBankReviewCanvas({
                 {bankReview.focus ? <BankReviewFocusCard focus={bankReview.focus} /> : null}
 
                 {bankReview.usePostedTransactions
+                  || (bankReview.reviewedTransactions
+                    && bankReview.reviewedTransactions.length > 0)
                   || (bankReview.transactions && bankReview.transactions.length > 0) ? (
                   <BankReviewTransactionTable
                     caption={bankReview.transactionsCaption ?? "Transactions"}
                     transactions={bankReview.transactions}
+                    reviewedTransactions={bankReview.reviewedTransactions}
                     usePostedTransactions={bankReview.usePostedTransactions}
                     selectedTransactionIds={selectedTransactionIds}
                     onTransactionSelectionChange={onTransactionSelectionChange}

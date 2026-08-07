@@ -7,15 +7,8 @@ import {
 } from "../components/copilot-sidebar/constants";
 import {
   BANK_REVIEW_AUTO_PROCESSED_COUNT,
-  BANK_REVIEW_DIRECT_DEBIT_SUPPLIER,
-  BANK_REVIEW_DUPLICATE_MERCHANT,
-  BANK_REVIEW_DUPLICATES_COUNT,
-  BANK_REVIEW_HOTEL_SPEND_AMOUNT,
-  BANK_REVIEW_HOTEL_SPEND_MERCHANT,
-  BANK_REVIEW_RECEIPT_AMOUNT,
-  BANK_REVIEW_RECEIPT_CUSTOMER,
-  BANK_REVIEW_RULE_CATEGORY,
-  BANK_REVIEW_RULE_MERCHANT,
+  BANK_REVIEW_PENDING_COUNT,
+  BANK_REVIEW_PENDING_ITEMS,
 } from "./bankReviewWorkflowData";
 import {
   BUSINESS_HEALTH_BRIEF_DATE_SHORT,
@@ -196,35 +189,13 @@ export const AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN: AgentHubPriorityPod = {
 export const AGENT_HUB_PRIORITY_POD_V2_BANKING: AgentHubPriorityPod = {
   id: "v2-bank-transaction-review",
   title: "Bank transactions to review",
-  subtitle: `${BANK_REVIEW_AUTO_PROCESSED_COUNT} transactions were coded automatically.\nFive need a decision before the month can be closed off.`,
-  steps: [
-    {
-      id: "bank-hotel-spend",
-      label: `${BANK_REVIEW_HOTEL_SPEND_AMOUNT} at ${BANK_REVIEW_HOTEL_SPEND_MERCHANT} — client entertainment?`,
-      completed: false,
-    },
-    {
-      id: "bank-direct-debit",
-      label: `${BANK_REVIEW_DIRECT_DEBIT_SUPPLIER} direct debit hasn't arrived`,
-      completed: false,
-    },
-    {
-      id: "bank-coding-rule",
-      label: `Make ${BANK_REVIEW_RULE_MERCHANT} to ${BANK_REVIEW_RULE_CATEGORY} a standing rule?`,
-      completed: false,
-    },
-    {
-      id: "bank-duplicates",
-      label: `${BANK_REVIEW_DUPLICATES_COUNT} identical ${BANK_REVIEW_DUPLICATE_MERCHANT} charges`,
-      completed: false,
-    },
-    {
-      id: "bank-unallocated-receipt",
-      label: `${BANK_REVIEW_RECEIPT_AMOUNT} from ${BANK_REVIEW_RECEIPT_CUSTOMER} to allocate`,
-      completed: false,
-    },
-  ],
-  estimatedTimeLabel: "4 minutes",
+  subtitle: `${BANK_REVIEW_AUTO_PROCESSED_COUNT} transactions were coded automatically.\n${BANK_REVIEW_PENDING_COUNT} have category suggestions ready for review.`,
+  steps: BANK_REVIEW_PENDING_ITEMS.map((item) => ({
+    id: item.stepId,
+    label: `${item.merchantName} — ${item.categorySuggestion}`,
+    completed: false,
+  })),
+  estimatedTimeLabel: "5 minutes",
   ctaLabel: "Review transactions",
   ctaPrompt: BANK_REVIEW_WORKFLOW_PROMPT,
   // PROTOTYPE: checklist and progress hidden for now — subtitle carries the count

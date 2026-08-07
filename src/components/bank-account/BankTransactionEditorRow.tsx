@@ -32,7 +32,9 @@ import {
   BANK_CATEGORY_OPTIONS,
   BANK_CONTACT_OPTIONS,
   BANK_VAT_RATE_OPTIONS,
-  DESCRIBE_CATEGORY_OPTION_LABEL,
+  CATEGORY_SUGGESTION_PROMPT,
+  CATEGORY_SUGGESTION_SUBMIT_LABEL,
+  SUGGEST_CATEGORY_OPTION_LABEL,
   formatBankAmount,
   getBankCategoryConfidence,
   getBankInvoiceReference,
@@ -163,7 +165,6 @@ export default function BankTransactionEditorRow({
   );
   const categoryConfidenceId = `bank-category-confidence-${transaction.id}`;
   const hasMatchedInvoice = mode === "match" && matchedInvoiceReferences.length > 0;
-  const moneyDirection = transaction.amount > 0 ? "received" : "spent";
   const isDescribeFollowUpOpen = categoryDescribeStatus !== "idle";
   const isCategoryFollowUpClosing = categoryFeedbackStatus === "closing"
     || categoryDescribeStatus === "closing";
@@ -486,9 +487,9 @@ export default function BankTransactionEditorRow({
                     buttonType="tertiary"
                     size="small"
                     className="bank-transaction-row__describe-list-action"
-                    aria-label={`Not sure about the category? Describe what you ${moneyDirection} this money on`}
+                    aria-label={`Ask Copilot to suggest a category for ${transaction.merchantName}`}
                   >
-                    {DESCRIBE_CATEGORY_OPTION_LABEL}
+                    {SUGGEST_CATEGORY_OPTION_LABEL}
                   </Button>
                 )}
                 onListAction={openCategoryDescribe}
@@ -646,7 +647,7 @@ export default function BankTransactionEditorRow({
                     role="status"
                     aria-live="polite"
                   >
-                    Working out the best category…
+                    Finding the best category…
                   </span>
                 ) : categoryDescribeStatus === "acknowledging"
                   || categoryDescribeStatus === "closing" ? (
@@ -656,12 +657,12 @@ export default function BankTransactionEditorRow({
                   >
                     {categoryDescribeResult?.fromMemory ? (
                       <>
-                        Based on what you told me last time, I’ve categorised this as{` `}
+                        Based on what you told me last time, Copilot suggested{` `}
                         <strong>{categoryDescribeResult.category}</strong>.
                       </>
                     ) : (
                       <>
-                        I’ve categorised this as{` `}
+                        Copilot suggested{` `}
                         <strong>{categoryDescribeResult?.category}</strong>.
                         I’ll remember for similar {transaction.merchantName} transactions.
                       </>
@@ -677,13 +678,13 @@ export default function BankTransactionEditorRow({
                       data-has-value={Boolean(categoryDescribeText)}
                       data-replicated-value={
                         categoryDescribeText
-                        || `What did you ${moneyDirection} this on? e.g. flour for baking`
+                        || CATEGORY_SUGGESTION_PROMPT
                       }
                     >
                       <textarea
-                        aria-label={`Describe what you ${moneyDirection} this money on for ${transaction.merchantName}`}
+                        aria-label={`Describe this transaction for Copilot to suggest a category for ${transaction.merchantName}`}
                         autoFocus
-                        placeholder={`What did you ${moneyDirection} this on? e.g. flour for baking`}
+                        placeholder={CATEGORY_SUGGESTION_PROMPT}
                         rows={1}
                         value={categoryDescribeText}
                         onChange={(event) => setCategoryDescribeText(event.target.value)}
@@ -708,7 +709,7 @@ export default function BankTransactionEditorRow({
                         variantType="subtle"
                       >
                         <span className="bank-transaction-row__category-comment-submit-label">
-                          Suggest
+                          {CATEGORY_SUGGESTION_SUBMIT_LABEL}
                           <ShellIcon icon={IconCornerDownLeft} size={16} />
                         </span>
                       </ButtonNext>

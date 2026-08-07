@@ -179,7 +179,7 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
       {
         id: "accounts",
         label: "Bank transactions",
-        path: "/banking",
+        path: "/bank",
         icon: IconBuildingBank,
         opensSubmenu: true,
       },
@@ -353,7 +353,7 @@ export const PRODUCT_SHELL_ROUTES = {
   businessFeed: "/",
   insights: "/insights",
   pulse: "/pulse",
-  banking: "/banking",
+  banking: "/bank",
   customers: "/customers",
   invoices: "/invoices",
   expenses: "/expenses",

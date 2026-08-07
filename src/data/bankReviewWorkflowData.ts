@@ -1,7 +1,9 @@
 // MOCK DATA — replace with real API responses
 
 import {
+  getPendingBankTransactions,
   getPostedBankTransactions,
+  type BankAccountTransaction,
 } from "./bankAccountsData";
 import {
   formatDDMMMYYYY,
@@ -84,7 +86,19 @@ export type BankReviewCanvasData = {
    * instead of a one-off `transactions` list.
    */
   usePostedTransactions?: boolean;
+  /** Exact bank-feed rows to show through the existing Posted table pattern. */
+  reviewedTransactions?: BankAccountTransaction[];
   invoiceMatch?: BankReviewInvoiceMatch;
+};
+
+export type BankReviewPendingItem = {
+  transactionId: string;
+  stepId: string;
+  merchantName: string;
+  amount: string;
+  categorySuggestion: string;
+  rationale: string;
+  canvas: BankReviewCanvasData;
 };
 
 const BANK_REVIEW_ACCOUNT = "Barclays Business Current ···· 4821";
@@ -188,6 +202,65 @@ export const BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN = formatBankAmount(
     .filter((row) => row.amount > 0)
     .reduce((total, row) => total + row.amount, 0),
 );
+
+/**
+ * Guidance is bespoke copy; the transaction values themselves remain sourced
+ * from the Banking queue so the table and Copilot cannot drift apart.
+ */
+const BANK_REVIEW_CATEGORY_RATIONALE: Record<string, string> = {
+  "bar-1": "The groceries description is consistent with staff food and welfare spending.",
+  "bar-2": "This is a recurring energy direct debit from your usual utilities supplier.",
+  "star-1": "The restaurant card payment is consistent with a staff meal.",
+  "amex-1": "The Booking.com card payment is consistent with business travel costs.",
+  "bar-3": "This incoming faster payment is from a customer rather than a supplier.",
+  "bar-4": "These bakery display supplies are equipment used in the day-to-day business.",
+  "bar-9": "This recurring direct debit is for your Sage software subscription.",
+};
+
+export const BANK_REVIEW_PENDING_TRANSACTIONS = getPendingBankTransactions();
+
+export const BANK_REVIEW_PENDING_ITEMS: BankReviewPendingItem[] =
+  BANK_REVIEW_PENDING_TRANSACTIONS.map((transaction) => {
+    const categorySuggestion = transaction.category ?? "Uncategorised";
+    const rationale = BANK_REVIEW_CATEGORY_RATIONALE[transaction.id]
+      ?? `The merchant and bank description are consistent with ${categorySuggestion.toLowerCase()}.`;
+    const processingRoute = (
+      transaction.defaultProcessingMode
+      ?? (transaction.matchingStatus === "Full match" ? "match" : "create")
+    ) === "match"
+      ? "Match"
+      : "Create";
+
+    return {
+      transactionId: transaction.id,
+      stepId: `bank-review-pending-${transaction.id}`,
+      merchantName: transaction.merchantName,
+      amount: formatBankAmount(transaction.amount),
+      categorySuggestion,
+      rationale,
+      canvas: {
+        summary: "Review Copilot's category suggestion before this transaction is posted.",
+        focus: {
+          title: transaction.merchantName,
+          amount: formatBankAmount(transaction.amount),
+          meta: `${transaction.date} · ${transaction.sourceAccountName ?? BANK_REVIEW_ACCOUNT}`,
+          status: "Suggestion ready",
+          statusTone: "neutral",
+          facts: [
+            { label: "Bank description", value: `${transaction.description} · ${transaction.merchantType}` },
+            { label: "Suggested category", value: categorySuggestion },
+            { label: "Why this fits", value: rationale },
+            { label: "Contact", value: transaction.contact ?? "Not assigned" },
+            { label: "VAT rate", value: transaction.vatRate ?? "Not selected" },
+            { label: "Processing route", value: processingRoute },
+          ],
+          note: "Post the suggestion to move this transaction to Posted, or leave it open and choose another category in Banking.",
+        },
+      },
+    };
+  });
+
+export const BANK_REVIEW_PENDING_COUNT = BANK_REVIEW_PENDING_ITEMS.length;
 
 /* ---------------------------------------------------------------------------
  * 1. Hotel spend on a client-meeting day

@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useId } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   PRODUCT_SHELL_BANK_ACCOUNTS,
@@ -13,7 +13,7 @@ type ProductBankAccountsNavItemProps = {
 };
 
 function accountIdFromPath(pathname: string) {
-  const match = pathname.match(/^\/banking\/([^/]+)/);
+  const match = pathname.match(/^\/bank\/([^/]+)/);
   return match?.[1];
 }
 
@@ -30,14 +30,9 @@ export default function ProductBankAccountsNavItem({
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const bankingPath = item.path ?? PRODUCT_SHELL_ROUTES.banking;
-  const isBankingRoute = pathname.startsWith("/banking");
+  const isBankingRoute = pathname === bankingPath || pathname.startsWith(`${bankingPath}/`);
   const activeAccountId = accountIdFromPath(pathname);
-  const [isOpen, setIsOpen] = useState(isBankingRoute);
-
-  // Keep submenu open on banking routes; collapse when navigating elsewhere.
-  useEffect(() => {
-    setIsOpen(isBankingRoute);
-  }, [pathname, isBankingRoute]);
+  const isOpen = isBankingRoute;
 
   const icon = item.icon ? <ShellIcon icon={item.icon} size={16} /> : null;
 
@@ -58,7 +53,6 @@ export default function ProductBankAccountsNavItem({
         onClick={() => {
           if (disabled) return;
           // Open the account list and show the combined all-accounts stream.
-          setIsOpen(true);
           navigate(bankingPath);
         }}
       >

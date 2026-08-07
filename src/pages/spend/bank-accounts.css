@@ -1374,7 +1374,8 @@ html:has(.bank-match-workspace) body {
 }
 
 .bank-split-workspace__table table {
-  min-width: calc(var(--spacing800) * 12 + var(--spacing400));
+  width: 100%;
+  min-width: 0;
   table-layout: fixed;
 }
 
@@ -1542,7 +1543,7 @@ html:has(.bank-match-workspace) body {
     calc(
       var(--bank-match-workspace-inline-padding)
       + var(--spacing600)
-      + var(--spacing200)
+      + var(--spacing400)
     )
     var(--bank-match-workspace-section-padding-block)
     var(--bank-match-workspace-inline-padding);
@@ -2241,7 +2242,7 @@ html:has(.bank-match-workspace) body {
   color: var(--colorsUtilityYin090);
 }
 
-.bank-transactions__table table {
+.bank-transactions__table:not(.bank-split-workspace__table) table {
   min-width: calc(var(--spacing800) * 18);
 }
 
@@ -2297,6 +2298,12 @@ html:has(.bank-match-workspace) body {
 .bank-transactions__table--workflow td:first-child {
   width: var(--bank-workflow-selection-width);
   white-space: nowrap;
+}
+
+.bank-transactions__table--workflow th:nth-child(2),
+.bank-transactions__table--workflow td:nth-child(2) {
+  width: var(--bank-workflow-merchant-min-width);
+  min-width: var(--bank-workflow-merchant-min-width);
 }
 
 .bank-transactions__table--workflow th:nth-child(3),
@@ -2467,7 +2474,8 @@ html:has(.bank-match-workspace) body {
 
 .bank-transactions__table--posted:not(.bank-transactions__table--posted-selectable) th:first-child,
 .bank-transactions__table--posted:not(.bank-transactions__table--posted-selectable) td:first-child {
-  width: auto;
+  width: var(--bank-workflow-merchant-min-width);
+  min-width: var(--bank-workflow-merchant-min-width);
   white-space: normal;
 }
 
@@ -2696,6 +2704,28 @@ html:has(.bank-match-workspace) body {
 .bank-accounts-page .bank-transactions .bank-transactions__table tbody
   tr[data-role="category-change-follow-up"] {
   height: 0;
+}
+
+/* A single cell spans every workflow column in the suggestion row. Prevent
+   the normal first/last-column rules from pinning that cell to a fixed width. */
+.bank-accounts-page .bank-transactions
+  .bank-transactions__table--workflow tbody
+  tr[data-role="category-change-follow-up"]
+  > td:first-child:last-child {
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  white-space: normal;
+}
+
+.bank-accounts-page .bank-transactions
+  .bank-transactions__table--workflow tbody
+  tr[data-role="category-change-follow-up"]
+  > td:first-child:last-child
+  > [data-role="flat-table-cell-content"] {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .bank-transaction-row__category-follow-up-body [data-component="icon"] {

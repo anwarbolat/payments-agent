@@ -28,7 +28,7 @@ Business feed / Copilot: `/` (sidebar **Home** in v2, **Business feed** in v1; l
 Bills: `/bills` (sidebar **Expenses → Bills**)  
 VAT: `/vat` (sidebar **Reports → VAT**); V3 return detail: `/vat/2026-q2`
 Payroll: `/employees`, `/pay-runs`, `/leave`, `/pensions` (sidebar **Payroll**)
-Bank accounts: `/banking` (combined stream across all connected accounts) and `/banking/:accountId` (single-account detail from the submenu)
+Bank accounts: `/bank` (combined stream across all connected accounts) and `/bank/:accountId` (single-account detail from the submenu)
 Invoices: `/invoices` and `/invoices/:invoiceId` (sidebar **Sales → Invoices**)
 
 Old `/spend/*` bookmarks redirect to the matching IA path.
@@ -57,11 +57,18 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 - Most destinations are placeholders except Setup guide, Bills, and Ask Sage Copilot.
 - File upload on Bills is local-only (no OCR / draft creation).
 - Business feed is a standard main-nav page (same sidebar and header as other areas); chat opens when you send a prompt or pick a task.
-- The bank review conversation is anchored to a fixed review date (19th of the current month) so the “direct debit is four days late” story always holds; a real feed would use the bank's as-at timestamp. Rules, mandate checks and manual payments are described but not created.
+- The bank review conversation uses shared in-memory mock data: posting and undoing update Pending and Posted across routes, but the state resets when the page is refreshed.
 - Split transaction lines are interactive and balance before posting, but the current Posted table model displays only the first line’s accounting summary rather than a persisted line-item breakdown. Split attachments are local-only and are not persisted after posting.
 
 ## Change log
 
+- 2026-08-07 — Switched the pending bookkeeping paths so Canny Cakes opens as a matched customer receipt, while IKEA opens in Create with an Office equipment suggestion.
+
+- 2026-08-07 — Renamed the Category helper to “Suggest a category” across bank and split transactions. The coaching prompt now asks “What was this transaction for?”, the CTA says “Suggest category”, and results are consistently described as Copilot suggestions.
+- 2026-08-07 — Connected Copilot bank-review decisions to the shared bank feed. Posting a category suggestion now moves that transaction from Pending to Posted across routes, updates the summary count, and supports Undo from the Posted table or completion canvas; choosing another category leaves it pending.
+- 2026-08-07 — Added the seven completed review rows to the final Copilot canvas using the existing processed-transactions table, preserving the bank feed's merchant details, logos, categories, amounts, and source accounts.
+- 2026-08-07 — Replaced the five legacy Copilot bank-review examples with the seven transactions currently shown in Pending. The sequence now uses the queue's merchant, amount, contact, VAT rate, processing route, and category suggestion, with tailored rationale and a final review summary.
+- 2026-08-07 — Shortened the canonical banking routes to `/bank` and `/bank/:accountId`, with redirects from `/banking/*`, and updated the split attachment picker to use the shared subtle Upload file button with a Tabler upload icon.
 - 2026-08-07 — Added a Sage Carbon file upload beneath Add lines so users can attach a receipt or supporting document to a split transaction, and inset the delete action to keep its hover and focus states inside the table frame.
 - 2026-08-06 — Rebuilt Split transaction lines with the same Sage Carbon FlatTable structure, row sizing, headers, cells, and colour theme as Bank transactions. Contact remains shared above the table, inputs use their standard bordered state, columns run Description / Category / VAT rate / Amount, Description flexes while accounting controls keep fixed widths, the delete action sits beside Amount, and category coaching reuses the banking row’s interaction and motion.
 - 2026-08-06 — Completed the Split transaction workspace with reusable Contact, Category, Description, Amount, and VAT rate lines; add and delete controls; live split/original/difference totals; exact-balance validation; and a sticky Post footer that uses the existing posted-transaction flow.

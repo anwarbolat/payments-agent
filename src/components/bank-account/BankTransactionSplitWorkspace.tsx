@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { IconPlus } from "@tabler/icons-react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
-import FileInput from "carbon-react/lib/components/file-input";
 import {
   FlatTable,
   FlatTableBody,
@@ -16,6 +15,7 @@ import {
   type BankAccountTransaction,
 } from "../../data/bankAccountsData";
 import ShellIcon from "../product-shell/ShellIcon";
+import { InvoiceAttachmentUpload } from "../copilot-sidebar/InvoiceAttachmentUpload";
 import BankTransactionSplitLineRow, {
   type BankTransactionSplitLine,
 } from "./BankTransactionSplitLineRow";
@@ -177,15 +177,13 @@ export default function BankTransactionSplitWorkspace({
             </ButtonNext>
 
             <div className="bank-split-workspace__attachment">
-              <FileInput
+              <InvoiceAttachmentUpload
+                id={`bank-split-attachment-${transaction.id}`}
                 accept=".pdf,.jpg,.jpeg,.png"
                 label="Attachment"
                 inputHint="Add a receipt or supporting document (PDF, JPG or PNG)."
-                buttonText="Select file"
+                buttonText="Upload file"
                 dragAndDropText="or drag and drop"
-                isVertical
-                minWidth="100%"
-                maxWidth="100%"
                 onChange={(files) => {
                   const file = files.item(0);
                   setAttachment(file ? { file, url: URL.createObjectURL(file) } : null);
@@ -196,7 +194,7 @@ export default function BankTransactionSplitWorkspace({
                   message: "Ready to post",
                   href: attachment.url,
                   onAction: () => setAttachment(null),
-                } : []}
+                } : undefined}
               />
             </div>
           </div>

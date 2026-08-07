@@ -38,7 +38,7 @@ export function getPageTitle(pathname: string): string {
     return PRODUCT_SHELL_BUSINESS_FEED.label;
   }
 
-  const bankingMatch = pathname.match(/^\/banking\/([^/]+)$/);
+  const bankingMatch = pathname.match(/^\/bank\/([^/]+)$/);
   if (bankingMatch) {
     const account = getBankAccountById(bankingMatch[1]);
     if (account) return account.name;

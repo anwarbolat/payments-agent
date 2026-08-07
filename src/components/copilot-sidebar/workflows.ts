@@ -8,6 +8,7 @@ import type {
   CopilotQuickPickConfig,
   CopilotWorkflowDefinition,
   CopilotWorkflowId,
+  CopilotWorkflowStep,
   InvoiceDocument,
 } from "./types";
 import type { ThreadedChoiceQuestion } from "../ChoicePicker";
@@ -38,34 +39,12 @@ import {
   BANK_REVIEW_WORKFLOW_PROMPT,
 } from "./constants";
 import {
-  buildBankReviewAllocation,
-  buildBankReviewAllocationCanvas,
-  joinInvoiceIds,
   BANK_REVIEW_AUTO_PROCESSED_COUNT,
   BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN,
   BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT,
-  BANK_REVIEW_DIRECT_DEBIT_AS_AT_DAY_LABEL,
-  BANK_REVIEW_DIRECT_DEBIT_CANVAS,
-  BANK_REVIEW_DIRECT_DEBIT_EXPECTED_AMOUNT,
-  BANK_REVIEW_DIRECT_DEBIT_EXPECTED_DAY_LABEL,
-  BANK_REVIEW_DIRECT_DEBIT_SUPPLIER,
-  BANK_REVIEW_DUPLICATE_MERCHANT,
-  BANK_REVIEW_DUPLICATE_SINGLE_AMOUNT,
-  BANK_REVIEW_DUPLICATES_CANVAS,
-  BANK_REVIEW_DUPLICATES_COUNT,
-  BANK_REVIEW_DUPLICATES_DATE,
-  BANK_REVIEW_DUPLICATES_TOTAL,
-  BANK_REVIEW_HOTEL_SPEND_AMOUNT,
-  BANK_REVIEW_HOTEL_SPEND_CANVAS,
-  BANK_REVIEW_HOTEL_SPEND_MERCHANT,
-  BANK_REVIEW_HOTEL_SPEND_WEEKDAY,
-  BANK_REVIEW_RECEIPT_AMOUNT,
-  BANK_REVIEW_RECEIPT_CANVAS,
-  BANK_REVIEW_RECEIPT_CUSTOMER,
-  BANK_REVIEW_RULE_CANVAS,
-  BANK_REVIEW_RULE_CATEGORY,
-  BANK_REVIEW_RULE_CONFIRMED_COUNT,
-  BANK_REVIEW_RULE_MERCHANT,
+  BANK_REVIEW_PENDING_COUNT,
+  BANK_REVIEW_PENDING_ITEMS,
+  BANK_REVIEW_PENDING_TRANSACTIONS,
 } from "../../data/bankReviewWorkflowData";
 import { buildInvoiceReminderEmailDraft } from "./invoiceEmailDraft";
 import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
@@ -833,6 +812,84 @@ function matchesBelmontApplySweetener(text: string) {
   );
 }
 
+export function shouldPostBankReviewTransaction(text: string) {
+  return !isBankReviewDecline(
+    text,
+    ["another", "change", "manual", "not", "no", "skip"],
+  );
+}
+
+function buildBankReviewPendingSteps(): CopilotWorkflowStep[] {
+  const transactionSteps = BANK_REVIEW_PENDING_ITEMS.map((item, index) => {
+    const previousItem = BANK_REVIEW_PENDING_ITEMS[index - 1];
+
+    return {
+      id: item.stepId,
+      opensCanvas: true,
+      matchUserMessage: (text: string) => index === 0
+        ? matchesBankReviewReply(text, ["start", "review", "work through", "them"])
+        : matchesBankReviewReply(text, ["post", "suggestion", "category", "another", "use"]),
+      buildAssistantMessage: (userText: string) => ({
+        content: [
+          ...(previousItem
+            ? [
+                !shouldPostBankReviewTransaction(userText)
+                  ? `I've left ${previousItem.merchantName} open so you can choose another category in Banking.`
+                  : `Posted: ${previousItem.merchantName} to ${previousItem.categorySuggestion}.`,
+                "",
+              ]
+            : []),
+          `${index + 1} of ${BANK_REVIEW_PENDING_COUNT}: ${item.merchantName}, ${item.amount}.`,
+          "",
+          `Suggested category: ${item.categorySuggestion}`,
+          item.rationale,
+          "",
+          "Post this suggestion, or keep the transaction open to choose another category in Banking.",
+        ].join("\n"),
+        speaker: COPILOT_SPEAKER,
+        cardTitle: `${item.merchantName} — ${item.categorySuggestion}`,
+        cardTimestamp: formatTodayTime(7, 41 + index),
+        canvasTitle: `Review ${item.merchantName}`,
+        bankReview: item.canvas,
+        workflowId: "bank-transactions-review" as const,
+        workflowStepId: item.stepId,
+      }),
+    };
+  });
+
+  const finalItem = BANK_REVIEW_PENDING_ITEMS[BANK_REVIEW_PENDING_ITEMS.length - 1];
+  const completionStep: CopilotWorkflowStep = {
+    id: "bank-review-complete",
+    opensCanvas: true,
+    matchUserMessage: (text) =>
+      matchesBankReviewReply(text, ["post", "suggestion", "category", "another", "use"]),
+    buildAssistantMessage: (userText) => ({
+      content: [
+        finalItem && !shouldPostBankReviewTransaction(userText)
+          ? `I've left ${finalItem.merchantName} open so you can choose another category in Banking.`
+          : finalItem
+            ? `Posted: ${finalItem.merchantName} to ${finalItem.categorySuggestion}.`
+            : "Review complete.",
+        "",
+        `That's all ${BANK_REVIEW_PENDING_COUNT} pending transactions reviewed. Posted items are now in Banking → Posted; anything you left open is still in Pending.`,
+      ].join("\n"),
+      speaker: COPILOT_SPEAKER,
+      cardTitle: `${BANK_REVIEW_PENDING_COUNT} pending transactions reviewed`,
+      cardTimestamp: formatTodayTime(7, 49),
+      canvasTitle: `${BANK_REVIEW_PENDING_COUNT} transactions reviewed with Copilot`,
+      bankReview: {
+        summary: `These ${BANK_REVIEW_PENDING_COUNT} transactions were reviewed with Copilot. Posted suggestions now appear in Banking → Posted; any alternatives remain open in Pending.`,
+        reviewedTransactions: BANK_REVIEW_PENDING_TRANSACTIONS,
+        transactionsCaption: "Transactions reviewed with Copilot",
+      },
+      workflowId: "bank-transactions-review",
+      workflowStepId: "bank-review-complete",
+    }),
+  };
+
+  return [...transactionSteps, completionStep];
+}
+
 /** Ordered workflow definitions — add steps to each array as the flows grow */
 export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
   {
@@ -1055,9 +1112,7 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
     ],
   },
   {
-    // Bank feed review — Copilot reports what it processed alone, then asks about the exceptions.
-    // Each step acknowledges the previous answer and poses the next question, so one
-    // reply always moves the review on by one transaction.
+    // Bank feed review — processed history first, then the exact live Pending queue.
     id: "bank-transactions-review",
     label: BANK_REVIEW_WORKFLOW_PROMPT,
     matchUserMessage: matchesBankTransactionReview,
@@ -1070,7 +1125,7 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
           content: [
             `I processed ${BANK_REVIEW_AUTO_PROCESSED_COUNT} transactions for you automatically this month — ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT} out and ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN} in, all coded and matched without needing you.`,
             "",
-            "Five need a decision from you before I can close the month off. Shall we work through them?",
+            `${BANK_REVIEW_PENDING_COUNT} still need your review. I've prepared a category suggestion for each — shall we work through them?`,
           ].join("\n"),
           cardTitle: `${BANK_REVIEW_AUTO_PROCESSED_COUNT} transactions processed automatically`,
           cardTimestamp: formatTodayTime(7, 40),
@@ -1084,143 +1139,7 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
           workflowStepId: "bank-review-summary",
         }),
       },
-      {
-        id: "bank-review-hotel-spend",
-        opensCanvas: true,
-        matchUserMessage: (text) =>
-          matchesBankReviewReply(text, ["start", "review", "work through", "them"]),
-        buildAssistantMessage: () => ({
-          content: [
-            `${BANK_REVIEW_HOTEL_SPEND_AMOUNT} at ${BANK_REVIEW_HOTEL_SPEND_MERCHANT} on ${BANK_REVIEW_HOTEL_SPEND_WEEKDAY} — do you want me to file it as client entertainment? It matches the client meeting in your calendar that day.`,
-            "",
-            "If so, I'll make that the rule for hotel spend on client-meeting days.",
-          ].join("\n"),
-          cardTitle: `${BANK_REVIEW_HOTEL_SPEND_MERCHANT} — ${BANK_REVIEW_HOTEL_SPEND_AMOUNT}`,
-          cardTimestamp: formatTodayTime(7, 41),
-          canvasTitle: "Hotel spend on a client-meeting day",
-          bankReview: BANK_REVIEW_HOTEL_SPEND_CANVAS,
-          workflowId: "bank-transactions-review",
-          workflowStepId: "bank-review-hotel-spend",
-        }),
-      },
-      {
-        id: "bank-review-direct-debit",
-        opensCanvas: true,
-        matchUserMessage: (text) =>
-          matchesBankReviewReply(text, ["entertainment", "client", "personal"]),
-        buildAssistantMessage: (userText) => ({
-          content: [
-            isBankReviewDecline(userText, ["not", "no", "personal"])
-              ? "Understood — I've left it uncategorised and I won't create the rule. You can code it from Banking whenever you're ready."
-              : "Done — filed as client entertainment, with no VAT reclaimed. Hotel spend on client-meeting days will follow that rule from now on, and you can edit or delete it at any time.",
-            "",
-            `${BANK_REVIEW_DIRECT_DEBIT_SUPPLIER} usually collects around the ${BANK_REVIEW_DIRECT_DEBIT_EXPECTED_DAY_LABEL} — nothing has arrived and it's the ${BANK_REVIEW_DIRECT_DEBIT_AS_AT_DAY_LABEL}. A failed direct debit can mean late fees.`,
-            "",
-            "Do you want me to check the mandate with the bank, and set up a manual payment if it's lapsed?",
-          ].join("\n"),
-          cardTitle: `${BANK_REVIEW_DIRECT_DEBIT_SUPPLIER} direct debit missing`,
-          cardTimestamp: formatTodayTime(7, 43),
-          canvasTitle: "Direct debit that hasn't arrived",
-          bankReview: BANK_REVIEW_DIRECT_DEBIT_CANVAS,
-          workflowId: "bank-transactions-review",
-          workflowStepId: "bank-review-direct-debit",
-        }),
-      },
-      {
-        id: "bank-review-coding-rule",
-        opensCanvas: true,
-        matchUserMessage: (text) =>
-          matchesBankReviewReply(text, ["mandate", "leave it", "bank"]),
-        buildAssistantMessage: (userText) => ({
-          content: [
-            isBankReviewDecline(userText, ["leave", "no", "later"])
-              ? `Fine — I'll keep watching for it and raise it again if nothing lands by the end of the week.`
-              : `I'll check the mandate with Barclays. If it has lapsed I'll prepare a manual payment of ${BANK_REVIEW_DIRECT_DEBIT_EXPECTED_AMOUNT} for you to approve — no money moves without you.`,
-            "",
-            `I've coded ${BANK_REVIEW_RULE_MERCHANT} as ${BANK_REVIEW_RULE_CATEGORY} ${BANK_REVIEW_RULE_CONFIRMED_COUNT} times with your confirmation. Do you want me to make that a standing rule? You can edit or delete it at any time.`,
-          ].join("\n"),
-          cardTitle: `${BANK_REVIEW_RULE_MERCHANT} coding rule`,
-          cardTimestamp: formatTodayTime(7, 45),
-          canvasTitle: "Repeat coding that could be a rule",
-          bankReview: BANK_REVIEW_RULE_CANVAS,
-          workflowId: "bank-transactions-review",
-          workflowStepId: "bank-review-coding-rule",
-        }),
-      },
-      {
-        id: "bank-review-duplicates",
-        opensCanvas: true,
-        matchUserMessage: (text) =>
-          matchesBankReviewReply(text, ["rule", "ask me", "each time"]),
-        buildAssistantMessage: (userText) => ({
-          content: [
-            isBankReviewDecline(userText, ["ask me", "each time", "no"])
-              ? `No problem — I'll keep asking each time ${BANK_REVIEW_RULE_MERCHANT} appears.`
-              : `Rule created: ${BANK_REVIEW_RULE_MERCHANT} to ${BANK_REVIEW_RULE_CATEGORY}. It's in Settings, Rules if you want to change it.`,
-            "",
-            `${BANK_REVIEW_DUPLICATES_COUNT} charges at ${BANK_REVIEW_DUPLICATE_MERCHANT} on ${BANK_REVIEW_DUPLICATES_DATE}, each for ${BANK_REVIEW_DUPLICATE_SINGLE_AMOUNT}. Are these duplicate data, or genuine multiple purchases?`,
-          ].join("\n"),
-          cardTitle: `${BANK_REVIEW_DUPLICATES_COUNT} identical ${BANK_REVIEW_DUPLICATE_MERCHANT} charges`,
-          cardTimestamp: formatTodayTime(7, 47),
-          canvasTitle: "Possible duplicate transactions",
-          bankReview: BANK_REVIEW_DUPLICATES_CANVAS,
-          workflowId: "bank-transactions-review",
-          workflowStepId: "bank-review-duplicates",
-        }),
-      },
-      {
-        id: "bank-review-receipt",
-        opensCanvas: true,
-        matchUserMessage: (text) =>
-          matchesBankReviewReply(text, ["genuine", "duplicate", "purchases"]),
-        buildAssistantMessage: (userText) => ({
-          content: [
-            isBankReviewDecline(userText, ["duplicate"])
-              ? `Thanks — I've kept one charge and excluded the other two, so Repairs and maintenance shows ${BANK_REVIEW_DUPLICATE_SINGLE_AMOUNT} for that day. Worth checking your card statement in case the terminal retried.`
-              : `Noted — all ${BANK_REVIEW_DUPLICATES_COUNT} kept as genuine purchases, ${BANK_REVIEW_DUPLICATES_TOTAL} to Repairs and maintenance. I won't flag same-day ${BANK_REVIEW_DUPLICATE_MERCHANT} charges again.`,
-            "",
-            `Last one: I have received ${BANK_REVIEW_RECEIPT_AMOUNT} from ${BANK_REVIEW_RECEIPT_CUSTOMER}, but there's no indication what it's for. Here are their outstanding invoices — can you select those that match?`,
-          ].join("\n"),
-          cardTitle: `${BANK_REVIEW_RECEIPT_AMOUNT} from ${BANK_REVIEW_RECEIPT_CUSTOMER}`,
-          cardTimestamp: formatTodayTime(7, 49),
-          canvasTitle: "Receipt waiting to be allocated",
-          bankReview: BANK_REVIEW_RECEIPT_CANVAS,
-          workflowId: "bank-transactions-review",
-          workflowStepId: "bank-review-receipt",
-        }),
-      },
-      {
-        id: "bank-review-allocation",
-        opensCanvas: true,
-        matchUserMessage: (text) =>
-          matchesBankReviewReply(text, ["allocate", "si-", "match"]),
-        buildAssistantMessage: (userText) => {
-          const allocation = buildBankReviewAllocation(userText);
-          const invoiceList = joinInvoiceIds(
-            allocation.invoices.map((invoice) => invoice.id),
-          );
-
-          const outcome = allocation.isExactMatch
-            ? `${invoiceList} come to exactly ${allocation.allocatedAmount}. Both are marked paid and the receipt is fully allocated.`
-            : allocation.invoices.length === 0
-              ? `I couldn't tell which invoices to use, so I've held the ${BANK_REVIEW_RECEIPT_AMOUNT} as a payment on account against ${BANK_REVIEW_RECEIPT_CUSTOMER}.`
-              : `${invoiceList} account for ${allocation.allocatedAmount}, so ${allocation.remainingAmount} is left over. I've held that as a payment on account against ${BANK_REVIEW_RECEIPT_CUSTOMER}.`;
-
-          return {
-            content: [
-              outcome,
-              "",
-              `That's the month's bank feed clear: ${BANK_REVIEW_AUTO_PROCESSED_COUNT} coded automatically and five settled with you.`,
-            ].join("\n"),
-            cardTitle: "Receipt allocated",
-            cardTimestamp: formatTodayTime(7, 52),
-            canvasTitle: "Receipt allocated",
-            bankReview: buildBankReviewAllocationCanvas(allocation),
-            workflowId: "bank-transactions-review",
-            workflowStepId: "bank-review-allocation",
-          };
-        },
-      },
+      ...buildBankReviewPendingSteps(),
     ],
   },
   {

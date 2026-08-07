@@ -163,14 +163,8 @@ export const BANK_REVIEW_WORKFLOW_PROMPT =
   "Show me the bank transactions you processed automatically this month";
 
 export const START_BANK_REVIEW_LABEL = "Start review";
-export const FILE_AS_CLIENT_ENTERTAINMENT_LABEL = "File as client entertainment";
-export const NOT_CLIENT_ENTERTAINMENT_LABEL = "Not client entertainment";
-export const CHECK_DIRECT_DEBIT_MANDATE_LABEL = "Check the mandate";
-export const LEAVE_DIRECT_DEBIT_LABEL = "Leave it for now";
-export const CREATE_STANDING_RULE_LABEL = "Make it a standing rule";
-export const KEEP_ASKING_LABEL = "Ask me each time";
-export const GENUINE_PURCHASES_LABEL = "Genuine purchases";
-export const DUPLICATE_TRANSACTIONS_LABEL = "They're duplicates";
+export const POST_BANK_CATEGORY_SUGGESTION_LABEL = "Post";
+export const CHOOSE_ANOTHER_BANK_CATEGORY_LABEL = "Choose another category";
 
 /**
  * Follow-up chips per banking step. The opening summary relies on the canvas
@@ -179,14 +173,12 @@ export const DUPLICATE_TRANSACTIONS_LABEL = "They're duplicates";
  */
 export const BANK_REVIEW_FOLLOW_UP_ACTIONS: Record<string, readonly string[]> = {
   "bank-review-summary": [START_BANK_REVIEW_LABEL],
-  "bank-review-hotel-spend": [
-    FILE_AS_CLIENT_ENTERTAINMENT_LABEL,
-    NOT_CLIENT_ENTERTAINMENT_LABEL,
-  ],
-  "bank-review-direct-debit": [
-    CHECK_DIRECT_DEBIT_MANDATE_LABEL,
-    LEAVE_DIRECT_DEBIT_LABEL,
-  ],
-  "bank-review-coding-rule": [CREATE_STANDING_RULE_LABEL, KEEP_ASKING_LABEL],
-  "bank-review-duplicates": [GENUINE_PURCHASES_LABEL, DUPLICATE_TRANSACTIONS_LABEL],
+  ...Object.fromEntries(
+    ["bar-1", "bar-2", "star-1", "amex-1", "bar-3", "bar-4", "bar-9"].map(
+      (transactionId) => [
+        `bank-review-pending-${transactionId}`,
+        [POST_BANK_CATEGORY_SUGGESTION_LABEL, CHOOSE_ANOTHER_BANK_CATEGORY_LABEL],
+      ],
+    ),
+  ),
 };

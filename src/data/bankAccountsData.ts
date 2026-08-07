@@ -47,7 +47,11 @@ export type BankAccountTransaction = {
   /** Initial bookkeeping path presented in the interactive prototype. */
   defaultProcessingMode?: BankTransactionProcessingMode;
   category?: string;
+  /** Optional classifier result when confidence is independent of invoice matching. */
+  categoryConfidence?: BankCategoryConfidence;
   matchingStatus?: "Full match" | "Partial match" | "No match";
+  /** Seeded document reference shown when this transaction opens in Match. */
+  matchedInvoiceReference?: string;
   contact?: string;
   vatRate?: BankTransactionVatRate;
   attachmentCount?: number;
@@ -131,8 +135,11 @@ export const BANK_CATEGORY_OPTIONS = [
   "Wages and salaries",
 ] as const;
 
-/** Label for the sticky describe action pinned under the Category list. */
-export const DESCRIBE_CATEGORY_OPTION_LABEL = "Not sure? Describe it";
+/** Label for the Copilot suggestion action pinned under the Category list. */
+export const SUGGEST_CATEGORY_OPTION_LABEL = "Suggest a category";
+
+export const CATEGORY_SUGGESTION_PROMPT = "What was this transaction for?";
+export const CATEGORY_SUGGESTION_SUBMIT_LABEL = "Suggest category";
 
 export const BANK_VAT_RATE_OPTIONS: BankTransactionVatRate[] = [
   "Standard 20%",
@@ -147,7 +154,7 @@ type RememberedCategoryPhrase = {
 };
 
 /**
- * PROTOTYPE: session memory for categories learned from “describe it” coaching.
+ * PROTOTYPE: session memory for categories learned from Copilot suggestion coaching.
  * Replace with a real preference / ML store keyed by merchant and description.
  */
 const rememberedCategoriesByMerchant = new Map<string, string>();
@@ -267,6 +274,10 @@ export function getBankCategoryConfidence(
     };
   }
 
+  if (transaction.categoryConfidence) {
+    return transaction.categoryConfidence;
+  }
+
   switch (transaction.matchingStatus) {
     case "Full match":
       return {
@@ -292,6 +303,10 @@ export function getBankCategoryConfidence(
  * Replace with the document reference returned by the transaction-matching service.
  */
 export function getBankInvoiceReference(transaction: BankAccountTransaction) {
+  if (transaction.matchedInvoiceReference) {
+    return transaction.matchedInvoiceReference;
+  }
+
   const idValue = Array.from(transaction.id).reduce(
     (total, character) => total + character.charCodeAt(0),
     0,
@@ -416,6 +431,41 @@ function withPostedSeed(account: BankAccountDetail): BankAccountDetail {
   };
 }
 
+/**
+ * Seven representative items for the prototype review queue: Sage, five
+ * additional branded merchants, and one local merchant without a logo.
+ */
+const BANK_PENDING_REVIEW_TRANSACTION_IDS = new Set([
+  "bar-1",
+  "bar-2",
+  "bar-3",
+  "bar-4",
+  "bar-9",
+  "star-1",
+  "amex-1",
+]);
+
+function withCuratedPendingReview(account: BankAccountDetail): BankAccountDetail {
+  const transactions = account.transactions.map((transaction) => (
+    transaction.status === "unprocessed"
+      && !BANK_PENDING_REVIEW_TRANSACTION_IDS.has(transaction.id)
+      ? {
+          ...transaction,
+          status: "matched" as const,
+          matchingStatus: "Full match" as const,
+        }
+      : transaction
+  ));
+
+  return {
+    ...account,
+    transactionCount: transactions.filter(
+      (transaction) => transaction.status === "unprocessed",
+    ).length,
+    transactions,
+  };
+}
+
 /** MOCK DATA — Rose & Rye connected bank accounts */
 const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
   {
@@ -439,7 +489,7 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
       { date: formatDDMMMYY(mockDaysAgo(1)), balance: gbp(18295.2) },
       { date: formatDDMMMYY(mockDaysAgo(0)), balance: gbp(18420.6) },
     ],
-    path: "/banking/barclays-current",
+    path: "/bank/barclays-current",
     transactions: [
       {
         id: "bar-1",
@@ -481,8 +531,10 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
         merchantIcon: "store",
         amount: 523.14,
         status: "unprocessed",
+        defaultProcessingMode: "match",
         category: "Sales income",
-        matchingStatus: "Partial match",
+        matchingStatus: "Full match",
+        matchedInvoiceReference: "SI-2806",
         contact: "Canny Cakes Ltd",
         vatRate: "Standard 20%",
         attachmentCount: 1,
@@ -496,8 +548,13 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
         merchantDomain: "ikea.com",
         amount: -412.9,
         status: "unprocessed",
-        category: "Raw materials",
-        matchingStatus: "Full match",
+        defaultProcessingMode: "create",
+        category: "Office equipment",
+        categoryConfidence: {
+          level: "High",
+          explanation: "I’m confident Office equipment is the right category. IKEA Business is recorded as bakery display supplies, and similar equipment purchases have been categorised this way before.",
+        },
+        matchingStatus: "No match",
         contact: "IKEA Business",
         vatRate: "Standard 20%",
         attachmentCount: 1,
@@ -660,7 +717,7 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
       { date: formatDDMMMYY(mockDaysAgo(1)), balance: gbp(3302.22) },
       { date: formatDDMMMYY(mockDaysAgo(0)), balance: gbp(3264.18) },
     ],
-    path: "/banking/starling-current",
+    path: "/bank/starling-current",
     transactions: [
       {
         id: "star-1",
@@ -752,7 +809,7 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
       { date: formatDDMMMYY(mockDaysAgo(1)), balance: gbp(-1062.72) },
       { date: formatDDMMMYY(mockDaysAgo(0)), balance: gbp(-1248.72) },
     ],
-    path: "/banking/amex-card",
+    path: "/bank/amex-card",
     transactions: [
       {
         id: "amex-1",
@@ -788,7 +845,9 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
   },
 ];
 
-export const BANK_ACCOUNTS: BankAccountDetail[] = BANK_ACCOUNTS_BASE.map(withPostedSeed);
+export const BANK_ACCOUNTS: BankAccountDetail[] = BANK_ACCOUNTS_BASE
+  .map(withCuratedPendingReview)
+  .map(withPostedSeed);
 
 export function getBankAccountById(id: string | undefined) {
   if (!id) return undefined;
@@ -845,7 +904,7 @@ export function getCombinedBankAccount(
     currency: "GBP",
     transactionCount: unprocessedCount,
     balanceHistory,
-    path: "/banking",
+    path: "/bank",
     transactions,
     connectedAccountCount: accounts.length,
   };
@@ -859,6 +918,13 @@ export function getPostedBankTransactions(
   account: BankAccountDetail = getCombinedBankAccount(),
 ): BankAccountTransaction[] {
   return account.transactions.filter((transaction) => transaction.status === "matched");
+}
+
+/** Pending lines newest-first — shared by Banking and Copilot's review sequence. */
+export function getPendingBankTransactions(
+  account: BankAccountDetail = getCombinedBankAccount(),
+): BankAccountTransaction[] {
+  return account.transactions.filter((transaction) => transaction.status === "unprocessed");
 }
 
 export function postBankTransaction(

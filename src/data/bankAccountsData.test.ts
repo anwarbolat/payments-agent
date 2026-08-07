@@ -108,6 +108,21 @@ describe("getBankCategoryConfidence", () => {
     expect(getBankCategoryConfidence(shellTransaction).explanation)
       .toContain("described a similar Shell Fuel transaction before");
   });
+
+  it("keeps IKEA high confidence without changing its Create workflow", () => {
+    clearRememberedBankCategories();
+    const ikea = BANK_ACCOUNTS[0].transactions.find(
+      (transaction) => transaction.id === "bar-4",
+    )!;
+
+    expect(getBankCategoryConfidence(ikea)).toMatchObject({
+      level: "High",
+    });
+    expect(ikea).toMatchObject({
+      defaultProcessingMode: "create",
+      matchingStatus: "No match",
+    });
+  });
 });
 
 describe("suggestCategoryFromDescription", () => {
@@ -156,6 +171,18 @@ describe("getBankInvoiceReference", () => {
 });
 
 describe("getCombinedBankAccount", () => {
+  it("keeps seven review items with Sage, five other logos, and one fallback", () => {
+    const pending = getCombinedBankAccount().transactions.filter(
+      (transaction) => transaction.status === "unprocessed",
+    );
+
+    expect(pending).toHaveLength(7);
+    expect(pending.map((transaction) => transaction.merchantName))
+      .toContain("Sage Business Cloud");
+    expect(pending.filter((transaction) => transaction.merchantDomain)).toHaveLength(6);
+    expect(pending.filter((transaction) => !transaction.merchantDomain)).toHaveLength(1);
+  });
+
   it("merges every connected feed into one stream with summed balances", () => {
     const combined = getCombinedBankAccount();
     const expectedBalance = BANK_ACCOUNTS.reduce(
@@ -206,5 +233,27 @@ describe("bank transaction processing defaults", () => {
     expect(BANK_ACCOUNTS[0].transactions.slice(0, 2).map((transaction) => (
       transaction.defaultProcessingMode
     ))).toEqual(["create", "create"]);
+  });
+
+  it("matches Canny Cakes and creates IKEA with an equipment suggestion", () => {
+    const cannyCakes = BANK_ACCOUNTS[0].transactions.find(
+      (transaction) => transaction.id === "bar-3",
+    );
+    const ikea = BANK_ACCOUNTS[0].transactions.find(
+      (transaction) => transaction.id === "bar-4",
+    );
+
+    expect(cannyCakes).toMatchObject({
+      defaultProcessingMode: "match",
+      matchingStatus: "Full match",
+      matchedInvoiceReference: "SI-2806",
+      category: "Sales income",
+    });
+    expect(getBankInvoiceReference(cannyCakes!)).toBe("SI-2806");
+    expect(ikea).toMatchObject({
+      defaultProcessingMode: "create",
+      matchingStatus: "No match",
+      category: "Office equipment",
+    });
   });
 });

@@ -1,11 +1,11 @@
 import { useMemo } from "react";
 import {
   getCombinedBankAccount,
-  getPostedBankTransactions,
   type BankAccountDetail,
   type BankAccountTransaction,
 } from "../../data/bankAccountsData";
 import type { BankReviewTransaction } from "../../data/bankReviewWorkflowData";
+import { useBankTransactions } from "../../context/BankTransactionsContext";
 import {
   createEmptyBankTransactionFilters,
   type BankTransactionFilters,
@@ -20,6 +20,8 @@ type BankReviewTransactionTableProps = {
   caption: string;
   /** One-off history rows for a focused question (hotel spend, prior DDs, …). */
   transactions?: BankReviewTransaction[];
+  /** Exact reviewed bank rows rendered through the same Posted table. */
+  reviewedTransactions?: BankAccountTransaction[];
   /**
    * When true, show the live Posted feed — same component + styles as
    * Banking → Posted.
@@ -48,6 +50,15 @@ function toPostedRowShape(transaction: BankReviewTransaction): BankAccountTransa
   };
 }
 
+/** Preserve the live row content while presenting it as processed in this read-only canvas. */
+function toReviewedRowShape(transaction: BankAccountTransaction): BankAccountTransaction {
+  return {
+    ...transaction,
+    status: "matched",
+    matchingStatus: "Full match",
+  };
+}
+
 /**
  * Lift-and-shift of Banking → Posted: same BankTransactionTable, same CSS
  * (via bank-accounts-page--v1 embed), so the canvas list looks identical.
@@ -55,25 +66,50 @@ function toPostedRowShape(transaction: BankReviewTransaction): BankAccountTransa
 export function BankReviewTransactionTable({
   caption,
   transactions = [],
+  reviewedTransactions = [],
   usePostedTransactions = false,
   selectedTransactionIds,
   onTransactionSelectionChange,
   onVisibleTransactionSelectionChange,
 }: BankReviewTransactionTableProps) {
+  const {
+    transactions: sharedTransactions,
+    postTransaction,
+    undoTransaction,
+  } = useBankTransactions();
+
   const account = useMemo((): BankAccountDetail => {
-    const rows = usePostedTransactions
-      ? getPostedBankTransactions()
-      : transactions.map(toPostedRowShape);
     const base = getCombinedBankAccount();
+    const sharedById = new Map(
+      sharedTransactions.map((transaction) => [transaction.id, transaction]),
+    );
+    const liveTransactions = base.transactions.map((transaction) => ({
+      ...transaction,
+      ...sharedById.get(transaction.id),
+      sourceAccountName: transaction.sourceAccountName,
+    }));
+    const liveById = new Map(
+      liveTransactions.map((transaction) => [transaction.id, transaction]),
+    );
+    const rows = usePostedTransactions
+      ? liveTransactions.filter((transaction) => transaction.status === "matched")
+      : reviewedTransactions.length > 0
+        ? reviewedTransactions
+            .map((transaction) => liveById.get(transaction.id) ?? transaction)
+            .filter((transaction) => transaction.status === "matched")
+            .map(toReviewedRowShape)
+        : transactions.map(toPostedRowShape);
 
     return {
       ...base,
       id: usePostedTransactions
         ? "bank-review-posted-feed"
-        : `bank-review-history-${caption}`,
+        : reviewedTransactions.length > 0
+          ? "bank-review-reviewed-feed"
+          : `bank-review-history-${caption}`,
       transactions: rows,
     };
-  }, [caption, transactions, usePostedTransactions]);
+  }, [caption, reviewedTransactions, sharedTransactions, transactions, usePostedTransactions]);
 
   if (!account.transactions.length) return null;
 
@@ -86,9 +122,8 @@ export function BankReviewTransactionTable({
         account={account}
         activeTab="posted"
         isVisible
-        // PROTOTYPE: canvas is a read-through of Posted — undo is visual only here.
-        onTransactionPosted={() => {}}
-        onTransactionUndone={() => {}}
+        onTransactionPosted={postTransaction}
+        onTransactionUndone={undoTransaction}
         filters={EMPTY_FILTERS}
         selectedTransactionIds={selectedTransactionIds}
         onTransactionSelectionChange={(transaction, selected) =>

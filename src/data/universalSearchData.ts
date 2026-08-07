@@ -177,7 +177,7 @@ const TRANSACTIONS: UniversalSearchResult[] = [
     title: "Faster payment from Canny Cakes Ltd",
     subtitle: `Barclays Business Current · ${formatDDMMMYYYY(mockDaysAgo(1))}`,
     meta: gbp(523.14),
-    path: "/banking/barclays-current",
+    path: "/bank/barclays-current",
     keywords: ["canny", "cakes", "income"],
   },
   {
@@ -186,7 +186,7 @@ const TRANSACTIONS: UniversalSearchResult[] = [
     title: "Card payment — Booker Wholesale",
     subtitle: `Barclays Business Current · ${formatDDMMMYYYY(mockDaysAgo(1))}`,
     meta: gbp(-412.9),
-    path: "/banking/barclays-current",
+    path: "/bank/barclays-current",
     keywords: ["booker", "wholesale", "supplies"],
   },
   {
@@ -195,7 +195,7 @@ const TRANSACTIONS: UniversalSearchResult[] = [
     title: "Standing order — Rent unit 4",
     subtitle: `Barclays Business Current · ${formatDDMMMYYYY(mockDaysAgo(2))}`,
     meta: gbp(-2850),
-    path: "/banking/barclays-current",
+    path: "/bank/barclays-current",
     keywords: ["rent", "premises"],
   },
   {
@@ -204,7 +204,7 @@ const TRANSACTIONS: UniversalSearchResult[] = [
     title: "Direct debit — British Gas",
     subtitle: `Barclays Business Current · ${formatDDMMMYYYY(mockDaysAgo(0))}`,
     meta: gbp(-214.18),
-    path: "/banking/barclays-current",
+    path: "/bank/barclays-current",
     keywords: ["gas", "utilities", "energy"],
   },
   {
@@ -213,7 +213,7 @@ const TRANSACTIONS: UniversalSearchResult[] = [
     title: "Faster payment from Harvest Kitchen",
     subtitle: `Barclays Business Current · ${formatDDMMMYYYY(mockDaysAgo(5))}`,
     meta: gbp(890),
-    path: "/banking/barclays-current",
+    path: "/bank/barclays-current",
     keywords: ["harvest", "kitchen", "income"],
   },
   {
@@ -222,7 +222,7 @@ const TRANSACTIONS: UniversalSearchResult[] = [
     title: "Faster payment — Packaging Hub Ltd",
     subtitle: `Starling Business · ${formatDDMMMYYYY(mockDaysAgo(1))}`,
     meta: gbp(-188.4),
-    path: "/banking/starling-current",
+    path: "/bank/starling-current",
     keywords: ["packaging", "supplies"],
   },
 ];

@@ -5,7 +5,9 @@ import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { FilterableSelect, Option } from "carbon-react/lib/components/select";
 import {
   BANK_CATEGORY_OPTIONS,
-  DESCRIBE_CATEGORY_OPTION_LABEL,
+  CATEGORY_SUGGESTION_PROMPT,
+  CATEGORY_SUGGESTION_SUBMIT_LABEL,
+  SUGGEST_CATEGORY_OPTION_LABEL,
   rememberBankCategorySuggestion,
   suggestCategoryFromDescription,
   type BankCategorySuggestion,
@@ -120,9 +122,9 @@ export default function BankTransactionSplitCategoryField({
             buttonType="tertiary"
             size="small"
             className="bank-transaction-row__describe-list-action"
-            aria-label={`Not sure about the category for split line ${lineNumber}? Describe it`}
+            aria-label={`Ask Copilot to suggest a category for split line ${lineNumber}`}
           >
-            {DESCRIBE_CATEGORY_OPTION_LABEL}
+            {SUGGEST_CATEGORY_OPTION_LABEL}
           </Button>
         )}
         onListAction={() => {
@@ -141,8 +143,7 @@ export default function BankTransactionSplitCategoryField({
       </FilterableSelect>
     </div>
   );
-  const moneyDirection = transactionAmount > 0 ? "received" : "spent";
-  const describePrompt = `What did you ${moneyDirection} this on? e.g. flour for baking`;
+  const describePrompt = CATEGORY_SUGGESTION_PROMPT;
   const isClosing = describeStatus === "closing";
   const followUp = describeStatus !== "idle" ? (
         <div className={isClosing
@@ -162,14 +163,14 @@ export default function BankTransactionSplitCategoryField({
                     role="status"
                     aria-live="polite"
                   >
-                    Working out the best category…
+                    Finding the best category…
                   </span>
                 ) : describeStatus === "acknowledging" || isClosing ? (
                   <span className="bank-transaction-row__category-acknowledgement" role="status">
                     {suggestion?.fromMemory ? (
-                      <>Based on what you told me last time, I’ve categorised this as{` `}</>
+                      <>Based on what you told me last time, Copilot suggested{` `}</>
                     ) : (
-                      <>I’ve categorised this as{` `}</>
+                      <>Copilot suggested{` `}</>
                     )}
                     <strong>{suggestion?.category}</strong>.
                     {!suggestion?.fromMemory
@@ -184,7 +185,7 @@ export default function BankTransactionSplitCategoryField({
                       data-replicated-value={description || describePrompt}
                     >
                       <textarea
-                        aria-label={`Describe what you ${moneyDirection} this money on for ${merchantName}, split line ${lineNumber}`}
+                        aria-label={`Describe this transaction for Copilot to suggest a category for ${merchantName}, split line ${lineNumber}`}
                         autoFocus
                         placeholder={describePrompt}
                         rows={1}
@@ -212,7 +213,7 @@ export default function BankTransactionSplitCategoryField({
                         onClick={() => setDescribeStatus("suggesting")}
                       >
                         <span className="bank-transaction-row__category-comment-submit-label">
-                          Suggest
+                          {CATEGORY_SUGGESTION_SUBMIT_LABEL}
                           <ShellIcon icon={IconCornerDownLeft} size={16} />
                         </span>
                       </ButtonNext>
