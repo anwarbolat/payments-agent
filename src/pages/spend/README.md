@@ -58,12 +58,13 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 - File upload on Bills is local-only (no OCR / draft creation).
 - Business feed is a standard main-nav page (same sidebar and header as other areas); chat opens when you send a prompt or pick a task.
 - The bank review conversation is anchored to a fixed review date (19th of the current month) so the “direct debit is four days late” story always holds; a real feed would use the bank's as-at timestamp. Rules, mandate checks and manual payments are described but not created.
-- Split transaction lines are interactive and balance before posting, but the current Posted table model displays only the first line’s accounting summary rather than a persisted line-item breakdown.
+- Split transaction lines are interactive and balance before posting, but the current Posted table model displays only the first line’s accounting summary rather than a persisted line-item breakdown. Split attachments are local-only and are not persisted after posting.
 
 ## Change log
 
+- 2026-08-07 — Added a Sage Carbon file upload beneath Add lines so users can attach a receipt or supporting document to a split transaction, and inset the delete action to keep its hover and focus states inside the table frame.
 - 2026-08-06 — Rebuilt Split transaction lines with the same Sage Carbon FlatTable structure, row sizing, headers, cells, and colour theme as Bank transactions. Contact remains shared above the table, inputs use their standard bordered state, columns run Description / Category / VAT rate / Amount, Description flexes while accounting controls keep fixed widths, the delete action sits beside Amount, and category coaching reuses the banking row’s interaction and motion.
-- 2026-08-06 — Completed the Split transaction workspace with reusable Contact, Category, Description, Amount, and VAT rate lines; add, delete, and reset controls; live split/original/difference totals; exact-balance validation; and a sticky Post footer that uses the existing posted-transaction flow.
+- 2026-08-06 — Completed the Split transaction workspace with reusable Contact, Category, Description, Amount, and VAT rate lines; add and delete controls; live split/original/difference totals; exact-balance validation; and a sticky Post footer that uses the existing posted-transaction flow.
 - 2026-08-06 — Wired the Create-mode Split action to a dedicated “Split transaction” workspace that reuses the Find a match shell and transaction summary, leaving the remaining canvas blank for the split UI to be designed next.
 - 2026-08-06 — Added an accounting summary to Find a match showing the bank transaction amount, signed selected total, and remaining difference. Match transaction is now available only when the selected Sage records balance exactly to the bank amount.
 - 2026-08-06 — Added selectable bank transactions to the Copilot review canvas; selected rows now appear as removable context inside the chat composer and are included with the next question.

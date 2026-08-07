@@ -118,8 +118,7 @@ export default function BankTransactionSplitLineRow({
           </FlatTableRow>
           {followUp ? (
             <FlatTableRow data-role="bank-split-category-follow-up">
-              <FlatTableCell />
-              <FlatTableCell colspan={3}>{followUp}</FlatTableCell>
+              <FlatTableCell colspan={4}>{followUp}</FlatTableCell>
             </FlatTableRow>
           ) : null}
         </>

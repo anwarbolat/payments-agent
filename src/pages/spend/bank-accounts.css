@@ -2,13 +2,17 @@
 
 .bank-accounts-page {
   --product-tabs-background: var(--colorsUtilityMajor010);
+  --bank-page-padding-top: var(--spacing500);
+  --bank-page-padding-inline: var(--spacing300);
+  --bank-page-padding-bottom: var(--spacing600);
 
   flex: 1 1 0;
   width: 100%;
   max-width: 100%;
   height: 100%;
   min-height: 0;
-  padding: var(--spacing800) var(--spacing500) var(--spacing600);
+  padding: var(--bank-page-padding-top) var(--bank-page-padding-inline)
+    var(--bank-page-padding-bottom);
   box-sizing: border-box;
   overflow-y: auto;
   overscroll-behavior-y: contain;
@@ -382,10 +386,13 @@
 
   display: flex;
   justify-content: center;
-  width: calc(100% + (var(--spacing500) * 2));
+  width: calc(100% + (var(--bank-page-padding-inline) * 2));
   max-width: none;
-  margin: calc(var(--spacing800) * -1) calc(var(--spacing500) * -1) calc(var(--spacing300) + var(--spacing200));
-  padding: calc(var(--spacing100) + var(--spacing100)) calc(var(--spacing500) + var(--spacing100));
+  margin: calc(var(--bank-page-padding-top) * -1)
+    calc(var(--bank-page-padding-inline) * -1)
+    calc(var(--spacing300) + var(--spacing200));
+  padding: calc(var(--spacing100) + var(--spacing100))
+    calc(var(--bank-page-padding-inline) + var(--spacing100));
   border: 0;
   border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
   border-radius: 0;
@@ -1388,7 +1395,7 @@ html:has(.bank-match-workspace) body {
 }
 
 .bank-split-workspace__table th:nth-child(4) > div {
-  width: calc(100% - var(--spacing600) - var(--spacing100));
+  width: calc(100% - var(--spacing600) - var(--spacing200));
   justify-content: flex-end;
   text-align: right;
 }
@@ -1493,6 +1500,7 @@ html:has(.bank-match-workspace) body {
 
 .bank-split-workspace__amount-cell .bank-split-workspace__delete {
   flex: 0 0 var(--spacing600);
+  margin-right: var(--spacing100);
 }
 
 .bank-split-workspace__delete {
@@ -1526,18 +1534,34 @@ html:has(.bank-match-workspace) body {
 
 .bank-split-workspace__below-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(calc(var(--spacing800) * 3), max-content);
+  grid-template-columns: minmax(0, 1fr) minmax(calc(var(--spacing800) * 4), max-content);
   align-items: start;
   gap: var(--spacing600);
-  padding: var(--spacing200) var(--bank-match-workspace-inline-padding)
-    var(--bank-match-workspace-section-padding-block);
+  padding:
+    var(--spacing200)
+    calc(
+      var(--bank-match-workspace-inline-padding)
+      + var(--spacing600)
+      + var(--spacing200)
+    )
+    var(--bank-match-workspace-section-padding-block)
+    var(--bank-match-workspace-inline-padding);
 }
 
 .bank-split-workspace__tools {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--spacing100);
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing300);
+}
+
+.bank-split-workspace__attachment {
+  width: min(calc(var(--spacing800) * 6), 100%);
+}
+
+.bank-split-workspace__attachment [data-component="file-input"] {
+  margin: 0;
 }
 
 .bank-split-workspace__button-label {
@@ -1548,8 +1572,8 @@ html:has(.bank-match-workspace) body {
 
 .bank-split-workspace__summary {
   display: grid;
-  min-width: calc(var(--spacing800) * 3);
-  gap: var(--spacing050);
+  min-width: calc(var(--spacing800) * 4);
+  gap: var(--spacing100);
   margin: 0;
 }
 
@@ -1564,10 +1588,12 @@ html:has(.bank-match-workspace) body {
 .bank-split-workspace__summary dd {
   margin: 0;
   font: var(--global-font-static-body-m);
+  font-size: var(--fontSizes200);
 }
 
 .bank-split-workspace__summary dt {
   color: var(--colorsUtilityYin065);
+  font-weight: var(--fontWeights500);
 }
 
 .bank-split-workspace__summary dd {
@@ -2066,6 +2092,7 @@ html:has(.bank-match-workspace) body {
   .bank-split-workspace__below-grid {
     grid-template-columns: 1fr;
     gap: var(--spacing300);
+    padding-right: var(--bank-match-workspace-inline-padding);
   }
 
   .bank-split-workspace__summary {
@@ -3028,7 +3055,8 @@ html:has(.bank-match-workspace) body {
 
 @media (max-width: 64rem) {
   .bank-accounts-page {
-    padding: var(--spacing400) var(--spacing300);
+    --bank-page-padding-top: var(--spacing400);
+    --bank-page-padding-bottom: var(--spacing400);
   }
 
   .bank-account-summary__header {

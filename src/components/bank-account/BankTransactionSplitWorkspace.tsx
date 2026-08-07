@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { IconPlus } from "@tabler/icons-react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
+import FileInput from "carbon-react/lib/components/file-input";
 import {
   FlatTable,
   FlatTableBody,
@@ -28,6 +29,12 @@ type BankTransactionSplitWorkspaceProps = {
 export type BankTransactionSplitPost = {
   contact: string;
   lines: BankTransactionSplitLine[];
+  attachment: File | null;
+};
+
+type SplitAttachment = {
+  file: File;
+  url: string;
 };
 
 function createSplitLine(
@@ -69,6 +76,7 @@ export default function BankTransactionSplitWorkspace({
   const [lines, setLines] = useState<BankTransactionSplitLine[]>(initialLines);
   const initialContact = transaction.contact ?? transaction.merchantName ?? "";
   const [contact, setContact] = useState(initialContact);
+  const [attachment, setAttachment] = useState<SplitAttachment | null>(null);
   const originalAmountPence = Math.round(Math.abs(transaction.amount) * 100);
   const splitAmountPence = lines.reduce(
     (totalPence, line) => totalPence + amountToPence(line.amount),
@@ -78,17 +86,11 @@ export default function BankTransactionSplitWorkspace({
   const linesAreComplete = lines.every(
     (line) => Boolean(line.category && line.vatRate && amountToPence(line.amount) > 0),
   );
-  const hasChanges = contact !== initialContact
-    || lines.length !== initialLines.length
-    || lines.some((line, index) => {
-      const initialLine = initialLines[index];
-      return !initialLine
-        || line.category !== initialLine.category
-        || line.description !== initialLine.description
-        || line.amount !== initialLine.amount
-        || line.vatRate !== initialLine.vatRate;
-    });
   const canPost = lines.length > 0 && linesAreComplete && differencePence === 0;
+
+  useEffect(() => () => {
+    if (attachment) URL.revokeObjectURL(attachment.url);
+  }, [attachment]);
 
   const addLine = () => {
     const lineNumber = nextLineNumber.current;
@@ -99,16 +101,10 @@ export default function BankTransactionSplitWorkspace({
     ]);
   };
 
-  const resetLines = () => {
-    nextLineNumber.current = 3;
-    setContact(initialContact);
-    setLines(initialLines);
-  };
-
   const submitSplit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canPost) return;
-    onPost({ contact, lines });
+    onPost({ contact, lines, attachment: attachment?.file ?? null });
   };
 
   return (
@@ -179,16 +175,30 @@ export default function BankTransactionSplitWorkspace({
                 Add lines
               </span>
             </ButtonNext>
-            <ButtonNext
-              type="button"
-              size="medium"
-              variant="default"
-              variantType="subtle"
-              disabled={!hasChanges}
-              onClick={resetLines}
-            >
-              Reset
-            </ButtonNext>
+
+            <div className="bank-split-workspace__attachment">
+              <FileInput
+                accept=".pdf,.jpg,.jpeg,.png"
+                label="Attachment"
+                inputHint="Add a receipt or supporting document (PDF, JPG or PNG)."
+                buttonText="Select file"
+                dragAndDropText="or drag and drop"
+                isVertical
+                minWidth="100%"
+                maxWidth="100%"
+                onChange={(files) => {
+                  const file = files.item(0);
+                  setAttachment(file ? { file, url: URL.createObjectURL(file) } : null);
+                }}
+                uploadStatus={attachment ? {
+                  status: "completed",
+                  filename: attachment.file.name,
+                  message: "Ready to post",
+                  href: attachment.url,
+                  onAction: () => setAttachment(null),
+                } : []}
+              />
+            </div>
           </div>
 
           <dl className="bank-split-workspace__summary" aria-live="polite">
