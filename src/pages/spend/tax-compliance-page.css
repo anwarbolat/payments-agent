@@ -15,37 +15,53 @@
 
 .tax-compliance-v3__header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: var(--spacing300);
-  margin-bottom: var(--spacing200);
+  gap: var(--spacing500);
+  margin-bottom: var(--spacing500);
 }
 
 .tax-compliance-v3__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing050);
   min-width: 0;
-}
-
-.tax-compliance-v3__connection-link {
-  color: var(--colorsActionMajor500);
-  text-decoration: underline;
-  text-underline-offset: var(--spacing025);
 }
 
 .tax-compliance-v3__title {
   margin: 0;
   color: var(--colorsUtilityYin090);
   font-size: var(--fontSizes700);
-  font-weight: 700;
+  font-weight: var(--fontWeights700, 700);
   line-height: var(--lineHeights500);
   letter-spacing: -0.02em;
+}
+
+.tax-compliance-v3__intro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing100);
+  color: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes100);
+  line-height: var(--lineHeights400);
+}
+
+.tax-compliance-v3__intro a,
+.tax-overview-row__link,
+.tax-agent-activity__manage,
+.tax-agent-activity__see-all,
+.tax-compliance-v3__connection-link {
+  color: var(--colorsActionMajor500);
+  text-decoration: underline;
+  text-underline-offset: var(--spacing025);
 }
 
 .tax-compliance-v3__connection {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: var(--spacing025);
   flex-shrink: 0;
+  gap: var(--spacing025);
 }
 
 .tax-compliance-v3__connection-status {
@@ -57,176 +73,479 @@
   line-height: var(--lineHeights400);
 }
 
-.tax-compliance-v3__tab-variant-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--colorsSemanticPositive400);
-  cursor: pointer;
+.tax-compliance-v3__connection-status svg {
+  color: var(--colorsSemanticPositive500);
 }
 
-.tax-compliance-v3__tab-variant-toggle svg {
-  color: var(--colorsSemanticPositive400);
-}
-
-.tax-compliance-v3__connection-link {
+.tax-compliance-v3__connection-link,
+.tax-agent-activity__manage,
+.tax-agent-activity__see-all {
   padding: 0;
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: var(--fontSizes100);
-  line-height: var(--lineHeights400);
   cursor: pointer;
 }
 
-.tax-compliance-v3__returns {
+.tax-compliance-v3__connection-link {
+  font-size: var(--fontSizes100);
+  line-height: var(--lineHeights400);
+}
+
+.tax-compliance-v3__content {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: var(--spacing500);
   width: 100%;
-  max-width: calc(var(--spacing1000) * 10 + var(--spacing600) + var(--spacing150));
-}
-
-.tax-compliance-v3__section-header {
-  margin-top: var(--spacing200);
-  margin-bottom: var(--spacing200);
-  padding-inline: 0;
-}
-
-.tax-compliance-v3 h2.tax-compliance-v3__section-title[data-component="typography"] {
-  margin: 0;
-  font-size: var(--fontSizes500) !important;
-  font-weight: var(--fontWeights600, 600) !important;
-  line-height: var(--lineHeights500) !important;
-  letter-spacing: normal;
-}
-
-.tax-compliance-card {
-  display: flex;
-  overflow: hidden;
-  flex-direction: column;
-  align-items: stretch;
-  align-self: stretch;
-  gap: var(--spacing200);
   min-width: 0;
-  margin-bottom: calc(var(--spacing300) + var(--spacing100));
-  padding: var(--spacing300);
+}
+
+.tax-compliance-v3__summary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  align-items: stretch;
+  gap: var(--spacing500);
+  min-width: 0;
+}
+
+.tax-overview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing250);
+  padding: 0;
+  background: transparent;
+  border-radius: var(--borderRadius200);
+}
+
+.tax-overview__header,
+.tax-reserve__header,
+.tax-agent-activity__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing300);
+}
+
+.tax-overview__header h2,
+.tax-reserve__header h2,
+.tax-agent-activity__header h2 {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes500);
+  font-weight: var(--fontWeights600, 600);
+  line-height: var(--lineHeights500);
+}
+
+.tax-reserve {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing250);
+  min-width: 0;
+}
+
+.tax-overview__list,
+.tax-agent-activity__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tax-overview-row {
+  display: grid;
+  grid-template-columns: var(--spacing900) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing250);
+  min-width: 0;
+  padding: var(--spacing250);
   box-sizing: border-box;
   background: var(--colorsUtilityYang100);
   border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   border-radius: var(--borderRadius200);
 }
 
-.tax-compliance-card__summary {
+.tax-overview-row__date {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing100);
-  width: 100%;
-  min-width: 0;
-}
-
-.tax-compliance-card__return-details {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--spacing300);
-}
-
-.tax-compliance-card__period,
-.tax-compliance-card__amount-group,
-.tax-compliance-card__completion-copy {
-  display: flex;
-  flex-direction: column;
-}
-
-.tax-compliance-card__period {
-  gap: var(--spacing010);
-  min-width: 0;
-}
-
-.tax-compliance-card__title {
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  width: var(--spacing900);
+  min-height: var(--spacing800);
+  padding: var(--spacing100);
+  box-sizing: border-box;
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityMajor025);
   color: var(--colorsUtilityYin090);
+  font-style: normal;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.tax-overview-row--priority .tax-overview-row__date {
+  background: var(--colorsSemanticPositive500);
+  color: var(--colorsUtilityYang100);
+}
+
+.tax-overview-row__date strong {
   font-size: var(--fontSizes400);
+  font-variant-numeric: tabular-nums;
+}
+
+.tax-overview-row__date span {
+  margin-top: var(--spacing050);
+  font-size: var(--fontSizes050);
+  font-weight: var(--fontWeights600, 600);
+  letter-spacing: 0.04em;
+}
+
+.tax-overview-row__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing050);
+  min-width: 0;
+}
+
+.tax-overview-row__title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing100);
+  min-width: 0;
+}
+
+.tax-overview-row__title-line h3 {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes200);
+  font-weight: var(--fontWeights600, 600);
+  line-height: var(--lineHeights400);
+}
+
+.tax-overview-row__summary,
+.tax-overview-row__supporting-text,
+.tax-reserve-card p,
+.tax-agent-activity__list p {
+  margin: 0;
+}
+
+.tax-overview-row__summary {
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes200);
   font-weight: var(--fontWeights500);
   line-height: var(--lineHeights400);
-  text-decoration: none;
 }
 
-a.tax-compliance-card__title:hover {
-  color: var(--colorsActionMajor500);
-  text-decoration: underline;
-  text-underline-offset: var(--spacing050);
+.tax-overview-row__due {
+  color: var(--colorsSemanticCaution500, #b45f06);
+  font-weight: var(--fontWeights500);
 }
 
-.tax-compliance-card__due-date,
-.tax-compliance-card__amount-group > span {
+.tax-overview-row__supporting-text {
+  color: var(--colorsUtilityYin065);
   font-size: var(--fontSizes100);
   line-height: var(--lineHeights400);
 }
 
-.tax-compliance-card__due-date {
-  color: var(--colorsUtilityYin090);
-  font-weight: var(--fontWeights400);
+.tax-overview-row__link {
+  font-size: var(--fontSizes100);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights400);
+  white-space: nowrap;
 }
 
-.tax-compliance-card__amount-group {
-  align-items: flex-end;
+.tax-overview-row__action {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
   flex-shrink: 0;
-  gap: var(--spacing010);
-  text-align: right;
 }
 
-.tax-compliance-card__amount-group strong {
+.tax-reserve-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  flex: 1;
+  gap: var(--spacing250);
+  padding: var(--spacing300);
+  background: var(--colorsUtilityYang100);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadius200);
+}
+
+.tax-reserve-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing700);
+  height: var(--spacing700);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityMajor025);
+  color: var(--colorsActionMajor500);
+}
+
+.tax-reserve-card__content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-self: stretch;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  gap: var(--spacing150);
+  width: 100%;
+  min-width: 0;
+}
+
+.tax-reserve-card__allocation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--spacing800);
+  padding: var(--spacing150);
+  box-sizing: border-box;
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityMajor025);
   color: var(--colorsUtilityYin090);
+  text-align: center;
+}
+
+.tax-reserve-card__allocation strong {
   font-size: var(--fontSizes400);
   font-variant-numeric: tabular-nums;
   line-height: var(--lineHeights400);
 }
 
-.tax-compliance-card__progress-area {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing150) var(--spacing300);
-  width: 100%;
-  min-width: 0;
-  padding-top: var(--spacing200);
-  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+.tax-reserve-card__allocation span {
+  margin-top: var(--spacing050);
+  color: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes050);
+  font-weight: var(--fontWeights600, 600);
+  line-height: var(--lineHeights400);
+  text-transform: uppercase;
 }
 
-.tax-compliance-card__completion-copy {
-  gap: var(--spacing025);
+.tax-reserve-card__total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: center;
+  grid-column: 2;
+  grid-row: 1;
+  gap: var(--spacing050);
+  min-width: 0;
+  text-align: left;
+}
+
+.tax-reserve-card__total p {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing050);
+}
+
+.tax-reserve-card__total p strong {
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes600);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lineHeights500);
+}
+
+.tax-reserve-card__total p span {
   color: var(--colorsUtilityYin055);
   font-size: var(--fontSizes050);
   line-height: var(--lineHeights400);
 }
 
-.tax-compliance-card__completion-copy strong {
-  color: var(--colorsUtilityYin090);
+.tax-reserve-card__updated {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing050);
+  color: var(--colorsUtilityYin045);
   font-size: var(--fontSizes100);
-  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights400);
+  white-space: nowrap;
 }
 
-.tax-compliance-card__progress-area [data-component="button"] {
-  margin-inline-start: auto;
+.tax-reserve-card__updated button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--colorsActionMajor500);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
-.tax-compliance-v3__empty-tab {
-  margin: 0;
-  color: var(--colorsUtilityYin065);
-  font-size: var(--fontSizes200);
+.tax-reserve-card__updated button:hover {
+  color: var(--colorsActionMajor600);
 }
 
-.tax-compliance-v3__connection-link:focus-visible,
-.tax-compliance-v3__tab-variant-toggle:focus-visible,
-.tax-compliance-card__title:focus-visible {
+.tax-reserve-card__updated button:focus-visible {
   outline: transparent var(--borderWidth300) solid;
   border-radius: var(--borderRadius050);
   box-shadow: 0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500);
+}
+
+.tax-reserve-card__accounts {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  align-self: end;
+  grid-column: 1 / -1;
+  grid-row: 3;
+  gap: var(--spacing150);
+  width: 100%;
+  box-sizing: border-box;
+  padding-top: var(--spacing250);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes100);
+  line-height: var(--lineHeights400);
+  white-space: nowrap;
+}
+
+.tax-reserve-card__account-icons {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tax-reserve-card__account-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing050);
+}
+
+.tax-reserve-card__account-details > strong {
+  font-weight: var(--fontWeights500);
+}
+
+.tax-reserve-card__accounts > button {
+  margin-inline-start: auto;
+}
+
+.tax-reserve-card__account-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing400);
+  height: var(--spacing400);
+  box-sizing: border-box;
+  border: var(--borderWidth100) solid var(--colorsUtilityYang100);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--colorsUtilityYang100);
+}
+
+.tax-reserve-card__account-icon + .tax-reserve-card__account-icon {
+  margin-inline-start: calc(var(--spacing100) * -1);
+}
+
+.tax-reserve-card__account-icon:first-child {
+  z-index: 1;
+}
+
+.tax-reserve-card__account-logo {
+  display: block;
+  width: 75%;
+  height: 75%;
+  object-fit: contain;
+}
+
+.tax-reserve-card__account-logo--fill {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tax-agent-activity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+  padding: var(--spacing300);
+  background: var(--colorsUtilityYang100);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadius200);
+}
+
+/* Visual experiment: remove the modifier class to restore the original card shell. */
+.tax-agent-activity--uncontained {
+  border: 0;
+  background: transparent;
+}
+
+.tax-agent-activity__list {
+  gap: 0;
+}
+
+.tax-agent-activity__list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing300);
+  min-width: 0;
+  padding-block: var(--spacing150);
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+}
+
+.tax-agent-activity__list p {
+  min-width: 0;
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes100);
+  line-height: var(--lineHeights400);
+}
+
+.tax-agent-activity__list time {
+  color: var(--colorsUtilityYin055);
+  font-size: var(--fontSizes050);
+  line-height: var(--lineHeights400);
+  white-space: nowrap;
+}
+
+.tax-agent-activity__manage,
+.tax-agent-activity__see-all {
+  font-size: var(--fontSizes100);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights400);
+}
+
+.tax-agent-activity__see-all {
+  align-self: flex-start;
+}
+
+.tax-compliance-v3__connection-link:hover,
+.tax-compliance-v3__intro a:hover,
+.tax-overview-row__link:hover,
+.tax-agent-activity__manage:hover,
+.tax-agent-activity__see-all:hover {
+  color: var(--colorsActionMajor600);
+}
+
+.tax-compliance-v3__connection-link:focus-visible,
+.tax-compliance-v3__intro a:focus-visible,
+.tax-overview-row__link:focus-visible,
+.tax-agent-activity__manage:focus-visible,
+.tax-agent-activity__see-all:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  border-radius: var(--borderRadius050);
+  box-shadow: 0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500);
+}
+
+.tax-compliance-v3__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 @media (max-width: 900px) {
@@ -247,25 +566,68 @@ a.tax-compliance-card__title:hover {
   .tax-compliance-v3__connection {
     align-items: flex-start;
   }
+
+  .tax-compliance-v3__summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1200px) {
+  .tax-overview-row {
+    grid-template-columns: var(--spacing700) minmax(0, 1fr);
+    gap: var(--spacing200);
+  }
+
+  .tax-overview-row__date {
+    width: var(--spacing700);
+    min-height: var(--spacing700);
+  }
+
+  .tax-overview-row__action {
+    grid-column: 2;
+    justify-self: start;
+    align-self: start;
+    padding: var(--spacing050) 0 0;
+  }
 }
 
 @media (max-width: 700px) {
-  .tax-compliance-card__return-details {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .tax-compliance-card {
+  .tax-reserve-card,
+  .tax-agent-activity {
     padding: var(--spacing250);
   }
 
-  .tax-compliance-card__amount-group {
+  .tax-overview__header {
     align-items: flex-start;
-    text-align: left;
+    flex-direction: column;
+    gap: var(--spacing100);
   }
 
-  .tax-compliance-card__progress-area [data-component="button"] {
-    margin-inline-start: 0;
+  .tax-overview-row {
+    grid-template-columns: var(--spacing700) minmax(0, 1fr);
+    gap: var(--spacing200);
+  }
+
+  .tax-overview-row__date {
+    width: var(--spacing700);
+    min-height: var(--spacing700);
+  }
+
+  .tax-overview-row__action {
+    grid-column: 2;
+    justify-self: start;
+    align-self: start;
+    padding: var(--spacing050) 0 0;
+  }
+
+  .tax-agent-activity__header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--spacing100);
+  }
+
+  .tax-agent-activity__list li {
+    grid-template-columns: 1fr;
+    gap: var(--spacing050);
   }
 }
-

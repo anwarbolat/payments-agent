@@ -279,7 +279,7 @@ export default function App() {
                   }
                 />
               </Route>
-              <Route path="tax-compliance">
+              <Route path="tax">
                 <Route
                   index
                   element={
@@ -315,6 +315,18 @@ export default function App() {
               />
               <Route path="ask-sage" element={<Navigate to="/" replace />} />
               {/* Legacy paths */}
+              <Route
+                path="tax-compliance"
+                element={<Navigate to="/spend/tax" replace />}
+              />
+              <Route
+                path="tax-compliance/income-tax"
+                element={<Navigate to="/spend/tax/income-tax" replace />}
+              />
+              <Route
+                path="tax-compliance/cis"
+                element={<Navigate to="/spend/tax/cis" replace />}
+              />
               <Route path="vendors" element={<Navigate to="../suppliers" replace />} />
               <Route path="bill-pay" element={<Navigate to="../bills" replace />} />
               <Route path="insights" element={<Navigate to="/insights" replace />} />

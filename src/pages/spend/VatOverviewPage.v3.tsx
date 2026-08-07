@@ -5,8 +5,12 @@ import Typography from "carbon-react/lib/components/typography";
 import { IconCircleCheckFilled } from "@tabler/icons-react";
 import { Link, useNavigate } from "react-router-dom";
 import ShellIcon from "../../components/product-shell/ShellIcon";
+import TaxYearForecast from "../../components/tax-year-forecast/TaxYearForecast";
 import ProductPageTabs from "../../components/product-tabs/ProductPageTabs";
+import VatAttentionCard from "./VatAttentionCard";
 import VatPageV3 from "./VatPage.v3";
+import VatReturnHeader from "./VatReturnHeader";
+import VatSummaryCards from "./VatSummaryCards";
 import "./vat-overview-page.css";
 
 type VatOverviewTab = "current-return" | "schedule" | "scheme" | "payments";
@@ -237,7 +241,8 @@ export default function VatOverviewPageV3() {
         </TabPanel>
 
         <TabPanel id="vat-panel-schedule" tabId="schedule">
-          <div className="vat-overview-v3__tab-content">
+          <div className="vat-overview-v3__tab-content vat-overview-v3__schedule-tab">
+            <TaxYearForecast />
             <section
               className="vat-overview-v3__returns"
               aria-label="VAT return schedule for tax year 2026/27"
@@ -270,7 +275,34 @@ export default function VatOverviewPageV3() {
 
         <TabPanel id="vat-panel-scheme" tabId="scheme">
           <div className="vat-overview-v3__tab-content">
-            <p className="vat-overview-v3__empty-tab">VAT scheme details will appear here.</p>
+            <div className="vat-page-v3 vat-page-v3--embedded">
+              <VatReturnHeader
+                headingId="vat-scheme-page-title"
+                headingAs="h2"
+                title="Active VAT scheme"
+                statusLabel={null}
+                subtitle={null}
+              />
+              <div className="vat-page-v3__columns vat-page-v3__columns--full-width">
+                <section
+                  className="vat-page-v3__primary"
+                  aria-labelledby="vat-scheme-page-title"
+                >
+                  <VatSummaryCards
+                    idPrefix="vat-scheme-summary"
+                    headingAs="h3"
+                    variant="scheme"
+                  />
+                  <VatAttentionCard
+                    titleId="vat-scheme-review-pod-title"
+                    title="Copilot found a better fit-scheme"
+                    subtitle="Based on your recent VAT returns, switching schemes could reduce your VAT costs by an estimated £1,500 per year."
+                    estimate={null}
+                    actionLabel="See comparison"
+                  />
+                </section>
+              </div>
+            </div>
           </div>
         </TabPanel>
 

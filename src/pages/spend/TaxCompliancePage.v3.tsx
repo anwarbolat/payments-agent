@@ -1,48 +1,113 @@
 import ButtonNext from "carbon-react/lib/components/button/__next__";
-import Typography from "carbon-react/lib/components/typography";
-import { IconCircleCheckFilled } from "@tabler/icons-react";
+import Pill from "carbon-react/lib/components/pill";
+import {
+  IconCircleCheckFilled,
+  IconWallet,
+} from "@tabler/icons-react";
+import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import "./tax-compliance-page.css";
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+const BARCLAYS_LOGO_URL = "/bank-logos/barclays-bank.png";
+const STARLING_LOGO_URL = "/bank-logos/starling-bank.png";
 
-const longDateFormatter = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
-
-type TaxComplianceReturnSummary = {
-  period: string;
-  periodEnd: Date;
-  amount: string;
-  completion: number;
-  actionVariant?: "primary" | "secondary";
-  href?: string;
-  submittedDate?: Date;
+type TaxOverviewItem = {
+  id: string;
+  day: string;
+  month: string;
+  title: string;
+  summary: string;
+  supportingText: string;
+  actionLabel: string;
+  href: string;
+  status?: string;
+  dueDate?: Date;
+  priority?: boolean;
 };
 
-const CURRENT_RETURN: TaxComplianceReturnSummary = {
-  period: "1 Apr 2026 to 30 Jun 2026",
-  periodEnd: new Date(2026, 5, 30),
-  amount: "£15,470.00",
-  completion: 89,
-  actionVariant: "primary",
-  href: "/spend/vat",
+type TaxActivityItem = {
+  id: string;
+  copy: ReactNode;
+  timestamp: string;
 };
 
-const UPCOMING_RETURN: TaxComplianceReturnSummary = {
-  period: "1 July 2026 to 30 Sept 2026",
-  periodEnd: new Date(2026, 8, 30),
-  amount: "£9,240.00",
-  completion: 38,
-  href: "/spend/vat",
-};
+const TAX_OVERVIEW_ITEMS: TaxOverviewItem[] = [
+  {
+    id: "vat-q2",
+    day: "07",
+    month: "Aug",
+    title: "Q2 VAT return",
+    summary: "£15,470 estimated",
+    supportingText: "Based on processed sales and expenses",
+    actionLabel: "Review return",
+    href: "/spend/vat",
+    status: "Window open",
+    dueDate: new Date(2026, 7, 7),
+    priority: true,
+  },
+  {
+    id: "income-tax-q3",
+    day: "31",
+    month: "Jan",
+    title: "Income Tax (MTD ITSA)",
+    summary: "£4,120 estimated",
+    supportingText: "Projection based on year-to-date income",
+    actionLabel: "View update",
+    href: "/spend/tax/income-tax",
+  },
+  {
+    id: "cis-october",
+    day: "19",
+    month: "Oct",
+    title: "CIS monthly return",
+    summary: "£420 deducted",
+    supportingText: "From subcontractor payments",
+    actionLabel: "View submission",
+    href: "/spend/tax/cis",
+  },
+];
 
-function getSubmissionDueDate(periodEnd: Date) {
-  return new Date(periodEnd.getFullYear(), periodEnd.getMonth() + 2, 7);
-}
+const TAX_ACTIVITY_ITEMS: TaxActivityItem[] = [
+  {
+    id: "cis-credit",
+    copy: (
+      <>
+        Logged <strong>£420 CIS</strong> as tax already paid — it will reduce your
+        Income Tax bill
+      </>
+    ),
+    timestamp: "2 hours ago",
+  },
+  {
+    id: "reverse-charge",
+    copy: (
+      <>
+        Matched <strong>3 overseas purchases</strong> to reverse-charge treatment
+      </>
+    ),
+    timestamp: "Yesterday",
+  },
+  {
+    id: "vat-update",
+    copy: (
+      <>
+        Updated <strong>VAT return</strong> with the latest bank transactions
+      </>
+    ),
+    timestamp: "2 days ago",
+  },
+  {
+    id: "payment-reconciled",
+    copy: (
+      <>
+        Reconciled <strong>£4,800 payment</strong> to Hartley Events invoice
+      </>
+    ),
+    timestamp: "3 days ago",
+  },
+];
 
 function getDaysUntil(date: Date, today = new Date()) {
   const startOfToday = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
@@ -51,78 +116,72 @@ function getDaysUntil(date: Date, today = new Date()) {
   return Math.ceil((targetDay - startOfToday) / MILLISECONDS_PER_DAY);
 }
 
-function getSubmissionTiming(daysUntilDue: number) {
+function getDueLabel(dueDate: Date) {
+  const daysUntilDue = getDaysUntil(dueDate);
+
   if (daysUntilDue < 0) {
     const overdueDays = Math.abs(daysUntilDue);
-    return `Submission overdue by ${overdueDays} ${overdueDays === 1 ? "day" : "days"}`;
+    return `Overdue by ${overdueDays} ${overdueDays === 1 ? "day" : "days"}`;
   }
 
-  if (daysUntilDue === 0) {
-    return "Submission due today";
-  }
+  if (daysUntilDue === 0) return "Due today";
+  if (daysUntilDue === 1) return "Due tomorrow";
 
-  return `Submission due in ${daysUntilDue} ${daysUntilDue === 1 ? "day" : "days"}`;
+  return `Due in ${daysUntilDue} days`;
 }
 
-function TaxComplianceCard({
-  period,
-  periodEnd,
-  amount,
-  completion,
-  actionVariant = "secondary",
-  href,
-  submittedDate,
-}: TaxComplianceReturnSummary) {
+function TaxOverviewRow({ item }: { item: TaxOverviewItem }) {
   const navigate = useNavigate();
-  const dueDate = getSubmissionDueDate(periodEnd);
-  const daysUntilDue = getDaysUntil(dueDate);
-  const isSubmitted = submittedDate !== undefined;
 
   return (
-    <article className="tax-compliance-card">
-      <div className="tax-compliance-card__summary">
-        <div className="tax-compliance-card__return-details">
-          <div className="tax-compliance-card__period">
-            {href ? (
-              <Link to={href} className="tax-compliance-card__title">
-                {period}
-              </Link>
-            ) : (
-              <span className="tax-compliance-card__title">{period}</span>
-            )}
-            <span className="tax-compliance-card__due-date">
-              {isSubmitted
-                ? `Submitted on ${longDateFormatter.format(submittedDate)}`
-                : `Due by ${longDateFormatter.format(dueDate)}`}
-            </span>
-          </div>
+    <li>
+      <article
+        className={`tax-overview-row${item.priority ? " tax-overview-row--priority" : ""}`}
+        aria-labelledby={`tax-overview-${item.id}`}
+      >
+        <time className="tax-overview-row__date" dateTime={item.dueDate?.toISOString()}>
+          <strong>{item.day}</strong>
+          <span>{item.month}</span>
+        </time>
 
-          <div className="tax-compliance-card__amount-group">
-            <span>{isSubmitted ? "VAT declared" : "Estimated VAT to pay"}</span>
-            <strong>{amount}</strong>
+        <div className="tax-overview-row__content">
+          <div className="tax-overview-row__title-line">
+            <h3 id={`tax-overview-${item.id}`}>{item.title}</h3>
+            {item.status ? (
+              <Pill pillRole="status" size="S" colorVariant="positive">
+                {item.status}
+              </Pill>
+            ) : null}
           </div>
-        </div>
-      </div>
-
-      <div className="tax-compliance-card__progress-area">
-        <div className="tax-compliance-card__completion-copy">
-          <strong>
-            {isSubmitted
-              ? "Successfully submitted to HMRC"
-              : getSubmissionTiming(daysUntilDue)}
-          </strong>
-          <span>{completion}% complete</span>
+          <p className="tax-overview-row__summary">
+            {item.summary}
+            {item.dueDate ? (
+              <>
+                <span aria-hidden="true"> · </span>
+                <strong className="tax-overview-row__due">{getDueLabel(item.dueDate)}</strong>
+              </>
+            ) : null}
+          </p>
+          <p className="tax-overview-row__supporting-text">{item.supportingText}</p>
         </div>
 
-        <ButtonNext
-          variantType={actionVariant}
-          size="medium"
-          onClick={href ? () => navigate(href) : undefined}
-        >
-          {isSubmitted ? "View VAT" : "Review VAT"}
-        </ButtonNext>
-      </div>
-    </article>
+        <div className="tax-overview-row__action">
+          {item.priority ? (
+            <ButtonNext
+              variantType="primary"
+              size="medium"
+              onClick={() => navigate(item.href)}
+            >
+              {item.actionLabel}
+            </ButtonNext>
+          ) : (
+            <Link className="tax-overview-row__link" to={item.href}>
+              {item.actionLabel}
+            </Link>
+          )}
+        </div>
+      </article>
+    </li>
   );
 }
 
@@ -131,7 +190,18 @@ export default function TaxCompliancePageV3() {
     <div className="tax-compliance-v3">
       <header className="tax-compliance-v3__header">
         <div className="tax-compliance-v3__heading">
-          <h1 className="tax-compliance-v3__title">Tax &amp; Compliance</h1>
+          <h1 className="tax-compliance-v3__title">Tax</h1>
+          <div className="tax-compliance-v3__intro">
+            <span>Keep track of upcoming deadlines and see what&apos;s already been handled.</span>
+            <a
+              href="https://www.gov.uk/government/collections/making-tax-digital"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Learn about Making Tax Digital
+              <span className="tax-compliance-v3__sr-only"> (opens in a new tab)</span>
+            </a>
+          </div>
         </div>
 
         <div className="tax-compliance-v3__connection">
@@ -145,33 +215,107 @@ export default function TaxCompliancePageV3() {
         </div>
       </header>
 
-      <section className="tax-compliance-v3__returns" aria-label="Tax and compliance overview">
-        <header className="tax-compliance-v3__section-header">
-          <Typography
-            className="tax-compliance-v3__section-title"
-            variant="h2"
-            as="h2"
-            mb={0}
-          >
-            VAT
-          </Typography>
-        </header>
+      <main className="tax-compliance-v3__content">
+        <div className="tax-compliance-v3__summary-grid">
+          <section className="tax-overview" aria-labelledby="tax-overview-title">
+            <header className="tax-overview__header">
+              <h2 id="tax-overview-title">Next up</h2>
+            </header>
 
-        <TaxComplianceCard {...CURRENT_RETURN} />
+            <ol className="tax-overview__list">
+              {TAX_OVERVIEW_ITEMS.map((item) => (
+                <TaxOverviewRow key={item.id} item={item} />
+              ))}
+            </ol>
+          </section>
 
-        <header className="tax-compliance-v3__section-header">
-          <Typography
-            className="tax-compliance-v3__section-title"
-            variant="h2"
-            as="h2"
-            mb={0}
-          >
-            Upcoming
-          </Typography>
-        </header>
+          <section className="tax-reserve" aria-labelledby="tax-reserve-title">
+            <header className="tax-reserve__header">
+              <h2 id="tax-reserve-title">Set aside for tax</h2>
+            </header>
 
-        <TaxComplianceCard {...UPCOMING_RETURN} />
-      </section>
+            <div className="tax-reserve-card">
+              <span className="tax-reserve-card__icon" aria-hidden="true">
+                <ShellIcon icon={IconWallet} size={36} />
+              </span>
+
+              <div className="tax-reserve-card__content">
+                <div className="tax-reserve-card__allocation">
+                  <strong>£15,470</strong>
+                  <span>VAT</span>
+                </div>
+                <div className="tax-reserve-card__allocation">
+                  <strong>£4,120</strong>
+                  <span>Income Tax</span>
+                </div>
+              </div>
+
+              <div className="tax-reserve-card__total">
+                <p><strong>£19,590</strong> <span>reserved</span></p>
+              </div>
+
+              <div
+                className="tax-reserve-card__accounts"
+                aria-label="Reserved across 2 business accounts"
+              >
+                <span className="tax-reserve-card__account-icons" aria-hidden="true">
+                  <span className="tax-reserve-card__account-icon">
+                    <img
+                      className="tax-reserve-card__account-logo tax-reserve-card__account-logo--fill"
+                      src={BARCLAYS_LOGO_URL}
+                      alt=""
+                    />
+                  </span>
+                  <span className="tax-reserve-card__account-icon">
+                    <img
+                      className="tax-reserve-card__account-logo tax-reserve-card__account-logo--fill"
+                      src={STARLING_LOGO_URL}
+                      alt=""
+                    />
+                  </span>
+                </span>
+                <div className="tax-reserve-card__account-details">
+                  <strong>2 accounts</strong>
+                  <span className="tax-reserve-card__updated">
+                    Last updated: Just now
+                    <button type="button">Refresh</button>
+                  </span>
+                </div>
+                <ButtonNext variantType="tertiary" size="small">
+                  Manage
+                </ButtonNext>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section
+          className="tax-agent-activity tax-agent-activity--uncontained"
+          aria-labelledby="tax-agent-activity-title"
+        >
+          <header className="tax-agent-activity__header">
+            <h2 id="tax-agent-activity-title">
+              What I&apos;ve handled for you
+            </h2>
+            <button type="button" className="tax-agent-activity__manage">
+              Manage
+            </button>
+          </header>
+
+          <ol className="tax-agent-activity__list">
+            {TAX_ACTIVITY_ITEMS.map((item) => (
+              <li key={item.id}>
+                <p>{item.copy}</p>
+                <time>{item.timestamp}</time>
+              </li>
+            ))}
+          </ol>
+
+          <button type="button" className="tax-agent-activity__see-all">
+            See all
+          </button>
+        </section>
+      </main>
     </div>
   );
 }

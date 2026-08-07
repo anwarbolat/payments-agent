@@ -148,7 +148,7 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
 
       <div className="product-shell-sidebar__nav">
         {PRODUCT_SHELL_NAV_GROUPS.map((group) => {
-          // Tax & Compliance is an independent V3 exploration and should not leak into V1/V2.
+          // Tax is an independent V3 exploration and should not leak into V1/V2.
           const versionItems =
             feedVersion === "v3"
               ? group.items.filter((item) => item.id !== "vat")

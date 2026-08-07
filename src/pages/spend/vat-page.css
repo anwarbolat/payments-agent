@@ -38,8 +38,6 @@
 .vat-page-v3__header,
 .vat-page-v3__title-row,
 .vat-page-v3__action-label,
-.vat-summary__header,
-.vat-summary__updated,
 .vat-submit__button-label {
   display: flex;
   align-items: center;
@@ -91,6 +89,10 @@
   margin-inline: auto;
 }
 
+.vat-page-v3__columns--full-width {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .vat-page-v3__primary {
   display: flex;
   flex-direction: column;
@@ -107,40 +109,33 @@
 .vat-summary,
 .vat-breakdown,
 .vat-submit {
-  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor050);
   border-radius: var(--borderRadius200);
   background: var(--colorsUtilityYang100);
   box-shadow: none;
+}
+
+.vat-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing200);
+  min-width: 0;
 }
 
 .vat-summary {
   display: flex;
   flex-direction: column;
   gap: var(--spacing100);
+  min-width: 0;
   padding: var(--spacing300);
 }
 
-.vat-summary__header {
-  justify-content: space-between;
-  gap: var(--spacing200);
-}
-
-.vat-summary__header h2[data-component="typography"] {
-  font-size: var(--fontSizes400) !important;
+.vat-summary :is(h2, h3)[data-component="typography"] {
+  color: var(--colorsUtilityYin065) !important;
+  font-size: var(--fontSizes300) !important;
   line-height: var(--lineHeights400) !important;
 }
 
-.vat-summary__updated {
-  gap: var(--spacing050);
-  color: var(--colorsUtilityYin045);
-  font-size: var(--fontSizes100);
-}
-
-.vat-summary__updated > svg {
-  color: var(--colorsSemanticPositive500);
-}
-
-.vat-summary__updated button,
 .vat-activity__view-all {
   padding: 0;
   border: 0;
@@ -153,11 +148,26 @@
 
 .vat-summary__amount[data-component="typography"] {
   color: var(--colorsUtilityYin090) !important;
-  font-size: var(--fontSizes700) !important;
+  font-size: var(--fontSizes600) !important;
   line-height: var(--lineHeights400) !important;
 }
 
-.vat-summary > p:last-child[data-component="typography"] {
+.vat-summary__value-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing075);
+}
+
+.vat-summary__trend {
+  color: var(--colorsSemanticPositive500);
+  font-size: var(--fontSizes100);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights400);
+}
+
+.vat-summary__support[data-component="typography"] {
+  margin-top: auto !important;
   color: var(--colorsUtilityYin065);
 }
 
@@ -195,54 +205,6 @@
   line-height: var(--lineHeights400);
 }
 
-.vat-review-pod__steps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing100);
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.vat-review-pod__step {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing100);
-  min-width: 0;
-}
-
-.vat-review-pod__step-icon {
-  flex-shrink: 0;
-  margin-top: var(--spacing025);
-  color: var(--colorsUtilityMajor200);
-}
-
-.vat-review-pod__step-copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing025);
-  min-width: 0;
-}
-
-.vat-review-pod__step-title {
-  color: var(--colorsUtilityYin090);
-  font-size: var(--fontSizes100);
-  line-height: var(--lineHeights400);
-}
-
-.vat-review-pod__step-description {
-  color: var(--colorsUtilityYin055);
-  font-size: var(--fontSizes050);
-  line-height: var(--lineHeights300);
-}
-
-.vat-review-pod__step--complete .vat-review-pod__step-title,
-.vat-review-pod__step--complete .vat-review-pod__step-description {
-  color: var(--colorsUtilityYin055);
-}
-
 .vat-review-pod__footer {
   display: flex;
   flex-wrap: wrap;
@@ -264,18 +226,6 @@
   gap: var(--spacing100);
   margin-inline-start: auto;
   min-width: 0;
-}
-
-.vat-review-pod__sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 .vat-breakdown {
@@ -322,7 +272,6 @@
 }
 
 .vat-breakdown__button:focus-visible,
-.vat-summary__updated button:focus-visible,
 .vat-activity__view-all:focus-visible,
 .vat-page-v3__back-link:focus-visible {
   outline: transparent var(--borderWidth300) solid;
@@ -573,10 +522,13 @@ h2.vat-activity__heading[data-component="typography"] {
 }
 
 @media (max-width: 700px) {
-  .vat-page-v3__header,
-  .vat-summary__header {
+  .vat-page-v3__header {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .vat-summary-grid {
+    grid-template-columns: 1fr;
   }
 
   .vat-breakdown__button {

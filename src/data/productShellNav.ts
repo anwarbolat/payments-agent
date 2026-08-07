@@ -235,8 +235,8 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
       },
       {
         id: "tax-compliance",
-        label: "Tax & Compliance",
-        path: "/spend/tax-compliance",
+        label: "Tax",
+        path: "/spend/tax",
         icon: IconShieldCheck,
         children: [
           {
@@ -247,12 +247,12 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
           {
             id: "tax-compliance-income-tax",
             label: "Income Tax",
-            path: "/spend/tax-compliance/income-tax",
+            path: "/spend/tax/income-tax",
           },
           {
             id: "tax-compliance-cis",
             label: "CIS",
-            path: "/spend/tax-compliance/cis",
+            path: "/spend/tax/cis",
           },
         ],
       },
@@ -388,9 +388,9 @@ export const PRODUCT_SHELL_ROUTES = {
   pensions: "/spend/pensions",
   reports: "/spend/reports",
   vat: "/spend/vat",
-  taxCompliance: "/spend/tax-compliance",
-  incomeTax: "/spend/tax-compliance/income-tax",
-  cis: "/spend/tax-compliance/cis",
+  taxCompliance: "/spend/tax",
+  incomeTax: "/spend/tax/income-tax",
+  cis: "/spend/tax/cis",
   settings: "/spend/settings",
   /** Account & settings drill-down (from the org menu). */
   accountSettings: "/settings",

@@ -26,7 +26,7 @@ Pulse: `/pulse` (sidebar **Pulse**)
 Business feed / Copilot: `/` (sidebar **Home** in v2, **Business feed** in v1; legacy `/business-feed` redirects)
 
 Bills: `/spend/bills` (sidebar **Expenses → Bills**)  
-VAT: `/spend/vat` (sidebar **Tax & Compliance → VAT**); V3 current return is embedded in the **Current Return** tab. The legacy `/spend/vat/2026-q2` deep link redirects there.
+Tax: `/spend/tax` (sidebar **Tax**). VAT: `/spend/vat` (sidebar **Tax → VAT Returns**); V3 current return is embedded in the **Current Return** tab. The legacy `/spend/vat/2026-q2` deep link redirects there.
 Payroll: `/spend/employees`, `/spend/pay-runs`, `/spend/leave`, `/spend/pensions` (sidebar **Payroll**)
 Bank accounts: `/spend/banking` (landing) and `/spend/banking/:accountId` (account detail from the submenu)
 
@@ -58,6 +58,14 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 - `/spend` URL prefix not renamed.
 
 ## Change log
+
+- 2026-08-07 — VAT Scheme now explores an active-scheme header, full-width three-card summary, and Copilot recommendation to compare a potentially lower-cost scheme.
+
+- 2026-08-07 — VAT Schedule now includes an interactive tax-year forecast, adapting the `ai-accounting` bank-summary component's two-column insight and area-chart treatment to VAT history and forecast data.
+
+- 2026-08-07 — VAT attention card now summarizes two outstanding actions without exposing line-item details and uses a concise Review action.
+
+- 2026-08-07 — VAT current return summary now uses three side-by-side cards for the current period, expected VAT payable, and the amount set aside, with a stacked mobile layout.
 
 - 2026-08-03 — VAT overview, app v3 only: added an independent copy of the Business Feed V3 Morning bookkeeping tasks pod below the Q2 2026 VAT return card; its content and controls are local to the VAT overview rather than linked to the Business Feed workflow.
 
