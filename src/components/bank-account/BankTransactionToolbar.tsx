@@ -22,6 +22,8 @@ import {
   type BankTransactionStatusFilter,
 } from "../../utils/bankTransactionFilters";
 import ShellIcon from "../product-shell/ShellIcon";
+import BankTransactionColumnSettings from "./BankTransactionColumnSettings";
+import type { BankTransactionColumnId } from "./bankTransactionColumns";
 
 export type { BankTransactionDirectionFilter, BankTransactionFilters };
 
@@ -31,6 +33,8 @@ export type BankTransactionToolbarProps = {
   onSearchChange: (value: string) => void;
   filters: BankTransactionFilters;
   onFiltersChange: (filters: BankTransactionFilters) => void;
+  hiddenColumns: ReadonlySet<BankTransactionColumnId>;
+  onHiddenColumnsChange: (hiddenColumns: ReadonlySet<BankTransactionColumnId>) => void;
 };
 
 function assignPopoverButtonRef(
@@ -106,6 +110,8 @@ export default function BankTransactionToolbar({
   onSearchChange,
   filters,
   onFiltersChange,
+  hiddenColumns,
+  onHiddenColumnsChange,
 }: BankTransactionToolbarProps) {
   const filterHeadingId = useId();
   const checkboxIdPrefix = useId();
@@ -381,6 +387,12 @@ export default function BankTransactionToolbar({
           </div>
         </PopoverContainer>
       </div>
+
+      <BankTransactionColumnSettings
+        activeTab={activeTab}
+        hiddenColumns={hiddenColumns}
+        onHiddenColumnsChange={onHiddenColumnsChange}
+      />
     </div>
   );
 }

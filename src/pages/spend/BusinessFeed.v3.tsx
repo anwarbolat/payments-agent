@@ -25,6 +25,7 @@ import {
   AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN,
   AGENT_HUB_PRIORITY_POD_V3_MORNING,
   AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK,
+  formatBankReviewChatTitle,
   type AgentHubPriorityPod as AgentHubPriorityPodData,
 } from "../../data/agentHubPriorityPodData";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
@@ -252,7 +253,7 @@ export default function BusinessFeed() {
   const startBankReviewWorkflow = () => {
     startAgentHubTask({
       id: AGENT_HUB_PRIORITY_POD_V2_BANKING.id ?? "v2-bank-transaction-review",
-      title: AGENT_HUB_PRIORITY_POD_V2_BANKING.title,
+      title: formatBankReviewChatTitle(),
       timestamp: formatClockTime(7, 40),
       daysAgo: 0,
       lastMessage: AGENT_HUB_PRIORITY_POD_V2_BANKING.subtitle,

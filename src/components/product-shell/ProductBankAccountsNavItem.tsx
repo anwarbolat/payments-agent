@@ -80,6 +80,7 @@ export default function ProductBankAccountsNavItem({
               <li key={account.id}>
                 <NavLink
                   to={account.path}
+                  title={account.name}
                   className={`product-shell-sidebar__bank-menu-item${
                     isActive ? " product-shell-sidebar__bank-menu-item--active" : ""
                   }`}

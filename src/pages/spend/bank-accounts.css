@@ -353,6 +353,18 @@
   padding: 0;
 }
 
+[data-element="popover-container-content"]:has(.bank-transactions-toolbar__columns-panel) {
+  width: min(
+    calc(
+      (var(--spacing800) * 4) + var(--spacing500) + var(--spacing050) +
+        var(--borderWidth100)
+    ),
+    calc(100vw - (var(--spacing400) * 2))
+  );
+  min-width: 0;
+  box-sizing: border-box;
+}
+
 [data-element="popover-container-content"]:has(.bank-transactions-toolbar__filter-panel) > div:first-child {
   display: none;
 }
@@ -377,6 +389,50 @@
   .bank-transactions-toolbar__status-list {
     grid-template-columns: 1fr;
   }
+}
+
+.bank-transactions-toolbar__columns-panel {
+  width: 100%;
+  min-width: 0;
+}
+
+.bank-transactions-toolbar__columns-content {
+  gap: var(--spacing200);
+}
+
+.bank-transactions-toolbar__columns-help {
+  margin: 0;
+  color: var(--colorsUtilityYin055);
+  font: var(--global-font-static-body-s);
+}
+
+.bank-transactions-toolbar__columns-list {
+  display: grid;
+  gap: var(--spacing150);
+}
+
+.bank-transactions-toolbar__columns-list > div {
+  margin-bottom: 0;
+}
+
+.bank-transactions-toolbar__columns-list [data-role="switch-label-wrapper"] label {
+  white-space: nowrap;
+}
+
+.bank-transactions-toolbar__columns-list [data-component="switch"] > div:last-child {
+  flex-direction: row-reverse;
+}
+
+.bank-transactions-toolbar__columns-list
+  [data-component="switch"]
+  > div:last-child
+  > span {
+  min-inline-size: 3ch;
+  text-align: end;
+}
+
+.bank-transactions [data-role="bank-transaction-hidden-column"] {
+  display: none !important;
 }
 
 .bank-copilot-summary {
@@ -1068,6 +1124,10 @@
 
   .bank-account-summary__figures {
     padding-right: 0;
+  }
+
+  .bank-account-summary__copilot-text {
+    transform: none;
   }
 
   .bank-account-summary__chart-panel {

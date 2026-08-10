@@ -467,7 +467,7 @@ type CopilotChatMessageListProps = {
   onQuickPickExchange?: (userBlock: string, assistantReply: string) => void;
   composerPills?: CopilotComposerPill[];
   onRemoveComposerPill?: (pillId: string) => void;
-  composerPillsPlacement?: "drawer" | "inline";
+  composerPillsPlacement?: "drawer" | "inline" | "cards";
   onFileSelect?: (file: File) => void;
   /** Chat column width when canvas is open — driven by the canvas resize handle */
   chatColumnWidthPx?: number;

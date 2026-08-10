@@ -9,6 +9,23 @@ import { CanvasResizeHandle } from "./CanvasResizeHandle";
 import { CanvasPanelHeader } from "./CanvasPanelHeader";
 import { CanvasMobileBack } from "./CanvasMobileBack";
 import { CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX } from "./constants";
+import {
+  formatBankAmount,
+  getBankTransactionDisplayCategory,
+  getPostedBankTransactions,
+} from "../../data/bankAccountsData";
+import { downloadCsv } from "../../utils/downloadCsv";
+
+const PROCESSED_TRANSACTIONS_DOWNLOAD_HEADERS = [
+  "Merchant",
+  "Amount",
+  "Date",
+  "Match or Create",
+  "Contact",
+  "Category",
+  "VAT rate",
+  "Status",
+] as const;
 
 type CopilotBankReviewCanvasProps = {
   message: CopilotMessage;
@@ -56,6 +73,31 @@ export function CopilotBankReviewCanvas({
     return null;
   }
 
+  const showProcessedTransactionsDownload = message.workflowStepId === "bank-review-summary";
+  const downloadProcessedTransactions = () => {
+    const rows = getPostedBankTransactions().map((transaction) => {
+      const processingMode = transaction.defaultProcessingMode
+        ?? (transaction.matchingStatus === "Full match" ? "match" : "create");
+
+      return [
+        transaction.merchantName,
+        formatBankAmount(transaction.amount),
+        transaction.date,
+        processingMode === "match" ? "Match" : "Create",
+        transaction.contact ?? "Not assigned",
+        getBankTransactionDisplayCategory(transaction),
+        transaction.vatRate ?? "Not set",
+        "Posted",
+      ];
+    });
+
+    downloadCsv(
+      "processed-bank-transactions.csv",
+      PROCESSED_TRANSACTIONS_DOWNLOAD_HEADERS,
+      rows,
+    );
+  };
+
   return (
     <div
       className="sage-copilot-invoice-canvas sage-copilot-data-canvas"
@@ -90,12 +132,15 @@ export function CopilotBankReviewCanvas({
         ) : (
           <>
             <CanvasPanelHeader
-              title={message.canvasTitle ?? ""}
+              title={message.cardTitle ?? message.canvasTitle ?? ""}
               isMobile={isMobile}
               isFullScreen={isFullScreen}
               onMinimise={onMinimise}
               onExpand={onExpand}
               onHide={onHide}
+              showDownload={showProcessedTransactionsDownload}
+              downloadLabel="Download processed transactions"
+              onDownload={downloadProcessedTransactions}
             />
             <div className="sage-copilot-invoice-canvas__body sage-copilot-invoice-canvas__body--full-bleed sage-copilot-data-canvas__body">
               <div className="sage-copilot-data-canvas__content sage-copilot-bank-review">

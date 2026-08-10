@@ -246,7 +246,7 @@ export function CopilotDataCanvas({
                       </FlatTableBody>
                     </FlatTable>
                   </div>
-                  <Box marginTop="16px">
+                  <div className="sage-copilot-data-canvas__pager">
                     <Pager
                       currentPage={pagerPage}
                       totalRecords={message.totalRecords ?? 17}
@@ -258,10 +258,9 @@ export function CopilotDataCanvas({
                         { id: "25", name: 25 },
                         { id: "50", name: 50 },
                       ]}
-                      showPageSizeLabelAfter
-                      smallScreenBreakpoint="768px"
+                      size="small"
                     />
-                  </Box>
+                  </div>
                 </div>
               )}
             </div>

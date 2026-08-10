@@ -1,6 +1,8 @@
-import Pill from "carbon-react/lib/components/pill";
+import { IconArrowDownLeft, IconArrowUpRight } from "@tabler/icons-react";
 import Typography from "carbon-react/lib/components/typography";
 import type { BankReviewFocus } from "../../data/bankReviewWorkflowData";
+import MerchantIdentity from "../bank-account/MerchantIdentity";
+import ShellIcon from "../product-shell/ShellIcon";
 
 type BankReviewFocusCardProps = {
   focus: BankReviewFocus;
@@ -8,49 +10,52 @@ type BankReviewFocusCardProps = {
 
 /**
  * Transaction under review — same hero + facts layout as the invoice document:
- * title and meta on the left, amount and status on the right, then label/value pairs.
+ * merchant identity and metadata on the left, direction and amount on the right,
+ * then label/value pairs.
  */
 export function BankReviewFocusCard({ focus }: BankReviewFocusCardProps) {
+  const isSpent = focus.transaction ? focus.transaction.amount < 0 : focus.amount.startsWith("-");
+
   return (
     <>
       <header className="sage-copilot-bank-review__hero" aria-label={focus.title}>
-        <div className="sage-copilot-bank-review__hero-main">
-          <Typography
-            variant="h3"
-            as="h3"
-            mb={0}
-            className="sage-copilot-bank-review__title"
-          >
-            {focus.title}
-          </Typography>
-          <Typography
-            className="sage-copilot-bank-review__meta"
-            variant="small"
-            as="p"
-            mb={0}
-          >
-            {focus.meta}
-          </Typography>
+        <div className="sage-copilot-bank-review__hero-main bank-match-dialog__merchant">
+          {focus.transaction ? (
+            <MerchantIdentity
+              transaction={focus.transaction}
+              secondaryLine={focus.meta}
+              nameAs="h3"
+            />
+          ) : (
+            <>
+              <Typography
+                variant="h3"
+                as="h3"
+                mb={0}
+                className="sage-copilot-bank-review__title"
+              >
+                {focus.title}
+              </Typography>
+              <Typography
+                className="sage-copilot-bank-review__meta"
+                variant="small"
+                as="p"
+                mb={0}
+              >
+                {focus.meta}
+              </Typography>
+            </>
+          )}
         </div>
-        <div className="sage-copilot-bank-review__amount-block">
-          <Typography
-            variant="small"
-            as="p"
-            mb={0}
-            className="sage-copilot-bank-review__amount-label"
-          >
-            Amount
-          </Typography>
-          <p className="sage-copilot-bank-review__amount">{focus.amount}</p>
-          <Pill
-            data-role="bank-review-focus-status"
-            pillRole="status"
-            size="S"
-            colorVariant={focus.statusTone ?? "neutral"}
-            fill
-          >
-            {focus.status}
-          </Pill>
+        <div className="sage-copilot-bank-review__amount-block bank-match-dialog__transaction-amount">
+          <span className="sage-copilot-bank-review__direction">
+            <ShellIcon
+              icon={isSpent ? IconArrowUpRight : IconArrowDownLeft}
+              size={18}
+            />
+            {isSpent ? "Spent" : "Received"}
+          </span>
+          <strong className="sage-copilot-bank-review__amount">{focus.amount}</strong>
         </div>
       </header>
 

@@ -6,6 +6,11 @@ import {
   ActionPopover,
   ActionPopoverItem,
 } from "carbon-react/lib/components/action-popover";
+import {
+  IconBuildingBank,
+  IconFileInvoice,
+  IconPaperclip,
+} from "@tabler/icons-react";
 import { useMemo } from "react";
 import copilotLogo from "../../assets/copilot-logo.png";
 import { CopilotChatMessageList } from "./CopilotChatMessageList";
@@ -17,7 +22,7 @@ import { CopilotVatReturnCanvas } from "./CopilotVatReturnCanvas";
 import { CopilotBankReviewCanvas } from "./CopilotBankReviewCanvas";
 import { useCopilotChat } from "./useCopilotChat";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
-import type { CopilotChatScenario } from "./types";
+import type { CopilotChatScenario, CopilotComposerPill } from "./types";
 
 type CopilotChatSidebarProps = {
   open: boolean;
@@ -71,18 +76,25 @@ export function CopilotChatSidebar({
   const keepChatVisibleForEmailDraft = hasPendingEmailDraft(chat.messages);
 
   const composerPills = useMemo(() => {
-    const pills: { id: string; label: string }[] = [];
+    const pills: CopilotComposerPill[] = [];
 
     if (chat.composerAttachment) {
       pills.push({
         id: "composer-attachment",
         label: chat.composerAttachment.name,
+        subtitle: "File",
+        icon: IconPaperclip,
       });
     }
 
     if (dataMessage?.invoices && chat.selectedInvoiceIds.size > 0) {
       [...chat.selectedInvoiceIds].forEach((invoiceId) => {
-        pills.push({ id: invoiceId, label: invoiceId });
+        pills.push({
+          id: invoiceId,
+          label: invoiceId,
+          subtitle: "Invoice",
+          icon: IconFileInvoice,
+        });
       });
     }
 
@@ -90,6 +102,8 @@ export function CopilotChatSidebar({
       pills.push({
         id: `${chat.bankTransactionComposerPillPrefix}${transaction.id}`,
         label: transaction.label,
+        subtitle: "Bank transaction",
+        icon: IconBuildingBank,
       });
     });
 
@@ -234,7 +248,7 @@ export function CopilotChatSidebar({
               composerPills={composerPills}
               onRemoveComposerPill={chat.removeComposerPill}
               composerPillsPlacement={chat.selectedBankTransactionContexts.length > 0
-                ? "inline"
+                ? "cards"
                 : "drawer"}
               onFileSelect={chat.handleComposerFileSelect}
               chatColumnWidthPx={chat.chatColumnWidthPx}

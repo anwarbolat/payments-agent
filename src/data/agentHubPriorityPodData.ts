@@ -15,6 +15,7 @@ import {
   ROSE_AND_RYE_BUSINESS_HEALTH,
 } from "./businessHealthData";
 import { ROSE_AND_RYE_VAT_RETURN } from "./vatReturnData";
+import { formatDDMMMYYYY, mockNow } from "../utils/mockDates";
 
 /**
  * Business feed v2 — "Today's focus" pod shown above the Recommended feed.
@@ -202,3 +203,8 @@ export const AGENT_HUB_PRIORITY_POD_V2_BANKING: AgentHubPriorityPod = {
   showSteps: false,
   showProgress: false,
 };
+
+/** Chat-only label; the For you pod keeps its shorter title. */
+export function formatBankReviewChatTitle(date: Date = mockNow()): string {
+  return `${AGENT_HUB_PRIORITY_POD_V2_BANKING.title} for ${formatDDMMMYYYY(date)}`;
+}

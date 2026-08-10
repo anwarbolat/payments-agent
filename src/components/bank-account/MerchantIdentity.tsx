@@ -8,6 +8,7 @@ type MerchantIdentityProps = {
   transaction: BankAccountTransaction;
   message?: string;
   secondaryLine?: string;
+  nameAs?: "span" | "h3";
 };
 
 const MERCHANT_LOGO_SIZE = 64;
@@ -25,6 +26,7 @@ export default function MerchantIdentity({
   transaction,
   message,
   secondaryLine,
+  nameAs = "span",
 }: MerchantIdentityProps) {
   const [logoFailed, setLogoFailed] = useState(false);
   const logoUrl = transaction.merchantDomain
@@ -36,6 +38,8 @@ export default function MerchantIdentity({
   const remittanceLine = transaction.sourceAccountName
     ? `${transaction.description} · ${transaction.sourceAccountName}`
     : transaction.description;
+  const merchantSecondaryLine = secondaryLine ?? remittanceLine;
+  const MerchantName = nameAs;
 
   return (
     <div className="bank-merchant">
@@ -53,15 +57,20 @@ export default function MerchantIdentity({
           <MerchantFallbackIcon merchantIcon={transaction.merchantIcon} />
         )}
       </span>
-      <span className="bank-merchant__details">
-        <span className="bank-merchant__name">{transaction.merchantName}</span>
-        <span className="bank-merchant__type">{secondaryLine ?? remittanceLine}</span>
+      <div className="bank-merchant__details" title={merchantSecondaryLine}>
+        <MerchantName
+          className="bank-merchant__name"
+          title={transaction.merchantName}
+        >
+          {transaction.merchantName}
+        </MerchantName>
+        <span className="bank-merchant__type">{merchantSecondaryLine}</span>
         {message ? (
           <span className="bank-transaction-row__hint" role="status" aria-live="polite">
             {message}
           </span>
         ) : null}
-      </span>
+      </div>
     </div>
   );
 }

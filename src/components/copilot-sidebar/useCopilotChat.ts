@@ -119,6 +119,7 @@ export function useCopilotChat(
   const canvasWasClosedRef = useRef(true);
   const prevIsCanvasLoadingRef = useRef(isCanvasLoading);
   const canvasLoadingTimeoutRef = useRef<number | null>(null);
+  const pendingWorkflowCanvasTransitionRef = useRef(false);
 
   const canvasOpen = openCanvasIndex !== null;
   const isFullScreen = isCanvasExpanded;
@@ -143,6 +144,27 @@ export function useCopilotChat(
   const openCanvasWithLoading = (index: OpenCanvasIndex) => {
     beginCanvasLoading();
     setOpenCanvasIndex(index);
+  };
+
+  /** Keep the current canvas covered until the next workflow canvas is ready. */
+  const beginWorkflowCanvasTransition = () => {
+    clearCanvasLoadingTimeout();
+    pendingWorkflowCanvasTransitionRef.current = true;
+    setIsCanvasLoading(true);
+  };
+
+  const finishWorkflowCanvasTransition = (index: OpenCanvasIndex) => {
+    clearCanvasLoadingTimeout();
+    pendingWorkflowCanvasTransitionRef.current = false;
+    setOpenCanvasIndex(index);
+    setIsCanvasLoading(false);
+  };
+
+  const cancelWorkflowCanvasTransition = () => {
+    if (!pendingWorkflowCanvasTransitionRef.current) return;
+    clearCanvasLoadingTimeout();
+    pendingWorkflowCanvasTransitionRef.current = false;
+    setIsCanvasLoading(false);
   };
 
   useEffect(() => {
@@ -398,6 +420,7 @@ export function useCopilotChat(
 
   const clearChat = () => {
     clearCanvasLoadingTimeout();
+    pendingWorkflowCanvasTransitionRef.current = false;
     setMessages([]);
     setQuestion("");
     setActiveWorkflow(null);
@@ -423,6 +446,7 @@ export function useCopilotChat(
 
   const closeChatSidebar = () => {
     clearCanvasLoadingTimeout();
+    pendingWorkflowCanvasTransitionRef.current = false;
     setOpenCanvasIndex(null);
     setIsCanvasExpanded(false);
     setIsCanvasLoading(false);
@@ -465,6 +489,15 @@ export function useCopilotChat(
         : selectedIds.length === 1
         ? `Chase invoice ${selectedIds[0]}`
         : `Chase invoices ${selectedIds.join(", ")}`);
+
+    const shouldCoverBankReviewCanvas =
+      fromSuggestion
+      && activeWorkflow?.workflowId === "bank-transactions-review"
+      && typeof openCanvasIndexRef.current === "number";
+
+    if (shouldCoverBankReviewCanvas) {
+      beginWorkflowCanvasTransition();
+    }
 
     setMessages((prev) => {
       const withDraft =
@@ -589,12 +622,18 @@ export function useCopilotChat(
             ) {
               const newCanvasIndex = next.length - 1;
               window.setTimeout(() => {
-                openCanvasWithLoading(newCanvasIndex);
+                if (pendingWorkflowCanvasTransitionRef.current) {
+                  finishWorkflowCanvasTransition(newCanvasIndex);
+                } else {
+                  openCanvasWithLoading(newCanvasIndex);
+                }
               }, 0);
             }
 
             return next;
           });
+        } else {
+          cancelWorkflowCanvasTransition();
         }
 
         if (workflowResult.opensQuickPick) {
@@ -606,6 +645,7 @@ export function useCopilotChat(
       }
 
       if (workflowAtSend) {
+        cancelWorkflowCanvasTransition();
         setActiveWorkflow(null);
         setMessages((prev) => [
           ...prev,
@@ -743,6 +783,7 @@ export function useCopilotChat(
     if (!chatSidebarOpen) {
       autoSentScenarioRef.current = false;
       appliedSeededScenarioIdRef.current = null;
+      pendingWorkflowCanvasTransitionRef.current = false;
       return;
     }
 
@@ -764,6 +805,7 @@ export function useCopilotChat(
     setActiveQuickPick(null);
     setSelectedInvoiceIds(new Set());
     setSelectedBankTransactionIds(new Set());
+    pendingWorkflowCanvasTransitionRef.current = false;
 
     if (typeof seeded.canvasMessageIndex === "number") {
       setIsCanvasExpanded(false);

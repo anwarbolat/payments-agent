@@ -24,6 +24,7 @@ import BankAccountSummary from "../../components/bank-account/BankAccountSummary
 import BankInstitutionLogo from "../../components/bank-account/BankInstitutionLogo";
 import BankTransactionTable from "../../components/bank-account/BankTransactionTable";
 import BankTransactionToolbar from "../../components/bank-account/BankTransactionToolbar";
+import type { BankTransactionColumnId } from "../../components/bank-account/bankTransactionColumns";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import { useBankTransactions } from "../../context/BankTransactionsContext";
 import { createEmptyBankTransactionFilters } from "../../utils/bankTransactionFilters";
@@ -78,6 +79,9 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState(
     () => createEmptyBankTransactionFilters(),
+  );
+  const [hiddenColumns, setHiddenColumns] = useState<ReadonlySet<BankTransactionColumnId>>(
+    () => new Set(),
   );
   const [isHeaderActionsOpen, setIsHeaderActionsOpen] = useState(false);
 
@@ -243,6 +247,8 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
               onSearchChange={setSearchQuery}
               filters={filters}
               onFiltersChange={setFilters}
+              hiddenColumns={hiddenColumns}
+              onHiddenColumnsChange={setHiddenColumns}
             />
           ) : null}
         </div>
@@ -261,6 +267,7 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
               isVisible
               searchQuery={searchQuery}
               filters={filters}
+              hiddenColumns={hiddenColumns}
               onTransactionPosted={(transactionId, updates) => {
                 postTransaction(transactionId, updates);
               }}

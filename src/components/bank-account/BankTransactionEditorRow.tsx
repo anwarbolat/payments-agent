@@ -58,6 +58,11 @@ import MerchantIdentity from "./MerchantIdentity";
 import BankTransactionMatchWorkspace from "./BankTransactionMatchWorkspace";
 import BankTransactionMatchResult from "./BankTransactionMatchResult";
 import type { BankTransactionSplitPost } from "./BankTransactionSplitWorkspace";
+import {
+  EMPTY_HIDDEN_BANK_TRANSACTION_COLUMNS,
+  HIDDEN_BANK_TRANSACTION_COLUMN_ROLE,
+  type BankTransactionColumnId,
+} from "./bankTransactionColumns";
 
 type CategoryFeedbackStatus = "idle" | "acknowledging" | "closing";
 type BankTransactionWorkspace = "match" | "split";
@@ -69,7 +74,6 @@ type CategoryDescribeStatus =
   | "acknowledging"
   | "closing";
 
-const PENDING_TABLE_COLUMN_COUNT = 9;
 const CATEGORY_ACKNOWLEDGEMENT_HOLD_MS = 4000;
 const CATEGORY_FOLLOW_UP_EXIT_MS = 280;
 /** PROTOTYPE: fake thinking delay so the AI suggestion feels considered. */
@@ -88,6 +92,7 @@ type BankTransactionEditorRowProps = {
   selected: boolean;
   onSelectedChange: (selected: boolean) => void;
   onPosted: (updates: BankTransactionPostUpdates) => void;
+  hiddenColumns?: ReadonlySet<BankTransactionColumnId>;
 };
 
 function uniqueOptions(current: string, options: readonly string[]) {
@@ -112,6 +117,7 @@ export default function BankTransactionEditorRow({
   selected,
   onSelectedChange,
   onPosted,
+  hiddenColumns = EMPTY_HIDDEN_BANK_TRANSACTION_COLUMNS,
 }: BankTransactionEditorRowProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -168,6 +174,16 @@ export default function BankTransactionEditorRow({
   const isDescribeFollowUpOpen = categoryDescribeStatus !== "idle";
   const isCategoryFollowUpClosing = categoryFeedbackStatus === "closing"
     || categoryDescribeStatus === "closing";
+  const visibleMatchDetailColumnCount = (["contact", "category", "vatRate"] as const)
+    .filter((columnId) => !hiddenColumns.has(columnId)).length;
+  const pendingTableColumnCount = 3 + ([
+    "amount",
+    "date",
+    "matchOrCreate",
+    "contact",
+    "category",
+    "vatRate",
+  ] as const).filter((columnId) => !hiddenColumns.has(columnId)).length;
 
   useEffect(() => {
     if (categoryFeedbackStatus === "acknowledging") {
@@ -383,7 +399,12 @@ export default function BankTransactionEditorRow({
       <FlatTableCell id={`bank-transaction-${transaction.id}-label`}>
         <MerchantIdentity transaction={transaction} message={rowMessage} />
       </FlatTableCell>
-      <FlatTableCell align="right">
+      <FlatTableCell
+        align="right"
+        data-role={hiddenColumns.has("amount")
+          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+          : undefined}
+      >
         <span className={transaction.amount > 0
           ? "bank-transaction-row__amount bank-transaction-row__amount--credit"
           : "bank-transaction-row__amount"}
@@ -391,10 +412,18 @@ export default function BankTransactionEditorRow({
           {formatBankAmount(transaction.amount)}
         </span>
       </FlatTableCell>
-      <FlatTableCell>
+      <FlatTableCell
+        data-role={hiddenColumns.has("date")
+          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+          : undefined}
+      >
         <span className="bank-transaction-row__date">{transaction.date}</span>
       </FlatTableCell>
-      <FlatTableCell>
+      <FlatTableCell
+        data-role={hiddenColumns.has("matchOrCreate")
+          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+          : undefined}
+      >
         <div
           className={`bank-transaction-row__mode bank-transaction-row__mode--animated bank-transaction-row__mode--${mode}`}
           role="group"
@@ -413,15 +442,21 @@ export default function BankTransactionEditorRow({
         </div>
       </FlatTableCell>
       {mode === "match" ? (
-        <FlatTableCell colspan={3}>
-          <BankTransactionMatchResult
-            invoiceReferences={matchedInvoiceReferences}
-            onFindMatch={() => openWorkspace("match")}
-          />
-        </FlatTableCell>
+        visibleMatchDetailColumnCount > 0 ? (
+          <FlatTableCell colspan={visibleMatchDetailColumnCount}>
+            <BankTransactionMatchResult
+              invoiceReferences={matchedInvoiceReferences}
+              onFindMatch={() => openWorkspace("match")}
+            />
+          </FlatTableCell>
+        ) : null
       ) : (
         <>
-          <FlatTableCell>
+          <FlatTableCell
+            data-role={hiddenColumns.has("contact")
+              ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+              : undefined}
+          >
             <FilterableSelect
               aria-label={`Contact for ${transaction.description}`}
               size="small"
@@ -436,7 +471,11 @@ export default function BankTransactionEditorRow({
               ))}
             </FilterableSelect>
           </FlatTableCell>
-          <FlatTableCell>
+          <FlatTableCell
+            data-role={hiddenColumns.has("category")
+              ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+              : undefined}
+          >
             <div className="bank-transaction-row__ai-select">
               {categorySource === "user" ? (
                 <span
@@ -523,7 +562,11 @@ export default function BankTransactionEditorRow({
               </FilterableSelect>
             </div>
           </FlatTableCell>
-          <FlatTableCell>
+          <FlatTableCell
+            data-role={hiddenColumns.has("vatRate")
+              ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+              : undefined}
+          >
             <FilterableSelect
               aria-label={`VAT rate for ${transaction.description}`}
               size="small"
@@ -626,7 +669,7 @@ export default function BankTransactionEditorRow({
       </FlatTableRow>
       {(categoryChange || isDescribeFollowUpOpen) && mode !== "match" ? (
         <FlatTableRow data-role="category-change-follow-up">
-          <FlatTableCell colspan={PENDING_TABLE_COLUMN_COUNT}>
+          <FlatTableCell colspan={pendingTableColumnCount}>
             <div
               className={isCategoryFollowUpClosing
                 ? "bank-transaction-row__category-collapse bank-transaction-row__category-collapse--closing"

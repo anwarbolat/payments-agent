@@ -23,6 +23,7 @@ type CanvasPanelHeaderProps = {
   showDownload?: boolean;
   downloadLabel?: string;
   onDownload?: () => void;
+  downloadPlacement?: "before-expand" | "after-expand";
   /** Slot for contextual actions (e.g. Listen on business health canvas) */
   extraActions?: ReactNode;
 };
@@ -38,8 +39,22 @@ export function CanvasPanelHeader({
   showDownload = false,
   downloadLabel = "Download",
   onDownload,
+  downloadPlacement = "before-expand",
   extraActions,
 }: CanvasPanelHeaderProps) {
+  const downloadAction = showDownload && onDownload ? (
+    <ButtonNext
+      variant="default"
+      variantType="subtle"
+      size="small"
+      onClick={onDownload}
+      aria-label={downloadLabel}
+    >
+      Download
+      <ShellIcon icon={IconDownload} size={CANVAS_ACTION_ICON_SIZE} />
+    </ButtonNext>
+  ) : null;
+
   return (
     <div className="sage-copilot-invoice-canvas__header">
       <Box
@@ -62,18 +77,7 @@ export function CanvasPanelHeader({
         {!isMobile ? (
           <Box display="flex" gap="4px">
             {extraActions}
-            {showDownload && onDownload ? (
-              <ButtonNext
-                variant="default"
-                variantType="subtle"
-                size="small"
-                onClick={onDownload}
-                aria-label={downloadLabel}
-              >
-                Download
-                <ShellIcon icon={IconDownload} size={CANVAS_ACTION_ICON_SIZE} />
-              </ButtonNext>
-            ) : null}
+            {downloadPlacement === "before-expand" ? downloadAction : null}
             {isFullScreen ? (
               <ButtonNext
                 variant="default"
@@ -95,6 +99,7 @@ export function CanvasPanelHeader({
                 <ShellIcon icon={IconArrowsMaximize} size={CANVAS_ACTION_ICON_SIZE} />
               </ButtonNext>
             )}
+            {downloadPlacement === "after-expand" ? downloadAction : null}
             <ButtonNext
               variant="default"
               variantType="subtle"

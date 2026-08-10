@@ -829,31 +829,35 @@ function buildBankReviewPendingSteps(): CopilotWorkflowStep[] {
       matchUserMessage: (text: string) => index === 0
         ? matchesBankReviewReply(text, ["start", "review", "work through", "them"])
         : matchesBankReviewReply(text, ["post", "suggestion", "category", "another", "use"]),
-      buildAssistantMessage: (userText: string) => ({
-        content: [
-          ...(previousItem
-            ? [
-                !shouldPostBankReviewTransaction(userText)
-                  ? `I've left ${previousItem.merchantName} open so you can choose another category in Banking.`
-                  : `Posted: ${previousItem.merchantName} to ${previousItem.categorySuggestion}.`,
-                "",
-              ]
-            : []),
-          `${index + 1} of ${BANK_REVIEW_PENDING_COUNT}: ${item.merchantName}, ${item.amount}.`,
-          "",
-          `Suggested category: ${item.categorySuggestion}`,
-          item.rationale,
-          "",
-          "Post this suggestion, or keep the transaction open to choose another category in Banking.",
-        ].join("\n"),
-        speaker: COPILOT_SPEAKER,
-        cardTitle: `${item.merchantName} — ${item.categorySuggestion}`,
-        cardTimestamp: formatTodayTime(7, 41 + index),
-        canvasTitle: `Review ${item.merchantName}`,
-        bankReview: item.canvas,
-        workflowId: "bank-transactions-review" as const,
-        workflowStepId: item.stepId,
-      }),
+      buildAssistantMessage: (userText: string) => {
+        const reviewTitle = `${item.merchantName} - ${item.categorySuggestion}`;
+
+        return {
+          content: [
+            ...(previousItem
+              ? [
+                  !shouldPostBankReviewTransaction(userText)
+                    ? `I've left ${previousItem.merchantName} open so you can choose another category in Banking.`
+                    : `Posted: ${previousItem.merchantName} to ${previousItem.categorySuggestion}.`,
+                  "",
+                ]
+              : []),
+            `${index + 1} of ${BANK_REVIEW_PENDING_COUNT}: ${item.merchantName}, ${item.amount}.`,
+            "",
+            `Suggested category: ${item.categorySuggestion}`,
+            item.rationale,
+            "",
+            "Post this suggestion, or keep the transaction open to choose another category in Banking.",
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          cardTitle: reviewTitle,
+          cardTimestamp: formatTodayTime(7, 41 + index),
+          canvasTitle: reviewTitle,
+          bankReview: item.canvas,
+          workflowId: "bank-transactions-review" as const,
+          workflowStepId: item.stepId,
+        };
+      },
     };
   });
 
@@ -1121,23 +1125,27 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
         id: "bank-review-summary",
         // Canvas stays shut so the preview card's Open button is the "view them" action
         opensCanvas: false,
-        buildAssistantMessage: () => ({
-          content: [
-            `I processed ${BANK_REVIEW_AUTO_PROCESSED_COUNT} transactions for you automatically this month — ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT} out and ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN} in, all coded and matched without needing you.`,
-            "",
-            `${BANK_REVIEW_PENDING_COUNT} still need your review. I've prepared a category suggestion for each — shall we work through them?`,
-          ].join("\n"),
-          cardTitle: `${BANK_REVIEW_AUTO_PROCESSED_COUNT} transactions processed automatically`,
-          cardTimestamp: formatTodayTime(7, 40),
-          canvasTitle: "Transactions processed automatically",
-          bankReview: {
+    buildAssistantMessage: () => {
+      const processedTitle = `${BANK_REVIEW_AUTO_PROCESSED_COUNT} transactions processed automatically`;
+
+      return {
+        content: [
+          `I processed ${BANK_REVIEW_AUTO_PROCESSED_COUNT} transactions for you automatically this month: ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT} out and ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN} in. Everything was coded and matched without needing you.`,
+          "",
+          `${BANK_REVIEW_PENDING_COUNT} still need your review. I've prepared a category suggestion for each. Shall we work through them?`,
+        ].join("\n"),
+        cardTitle: processedTitle,
+        cardTimestamp: formatTodayTime(7, 40),
+        canvasTitle: processedTitle,
+        bankReview: {
             summary: `Every line below was coded and matched without your input, between ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT} of spend and ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN} of takings.`,
             usePostedTransactions: true,
             transactionsCaption: "Processed this month",
-          },
-          workflowId: "bank-transactions-review",
-          workflowStepId: "bank-review-summary",
-        }),
+        },
+        workflowId: "bank-transactions-review",
+        workflowStepId: "bank-review-summary",
+      };
+    },
       },
       ...buildBankReviewPendingSteps(),
     ],

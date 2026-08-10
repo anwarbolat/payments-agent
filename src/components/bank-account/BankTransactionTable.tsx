@@ -34,6 +34,11 @@ import ShellIcon from "../product-shell/ShellIcon";
 import BankTransactionEditorRow from "./BankTransactionEditorRow";
 import BankTransactionPostedRow from "./BankTransactionPostedRow";
 import MerchantIdentity from "./MerchantIdentity";
+import {
+  EMPTY_HIDDEN_BANK_TRANSACTION_COLUMNS,
+  HIDDEN_BANK_TRANSACTION_COLUMN_ROLE,
+  type BankTransactionColumnId,
+} from "./bankTransactionColumns";
 
 const PAGE_SIZE = 10;
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100].map((size) => ({
@@ -58,6 +63,8 @@ type BankTransactionTableProps = {
   searchQuery?: string;
   /** Applied date, direction, absolute amount, and status filters. */
   filters: BankTransactionFilters;
+  /** Optional data columns hidden by the table settings control. */
+  hiddenColumns?: ReadonlySet<BankTransactionColumnId>;
   /** Optional controlled selection for Posted rows, used by contextual canvases. */
   selectedTransactionIds?: ReadonlySet<string>;
   onTransactionSelectionChange?: (
@@ -78,6 +85,7 @@ type SortableHeaderProps = {
   align?: "left" | "right";
   /** Letter sorts use A–Z icons; amount/date use number icons. */
   sortKind?: "letters" | "numbers";
+  hidden?: boolean;
   onSort: (column: SortColumn) => void;
 };
 
@@ -179,13 +187,17 @@ function SortableHeader({
   direction,
   align = "left",
   sortKind = "letters",
+  hidden = false,
   onSort,
 }: SortableHeaderProps) {
   const isActive = activeColumn === column;
   const stateLabel = sortStateLabel(column, activeColumn, direction, sortKind);
 
   return (
-    <FlatTableHeader align={align}>
+    <FlatTableHeader
+      align={align}
+      data-role={hidden ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE : undefined}
+    >
       <button
         type="button"
         className={align === "right"
@@ -258,6 +270,7 @@ export default function BankTransactionTable({
   onTransactionUndone,
   searchQuery = "",
   filters,
+  hiddenColumns = EMPTY_HIDDEN_BANK_TRANSACTION_COLUMNS,
   selectedTransactionIds,
   onTransactionSelectionChange,
   onVisibleTransactionSelectionChange,
@@ -419,6 +432,7 @@ export default function BankTransactionTable({
                     direction={sortDirection}
                     align="right"
                     sortKind="numbers"
+                    hidden={hiddenColumns.has("amount")}
                     onSort={handleSort}
                   />
                   <SortableHeader
@@ -427,16 +441,25 @@ export default function BankTransactionTable({
                     activeColumn={sortColumn}
                     direction={sortDirection}
                     sortKind="numbers"
+                    hidden={hiddenColumns.has("date")}
                     onSort={handleSort}
                   />
                   {usesWorkflowColumns ? (
                     <>
-                      <FlatTableHeader align="left">Match or Create</FlatTableHeader>
+                      <FlatTableHeader
+                        align="left"
+                        data-role={hiddenColumns.has("matchOrCreate")
+                          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+                          : undefined}
+                      >
+                        Match or Create
+                      </FlatTableHeader>
                       <SortableHeader
                         label="Contact"
                         column="contact"
                         activeColumn={sortColumn}
                         direction={sortDirection}
+                        hidden={hiddenColumns.has("contact")}
                         onSort={handleSort}
                       />
                       <SortableHeader
@@ -444,9 +467,17 @@ export default function BankTransactionTable({
                         column="category"
                         activeColumn={sortColumn}
                         direction={sortDirection}
+                        hidden={hiddenColumns.has("category")}
                         onSort={handleSort}
                       />
-                      <FlatTableHeader align="left">VAT rate</FlatTableHeader>
+                      <FlatTableHeader
+                        align="left"
+                        data-role={hiddenColumns.has("vatRate")
+                          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+                          : undefined}
+                      >
+                        VAT rate
+                      </FlatTableHeader>
                       <FlatTableHeader
                         align="right"
                         data-role="bank-transaction-action-column-header"
@@ -461,6 +492,7 @@ export default function BankTransactionTable({
                         column="status"
                         activeColumn={sortColumn}
                         direction={sortDirection}
+                        hidden={hiddenColumns.has("status")}
                         onSort={handleSort}
                       />
                       <SortableHeader
@@ -468,6 +500,7 @@ export default function BankTransactionTable({
                         column="category"
                         activeColumn={sortColumn}
                         direction={sortDirection}
+                        hidden={hiddenColumns.has("category")}
                         onSort={handleSort}
                       />
                     </>
@@ -487,6 +520,7 @@ export default function BankTransactionTable({
                       return next;
                     })}
                     onPosted={(updates) => onTransactionPosted(transaction.id, updates)}
+                    hiddenColumns={hiddenColumns}
                   />
                 ) : activeTab === "posted" ? (
                   <BankTransactionPostedRow
@@ -497,20 +531,42 @@ export default function BankTransactionTable({
                     onSelectedChange={postedSelectionEnabled
                       ? (selected) => onTransactionSelectionChange(transaction, selected)
                       : undefined}
+                    hiddenColumns={hiddenColumns}
                   />
                 ) : (
                   <FlatTableRow key={transaction.id}>
                     <FlatTableCell><MerchantIdentity transaction={transaction} /></FlatTableCell>
-                    <FlatTableCell align="right">
+                    <FlatTableCell
+                      align="right"
+                      data-role={hiddenColumns.has("amount")
+                        ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+                        : undefined}
+                    >
                       <span className="bank-transaction-row__amount">
                         {formatBankAmount(transaction.amount)}
                       </span>
                     </FlatTableCell>
-                    <FlatTableCell>
+                    <FlatTableCell
+                      data-role={hiddenColumns.has("date")
+                        ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+                        : undefined}
+                    >
                       <span className="bank-transaction-row__date">{transaction.date}</span>
                     </FlatTableCell>
-                    <FlatTableCell><TransactionStatus transaction={transaction} /></FlatTableCell>
-                    <FlatTableCell>{getBankTransactionDisplayCategory(transaction)}</FlatTableCell>
+                    <FlatTableCell
+                      data-role={hiddenColumns.has("status")
+                        ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+                        : undefined}
+                    >
+                      <TransactionStatus transaction={transaction} />
+                    </FlatTableCell>
+                    <FlatTableCell
+                      data-role={hiddenColumns.has("category")
+                        ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+                        : undefined}
+                    >
+                      {getBankTransactionDisplayCategory(transaction)}
+                    </FlatTableCell>
                   </FlatTableRow>
                 ))}
               </FlatTableBody>

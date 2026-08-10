@@ -10,6 +10,11 @@ import {
   type BankTransactionProcessingMode,
 } from "../../data/bankAccountsData";
 import MerchantIdentity from "./MerchantIdentity";
+import {
+  EMPTY_HIDDEN_BANK_TRANSACTION_COLUMNS,
+  HIDDEN_BANK_TRANSACTION_COLUMN_ROLE,
+  type BankTransactionColumnId,
+} from "./bankTransactionColumns";
 
 type BankTransactionPostedRowProps = {
   transaction: BankAccountTransaction;
@@ -19,6 +24,7 @@ type BankTransactionPostedRowProps = {
   /** Controlled selection is opt-in so the main Posted feed stays read-only. */
   selected?: boolean;
   onSelectedChange?: (selected: boolean) => void;
+  hiddenColumns?: ReadonlySet<BankTransactionColumnId>;
 };
 
 const PROCESSING_MODE_LABELS: Record<BankTransactionProcessingMode, string> = {
@@ -33,6 +39,7 @@ export default function BankTransactionPostedRow({
   showAction = true,
   selected = false,
   onSelectedChange,
+  hiddenColumns = EMPTY_HIDDEN_BANK_TRANSACTION_COLUMNS,
 }: BankTransactionPostedRowProps) {
   const processingMode = transaction.defaultProcessingMode
     ?? (transaction.matchingStatus === "Full match" ? "match" : "create");
@@ -50,7 +57,12 @@ export default function BankTransactionPostedRow({
       <FlatTableCell id={`bank-transaction-${transaction.id}-label`}>
         <MerchantIdentity transaction={transaction} />
       </FlatTableCell>
-      <FlatTableCell align="right">
+      <FlatTableCell
+        align="right"
+        data-role={hiddenColumns.has("amount")
+          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+          : undefined}
+      >
         <span className={transaction.amount > 0
           ? "bank-transaction-row__amount bank-transaction-row__amount--credit"
           : "bank-transaction-row__amount"}
@@ -58,25 +70,45 @@ export default function BankTransactionPostedRow({
           {formatBankAmount(transaction.amount)}
         </span>
       </FlatTableCell>
-      <FlatTableCell>
+      <FlatTableCell
+        data-role={hiddenColumns.has("date")
+          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+          : undefined}
+      >
         <span className="bank-transaction-row__date">{transaction.date}</span>
       </FlatTableCell>
-      <FlatTableCell>
+      <FlatTableCell
+        data-role={hiddenColumns.has("matchOrCreate")
+          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+          : undefined}
+      >
         <span className="bank-transaction-row__readonly-value">
           {PROCESSING_MODE_LABELS[processingMode]}
         </span>
       </FlatTableCell>
-      <FlatTableCell>
+      <FlatTableCell
+        data-role={hiddenColumns.has("contact")
+          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+          : undefined}
+      >
         <span className="bank-transaction-row__readonly-value">
           {transaction.contact ?? "Not assigned"}
         </span>
       </FlatTableCell>
-      <FlatTableCell>
+      <FlatTableCell
+        data-role={hiddenColumns.has("category")
+          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+          : undefined}
+      >
         <span className="bank-transaction-row__readonly-value">
           {transaction.category ?? "Uncategorised"}
         </span>
       </FlatTableCell>
-      <FlatTableCell>
+      <FlatTableCell
+        data-role={hiddenColumns.has("vatRate")
+          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+          : undefined}
+      >
         <span className="bank-transaction-row__readonly-value">
           {transaction.vatRate ?? "Not set"}
         </span>

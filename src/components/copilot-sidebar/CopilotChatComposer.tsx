@@ -4,7 +4,6 @@ import {
   useCallback,
   useState,
   useEffect,
-  type FocusEvent,
   type KeyboardEvent,
 } from "react";
 import Box from "carbon-react/lib/components/box";
@@ -203,7 +202,7 @@ export function CopilotChatComposer({
     };
   }, [focusAtEndRequest]);
 
-  const handleTextareaFocus = useCallback((_event: FocusEvent<HTMLInputElement>) => {
+  const handleTextareaFocus = useCallback(() => {
     if (!caretAtEndAfterFocusRef.current) return;
 
     const el = textareaRef.current;
@@ -391,7 +390,9 @@ export function CopilotChatComposer({
     </div>
   );
 
-  const showMultilineLayout = isMultilineLayout || inlineMultilineActions;
+  // Context cards use the same hierarchy as workflow context in Ask Copilot:
+  // card first, message field beneath it, then actions in the footer.
+  const showMultilineLayout = isMultilineLayout || inlineMultilineActions || pillsAsCards;
   const showActionsInInputRow = !showMultilineLayout || inlineMultilineActions;
   const showActionsFooter = showMultilineLayout && !inlineMultilineActions;
 

@@ -45,6 +45,8 @@ export type BankReviewFact = {
 /** The single transaction (or expected transaction) a question is about */
 export type BankReviewFocus = {
   title: string;
+  /** Source transaction supplies the same merchant logo used in Banking. */
+  transaction?: BankAccountTransaction;
   /** Signed, formatted GBP — right-aligned in the card */
   amount: string;
   /** Date and account line under the title */
@@ -242,8 +244,9 @@ export const BANK_REVIEW_PENDING_ITEMS: BankReviewPendingItem[] =
         summary: "Review Copilot's category suggestion before this transaction is posted.",
         focus: {
           title: transaction.merchantName,
+          transaction,
           amount: formatBankAmount(transaction.amount),
-          meta: `${transaction.date} · ${transaction.sourceAccountName ?? BANK_REVIEW_ACCOUNT}`,
+          meta: `${transaction.date} · ${transaction.description} · ${transaction.sourceAccountName ?? BANK_REVIEW_ACCOUNT}`,
           status: "Suggestion ready",
           statusTone: "neutral",
           facts: [

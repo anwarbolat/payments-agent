@@ -532,8 +532,9 @@
 }
 
 .ask-sage .sage-copilot-invoice-canvas__header {
-  padding: var(--global-space-comp-l, 16px) 0;
-  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  padding: var(--global-space-layout-xs, 24px) 0 0;
+  border-bottom: 0;
+  background-color: var(--colorsUtilityYang100, #ffffff);
 }
 
 .ask-sage .sage-copilot-canvas__header-row {
@@ -621,12 +622,13 @@ html:has(.product-shell__main--ask-sage) body {
 
 @container invoice-canvas (max-width: 640px) {
   /* Container is the panel — only descendants can be styled by @container rules */
-  .ask-sage .sage-copilot-invoice-canvas__header {
+  .ask-sage .sage-copilot-invoice-canvas__header,
+  .ask-sage .sage-copilot-invoice-canvas__body {
     --invoice-canvas-pad-x: var(--global-space-comp-l, 16px);
   }
 
   .ask-sage .sage-copilot-canvas__header-row {
-    padding-inline: var(--global-space-comp-l, 16px);
+    padding-inline: var(--invoice-canvas-pad-x);
   }
 }
 
@@ -641,10 +643,6 @@ html:has(.product-shell__main--ask-sage) body {
 .ask-sage
   .sage-copilot-invoice-canvas__panel[data-mobile="false"][data-fullscreen="false"][data-chat-position="right"] {
   border-left-color: var(--colorsUtilityMajor050);
-}
-
-.ask-sage .sage-copilot-invoice-canvas__header {
-  border-bottom-color: var(--colorsUtilityMajor050);
 }
 
 .ask-sage .sage-copilot-getting-started-canvas__panel {

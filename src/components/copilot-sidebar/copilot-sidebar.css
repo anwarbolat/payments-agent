@@ -201,10 +201,25 @@
   overflow: visible !important;
 }
 
-/* Dark variant header background */
-.sage-copilot-canvas [data-component="flat-table"] [data-component="flat-table-header"] {
-  background-color: var(--colorsUtilityMajor400) !important;
-  color: var(--colorsUtilityYang100) !important;
+/* Shared canvas table header — matches the banking table treatment */
+.sage-copilot-canvas [data-component="flat-table"] thead th {
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100) !important;
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100) !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  background-color: var(--colorsUtilityMajor010) !important;
+  color: var(--colorsUtilityYin090) !important;
+}
+
+.sage-copilot-canvas [data-component="flat-table"] thead th:first-child {
+  border-left: var(--borderWidth100) solid var(--colorsUtilityMajor100) !important;
+  border-top-left-radius: var(--borderRadius100);
+  box-shadow: none !important;
+}
+
+.sage-copilot-canvas [data-component="flat-table"] thead th:last-child {
+  border-right: var(--borderWidth100) solid var(--colorsUtilityMajor100) !important;
+  border-top-right-radius: var(--borderRadius100);
 }
 
 /* Welcome prompts: ButtonNext secondary — layout only; colours/focus from Carbon + TokensWrapper */
@@ -556,15 +571,14 @@
   border: 0;
 }
 
-.sage-copilot-canvas [data-element="flat-table-checkbox-header"] {
-  background-color: var(--colorsUtilityMajor400) !important;
-}
-
 /* Data canvas — align table chrome with invoice document canvas */
 .sage-copilot-data-canvas__content {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 0;
   padding: var(--global-space-layout-xs, 24px);
   box-sizing: border-box;
@@ -572,16 +586,34 @@
 
 .sage-copilot-data-canvas__table-block {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
 }
 
 .sage-copilot-data-canvas__table-block [data-component="flat-table"] {
   width: 100%;
 }
 
-.sage-copilot-data-canvas__table-block [data-component="flat-table"] [data-component="flat-table-header"],
-.sage-copilot-data-canvas__table-block [data-element="flat-table-checkbox-header"] {
-  background-color: var(--colorsComponentsLeftnavWinterStandardBackgroundChild) !important;
-  color: var(--colorsComponentsLeftnavWinterStandardContent) !important;
+.sage-copilot-data-canvas__table-block [data-component="flat-table"] table {
+  width: max-content;
+  min-width: 100%;
+}
+
+.sage-copilot-data-canvas__pager {
+  width: 100%;
+  margin-top: var(--spacing200);
+}
+
+.sage-copilot-data-canvas__pager [data-component="pager"] {
+  width: 100%;
+  border: 0;
+  background: none;
+}
+
+.sage-copilot-data-canvas__pager [data-role="input-container"] {
+  border-color: var(--colorsUtilityMajor100) !important;
 }
 
 .sage-copilot-data-canvas__table-block [data-component="flat-table"] th:nth-child(5),
@@ -1096,6 +1128,13 @@
   overflow: hidden;
 }
 
+.sage-copilot-chat-composer--context-cards.sage-copilot-chat-composer--multiline:not(
+    .sage-copilot-chat-composer--multiline-inline-actions
+  )
+  .sage-copilot-chat-composer__input-section {
+  padding-inline-start: var(--spacing200);
+}
+
 .sage-copilot-chat-composer--landing.sage-copilot-chat-composer--multiline
   .sage-copilot-chat-composer__field
   textarea {
@@ -1582,6 +1621,7 @@ body.sage-copilot-canvas-resizing * {
   padding-left: var(--spacing050, 4px) !important;
   padding-right: var(--spacing050, 4px) !important;
   border-radius: var(--borderRadius050, 4px) !important;
+  border-width: var(--borderWidth100) !important;
   background-color: var(--container-standard-bg-alt, #f4f5f6) !important;
   border-color: var(--colorsUtilityMajor100) !important;
   color: var(--colorsUtilityYin065, rgba(0, 0, 0, 0.65)) !important;
@@ -1806,16 +1846,6 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-invoice-document__lines-block [data-component="flat-table"] table {
   table-layout: fixed;
   width: 100%;
-}
-
-.sage-copilot-invoice-document__lines-block [data-component="flat-table"] thead [data-component="flat-table-header"] {
-  border-left: none !important;
-  border-right: none !important;
-}
-
-.sage-copilot-invoice-document__lines-block [data-component="flat-table"] [data-component="flat-table-header"] {
-  background-color: var(--colorsComponentsLeftnavWinterStandardBackgroundChild) !important;
-  color: var(--colorsComponentsLeftnavWinterStandardContent) !important;
 }
 
 .sage-copilot-invoice-document__lines-block [data-component="flat-table"] th:nth-child(2),
@@ -2664,12 +2694,6 @@ body.sage-copilot-canvas-resizing * {
   overflow-x: auto;
 }
 
-/* Match the invoice list table head styling */
-.sage-copilot-health__table [data-component="flat-table"] [data-component="flat-table-header"] {
-  background-color: var(--colorsComponentsLeftnavWinterStandardBackgroundChild) !important;
-  color: var(--colorsComponentsLeftnavWinterStandardContent) !important;
-}
-
 .sage-copilot-health__table [data-component="flat-table"] td:nth-child(3),
 .sage-copilot-health__table [data-component="flat-table"] td:nth-child(4),
 .sage-copilot-health__table [data-component="flat-table"] th:nth-child(3),
@@ -3021,7 +3045,7 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-bank-review__hero {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--global-space-layout-m, 40px);
   flex-shrink: 0;
 }
@@ -3032,6 +3056,30 @@ body.sage-copilot-canvas-resizing * {
   gap: var(--global-space-comp-xs, 4px);
   min-width: 0;
   flex: 1 1 0;
+}
+
+.sage-copilot-bank-review__hero-main .bank-merchant {
+  align-items: center;
+  gap: var(--spacing150);
+}
+
+.sage-copilot-bank-review__hero-main .bank-merchant__logo {
+  flex-basis: var(--spacing600);
+  width: var(--spacing600);
+  height: var(--spacing600);
+}
+
+.sage-copilot-bank-review__hero-main .bank-merchant__name {
+  margin: 0;
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  font: var(--global-font-static-heading-l);
+  font-weight: var(--fontWeights600);
+}
+
+.sage-copilot-bank-review__hero-main .bank-merchant__type {
+  margin-top: var(--spacing050);
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-m);
 }
 
 .sage-copilot-bank-review__title,
@@ -3050,31 +3098,32 @@ body.sage-copilot-canvas-resizing * {
   font: var(--global-font-static-comp-regular-s);
 }
 
-.sage-copilot-bank-review__amount-block {
+.sage-copilot-bank-review__amount-block.bank-match-dialog__transaction-amount {
   display: flex;
+  min-width: calc(var(--spacing800) * 2);
   flex-direction: column;
   align-items: flex-end;
-  gap: var(--global-space-comp-xs, 4px);
+  gap: var(--spacing050);
   flex: 0 0 auto;
   text-align: right;
 }
 
-.sage-copilot-bank-review__amount-label,
-.sage-copilot-bank-review__amount-label[data-component="typography"] {
-  margin: 0 !important;
-  font: var(--global-font-static-comp-medium-s) !important;
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
+.sage-copilot-bank-review__direction {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing100);
+  color: var(--colorsUtilityYin055);
+  font: var(--global-font-static-body-s);
 }
 
 .sage-copilot-bank-review__amount {
   margin: 0;
-  font: var(--global-font-static-section-heading-m);
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  color: var(--colorsUtilityYin100);
+  font: var(--global-font-static-heading-l);
+  font-size: var(--fontSizes500);
   font-variant-numeric: tabular-nums;
-}
-
-.sage-copilot-bank-review__amount-block [data-role="bank-review-focus-status"][data-component="pill"] {
-  margin-top: var(--global-space-comp-xs, 4px);
 }
 
 .sage-copilot-bank-review__info {
@@ -3165,6 +3214,13 @@ body.sage-copilot-canvas-resizing * {
   max-width: 100%;
 }
 
+/* The shared canvas header owns the top stroke; suppress Banking's wrapper stroke. */
+.sage-copilot-canvas
+  .sage-copilot-bank-review__lines.bank-accounts-page--v1
+  .bank-transactions__table:not(.bank-split-workspace__table) {
+  border-top: 0 !important;
+}
+
 .sage-copilot-bank-review__table-block,
 .sage-copilot-bank-review__table-block [data-component="flat-table"] {
   width: 100%;
@@ -3173,12 +3229,6 @@ body.sage-copilot-canvas-resizing * {
 /* Close the table with a clear bottom stroke */
 .sage-copilot-bank-review__table-block {
   border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor150, #ccd6db);
-}
-
-.sage-copilot-bank-review__table-block [data-component="flat-table"] [data-component="flat-table-header"],
-.sage-copilot-bank-review__table-block [data-element="flat-table-checkbox-header"] {
-  background-color: var(--colorsComponentsLeftnavWinterStandardBackgroundChild) !important;
-  color: var(--colorsComponentsLeftnavWinterStandardContent) !important;
 }
 
 .sage-copilot-bank-review__table-block [data-component="flat-table"] th,
