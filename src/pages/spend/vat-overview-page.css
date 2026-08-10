@@ -227,6 +227,7 @@ a.vat-obligation-card__title:hover {
 .vat-obligation-card__amount-group strong {
   color: var(--colorsUtilityYin090);
   font-size: var(--fontSizes400);
+  font-weight: var(--fontWeights500);
   font-variant-numeric: tabular-nums;
   line-height: var(--lineHeights400);
 }

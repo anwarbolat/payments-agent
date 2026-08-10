@@ -7,6 +7,9 @@ import { Link, useNavigate } from "react-router-dom";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import TaxYearForecast from "../../components/tax-year-forecast/TaxYearForecast";
 import ProductPageTabs from "../../components/product-tabs/ProductPageTabs";
+import VatPaymentsTable, {
+  type VatPaymentTableItem,
+} from "../../components/vat-payments/VatPaymentsTable";
 import VatAttentionCard from "./VatAttentionCard";
 import VatPageV3 from "./VatPage.v3";
 import VatReturnHeader from "./VatReturnHeader";
@@ -35,6 +38,7 @@ type VatReturnSummary = {
   periodEnd: Date;
   amount: string;
   completion: number;
+  showCompletion?: boolean;
   actionVariant?: "primary" | "secondary";
   href?: string;
   submittedDate?: Date;
@@ -112,6 +116,13 @@ const COMPLETED_RETURNS: readonly VatReturnSummary[] = [
   },
 ];
 
+const PAID_RETURNS: readonly VatPaymentTableItem[] = COMPLETED_RETURNS.flatMap(
+  ({ period, periodEnd, amount, submittedDate, paidDate }) =>
+    submittedDate && paidDate
+      ? [{ period, periodEnd, amount, submittedDate, paidDate }]
+      : [],
+);
+
 function getSubmissionDueDate(periodEnd: Date) {
   return new Date(periodEnd.getFullYear(), periodEnd.getMonth() + 2, 7);
 }
@@ -141,6 +152,7 @@ function VatObligationCard({
   periodEnd,
   amount,
   completion,
+  showCompletion = true,
   actionVariant = "secondary",
   href,
   submittedDate,
@@ -163,11 +175,13 @@ function VatObligationCard({
             ) : (
               <span className="vat-obligation-card__title">{period}</span>
             )}
-            <span className="vat-obligation-card__due-date">
-              {isSubmitted
-                ? `Submitted on ${longDateFormatter.format(submittedDate)}`
-                : `Due by ${longDateFormatter.format(dueDate)}`}
-            </span>
+            {!isSubmitted || showCompletion ? (
+              <span className="vat-obligation-card__due-date">
+                {isSubmitted
+                  ? `Submitted on ${longDateFormatter.format(submittedDate)}`
+                  : `Due by ${longDateFormatter.format(dueDate)}`}
+              </span>
+            ) : null}
           </div>
 
           <div className="vat-obligation-card__amount-group">
@@ -186,7 +200,11 @@ function VatObligationCard({
                 ? "Successfully submitted to HMRC"
                 : getSubmissionTiming(daysUntilDue)}
           </strong>
-          <span>{completion}% complete</span>
+          {showCompletion ? (
+            <span>{completion}% complete</span>
+          ) : submittedDate ? (
+            <span>Submitted on {longDateFormatter.format(submittedDate)}</span>
+          ) : null}
         </div>
 
         <ButtonNext
@@ -288,7 +306,7 @@ export default function VatOverviewPageV3() {
               <VatReturnHeader
                 headingId="vat-scheme-page-title"
                 headingAs="h2"
-                title="Active VAT scheme"
+                title="Current VAT scheme"
                 statusLabel={null}
                 subtitle={null}
               />
@@ -330,7 +348,11 @@ export default function VatOverviewPageV3() {
               </header>
 
               {COMPLETED_RETURNS.slice(0, 1).map((vatReturn) => (
-                <VatObligationCard key={vatReturn.period} {...vatReturn} />
+                <VatObligationCard
+                  key={vatReturn.period}
+                  {...vatReturn}
+                  showCompletion={false}
+                />
               ))}
 
               <header className="vat-overview-v3__section-header">
@@ -344,9 +366,7 @@ export default function VatOverviewPageV3() {
                 </Typography>
               </header>
 
-              {COMPLETED_RETURNS.slice(1).map((vatReturn) => (
-                <VatObligationCard key={vatReturn.period} {...vatReturn} />
-              ))}
+              <VatPaymentsTable payments={PAID_RETURNS} />
             </section>
           </div>
         </TabPanel>

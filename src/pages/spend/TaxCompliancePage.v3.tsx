@@ -126,7 +126,13 @@ function TaxOverviewRow({ item }: { item: TaxOverviewItem }) {
           <div className="tax-overview-row__title-line">
             <h3 id={`tax-overview-${item.id}`}>{item.title}</h3>
             {item.status ? (
-              <Pill pillRole="status" size="S" colorVariant="positive">
+              <Pill
+                pillRole="status"
+                size="S"
+                colorVariant="positive"
+                borderColor="var(--colorsUtilityMajor075)"
+                data-role="tax-overview-window-status"
+              >
                 {item.status}
               </Pill>
             ) : null}

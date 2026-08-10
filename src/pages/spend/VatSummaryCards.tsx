@@ -19,7 +19,7 @@ export default function VatSummaryCards({
   const isScheme = variant === "scheme";
 
   return (
-    <div className="vat-summary-grid">
+    <div className={isScheme ? "vat-summary-grid" : "vat-summary-grid vat-summary-grid--return"}>
       <section className="vat-summary" aria-labelledby={periodTitleId}>
         <Typography id={periodTitleId} variant="h2" as={headingAs} m={0}>
           {isScheme ? "Scheme" : "Current period"}

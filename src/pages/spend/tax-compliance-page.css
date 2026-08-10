@@ -228,6 +228,10 @@
   line-height: var(--lineHeights500);
 }
 
+.tax-overview-row__title-line [data-role="tax-overview-window-status"] {
+  border-width: var(--borderWidth100);
+}
+
 .tax-overview-row__summary,
 .tax-overview-row__supporting-text,
 .tax-reserve-card p,
@@ -536,7 +540,6 @@
 
 .tax-agent-activity__see-all {
   align-self: flex-start;
-  font-weight: var(--fontWeights500);
 }
 
 .tax-compliance-v3__connection-link:hover,

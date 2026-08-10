@@ -1,0 +1,171 @@
+.vat-payments {
+  width: 100%;
+  min-width: 0;
+}
+
+.vat-payments-table {
+  --vat-payment-period-width: calc(var(--spacing800) * 4);
+  --vat-payment-date-width: calc(var(--spacing800) * 2 + var(--spacing400));
+  --vat-payment-amount-width: calc(var(--spacing800) * 2 + var(--spacing200));
+  --vat-payment-action-width: calc(var(--spacing800) * 2);
+
+  width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityYang100);
+}
+
+.vat-payments-table table {
+  width: 100%;
+  min-width: calc(
+    var(--vat-payment-period-width)
+    + var(--vat-payment-date-width)
+    + var(--vat-payment-date-width)
+    + var(--vat-payment-amount-width)
+    + var(--vat-payment-action-width)
+  );
+  table-layout: fixed;
+}
+
+.vat-overview-v3 .vat-payments-table thead th {
+  border-top: 0;
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  background: var(--colorsUtilityMajor010);
+}
+
+.vat-overview-v3 .vat-payments-table thead th:first-child {
+  border-top-left-radius: var(--borderRadius100);
+  box-shadow: inset var(--borderWidth100) 0 0 var(--colorsUtilityMajor100);
+}
+
+.vat-overview-v3 .vat-payments-table thead th:last-child {
+  border-right: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-top-right-radius: var(--borderRadius100);
+}
+
+.vat-payments-table th:first-child,
+.vat-payments-table td:first-child {
+  width: var(--vat-payment-period-width);
+  min-width: var(--vat-payment-period-width);
+}
+
+.vat-payments-table th:nth-child(2),
+.vat-payments-table td:nth-child(2),
+.vat-payments-table th:nth-child(3),
+.vat-payments-table td:nth-child(3) {
+  width: var(--vat-payment-date-width);
+}
+
+.vat-payments-table th:nth-child(4),
+.vat-payments-table td:nth-child(4) {
+  width: var(--vat-payment-amount-width);
+  text-align: right;
+}
+
+.vat-payments-table th:last-child,
+.vat-payments-table td:last-child {
+  width: var(--vat-payment-action-width);
+  white-space: nowrap;
+}
+
+.vat-overview-v3 .vat-payments-table tbody tr {
+  height: var(--spacing800);
+}
+
+.vat-overview-v3 .vat-payments-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.vat-payments-table--workflow [data-role="vat-payment-action-column"],
+.vat-payments-table--workflow [data-role="vat-payment-action-column-header"] {
+  position: sticky;
+  right: 0;
+  z-index: 4;
+  box-shadow: inset var(--borderWidth100) 0 0 var(--colorsUtilityMajor025);
+}
+
+.vat-payments-table--workflow [data-role="vat-payment-action-column"] {
+  background: var(--colorsUtilityYang100);
+}
+
+.vat-payments-table--workflow [data-role="vat-payment-action-column-header"] {
+  z-index: 5;
+}
+
+.vat-payments-table__sort-header {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing050);
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.vat-payments-table__sort-header--end {
+  width: 100%;
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.vat-payments-table__sort-header:focus-visible {
+  border-radius: var(--borderRadius050);
+  outline: var(--borderWidth300) solid var(--colorsSemanticFocus500);
+  outline-offset: var(--spacing050);
+}
+
+.vat-payments-table__sort-header-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vat-payments-table__sort-header-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing300);
+  height: var(--spacing300);
+  color: var(--colorsUtilityYin055);
+}
+
+.vat-payments-table__sort-header-icon--active {
+  color: var(--colorsUtilityYin090);
+}
+
+.vat-payments-table__period {
+  color: var(--colorsUtilityYin090);
+  font-weight: var(--fontWeights400);
+}
+
+.vat-payments-table__date,
+.vat-payments-table__amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vat-payments-table__amount {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font-weight: var(--fontWeights500);
+  text-align: right;
+}
+
+.vat-payments-table__action {
+  min-height: auto;
+  padding-block: var(--spacing050);
+  padding-inline: var(--spacing150);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadius400);
+  white-space: nowrap;
+}

@@ -59,6 +59,8 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-08-10 — VAT Payments now presents previous HMRC payments in the Banking page's sortable Carbon table treatment, while the latest submitted return remains a summary card.
+
 - 2026-08-07 — VAT Scheme now explores an active-scheme header, full-width three-card summary, and Copilot recommendation to compare a potentially lower-cost scheme.
 
 - 2026-08-07 — VAT Schedule now includes an interactive tax-year forecast, adapting the `ai-accounting` bank-summary component's two-column insight and area-chart treatment to VAT history and forecast data.

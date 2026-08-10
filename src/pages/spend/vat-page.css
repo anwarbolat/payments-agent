@@ -132,7 +132,8 @@
 
 .vat-summary :is(h2, h3)[data-component="typography"] {
   color: var(--colorsUtilityYin065) !important;
-  font-size: var(--fontSizes300) !important;
+  font-size: var(--fontSizes100) !important;
+  font-weight: var(--fontWeights400) !important;
   line-height: var(--lineHeights400) !important;
 }
 
@@ -149,6 +150,7 @@
 .vat-summary__amount[data-component="typography"] {
   color: var(--colorsUtilityYin090) !important;
   font-size: var(--fontSizes600) !important;
+  font-weight: var(--fontWeights500) !important;
   line-height: var(--lineHeights400) !important;
 }
 
