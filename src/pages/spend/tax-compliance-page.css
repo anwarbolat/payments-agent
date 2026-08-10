@@ -460,8 +460,8 @@
   border-radius: var(--borderRadius200);
 }
 
-/* Visual experiment: remove the modifier class to restore the original card shell. */
 .tax-agent-activity--uncontained {
+  padding: 0;
   border: 0;
   background: transparent;
 }
