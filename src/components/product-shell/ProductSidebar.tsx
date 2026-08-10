@@ -148,15 +148,10 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
 
       <div className="product-shell-sidebar__nav">
         {PRODUCT_SHELL_NAV_GROUPS.map((group) => {
-          // Tax is an independent V3 exploration and should not leak into V1/V2.
-          const versionItems =
-            feedVersion === "v3"
-              ? group.items.filter((item) => item.id !== "vat")
-              : group.items.filter((item) => item.id !== "tax-compliance");
           // V2/V3 feeds use one primary overview destination, so hide Insights and Pulse.
           const overviewItems = useHomeNavigation
-            ? versionItems.filter((item) => item.id !== "insights" && item.id !== "pulse")
-            : versionItems;
+            ? group.items.filter((item) => item.id !== "insights" && item.id !== "pulse")
+            : group.items;
           const items =
             feedVersion === "v3" && group.id === "overview"
               ? [V3_HOME_NAV_ITEM, ...overviewItems]

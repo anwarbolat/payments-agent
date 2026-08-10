@@ -42,7 +42,7 @@ Inspired by QuickBooks Online’s familiar hubs, adapted for Sage:
 | Sales | Customers, Invoices | Money in |
 | Expenses | Expenses, Bills, Suppliers | Money out |
 | Payroll | Employees, Pay runs, Leave, Pensions | People & pay |
-| Reports | Reporting, VAT, Taxes | Performance & tax compliance |
+| Reports | Reporting, Taxes | Performance & tax compliance |
 
 Every sidebar area has at least one destination. Overview shortcuts (Business feed, Insights, Pulse) sit without a group heading; other areas keep a labelled group.
 
@@ -62,6 +62,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-08-10 — Made the shared Taxes navigation, overview, VAT Returns child, and placeholder Income Tax/CIS child routes available in Business Feed V1, V2, and V3.
 - 2026-08-07 — Switched the pending bookkeeping paths so Canny Cakes opens as a matched customer receipt, while IKEA opens in Create with an Office equipment suggestion.
 
 - 2026-08-07 — Renamed the Category helper to “Suggest a category” across bank and split transactions. The coaching prompt now asks “What was this transaction for?”, the CTA says “Suggest category”, and results are consistently described as Copilot suggestions.

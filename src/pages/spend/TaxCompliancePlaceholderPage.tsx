@@ -1,19 +1,6 @@
-import { Navigate } from "react-router-dom";
-import { useLocalStorage } from "uifork";
 import SpendPlaceholderPage from "./SpendPlaceholderPage";
 
-const BUSINESS_FEED_UIFORK_STORAGE_KEY = "uifork-component-BusinessFeed";
-
+/** Shared placeholder for Taxes child pages that are not yet implemented. */
 export default function TaxCompliancePlaceholderPage() {
-  const [businessFeedVersion] = useLocalStorage(
-    BUSINESS_FEED_UIFORK_STORAGE_KEY,
-    "v1",
-    true,
-  );
-
-  return businessFeedVersion === "v3" ? (
-    <SpendPlaceholderPage />
-  ) : (
-    <Navigate to="/vat" replace />
-  );
+  return <SpendPlaceholderPage />;
 }

@@ -229,12 +229,6 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
         icon: IconChartBar,
       },
       {
-        id: "vat",
-        label: "VAT",
-        path: "/vat",
-        icon: IconPercentage,
-      },
-      {
         id: "tax-compliance",
         label: "Taxes",
         path: "/tax",
