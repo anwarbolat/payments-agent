@@ -4,12 +4,11 @@ import {
   IconCircleCheckFilled,
   IconWallet,
 } from "@tabler/icons-react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import "./tax-compliance-page.css";
 
-const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 const BARCLAYS_LOGO_URL = "/bank-logos/barclays-bank.png";
 const STARLING_LOGO_URL = "/bank-logos/starling-bank.png";
 
@@ -109,27 +108,6 @@ const TAX_ACTIVITY_ITEMS: TaxActivityItem[] = [
   },
 ];
 
-function getDaysUntil(date: Date, today = new Date()) {
-  const startOfToday = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  const targetDay = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
-
-  return Math.ceil((targetDay - startOfToday) / MILLISECONDS_PER_DAY);
-}
-
-function getDueLabel(dueDate: Date) {
-  const daysUntilDue = getDaysUntil(dueDate);
-
-  if (daysUntilDue < 0) {
-    const overdueDays = Math.abs(daysUntilDue);
-    return `Overdue by ${overdueDays} ${overdueDays === 1 ? "day" : "days"}`;
-  }
-
-  if (daysUntilDue === 0) return "Due today";
-  if (daysUntilDue === 1) return "Due tomorrow";
-
-  return `Due in ${daysUntilDue} days`;
-}
-
 function TaxOverviewRow({ item }: { item: TaxOverviewItem }) {
   const navigate = useNavigate();
 
@@ -153,22 +131,14 @@ function TaxOverviewRow({ item }: { item: TaxOverviewItem }) {
               </Pill>
             ) : null}
           </div>
-          <p className="tax-overview-row__summary">
-            {item.summary}
-            {item.dueDate ? (
-              <>
-                <span aria-hidden="true"> · </span>
-                <strong className="tax-overview-row__due">{getDueLabel(item.dueDate)}</strong>
-              </>
-            ) : null}
-          </p>
+          <p className="tax-overview-row__summary">{item.summary}</p>
           <p className="tax-overview-row__supporting-text">{item.supportingText}</p>
         </div>
 
         <div className="tax-overview-row__action">
           {item.priority ? (
             <ButtonNext
-              variantType="primary"
+              variantType="secondary"
               size="medium"
               onClick={() => navigate(item.href)}
             >
@@ -186,6 +156,31 @@ function TaxOverviewRow({ item }: { item: TaxOverviewItem }) {
 }
 
 export default function TaxCompliancePageV3() {
+  const [reserveRefreshState, setReserveRefreshState] = useState<
+    "idle" | "refreshing" | "complete"
+  >("idle");
+
+  useEffect(() => {
+    if (reserveRefreshState === "idle") {
+      return undefined;
+    }
+
+    const timeoutId = window.setTimeout(
+      () => {
+        setReserveRefreshState((currentState) =>
+          currentState === "refreshing" ? "complete" : "idle",
+        );
+      },
+      reserveRefreshState === "refreshing" ? 900 : 1200,
+    );
+
+    return () => window.clearTimeout(timeoutId);
+  }, [reserveRefreshState]);
+
+  const refreshButtonLabel = reserveRefreshState === "refreshing"
+    ? "Refreshing…"
+    : "Refresh";
+
   return (
     <div className="tax-compliance-v3">
       <header className="tax-compliance-v3__header">
@@ -234,7 +229,10 @@ export default function TaxCompliancePageV3() {
               <h2 id="tax-reserve-title">Set aside for tax</h2>
             </header>
 
-            <div className="tax-reserve-card">
+            <div
+              className={`tax-reserve-card tax-reserve-card--${reserveRefreshState}`}
+              aria-busy={reserveRefreshState === "refreshing"}
+            >
               <span className="tax-reserve-card__icon" aria-hidden="true">
                 <ShellIcon icon={IconWallet} size={36} />
               </span>
@@ -246,12 +244,21 @@ export default function TaxCompliancePageV3() {
                 </div>
                 <div className="tax-reserve-card__allocation">
                   <strong>£4,120</strong>
-                  <span>Income Tax</span>
+                  <span>Income tax</span>
                 </div>
               </div>
 
               <div className="tax-reserve-card__total">
                 <p><strong>£19,590</strong> <span>reserved</span></p>
+                <button
+                  type="button"
+                  className="tax-reserve-card__refresh"
+                  data-state={reserveRefreshState}
+                  disabled={reserveRefreshState !== "idle"}
+                  onClick={() => setReserveRefreshState("refreshing")}
+                >
+                  {refreshButtonLabel}
+                </button>
               </div>
 
               <div
@@ -277,14 +284,20 @@ export default function TaxCompliancePageV3() {
                 <div className="tax-reserve-card__account-details">
                   <strong>2 accounts</strong>
                   <span className="tax-reserve-card__updated">
-                    Last updated: Just now
-                    <button type="button">Refresh</button>
+                    {reserveRefreshState === "refreshing" ? "Updating…" : "Updated: Just now"}
                   </span>
                 </div>
                 <ButtonNext variantType="tertiary" size="small">
                   Manage
                 </ButtonNext>
               </div>
+              <span className="tax-compliance-v3__sr-only" role="status" aria-live="polite">
+                {reserveRefreshState === "refreshing"
+                  ? "Refreshing tax reserve."
+                  : reserveRefreshState === "complete"
+                    ? "Tax reserve updated just now."
+                    : ""}
+              </span>
             </div>
           </section>
         </div>

@@ -89,6 +89,7 @@
 
 .tax-compliance-v3__connection-link {
   font-size: var(--fontSizes100);
+  font-weight: var(--fontWeights400);
   line-height: var(--lineHeights400);
 }
 
@@ -184,24 +185,24 @@
   font-style: normal;
   line-height: 1;
   text-align: center;
-  text-transform: uppercase;
 }
 
 .tax-overview-row--priority .tax-overview-row__date {
-  background: var(--colorsSemanticPositive500);
-  color: var(--colorsUtilityYang100);
+  border: var(--borderWidth100) solid var(--colorsSemanticPositive500);
+  background: var(--colorsActionMajor025);
+  color: var(--colorsUtilityYin090);
 }
 
 .tax-overview-row__date strong {
   font-size: var(--fontSizes400);
+  font-weight: var(--fontWeights500);
   font-variant-numeric: tabular-nums;
 }
 
 .tax-overview-row__date span {
   margin-top: var(--spacing050);
   font-size: var(--fontSizes050);
-  font-weight: var(--fontWeights600, 600);
-  letter-spacing: 0.04em;
+  font-weight: var(--fontWeights500);
 }
 
 .tax-overview-row__content {
@@ -221,10 +222,10 @@
 
 .tax-overview-row__title-line h3 {
   margin: 0;
-  color: var(--colorsUtilityYin090);
-  font-size: var(--fontSizes200);
-  font-weight: var(--fontWeights600, 600);
-  line-height: var(--lineHeights400);
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090));
+  font-size: var(--fontSizes300);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights500);
 }
 
 .tax-overview-row__summary,
@@ -237,13 +238,8 @@
 .tax-overview-row__summary {
   color: var(--colorsUtilityYin090);
   font-size: var(--fontSizes200);
-  font-weight: var(--fontWeights500);
+  font-weight: var(--fontWeights400);
   line-height: var(--lineHeights400);
-}
-
-.tax-overview-row__due {
-  color: var(--colorsSemanticCaution500, #b45f06);
-  font-weight: var(--fontWeights500);
 }
 
 .tax-overview-row__supporting-text {
@@ -254,7 +250,7 @@
 
 .tax-overview-row__link {
   font-size: var(--fontSizes100);
-  font-weight: var(--fontWeights500);
+  font-weight: var(--fontWeights400);
   line-height: var(--lineHeights400);
   white-space: nowrap;
 }
@@ -318,6 +314,7 @@
 
 .tax-reserve-card__allocation strong {
   font-size: var(--fontSizes400);
+  font-weight: var(--fontWeights500);
   font-variant-numeric: tabular-nums;
   line-height: var(--lineHeights400);
 }
@@ -326,19 +323,18 @@
   margin-top: var(--spacing050);
   color: var(--colorsUtilityYin065);
   font-size: var(--fontSizes050);
-  font-weight: var(--fontWeights600, 600);
+  font-weight: var(--fontWeights400);
   line-height: var(--lineHeights400);
-  text-transform: uppercase;
 }
 
 .tax-reserve-card__total {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: space-between;
   align-self: center;
   grid-column: 2;
   grid-row: 1;
-  gap: var(--spacing050);
+  gap: var(--spacing200);
   min-width: 0;
   text-align: left;
 }
@@ -352,6 +348,7 @@
 .tax-reserve-card__total p strong {
   color: var(--colorsUtilityYin090);
   font-size: var(--fontSizes600);
+  font-weight: var(--fontWeights500);
   font-variant-numeric: tabular-nums;
   line-height: var(--lineHeights500);
 }
@@ -372,21 +369,40 @@
   white-space: nowrap;
 }
 
-.tax-reserve-card__updated button {
+.tax-reserve-card__refresh {
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--colorsActionMajor500);
-  font: inherit;
+  font-family: inherit;
+  font-size: var(--fontSizes100);
+  font-weight: var(--fontWeights400);
+  line-height: var(--lineHeights400);
   text-decoration: underline;
+  text-underline-offset: var(--spacing025);
   cursor: pointer;
 }
 
-.tax-reserve-card__updated button:hover {
+.tax-reserve-card__refresh:hover {
   color: var(--colorsActionMajor600);
 }
 
-.tax-reserve-card__updated button:focus-visible {
+.tax-reserve-card__refresh:disabled {
+  color: var(--colorsUtilityYin045);
+  text-decoration: none;
+  cursor: default;
+}
+
+.tax-reserve-card__refresh[data-state="complete"] {
+  color: var(--colorsSemanticPositive600);
+}
+
+.tax-reserve-card--refreshing .tax-reserve-card__content,
+.tax-reserve-card--refreshing .tax-reserve-card__total p {
+  opacity: 0.55;
+}
+
+.tax-reserve-card__refresh:focus-visible {
   outline: transparent var(--borderWidth300) solid;
   border-radius: var(--borderRadius050);
   box-shadow: 0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500);
@@ -418,7 +434,7 @@
 .tax-reserve-card__account-details {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing050);
+  gap: 0;
 }
 
 .tax-reserve-card__account-details > strong {
@@ -500,6 +516,10 @@
   line-height: var(--lineHeights400);
 }
 
+.tax-agent-activity__list strong {
+  font-weight: var(--fontWeights500);
+}
+
 .tax-agent-activity__list time {
   color: var(--colorsUtilityYin055);
   font-size: var(--fontSizes050);
@@ -510,12 +530,13 @@
 .tax-agent-activity__manage,
 .tax-agent-activity__see-all {
   font-size: var(--fontSizes100);
-  font-weight: var(--fontWeights500);
+  font-weight: var(--fontWeights400);
   line-height: var(--lineHeights400);
 }
 
 .tax-agent-activity__see-all {
   align-self: flex-start;
+  font-weight: var(--fontWeights500);
 }
 
 .tax-compliance-v3__connection-link:hover,

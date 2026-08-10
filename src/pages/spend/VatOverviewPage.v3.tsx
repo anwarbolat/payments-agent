@@ -38,6 +38,7 @@ type VatReturnSummary = {
   actionVariant?: "primary" | "secondary";
   href?: string;
   submittedDate?: Date;
+  paidDate?: Date;
 };
 
 const SCHEDULED_RETURNS: readonly VatReturnSummary[] = [
@@ -75,6 +76,7 @@ const COMPLETED_RETURNS: readonly VatReturnSummary[] = [
     amount: "£13,205.00",
     completion: 100,
     submittedDate: new Date(2026, 1, 3),
+    paidDate: new Date(2026, 1, 5),
   },
   {
     period: "1 July 2025 to 30 Sept 2025",
@@ -82,6 +84,7 @@ const COMPLETED_RETURNS: readonly VatReturnSummary[] = [
     amount: "£10,960.00",
     completion: 100,
     submittedDate: new Date(2025, 10, 5),
+    paidDate: new Date(2025, 10, 6),
   },
   {
     period: "1 Apr 2025 to 30 Jun 2025",
@@ -89,6 +92,7 @@ const COMPLETED_RETURNS: readonly VatReturnSummary[] = [
     amount: "£14,375.00",
     completion: 100,
     submittedDate: new Date(2025, 7, 1),
+    paidDate: new Date(2025, 7, 4),
   },
   {
     period: "1 Jan 2025 to 31 Mar 2025",
@@ -96,6 +100,7 @@ const COMPLETED_RETURNS: readonly VatReturnSummary[] = [
     amount: "£9,845.00",
     completion: 100,
     submittedDate: new Date(2025, 4, 2),
+    paidDate: new Date(2025, 4, 6),
   },
   {
     period: "1 Oct 2024 to 31 Dec 2024",
@@ -103,6 +108,7 @@ const COMPLETED_RETURNS: readonly VatReturnSummary[] = [
     amount: "£12,610.00",
     completion: 100,
     submittedDate: new Date(2025, 0, 31),
+    paidDate: new Date(2025, 1, 4),
   },
 ];
 
@@ -138,6 +144,7 @@ function VatObligationCard({
   actionVariant = "secondary",
   href,
   submittedDate,
+  paidDate,
 }: VatReturnSummary) {
   const navigate = useNavigate();
   const dueDate = getSubmissionDueDate(periodEnd);
@@ -173,9 +180,11 @@ function VatObligationCard({
       <div className="vat-obligation-card__progress-area">
         <div className="vat-obligation-card__completion-copy">
           <strong>
-            {isSubmitted
-              ? "Successfully submitted to HMRC"
-              : getSubmissionTiming(daysUntilDue)}
+            {paidDate
+              ? `Paid to HMRC on ${longDateFormatter.format(paidDate)}`
+              : isSubmitted
+                ? "Successfully submitted to HMRC"
+                : getSubmissionTiming(daysUntilDue)}
           </strong>
           <span>{completion}% complete</span>
         </div>

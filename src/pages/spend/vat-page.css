@@ -251,27 +251,26 @@
   background: var(--colorsActionMajor025);
 }
 
-.vat-breakdown__button {
+.vat-breakdown__row {
   display: grid;
-  grid-template-columns: var(--spacing300) minmax(0, 1fr) auto var(--spacing200);
+  grid-template-columns: var(--spacing300) minmax(0, 1fr) auto var(--spacing500);
   align-items: center;
   gap: var(--spacing150);
   width: 100%;
   min-height: var(--spacing600);
   padding: var(--spacing150) var(--spacing250);
-  border: 0;
+  box-sizing: border-box;
   background: transparent;
   color: var(--colorsUtilityYin090);
   font: inherit;
   text-align: left;
-  cursor: pointer;
 }
 
-.vat-breakdown__button:hover {
+.vat-breakdown__row:hover {
   background: var(--colorsUtilityMajor010);
 }
 
-.vat-breakdown__button:focus-visible,
+.vat-breakdown__menu-button:focus-visible,
 .vat-activity__view-all:focus-visible,
 .vat-page-v3__back-link:focus-visible {
   outline: transparent var(--borderWidth300) solid;
@@ -308,9 +307,29 @@
   font-variant-numeric: tabular-nums;
 }
 
-.vat-breakdown__detail[data-component="typography"] {
-  padding: 0 var(--spacing250) var(--spacing150) calc(var(--spacing250) + var(--spacing300) + var(--spacing150));
+.vat-breakdown__menu {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.vat-breakdown__menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing500);
+  height: var(--spacing500);
+  padding: 0;
+  border: 0;
+  border-radius: var(--borderRadius100);
+  background: transparent;
   color: var(--colorsUtilityYin065);
+  cursor: pointer;
+}
+
+.vat-breakdown__menu-button:hover {
+  background: var(--colorsUtilityMajor050);
+  color: var(--colorsUtilityYin090);
 }
 
 .vat-submit {
@@ -531,13 +550,18 @@ h2.vat-activity__heading[data-component="typography"] {
     grid-template-columns: 1fr;
   }
 
-  .vat-breakdown__button {
-    grid-template-columns: var(--spacing300) minmax(0, 1fr) var(--spacing200);
+  .vat-breakdown__row {
+    grid-template-columns: var(--spacing300) minmax(0, 1fr) var(--spacing500);
   }
 
   .vat-breakdown__amount {
     grid-column: 2;
     grid-row: 2;
     justify-self: start;
+  }
+
+  .vat-breakdown__menu {
+    grid-column: 3;
+    grid-row: 1 / span 2;
   }
 }
