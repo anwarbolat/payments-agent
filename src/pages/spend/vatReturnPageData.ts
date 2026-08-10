@@ -18,19 +18,6 @@ export const VAT_RETURN_BOXES: VatReturnBox[] = [
   { box: 9, label: "Total value of acquisitions of goods from EC member states ex VAT", amount: "£0.00" },
 ];
 
-export const VAT_REVIEW_ITEMS = [
-  {
-    id: "unmatched-payment",
-    title: "A payment has no matching invoice",
-    description: "Confirm this was a sale to include the £960 VAT in your return",
-  },
-  {
-    id: "purchase-vat-invoice",
-    title: "A purchase needs a valid VAT invoice",
-    description: "Screwfix has sent a full VAT invoice. Review it to add it to your Q2 return.",
-  },
-];
-
 export const VAT_ACTIVITY_ITEMS = [
   {
     id: "box-one",

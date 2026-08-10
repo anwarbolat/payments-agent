@@ -8,12 +8,15 @@
   --product-shell-nav-item-height: var(--spacing400);
   --product-shell-radius-pill: var(--borderRadius400);
   --product-shell-org-menu-min-width: calc(var(--spacing800) * 3 + var(--spacing600));
+  --product-shell-copilot-page-max-width: calc(1280px * 0.9 * 1.1 * 0.88 * 1.1);
   --copilot-nav-ease: cubic-bezier(0.25, 1, 0.5, 1);
   --copilot-nav-dur: 280ms;
 
   width: 100%;
   max-width: 100vw;
-  min-height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
   overflow-x: visible;
   /* Match header/sidebar chrome — white lives in .product-shell__panel only */
   background: var(--product-shell-header-bg);
@@ -142,7 +145,9 @@
 .product-shell__column {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
   min-width: 0;
   width: calc(100% - var(--product-shell-sidebar-width));
   max-width: calc(100% - var(--product-shell-sidebar-width));

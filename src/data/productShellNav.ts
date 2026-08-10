@@ -20,6 +20,7 @@ import {
   IconPigMoney,
   IconPlug,
   IconReceipt,
+  IconReceiptTax,
   IconRobot,
   IconRss,
   IconSettings2,
@@ -44,6 +45,8 @@ export type ProductShellNavItem = {
    * Used for Bank Accounts → connected accounts.
    */
   opensSubmenu?: boolean;
+  /** Child destinations rendered as an expandable section beneath this item. */
+  children?: ProductShellNavItem[];
 };
 
 export type ProductShellBankAccount = {
@@ -231,6 +234,29 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
         path: "/vat",
         icon: IconPercentage,
       },
+      {
+        id: "tax-compliance",
+        label: "Taxes",
+        path: "/tax",
+        icon: IconReceiptTax,
+        children: [
+          {
+            id: "tax-compliance-vat",
+            label: "VAT Returns",
+            path: "/vat",
+          },
+          {
+            id: "tax-compliance-income-tax",
+            label: "Income Tax",
+            path: "/tax/income-tax",
+          },
+          {
+            id: "tax-compliance-cis",
+            label: "CIS",
+            path: "/tax/cis",
+          },
+        ],
+      },
     ],
   },
 ];
@@ -367,6 +393,9 @@ export const PRODUCT_SHELL_ROUTES = {
   pensions: "/pensions",
   reports: "/reports",
   vat: "/vat",
+  taxCompliance: "/tax",
+  incomeTax: "/tax/income-tax",
+  cis: "/tax/cis",
   /** Account & settings drill-down (from the org menu). */
   settings: "/settings",
   accountSettings: "/settings",

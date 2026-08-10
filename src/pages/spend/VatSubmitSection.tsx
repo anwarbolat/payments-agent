@@ -19,8 +19,9 @@ export default function VatSubmitSection() {
         onChange={() => setConfirmed((current) => !current)}
       />
       <ButtonNext
+        className="vat-submit__button"
         variantType="primary"
-        size="small"
+        size="medium"
         disabled={!confirmed || submitted}
         onClick={() => setSubmitted(true)}
       >

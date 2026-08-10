@@ -17,9 +17,9 @@ describe("ProductPageTabs", () => {
     expect(billsPage).not.toContain("<Tabs");
     expect(vatPage).not.toContain("<Tabs");
     expect(billsPage).not.toContain('variant="underline"');
-    expect(vatPage).toContain('useState<"default" | "underline">("underline")');
-    expect(vatPage).toContain("variant={tabVariant}");
-    expect(vatPage).toContain('currentVariant === "underline" ? "default" : "underline"');
+    expect(vatPage).toContain('variant="underline"');
+    expect(vatPage).not.toContain('useState<"default" | "underline">');
+    expect(vatPage).not.toContain("setTabVariant");
   });
 
   it("retains the compensated focus gutter without disabling Carbon clipping", () => {

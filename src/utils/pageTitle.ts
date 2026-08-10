@@ -56,6 +56,11 @@ export function getPageTitle(pathname: string): string {
   for (const group of PRODUCT_SHELL_NAV_GROUPS) {
     const match = group.items.find((item) => item.path === pathname);
     if (match) return match.label;
+
+    for (const item of group.items) {
+      const childMatch = item.children?.find((child) => child.path === pathname);
+      if (childMatch) return childMatch.label;
+    }
   }
 
   if (pathname === "/settings") {

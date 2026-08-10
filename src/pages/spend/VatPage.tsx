@@ -1,6 +1,6 @@
-import VatPageV3 from "./VatPage.v3";
+import { Navigate } from "react-router-dom";
 
-/** Shared VAT return detail, independent of the selected Business Feed version. */
+/** Keep the retired return-detail URL pointing at the embedded Current Return tab. */
 export default function VatPage() {
-  return <VatPageV3 />;
+  return <Navigate to="/vat" replace />;
 }

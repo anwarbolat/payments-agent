@@ -26,7 +26,7 @@ Pulse: `/pulse` (sidebar **Pulse**)
 Business feed / Copilot: `/` (sidebar **Home** in v2, **Business feed** in v1; legacy `/business-feed` redirects)
 
 Bills: `/bills` (sidebar **Expenses → Bills**)  
-VAT: `/vat` (sidebar **Reports → VAT**); V3 return detail: `/vat/2026-q2`
+Taxes: `/tax` (sidebar **Reports → Taxes**). VAT: `/vat` (sidebar **Taxes → VAT Returns**); the current return is embedded in the **Current Return** tab. The legacy `/vat/2026-q2` deep link redirects there.
 Payroll: `/employees`, `/pay-runs`, `/leave`, `/pensions` (sidebar **Payroll**)
 Bank accounts: `/bank` (combined stream across all connected accounts) and `/bank/:accountId` (single-account detail from the submenu)
 Invoices: `/invoices` and `/invoices/:invoiceId` (sidebar **Sales → Invoices**)
@@ -42,7 +42,7 @@ Inspired by QuickBooks Online’s familiar hubs, adapted for Sage:
 | Sales | Customers, Invoices | Money in |
 | Expenses | Expenses, Bills, Suppliers | Money out |
 | Payroll | Employees, Pay runs, Leave, Pensions | People & pay |
-| Reports | Reporting, VAT | Performance & tax compliance |
+| Reports | Reporting, VAT, Taxes | Performance & tax compliance |
 
 Every sidebar area has at least one destination. Overview shortcuts (Business feed, Insights, Pulse) sit without a group heading; other areas keep a labelled group.
 
@@ -99,6 +99,17 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 - 2026-08-03 — Consolidated each pending transaction’s row actions into a single split Save control backed by Carbon ActionPopover. The menu now groups Edit and Save, Add attachment and Add comment, plus a destructive Delete placeholder that requires a future confirmation flow.
 - 2026-08-03 — Upgraded pending bank transactions to the supplied interactive bookkeeping-table pattern: added Carbon row selection, select-all, sortable date/description/amount columns, attachment counts, Match/Create controls, editable contact/category/VAT fields, Sage suggestions, per-row Save feedback, and compact read-only history views.
 - 2026-08-03 — Rebuilt the Barclays Business Current account detail from the AI-driven banking wireframe: added derived reconciliation balances, Pending / Posted / Excluded / All transaction views, matching and category context, responsive pagination, and disabled Copilot/row Review actions while the interaction remains out of scope.
+
+- 2026-08-10 — VAT Payments now presents previous HMRC payments in the Banking page's sortable Carbon table treatment, while the latest submitted return remains a summary card.
+
+- 2026-08-07 — VAT Scheme now explores an active-scheme header, full-width three-card summary, and Copilot recommendation to compare a potentially lower-cost scheme.
+
+- 2026-08-07 — VAT Schedule now includes an interactive tax-year forecast, adapting the `ai-accounting` bank-summary component's two-column insight and area-chart treatment to VAT history and forecast data.
+
+- 2026-08-07 — VAT attention card now summarizes two outstanding actions without exposing line-item details and uses a concise Review action.
+
+- 2026-08-07 — VAT current return summary now uses three side-by-side cards for the current period, expected VAT payable, and the amount set aside, with a stacked mobile layout.
+
 - 2026-08-03 — VAT overview, app v3 only: added an independent copy of the Business Feed V3 Morning bookkeeping tasks pod below the Q2 2026 VAT return card; its content and controls are local to the VAT overview rather than linked to the Business Feed workflow.
 - 2026-08-03 — VAT overview, app v3 only: aligned `/vat` to the Copilot Tax Assistant Workshop foundation with a pure-white canvas, ProductPageTabs, HMRC connection status, and the Business Feed V3 pod surface, type scale, spacing, footer and secondary action while retaining the Q2 2026 return data and detail link.
 - 2026-07-31 — VAT overview, shared across all app versions: `/vat` lists the Q2 2026 return as a single summary row linking to `/vat/2026-q2`.

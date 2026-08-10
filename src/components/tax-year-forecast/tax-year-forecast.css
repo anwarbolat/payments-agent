@@ -1,0 +1,209 @@
+.tax-year-forecast {
+  display: grid;
+  grid-template-columns: calc(var(--spacing800) * 6) minmax(0, 1fr);
+  align-items: stretch;
+  min-height: calc((var(--spacing800) * 3) + var(--spacing400));
+  padding: var(--spacing300);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor050);
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityYang100);
+}
+
+.tax-year-forecast__figures {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-right: var(--spacing300);
+}
+
+.tax-year-forecast__metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--spacing300);
+  margin: 0;
+}
+
+.tax-year-forecast__metric {
+  display: grid;
+  gap: var(--spacing100);
+  min-width: 0;
+  margin: 0;
+}
+
+.tax-year-forecast__metric dt,
+.tax-year-forecast__chart-heading h3,
+.tax-year-forecast__insight h3 {
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights400);
+}
+
+.tax-year-forecast__metric dd {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font-family: var(--fontFamiliesDefault), sans-serif;
+  font-size: var(--fontSizes300);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights300);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.tax-year-forecast__insight {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing200);
+  margin-top: auto;
+  padding-top: var(--spacing300);
+}
+
+.tax-year-forecast__insight-copy {
+  display: grid;
+  gap: var(--spacing050);
+}
+
+.tax-year-forecast__insight p,
+.tax-year-forecast__chart-heading p {
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+  line-height: var(--lineHeights400);
+}
+
+.tax-year-forecast__action-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing075);
+}
+
+.tax-year-forecast__chart-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--spacing100);
+  min-width: 0;
+  padding-left: var(--spacing300);
+  border-left: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+}
+
+.tax-year-forecast__chart-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing200);
+  min-width: 0;
+}
+
+.tax-year-forecast__chart-heading {
+  display: grid;
+  gap: var(--spacing050);
+  min-width: 0;
+}
+
+.tax-year-forecast__range-select {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: max-content;
+  align-items: center;
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.tax-year-forecast__range-select-sizer {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  padding-inline-start: var(--spacing100);
+  padding-inline-end: calc(var(--sizing400) + var(--spacing050));
+  font: var(--global-font-static-comp-regular-s);
+  font-weight: var(--fontWeights500);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tax-year-forecast__range-select [data-component="simple-select"] {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.tax-year-forecast__range-select [data-role="input-container"] {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.tax-year-forecast__range-select [data-role="input-container"]:focus-within {
+  z-index: 2;
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: var(--focus-shadow-default);
+}
+
+.tax-year-forecast__range-select .input-text-container,
+.tax-year-forecast__range-select [class*="StyledSelectText"] {
+  justify-content: flex-end;
+}
+
+.tax-year-forecast__range-select [class*="StyledSelectText"] {
+  text-align: right;
+}
+
+.tax-year-forecast__range-select [class*="StyledSelectTextChildrenWrapper"] {
+  flex: 0 1 auto;
+  max-width: 100%;
+  text-align: right;
+}
+
+.tax-year-forecast__chart-plot {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: calc((var(--spacing800) * 2) + var(--spacing400));
+}
+
+.tax-year-forecast__chart-tooltip {
+  display: grid;
+  gap: var(--spacing050);
+  padding: var(--spacing100) var(--spacing150);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityYang100);
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-body-s);
+}
+
+@media (max-width: 900px) {
+  .tax-year-forecast {
+    grid-template-columns: 1fr;
+  }
+
+  .tax-year-forecast__figures {
+    padding-right: 0;
+    padding-bottom: var(--spacing300);
+  }
+
+  .tax-year-forecast__chart-panel {
+    padding-top: var(--spacing300);
+    padding-left: 0;
+    border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 500px) {
+  .tax-year-forecast__metrics {
+    grid-template-columns: 1fr;
+    row-gap: var(--spacing200);
+  }
+
+  .tax-year-forecast__chart-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .tax-year-forecast__range-select {
+    justify-self: start;
+  }
+}

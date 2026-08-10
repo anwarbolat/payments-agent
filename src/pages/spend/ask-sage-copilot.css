@@ -928,8 +928,8 @@ html:has(.product-shell__main--ask-sage) body {
 /* Business feed v3 — centred dashboard wrapper (main + Latest activity), GitHub-style */
 .ask-sage--feed-v3 .agent-hub-page {
   --agent-hub-feed-layout-width: 100%;
-  /* Primary column +10% vs prior width (~717px → ~789px); aside keeps its share */
-  --agent-hub-feed-v3-layout-max: calc(1280px * 0.9 * 1.1 * 0.88 * 1.1);
+  /* Shared with product pages that align to the Ask Copilot reading column. */
+  --agent-hub-feed-v3-layout-max: var(--product-shell-copilot-page-max-width);
   --agent-hub-page-max-width: var(--agent-hub-feed-v3-layout-max);
   width: 100%;
   max-width: min(var(--agent-hub-feed-v3-layout-max), 100%);
