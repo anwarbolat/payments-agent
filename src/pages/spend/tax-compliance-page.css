@@ -443,9 +443,11 @@
 
 .tax-reserve-card__account-logo {
   display: block;
-  width: 75%;
-  height: 75%;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
   object-fit: contain;
+  object-position: center;
 }
 
 .tax-agent-activity {
