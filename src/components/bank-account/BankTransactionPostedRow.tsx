@@ -24,6 +24,7 @@ type BankTransactionPostedRowProps = {
   /** Controlled selection is opt-in so the main Posted feed stays read-only. */
   selected?: boolean;
   onSelectedChange?: (selected: boolean) => void;
+  showSelection?: boolean;
   hiddenColumns?: ReadonlySet<BankTransactionColumnId>;
 };
 
@@ -39,21 +40,24 @@ export default function BankTransactionPostedRow({
   showAction = true,
   selected = false,
   onSelectedChange,
+  showSelection = Boolean(onSelectedChange),
   hiddenColumns = EMPTY_HIDDEN_BANK_TRANSACTION_COLUMNS,
 }: BankTransactionPostedRowProps) {
   const processingMode = transaction.defaultProcessingMode
     ?? (transaction.matchingStatus === "Full match" ? "match" : "create");
 
   return (
-    <FlatTableRow selected={onSelectedChange ? selected : undefined}>
-      {onSelectedChange ? (
+    <FlatTableRow selected={showSelection ? selected : undefined}>
+      {showSelection && onSelectedChange ? (
         <FlatTableCheckbox
           checked={selected}
           onChange={(event) => onSelectedChange(event.target.checked)}
           ariaLabelledBy={`bank-transaction-${transaction.id}-label`}
           id={`bank-transaction-${transaction.id}-checkbox`}
         />
-      ) : null}
+      ) : (
+        <FlatTableCell data-role="bank-transaction-selection-column" aria-hidden="true" />
+      )}
       <FlatTableCell id={`bank-transaction-${transaction.id}-label`}>
         <MerchantIdentity transaction={transaction} />
       </FlatTableCell>
@@ -129,7 +133,12 @@ export default function BankTransactionPostedRow({
             Undo
           </ButtonNext>
         </FlatTableCell>
-      ) : null}
+      ) : (
+        <FlatTableCell
+          data-role="bank-transaction-action-column-placeholder"
+          aria-hidden="true"
+        />
+      )}
     </FlatTableRow>
   );
 }

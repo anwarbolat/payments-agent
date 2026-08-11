@@ -31,6 +31,7 @@ import {
   type BankTransactionFilters,
 } from "../../utils/bankTransactionFilters";
 import ShellIcon from "../product-shell/ShellIcon";
+import BankTransactionBulkRow from "./BankTransactionBulkRow";
 import BankTransactionEditorRow from "./BankTransactionEditorRow";
 import BankTransactionPostedRow from "./BankTransactionPostedRow";
 import MerchantIdentity from "./MerchantIdentity";
@@ -75,6 +76,14 @@ type BankTransactionTableProps = {
     transactions: BankAccountTransaction[],
     selected: boolean,
   ) => void;
+  /** Approved DS bulk mode: reveal selection and hide row-level actions. */
+  selectionModeActive?: boolean;
+  /** Keep row and header checkboxes visible before the first selection. */
+  selectionAlwaysVisible?: boolean;
+  onSelectionContextChange?: (context: {
+    allTransactionIds: string[];
+    visibleTransactionIds: string[];
+  }) => void;
 };
 
 type SortableHeaderProps = {
@@ -274,6 +283,9 @@ export default function BankTransactionTable({
   selectedTransactionIds,
   onTransactionSelectionChange,
   onVisibleTransactionSelectionChange,
+  selectionModeActive = false,
+  selectionAlwaysVisible = false,
+  onSelectionContextChange,
 }: BankTransactionTableProps) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE);
@@ -312,16 +324,30 @@ export default function BankTransactionTable({
     sortDirection,
   ]);
 
+  const lastPage = Math.max(1, Math.ceil(transactions.length / pageSize));
+  const currentPage = Math.min(page, lastPage);
+
+  const visibleTransactions = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return transactions.slice(start, start + pageSize);
+  }, [currentPage, pageSize, transactions]);
+
+  useEffect(() => {
+    onSelectionContextChange?.({
+      allTransactionIds: transactions.map((transaction) => transaction.id),
+      visibleTransactionIds: visibleTransactions.map((transaction) => transaction.id),
+    });
+  }, [onSelectionContextChange, transactions, visibleTransactions]);
+
   useLayoutEffect(() => {
     const pager = pagerRef.current;
     if (!pager) return;
 
-    const lastPage = Math.max(1, Math.ceil(transactions.length / pageSize));
     const controls: Array<[string, PagerAction, boolean]> = [
-      ["first page", "first", page === 1],
-      ["previous page", "previous", page === 1],
-      ["next page", "next", page >= lastPage],
-      ["last page", "last", page >= lastPage],
+      ["first page", "first", currentPage === 1],
+      ["previous page", "previous", currentPage === 1],
+      ["next page", "next", currentPage >= lastPage],
+      ["last page", "last", currentPage >= lastPage],
     ];
 
     // UX INTENT: boundary controls stay visible but are disabled when unavailable.
@@ -334,33 +360,25 @@ export default function BankTransactionTable({
       button.dataset.bankPagerAction = action;
       button.disabled = disabled;
     });
-  }, [page, pageSize, transactions.length]);
-
-  useEffect(() => {
-    setPage(1);
-    setSortColumn("date");
-    setSortDirection("desc");
-  }, [activeTab, account.id]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [searchQuery, filters]);
+  }, [currentPage, lastPage]);
 
   if (!isVisible) return null;
 
-  const start = (page - 1) * pageSize;
-  const visibleTransactions = transactions.slice(start, start + pageSize);
   const usesWorkflowColumns = activeTab === "pending" || activeTab === "posted";
-  const postedSelectionEnabled = activeTab === "posted"
-    && selectedTransactionIds != null
+  const controlledSelectionEnabled = selectedTransactionIds != null
     && onTransactionSelectionChange != null;
-  const rowSelectionEnabled = activeTab === "pending" || postedSelectionEnabled;
-  const activeSelectedIds = postedSelectionEnabled ? selectedTransactionIds : selectedIds;
+  const postedSelectionEnabled = activeTab === "posted" && controlledSelectionEnabled;
+  const rowSelectionEnabled = selectionAlwaysVisible
+    || selectionModeActive
+    || postedSelectionEnabled;
+  const activeSelectedIds = controlledSelectionEnabled
+    ? selectedTransactionIds ?? selectedIds
+    : selectedIds;
   const allVisibleSelected = visibleTransactions.length > 0
     && visibleTransactions.every((transaction) => activeSelectedIds.has(transaction.id));
 
   const toggleAllVisible = (checked: boolean) => {
-    if (postedSelectionEnabled) {
+    if (controlledSelectionEnabled) {
       onVisibleTransactionSelectionChange?.(visibleTransactions, checked);
       return;
     }
@@ -403,8 +421,12 @@ export default function BankTransactionTable({
               ? ` bank-transactions__table--posted${postedSelectionEnabled
                 ? " bank-transactions__table--posted-selectable"
                 : ""}`
-              : ""}`
-            : "bank-transactions__table"}
+              : ""}${rowSelectionEnabled ? " bank-transactions__table--selectable" : ""}${selectionModeActive
+                ? " bank-transactions__table--bulk-mode"
+                : ""}`
+            : `bank-transactions__table${rowSelectionEnabled
+              ? " bank-transactions__table--selectable"
+              : ""}`}
           >
             <FlatTable caption={`${activeTab} transactions`} colorTheme="transparent-base" size="medium">
               <FlatTableHead>
@@ -417,7 +439,12 @@ export default function BankTransactionTable({
                       ariaLabelledBy={`bank-select-all-${account.id}-label`}
                       id={`bank-select-all-${account.id}`}
                     />
-                  ) : null}
+                  ) : (
+                    <FlatTableHeader
+                      data-role="bank-transaction-selection-column"
+                      aria-hidden="true"
+                    />
+                  )}
                   <SortableHeader
                     label="Merchant"
                     column="merchant"
@@ -478,12 +505,19 @@ export default function BankTransactionTable({
                       >
                         VAT rate
                       </FlatTableHeader>
-                      <FlatTableHeader
-                        align="right"
-                        data-role="bank-transaction-action-column-header"
-                      >
-                        Action
-                      </FlatTableHeader>
+                      {!selectionModeActive ? (
+                        <FlatTableHeader
+                          align="right"
+                          data-role="bank-transaction-action-column-header"
+                        >
+                          Action
+                        </FlatTableHeader>
+                      ) : (
+                        <FlatTableHeader
+                          data-role="bank-transaction-action-column-placeholder"
+                          aria-hidden="true"
+                        />
+                      )}
                     </>
                   ) : (
                     <>
@@ -508,34 +542,78 @@ export default function BankTransactionTable({
                 </FlatTableRow>
               </FlatTableHead>
               <FlatTableBody>
-                {visibleTransactions.map((transaction) => activeTab === "pending" ? (
+                {visibleTransactions.map((transaction) => (
+                  activeTab === "pending" && selectionModeActive ? (
+                    <BankTransactionBulkRow
+                      key={transaction.id}
+                      transaction={transaction}
+                      selected={activeSelectedIds.has(transaction.id)}
+                      hiddenColumns={hiddenColumns}
+                      onSelectedChange={(selected) => (
+                        onTransactionSelectionChange?.(transaction, selected)
+                      )}
+                    />
+                  ) : activeTab === "pending" ? (
                   <BankTransactionEditorRow
                     key={transaction.id}
                     transaction={transaction}
-                    selected={selectedIds.has(transaction.id)}
-                    onSelectedChange={(selected) => setSelectedIds((current) => {
-                      const next = new Set(current);
-                      if (selected) next.add(transaction.id);
-                      else next.delete(transaction.id);
-                      return next;
-                    })}
+                    selected={activeSelectedIds.has(transaction.id)}
+                    onSelectedChange={(selected) => {
+                      if (selectedTransactionIds && onTransactionSelectionChange) {
+                        onTransactionSelectionChange(transaction, selected);
+                        return;
+                      }
+                      setSelectedIds((current) => {
+                        const next = new Set(current);
+                        if (selected) next.add(transaction.id);
+                        else next.delete(transaction.id);
+                        return next;
+                      });
+                    }}
                     onPosted={(updates) => onTransactionPosted(transaction.id, updates)}
+                    showAction={!selectionModeActive}
+                    showSelection={rowSelectionEnabled}
                     hiddenColumns={hiddenColumns}
                   />
-                ) : activeTab === "posted" ? (
+                  ) : activeTab === "posted" ? (
                   <BankTransactionPostedRow
                     key={transaction.id}
                     transaction={transaction}
                     onUndo={() => onTransactionUndone(transaction.id)}
                     selected={selectedTransactionIds?.has(transaction.id)}
+                    showAction={!selectionModeActive}
+                    showSelection={rowSelectionEnabled}
                     onSelectedChange={postedSelectionEnabled
                       ? (selected) => onTransactionSelectionChange(transaction, selected)
                       : undefined}
                     hiddenColumns={hiddenColumns}
                   />
-                ) : (
-                  <FlatTableRow key={transaction.id}>
-                    <FlatTableCell><MerchantIdentity transaction={transaction} /></FlatTableCell>
+                  ) : (
+                  <FlatTableRow
+                    key={transaction.id}
+                    selected={rowSelectionEnabled
+                      ? activeSelectedIds.has(transaction.id)
+                      : undefined}
+                  >
+                    {rowSelectionEnabled ? (
+                      <FlatTableCheckbox
+                        checked={activeSelectedIds.has(transaction.id)}
+                        onChange={(event) => onTransactionSelectionChange?.(
+                          transaction,
+                          event.target.checked,
+                        )}
+                        ariaLabelledBy={`bank-transaction-${transaction.id}-label`}
+                        id={`bank-transaction-${transaction.id}-checkbox`}
+                      />
+                    ) : (
+                      <FlatTableCell
+                        data-role="bank-transaction-selection-column"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <FlatTableCell id={`bank-transaction-${transaction.id}-label`}>
+                      <MerchantIdentity transaction={transaction} />
+                    </FlatTableCell>
                     <FlatTableCell
                       align="right"
                       data-role={hiddenColumns.has("amount")
@@ -568,6 +646,7 @@ export default function BankTransactionTable({
                       {getBankTransactionDisplayCategory(transaction)}
                     </FlatTableCell>
                   </FlatTableRow>
+                  )
                 ))}
               </FlatTableBody>
             </FlatTable>
@@ -576,7 +655,7 @@ export default function BankTransactionTable({
           {transactions.length > PAGE_SIZE ? (
             <div ref={pagerRef} className="bank-transactions__pager">
               <Pager
-                currentPage={page}
+                currentPage={currentPage}
                 totalRecords={transactions.length}
                 pageSize={pageSize}
                 pageSizeSelectionOptions={PAGE_SIZE_OPTIONS}

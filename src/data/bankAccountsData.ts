@@ -67,6 +67,11 @@ export type BankTransactionPostUpdates = Pick<
   "defaultProcessingMode" | "contact" | "category" | "vatRate"
 >;
 
+export type BankTransactionBulkUpdates = Pick<
+  BankAccountTransaction,
+  "contact" | "category" | "vatRate"
+>;
+
 export type BankTransactionVatRate = "Standard 20%" | "Reduced 5%" | "Zero 0%" | "No VAT";
 
 export const BANK_CONTACT_OPTIONS = [
@@ -952,6 +957,33 @@ export function undoPostedBankTransaction(
     transaction.id === transactionId
       ? { ...transaction, status: "unprocessed" as const }
       : transaction
+  ));
+}
+
+/**
+ * PROTOTYPE: bulk status update standing in for the banking API endpoint.
+ * The caller supplies explicit row IDs so filtered selections stay scoped.
+ */
+export function setBankTransactionStatus(
+  transactions: BankAccountTransaction[],
+  transactionIds: readonly string[],
+  status: BankAccountTransactionStatus,
+) {
+  const selectedIds = new Set(transactionIds);
+  return transactions.map((transaction) => (
+    selectedIds.has(transaction.id) ? { ...transaction, status } : transaction
+  ));
+}
+
+/** PROTOTYPE: applies shared accounting values to explicitly selected rows. */
+export function updateBankTransactions(
+  transactions: BankAccountTransaction[],
+  transactionIds: readonly string[],
+  updates: BankTransactionBulkUpdates,
+) {
+  const selectedIds = new Set(transactionIds);
+  return transactions.map((transaction) => (
+    selectedIds.has(transaction.id) ? { ...transaction, ...updates } : transaction
   ));
 }
 

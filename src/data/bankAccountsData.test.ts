@@ -11,8 +11,10 @@ import {
   getRememberedCategoryForMerchant,
   postBankTransaction,
   rememberBankCategorySuggestion,
+  setBankTransactionStatus,
   suggestCategoryFromDescription,
   undoPostedBankTransaction,
+  updateBankTransactions,
 } from "./bankAccountsData";
 
 describe("getBankBalanceHistory", () => {
@@ -77,6 +79,54 @@ describe("postBankTransaction", () => {
       .toMatchObject({ status: "matched", ...savedValues });
     expect(restoredTransactions.find((transaction) => transaction.id === pendingTransaction.id))
       .toMatchObject({ status: "unprocessed", ...savedValues });
+  });
+});
+
+describe("setBankTransactionStatus", () => {
+  it("updates only the selected transactions without mutating the source data", () => {
+    const sourceTransactions = BANK_ACCOUNTS[0].transactions;
+    const selectedIds = sourceTransactions.slice(0, 2).map(({ id }) => id);
+
+    const updatedTransactions = setBankTransactionStatus(
+      sourceTransactions,
+      selectedIds,
+      "excluded",
+    );
+
+    expect(updatedTransactions.filter(({ id }) => selectedIds.includes(id)))
+      .toEqual(expect.arrayContaining([
+        expect.objectContaining({ id: selectedIds[0], status: "excluded" }),
+        expect.objectContaining({ id: selectedIds[1], status: "excluded" }),
+      ]));
+    expect(updatedTransactions.at(2)).toEqual(sourceTransactions.at(2));
+    expect(sourceTransactions[0].status).not.toBe("excluded");
+  });
+});
+
+describe("updateBankTransactions", () => {
+  it("applies shared accounting values only to selected transactions", () => {
+    const sourceTransactions = BANK_ACCOUNTS[0].transactions;
+    const selectedIds = sourceTransactions.slice(0, 2).map(({ id }) => id);
+
+    const updatedTransactions = updateBankTransactions(
+      sourceTransactions,
+      selectedIds,
+      {
+        contact: "Booker Wholesale",
+        category: "Raw materials",
+        vatRate: "Standard 20%",
+      },
+    );
+
+    selectedIds.forEach((transactionId) => {
+      expect(updatedTransactions.find(({ id }) => id === transactionId)).toMatchObject({
+        contact: "Booker Wholesale",
+        category: "Raw materials",
+        vatRate: "Standard 20%",
+      });
+    });
+    expect(updatedTransactions.at(2)).toEqual(sourceTransactions.at(2));
+    expect(sourceTransactions[0].contact).not.toBe("Booker Wholesale");
   });
 });
 

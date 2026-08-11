@@ -92,6 +92,8 @@ type BankTransactionEditorRowProps = {
   selected: boolean;
   onSelectedChange: (selected: boolean) => void;
   onPosted: (updates: BankTransactionPostUpdates) => void;
+  showAction?: boolean;
+  showSelection?: boolean;
   hiddenColumns?: ReadonlySet<BankTransactionColumnId>;
 };
 
@@ -117,6 +119,8 @@ export default function BankTransactionEditorRow({
   selected,
   onSelectedChange,
   onPosted,
+  showAction = true,
+  showSelection = true,
   hiddenColumns = EMPTY_HIDDEN_BANK_TRANSACTION_COLUMNS,
 }: BankTransactionEditorRowProps) {
   const navigate = useNavigate();
@@ -389,13 +393,17 @@ export default function BankTransactionEditorRow({
 
   return (
     <>
-      <FlatTableRow selected={selected}>
-      <FlatTableCheckbox
-        checked={selected}
-        onChange={(event) => onSelectedChange(event.target.checked)}
-        ariaLabelledBy={`bank-transaction-${transaction.id}-label`}
-        id={`bank-transaction-${transaction.id}-checkbox`}
-      />
+      <FlatTableRow selected={showSelection ? selected : undefined}>
+      {showSelection ? (
+        <FlatTableCheckbox
+          checked={selected}
+          onChange={(event) => onSelectedChange(event.target.checked)}
+          ariaLabelledBy={`bank-transaction-${transaction.id}-label`}
+          id={`bank-transaction-${transaction.id}-checkbox`}
+        />
+      ) : (
+        <FlatTableCell data-role="bank-transaction-selection-column" aria-hidden="true" />
+      )}
       <FlatTableCell id={`bank-transaction-${transaction.id}-label`}>
         <MerchantIdentity transaction={transaction} message={rowMessage} />
       </FlatTableCell>
@@ -583,10 +591,11 @@ export default function BankTransactionEditorRow({
           </FlatTableCell>
         </>
       )}
-      <FlatTableCell
-        align="left"
-        data-role="bank-transaction-action-column"
-      >
+      {showAction ? (
+        <FlatTableCell
+          align="right"
+          data-role="bank-transaction-action-column"
+        >
         <div className="bank-transaction-row__actions">
           <ButtonNext
             type="button"
@@ -665,7 +674,13 @@ export default function BankTransactionEditorRow({
             </ActionPopoverItem>
           </ActionPopover>
         </div>
-      </FlatTableCell>
+        </FlatTableCell>
+      ) : (
+        <FlatTableCell
+          data-role="bank-transaction-action-column-placeholder"
+          aria-hidden="true"
+        />
+      )}
       </FlatTableRow>
       {(categoryChange || isDescribeFollowUpOpen) && mode !== "match" ? (
         <FlatTableRow data-role="category-change-follow-up">

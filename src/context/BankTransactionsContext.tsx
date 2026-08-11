@@ -9,8 +9,12 @@ import {
 import {
   BANK_ACCOUNTS,
   postBankTransaction,
+  setBankTransactionStatus,
+  updateBankTransactions,
   undoPostedBankTransaction,
   type BankAccountTransaction,
+  type BankAccountTransactionStatus,
+  type BankTransactionBulkUpdates,
   type BankTransactionPostUpdates,
 } from "../data/bankAccountsData";
 
@@ -21,6 +25,14 @@ type BankTransactionsContextValue = {
     updates?: BankTransactionPostUpdates,
   ) => void;
   undoTransaction: (transactionId: string) => void;
+  setTransactionsStatus: (
+    transactionIds: readonly string[],
+    status: BankAccountTransactionStatus,
+  ) => void;
+  updateTransactions: (
+    transactionIds: readonly string[],
+    updates: BankTransactionBulkUpdates,
+  ) => void;
 };
 
 const BankTransactionsContext = createContext<BankTransactionsContextValue | null>(null);
@@ -45,11 +57,37 @@ export function BankTransactionsProvider({ children }: { children: ReactNode }) 
     setTransactions((current) => undoPostedBankTransaction(current, transactionId));
   }, []);
 
+  const setTransactionsStatus = useCallback((
+    transactionIds: readonly string[],
+    status: BankAccountTransactionStatus,
+  ) => {
+    setTransactions((current) => (
+      setBankTransactionStatus(current, transactionIds, status)
+    ));
+  }, []);
+
+  const updateTransactions = useCallback((
+    transactionIds: readonly string[],
+    updates: BankTransactionBulkUpdates,
+  ) => {
+    setTransactions((current) => (
+      updateBankTransactions(current, transactionIds, updates)
+    ));
+  }, []);
+
   const value = useMemo<BankTransactionsContextValue>(() => ({
     transactions,
     postTransaction,
+    setTransactionsStatus,
+    updateTransactions,
     undoTransaction,
-  }), [postTransaction, transactions, undoTransaction]);
+  }), [
+    postTransaction,
+    setTransactionsStatus,
+    transactions,
+    undoTransaction,
+    updateTransactions,
+  ]);
 
   return (
     <BankTransactionsContext.Provider value={value}>
@@ -58,6 +96,8 @@ export function BankTransactionsProvider({ children }: { children: ReactNode }) 
   );
 }
 
+// Provider and hook intentionally share this private context for the prototype.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useBankTransactions() {
   const context = useContext(BankTransactionsContext);
   if (!context) {

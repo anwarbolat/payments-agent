@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ActionPopover,
   ActionPopoverDivider,
   ActionPopoverItem,
 } from "carbon-react/lib/components/action-popover";
+import Message from "carbon-react/lib/components/message";
 import {
+  IconArrowBackUp,
   IconArrowDownLeft,
   IconArrowUpRight,
   IconArrowsExchange,
@@ -17,14 +19,22 @@ import {
 } from "@tabler/icons-react";
 import {
   BANK_ACCOUNT_TABS,
+  BANK_CATEGORY_OPTIONS,
+  BANK_CONTACT_OPTIONS,
+  BANK_VAT_RATE_OPTIONS,
   type BankAccountTabId,
   type BankAccountDetail,
+  type BankTransactionVatRate,
 } from "../../data/bankAccountsData";
 import BankAccountSummary from "../../components/bank-account/BankAccountSummary";
 import BankInstitutionLogo from "../../components/bank-account/BankInstitutionLogo";
 import BankTransactionTable from "../../components/bank-account/BankTransactionTable";
 import BankTransactionToolbar from "../../components/bank-account/BankTransactionToolbar";
 import type { BankTransactionColumnId } from "../../components/bank-account/bankTransactionColumns";
+import BulkActionsBar, {
+  type BulkAction,
+  type BulkEditField,
+} from "../../components/bulk-actions/BulkActionsBar";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import { useBankTransactions } from "../../context/BankTransactionsContext";
 import { createEmptyBankTransactionFilters } from "../../utils/bankTransactionFilters";
@@ -74,7 +84,9 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
   const {
     transactions: sharedTransactions,
     postTransaction,
+    setTransactionsStatus,
     undoTransaction,
+    updateTransactions,
   } = useBankTransactions();
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState(
@@ -84,6 +96,14 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
     () => new Set(),
   );
   const [isHeaderActionsOpen, setIsHeaderActionsOpen] = useState(false);
+  const [selectedTransactionIds, setSelectedTransactionIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const [selectionContext, setSelectionContext] = useState({
+    allTransactionIds: [] as string[],
+    visibleTransactionIds: [] as string[],
+  });
+  const [bulkActionFeedback, setBulkActionFeedback] = useState<string | null>(null);
 
   const transactions = useMemo(() => {
     if (!account) return [];
@@ -120,10 +140,169 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
       ? [account.institutionDomain]
       : [];
 
-  useEffect(() => {
+  const handleActiveTabChange = useCallback((nextTab: BankAccountTabId) => {
+    setActiveTab(nextTab);
     setSearchQuery("");
     setFilters(createEmptyBankTransactionFilters());
-  }, [activeTab, account?.id]);
+    setSelectedTransactionIds(new Set());
+    setBulkActionFeedback(null);
+  }, []);
+
+  const updateSelectionContext = useCallback((nextContext: {
+    allTransactionIds: string[];
+    visibleTransactionIds: string[];
+  }) => {
+    setSelectionContext((current) => {
+      const currentAll = current.allTransactionIds.join("|");
+      const currentVisible = current.visibleTransactionIds.join("|");
+      const nextAll = nextContext.allTransactionIds.join("|");
+      const nextVisible = nextContext.visibleTransactionIds.join("|");
+      return currentAll === nextAll && currentVisible === nextVisible
+        ? current
+        : nextContext;
+    });
+  }, []);
+
+  const setTransactionsSelected = useCallback((transactionIds: readonly string[]) => {
+    setSelectedTransactionIds(new Set(transactionIds));
+  }, []);
+
+  const focusSelectionControl = useCallback((controlId: string) => {
+    window.requestAnimationFrame(() => document.getElementById(controlId)?.focus());
+  }, []);
+
+  const clearBulkSelection = useCallback(() => {
+    setSelectedTransactionIds(new Set());
+    setBulkActionFeedback(null);
+    if (account) focusSelectionControl(`bank-select-all-${account.id}`);
+  }, [account, focusSelectionControl]);
+
+  const selectedIds = useMemo(
+    () => [...selectedTransactionIds],
+    [selectedTransactionIds],
+  );
+  const bulkActionsActive = selectedTransactionIds.size > 0;
+  const bulkEditValues = useMemo(() => {
+    const selectedTransactions = transactions.filter(({ id }) => (
+      selectedTransactionIds.has(id)
+    ));
+    const sharedValue = (values: Array<string | undefined>) => {
+      const firstValue = values[0] ?? "";
+      return values.length > 0 && values.every((value) => (value ?? "") === firstValue)
+        ? firstValue
+        : "";
+    };
+
+    return {
+      contact: sharedValue(selectedTransactions.map(({ contact }) => contact)),
+      category: sharedValue(selectedTransactions.map(({ category }) => category)),
+      vatRate: sharedValue(selectedTransactions.map(({ vatRate }) => vatRate)),
+    };
+  }, [selectedTransactionIds, transactions]);
+  const allItemsSelected = selectionContext.allTransactionIds.length > 0
+    && selectionContext.allTransactionIds.every((id) => selectedTransactionIds.has(id));
+  const allPageItemsSelected = selectionContext.visibleTransactionIds.length > 0
+    && selectionContext.visibleTransactionIds.every((id) => selectedTransactionIds.has(id));
+  const hasPagination = selectionContext.visibleTransactionIds.length
+    < selectionContext.allTransactionIds.length;
+
+  const finishBulkAction = useCallback((message: string) => {
+    setSelectedTransactionIds(new Set());
+    setBulkActionFeedback(message);
+    if (account) focusSelectionControl(`bank-select-all-${account.id}`);
+  }, [account, focusSelectionControl]);
+
+  const bulkActions = useMemo<BulkAction[]>(() => {
+    if (activeTab === "pending") {
+      return [
+        {
+          id: "post",
+          label: "Post",
+          variantType: "primary",
+          onClick: () => {
+            // PROTOTYPE: the bulk endpoint would validate every row server-side.
+            selectedIds.forEach((transactionId) => {
+              const transaction = transactions.find((item) => item.id === transactionId);
+              if (!transaction) return;
+              postTransaction(transactionId, {
+                defaultProcessingMode: transaction.defaultProcessingMode ?? "create",
+                contact: transaction.contact,
+                category: transaction.category,
+                vatRate: transaction.vatRate,
+              });
+            });
+            finishBulkAction(`${selectedIds.length} transactions posted successfully.`);
+          },
+        },
+        {
+          id: "exclude",
+          label: "Exclude",
+          variantType: "secondary",
+          onClick: () => {
+            setTransactionsStatus(selectedIds, "excluded");
+            finishBulkAction(`${selectedIds.length} transactions excluded successfully.`);
+          },
+        },
+      ];
+    }
+
+    return [{
+      id: "restore",
+      label: activeTab === "posted" ? "Undo" : "Restore",
+      icon: IconArrowBackUp,
+      variantType: "secondary",
+      onClick: () => {
+        setTransactionsStatus(selectedIds, "unprocessed");
+        finishBulkAction(
+          activeTab === "posted"
+            ? `${selectedIds.length} posted transactions returned to Pending.`
+            : `${selectedIds.length} excluded transactions restored to Pending.`,
+        );
+      },
+    }];
+  }, [
+    activeTab,
+    finishBulkAction,
+    postTransaction,
+    selectedIds,
+    setTransactionsStatus,
+    transactions,
+  ]);
+
+  const bulkEditFields = useMemo<BulkEditField[]>(() => (
+    activeTab === "pending"
+      ? [
+          {
+            id: "contact",
+            label: "Contact",
+            value: bulkEditValues.contact,
+            options: BANK_CONTACT_OPTIONS,
+            onChange: (value: string) => updateTransactions(selectedIds, { contact: value }),
+          },
+          {
+            id: "category",
+            label: "Category",
+            value: bulkEditValues.category,
+            options: BANK_CATEGORY_OPTIONS,
+            onChange: (value: string) => updateTransactions(selectedIds, { category: value }),
+          },
+          {
+            id: "vat-rate",
+            label: "VAT rate",
+            value: bulkEditValues.vatRate,
+            options: BANK_VAT_RATE_OPTIONS,
+            onChange: (value: string) => updateTransactions(selectedIds, {
+              vatRate: value as BankTransactionVatRate,
+            }),
+          },
+        ]
+      : []
+  ), [
+    activeTab,
+    bulkEditValues,
+    selectedIds,
+    updateTransactions,
+  ]);
 
   return (
     <div className="bank-accounts-page bank-accounts-page--v1" aria-label={title}>
@@ -216,42 +395,78 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
 
       <div className="bank-accounts-page__tabs">
         <div className="bank-accounts-page__tabs-bar">
-          <div
-            className={`bank-account-status-control bank-account-status-control--${activeTab} bank-transaction-row__mode`}
-            role="group"
-            aria-label="Bank account sections"
-          >
-            {BANK_ACCOUNT_TABS.map((tab) => {
-              const tabLabel = tab.id === "pending"
-                ? `${tab.label} (${pendingTransactionCount})`
-                : tab.label;
-
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  aria-pressed={activeTab === tab.id}
-                  aria-controls={tab.panelId}
-                  onClick={() => setActiveTab(tab.id)}
-                >
-                  {tabLabel}
-                </button>
-              );
-            })}
-          </div>
-
-          {currentAccount ? (
-            <BankTransactionToolbar
-              activeTab={activeTab}
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              filters={filters}
-              onFiltersChange={setFilters}
-              hiddenColumns={hiddenColumns}
-              onHiddenColumnsChange={setHiddenColumns}
+          {bulkActionsActive ? (
+            <BulkActionsBar
+              actions={bulkActions}
+              editFields={bulkEditFields}
+              allItemsSelected={allItemsSelected}
+              allPageItemsSelected={allPageItemsSelected}
+              hasPagination={hasPagination}
+              pageItemCount={selectionContext.visibleTransactionIds.length}
+              selectedCount={selectedTransactionIds.size}
+              totalCount={selectionContext.allTransactionIds.length}
+              onClearSelection={clearBulkSelection}
+              onClose={clearBulkSelection}
+              onSelectAllItems={() => setTransactionsSelected(
+                selectionContext.allTransactionIds,
+              )}
+              onSelectPageItems={() => setTransactionsSelected(
+                selectionContext.visibleTransactionIds,
+              )}
             />
-          ) : null}
+          ) : (
+            <>
+              <div
+                className={`bank-account-status-control bank-account-status-control--${activeTab} bank-transaction-row__mode`}
+                role="group"
+                aria-label="Bank account sections"
+              >
+                {BANK_ACCOUNT_TABS.map((tab) => {
+                  const tabLabel = tab.id === "pending"
+                    ? `${tab.label} (${pendingTransactionCount})`
+                    : tab.label;
+
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      aria-pressed={activeTab === tab.id}
+                      aria-controls={tab.panelId}
+                      onClick={() => handleActiveTabChange(tab.id)}
+                    >
+                      {tabLabel}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {currentAccount ? (
+                <BankTransactionToolbar
+                  activeTab={activeTab}
+                  searchQuery={searchQuery}
+                  onSearchChange={setSearchQuery}
+                  filters={filters}
+                  onFiltersChange={setFilters}
+                  hiddenColumns={hiddenColumns}
+                  onHiddenColumnsChange={setHiddenColumns}
+                />
+              ) : null}
+            </>
+          )}
         </div>
+
+        {bulkActionFeedback ? (
+          <div className="bank-accounts-page__bulk-feedback">
+            <Message
+              open
+              size="medium"
+              variant="success-subtle"
+              title={bulkActionFeedback}
+              closeButtonAriaLabel="Dismiss bulk action message"
+              onDismiss={() => setBulkActionFeedback(null)}
+            />
+          </div>
+        ) : null}
 
         <div
           className="bank-accounts-page__panel"
@@ -261,13 +476,39 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
         >
           {currentAccount ? (
             <BankTransactionTable
-              key={activeTab}
+              key={`${activeTab}:${bulkActionsActive}:${searchQuery}:${JSON.stringify(filters)}`}
               account={currentAccount}
               activeTab={activeTab}
               isVisible
               searchQuery={searchQuery}
               filters={filters}
               hiddenColumns={hiddenColumns}
+              selectionAlwaysVisible
+              selectionModeActive={bulkActionsActive}
+              selectedTransactionIds={selectedTransactionIds}
+              onTransactionSelectionChange={(transaction, selected) => {
+                setSelectedTransactionIds((current) => {
+                  const next = new Set(current);
+                  if (selected) next.add(transaction.id);
+                  else next.delete(transaction.id);
+                  return next;
+                });
+                setBulkActionFeedback(null);
+                focusSelectionControl(`bank-transaction-${transaction.id}-checkbox`);
+              }}
+              onVisibleTransactionSelectionChange={(visibleTransactions, selected) => {
+                setSelectedTransactionIds((current) => {
+                  const next = new Set(current);
+                  visibleTransactions.forEach((transaction) => {
+                    if (selected) next.add(transaction.id);
+                    else next.delete(transaction.id);
+                  });
+                  return next;
+                });
+                setBulkActionFeedback(null);
+                focusSelectionControl(`bank-select-all-${currentAccount.id}`);
+              }}
+              onSelectionContextChange={updateSelectionContext}
               onTransactionPosted={(transactionId, updates) => {
                 postTransaction(transactionId, updates);
               }}

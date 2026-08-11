@@ -17,7 +17,7 @@
   max-width: min(var(--product-shell-copilot-page-max-width), 100%);
   min-width: 0;
   margin-inline: auto;
-  padding: var(--spacing500);
+  padding: var(--spacing800) var(--spacing500);
   box-sizing: border-box;
 }
 
@@ -39,10 +39,8 @@
 .tax-compliance-v3__title {
   margin: 0;
   color: var(--colorsUtilityYin090);
-  font-size: var(--fontSizes700);
-  font-weight: var(--fontWeights700, 700);
-  line-height: var(--lineHeights500);
-  letter-spacing: -0.02em;
+  font: var(--global-font-static-heading-l);
+  letter-spacing: normal;
 }
 
 .tax-compliance-v3__intro {
@@ -535,18 +533,10 @@
 }
 
 @media (max-width: 900px) {
-  .tax-compliance-v3__wrapper {
-    padding: var(--spacing300) var(--spacing300) var(--spacing500);
-  }
-
   .tax-compliance-v3__header {
     align-items: stretch;
     flex-direction: column;
     gap: var(--spacing250);
-  }
-
-  .tax-compliance-v3__title {
-    font-size: var(--fontSizes600);
   }
 
   .tax-compliance-v3__summary-grid {

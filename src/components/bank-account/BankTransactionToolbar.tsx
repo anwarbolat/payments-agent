@@ -161,7 +161,7 @@ export default function BankTransactionToolbar({
   };
 
   return (
-    <div className="bank-transactions-toolbar" role="search">
+    <div className="bank-transactions-toolbar" role="toolbar" aria-label="Transaction controls">
       <Search
         value={searchQuery}
         onChange={(event) => onSearchChange(event.target.value)}

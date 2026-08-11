@@ -16,5 +16,5 @@ export default function BankAccountPage() {
   }
 
   // Same screen as the all-accounts landing — only the account payload differs.
-  return <BankAccountsScreen title={account.name} account={account} />;
+  return <BankAccountsScreen key={account.id} title={account.name} account={account} />;
 }

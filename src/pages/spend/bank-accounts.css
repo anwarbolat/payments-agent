@@ -164,6 +164,14 @@
   margin-bottom: 0;
 }
 
+.bank-accounts-page__bulk-feedback {
+  margin-bottom: var(--spacing200);
+}
+
+.bank-accounts-page__bulk-feedback [data-component="message"] {
+  max-width: 100%;
+}
+
 .bank-transactions-toolbar {
   display: inline-flex;
   align-items: center;
@@ -1144,10 +1152,13 @@
 
 .bank-transaction-row__actions {
   display: inline-flex;
+  width: max-content;
   align-items: stretch;
   gap: 0;
   overflow: hidden;
-  justify-content: flex-start;
+  justify-content: flex-end;
+  margin-left: auto;
+  margin-right: var(--spacing200);
   border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   border-radius: var(--borderRadius400);
   background: var(--colorsUtilityYang100);
@@ -2307,7 +2318,7 @@ html:has(.bank-match-workspace) body {
 }
 
 .bank-transactions__table--workflow {
-  --bank-workflow-selection-width: var(--spacing600);
+  --bank-workflow-selection-width: 0;
   --bank-workflow-merchant-min-width: calc(var(--spacing800) * 3);
   --bank-workflow-amount-width: calc(var(--spacing800) + var(--spacing200) + var(--spacing400));
   --bank-workflow-date-width: calc(var(--spacing800) + var(--spacing600));
@@ -2315,7 +2326,33 @@ html:has(.bank-match-workspace) body {
   --bank-workflow-contact-width: calc(var(--spacing800) * 3);
   --bank-workflow-category-width: calc(var(--spacing800) * 3);
   --bank-workflow-vat-width: calc(var(--spacing800) * 3);
-  --bank-workflow-action-width: calc(var(--spacing800) * 2);
+  --bank-workflow-action-width: calc(
+    var(--spacing700)
+    + var(--global-size-s)
+    + var(--spacing200)
+  );
+}
+
+.bank-transactions__table--workflow.bank-transactions__table--selectable {
+  --bank-workflow-selection-width: var(--spacing600);
+}
+
+.bank-transactions__table--workflow.bank-transactions__table--posted {
+  --bank-workflow-action-width: calc(var(--spacing700) + var(--spacing400));
+}
+
+.bank-transactions__table--workflow.bank-transactions__table--bulk-mode {
+  --bank-workflow-action-width: 0;
+}
+
+.bank-transactions__table:not(.bank-transactions__table--selectable)
+  [data-role="bank-transaction-selection-column"] {
+  display: none;
+}
+
+.bank-transactions__table--bulk-mode
+  [data-role="bank-transaction-action-column-placeholder"] {
+  display: none;
 }
 
 .bank-transactions__table--workflow table {
@@ -2403,7 +2440,10 @@ html:has(.bank-match-workspace) body {
 .bank-transactions__table--workflow th:last-child,
 .bank-transactions__table--workflow td:last-child {
   width: var(--bank-workflow-action-width);
+  min-width: var(--bank-workflow-action-width);
+  max-width: var(--bank-workflow-action-width);
   white-space: nowrap;
+  text-align: right;
 }
 
 .bank-transactions__table--workflow [data-role="bank-transaction-action-column"],
@@ -2427,6 +2467,12 @@ html:has(.bank-match-workspace) body {
 
 .bank-transactions__table--workflow [data-role="bank-transaction-action-column-header"] {
   z-index: 5;
+}
+
+.bank-transactions__table--workflow
+  [data-role="bank-transaction-action-column-header"]
+  > div {
+  margin-right: var(--spacing200);
 }
 
 /* Keep Carbon's 14px table typography while giving multi-line content more room. */
@@ -2525,52 +2571,12 @@ html:has(.bank-match-workspace) body {
 }
 
 .bank-transactions__table--posted {
-  --bank-workflow-selection-width: 0px;
+  --bank-workflow-selection-width: 0;
 }
 
-.bank-transactions__table--posted-selectable {
+.bank-transactions__table--posted-selectable,
+.bank-transactions__table--posted.bank-transactions__table--selectable {
   --bank-workflow-selection-width: var(--spacing600);
-}
-
-.bank-transactions__table--posted:not(.bank-transactions__table--posted-selectable) th:first-child,
-.bank-transactions__table--posted:not(.bank-transactions__table--posted-selectable) td:first-child {
-  width: var(--bank-workflow-merchant-min-width);
-  min-width: var(--bank-workflow-merchant-min-width);
-  white-space: normal;
-}
-
-.bank-transactions__table--posted:not(.bank-transactions__table--posted-selectable) th:nth-child(2),
-.bank-transactions__table--posted:not(.bank-transactions__table--posted-selectable) td:nth-child(2) {
-  width: var(--bank-workflow-amount-width);
-  white-space: nowrap;
-  text-align: right;
-}
-
-.bank-transactions__table--posted:not(.bank-transactions__table--posted-selectable) th:nth-child(3),
-.bank-transactions__table--posted:not(.bank-transactions__table--posted-selectable) td:nth-child(3) {
-  width: var(--bank-workflow-date-width);
-  white-space: nowrap;
-}
-
-.bank-transactions__table--posted:not(.bank-transactions__table--posted-selectable) th:nth-child(4),
-.bank-transactions__table--posted:not(.bank-transactions__table--posted-selectable) td:nth-child(4) {
-  width: var(--bank-workflow-mode-width);
-  white-space: nowrap;
-}
-
-.bank-transactions__table--posted:not(.bank-transactions__table--posted-selectable) th:nth-child(5),
-.bank-transactions__table--posted:not(.bank-transactions__table--posted-selectable) td:nth-child(5) {
-  width: var(--bank-workflow-contact-width);
-}
-
-.bank-transactions__table--posted:not(.bank-transactions__table--posted-selectable) th:nth-child(6),
-.bank-transactions__table--posted:not(.bank-transactions__table--posted-selectable) td:nth-child(6) {
-  width: var(--bank-workflow-category-width);
-}
-
-.bank-transactions__table--posted:not(.bank-transactions__table--posted-selectable) th:nth-child(7),
-.bank-transactions__table--posted:not(.bank-transactions__table--posted-selectable) td:nth-child(7) {
-  width: var(--bank-workflow-vat-width);
 }
 
 .bank-transaction-row__readonly-value {
@@ -3092,6 +3098,11 @@ html:has(.bank-match-workspace) body {
   .bank-transactions__table:not(.bank-split-workspace__table) {
   border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
   border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+}
+
+.bank-accounts-page--v1
+  .bank-transactions__table--bulk-mode:not(.bank-split-workspace__table) {
+  border-right: var(--borderWidth100) solid var(--colorsUtilityMajor100);
 }
 
 .bank-accounts-page--v1
