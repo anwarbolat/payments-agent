@@ -3215,6 +3215,24 @@ html:has(.bank-match-workspace) body {
     flex-wrap: wrap;
   }
 
+  .bank-accounts-page__tabs-bar {
+    align-items: stretch;
+  }
+
+  .bank-accounts-page__tabs-bar .bank-account-status-control {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .bank-transactions-toolbar {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .bank-transactions-toolbar [data-component="search"] {
+    flex: 1 1 auto;
+  }
+
   .bank-account-summary__balances {
     grid-template-columns: 1fr;
   }
