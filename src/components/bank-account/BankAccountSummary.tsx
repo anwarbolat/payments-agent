@@ -23,7 +23,8 @@ type BankAccountSummaryProps = {
    */
   variant?: "default" | "balances";
   /**
-   * When set (and greater than zero), embeds the 2×2 figures + chart
+   * When set, embeds the compact balances and chart layout, including when
+   * every pending transaction has been processed.
    * layout — used by v3.
    */
   copilotRemainingCount?: number;
@@ -291,8 +292,7 @@ function BankAccountSummaryBalances({
 }) {
   const { transactionBalance, sevenDayChange } = summaryFigures(account);
   const trendPositive = sevenDayChange >= 0;
-  const showCopilot = typeof copilotRemainingCount === "number"
-    && copilotRemainingCount > 0;
+  const showCopilot = typeof copilotRemainingCount === "number";
 
   if (showCopilot) {
     return (

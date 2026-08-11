@@ -387,9 +387,7 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
         <BankAccountSummary
           account={currentAccount}
           variant="balances"
-          copilotRemainingCount={
-            pendingTransactionCount > 0 ? pendingTransactionCount : undefined
-          }
+          copilotRemainingCount={pendingTransactionCount}
         />
       ) : null}
 
@@ -511,6 +509,9 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
               onSelectionContextChange={updateSelectionContext}
               onTransactionPosted={(transactionId, updates) => {
                 postTransaction(transactionId, updates);
+              }}
+              onTransactionExcluded={(transactionId) => {
+                setTransactionsStatus([transactionId], "excluded");
               }}
               onTransactionUndone={(transactionId) => {
                 undoTransaction(transactionId);

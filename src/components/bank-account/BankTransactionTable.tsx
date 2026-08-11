@@ -8,8 +8,8 @@ import {
   FlatTableHeader,
   FlatTableRow,
 } from "carbon-react/lib/components/flat-table";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Pager from "carbon-react/lib/components/pager";
-import Pill from "carbon-react/lib/components/pill";
 import {
   IconChevronDown,
   IconChevronUp,
@@ -47,7 +47,7 @@ const PAGE_SIZE_OPTIONS = [10, 25, 50, 100].map((size) => ({
   name: size,
 }));
 
-type SortColumn = "merchant" | "amount" | "date" | "category" | "status" | "contact";
+type SortColumn = "merchant" | "amount" | "date" | "category" | "contact";
 type SortDirection = "asc" | "desc";
 type PagerAction = "first" | "previous" | "next" | "last";
 
@@ -59,6 +59,7 @@ type BankTransactionTableProps = {
     transactionId: string,
     updates: BankTransactionPostUpdates,
   ) => void;
+  onTransactionExcluded?: (transactionId: string) => void;
   onTransactionUndone: (transactionId: string) => void;
   /** Case-insensitive match across merchant, contact, category, date, amount. */
   searchQuery?: string;
@@ -133,12 +134,6 @@ function compareTransactions(
       return compareText(
         getBankTransactionDisplayCategory(left),
         getBankTransactionDisplayCategory(right),
-        direction,
-      );
-    case "status":
-      return compareText(
-        left.matchingStatus ?? left.status,
-        right.matchingStatus ?? right.status,
         direction,
       );
     case "amount": {
@@ -241,13 +236,6 @@ function transactionsForTab(account: BankAccountDetail, activeTab: BankAccountTa
   return account.transactions.filter((transaction) => transaction.status === status);
 }
 
-function TransactionStatus({ transaction }: { transaction: BankAccountTransaction }) {
-  if (transaction.status === "matched") return <Pill colorVariant="positive">Posted</Pill>;
-  if (transaction.status === "excluded") return <Pill colorVariant="neutral">Excluded</Pill>;
-  const color = transaction.matchingStatus === "Full match" ? "positive" : "warning";
-  return <Pill colorVariant={color}>{transaction.matchingStatus ?? "Needs details"}</Pill>;
-}
-
 function transactionMatchesSearch(
   transaction: BankAccountTransaction,
   searchQuery: string,
@@ -276,6 +264,7 @@ export default function BankTransactionTable({
   activeTab,
   isVisible,
   onTransactionPosted,
+  onTransactionExcluded,
   onTransactionUndone,
   searchQuery = "",
   filters,
@@ -407,7 +396,7 @@ export default function BankTransactionTable({
     : `No ${activeTab} transactions`;
   const emptyCopy = hasActiveFilters
     ? "Try a different search or clear your filters."
-    : "Transactions will appear here when their status changes.";
+    : "Check back again soon.";
 
   return (
     <div className="bank-transactions">
@@ -424,7 +413,7 @@ export default function BankTransactionTable({
               : ""}${rowSelectionEnabled ? " bank-transactions__table--selectable" : ""}${selectionModeActive
                 ? " bank-transactions__table--bulk-mode"
                 : ""}`
-            : `bank-transactions__table${rowSelectionEnabled
+            : `bank-transactions__table bank-transactions__table--excluded${rowSelectionEnabled
               ? " bank-transactions__table--selectable"
               : ""}`}
           >
@@ -479,7 +468,7 @@ export default function BankTransactionTable({
                           ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
                           : undefined}
                       >
-                        Match or Create
+                        Create or Match
                       </FlatTableHeader>
                       <SortableHeader
                         label="Contact"
@@ -505,6 +494,16 @@ export default function BankTransactionTable({
                       >
                         VAT rate
                       </FlatTableHeader>
+                      {activeTab === "posted" ? (
+                        <FlatTableHeader
+                          align="left"
+                          data-role={hiddenColumns.has("postedBy")
+                            ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+                            : undefined}
+                        >
+                          Posted by
+                        </FlatTableHeader>
+                      ) : null}
                       {!selectionModeActive ? (
                         <FlatTableHeader
                           align="right"
@@ -522,14 +521,6 @@ export default function BankTransactionTable({
                   ) : (
                     <>
                       <SortableHeader
-                        label="Status"
-                        column="status"
-                        activeColumn={sortColumn}
-                        direction={sortDirection}
-                        hidden={hiddenColumns.has("status")}
-                        onSort={handleSort}
-                      />
-                      <SortableHeader
                         label="Category"
                         column="category"
                         activeColumn={sortColumn}
@@ -537,6 +528,19 @@ export default function BankTransactionTable({
                         hidden={hiddenColumns.has("category")}
                         onSort={handleSort}
                       />
+                      {!selectionModeActive ? (
+                        <FlatTableHeader
+                          align="right"
+                          data-role="bank-transaction-action-column-header"
+                        >
+                          Action
+                        </FlatTableHeader>
+                      ) : (
+                        <FlatTableHeader
+                          data-role="bank-transaction-action-column-placeholder"
+                          aria-hidden="true"
+                        />
+                      )}
                     </>
                   )}
                 </FlatTableRow>
@@ -570,6 +574,7 @@ export default function BankTransactionTable({
                         return next;
                       });
                     }}
+                    onExcluded={() => onTransactionExcluded?.(transaction.id)}
                     onPosted={(updates) => onTransactionPosted(transaction.id, updates)}
                     showAction={!selectionModeActive}
                     showSelection={rowSelectionEnabled}
@@ -632,19 +637,34 @@ export default function BankTransactionTable({
                       <span className="bank-transaction-row__date">{transaction.date}</span>
                     </FlatTableCell>
                     <FlatTableCell
-                      data-role={hiddenColumns.has("status")
-                        ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
-                        : undefined}
-                    >
-                      <TransactionStatus transaction={transaction} />
-                    </FlatTableCell>
-                    <FlatTableCell
                       data-role={hiddenColumns.has("category")
                         ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
                         : undefined}
                     >
                       {getBankTransactionDisplayCategory(transaction)}
                     </FlatTableCell>
+                    {!selectionModeActive ? (
+                      <FlatTableCell
+                        align="right"
+                        data-role="bank-transaction-action-column"
+                      >
+                        <ButtonNext
+                          className="bank-transaction-row__undo-button"
+                          size="small"
+                          type="button"
+                          variant="default"
+                          variantType="subtle"
+                          onClick={() => onTransactionUndone(transaction.id)}
+                        >
+                          Undo
+                        </ButtonNext>
+                      </FlatTableCell>
+                    ) : (
+                      <FlatTableCell
+                        data-role="bank-transaction-action-column-placeholder"
+                        aria-hidden="true"
+                      />
+                    )}
                   </FlatTableRow>
                   )
                 ))}

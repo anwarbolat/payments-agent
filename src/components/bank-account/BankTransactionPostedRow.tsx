@@ -10,6 +10,7 @@ import {
   type BankTransactionProcessingMode,
 } from "../../data/bankAccountsData";
 import MerchantIdentity from "./MerchantIdentity";
+import { CopilotGradientSparkles } from "./BankCategoryConfidenceIcon";
 import {
   EMPTY_HIDDEN_BANK_TRANSACTION_COLUMNS,
   HIDDEN_BANK_TRANSACTION_COLUMN_ROLE,
@@ -115,6 +116,18 @@ export default function BankTransactionPostedRow({
       >
         <span className="bank-transaction-row__readonly-value">
           {transaction.vatRate ?? "Not set"}
+        </span>
+      </FlatTableCell>
+      <FlatTableCell
+        data-role={hiddenColumns.has("postedBy")
+          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+          : undefined}
+      >
+        <span className="bank-transaction-row__posted-by">
+          {(transaction.postedBy ?? "Copilot") === "Copilot" ? (
+            <CopilotGradientSparkles variant="single" size={14} />
+          ) : null}
+          {transaction.postedBy ?? "Copilot"}
         </span>
       </FlatTableCell>
       {showAction ? (

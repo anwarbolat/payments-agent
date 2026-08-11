@@ -7,7 +7,7 @@ export type BankTransactionColumnId =
   | "contact"
   | "category"
   | "vatRate"
-  | "status";
+  | "postedBy";
 
 export type BankTransactionColumnOption = {
   id: BankTransactionColumnId;
@@ -17,7 +17,7 @@ export type BankTransactionColumnOption = {
 const WORKFLOW_COLUMN_OPTIONS: readonly BankTransactionColumnOption[] = [
   { id: "amount", label: "Amount" },
   { id: "date", label: "Date" },
-  { id: "matchOrCreate", label: "Match or Create" },
+  { id: "matchOrCreate", label: "Create or Match" },
   { id: "contact", label: "Contact" },
   { id: "category", label: "Category" },
   { id: "vatRate", label: "VAT rate" },
@@ -26,8 +26,12 @@ const WORKFLOW_COLUMN_OPTIONS: readonly BankTransactionColumnOption[] = [
 const STATUS_COLUMN_OPTIONS: readonly BankTransactionColumnOption[] = [
   { id: "amount", label: "Amount" },
   { id: "date", label: "Date" },
-  { id: "status", label: "Status" },
   { id: "category", label: "Category" },
+];
+
+const POSTED_COLUMN_OPTIONS: readonly BankTransactionColumnOption[] = [
+  ...WORKFLOW_COLUMN_OPTIONS,
+  { id: "postedBy", label: "Posted by" },
 ];
 
 export const EMPTY_HIDDEN_BANK_TRANSACTION_COLUMNS: ReadonlySet<BankTransactionColumnId> =
@@ -38,5 +42,7 @@ export const HIDDEN_BANK_TRANSACTION_COLUMN_ROLE = "bank-transaction-hidden-colu
 export function bankTransactionColumnOptions(
   activeTab: BankAccountTabId,
 ): readonly BankTransactionColumnOption[] {
-  return activeTab === "excluded" ? STATUS_COLUMN_OPTIONS : WORKFLOW_COLUMN_OPTIONS;
+  if (activeTab === "excluded") return STATUS_COLUMN_OPTIONS;
+  if (activeTab === "posted") return POSTED_COLUMN_OPTIONS;
+  return WORKFLOW_COLUMN_OPTIONS;
 }

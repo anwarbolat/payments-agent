@@ -1238,7 +1238,7 @@
   transition: transform 220ms var(--bank-transaction-mode-ease);
 }
 
-.bank-transaction-row__mode--create::before {
+.bank-transaction-row__mode--match::before {
   transform: translateX(100%);
 }
 
@@ -2329,6 +2329,16 @@ html:has(.bank-match-workspace) body {
   --bank-workflow-contact-width: calc(var(--spacing800) * 3);
   --bank-workflow-category-width: calc(var(--spacing800) * 3);
   --bank-workflow-vat-width: calc(var(--spacing800) * 3);
+  --bank-workflow-posted-by-width: 0;
+  --bank-workflow-action-width: calc(var(--spacing800) * 2);
+}
+
+.bank-transactions__table--workflow.bank-transactions__table--posted {
+  --bank-workflow-posted-by-width: calc(var(--spacing800) * 2);
+}
+
+.bank-transactions__table--excluded {
+  --bank-workflow-merchant-min-width: calc(var(--spacing800) * 3);
   --bank-workflow-action-width: calc(var(--spacing800) * 2);
 }
 
@@ -2361,6 +2371,7 @@ html:has(.bank-match-workspace) body {
     + var(--bank-workflow-contact-width)
     + var(--bank-workflow-category-width)
     + var(--bank-workflow-vat-width)
+    + var(--bank-workflow-posted-by-width)
     + var(--bank-workflow-action-width)
   );
   table-layout: fixed;
@@ -2396,7 +2407,10 @@ html:has(.bank-match-workspace) body {
 }
 
 .bank-transactions__table--workflow th:nth-child(2),
-.bank-transactions__table--workflow td:nth-child(2) {
+.bank-transactions__table--workflow td:nth-child(2),
+.bank-transactions__table--excluded th:nth-child(2),
+.bank-transactions__table--excluded td:nth-child(2) {
+  width: var(--bank-workflow-merchant-min-width);
   min-width: var(--bank-workflow-merchant-min-width);
 }
 
@@ -2452,8 +2466,18 @@ html:has(.bank-match-workspace) body {
   box-sizing: border-box;
 }
 
+.bank-transactions__table--posted th:nth-child(9),
+.bank-transactions__table--posted td:nth-child(9) {
+  width: var(--bank-workflow-posted-by-width);
+  min-width: var(--bank-workflow-posted-by-width);
+  max-width: var(--bank-workflow-posted-by-width);
+  box-sizing: border-box;
+}
+
 .bank-transactions__table--workflow th:last-child,
-.bank-transactions__table--workflow td:last-child {
+.bank-transactions__table--workflow td:last-child,
+.bank-transactions__table--excluded th:last-child,
+.bank-transactions__table--excluded td:last-child {
   width: var(--bank-workflow-action-width);
   min-width: var(--bank-workflow-action-width);
   max-width: var(--bank-workflow-action-width);
@@ -2462,33 +2486,33 @@ html:has(.bank-match-workspace) body {
   text-align: right;
 }
 
-.bank-transactions__table--workflow [data-role="bank-transaction-action-column"],
-.bank-transactions__table--workflow [data-role="bank-transaction-action-column-header"] {
+.bank-transactions__table [data-role="bank-transaction-action-column"],
+.bank-transactions__table [data-role="bank-transaction-action-column-header"] {
   position: sticky;
   right: 0;
   z-index: 4;
   box-shadow: inset var(--borderWidth100) 0 0 var(--colorsUtilityMajor025);
 }
 
-.bank-transactions__table--workflow [data-role="bank-transaction-action-column"] {
+.bank-transactions__table [data-role="bank-transaction-action-column"] {
   padding-right: 0;
   background: var(--colorsUtilityYang100);
 }
 
-.bank-transactions__table--workflow
+.bank-transactions__table
   [data-role="bank-transaction-action-column"]
   > [data-component="button"] {
   margin-right: var(--spacing200);
 }
 
-.bank-transactions__table--workflow
+.bank-transactions__table
   tbody
   tr[data-selected="true"]
   [data-role="bank-transaction-action-column"] {
   background: var(--colorsUtilityMajor075);
 }
 
-.bank-transactions__table--workflow [data-role="bank-transaction-action-column-header"] {
+.bank-transactions__table [data-role="bank-transaction-action-column-header"] {
   z-index: 5;
 }
 
@@ -2500,6 +2524,13 @@ html:has(.bank-match-workspace) body {
 .bank-transaction-row__amount,
 .bank-transaction-row__date {
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bank-transaction-row__posted-by {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
   white-space: nowrap;
 }
 

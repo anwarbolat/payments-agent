@@ -19,10 +19,10 @@ import {
   IconChevronDown,
   IconCornerDownLeft,
   IconEye,
+  IconEyeOff,
   IconMessage,
   IconPaperclip,
   IconSparkles,
-  IconTrash,
   IconUnlink,
   IconUser,
   IconX,
@@ -83,14 +83,15 @@ const CATEGORY_COMMENT_PLACEHOLDER =
 const CATEGORY_COMMENT_ACKNOWLEDGEMENT =
   "Thank you for the response. We'll take this into account the next time this transaction lands in your bank.";
 const PROCESSING_MODE_OPTIONS: { id: BankTransactionProcessingMode; label: string }[] = [
-  { id: "match", label: "Match" },
   { id: "create", label: "Create" },
+  { id: "match", label: "Match" },
 ];
 
 type BankTransactionEditorRowProps = {
   transaction: BankAccountTransaction;
   selected: boolean;
   onSelectedChange: (selected: boolean) => void;
+  onExcluded: () => void;
   onPosted: (updates: BankTransactionPostUpdates) => void;
   showAction?: boolean;
   showSelection?: boolean;
@@ -118,6 +119,7 @@ export default function BankTransactionEditorRow({
   transaction,
   selected,
   onSelectedChange,
+  onExcluded,
   onPosted,
   showAction = true,
   showSelection = true,
@@ -668,9 +670,8 @@ export default function BankTransactionEditorRow({
               {menuItemLabel(IconMessage, "Add comment")}
             </ActionPopoverItem>
             <ActionPopoverDivider />
-            {/* PROTOTYPE: deletion needs a confirmation flow before it can remove data. */}
-            <ActionPopoverItem onClick={() => setRowMessage("Delete needs confirmation") }>
-              {menuItemLabel(IconTrash, "Delete", true)}
+            <ActionPopoverItem onClick={onExcluded}>
+              {menuItemLabel(IconEyeOff, "Exclude")}
             </ActionPopoverItem>
           </ActionPopover>
         </div>
