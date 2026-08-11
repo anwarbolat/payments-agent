@@ -70,6 +70,10 @@
   margin-bottom: 0;
 }
 
+.bulk-actions-bar__field [data-role="input-container"]:not(:focus-within) {
+  border-color: var(--colorsUtilityMajor100) !important;
+}
+
 .bulk-actions-bar__menu-button,
 .bulk-actions-bar__actions-button {
   display: inline-flex;

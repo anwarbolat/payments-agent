@@ -165,11 +165,14 @@
 }
 
 .bank-accounts-page__bulk-feedback {
+  width: 100%;
   margin-bottom: var(--spacing200);
 }
 
 .bank-accounts-page__bulk-feedback [data-component="message"] {
+  width: 100%;
   max-width: 100%;
+  box-sizing: border-box;
 }
 
 .bank-transactions-toolbar {
@@ -2326,19 +2329,11 @@ html:has(.bank-match-workspace) body {
   --bank-workflow-contact-width: calc(var(--spacing800) * 3);
   --bank-workflow-category-width: calc(var(--spacing800) * 3);
   --bank-workflow-vat-width: calc(var(--spacing800) * 3);
-  --bank-workflow-action-width: calc(
-    var(--spacing700)
-    + var(--global-size-s)
-    + var(--spacing200)
-  );
+  --bank-workflow-action-width: calc(var(--spacing800) * 2);
 }
 
 .bank-transactions__table--workflow.bank-transactions__table--selectable {
   --bank-workflow-selection-width: var(--spacing600);
-}
-
-.bank-transactions__table--workflow.bank-transactions__table--posted {
-  --bank-workflow-action-width: calc(var(--spacing700) + var(--spacing400));
 }
 
 .bank-transactions__table--workflow.bank-transactions__table--bulk-mode {
@@ -2394,18 +2389,23 @@ html:has(.bank-match-workspace) body {
 .bank-transactions__table--workflow th:first-child,
 .bank-transactions__table--workflow td:first-child {
   width: var(--bank-workflow-selection-width);
+  min-width: var(--bank-workflow-selection-width);
+  max-width: var(--bank-workflow-selection-width);
+  box-sizing: border-box;
   white-space: nowrap;
 }
 
 .bank-transactions__table--workflow th:nth-child(2),
 .bank-transactions__table--workflow td:nth-child(2) {
-  width: var(--bank-workflow-merchant-min-width);
   min-width: var(--bank-workflow-merchant-min-width);
 }
 
 .bank-transactions__table--workflow th:nth-child(3),
 .bank-transactions__table--workflow td:nth-child(3) {
   width: var(--bank-workflow-amount-width);
+  min-width: var(--bank-workflow-amount-width);
+  max-width: var(--bank-workflow-amount-width);
+  box-sizing: border-box;
   white-space: nowrap;
   text-align: right;
 }
@@ -2413,28 +2413,43 @@ html:has(.bank-match-workspace) body {
 .bank-transactions__table--workflow th:nth-child(4),
 .bank-transactions__table--workflow td:nth-child(4) {
   width: var(--bank-workflow-date-width);
+  min-width: var(--bank-workflow-date-width);
+  max-width: var(--bank-workflow-date-width);
+  box-sizing: border-box;
   white-space: nowrap;
 }
 
 .bank-transactions__table--workflow th:nth-child(5),
 .bank-transactions__table--workflow td:nth-child(5) {
   width: var(--bank-workflow-mode-width);
+  min-width: var(--bank-workflow-mode-width);
+  max-width: var(--bank-workflow-mode-width);
+  box-sizing: border-box;
   white-space: nowrap;
 }
 
 .bank-transactions__table--workflow th:nth-child(6),
 .bank-transactions__table--workflow td:nth-child(6) {
   width: var(--bank-workflow-contact-width);
+  min-width: var(--bank-workflow-contact-width);
+  max-width: var(--bank-workflow-contact-width);
+  box-sizing: border-box;
 }
 
 .bank-transactions__table--workflow th:nth-child(7),
 .bank-transactions__table--workflow td:nth-child(7) {
   width: var(--bank-workflow-category-width);
+  min-width: var(--bank-workflow-category-width);
+  max-width: var(--bank-workflow-category-width);
+  box-sizing: border-box;
 }
 
 .bank-transactions__table--workflow th:nth-child(8),
 .bank-transactions__table--workflow td:nth-child(8) {
   width: var(--bank-workflow-vat-width);
+  min-width: var(--bank-workflow-vat-width);
+  max-width: var(--bank-workflow-vat-width);
+  box-sizing: border-box;
 }
 
 .bank-transactions__table--workflow th:last-child,
@@ -2442,6 +2457,7 @@ html:has(.bank-match-workspace) body {
   width: var(--bank-workflow-action-width);
   min-width: var(--bank-workflow-action-width);
   max-width: var(--bank-workflow-action-width);
+  box-sizing: border-box;
   white-space: nowrap;
   text-align: right;
 }
@@ -2455,7 +2471,14 @@ html:has(.bank-match-workspace) body {
 }
 
 .bank-transactions__table--workflow [data-role="bank-transaction-action-column"] {
+  padding-right: 0;
   background: var(--colorsUtilityYang100);
+}
+
+.bank-transactions__table--workflow
+  [data-role="bank-transaction-action-column"]
+  > [data-component="button"] {
+  margin-right: var(--spacing200);
 }
 
 .bank-transactions__table--workflow
@@ -2467,12 +2490,6 @@ html:has(.bank-match-workspace) body {
 
 .bank-transactions__table--workflow [data-role="bank-transaction-action-column-header"] {
   z-index: 5;
-}
-
-.bank-transactions__table--workflow
-  [data-role="bank-transaction-action-column-header"]
-  > div {
-  margin-right: var(--spacing200);
 }
 
 /* Keep Carbon's 14px table typography while giving multi-line content more room. */
