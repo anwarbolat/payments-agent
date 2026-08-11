@@ -16,6 +16,7 @@ import {
   IconDatabase,
   IconFileText,
   IconHierarchy2,
+  IconKeyboard,
   IconPercentage,
   IconPigMoney,
   IconPlug,
@@ -287,6 +288,7 @@ export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
         path: "/settings/connections",
         icon: IconPlug,
       },
+      { id: "keyboard-shortcuts", label: "Keyboard shortcuts", path: "/settings/keyboard-shortcuts", icon: IconKeyboard },
     ],
   },
   {

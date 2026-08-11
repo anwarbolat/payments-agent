@@ -1,0 +1,27 @@
+/* Shared settings canvas — mirrors the centred, lightly tinted Ask Copilot workspace. */
+.product-shell__panel:has(.settings-page) {
+  background: var(--colorsUtilityMajor010);
+}
+
+.settings-page {
+  --settings-page-max-width: var(--agent-hub-page-max-width, 860px);
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding-block: var(--spacing800);
+  padding-inline: max(
+    var(--spacing500),
+    calc((100% - var(--settings-page-max-width)) / 2 + var(--spacing500))
+  );
+  background: transparent;
+}
+
+@media (max-width: 600px) {
+  .settings-page {
+    padding-block: var(--spacing500);
+    padding-inline: var(--spacing300);
+  }
+}

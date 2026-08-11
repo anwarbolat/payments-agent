@@ -422,6 +422,15 @@
   box-sizing: border-box;
 }
 
+/* Blank keyboard-launched chats reuse the homepage composer in the fixed chat footer. */
+.ask-sage__new-chat-composer .agent-hub-composer-sentinel {
+  display: none;
+}
+
+.ask-sage__new-chat-composer .agent-hub-composer {
+  padding-top: 0;
+}
+
 /* Full chat (no canvas): keep disclaimer + Privacy notice on a single line */
 .ask-sage__chat-row:not(.ask-sage__chat-row--with-canvas) .sage-copilot-disclaimer p {
   white-space: nowrap;

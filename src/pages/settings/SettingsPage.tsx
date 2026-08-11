@@ -1,6 +1,7 @@
 import { useLocation } from "react-router-dom";
 import Typography from "carbon-react/lib/components/typography";
 import { getPageTitle } from "../../utils/pageTitle";
+import "./settings-page.css";
 
 /**
  * Placeholder destination for every account & settings section.
@@ -11,7 +12,7 @@ export default function SettingsPage() {
   const title = getPageTitle(pathname);
 
   return (
-    <div className="product-shell-page">
+    <div className="product-shell-page settings-page">
       <Typography variant="h1" as="h1" mb={1}>
         {title}
       </Typography>

@@ -48,6 +48,7 @@ const BankAccountPage = lazy(() => import("./pages/spend/BankAccountPage"));
 const BankAccountsPage = lazy(() => import("./pages/spend/BankAccountsPage"));
 const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
 const ConnectionsPage = lazy(() => import("./pages/settings/ConnectionsPage"));
+const KeyboardShortcutsPage = lazy(() => import("./pages/settings/KeyboardShortcutsPage"));
 
 export const ROUTES = {
   home: PRODUCT_SHELL_ROUTES.home,
@@ -185,6 +186,14 @@ export default function App() {
                 element={
                   <LazyPage>
                     <ConnectionsPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="keyboard-shortcuts"
+                element={
+                  <LazyPage>
+                    <KeyboardShortcutsPage />
                   </LazyPage>
                 }
               />

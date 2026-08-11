@@ -1,6 +1,7 @@
 /* Connections settings — list of services feeding the Business feed */
 
-.connections-page {
+.connections-page__header,
+.connections-page__list {
   max-width: 44rem;
 }
 

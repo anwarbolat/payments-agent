@@ -1,0 +1,166 @@
+.keyboard-shortcuts__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing300);
+  margin-bottom: var(--spacing400);
+}
+
+.keyboard-shortcuts__content,
+.keyboard-shortcuts__reference {
+  border: var(--borderWidth100) solid var(--product-shell-border);
+  border-radius: var(--borderRadius100);
+  background: var(--product-shell-surface);
+}
+
+.keyboard-shortcuts__section + .keyboard-shortcuts__section {
+  border-top: var(--borderWidth100) solid var(--product-shell-border);
+}
+
+.keyboard-shortcuts__section {
+  padding: var(--spacing300);
+}
+
+.keyboard-shortcuts__list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.keyboard-shortcuts__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing300);
+  min-height: var(--spacing600);
+  padding: var(--spacing150) 0;
+}
+
+.keyboard-shortcuts__row + .keyboard-shortcuts__row {
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+}
+
+.keyboard-shortcuts__copy p:last-child,
+.keyboard-shortcuts__reference > p,
+.keyboard-shortcuts__current {
+  color: var(--product-shell-ink-muted);
+}
+
+.keyboard-shortcuts__binding {
+  flex: 0 0 auto;
+  min-width: calc(var(--spacing800) * 1.4);
+}
+
+.keyboard-shortcuts__dialog-secondary button:focus-visible {
+  outline: var(--borderWidth300) solid var(--product-shell-focus);
+  outline-offset: var(--spacing025);
+}
+
+.keyboard-shortcuts__binding kbd,
+.keyboard-shortcuts__reference kbd,
+.keyboard-shortcuts__recorder kbd {
+  font: inherit;
+}
+
+.keyboard-shortcuts__reference {
+  padding: var(--spacing300);
+  margin-top: var(--spacing300);
+}
+
+.keyboard-shortcuts__restore-action {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--spacing300);
+}
+
+.keyboard-shortcuts__reference dl {
+  display: grid;
+  gap: var(--spacing150);
+  margin: var(--spacing250) 0 0;
+}
+
+.keyboard-shortcuts__reference dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing200);
+}
+
+.keyboard-shortcuts__reference dt,
+.keyboard-shortcuts__reference dd {
+  margin: 0;
+}
+
+.keyboard-shortcuts__reference dd {
+  display: flex;
+  gap: var(--spacing050);
+}
+
+.keyboard-shortcuts__reference kbd,
+.keyboard-shortcuts__recorder kbd {
+  display: inline-block;
+  padding: var(--spacing050) var(--spacing100);
+  color: var(--product-shell-ink);
+  border: var(--borderWidth100) solid var(--product-shell-border);
+  border-radius: var(--borderRadius050);
+  background: var(--colorsUtilityMajor025);
+}
+
+.keyboard-shortcuts__recorder {
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing150);
+  padding: var(--spacing400) var(--spacing200);
+  text-align: center;
+  border: var(--borderWidth100) dashed var(--product-shell-border-strong);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityMajor010);
+}
+
+.keyboard-shortcuts__recorder kbd {
+  font-size: var(--fontSizes200);
+}
+
+.keyboard-shortcuts__recorder-label,
+.keyboard-shortcuts__current {
+  font-size: var(--fontSizes100);
+}
+
+.keyboard-shortcuts__error {
+  margin: 0;
+  color: var(--colorsSemanticNegative500);
+}
+
+.keyboard-shortcuts__dialog-actions,
+.keyboard-shortcuts__dialog-secondary {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--spacing100);
+}
+
+.keyboard-shortcuts__dialog-secondary {
+  justify-content: space-between;
+  margin-top: var(--spacing250);
+}
+
+.keyboard-shortcuts__notice {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+}
+
+@media (max-width: 640px) {
+  .keyboard-shortcuts__header,
+  .keyboard-shortcuts__row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .keyboard-shortcuts__binding {
+    align-self: flex-start;
+  }
+}

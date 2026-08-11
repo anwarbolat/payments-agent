@@ -5,6 +5,7 @@ import Pill from "carbon-react/lib/components/pill";
 import Typography from "carbon-react/lib/components/typography";
 import { AGENT_HUB_FEED_CONNECTORS } from "../../data/agentHubData";
 import "./connections.css";
+import "./settings-page.css";
 
 /**
  * Personal → Connections settings.
@@ -22,7 +23,7 @@ export default function ConnectionsPage() {
   }, [hash]);
 
   return (
-    <div className="product-shell-page connections-page">
+    <div className="product-shell-page settings-page connections-page">
       <header className="connections-page__header">
         <Typography variant="h1" as="h1" mb={1}>
           Connections

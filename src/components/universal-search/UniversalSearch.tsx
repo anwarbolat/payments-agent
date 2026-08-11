@@ -9,12 +9,10 @@ import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import ShellIcon from "../product-shell/ShellIcon";
 import UniversalSearchPanel from "./UniversalSearchPanel";
 import useUniversalSearch from "./useUniversalSearch";
+import { useKeyboardShortcuts } from "../../hooks/useKeyboardShortcuts";
+import { SHORTCUT_COMMANDS, formatShortcut, getShortcut } from "../../utils/keyboardShortcuts";
 import type { UniversalSearchResult } from "../../data/universalSearchData";
 import "./universal-search.css";
-
-function isModK(event: KeyboardEvent) {
-  return (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
-}
 
 function isBusinessFeedPath(pathname: string) {
   return (
@@ -42,6 +40,7 @@ export default function UniversalSearch() {
   const { pathname } = useLocation();
   const colorScheme = usePreferredColorScheme();
   const { openExistingChat } = useAskSageCopilot();
+  const { assignments } = useKeyboardShortcuts();
   const { query, setQuery, loading, groups, suggestions, isEmpty, flatResults } =
     useUniversalSearch(true);
   const [open, setOpen] = useState(false);
@@ -53,10 +52,9 @@ export default function UniversalSearch() {
   const inputRef = useRef<HTMLInputElement>(null);
   const listboxId = useId();
 
-  const shortcutLabel =
-    typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.userAgent)
-      ? "⌘K"
-      : "Ctrl K";
+  const shortcutLabel = formatShortcut(
+    getShortcut(SHORTCUT_COMMANDS.find((command) => command.id === "open-search")!, assignments),
+  );
 
   const hasQuery = query.trim().length > 0;
   const navResults = useMemo(
@@ -94,16 +92,14 @@ export default function UniversalSearch() {
     };
   }, [open, updatePanelRect]);
 
-  // ⌘K / Ctrl K focuses the header field and opens the panel.
+  // The shared shortcut handler dispatches this event for the user-configured search shortcut.
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!isModK(event)) return;
-      event.preventDefault();
+    const onFocusSearch = () => {
       setOpen(true);
       inputRef.current?.focus();
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("sage:focus-universal-search", onFocusSearch);
+    return () => window.removeEventListener("sage:focus-universal-search", onFocusSearch);
   }, []);
 
   // Close when clicking outside the search field and its portaled panel.

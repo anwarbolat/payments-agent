@@ -6,8 +6,12 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import ShellIcon from "../../components/product-shell/ShellIcon";
+import {
+  AgentHubComposer,
+  type AgentHubComposerSendMetadata,
+} from "../../components/agent-hub/AgentHubComposer";
 import type { CopilotComposerPill } from "../../components/copilot-sidebar/types";
-import type { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { hasPendingEmailDraft } from "../../components/copilot-sidebar/invoiceEmailDraft";
 import RouteFallback from "../../components/RouteFallback";
 import "../../components/copilot-sidebar/copilot-sidebar.css";
@@ -59,6 +63,8 @@ type AskSageChatViewProps = {
  * Copilot chat + canvas panel — loaded on demand so the Business feed hub stays lean.
  */
 export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSageChatViewProps) {
+  const { runCopilotAction } = useAskSageCopilot();
+  const useHomepageComposer = taskTitle === "New chat";
   const dataMessage =
     typeof chat.openCanvasIndex === "number" ? chat.messages[chat.openCanvasIndex] : undefined;
 
@@ -135,6 +141,17 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
   const showChatColumn =
     (!(chat.canvasOpen && chat.isMobile) && !chat.isFullScreen) || keepChatVisibleForEmailDraft;
 
+  const handleHomepageComposerSend = (
+    prompt: string,
+    metadata?: AgentHubComposerSendMetadata,
+  ) => {
+    if (metadata?.actionId) {
+      runCopilotAction(metadata.actionId, prompt);
+      return;
+    }
+    chat.handleSend(prompt);
+  };
+
   const canvasInstanceKey =
     chat.chatScenario?.id ??
     (typeof chat.openCanvasIndex === "number"
@@ -203,6 +220,21 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
                 : "drawer"}
               onFileSelect={chat.handleComposerFileSelect}
               chatColumnWidthPx={chat.chatColumnWidthPx}
+              showWelcome={!useHomepageComposer}
+              showWelcomeSuggestions={!useHomepageComposer}
+              footerComposer={useHomepageComposer ? (
+                <div className="ask-sage__new-chat-composer">
+                  <AgentHubComposer
+                    onSend={handleHomepageComposerSend}
+                    isWaitingForResponse={chat.isWaitingForResponse}
+                    isCanvasLoading={chat.isCanvasLoading}
+                    variant="feed-v3"
+                    composerPillsPlacement="cards"
+                    placeholder="Message Sage Copilot"
+                    showQuickActions={false}
+                  />
+                </div>
+              ) : undefined}
             />
           </Suspense>
         ) : null}

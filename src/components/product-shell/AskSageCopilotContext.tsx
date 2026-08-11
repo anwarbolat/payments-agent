@@ -99,6 +99,8 @@ export function AskSageCopilotProvider({
   const pendingCompleteTaskIdRef = useRef<string | null>(null);
   /** PROTOTYPE: chat to open once Business feed becomes active (e.g. from Universal search). */
   const pendingExistingChatIdRef = useRef<string | null>(null);
+  /** PROTOTYPE: blank chat requested before navigation reaches the Business feed. */
+  const pendingNewChatRef = useRef(false);
   /** PROTOTYPE: agent hub task to open once Business feed becomes active (e.g. Ask Copilot from invoice detail). */
   const pendingAgentHubTaskRef = useRef<PendingAgentHubTask | null>(null);
   /** When set, closing Copilot navigates here instead of staying on the hub. */
@@ -181,6 +183,29 @@ export function AskSageCopilotProvider({
 
     return generateTaskNameFromPrompt(prompt);
   }, []);
+
+  const openNewChatNow = useCallback(() => {
+    saveActiveTaskChatSnapshot();
+    completePendingTask();
+    returnPathAfterCloseRef.current = null;
+    clearChat();
+    setChatScenario(null);
+    setSelectedId(null);
+    activeTaskIdRef.current = null;
+    setActiveTaskId(null);
+    openTaskBaselineRef.current = 0;
+    setTaskName("New chat");
+    setView("chat");
+  }, [clearChat, completePendingTask, saveActiveTaskChatSnapshot]);
+
+  const openNewChat = useCallback(() => {
+    if (active) {
+      openNewChatNow();
+      return;
+    }
+
+    pendingNewChatRef.current = true;
+  }, [active, openNewChatNow]);
 
   const sendPrompt = useCallback(
     (prompt: string, id?: string) => {
@@ -426,12 +451,16 @@ export function AskSageCopilotProvider({
     }
 
     if (becameActive) {
+      const pendingNewChat = pendingNewChatRef.current;
+      pendingNewChatRef.current = false;
       const pendingChatId = pendingExistingChatIdRef.current;
       pendingExistingChatIdRef.current = null;
       const pendingTask = pendingAgentHubTaskRef.current;
       pendingAgentHubTaskRef.current = null;
 
-      if (pendingChatId) {
+      if (pendingNewChat) {
+        openNewChatNow();
+      } else if (pendingChatId) {
         returnPathAfterCloseRef.current = null;
         openExistingChatNow(pendingChatId);
       } else if (pendingTask) {
@@ -453,6 +482,7 @@ export function AskSageCopilotProvider({
     active,
     clearChat,
     completePendingTask,
+    openNewChatNow,
     openExistingChatNow,
     saveActiveTaskChatSnapshot,
     startAgentHubTaskNow,
@@ -515,6 +545,7 @@ export function AskSageCopilotProvider({
       applyPrompt,
       sendPrompt,
       runCopilotAction,
+      openNewChat,
       openExistingChat,
       startAgentHubTask,
       toggleAgentHubTaskPin,
@@ -532,6 +563,7 @@ export function AskSageCopilotProvider({
       applyPrompt,
       sendPrompt,
       runCopilotAction,
+      openNewChat,
       openExistingChat,
       startAgentHubTask,
       toggleAgentHubTaskPin,

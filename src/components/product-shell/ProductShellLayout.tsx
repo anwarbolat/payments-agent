@@ -3,6 +3,8 @@ import { Outlet, useLocation } from "react-router-dom";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import usePreferredColorScheme from "../../hooks/usePreferredColorScheme";
 import { AskSageCopilotProvider } from "./AskSageCopilotContext";
+import { KeyboardShortcutsProvider } from "../../context/KeyboardShortcutsContext";
+import ProductKeyboardShortcutHandler from "./ProductKeyboardShortcutHandler";
 import ProductHeader from "./ProductHeader";
 import ProductSidebar from "./ProductSidebar";
 import "./product-shell.css";
@@ -97,6 +99,8 @@ export default function ProductShellLayout() {
 
   return (
     <AskSageCopilotProvider active={isBusinessFeed}>
+      <KeyboardShortcutsProvider>
+      <ProductKeyboardShortcutHandler />
       <div className={shellClassName} data-theme={colorScheme}>
         {isMobileNav && navOpen ? (
           <button
@@ -137,6 +141,7 @@ export default function ProductShellLayout() {
           </main>
         </div>
       </div>
+      </KeyboardShortcutsProvider>
     </AskSageCopilotProvider>
   );
 }

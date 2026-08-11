@@ -61,6 +61,10 @@ export type AgentHubComposerSendMetadata = {
 
 type AgentHubComposerProps = {
   onSend?: (prompt: string, metadata?: AgentHubComposerSendMetadata) => void;
+  /** Disable the shared ask box while the active chat is responding. */
+  isWaitingForResponse?: boolean;
+  /** Disable the shared ask box while a linked canvas is loading. */
+  isCanvasLoading?: boolean;
   /** v3 feed — two-line ask box; actions inline (no bottom footer row) */
   variant?: "default" | "feed-v3" | "feed-v4";
   /**
@@ -72,14 +76,19 @@ type AgentHubComposerProps = {
   placeholder?: string;
   /** Business feed v2 — “My workflows” chip before Create / Report / … */
   showMySkillsQuickAction?: boolean;
+  /** Show the Create / Report / Chase action row beneath feed-style composers. */
+  showQuickActions?: boolean;
 };
 
 export function AgentHubComposer({
   onSend,
+  isWaitingForResponse = false,
+  isCanvasLoading = false,
   variant = "default",
   composerPillsPlacement = "inline",
   placeholder = "Ask Copilot to create an invoice, chase a payment, or review your books",
   showMySkillsQuickAction = false,
+  showQuickActions = true,
 }: AgentHubComposerProps) {
   const [taskPrompt, setTaskPrompt] = useState("");
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
@@ -97,7 +106,10 @@ export function AgentHubComposer({
   const [skillsPanelRect, setSkillsPanelRect] = useState<SkillsPanelRect | null>(null);
   const { setOpen, setSidebarMode, setChatScenario } = useContext(SidebarContext);
   const composerContext = useAgentHubComposerContext();
-  const contextPills = composerContext?.contextPills ?? [];
+  const contextPills = useMemo(
+    () => composerContext?.contextPills ?? [],
+    [composerContext?.contextPills],
+  );
   const focusComposerRequest = composerContext?.focusComposerRequest ?? 0;
 
   const skillPickerOpen = openSkillPickerActionId !== null;
@@ -158,7 +170,6 @@ export function AgentHubComposer({
 
   useLayoutEffect(() => {
     if (!isFeedV3Composer || !skillPickerOpen) {
-      setSkillsPanelRect(null);
       return;
     }
 
@@ -451,7 +462,8 @@ export function AgentHubComposer({
           question={taskPrompt}
           setQuestion={handlePromptChange}
           onSend={handleSend}
-          isWaitingForResponse={false}
+          isWaitingForResponse={isWaitingForResponse}
+          isCanvasLoading={isCanvasLoading}
           textareaId={AGENT_HUB_COMPOSER_TEXTAREA_ID}
           ariaLabel={AGENT_HUB_COMPOSER_ARIA_LABEL}
           placeholder={placeholder}
@@ -474,7 +486,7 @@ export function AgentHubComposer({
               }
             : {})}
         />
-        {isFeedV3Composer ? (
+        {isFeedV3Composer && showQuickActions ? (
           <div ref={quickActionsLayerRef} className="agent-hub-composer__quick-actions-layer">
             <AgentHubComposerQuickActions
               prependActions={composerPrependQuickActions}

@@ -1,4 +1,4 @@
-import { useState, useLayoutEffect, type CSSProperties, type RefObject } from "react";
+import { useState, useLayoutEffect, type CSSProperties, type ReactNode, type RefObject } from "react";
 import Box from "carbon-react/lib/components/box";
 import Portrait from "carbon-react/lib/components/portrait";
 import Typography from "carbon-react/lib/components/typography";
@@ -74,7 +74,7 @@ function CanvasPreviewCard({
   isCanvasOpen: boolean;
   latestOpenBtnRef: RefObject<ButtonHandle>;
   isLastMessage: boolean;
-  onOpenCanvas: (messageIndex: number, canvasTitle?: string) => void;
+  onOpenCanvas?: (messageIndex: number, canvasTitle?: string) => void;
 }) {
   if (!msg.cardTitle) {
     return null;
@@ -90,7 +90,7 @@ function CanvasPreviewCard({
           {msg.cardTimestamp}
         </Typography>
       </div>
-      {msg.canvasTitle && !isCanvasOpen ? (
+      {msg.canvasTitle && !isCanvasOpen && onOpenCanvas ? (
         <ButtonNext
           ref={isLastMessage ? latestOpenBtnRef : undefined}
           variant="default"
@@ -459,7 +459,7 @@ type CopilotChatMessageListProps = {
   chatScrollRef: RefObject<HTMLDivElement>;
   onSend: (messageOverride?: string, sendOptions?: CopilotSendOptions) => void;
   onChatScroll: () => void;
-  onOpenCanvas: (messageIndex: number, canvasTitle?: string) => void;
+  onOpenCanvas?: (messageIndex: number, canvasTitle?: string) => void;
   chatScenario?: CopilotChatScenario | null;
   quickPickOpen?: boolean;
   activeQuickPick?: CopilotQuickPickConfig | null;
@@ -469,6 +469,12 @@ type CopilotChatMessageListProps = {
   onRemoveComposerPill?: (pillId: string) => void;
   composerPillsPlacement?: "drawer" | "inline" | "cards";
   onFileSelect?: (file: File) => void;
+  /** Optional shared composer rendered in the chat footer instead of the default composer. */
+  footerComposer?: ReactNode;
+  /** Show prompt suggestions and the learn-more link in an empty chat. */
+  showWelcomeSuggestions?: boolean;
+  /** Show the welcome heading and its empty-state container. */
+  showWelcome?: boolean;
   /** Chat column width when canvas is open — driven by the canvas resize handle */
   chatColumnWidthPx?: number;
 };
@@ -501,6 +507,9 @@ export function CopilotChatMessageList({
   onRemoveComposerPill,
   composerPillsPlacement = "drawer",
   onFileSelect,
+  footerComposer,
+  showWelcomeSuggestions = true,
+  showWelcome = true,
   chatColumnWidthPx = CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX,
 }: CopilotChatMessageListProps) {
   const keepChatVisibleForEmailDraft = hasPendingEmailDraft(messages);
@@ -551,7 +560,7 @@ export function CopilotChatMessageList({
         aria-label="Chat messages"
       >
         <div className="sage-copilot-chat-log__inner">
-          {messages.length === 0 && !isWaitingForResponse && (
+          {messages.length === 0 && !isWaitingForResponse && showWelcome && (
             <Box
               display="flex"
               flexDirection="column"
@@ -566,24 +575,27 @@ export function CopilotChatMessageList({
               </h2>
               {!isComposerInert ? (
                 <>
-                  <Box className="sage-copilot-welcome__composer">
-                    <CopilotChatComposer
-                      question={question}
-                      setQuestion={setQuestion}
-                      onSend={() => onSend()}
-                      isWaitingForResponse={isWaitingForResponse}
-                      isCanvasLoading={isCanvasLoading}
-                      textareaId={COPILOT_TEXTAREA_ID}
-                      ariaLabelledBy="copilot-welcome-heading"
-                      defaultMultilineLayout
-                      showFileUpload={!!onFileSelect}
-                      onFileSelect={onFileSelect}
-                      composerPills={composerPills}
-                      onRemoveComposerPill={onRemoveComposerPill}
-                      composerPillsPlacement={composerPillsPlacement}
-                    />
-                  </Box>
-                  <div className="sage-copilot-welcome__suggestions">
+                  {!footerComposer ? (
+                    <Box className="sage-copilot-welcome__composer">
+                      <CopilotChatComposer
+                        question={question}
+                        setQuestion={setQuestion}
+                        onSend={() => onSend()}
+                        isWaitingForResponse={isWaitingForResponse}
+                        isCanvasLoading={isCanvasLoading}
+                        textareaId={COPILOT_TEXTAREA_ID}
+                        ariaLabelledBy="copilot-welcome-heading"
+                        defaultMultilineLayout
+                        showFileUpload={!!onFileSelect}
+                        onFileSelect={onFileSelect}
+                        composerPills={composerPills}
+                        onRemoveComposerPill={onRemoveComposerPill}
+                        composerPillsPlacement={composerPillsPlacement}
+                      />
+                    </Box>
+                  ) : null}
+                  {showWelcomeSuggestions ? (
+                    <div className="sage-copilot-welcome__suggestions">
                     {featuredWorkflowPrompts.map((label) => (
                       <ButtonNext
                         key={label}
@@ -632,7 +644,8 @@ export function CopilotChatMessageList({
                     >
                       Learn more about Sage Copilot
                     </Link>
-                  </div>
+                    </div>
+                  ) : null}
                 </>
               ) : null}
             </Box>
@@ -795,9 +808,12 @@ export function CopilotChatMessageList({
 
       {messages.length === 0 && !isWaitingForResponse && !quickPickOpen && (
         <div className="sage-copilot-chat-footer">
-          <div className="sage-copilot-chat-footer__disclaimer">
-            <CopilotDisclaimer />
-          </div>
+          <Box display="flex" flexDirection="column" gap="var(--global-space-comp-s)" minWidth={0}>
+            {footerComposer}
+            <div className="sage-copilot-chat-footer__disclaimer">
+              <CopilotDisclaimer />
+            </div>
+          </Box>
         </div>
       )}
 
@@ -822,20 +838,22 @@ export function CopilotChatMessageList({
           }`}
         >
           <Box display="flex" flexDirection="column" gap="var(--global-space-comp-s)" minWidth={0}>
-            <CopilotChatComposer
-              question={question}
-              setQuestion={setQuestion}
-              onSend={() => onSend()}
-              isWaitingForResponse={isWaitingForResponse}
-              isCanvasLoading={isCanvasLoading}
-              textareaId={COPILOT_TEXTAREA_ID}
-              ariaLabel="Message to Sage Copilot"
-              showFileUpload={!!onFileSelect}
-              onFileSelect={onFileSelect}
-              composerPills={composerPills}
-              onRemoveComposerPill={onRemoveComposerPill}
-              composerPillsPlacement={composerPillsPlacement}
-            />
+            {footerComposer ?? (
+              <CopilotChatComposer
+                question={question}
+                setQuestion={setQuestion}
+                onSend={() => onSend()}
+                isWaitingForResponse={isWaitingForResponse}
+                isCanvasLoading={isCanvasLoading}
+                textareaId={COPILOT_TEXTAREA_ID}
+                ariaLabel="Message to Sage Copilot"
+                showFileUpload={!!onFileSelect}
+                onFileSelect={onFileSelect}
+                composerPills={composerPills}
+                onRemoveComposerPill={onRemoveComposerPill}
+                composerPillsPlacement={composerPillsPlacement}
+              />
+            )}
             <Box className="sage-copilot-chat-footer__disclaimer">
               <CopilotDisclaimer />
             </Box>
