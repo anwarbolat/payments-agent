@@ -1,21 +1,24 @@
-/* Invoices list (Sage tokens) */
+/* Invoices list (Sage tokens) — full-bleed layout aligned with Banking */
 
 .invoices-page {
-  width: 100%;
-  max-width: 100%;
-  min-height: 100%;
-  padding: var(--spacing400) var(--spacing500) var(--spacing600);
-  box-sizing: border-box;
-  background: var(--product-shell-surface, var(--colorsUtilityYang100));
+  min-width: 0;
   color: var(--colorsUtilityYin090);
 }
 
 .invoices-page__header {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--spacing300);
-  margin-bottom: var(--spacing300);
+  margin-bottom: var(--spacing600);
+}
+
+.invoices-page__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing025);
+  min-width: 0;
 }
 
 .invoices-page__actions {
@@ -34,34 +37,18 @@
 .invoices-page__title {
   margin: 0;
   color: var(--colorsUtilityYin090);
-  font-size: var(--fontSizes700);
-  font-weight: 700;
-  line-height: var(--lineHeights500);
-  letter-spacing: -0.02em;
+  font: var(--global-font-static-heading-l);
+  letter-spacing: normal;
 }
 
-.invoices-page__tabs {
+.invoices-page__controls {
   width: 100%;
-}
-
-/*
- * Carbon’s tab list uses overflow-x: hidden. Zeroing its padding clips the
- * first tab’s focus ring / selected border — keep a little inset.
- */
-.invoices-page__tabs [data-component="tab-list"],
-.invoices-page__tabs [role="tablist"] {
-  margin-bottom: 0;
-  padding-block: var(--spacing075);
-  padding-inline: var(--spacing100);
-}
-
-.invoices-page__tabs [role="tabpanel"] {
-  padding: var(--spacing200) 0 0;
+  min-width: 0;
 }
 
 .invoices-page__table-block {
-  margin-top: var(--spacing100);
   width: 100%;
+  min-width: 0;
   min-height: calc(var(--spacing800) * 4);
 }
 
@@ -69,44 +56,7 @@
   width: 100%;
 }
 
-/* Match invoice canvas line-items table header (dark / winter leftnav tokens) */
-.invoices-page__table-block [data-component="flat-table"] [data-component="flat-table-header"] {
-  background-color: var(--colorsComponentsLeftnavWinterStandardBackgroundChild) !important;
-  color: var(--colorsComponentsLeftnavWinterStandardContent) !important;
-}
-
-/* Row hover — all rows feel scannable; clickable rows also get a pointer */
-.invoices-page__table-block [data-component="flat-table"] tbody tr:hover td {
-  background-color: var(--colorsUtilityMajor025) !important;
-}
-
-.invoices-page__table-block [data-component="flat-table"] tbody tr[data-element="invoice-row-clickable"] {
-  cursor: pointer;
-}
-
-.invoices-page__table-block [data-component="flat-table"] tbody tr[data-element="invoice-row-clickable"]:hover td {
-  background-color: var(--colorsUtilityMajor050) !important;
-}
-
-.invoices-page__table-block [data-component="flat-table"] tbody tr[data-element="invoice-row-clickable"]:focus-visible td {
-  outline: none;
-  box-shadow: inset 0 0 0 var(--borderWidth200) var(--colorsSemanticFocus500);
-}
-
-.invoices-page__pager {
-  margin-top: var(--spacing300);
-}
-
-.invoices-page__empty {
-  padding: var(--spacing600) var(--spacing200);
-  text-align: center;
-}
-
 @media (max-width: 768px) {
-  .invoices-page {
-    padding: var(--spacing300) var(--spacing300) var(--spacing500);
-  }
-
   .invoices-page__header {
     flex-wrap: wrap;
     align-items: flex-start;

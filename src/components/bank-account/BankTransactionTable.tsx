@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   FlatTable,
   FlatTableBody,
@@ -30,6 +30,7 @@ import {
   transactionMatchesBankFilters,
   type BankTransactionFilters,
 } from "../../utils/bankTransactionFilters";
+import usePagerTablerIcons from "../../hooks/usePagerTablerIcons";
 import ShellIcon from "../product-shell/ShellIcon";
 import BankTransactionBulkRow from "./BankTransactionBulkRow";
 import BankTransactionEditorRow from "./BankTransactionEditorRow";
@@ -49,7 +50,6 @@ const PAGE_SIZE_OPTIONS = [10, 25, 50, 100].map((size) => ({
 
 type SortColumn = "merchant" | "amount" | "date" | "category" | "contact";
 type SortDirection = "asc" | "desc";
-type PagerAction = "first" | "previous" | "next" | "last";
 
 type BankTransactionTableProps = {
   account: BankAccountDetail;
@@ -328,28 +328,7 @@ export default function BankTransactionTable({
     });
   }, [onSelectionContextChange, transactions, visibleTransactions]);
 
-  useLayoutEffect(() => {
-    const pager = pagerRef.current;
-    if (!pager) return;
-
-    const controls: Array<[string, PagerAction, boolean]> = [
-      ["first page", "first", currentPage === 1],
-      ["previous page", "previous", currentPage === 1],
-      ["next page", "next", currentPage >= lastPage],
-      ["last page", "last", currentPage >= lastPage],
-    ];
-
-    // UX INTENT: boundary controls stay visible but are disabled when unavailable.
-    // PROTOTYPE: Carbon does not expose pager icon slots, so stable markers let CSS
-    // replace only the artwork while Carbon retains button semantics and behaviour.
-    controls.forEach(([label, action, disabled]) => {
-      const button = Array.from(pager.querySelectorAll<HTMLButtonElement>("button[aria-label]"))
-        .find((candidate) => candidate.getAttribute("aria-label")?.toLowerCase().includes(label));
-      if (!button) return;
-      button.dataset.bankPagerAction = action;
-      button.disabled = disabled;
-    });
-  }, [currentPage, lastPage]);
+  usePagerTablerIcons(pagerRef, currentPage, lastPage);
 
   if (!isVisible) return null;
 

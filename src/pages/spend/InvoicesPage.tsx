@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ActionPopover,
@@ -14,31 +14,45 @@ import {
   FlatTableCell,
 } from "carbon-react/lib/components/flat-table";
 import Pager from "carbon-react/lib/components/pager";
-import {
-  Tabs,
-  Tab,
-  TabList,
-  TabPanel,
-} from "carbon-react/lib/components/tabs/__next__";
 import Typography from "carbon-react/lib/components/typography";
+import ListPageStatusControl from "../../components/list-page/ListPageStatusControl";
+import ListPageToolbar from "../../components/list-page/ListPageToolbar";
+import usePagerTablerIcons from "../../hooks/usePagerTablerIcons";
 import {
   formatInvoiceGbp,
   getInvoiceTabCounts,
   getInvoicesForTab,
+  INVOICE_PAGE_SIZE_OPTIONS,
   INVOICE_TABS,
   INVOICES_PAGE,
   type InvoiceListItem,
   type InvoiceTabId,
 } from "../../data/invoicesPageData";
+import "../../components/list-page/list-page.css";
 import "./invoices.css";
 
 function isInvoiceTabId(value: string | null): value is InvoiceTabId {
   return INVOICE_TABS.some((tab) => tab.id === value);
 }
 
+function invoiceMatchesSearch(invoice: InvoiceListItem, query: string): boolean {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) return true;
+
+  return [
+    invoice.number,
+    invoice.customer,
+    invoice.invoiceDate,
+    invoice.dueDate,
+    invoice.paidDate ?? "",
+    formatInvoiceGbp(invoice.totalGbp),
+    formatInvoiceGbp(invoice.outstandingGbp),
+  ].some((value) => value.toLowerCase().includes(normalized));
+}
+
 /**
  * Sales → Invoices list.
- * Tabs filter the same table by status (Drafts / Outstanding / Overdue / Paid).
+ * Status switcher filters the same table by status (Drafts / Outstanding / Overdue / Paid).
  * Rows with a detailPath (currently SI-2851) open the full invoice view.
  */
 export default function InvoicesPage() {
@@ -49,7 +63,18 @@ export default function InvoicesPage() {
 
   const [activeTab, setActiveTab] = useState<InvoiceTabId>(initialTab);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(INVOICES_PAGE.pageSize);
+  const [searchQuery, setSearchQuery] = useState("");
   const counts = useMemo(() => getInvoiceTabCounts(), []);
+
+  const statusOptions = useMemo(
+    () =>
+      INVOICE_TABS.map((tab) => ({
+        ...tab,
+        label: `${tab.label} (${counts[tab.id]})`,
+      })),
+    [counts],
+  );
 
   useEffect(() => {
     if (isInvoiceTabId(tabFromUrl) && tabFromUrl !== activeTab) {
@@ -58,17 +83,23 @@ export default function InvoicesPage() {
     }
   }, [tabFromUrl, activeTab]);
 
-  const handleTabChange = (tabId: string) => {
-    if (!isInvoiceTabId(tabId)) return;
+  const handleTabChange = (tabId: InvoiceTabId) => {
     setActiveTab(tabId);
     setPage(1);
+    setSearchQuery("");
     navigate(`/invoices?tab=${tabId}`, { replace: true });
   };
 
+  const activePanelId =
+    INVOICE_TABS.find((tab) => tab.id === activeTab)?.panelId ?? "invoices-panel-outstanding";
+
   return (
-    <div className="invoices-page" aria-label="Invoices">
+    <div className="product-shell-page--full-width invoices-page" aria-label="Invoices">
       <header className="invoices-page__header">
-        <h1 className="invoices-page__title">{INVOICES_PAGE.title}</h1>
+        <div className="invoices-page__heading">
+          <p className="product-shell-page__eyebrow">{INVOICES_PAGE.sectionLabel}</p>
+          <h1 className="invoices-page__title">{INVOICES_PAGE.title}</h1>
+        </div>
         <div className="invoices-page__actions">
           {/* PROTOTYPE: popover items are layout-only — wire to real flows later */}
           <span className="invoices-page__menu-host">
@@ -100,63 +131,84 @@ export default function InvoicesPage() {
         </div>
       </header>
 
-      <div className="invoices-page__tabs">
-        <Tabs selectedTabId={activeTab} size="medium">
-          <TabList ariaLabel="Invoice status" onTabChange={handleTabChange}>
-            {INVOICE_TABS.map((tab) => (
-              <Tab
-                key={tab.id}
-                id={tab.id}
-                controls={tab.panelId}
-                label={`${tab.label} (${counts[tab.id]})`}
-              />
-            ))}
-          </TabList>
+      <div className="invoices-page__controls">
+        <div className="list-page__tabs-bar">
+          <ListPageStatusControl
+            activeId={activeTab}
+            ariaLabel="Invoice status"
+            onChange={handleTabChange}
+            options={statusOptions}
+          />
 
-          {INVOICE_TABS.map((tab) => (
-            <TabPanel key={tab.id} id={tab.panelId} tabId={tab.id}>
-              <InvoiceTabPanel
-                tabId={tab.id}
-                page={activeTab === tab.id ? page : 1}
-                onPageChange={setPage}
-                onOpenInvoice={(path) => navigate(path)}
-              />
-            </TabPanel>
-          ))}
-        </Tabs>
+          <ListPageToolbar
+            searchQuery={searchQuery}
+            onSearchChange={(value) => {
+              setSearchQuery(value);
+              setPage(1);
+            }}
+            searchAriaLabel="Search invoices"
+            filterAriaLabel="Filter invoices"
+            settingsAriaLabel="Invoice table settings"
+          />
+        </div>
+
+        <div id={activePanelId} role="tabpanel">
+          <InvoiceStatusPanel
+            tabId={activeTab}
+            page={page}
+            pageSize={pageSize}
+            searchQuery={searchQuery}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+            onOpenInvoice={(path) => navigate(path)}
+          />
+        </div>
       </div>
     </div>
   );
 }
 
-type InvoiceTabPanelProps = {
+type InvoiceStatusPanelProps = {
   tabId: InvoiceTabId;
   page: number;
+  pageSize: number;
+  searchQuery: string;
   onPageChange: (page: number) => void;
+  onPageSizeChange: (pageSize: number) => void;
   onOpenInvoice: (path: string) => void;
 };
 
-function InvoiceTabPanel({
+function InvoiceStatusPanel({
   tabId,
   page,
+  pageSize,
+  searchQuery,
   onPageChange,
+  onPageSizeChange,
   onOpenInvoice,
-}: InvoiceTabPanelProps) {
-  const invoices = useMemo(() => getInvoicesForTab(tabId), [tabId]);
-  const pageSize = INVOICES_PAGE.pageSize;
+}: InvoiceStatusPanelProps) {
+  const invoices = useMemo(() => {
+    const tabInvoices = getInvoicesForTab(tabId);
+    return tabInvoices.filter((invoice) => invoiceMatchesSearch(invoice, searchQuery));
+  }, [tabId, searchQuery]);
+
   const pageStart = (page - 1) * pageSize;
   const rows = invoices.slice(pageStart, pageStart + pageSize);
+  const lastPage = Math.max(1, Math.ceil(invoices.length / pageSize));
+  const pagerRef = useRef<HTMLDivElement>(null);
+  usePagerTablerIcons(pagerRef, page, lastPage);
   const empty = INVOICES_PAGE.empty[tabId];
   const tabLabel = INVOICE_TABS.find((tab) => tab.id === tabId)?.label ?? "Invoices";
+  const hasSearch = searchQuery.trim().length > 0;
 
   if (invoices.length === 0) {
     return (
-      <div className="invoices-page__empty">
+      <div className="list-page__empty">
         <Typography variant="h3" as="h2" mb={1}>
-          {empty.title}
+          {hasSearch ? "No matching invoices" : empty.title}
         </Typography>
         <Typography variant="p" as="p" m={0} color="var(--colorsUtilityYin065)">
-          {empty.body}
+          {hasSearch ? "Try a different search term." : empty.body}
         </Typography>
       </div>
     );
@@ -171,16 +223,19 @@ function InvoiceTabPanel({
         onOpenInvoice={onOpenInvoice}
       />
 
-      {invoices.length > pageSize ? (
-        <div className="invoices-page__pager">
+      {invoices.length > INVOICES_PAGE.pageSize ? (
+        <div ref={pagerRef} className="list-page__pager">
           <Pager
             currentPage={page}
             totalRecords={invoices.length}
             pageSize={pageSize}
-            onPagination={(nextPage) => onPageChange(nextPage)}
-            showPageSizeSelection={false}
-            showPageSizeLabelBefore={false}
-            showPageSizeLabelAfter={false}
+            pageSizeSelectionOptions={INVOICE_PAGE_SIZE_OPTIONS}
+            onPagination={(nextPage, nextPageSize) => {
+              onPageChange(nextPage);
+              onPageSizeChange(nextPageSize);
+            }}
+            showPageSizeSelection
+            size="small"
           />
         </div>
       ) : null}
@@ -197,58 +252,68 @@ type InvoiceTableProps = {
 
 function InvoiceTable({ tabId, rows, caption, onOpenInvoice }: InvoiceTableProps) {
   return (
-    <FlatTable caption={caption} colorTheme="dark" size="medium">
-      <FlatTableHead>
-        <FlatTableRow>
-          <FlatTableHeader>Invoice</FlatTableHeader>
-          <FlatTableHeader>Customer</FlatTableHeader>
-          <FlatTableHeader>Invoice date</FlatTableHeader>
-          {tabId === "paid" ? (
-            <FlatTableHeader>Paid date</FlatTableHeader>
-          ) : (
-            <FlatTableHeader>Due date</FlatTableHeader>
-          )}
-          {tabId === "overdue" ? (
-            <FlatTableHeader align="right">Days overdue</FlatTableHeader>
-          ) : null}
-          <FlatTableHeader align="right">Total</FlatTableHeader>
-          {tabId === "outstanding" || tabId === "overdue" ? (
-            <FlatTableHeader align="right">Outstanding</FlatTableHeader>
-          ) : null}
-        </FlatTableRow>
-      </FlatTableHead>
-      <FlatTableBody>
-        {rows.map((invoice) => {
-          const isClickable = Boolean(invoice.detailPath);
-          return (
-            <FlatTableRow
-              key={invoice.id}
-              data-element={isClickable ? "invoice-row-clickable" : "invoice-row"}
-              onClick={
-                invoice.detailPath
-                  ? () => onOpenInvoice(invoice.detailPath!)
-                  : undefined
-              }
-            >
-              <FlatTableCell>{invoice.number}</FlatTableCell>
-              <FlatTableCell>{invoice.customer}</FlatTableCell>
-              <FlatTableCell>{invoice.invoiceDate}</FlatTableCell>
-              <FlatTableCell>
-                {tabId === "paid" ? invoice.paidDate : invoice.dueDate}
-              </FlatTableCell>
-              {tabId === "overdue" ? (
-                <FlatTableCell align="right">{invoice.daysOverdue}</FlatTableCell>
-              ) : null}
-              <FlatTableCell align="right">{formatInvoiceGbp(invoice.totalGbp)}</FlatTableCell>
-              {tabId === "outstanding" || tabId === "overdue" ? (
-                <FlatTableCell align="right">
-                  {formatInvoiceGbp(invoice.outstandingGbp)}
+    <div className="list-page-table">
+      <FlatTable caption={caption} colorTheme="transparent-base" size="medium">
+        <FlatTableHead>
+          <FlatTableRow>
+            <FlatTableHeader>Invoice</FlatTableHeader>
+            <FlatTableHeader>Customer</FlatTableHeader>
+            <FlatTableHeader>Invoice date</FlatTableHeader>
+            {tabId === "paid" ? (
+              <FlatTableHeader>Paid date</FlatTableHeader>
+            ) : (
+              <FlatTableHeader>Due date</FlatTableHeader>
+            )}
+            {tabId === "overdue" ? (
+              <FlatTableHeader align="right">Days overdue</FlatTableHeader>
+            ) : null}
+            <FlatTableHeader align="right">Total</FlatTableHeader>
+            {tabId === "outstanding" || tabId === "overdue" ? (
+              <FlatTableHeader align="right">Outstanding</FlatTableHeader>
+            ) : null}
+          </FlatTableRow>
+        </FlatTableHead>
+        <FlatTableBody>
+          {rows.map((invoice) => {
+            const isClickable = Boolean(invoice.detailPath);
+            return (
+              <FlatTableRow
+                key={invoice.id}
+                data-element={isClickable ? "list-page-row-clickable" : "list-page-row"}
+                onClick={
+                  invoice.detailPath
+                    ? () => onOpenInvoice(invoice.detailPath!)
+                    : undefined
+                }
+              >
+                <FlatTableCell>{invoice.number}</FlatTableCell>
+                <FlatTableCell>{invoice.customer}</FlatTableCell>
+                <FlatTableCell>{invoice.invoiceDate}</FlatTableCell>
+                <FlatTableCell>
+                  {tabId === "paid" ? invoice.paidDate : invoice.dueDate}
                 </FlatTableCell>
-              ) : null}
-            </FlatTableRow>
-          );
-        })}
-      </FlatTableBody>
-    </FlatTable>
+                {tabId === "overdue" ? (
+                  <FlatTableCell align="right">
+                    <span className="list-page-table__amount">{invoice.daysOverdue}</span>
+                  </FlatTableCell>
+                ) : null}
+                <FlatTableCell align="right">
+                  <span className="list-page-table__amount">
+                    {formatInvoiceGbp(invoice.totalGbp)}
+                  </span>
+                </FlatTableCell>
+                {tabId === "outstanding" || tabId === "overdue" ? (
+                  <FlatTableCell align="right">
+                    <span className="list-page-table__amount">
+                      {formatInvoiceGbp(invoice.outstandingGbp)}
+                    </span>
+                  </FlatTableCell>
+                ) : null}
+              </FlatTableRow>
+            );
+          })}
+        </FlatTableBody>
+      </FlatTable>
+    </div>
   );
 }

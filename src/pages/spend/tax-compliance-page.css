@@ -13,12 +13,7 @@
 }
 
 .tax-compliance-v3__wrapper {
-  width: 100%;
-  max-width: min(var(--product-shell-copilot-page-max-width), 100%);
   min-width: 0;
-  margin-inline: auto;
-  padding: var(--spacing800) var(--spacing500);
-  box-sizing: border-box;
 }
 
 .tax-compliance-v3__header {

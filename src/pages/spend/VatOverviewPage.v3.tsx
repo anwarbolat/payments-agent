@@ -224,7 +224,7 @@ export default function VatOverviewPageV3() {
 
   return (
     <div className="vat-overview-v3">
-      <div className="vat-overview-v3__wrapper">
+      <div className="product-shell-page vat-overview-v3__wrapper">
         <Link to="/tax" className="vat-overview-v3__back-link">
           <ShellIcon icon={IconArrowLeft} size={13} />
           Back to Taxes

@@ -14,7 +14,7 @@ export type BankAccountTabId = (typeof BANK_ACCOUNT_TABS)[number]["id"];
 
 export type BankAccountTransactionStatus = "unprocessed" | "matched" | "excluded";
 export type BankTransactionProcessingMode = "match" | "create";
-export type BankTransactionPostedBy = "Kyle" | "Copilot";
+export type BankTransactionPostedBy = "Kyle Mayne" | "Copilot";
 export type BankCategoryConfidenceLevel = "High" | "Medium" | "Low";
 
 export type BankCategoryConfidence = {
@@ -945,7 +945,7 @@ export function postBankTransaction(
           ...transaction,
           ...updates,
           status: "matched" as const,
-          postedBy: "Kyle" as const,
+          postedBy: "Kyle Mayne" as const,
           matchingStatus: "Full match" as const,
         }
       : transaction

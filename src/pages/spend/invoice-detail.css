@@ -11,7 +11,7 @@
   min-height: 0;
   overflow: hidden;
   box-sizing: border-box;
-  background: var(--product-shell-surface, var(--colorsUtilityYang100));
+  background: var(--colorsUtilityMajor010);
   color: var(--colorsUtilityYin090);
 }
 
@@ -21,9 +21,16 @@
   justify-content: space-between;
   gap: var(--spacing300);
   flex-shrink: 0;
-  padding: var(--spacing200) var(--spacing500);
+  padding-block: var(--product-shell-page-padding-block-start) var(--spacing200);
+  padding-inline: max(
+    var(--product-shell-page-padding-inline),
+    calc(
+      (100% - var(--product-shell-page-max-width)) / 2 +
+        var(--product-shell-page-padding-inline)
+    )
+  );
   border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
-  background: var(--colorsUtilityYang100);
+  background: var(--colorsUtilityMajor010);
   box-sizing: border-box;
   z-index: 1;
 }

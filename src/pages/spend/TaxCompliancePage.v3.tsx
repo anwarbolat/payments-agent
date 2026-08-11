@@ -189,7 +189,7 @@ export default function TaxCompliancePageV3() {
 
   return (
     <div className="tax-compliance-v3">
-      <div className="tax-compliance-v3__wrapper">
+      <div className="product-shell-page tax-compliance-v3__wrapper">
         <header className="tax-compliance-v3__header">
           <div className="tax-compliance-v3__heading">
             <h1 className="tax-compliance-v3__title">Taxes</h1>

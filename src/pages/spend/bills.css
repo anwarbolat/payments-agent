@@ -6,12 +6,21 @@
   --bills-ease: cubic-bezier(0.25, 1, 0.5, 1);
 
   width: 100%;
-  max-width: 100%;
-  min-height: 100%;
-  padding: var(--spacing400) var(--spacing500) var(--spacing600);
+  max-width: none;
+  min-height: 0;
   box-sizing: border-box;
-  background: var(--product-shell-surface, var(--colorsUtilityYang100));
+  overflow-x: clip;
+  background: transparent;
   color: var(--colorsUtilityYin090);
+  padding-block: var(--product-shell-page-padding-block-start)
+    var(--product-shell-page-padding-block-end);
+  padding-inline: max(
+    var(--product-shell-page-padding-inline),
+    calc(
+      (100% - var(--product-shell-page-max-width)) / 2 +
+        var(--product-shell-page-padding-inline)
+    )
+  );
 }
 
 .bills-page__header {

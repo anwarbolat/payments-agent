@@ -13,12 +13,7 @@
 }
 
 .vat-overview-v3__wrapper {
-  width: 100%;
-  max-width: min(var(--product-shell-copilot-page-max-width), 100%);
   min-width: 0;
-  margin-inline: auto;
-  padding: var(--spacing500);
-  box-sizing: border-box;
 }
 
 .vat-overview-v3__back-link {

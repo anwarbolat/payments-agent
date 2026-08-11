@@ -23,6 +23,7 @@ export default function ProductKeyboardShortcutHandler() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (document.querySelector(".keyboard-shortcuts__overlay")) return;
       if (event.repeat || event.defaultPrevented) return;
       const chord = chordFromEvent(event);
       if (!chord) return;
@@ -54,8 +55,8 @@ export default function ProductKeyboardShortcutHandler() {
       }
     };
 
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [assignments, navigate, openNewChat]);
 
   return null;

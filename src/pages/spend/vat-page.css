@@ -3,9 +3,12 @@
     1280px * 0.9 * 1.1 * 0.88 * 1.1 - var(--spacing500) - var(--spacing500)
   );
   min-height: 100%;
-  padding: var(--spacing400) var(--spacing500) var(--spacing600);
   box-sizing: border-box;
-  background: var(--colorsUtilityMajor010);
+  background: transparent;
+}
+
+.vat-page-v3.product-shell-page {
+  min-height: 0;
 }
 
 .vat-page-v3--embedded {

@@ -9,6 +9,12 @@
   --product-shell-radius-pill: var(--borderRadius400);
   --product-shell-org-menu-min-width: calc(var(--spacing800) * 3 + var(--spacing600));
   --product-shell-copilot-page-max-width: calc(1280px * 0.9 * 1.1 * 0.88 * 1.1);
+  /* Page canvas — same reading width as Business feed v2/v3 (.agent-hub-page) */
+  --product-shell-page-max-width: var(--product-shell-copilot-page-max-width);
+  --product-shell-page-canvas: var(--colorsUtilityMajor010);
+  --product-shell-page-padding-block-start: var(--spacing800);
+  --product-shell-page-padding-block-end: var(--spacing800);
+  --product-shell-page-padding-inline: var(--spacing500);
   --copilot-nav-ease: cubic-bezier(0.25, 1, 0.5, 1);
   --copilot-nav-dur: 280ms;
 
@@ -220,6 +226,12 @@
   border: none;
   border-radius: var(--borderRadius100, 8px) var(--borderRadius100, 8px) 0 0;
   overflow: hidden;
+  background: var(--product-shell-page-canvas);
+}
+
+/* Banking pages manage their own canvas — leave them unchanged */
+.product-shell__panel:has(.bank-accounts-page),
+.product-shell__panel:has(.bank-match-workspace) {
   background: var(--product-shell-surface);
 }
 
@@ -1595,16 +1607,64 @@
 
 .product-shell-page {
   width: 100%;
-  max-width: 100%;
+  max-width: none;
   min-height: 0;
-  padding: var(--spacing500);
   box-sizing: border-box;
   overflow-x: clip;
-  background: var(--product-shell-surface);
+  background: transparent;
+  padding-block: var(--product-shell-page-padding-block-start)
+    var(--product-shell-page-padding-block-end);
+  padding-inline: max(
+    var(--product-shell-page-padding-inline),
+    calc(
+      (100% - var(--product-shell-page-max-width)) / 2 +
+        var(--product-shell-page-padding-inline)
+    )
+  );
 }
 
 .product-shell-page--blank {
   padding: 0;
+}
+
+/* Full-bleed list pages (Banking, Invoices, …) — same edge padding as .bank-accounts-page */
+.product-shell-page--full-width {
+  width: 100%;
+  max-width: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow-x: clip;
+  background: transparent;
+  --product-shell-list-page-padding-top: var(--spacing500);
+  --product-shell-list-page-padding-inline: var(--spacing300);
+  --product-shell-list-page-padding-bottom: var(--spacing600);
+  padding: var(--product-shell-list-page-padding-top)
+    var(--product-shell-list-page-padding-inline)
+    var(--product-shell-list-page-padding-bottom);
+}
+
+@media (max-width: 64rem) {
+  .product-shell-page--full-width {
+    --product-shell-list-page-padding-top: var(--spacing400);
+    --product-shell-list-page-padding-bottom: var(--spacing400);
+  }
+}
+
+.product-shell-page--full-width h1 {
+  margin-block-start: 0;
+}
+
+/* Nav-area eyebrow — matches Ask Copilot .agent-hub-page__business-name */
+.product-shell-page__eyebrow {
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fontSizes050);
+  line-height: var(--lineHeights200);
+  font-weight: var(--fontWeights500, 500);
+  color: var(--colorsUtilityYin065);
 }
 
 /* Keep Carbon typography inside the shell on theme tokens */
@@ -1613,7 +1673,9 @@
   overflow-wrap: anywhere;
 }
 
-.product-shell-page h1[data-component="typography"] {
+.product-shell-page h1[data-component="typography"],
+.product-shell-page > header h1 {
+  margin-block-start: 0;
   color: var(--product-shell-ink);
 }
 
@@ -1697,7 +1759,9 @@
 
 @media (max-width: 600px) {
   .product-shell-page {
-    padding: var(--spacing300);
+    --product-shell-page-padding-block-start: var(--spacing500);
+    --product-shell-page-padding-block-end: var(--spacing500);
+    --product-shell-page-padding-inline: var(--spacing300);
   }
 }
 

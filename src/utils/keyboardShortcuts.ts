@@ -47,26 +47,56 @@ export const SHORTCUT_COMMANDS: ShortcutCommand[] = [
     label: "Settings",
     description: "Open your personal settings.",
     group: "General",
-    defaultShortcut: null,
+    defaultShortcut: { key: ",", modifiers: ["mod", "alt"] },
   },
   {
     id: "go-home",
     label: "Business feed",
     description: "Open your business feed.",
     group: "Navigate",
-    defaultShortcut: null,
+    defaultShortcut: { key: "H", modifiers: ["mod", "alt"] },
   },
-  { id: "go-invoices", label: "Invoices", description: "Open your sales invoices.", group: "Navigate", defaultShortcut: null },
-  { id: "go-bills", label: "Bills", description: "Open bills to pay.", group: "Navigate", defaultShortcut: null },
-  { id: "go-bank", label: "Bank accounts", description: "Open your bank accounts.", group: "Navigate", defaultShortcut: null },
-  { id: "go-vat", label: "VAT", description: "Open VAT returns and activity.", group: "Navigate", defaultShortcut: null },
-  { id: "go-reports", label: "Reports", description: "Open financial reports.", group: "Navigate", defaultShortcut: null },
+  {
+    id: "go-invoices",
+    label: "Invoices",
+    description: "Open your sales invoices.",
+    group: "Navigate",
+    defaultShortcut: { key: "I", modifiers: ["mod", "alt"] },
+  },
+  {
+    id: "go-bills",
+    label: "Bills",
+    description: "Open bills to pay.",
+    group: "Navigate",
+    defaultShortcut: { key: "B", modifiers: ["mod", "alt"] },
+  },
+  {
+    id: "go-bank",
+    label: "Bank accounts",
+    description: "Open your bank accounts.",
+    group: "Navigate",
+    defaultShortcut: { key: "N", modifiers: ["mod", "alt"] },
+  },
+  {
+    id: "go-vat",
+    label: "VAT",
+    description: "Open VAT returns and activity.",
+    group: "Navigate",
+    defaultShortcut: { key: "V", modifiers: ["mod", "alt"] },
+  },
+  {
+    id: "go-reports",
+    label: "Reports",
+    description: "Open financial reports.",
+    group: "Navigate",
+    defaultShortcut: { key: "R", modifiers: ["mod", "alt"] },
+  },
   {
     id: "open-copilot",
     label: "Open Ask Copilot",
     description: "Open a blank Copilot chat from anywhere in the app.",
     group: "Sage Copilot",
-    defaultShortcut: { key: "A", modifiers: ["mod", "shift"] },
+    defaultShortcut: { key: "A", modifiers: ["mod", "alt"] },
   },
 ];
 
@@ -123,17 +153,49 @@ export function formatShortcut(chord: ShortcutChord | null, apple = platformIsAp
     if (modifier === "alt") return apple ? "⌥" : "Alt";
     return apple ? "⇧" : "Shift";
   });
-  return apple ? `${modifierLabels.join("")}${chord.key.toUpperCase()}` : [...modifierLabels, chord.key.toUpperCase()].join(" ");
+  const keyLabel = chord.key.length === 1 && /[a-z]/i.test(chord.key) ? chord.key.toUpperCase() : chord.key;
+  return apple ? `${modifierLabels.join("")}${keyLabel}` : [...modifierLabels, keyLabel].join(" ");
+}
+
+const CODE_TO_KEY: Record<string, string> = {
+  Comma: ",",
+  Slash: "/",
+  Period: ".",
+  Minus: "-",
+  Equal: "=",
+  BracketLeft: "[",
+  BracketRight: "]",
+  Backslash: "\\",
+  Semicolon: ";",
+  Quote: "'",
+  Backquote: "`",
+};
+
+/** Map a keydown event to the physical key so Option/Alt modified keys still match. */
+export function keyFromKeyboardEvent(event: KeyboardEvent): string | null {
+  const { code } = event;
+  if (code.startsWith("Key")) return code.slice(3);
+  if (code.startsWith("Digit")) return code.slice(5);
+  if (CODE_TO_KEY[code]) return CODE_TO_KEY[code];
+
+  const { key } = event;
+  if (key.length === 1 && !["Meta", "Control", "Alt", "Shift"].includes(key)) {
+    return /[a-z]/i.test(key) ? key.toUpperCase() : key;
+  }
+
+  return null;
 }
 
 export function chordFromEvent(event: KeyboardEvent): ShortcutChord | null {
-  const key = event.key.length === 1 ? event.key.toUpperCase() : event.key;
+  const key = keyFromKeyboardEvent(event);
+  if (!key) return null;
+
   const modifiers: ShortcutModifier[] = [];
   if (event.metaKey || event.ctrlKey) modifiers.push("mod");
   if (event.altKey) modifiers.push("alt");
   if (event.shiftKey) modifiers.push("shift");
   if (!modifiers.includes("mod") && !modifiers.includes("alt")) return null;
-  if (["Meta", "Control", "Alt", "Shift", "Tab", "Enter", "Escape", "Backspace", "Delete", " "].includes(key)) return null;
+  if (["Tab", "Enter", "Escape", "Backspace", "Delete", " "].includes(key)) return null;
   return { key, modifiers };
 }
 
@@ -143,6 +205,29 @@ export function chordsMatch(left: ShortcutChord | null, right: ShortcutChord | n
 
 export function reservedShortcutMessage(chord: ShortcutChord) {
   const signature = `${chord.modifiers.slice().sort().join("+")}+${chord.key}`;
-  const reserved = new Set(["mod+L", "mod+N", "mod+R", "mod+T", "mod+W", "mod+Q", "mod+shift+T", "alt+F4"]);
+  const reserved = new Set([
+    "mod+A",
+    "mod+D",
+    "mod+F",
+    "mod+G",
+    "mod+H",
+    "mod+L",
+    "mod+N",
+    "mod+O",
+    "mod+P",
+    "mod+Q",
+    "mod+R",
+    "mod+S",
+    "mod+T",
+    "mod+W",
+    "mod+,",
+    "mod+shift+B",
+    "mod+shift+I",
+    "mod+shift+N",
+    "mod+shift+R",
+    "mod+shift+T",
+    "mod+shift+V",
+    "alt+F4",
+  ]);
   return reserved.has(signature) ? "That combination is used by your browser or operating system. Choose another shortcut." : null;
 }

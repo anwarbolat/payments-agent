@@ -1160,8 +1160,6 @@
   gap: 0;
   overflow: hidden;
   justify-content: flex-end;
-  margin-left: auto;
-  margin-right: var(--spacing200);
   border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   border-radius: var(--borderRadius400);
   background: var(--colorsUtilityYang100);
@@ -2500,9 +2498,16 @@ html:has(.bank-match-workspace) body {
 }
 
 .bank-transactions__table
+  [data-role="bank-transaction-action-column-header"]
+  > [data-role="flat-table-cell-content"],
+.bank-transactions__table
   [data-role="bank-transaction-action-column"]
-  > [data-component="button"] {
-  margin-right: var(--spacing200);
+  > [data-role="flat-table-cell-content"] {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-right: var(--spacing200);
+  box-sizing: border-box;
 }
 
 .bank-transactions__table
