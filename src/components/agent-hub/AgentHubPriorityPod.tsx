@@ -265,9 +265,32 @@ export function AgentHubPriorityPod({
           </Typography>
         </div>
         {showWorkflowDetails ? (
-          <Typography className="agent-hub-priority-pod__subtitle" variant="small" as="p" mb={0}>
-            {pod.subtitle}
-          </Typography>
+          pod.subtitleLines?.length ? (
+            <ul className="agent-hub-priority-pod__subtitle-lines">
+              {pod.subtitleLines.map((line) => (
+                <li
+                  key={line.text}
+                  className={`agent-hub-priority-pod__subtitle-line${
+                    line.completed ? " agent-hub-priority-pod__subtitle-line--complete" : ""
+                  }`}
+                >
+                  <ShellIcon
+                    icon={line.completed ? IconCircleCheckFilled : IconCircleDotted}
+                    size={18}
+                    className="agent-hub-priority-pod__subtitle-line-icon"
+                  />
+                  <span className="agent-hub-priority-pod__subtitle-line-label">{line.text}</span>
+                  <span className="agent-hub-priority-pod__sr-only">
+                    {line.completed ? "Completed" : "To do"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Typography className="agent-hub-priority-pod__subtitle" variant="small" as="p" mb={0}>
+              {pod.subtitle}
+            </Typography>
+          )
         ) : null}
       </div>
 

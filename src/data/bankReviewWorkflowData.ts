@@ -88,6 +88,10 @@ export type BankReviewCanvasData = {
    * instead of a one-off `transactions` list.
    */
   usePostedTransactions?: boolean;
+  /**
+   * When true, the canvas shows the live Pending feed (same rows as Banking → Pending).
+   */
+  usePendingTransactions?: boolean;
   /** Exact bank-feed rows to show through the existing Posted table pattern. */
   reviewedTransactions?: BankAccountTransaction[];
   invoiceMatch?: BankReviewInvoiceMatch;

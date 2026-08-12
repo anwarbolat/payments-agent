@@ -96,6 +96,7 @@ export const PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS = [
 ] as const;
 
 /** Daily business brief — chase overdue invoices from the summary reply */
+export const REVIEW_PENDING_TRANSACTIONS_LABEL = "Review pending transactions";
 export const CHASE_OVERDUE_INVOICES_LABEL = "Chase overdue invoices";
 export const PAY_BILLS_LABEL = "Pay bills";
 export const REVIEW_VAT_RETURN_LABEL = "Review VAT return";
@@ -138,6 +139,7 @@ export const BELMONT_QUOTE_FOLLOW_UP_ACTIONS = [
 ] as const;
 
 export const DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS = [
+  REVIEW_PENDING_TRANSACTIONS_LABEL,
   CHASE_OVERDUE_INVOICES_LABEL,
   PAY_BILLS_LABEL,
   REVIEW_VAT_RETURN_LABEL,
@@ -145,6 +147,7 @@ export const DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS = [
 
 /** Maps a completed brief follow-up assistant step to its chip label */
 export const DAILY_HEALTH_BRIEF_FOLLOW_UP_STEP_LABELS: Record<string, string> = {
+  "review-pending-transactions": REVIEW_PENDING_TRANSACTIONS_LABEL,
   "chase-overdue-invoices": CHASE_OVERDUE_INVOICES_LABEL,
   "pay-bills": PAY_BILLS_LABEL,
   "review-vat-return": REVIEW_VAT_RETURN_LABEL,

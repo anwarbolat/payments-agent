@@ -5,7 +5,7 @@ import Typography from "carbon-react/lib/components/typography";
 import Link from "carbon-react/lib/components/link";
 import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import sparkleIcon from "../../assets/sparkle-loading.png";
-import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_STEP_LABELS, DAILY_HEALTH_BRIEF_ACTION_MESSAGE_STEPS, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS } from "./constants";
+import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_STEP_LABELS, DAILY_HEALTH_BRIEF_ACTION_MESSAGE_STEPS, REVIEW_PENDING_TRANSACTIONS_LABEL, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS } from "./constants";
 import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
 import { CopilotEmailDraftCard } from "./CopilotEmailDraftCard";
@@ -108,6 +108,11 @@ function CanvasPreviewCard({
 
 function getRemainingDailyHealthBriefActions(messages: CopilotMessage[]): string[] {
   const completed = new Set<string>();
+  const hasStartedBankReview = messages.some(
+    (message) =>
+      message.role === "assistant" && message.workflowStepId === "bank-review-summary",
+  );
+
   for (const message of messages) {
     if (message.role !== "assistant" || message.workflowId !== "daily-health-brief") {
       continue;
@@ -120,7 +125,13 @@ function getRemainingDailyHealthBriefActions(messages: CopilotMessage[]): string
       completed.add(label);
     }
   }
-  return DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS.filter((label) => !completed.has(label));
+
+  return DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS.filter((label) => {
+    if (label === REVIEW_PENDING_TRANSACTIONS_LABEL && hasStartedBankReview) {
+      return false;
+    }
+    return !completed.has(label);
+  });
 }
 
 function hasSubmittedVatInThread(messages: CopilotMessage[]): boolean {

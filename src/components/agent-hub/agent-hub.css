@@ -292,14 +292,22 @@
 }
 
 .agent-hub-feed-access__avatar:nth-child(1) {
-  z-index: 4;
+  z-index: 5;
 }
 
 .agent-hub-feed-access__avatar:nth-child(2) {
-  z-index: 3;
+  z-index: 4;
 }
 
 .agent-hub-feed-access__avatar:nth-child(3) {
+  z-index: 3;
+}
+
+.agent-hub-feed-access__avatar:nth-child(4) {
+  z-index: 2;
+}
+
+.agent-hub-feed-access__avatar:nth-child(5) {
   z-index: 1;
 }
 
@@ -369,14 +377,34 @@
   object-fit: cover;
 }
 
-/* Monzo mark — keep navy disc; no crop so the M stays proportioned */
-.agent-hub-feed-access__portrait--monzo {
-  background-color: #14233c !important;
+/* Bank marks — same circular footprint as Carbon Portrait size S */
+.agent-hub-feed-access__portrait--bank {
+  display: inline-flex !important;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing400);
+  height: var(--spacing400);
+  overflow: hidden;
+  border: none !important;
+  border-radius: var(--borderRadiusCircle);
+  background-color: var(--colorsUtilityYang100) !important;
 }
 
-.agent-hub-feed-access__portrait--monzo img {
-  transform: scale(0.82);
+.agent-hub-feed-access__portrait--bank img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  border-radius: inherit;
+  transform: none;
   object-fit: contain;
+  object-position: center;
+}
+
+.agent-hub-feed-access__portrait--bank svg {
+  color: var(--colorsUtilityYin055);
 }
 
 /* Gmail mark — keep white disc; no crop so the M stays proportioned */
@@ -422,24 +450,40 @@
   }
 
   .agent-hub-feed-access__avatar:nth-child(2) {
-    animation-delay: 100ms;
+    animation-delay: 80ms;
   }
 
   .agent-hub-feed-access__avatar:nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .agent-hub-feed-access__avatar:nth-child(4) {
     animation-delay: 160ms;
+  }
+
+  .agent-hub-feed-access__avatar:nth-child(5) {
+    animation-delay: 200ms;
   }
 
   /* Hover: fan the stack so each connector peeks out */
   .agent-hub-feed-access__stack:hover .agent-hub-feed-access__avatar:nth-child(1) {
-    transform: translateX(calc(var(--agent-hub-feed-avatar-fan) * -1)) scale(1.04);
+    transform: translateX(calc(var(--agent-hub-feed-avatar-fan) * -2)) scale(1.04);
   }
 
   .agent-hub-feed-access__stack:hover .agent-hub-feed-access__avatar:nth-child(2) {
-    transform: translateX(0) scale(1.04);
+    transform: translateX(calc(var(--agent-hub-feed-avatar-fan) * -1)) scale(1.04);
   }
 
   .agent-hub-feed-access__stack:hover .agent-hub-feed-access__avatar:nth-child(3) {
+    transform: translateX(0) scale(1.04);
+  }
+
+  .agent-hub-feed-access__stack:hover .agent-hub-feed-access__avatar:nth-child(4) {
     transform: translateX(var(--agent-hub-feed-avatar-fan)) scale(1.04);
+  }
+
+  .agent-hub-feed-access__stack:hover .agent-hub-feed-access__avatar:nth-child(5) {
+    transform: translateX(calc(var(--agent-hub-feed-avatar-fan) * 2)) scale(1.04);
   }
 }
 
@@ -1513,6 +1557,41 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
   line-height: var(--agent-hub-type-body-leading);
   color: var(--colorsUtilityYin065);
   white-space: pre-line;
+}
+
+.agent-hub-priority-pod__subtitle-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent-hub-priority-pod__subtitle-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing100);
+  min-width: 0;
+  font-size: var(--agent-hub-type-body-size);
+  line-height: var(--agent-hub-type-body-leading);
+  color: var(--colorsUtilityYin065);
+}
+
+.agent-hub-priority-pod__subtitle-line-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--colorsUtilityMajor200);
+}
+
+.agent-hub-priority-pod__subtitle-line--complete .agent-hub-priority-pod__subtitle-line-icon {
+  color: var(--colorsSemanticPositive500);
+}
+
+.agent-hub-priority-pod__subtitle-line-label {
+  min-width: 0;
 }
 
 .agent-hub-priority-pod__steps {

@@ -27,6 +27,12 @@ export type AgentHubPriorityStep = {
   completed: boolean;
 };
 
+/** Optional subtitle rows with complete / to-do icons (banking pod). */
+export type AgentHubPrioritySubtitleLine = {
+  text: string;
+  completed: boolean;
+};
+
 export type AgentHubPriorityPod = {
   /** Stable id for menus and prototype actions */
   id?: string;
@@ -36,6 +42,8 @@ export type AgentHubPriorityPod = {
   showEyebrow?: boolean;
   title: string;
   subtitle: string;
+  /** When set, renders icon rows instead of plain subtitle copy. */
+  subtitleLines?: AgentHubPrioritySubtitleLine[];
   steps: AgentHubPriorityStep[];
   /** Plain-language estimate for the remaining steps */
   estimatedTimeLabel: string;
@@ -75,8 +83,13 @@ export const AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING: AgentHubPriorityPod = {
   showEyebrow: true,
   title: "Daily briefing",
   subtitle:
-    `Cash sits at ${ROSE_AND_RYE_BUSINESS_HEALTH.totalCash} and today's sales of ${ROSE_AND_RYE_BUSINESS_HEALTH.todayTurnover} are the strongest this week. A few overdue invoices, bills due soon, and the VAT return still need attention.`,
+    `${BANK_REVIEW_PENDING_COUNT} incoming bank transactions need review across Barclays, Starling, and Amex. Cash sits at ${ROSE_AND_RYE_BUSINESS_HEALTH.totalCash}, with overdue invoices, bills due soon, and the VAT return still to finish. Here's what needs your attention.`,
   steps: [
+    {
+      id: "review-bank",
+      label: `Review ${BANK_REVIEW_PENDING_COUNT} pending bank transactions`,
+      completed: false,
+    },
     {
       id: "chase-debt",
       label: `Chase ${ROSE_AND_RYE_BUSINESS_HEALTH.totalOverdue} across ${ROSE_AND_RYE_BUSINESS_HEALTH.customersToChase.length} overdue invoices`,
@@ -94,7 +107,7 @@ export const AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING: AgentHubPriorityPod = {
     },
   ],
   estimatedTimeLabel: "8 minutes",
-  ctaLabel: "View briefing",
+  ctaLabel: "Work through tasks",
   ctaPrompt: `Show me the daily business brief for ${BUSINESS_HEALTH_BRIEF_DATE_SHORT}`,
   seededWorkflowId: "daily-health-brief",
 };
@@ -191,6 +204,16 @@ export const AGENT_HUB_PRIORITY_POD_V2_BANKING: AgentHubPriorityPod = {
   id: "v2-bank-transaction-review",
   title: "Bank transactions to review",
   subtitle: `${BANK_REVIEW_AUTO_PROCESSED_COUNT} transactions were coded automatically.\n${BANK_REVIEW_PENDING_COUNT} have category suggestions ready for review.`,
+  subtitleLines: [
+    {
+      text: `${BANK_REVIEW_AUTO_PROCESSED_COUNT} transactions were coded automatically.`,
+      completed: true,
+    },
+    {
+      text: `${BANK_REVIEW_PENDING_COUNT} have category suggestions ready for review.`,
+      completed: false,
+    },
+  ],
   steps: BANK_REVIEW_PENDING_ITEMS.map((item) => ({
     id: item.stepId,
     label: `${item.merchantName} — ${item.categorySuggestion}`,

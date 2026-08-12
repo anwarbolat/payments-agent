@@ -27,6 +27,7 @@ import {
   USE_CANNY_CAKES_EMAIL_LABEL,
   CHASE_OVERDUE_INVOICES_LABEL,
   PAY_BILLS_LABEL,
+  REVIEW_PENDING_TRANSACTIONS_LABEL,
   REVIEW_VAT_RETURN_LABEL,
   SUBMIT_VAT_LABEL,
   VAT_REGISTRATION_THRESHOLD_MESSAGE,
@@ -714,6 +715,15 @@ function matchesPayBills(text: string) {
   );
 }
 
+function matchesReviewPendingTransactions(text: string) {
+  const normalized = normalizeMessage(text);
+  return (
+    normalized === normalizeMessage(REVIEW_PENDING_TRANSACTIONS_LABEL) ||
+    (normalized.includes("pending") &&
+      (normalized.includes("transaction") || normalized.includes("bank")))
+  );
+}
+
 function matchesMorningAdminWorkflow(text: string) {
   const normalized = normalizeMessage(text);
   return (
@@ -729,9 +739,34 @@ function matchesBankTransactionReview(text: string) {
   const normalized = normalizeMessage(text);
   return (
     normalized === normalizeMessage(BANK_REVIEW_WORKFLOW_PROMPT) ||
+    normalized === normalizeMessage(REVIEW_PENDING_TRANSACTIONS_LABEL) ||
     (normalized.includes("bank") &&
-      (normalized.includes("processed") || normalized.includes("automatic")))
+      (normalized.includes("processed") || normalized.includes("automatic"))) ||
+    (normalized.includes("pending") &&
+      (normalized.includes("transaction") || normalized.includes("bank")))
   );
+}
+
+function buildBankReviewSummaryMessage(): Omit<CopilotMessage, "role"> {
+  const processedTitle = `${BANK_REVIEW_AUTO_PROCESSED_COUNT} transactions processed automatically`;
+
+  return {
+    content: [
+      `I processed ${BANK_REVIEW_AUTO_PROCESSED_COUNT} transactions for you automatically this month: ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT} out and ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN} in. Everything was coded and matched without needing you.`,
+      "",
+      `${BANK_REVIEW_PENDING_COUNT} still need your review. I've prepared a category suggestion for each. Shall we work through them?`,
+    ].join("\n"),
+    cardTitle: processedTitle,
+    cardTimestamp: formatTodayTime(7, 40),
+    canvasTitle: processedTitle,
+    bankReview: {
+      summary: `Every line below was coded and matched without your input, between ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT} of spend and ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN} of takings.`,
+      usePostedTransactions: true,
+      transactionsCaption: "Processed this month",
+    },
+    workflowId: "bank-transactions-review",
+    workflowStepId: "bank-review-summary",
+  };
 }
 
 /**
@@ -1125,27 +1160,7 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
         id: "bank-review-summary",
         // Canvas stays shut so the preview card's Open button is the "view them" action
         opensCanvas: false,
-    buildAssistantMessage: () => {
-      const processedTitle = `${BANK_REVIEW_AUTO_PROCESSED_COUNT} transactions processed automatically`;
-
-      return {
-        content: [
-          `I processed ${BANK_REVIEW_AUTO_PROCESSED_COUNT} transactions for you automatically this month: ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT} out and ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN} in. Everything was coded and matched without needing you.`,
-          "",
-          `${BANK_REVIEW_PENDING_COUNT} still need your review. I've prepared a category suggestion for each. Shall we work through them?`,
-        ].join("\n"),
-        cardTitle: processedTitle,
-        cardTimestamp: formatTodayTime(7, 40),
-        canvasTitle: processedTitle,
-        bankReview: {
-            summary: `Every line below was coded and matched without your input, between ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT} of spend and ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN} of takings.`,
-            usePostedTransactions: true,
-            transactionsCaption: "Processed this month",
-        },
-        workflowId: "bank-transactions-review",
-        workflowStepId: "bank-review-summary",
-      };
-    },
+        buildAssistantMessage: () => buildBankReviewSummaryMessage(),
       },
       ...buildBankReviewPendingSteps(),
     ],
@@ -1172,6 +1187,7 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
             "",
             "Highlights",
             `• Cash position ${ROSE_AND_RYE_BUSINESS_HEALTH.totalCash}`,
+            `• ${BANK_REVIEW_PENDING_COUNT} incoming bank transactions to review`,
             `• Today's turnover ${ROSE_AND_RYE_BUSINESS_HEALTH.todayTurnover}`,
             `• ${ROSE_AND_RYE_BUSINESS_HEALTH.customersToChase.length} overdue invoices to chase ${ROSE_AND_RYE_BUSINESS_HEALTH.totalOverdue}`,
             `• Bills due this week ${ROSE_AND_RYE_BUSINESS_HEALTH.totalPayablesDueSoon}`,
@@ -1185,6 +1201,16 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
           workflowId: "daily-health-brief",
           workflowStepId: "show-health-brief",
         }),
+      },
+      {
+        id: "review-pending-transactions",
+        matchUserMessage: matchesReviewPendingTransactions,
+        opensCanvas: true,
+        buildAssistantMessage: () => buildBankReviewSummaryMessage(),
+        handoffWorkflowState: {
+          workflowId: "bank-transactions-review",
+          stepIndex: 0,
+        },
       },
       {
         id: "chase-overdue-invoices",
@@ -1517,7 +1543,7 @@ export function resolveWorkflowStep(
       assistantMessage: step.buildAssistantMessage?.(userText),
       opensCanvas: step.opensCanvas ?? false,
       opensQuickPick: step.opensQuickPick,
-      nextWorkflowState: {
+      nextWorkflowState: step.handoffWorkflowState ?? {
         workflowId: workflow.id,
         // Keep the brief as the anchor so other suggested actions stay available
         stepIndex: workflow.id === "daily-health-brief" ? 0 : stepIndex,

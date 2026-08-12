@@ -47,6 +47,8 @@ export type CopilotWorkflowStep = {
   matchUserMessage?: (text: string) => boolean;
   /** Omit when the step only opens a quick pick — no assistant bubble needed */
   buildAssistantMessage?: (userText: string) => Omit<CopilotMessage, "role">;
+  /** Switch active workflow after this step (e.g. daily brief → bank review) */
+  handoffWorkflowState?: ActiveWorkflowState;
 };
 
 export type CopilotWorkflowDefinition = {

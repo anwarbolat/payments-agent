@@ -56,16 +56,32 @@
   border-radius: 50%;
 }
 
-.connections-page__logo--monzo {
-  background: #14233c;
-  border-radius: 50%;
-  object-fit: contain;
-  padding: var(--spacing100);
-  box-sizing: border-box;
-}
-
 .connections-page__logo--hmrc {
   border-radius: 50%;
+}
+
+.connections-page__institution-logo {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--spacing600);
+  height: var(--spacing600);
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadiusCircle);
+  background: var(--colorsUtilityYang100);
+  color: var(--colorsUtilityYin055);
+  box-shadow: 0 0 0 var(--borderWidth100) var(--colorsUtilityYang100);
+}
+
+.connections-page__institution-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: contain;
+  object-position: center;
 }
 
 .connections-page__copy {

@@ -32,6 +32,7 @@ import {
 } from "./invoiceEmailDraft";
 import {
   formatBankAmount,
+  getPendingBankTransactions,
   getPostedBankTransactions,
 } from "../../data/bankAccountsData";
 
@@ -293,6 +294,13 @@ export function useCopilotChat(
 
     if (bankReview.usePostedTransactions) {
       return getPostedBankTransactions().map((transaction) => ({
+        id: transaction.id,
+        label: `${transaction.merchantName} · ${formatBankAmount(transaction.amount)} · ${transaction.date}`,
+      }));
+    }
+
+    if (bankReview.usePendingTransactions) {
+      return getPendingBankTransactions().map((transaction) => ({
         id: transaction.id,
         label: `${transaction.merchantName} · ${formatBankAmount(transaction.amount)} · ${transaction.date}`,
       }));

@@ -73,7 +73,8 @@ export function CopilotBankReviewCanvas({
     return null;
   }
 
-  const showProcessedTransactionsDownload = message.workflowStepId === "bank-review-summary";
+  const showProcessedTransactionsDownload =
+    message.workflowStepId === "bank-review-summary" && !bankReview.usePendingTransactions;
   const downloadProcessedTransactions = () => {
     const rows = getPostedBankTransactions().map((transaction) => {
       const processingMode = transaction.defaultProcessingMode
@@ -158,6 +159,7 @@ export function CopilotBankReviewCanvas({
                 {bankReview.focus ? <BankReviewFocusCard focus={bankReview.focus} /> : null}
 
                 {bankReview.usePostedTransactions
+                  || bankReview.usePendingTransactions
                   || (bankReview.reviewedTransactions
                     && bankReview.reviewedTransactions.length > 0)
                   || (bankReview.transactions && bankReview.transactions.length > 0) ? (
@@ -166,6 +168,7 @@ export function CopilotBankReviewCanvas({
                     transactions={bankReview.transactions}
                     reviewedTransactions={bankReview.reviewedTransactions}
                     usePostedTransactions={bankReview.usePostedTransactions}
+                    usePendingTransactions={bankReview.usePendingTransactions}
                     selectedTransactionIds={selectedTransactionIds}
                     onTransactionSelectionChange={onTransactionSelectionChange}
                     onVisibleTransactionSelectionChange={onVisibleTransactionSelectionChange}

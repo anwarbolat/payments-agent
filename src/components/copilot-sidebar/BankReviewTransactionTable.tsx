@@ -27,6 +27,11 @@ type BankReviewTransactionTableProps = {
    * Banking → Posted.
    */
   usePostedTransactions?: boolean;
+  /**
+   * When true, show the live Pending feed — same component + styles as
+   * Banking → Pending.
+   */
+  usePendingTransactions?: boolean;
   selectedTransactionIds: ReadonlySet<string>;
   onTransactionSelectionChange: (transactionId: string, selected: boolean) => void;
   onVisibleTransactionSelectionChange: (transactionIds: string[], selected: boolean) => void;
@@ -68,6 +73,7 @@ export function BankReviewTransactionTable({
   transactions = [],
   reviewedTransactions = [],
   usePostedTransactions = false,
+  usePendingTransactions = false,
   selectedTransactionIds,
   onTransactionSelectionChange,
   onVisibleTransactionSelectionChange,
@@ -93,6 +99,8 @@ export function BankReviewTransactionTable({
     );
     const rows = usePostedTransactions
       ? liveTransactions.filter((transaction) => transaction.status === "matched")
+      : usePendingTransactions
+        ? liveTransactions.filter((transaction) => transaction.status === "unprocessed")
       : reviewedTransactions.length > 0
         ? reviewedTransactions
             .map((transaction) => liveById.get(transaction.id) ?? transaction)
@@ -104,12 +112,14 @@ export function BankReviewTransactionTable({
       ...base,
       id: usePostedTransactions
         ? "bank-review-posted-feed"
+        : usePendingTransactions
+          ? "bank-review-pending-feed"
         : reviewedTransactions.length > 0
           ? "bank-review-reviewed-feed"
           : `bank-review-history-${caption}`,
       transactions: rows,
     };
-  }, [caption, reviewedTransactions, sharedTransactions, transactions, usePostedTransactions]);
+  }, [caption, reviewedTransactions, sharedTransactions, transactions, usePendingTransactions, usePostedTransactions]);
 
   if (!account.transactions.length) return null;
 
@@ -120,7 +130,7 @@ export function BankReviewTransactionTable({
     >
       <BankTransactionTable
         account={account}
-        activeTab="posted"
+        activeTab={usePendingTransactions ? "pending" : "posted"}
         isVisible
         onTransactionPosted={postTransaction}
         onTransactionUndone={undoTransaction}

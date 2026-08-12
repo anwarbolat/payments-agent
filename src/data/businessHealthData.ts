@@ -14,6 +14,8 @@ import {
   MOCK_VAT_PERIOD_LABEL,
 } from "../utils/mockDates";
 import { PRODUCT_SHELL_ORG } from "./productShellNav";
+import { BANK_ACCOUNTS, getCombinedBankAccount } from "./bankAccountsData";
+import { BANK_REVIEW_PENDING_COUNT } from "./bankReviewWorkflowData";
 import { ROSE_AND_RYE_VAT_RETURN } from "./vatReturnData";
 
 /** Matches Copilot ProfitChartSeries shape — kept local to avoid circular imports */
@@ -80,7 +82,8 @@ export type BusinessHealthRevenueDay = {
  * Daily business dashboard for Rose & Rye Bakery Ltd.
  *
  * Arithmetic checks (GBP):
- * - Cash: £24,680.42 + £12,000.00 = £36,680.42
+ * - Cash: £18,420.60 + £3,264.18 + (−£1,248.72) = £20,436.06
+ * - Incoming to review: 5 + 1 + 1 = 7 (Barclays, Starling, Amex)
  * - Overdue chase: £200.50 + £175.25 + £300.00 = £675.75
  * - Payables this week: £420.00 + £186.40 = £606.40
  * - AR aging: £2,214.25 + £420.00 + £255.75 + £0.00 = £2,890.00
@@ -118,17 +121,6 @@ export type BusinessHealthDocument = {
   vatDaysLeft: string;
 };
 
-/** Last 7 days ending today — daysAgo offsets (6 … 0) */
-const CASH_TREND_POINTS = [
-  { daysAgo: 6, value: 31240 },
-  { daysAgo: 5, value: 30850 },
-  { daysAgo: 4, value: 32100 },
-  { daysAgo: 3, value: 31890 },
-  { daysAgo: 2, value: 33420 },
-  { daysAgo: 1, value: 35110 },
-  { daysAgo: 0, value: 36680 },
-] as const;
-
 const REVENUE_DAYS_RAW = [
   { daysAgo: 6, value: 920 },
   { daysAgo: 5, value: 1105 },
@@ -155,18 +147,50 @@ const WEEK_TURNOVER_VALUE = REVENUE_DAYS_RAW.reduce((total, point) => total + po
 /** High-level bills due this week — keep summary and canvas total in sync */
 const TOTAL_PAYABLES_DUE_SOON = "£606.40";
 
+function buildBusinessHealthBankAccounts(): BusinessHealthBankAccount[] {
+  return BANK_ACCOUNTS.map((account) => {
+    const unreconciledCount = account.transactions.filter(
+      (transaction) => transaction.status === "unprocessed",
+    ).length;
+
+    return {
+      id: account.id,
+      name: account.name,
+      balance: formatGbp(account.balance),
+      balanceValue: account.balance,
+      reconciliationStatus: `Last synced ${account.lastSyncedAt}`,
+      unreconciledCount,
+    };
+  });
+}
+
+const BUSINESS_HEALTH_BANK_ACCOUNTS = buildBusinessHealthBankAccounts();
+const COMBINED_BANK_ACCOUNT = getCombinedBankAccount();
+const TOTAL_CASH_VALUE = COMBINED_BANK_ACCOUNT.balance;
+const TOTAL_CASH = formatGbp(TOTAL_CASH_VALUE);
+
+const BUSINESS_HEALTH_CASH_TREND: CashTrendSeries = [
+  {
+    id: "Cash position",
+    data: COMBINED_BANK_ACCOUNT.balanceHistory.map((point, index) => ({
+      x: daysAgoLabel(6 - index),
+      y: point.balance,
+    })),
+  },
+];
+
 export const ROSE_AND_RYE_BUSINESS_HEALTH: BusinessHealthDocument = {
   businessName: PRODUCT_SHELL_ORG.name,
   briefDate: BUSINESS_HEALTH_BRIEF_DATE_LONG,
   briefDateShort: BUSINESS_HEALTH_BRIEF_DATE_SHORT,
   summary:
-    `Cash and today's sales look strong with three overdue invoices to chase ${TOTAL_PAYABLES_DUE_SOON} of bills due this week and the VAT return still waiting on your approval.`,
+    `${BANK_REVIEW_PENDING_COUNT} incoming bank transactions need review across Barclays, Starling, and Amex while combined cash sits at ${TOTAL_CASH}. Three overdue invoices, ${TOTAL_PAYABLES_DUE_SOON} of bills due this week, and the VAT return still need your approval.`,
   kpis: [
     {
       id: "cash",
       label: "Cash position",
-      value: "£36,680.42",
-      hint: "Across current and savings",
+      value: TOTAL_CASH,
+      hint: "Across 3 connected accounts",
       tone: "positive",
     },
     {
@@ -191,42 +215,9 @@ export const ROSE_AND_RYE_BUSINESS_HEALTH: BusinessHealthDocument = {
       tone: "caution",
     },
   ],
-  bankAccounts: [
-    {
-      id: "business-current",
-      name: "Business Current",
-      balance: "£24,680.42",
-      balanceValue: 24680.42,
-      reconciliationStatus: `Reconciled to ${formatDDMMMYYYY(mockDaysAgo(1))}`,
-      unreconciledCount: 3,
-    },
-    {
-      id: "business-savings",
-      name: "Business Savings",
-      balance: "£12,000.00",
-      balanceValue: 12000,
-      reconciliationStatus: "Up to date",
-      unreconciledCount: 0,
-    },
-    {
-      id: "credit-card",
-      name: "Company credit card",
-      balance: "−£1,842.50",
-      balanceValue: -1842.5,
-      reconciliationStatus: "1 unmatched transaction",
-      unreconciledCount: 1,
-    },
-  ],
-  totalCash: "£36,680.42",
-  cashTrend: [
-    {
-      id: "Cash position",
-      data: CASH_TREND_POINTS.map((point) => ({
-        x: daysAgoLabel(point.daysAgo),
-        y: point.value,
-      })),
-    },
-  ],
+  bankAccounts: BUSINESS_HEALTH_BANK_ACCOUNTS,
+  totalCash: TOTAL_CASH,
+  cashTrend: BUSINESS_HEALTH_CASH_TREND,
   revenueDays: REVENUE_DAYS_RAW.map((point) => ({
     id: `rev-${point.daysAgo}`,
     label: daysAgoLabel(point.daysAgo),

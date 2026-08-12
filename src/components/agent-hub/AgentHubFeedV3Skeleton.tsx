@@ -2,12 +2,12 @@ import Preview from "carbon-react/lib/components/preview";
 import type { AgentHubTask } from "../../data/agentHubData";
 import {
   AGENT_HUB_PRIORITY_POD_V2_BANKING,
+  AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING,
   AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN,
-  AGENT_HUB_PRIORITY_POD_V3_MORNING,
   AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK,
   type AgentHubPriorityPod,
 } from "../../data/agentHubPriorityPodData";
-import { formatTimeOfDayAdminPodTitle } from "../../utils/timeOfDayGreeting";
+import { formatTimeOfDayBriefingPodTitle } from "../../utils/timeOfDayGreeting";
 
 /** Rough text preview width from copy length (keeps skeleton aligned with loaded content). */
 function previewWidthForText(text: string, minPx = 72, maxPx = 420): string {
@@ -69,12 +69,24 @@ function AgentHubPriorityPodSkeleton({
             shape="text"
           />
         </div>
-        <Preview
-          loading
-          width={previewWidthForText(pod.subtitle, 200, 480)}
-          height="16px"
-          shape="text"
-        />
+        {pod.subtitleLines?.length ? (
+          pod.subtitleLines.map((line) => (
+            <Preview
+              key={line.text}
+              loading
+              width={previewWidthForText(line.text, 200, 480)}
+              height="16px"
+              shape="text"
+            />
+          ))
+        ) : (
+          <Preview
+            loading
+            width={previewWidthForText(pod.subtitle, 200, 480)}
+            height="16px"
+            shape="text"
+          />
+        )}
       </div>
 
       {showSteps ? (
@@ -141,22 +153,12 @@ function AgentHubPriorityPodSkeleton({
 export function AgentHubFeedForYouSkeleton({
   actionsMenuPlacement = "corner",
   hideEyebrowPills = false,
-  leadPod,
 }: {
   actionsMenuPlacement?: "corner" | "footer";
   hideEyebrowPills?: boolean;
-  /** First For you pod — defaults to time-of-day morning admin */
-  leadPod?: AgentHubPriorityPod;
 } = {}) {
   const withEyebrow = (pod: AgentHubPriorityPod): AgentHubPriorityPod =>
     hideEyebrowPills ? { ...pod, showEyebrow: false } : pod;
-
-  const firstPod: AgentHubPriorityPod = withEyebrow(
-    leadPod ?? {
-      ...AGENT_HUB_PRIORITY_POD_V3_MORNING,
-      title: formatTimeOfDayAdminPodTitle(),
-    },
-  );
 
   return (
     <div
@@ -167,7 +169,10 @@ export function AgentHubFeedForYouSkeleton({
       aria-label="Loading For you recommendations"
     >
       <AgentHubPriorityPodSkeleton
-        pod={firstPod}
+        pod={withEyebrow({
+          ...AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING,
+          title: formatTimeOfDayBriefingPodTitle(),
+        })}
         actionsMenuPlacement={actionsMenuPlacement}
       />
       <AgentHubPriorityPodSkeleton

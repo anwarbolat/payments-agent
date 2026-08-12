@@ -6,9 +6,13 @@ import {
 } from "carbon-react/lib/components/action-popover";
 import Portrait from "carbon-react/lib/components/portrait";
 import Tooltip from "carbon-react/lib/components/tooltip";
-import { IconDots, IconPlug, IconRss, type Icon as TablerIcon } from "@tabler/icons-react";
-import { AGENT_HUB_FEED_CONNECTORS } from "../../data/agentHubData";
+import { IconBuildingBank, IconDots, IconPlug, IconRss, type Icon as TablerIcon } from "@tabler/icons-react";
+import {
+  getAgentHubFeedConnectors,
+  type AgentHubFeedConnector,
+} from "../../data/agentHubData";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
+import { getLogoKitUrl } from "../../utils/logoKit";
 import ShellIcon from "../product-shell/ShellIcon";
 
 /**
@@ -24,6 +28,57 @@ function menuItemLabel(icon: TablerIcon, label: string) {
   ) as unknown as string;
 }
 
+type FeedConnectorPortraitProps = {
+  connector: AgentHubFeedConnector;
+};
+
+function FeedConnectorPortrait({ connector }: FeedConnectorPortraitProps) {
+  const [logoFailed, setLogoFailed] = useState(false);
+  const bankLogoUrl = connector.institutionDomain
+    ? getLogoKitUrl(connector.institutionDomain, 32)
+    : null;
+  const portraitClassName = [
+    "agent-hub-feed-access__portrait",
+    "agent-hub-feed-access__portrait--connector",
+    connector.institutionDomain
+      ? "agent-hub-feed-access__portrait--bank"
+      : `agent-hub-feed-access__portrait--${connector.id}`,
+  ].join(" ");
+
+  if (connector.institutionDomain && bankLogoUrl && !logoFailed) {
+    return (
+      <span className={portraitClassName}>
+        <img
+          src={bankLogoUrl}
+          alt=""
+          width={32}
+          height={32}
+          loading="lazy"
+          onError={() => setLogoFailed(true)}
+        />
+      </span>
+    );
+  }
+
+  if (connector.institutionDomain && logoFailed) {
+    return (
+      <span className={portraitClassName}>
+        <ShellIcon icon={IconBuildingBank} size={16} />
+      </span>
+    );
+  }
+
+  return (
+    <Portrait
+      className={portraitClassName}
+      size="S"
+      shape="circle"
+      src={connector.src ?? ""}
+      alt=""
+    />
+  );
+}
+
 /**
  * Stacked connector brand marks for services feeding the Business feed,
  * plus a separate horizontal ActionPopover for feed-level actions.
@@ -32,6 +87,7 @@ function menuItemLabel(icon: TablerIcon, label: string) {
 export function AgentHubFeedAccess() {
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const connectors = getAgentHubFeedConnectors();
 
   const openConnections = (connectorId?: string) => {
     const hash = connectorId ? `#${connectorId}` : "";
@@ -51,7 +107,7 @@ export function AgentHubFeedAccess() {
         className="agent-hub-feed-access__stack"
         aria-label="Connected services for this feed"
       >
-        {AGENT_HUB_FEED_CONNECTORS.map((connector) => (
+        {connectors.map((connector) => (
           <span key={connector.id} className="agent-hub-feed-access__avatar">
             <Tooltip
               message={connector.tooltip}
@@ -65,17 +121,7 @@ export function AgentHubFeedAccess() {
                 aria-label={`${connector.label}: ${connector.tooltip}. Open Connections settings.`}
                 onClick={() => openConnections(connector.id)}
               >
-                <Portrait
-                  className={[
-                    "agent-hub-feed-access__portrait",
-                    "agent-hub-feed-access__portrait--connector",
-                    `agent-hub-feed-access__portrait--${connector.id}`,
-                  ].join(" ")}
-                  size="S"
-                  shape="circle"
-                  src={connector.src}
-                  alt=""
-                />
+                <FeedConnectorPortrait connector={connector} />
               </button>
             </Tooltip>
           </span>

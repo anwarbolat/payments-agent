@@ -34,6 +34,7 @@ import {
   BUSINESS_HEALTH_BRIEF_DATE_SHORT,
   ROSE_AND_RYE_BUSINESS_HEALTH,
 } from "./businessHealthData";
+import { BANK_ACCOUNTS } from "./bankAccountsData";
 import { PRODUCT_SHELL_ASK_COPILOT } from "./productShellNav";
 
 export type AgentHubTaskStatus = "attention" | "completed";
@@ -88,40 +89,55 @@ export type AgentHubFeedConnector = {
   label: string;
   /** Tooltip copy shown on hover */
   tooltip: string;
-  /** Brand mark in public/connectors/ */
-  src: string;
+  /** Brand mark in public/connectors/ — email and tax connectors */
+  src?: string;
+  /** logoKit domain for connected bank accounts */
+  institutionDomain?: string;
   /** Short category for the Connections settings page */
   category: string;
   /** Account / mailbox detail shown on Connections */
   detail: string;
 };
 
-export const AGENT_HUB_FEED_CONNECTORS: AgentHubFeedConnector[] = [
-  {
-    id: "gmail",
-    label: "Gmail",
-    tooltip: "kyle.roseandrye@gmail.com",
-    src: "/connectors/gmail.png",
-    category: "Email",
-    detail: "kyle.roseandrye@gmail.com",
-  },
-  {
-    id: "monzo",
-    label: "Monzo",
-    tooltip: "Monzo business bank account connected",
-    src: "/connectors/monzo.png",
-    category: "Business bank account",
-    detail: "Monzo Business · ··4821",
-  },
-  {
-    id: "hmrc",
-    label: "HMRC",
-    tooltip: "HMRC Connected",
-    src: "/connectors/hmrc.png",
-    category: "Making Tax Digital",
-    detail: "VAT return filing",
-  },
-];
+const AGENT_HUB_FEED_GMAIL: AgentHubFeedConnector = {
+  id: "gmail",
+  label: "Gmail",
+  tooltip: "kyle.roseandrye@gmail.com",
+  src: "/connectors/gmail.png",
+  category: "Email",
+  detail: "kyle.roseandrye@gmail.com",
+};
+
+const AGENT_HUB_FEED_HMRC: AgentHubFeedConnector = {
+  id: "hmrc",
+  label: "HMRC",
+  tooltip: "HMRC Connected",
+  src: "/connectors/hmrc.png",
+  category: "Making Tax Digital",
+  detail: "VAT return filing",
+};
+
+/** Gmail, connected bank accounts, and HMRC — shared by feed header and Connections. */
+export function getAgentHubFeedConnectors(): AgentHubFeedConnector[] {
+  const bankConnectors = BANK_ACCOUNTS.map((account) => ({
+    id: account.id,
+    label: account.name,
+    tooltip: `${account.name} connected`,
+    institutionDomain: account.institutionDomain,
+    category: account.accountType,
+    detail: [
+      account.accountNumber ? `Account ${account.accountNumber}` : null,
+      account.sortCode ? `Sort code ${account.sortCode}` : null,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  }));
+
+  return [AGENT_HUB_FEED_GMAIL, ...bankConnectors, AGENT_HUB_FEED_HMRC];
+}
+
+/** @deprecated Prefer getAgentHubFeedConnectors() — kept for legacy imports */
+export const AGENT_HUB_FEED_CONNECTORS = getAgentHubFeedConnectors();
 
 /** Icon keys for inbox connectors — mapped to Tabler in AgentHubConnectors */
 export type AgentHubConnectorIcon = "mail" | "landmark" | "credit-card";

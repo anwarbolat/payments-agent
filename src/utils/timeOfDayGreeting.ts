@@ -19,3 +19,10 @@ export function formatTimeOfDayAdminPodTitle(date: Date = new Date()): string {
   const label = period.charAt(0).toUpperCase() + period.slice(1);
   return `${label} bookkeeping tasks`;
 }
+
+/** For you briefing pod — e.g. Morning briefing / Afternoon briefing */
+export function formatTimeOfDayBriefingPodTitle(date: Date = new Date()): string {
+  const period = getTimeOfDayPeriod(date);
+  const label = period.charAt(0).toUpperCase() + period.slice(1);
+  return `${label} briefing`;
+}

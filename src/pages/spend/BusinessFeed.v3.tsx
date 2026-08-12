@@ -22,15 +22,15 @@ import {
 import { buildAgentHubV3LatestActivityTasks } from "../../data/agentHubV3ActivityData";
 import {
   AGENT_HUB_PRIORITY_POD_V2_BANKING,
+  AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING,
   AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN,
-  AGENT_HUB_PRIORITY_POD_V3_MORNING,
   AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK,
   formatBankReviewChatTitle,
   type AgentHubPriorityPod as AgentHubPriorityPodData,
 } from "../../data/agentHubPriorityPodData";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { PRODUCT_SHELL_USER } from "../../data/productShellNav";
-import { formatTimeOfDayAdminPodTitle, formatTimeOfDayGreeting } from "../../utils/timeOfDayGreeting";
+import { formatTimeOfDayBriefingPodTitle, formatTimeOfDayGreeting } from "../../utils/timeOfDayGreeting";
 import { formatClockTime } from "../../utils/mockDates";
 import {
   collapseAgentHubFeedSections,
@@ -199,10 +199,10 @@ export default function BusinessFeed() {
     return formatTimeOfDayGreeting(firstName);
   }, []);
 
-  const morningAdminPod = useMemo(
+  const dailyBriefingPod = useMemo(
     () => ({
-      ...AGENT_HUB_PRIORITY_POD_V3_MORNING,
-      title: formatTimeOfDayAdminPodTitle(),
+      ...AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING,
+      title: formatTimeOfDayBriefingPodTitle(),
     }),
     [],
   );
@@ -218,12 +218,22 @@ export default function BusinessFeed() {
     [taskSections],
   );
 
-  const startMorningAdminWorkflow = () => {
-    const pod = morningAdminPod;
+  const dailyBriefingTask = useMemo(
+    () => taskSections.flatMap((section) => section.tasks).find((task) => task.id === "task-1"),
+    [taskSections],
+  );
+
+  const startDailyBriefingWorkflow = () => {
+    if (dailyBriefingTask) {
+      startAgentHubTask(dailyBriefingTask);
+      return;
+    }
+
+    const pod = dailyBriefingPod;
     startAgentHubTask({
-      id: pod.id ?? "v3-morning-admin",
+      id: pod.id ?? "v2-daily-briefing",
       title: pod.title,
-      timestamp: formatClockTime(9, 5),
+      timestamp: formatClockTime(8, 15),
       daysAgo: 0,
       lastMessage: pod.subtitle,
       status: "attention",
@@ -297,8 +307,8 @@ export default function BusinessFeed() {
   const priorityPods = useMemo(
     () => [
       {
-        pod: morningAdminPod,
-        onContinue: startMorningAdminWorkflow,
+        pod: dailyBriefingPod,
+        onContinue: startDailyBriefingWorkflow,
       },
       {
         pod: AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN,
@@ -320,7 +330,7 @@ export default function BusinessFeed() {
       },
     ],
     [
-      morningAdminPod,
+      dailyBriefingPod,
       payingSuppliersTask,
       sendPrompt,
       startAgentHubTask,
