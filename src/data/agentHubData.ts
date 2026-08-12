@@ -10,7 +10,6 @@ import {
   VAT_REGISTRATION_THRESHOLD_MESSAGE,
   VAT_REGISTRATION_THRESHOLD_TITLE,
 } from "../components/copilot-sidebar/constants";
-import { AGENT_HUB_PRIORITY_POD_V3_MORNING } from "./agentHubPriorityPodData";
 import {
   BANK_REVIEW_AUTO_PROCESSED_COUNT,
   BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN,
@@ -682,19 +681,6 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         status: "attention",
         workflowPrompt: "Create an invoice to Canny Cakes",
         seededWorkflowId: "create-invoice-canny-cakes",
-      },
-      {
-        id: "task-v3-morning-admin-activity",
-        title: "Bookkeeping workflow",
-        actionedBy: { type: "user", label: "You" },
-        // Static fallback — Latest activity rail overrides to 2 min before feed load
-        timestamp: formatClockTime(17, 2),
-        daysAgo: 0,
-        lastMessage:
-          "Bank lines matched, overdue reminders sent — purchase receipts waiting to be coded in Copilot.",
-        status: "completed",
-        workflowPrompt: AGENT_HUB_PRIORITY_POD_V3_MORNING.ctaPrompt,
-        seededWorkflowId: "morning-admin-workflow",
       },
       {
         id: "task-bank-feed-auto-coded",

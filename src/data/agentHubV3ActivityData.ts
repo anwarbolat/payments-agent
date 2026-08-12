@@ -2,11 +2,9 @@
 
 import type { AgentHubTask, AgentHubTaskSection } from "./agentHubData";
 import { formatClockTimeMinutesBefore } from "../utils/mockDates";
-import { formatTimeOfDayAdminPodTitle } from "../utils/timeOfDayGreeting";
 
 /** v3 Latest activity rail — fixed order (newest at top), six items */
 export const AGENT_HUB_V3_LATEST_ACTIVITY_TASK_IDS = [
-  "task-v3-morning-admin-activity",
   "task-canny-cakes-invoice",
   "task-belmont-quote-sent",
   "task-8",
@@ -15,7 +13,7 @@ export const AGENT_HUB_V3_LATEST_ACTIVITY_TASK_IDS = [
 ] as const;
 
 /** Top Latest activity row — shows as “just finished” relative to feed load */
-export const AGENT_HUB_V3_LATEST_ACTIVITY_FRESHNESS_TASK_ID = "task-v3-morning-admin-activity";
+export const AGENT_HUB_V3_LATEST_ACTIVITY_FRESHNESS_TASK_ID = "task-canny-cakes-invoice";
 export const AGENT_HUB_V3_LATEST_ACTIVITY_FRESHNESS_MINUTES_BEFORE = 2;
 
 export function buildAgentHubV3LatestActivityTasks(
@@ -45,7 +43,6 @@ export function buildAgentHubV3LatestActivityTasks(
 
       return {
         ...task,
-        title: formatTimeOfDayAdminPodTitle(referenceTime),
         timestamp: formatClockTimeMinutesBefore(
           AGENT_HUB_V3_LATEST_ACTIVITY_FRESHNESS_MINUTES_BEFORE,
           referenceTime,

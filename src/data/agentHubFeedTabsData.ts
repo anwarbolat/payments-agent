@@ -55,7 +55,6 @@ export const AGENT_HUB_FEED_V3_EXCLUDED_TASK_IDS = [
 
 /** v1 baseline — bookkeeping, sent-quote, bank feed and van insurance are later versions only */
 export const AGENT_HUB_FEED_V1_EXCLUDED_TASK_IDS = [
-  "task-v3-morning-admin-activity",
   "task-belmont-quote-sent",
   "task-bank-feed-auto-coded",
   "task-van-insurance",

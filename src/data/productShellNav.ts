@@ -26,7 +26,6 @@ import {
   IconRss,
   IconSettings2,
   IconShieldCheck,
-  IconSparkles,
   IconArrowsLeftRight,
   IconUser,
   IconUsers,
@@ -296,7 +295,7 @@ export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
     id: "sage-copilot",
     label: "Sage Copilot",
     items: [
-      { id: "copilot-agents", label: "Copilot agents", path: "/settings/copilot-agents", icon: IconRobot },
+      { id: "copilot-agents", label: "Copilot", path: "/settings/copilot-agents", icon: IconRobot },
       {
         id: "copilot-automations",
         label: "Automations",
@@ -308,12 +307,6 @@ export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
         label: "Data & permissions",
         path: "/settings/copilot-data",
         icon: IconDatabase,
-      },
-      {
-        id: "copilot-suggestions",
-        label: "Suggestions",
-        path: "/settings/copilot-suggestions",
-        icon: IconSparkles,
       },
     ],
   },

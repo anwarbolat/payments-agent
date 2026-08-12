@@ -48,7 +48,6 @@ export const AGENT_HUB_FEED_ITEM_THEMES: Record<string, readonly AgentHubFeedTas
   "task-6": ["vat"],
   "task-bank-feed-auto-coded": ["banking"],
   "task-10": ["banking"],
-  "task-v3-morning-admin-activity": ["sales", "purchases", "banking"],
   "task-8": ["payroll"],
   "task-9": ["payroll"],
   "task-11": ["payroll"],

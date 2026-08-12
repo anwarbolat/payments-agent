@@ -107,7 +107,7 @@ export const AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING: AgentHubPriorityPod = {
     },
   ],
   estimatedTimeLabel: "8 minutes",
-  ctaLabel: "Work through tasks",
+  ctaLabel: "Open briefing",
   ctaPrompt: `Show me the daily business brief for ${BUSINESS_HEALTH_BRIEF_DATE_SHORT}`,
   seededWorkflowId: "daily-health-brief",
 };
