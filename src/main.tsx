@@ -10,10 +10,14 @@ import { UIFork } from "uifork";
 import App from "./App";
 import UIForkBusinessFeedRegistration from "./components/uifork/UIForkBusinessFeedRegistration";
 import { dismissSageSplash } from "./utils/dismissSageSplash";
+import { migrateUiforkLocalStorage } from "./utils/migrateUiforkLocalStorage";
 
 /** Local dev always; deployed previews when VITE_ENABLE_UIFORK=true (.env.production). */
 const showUIFork =
   import.meta.env.DEV || import.meta.env.VITE_ENABLE_UIFORK === "true";
+
+// Repair legacy uifork keys before React mounts ForkedComponent.
+migrateUiforkLocalStorage();
 
 // Register a minimal service worker in production so the app is installable.
 // No offline caching — install eligibility only.

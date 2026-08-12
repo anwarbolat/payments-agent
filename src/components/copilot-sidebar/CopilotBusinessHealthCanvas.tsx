@@ -9,9 +9,11 @@ import {
   FlatTableCell,
 } from "carbon-react/lib/components/flat-table";
 import { ResponsiveLine } from "@nivo/line";
-import { useState, type CSSProperties } from "react";
+import { useMemo, type CSSProperties } from "react";
 import { IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
+import { useCopilotSpeechSynthesis } from "../../hooks/useCopilotSpeechSynthesis";
+import { buildBriefingSpeechScript } from "../../utils/buildBriefingSpeechScript";
 import type { CopilotMessage } from "./types";
 import { CopilotBusinessHealthCanvasSkeleton } from "./CopilotBusinessHealthCanvasSkeleton";
 import { CanvasResizeHandle } from "./CanvasResizeHandle";
@@ -58,9 +60,12 @@ export function CopilotBusinessHealthCanvas({
 
   const maxRevenue = Math.max(...health.revenueDays.map((day) => day.amountValue), 1);
 
-  // PROTOTYPE: audio playback is simulated — wire to a real text-to-speech / audio brief endpoint
-  const [isPlaying, setIsPlaying] = useState(false);
-  const handleTogglePlay = () => setIsPlaying((playing) => !playing);
+  const briefingSpeechScript = useMemo(
+    () => buildBriefingSpeechScript(health),
+    [health],
+  );
+  const { isSupported: isSpeechSupported, isPlaying, isPaused, togglePlayback } =
+    useCopilotSpeechSynthesis(briefingSpeechScript);
 
   return (
     <div
@@ -93,19 +98,28 @@ export function CopilotBusinessHealthCanvas({
               onExpand={onExpand}
               onHide={onHide}
               extraActions={
-                <ButtonNext
-                  variant="default"
-                  variantType="subtle"
-                  size="small"
-                  onClick={handleTogglePlay}
-                  aria-label={
-                    isPlaying ? "Pause the audio business brief" : "Play the audio business brief"
-                  }
-                  aria-pressed={isPlaying}
-                >
-                  {isPlaying ? "Pause" : "Listen"}
-                  <ShellIcon icon={isPlaying ? IconPlayerPause : IconPlayerPlay} size={CANVAS_ACTION_ICON_SIZE} />
-                </ButtonNext>
+                isSpeechSupported ? (
+                  <ButtonNext
+                    variant="default"
+                    variantType="subtle"
+                    size="small"
+                    onClick={togglePlayback}
+                    aria-label={
+                      isPlaying && !isPaused
+                        ? "Pause the audio business brief"
+                        : isPaused
+                          ? "Resume the audio business brief"
+                          : "Play the audio business brief"
+                    }
+                    aria-pressed={isPlaying && !isPaused}
+                  >
+                    {isPlaying && !isPaused ? "Pause" : isPaused ? "Resume" : "Listen"}
+                    <ShellIcon
+                      icon={isPlaying && !isPaused ? IconPlayerPause : IconPlayerPlay}
+                      size={CANVAS_ACTION_ICON_SIZE}
+                    />
+                  </ButtonNext>
+                ) : null
               }
             />
 
