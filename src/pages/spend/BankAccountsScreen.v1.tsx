@@ -27,6 +27,7 @@ import {
   type BankTransactionVatRate,
 } from "../../data/bankAccountsData";
 import BankAccountSummary from "../../components/bank-account/BankAccountSummary";
+import BankCopilotSummaryBanner from "../../components/bank-account/BankCopilotSummaryBanner";
 import BankInstitutionLogo from "../../components/bank-account/BankInstitutionLogo";
 import BankTransactionTable from "../../components/bank-account/BankTransactionTable";
 import BankTransactionToolbar from "../../components/bank-account/BankTransactionToolbar";
@@ -129,6 +130,9 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
   const currentAccount = account ? { ...account, transactions } : undefined;
   const pendingTransactionCount = transactions.filter(
     (transaction) => transaction.status === "unprocessed",
+  ).length;
+  const postedTransactionCount = transactions.filter(
+    (transaction) => transaction.status === "matched",
   ).length;
 
   const activeSection = BANK_ACCOUNT_TABS.find((tab) => tab.id === activeTab)
@@ -306,6 +310,13 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
 
   return (
     <div className="bank-accounts-page bank-accounts-page--v1" aria-label={title}>
+      {currentAccount && pendingTransactionCount > 0 ? (
+        <BankCopilotSummaryBanner
+          remainingCount={pendingTransactionCount}
+          processedCount={postedTransactionCount}
+        />
+      ) : null}
+
       <header className="bank-accounts-page__header">
         <div className="bank-accounts-page__heading">
           {institutionDomains.length ? (

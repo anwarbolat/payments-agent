@@ -14,6 +14,7 @@
   padding: var(--bank-page-padding-top) var(--bank-page-padding-inline)
     var(--bank-page-padding-bottom);
   box-sizing: border-box;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
@@ -451,9 +452,14 @@
   --bank-copilot-ai-teal: #00b4aa;
   --bank-copilot-ai-violet: #6c41f2;
 
-  display: flex;
-  justify-content: center;
-  width: calc(100% + (var(--bank-page-padding-inline) * 2));
+  display: grid;
+  isolation: isolate;
+  box-sizing: border-box;
+  grid-template-columns: var(--spacing400) minmax(0, 1fr) var(--spacing400);
+  align-items: center;
+  column-gap: var(--spacing100);
+  width: auto;
+  min-width: 0;
   max-width: none;
   margin: calc(var(--bank-page-padding-top) * -1)
     calc(var(--bank-page-padding-inline) * -1)
@@ -461,54 +467,96 @@
   padding: calc(var(--spacing100) + var(--spacing100))
     calc(var(--bank-page-padding-inline) + var(--spacing100));
   border: 0;
-  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
   border-radius: 0;
   background:
     radial-gradient(
-      ellipse 55% 120% at 12% 50%,
-      color-mix(in srgb, var(--bank-copilot-ai-green) 6%, transparent),
-      transparent 70%
+      ellipse 60% 130% at 12% 50%,
+      color-mix(in srgb, var(--bank-copilot-ai-green) 3%, transparent),
+      transparent 78%
     ),
     radial-gradient(
-      ellipse 50% 140% at 88% 40%,
-      color-mix(in srgb, var(--bank-copilot-ai-violet) 5%, transparent),
-      transparent 68%
+      ellipse 55% 150% at 88% 40%,
+      color-mix(in srgb, var(--bank-copilot-ai-violet) 2%, transparent),
+      transparent 76%
     ),
     linear-gradient(
       105deg,
-      color-mix(in srgb, var(--bank-copilot-ai-teal) 4%, var(--colorsUtilityYang100)) 0%,
-      var(--colorsUtilityYang100) 48%,
-      color-mix(in srgb, var(--bank-copilot-ai-violet) 3%, var(--colorsUtilityYang100)) 100%
+      color-mix(in srgb, var(--bank-copilot-ai-teal) 2%, var(--colorsUtilityMajor010)) 0%,
+      var(--colorsUtilityMajor010) 55%,
+      color-mix(in srgb, var(--bank-copilot-ai-violet) 1.5%, var(--colorsUtilityMajor010)) 100%
     );
   color: var(--colorsUtilityYin090);
 }
 
 .bank-copilot-summary__content {
   display: flex;
+  z-index: 0;
+  grid-column: 2;
   align-items: center;
   justify-content: center;
   gap: var(--spacing200);
+  min-width: 0;
   max-width: 100%;
+}
+
+.bank-copilot-summary__close {
+  display: inline-flex;
+  position: relative;
+  z-index: 2;
+  grid-column: 3;
+  grid-row: 1;
+  width: var(--spacing400);
+  height: var(--spacing400);
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  align-self: center;
+  margin: 0;
+  margin-inline-end: calc(var(--spacing100) * -1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--borderRadius050);
+  background: transparent;
+  color: var(--colorsUtilityYin090);
+  cursor: pointer;
+  line-height: 0;
+}
+
+.bank-copilot-summary__close svg {
+  display: block;
+  color: inherit;
+  stroke: currentColor;
+}
+
+.bank-copilot-summary__close:hover {
+  background: color-mix(in srgb, var(--colorsUtilityMajor025) 80%, transparent);
+}
+
+.bank-copilot-summary__close:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500),
+    0 0 0 var(--borderWidth600) var(--colorsUtilityYin090);
 }
 
 .bank-copilot-summary__visual {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: var(--spacing100);
+  gap: var(--spacing050);
   max-width: 100%;
 }
 
 .bank-copilot-summary__txn {
   display: grid;
   flex: 0 0 auto;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  gap: var(--spacing100);
-  width: calc(var(--spacing800) * 2 + var(--spacing200));
-  padding: var(--spacing100);
+  gap: var(--spacing050);
+  width: calc(var(--spacing800) + var(--spacing400));
+  padding: var(--spacing050);
   border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
-  border-radius: var(--borderRadius100);
+  border-radius: var(--borderRadius050);
   background: var(--colorsUtilityYang100);
   box-shadow: var(--boxShadow090);
   transform: rotate(-4deg);
@@ -519,23 +567,33 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: var(--spacing400);
-  height: var(--spacing400);
+  overflow: hidden;
+  width: var(--spacing300);
+  height: var(--spacing300);
   border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   border-radius: var(--borderRadiusCircle);
-  background: var(--colorsUtilityMajor025);
+  background: var(--colorsUtilityYang100);
   color: var(--colorsUtilityYin055);
+}
+
+.bank-copilot-summary__txn-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: contain;
+  object-position: center;
 }
 
 .bank-copilot-summary__txn-body {
   display: grid;
-  gap: var(--spacing050);
+  gap: var(--spacing025);
   min-width: 0;
 }
 
 .bank-copilot-summary__txn-line {
   display: block;
-  height: var(--spacing100);
+  height: var(--spacing050);
   border-radius: var(--borderRadius050);
   background: var(--colorsUtilityMajor050);
 }
@@ -549,30 +607,25 @@
   width: 58%;
 }
 
-.bank-copilot-summary__txn-amount {
-  display: block;
-  width: calc(var(--spacing600) + var(--spacing050));
-  height: var(--spacing100);
-  border-radius: var(--borderRadius050);
-  background: color-mix(in srgb, var(--colorsUtilityYin090) 55%, var(--colorsUtilityMajor100));
-}
-
 .bank-copilot-summary__pills {
   display: grid;
-  gap: var(--spacing050);
+  gap: var(--spacing025);
+  justify-items: start;
 }
 
 .bank-copilot-summary__pill {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing050);
-  padding: var(--spacing050) var(--spacing100);
+  gap: var(--spacing025);
+  padding-block: var(--spacing025);
+  padding-inline: var(--spacing050) var(--spacing100);
   border: var(--borderWidth100) solid color-mix(in srgb, var(--bank-copilot-ai-teal) 24%, var(--colorsUtilityMajor075));
   border-radius: var(--borderRadius400);
   background: color-mix(in srgb, var(--colorsUtilityYang100) 92%, var(--bank-copilot-ai-teal));
   box-shadow: var(--boxShadow090);
   color: var(--colorsUtilityYin090);
-  font: var(--global-font-static-body-s);
+  font: var(--global-font-static-comp-regular-s);
+  font-size: var(--fontSizes025);
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -583,7 +636,19 @@
 
 .bank-copilot-summary__pill:last-child {
   transform: rotate(-2deg);
-  margin-left: var(--spacing100);
+  margin-left: var(--spacing050);
+}
+
+.bank-copilot-summary__pill.bank-copilot-summary__pill--plain {
+  width: fit-content;
+  gap: 0;
+  padding-block: var(--spacing025);
+  padding-left: var(--spacing100);
+  padding-right: var(--spacing100);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadius400);
+  background: var(--colorsUtilityYang100);
+  box-shadow: var(--boxShadow090);
 }
 
 .bank-copilot-summary__message {
@@ -609,10 +674,11 @@
   color: var(--colorsUtilityYin090);
   font: inherit;
   cursor: pointer;
+  transition: color 160ms cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 .bank-copilot-summary__action:not(.bank-copilot-summary__action--secondary):hover {
-  color: var(--bank-copilot-ai-violet);
+  color: var(--colorsActionMajor500);
 }
 
 .bank-copilot-summary__action:not(.bank-copilot-summary__action--secondary):focus-visible {
@@ -623,6 +689,85 @@
 
 .bank-copilot-summary__action--secondary {
   justify-self: start;
+}
+
+.bank-copilot-summary__dialog-body {
+  display: grid;
+  gap: var(--spacing300);
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+}
+
+.bank-copilot-summary__dialog-body > p {
+  color: var(--colorsUtilityYin090);
+}
+
+.bank-copilot-summary__dialog-section {
+  display: grid;
+  gap: var(--spacing150);
+}
+
+.bank-copilot-summary__dialog-section-title {
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-comp-medium-s);
+}
+
+.bank-copilot-summary__dialog-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: var(--spacing050) var(--spacing200);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityMajor010);
+}
+
+.bank-copilot-summary__dialog-list div {
+  display: grid;
+  gap: var(--spacing025);
+  padding: var(--spacing150) 0;
+}
+
+.bank-copilot-summary__dialog-list div + div {
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+}
+
+.bank-copilot-summary__dialog-list dt {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-comp-medium-s);
+}
+
+.bank-copilot-summary__dialog-list dd {
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+}
+
+.bank-copilot-summary__dialog-points {
+  display: grid;
+  gap: var(--spacing150);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bank-copilot-summary__dialog-points li {
+  position: relative;
+  padding-left: var(--spacing250);
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+}
+
+.bank-copilot-summary__dialog-points li::before {
+  content: "";
+  position: absolute;
+  top: 0.55em;
+  left: var(--spacing050);
+  width: var(--spacing050);
+  height: var(--spacing050);
+  border-radius: var(--borderRadiusCircle);
+  background: var(--colorsActionMajor500);
 }
 
 @media (max-width: 720px) {

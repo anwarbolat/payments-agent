@@ -1,0 +1,82 @@
+.product-shell-card-dialog__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
+  padding: var(--spacing300);
+  background: color-mix(in srgb, var(--colorsUtilityYin090) 36%, transparent);
+}
+
+.product-shell-card-dialog__card {
+  width: 100%;
+  max-width: 30rem;
+  box-sizing: border-box;
+  border: var(--borderWidth100) solid var(--product-shell-border, var(--colorsUtilityMajor075));
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityYang100);
+  box-shadow: 0 var(--spacing025) var(--spacing100)
+    color-mix(in srgb, var(--colorsUtilityYin100) 8%, transparent);
+  overflow: hidden;
+}
+
+.product-shell-card-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing200);
+  padding: var(--spacing300) var(--spacing300) var(--spacing200);
+}
+
+.product-shell-card-dialog__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+  min-width: 0;
+}
+
+.product-shell-card-dialog__heading p:last-child {
+  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+}
+
+.product-shell-card-dialog__close {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing400);
+  height: var(--spacing400);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--borderRadius100);
+  background: transparent;
+  color: var(--colorsUtilityYin065);
+  cursor: pointer;
+}
+
+.product-shell-card-dialog__close:hover {
+  background: var(--colorsUtilityMajor025);
+  color: var(--colorsUtilityYin090);
+}
+
+.product-shell-card-dialog__close:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: var(--focus-shadow-default);
+}
+
+.product-shell-card-dialog__body {
+  padding: 0 var(--spacing300) calc(var(--spacing300) + (var(--spacing100) * 2));
+}
+
+.product-shell-card-dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--spacing050);
+  padding: var(--spacing150) var(--spacing200) var(--spacing200);
+}

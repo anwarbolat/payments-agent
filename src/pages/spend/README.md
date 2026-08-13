@@ -62,6 +62,8 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-08-13 — “See how it works” on the Copilot bank banner now opens a small explainer dialog covering Pending, Posted, Excluded, and how Copilot matches and posts transactions.
+- 2026-08-13 — Restored the full-bleed Copilot summary banner at the top of Bank transactions, including the abstract transaction illustration and “Walk through with Copilot” action.
 - 2026-08-11 — Added the Fusion DS bulk-actions pattern to Banking. Row checkboxes stay visible and the responsive action bar replaces the tab/search/filter controls only after a selection, supporting page/all-item selection, shared Contact/Category/VAT updates, Post, Exclude, Undo, Restore, and nearby success feedback.
 - 2026-08-10 — Made the shared Taxes navigation, overview, VAT Returns child, and placeholder Income Tax/CIS child routes available in Business Feed V1, V2, and V3.
 - 2026-08-07 — Switched the pending bookkeeping paths so Canny Cakes opens as a matched customer receipt, while IKEA opens in Create with an Office equipment suggestion.
