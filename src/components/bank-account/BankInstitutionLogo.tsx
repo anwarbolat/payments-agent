@@ -1,9 +1,13 @@
 import { useState } from "react";
+import Tooltip from "carbon-react/lib/components/tooltip";
 import { IconBuildingBank } from "@tabler/icons-react";
+import { BANK_ACCOUNTS } from "../../data/bankAccountsData";
 import ShellIcon from "../product-shell/ShellIcon";
 import { getLogoKitUrl } from "../../utils/logoKit";
 
 const BANK_LOGO_SIZE = 48;
+const TOOLTIP_BG = "var(--colorsUtilityYin100, #000000)";
+const TOOLTIP_FONT = "var(--colorsComponentsLeftnavWinterStandardContent, #ffffff)";
 
 type BankInstitutionLogoProps = {
   /** One or more institution domains — multiple domains render as a stacked set. */
@@ -31,6 +35,43 @@ function SingleBankLogo({ domain }: { domain: string }) {
   );
 }
 
+function getInstitutionAccount(domain: string) {
+  return BANK_ACCOUNTS.find((account) => account.institutionDomain === domain);
+}
+
+function getInstitutionTooltip(domain: string) {
+  const account = getInstitutionAccount(domain);
+  return account ? `${account.name} connected` : "Connected account";
+}
+
+type InstitutionLogoTriggerProps = {
+  domain: string;
+  className: string;
+};
+
+function InstitutionLogoTrigger({ domain, className }: InstitutionLogoTriggerProps) {
+  const account = getInstitutionAccount(domain);
+  const tooltip = getInstitutionTooltip(domain);
+  const label = account?.name ?? "Bank account";
+
+  return (
+    <Tooltip
+      message={tooltip}
+      position="top"
+      bgColor={TOOLTIP_BG}
+      fontColor={TOOLTIP_FONT}
+    >
+      <button
+        type="button"
+        className={className}
+        aria-label={`${label}: ${tooltip}`}
+      >
+        <SingleBankLogo domain={domain} />
+      </button>
+    </Tooltip>
+  );
+}
+
 /** Fixed bank brand mark(s) for the account header — local PNGs via logoKit. */
 export default function BankInstitutionLogo({
   institutionDomains,
@@ -47,21 +88,17 @@ export default function BankInstitutionLogo({
   }
 
   if (domains.length === 1) {
-    return (
-      <span className={className} aria-hidden="true">
-        <SingleBankLogo domain={domains[0]} />
-      </span>
-    );
+    return <InstitutionLogoTrigger domain={domains[0]} className={className} />;
   }
 
   return (
     <span
       className="bank-accounts-page__institution-logo-stack"
-      aria-hidden="true"
+      aria-label="Connected bank accounts"
     >
       {domains.map((domain) => (
-        <span key={domain} className={className}>
-          <SingleBankLogo domain={domain} />
+        <span key={domain} className="bank-accounts-page__institution-logo-stack-item">
+          <InstitutionLogoTrigger domain={domain} className={className} />
         </span>
       ))}
     </span>

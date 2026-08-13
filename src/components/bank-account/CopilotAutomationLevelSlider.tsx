@@ -1,0 +1,141 @@
+import { useId, type ChangeEvent, type CSSProperties } from "react";
+
+export type CopilotAutomationLevel = 0 | 1 | 2;
+
+/** Full automation — Copilot categorises and posts when confident. */
+export const DEFAULT_COPILOT_AUTOMATION_LEVEL: CopilotAutomationLevel = 2;
+
+export const COPILOT_AUTOMATION_LEVELS = [
+  {
+    value: 0 as CopilotAutomationLevel,
+    shortLabel: "Manual",
+    bannerSummary: "You post all transactions yourself",
+    title: "You handle everything",
+    description: "Copilot won't categorise or post transactions for you.",
+    highlights: [
+      "Everything stays in Pending until you action it.",
+      "You choose the category, contact, and VAT rate.",
+    ],
+  },
+  {
+    value: 1 as CopilotAutomationLevel,
+    shortLabel: "Suggest",
+    bannerSummary: "Copilot suggests categories, you post",
+    title: "Copilot suggests, you post",
+    description:
+      "Copilot categorises transactions and shows its confidence. You post when ready.",
+    highlights: [
+      "Matching records in Sage are surfaced for you to confirm.",
+      "Uncertain items stay in Pending until you post them.",
+    ],
+  },
+  {
+    value: 2 as CopilotAutomationLevel,
+    shortLabel: "Auto",
+    bannerSummary: "Copilot's auto posting transactions",
+    title: "Copilot posts when confident",
+    description: "Copilot categorises and posts automatically, leaving the rest for you.",
+    highlights: [
+      "Confident matches are posted straight to your accounts.",
+      "Anything uncertain stays in Pending for you to finish.",
+    ],
+  },
+] as const;
+
+type CopilotAutomationLevelSliderProps = {
+  value: CopilotAutomationLevel;
+  onChange: (value: CopilotAutomationLevel) => void;
+};
+
+/**
+ * Three-step control for how much Copilot automates bank transaction coding.
+ */
+export default function CopilotAutomationLevelSlider({
+  value,
+  onChange,
+}: CopilotAutomationLevelSliderProps) {
+  const labelId = useId();
+  const descriptionId = useId();
+  const activeLevel = COPILOT_AUTOMATION_LEVELS[value];
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    onChange(Number(event.target.value) as CopilotAutomationLevel);
+  };
+
+  return (
+    <div
+      className="bank-copilot-automation-slider"
+      style={{ "--automation-level": value } as CSSProperties}
+    >
+      <div className="bank-copilot-automation-slider__track-wrap">
+        <div className="bank-copilot-automation-slider__track-area">
+          <div className="bank-copilot-automation-slider__track" aria-hidden="true">
+            <div className="bank-copilot-automation-slider__fill" />
+            <div className="bank-copilot-automation-slider__dots">
+              {COPILOT_AUTOMATION_LEVELS.map((level) => (
+                <span
+                  key={level.value}
+                  className={[
+                    "bank-copilot-automation-slider__dot",
+                    level.value <= value
+                      ? "bank-copilot-automation-slider__dot--active"
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                />
+              ))}
+            </div>
+            <span className="bank-copilot-automation-slider__thumb" aria-hidden="true" />
+          </div>
+
+          <input
+            type="range"
+            className="bank-copilot-automation-slider__input"
+            min={0}
+            max={2}
+            step={1}
+            value={value}
+            onChange={handleChange}
+            aria-labelledby={labelId}
+            aria-describedby={descriptionId}
+            aria-valuetext={`${activeLevel.title}. ${activeLevel.description}`}
+          />
+        </div>
+
+        <div className="bank-copilot-automation-slider__steps" aria-hidden="true">
+          {COPILOT_AUTOMATION_LEVELS.map((level) => (
+            <span
+              key={level.value}
+              className={[
+                "bank-copilot-automation-slider__step-label",
+                level.value === value
+                  ? "bank-copilot-automation-slider__step-label--active"
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              style={{ "--step-index": level.value } as CSSProperties}
+            >
+              {level.shortLabel}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="bank-copilot-automation-slider__summary">
+        <p id={labelId} className="bank-copilot-automation-slider__title">
+          {activeLevel.title}
+        </p>
+        <p id={descriptionId} className="bank-copilot-automation-slider__description">
+          {activeLevel.description}
+        </p>
+        <ul className="bank-copilot-automation-slider__highlights">
+          {activeLevel.highlights.map((highlight) => (
+            <li key={highlight}>{highlight}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}

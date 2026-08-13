@@ -51,10 +51,11 @@ export default function ListPageStatusControl<TId extends string>({
     });
 
     if (maxWidth > 0) {
-      root.style.setProperty(
-        "--list-page-status-track-width",
-        `${Math.ceil(maxWidth)}px`,
-      );
+      const nextWidth = `${Math.ceil(maxWidth)}px`;
+      const currentWidth = root.style.getPropertyValue("--list-page-status-track-width");
+      if (currentWidth !== nextWidth) {
+        root.style.setProperty("--list-page-status-track-width", nextWidth);
+      }
     }
   }, []);
 
@@ -66,7 +67,9 @@ export default function ListPageStatusControl<TId extends string>({
     const measureLayer = measureRef.current;
     if (!measureLayer || typeof ResizeObserver === "undefined") return undefined;
 
-    const observer = new ResizeObserver(() => syncTrackWidth());
+    const observer = new ResizeObserver(() => {
+      requestAnimationFrame(() => syncTrackWidth());
+    });
     observer.observe(measureLayer);
     return () => observer.disconnect();
   }, [syncTrackWidth]);

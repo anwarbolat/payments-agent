@@ -62,6 +62,8 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-08-13 — Copilot bank banner action and dialog retitled to “Set Copilot control”, with banner copy that reflects the selected automation level (Manual, Suggest, Auto).
+- 2026-08-13 — Bank header logos on the transactions page now show tooltips on hover (e.g. “Barclays Business connected”), matching the Home feed connector pattern.
 - 2026-08-13 — Bank header menu: replaced “Disconnect bank” and “Add an Account” with “Manage accounts”, linking to Settings → Connections (`/settings/connections`).
 - 2026-08-13 — “See how it works” on the Copilot bank banner now opens a small explainer dialog covering Pending, Posted, Excluded, and how Copilot matches and posts transactions.
 - 2026-08-13 — Restored the full-bleed Copilot summary banner at the top of Bank transactions, including the abstract transaction illustration and “Walk through with Copilot” action.

@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
-import Typography from "carbon-react/lib/components/typography";
-import { IconArrowRight, IconX } from "@tabler/icons-react";
+import { IconArrowRight, IconChevronDown, IconX } from "@tabler/icons-react";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { formatClockTime } from "../../utils/mockDates";
@@ -10,6 +9,11 @@ import { getLogoKitUrl } from "../../utils/logoKit";
 import { CopilotGradientSparkles } from "./BankCategoryConfidenceIcon";
 import ProductShellCardDialog from "../product-shell/ProductShellCardDialog";
 import ShellIcon from "../product-shell/ShellIcon";
+import CopilotAutomationLevelSlider, {
+  COPILOT_AUTOMATION_LEVELS,
+  DEFAULT_COPILOT_AUTOMATION_LEVEL,
+  type CopilotAutomationLevel,
+} from "./CopilotAutomationLevelSlider";
 
 const COPILOT_SUMMARY_TXN_LOGO_SIZE = 28;
 const COPILOT_SUMMARY_TXN_DOMAIN = "octopus.energy";
@@ -50,12 +54,16 @@ export default function BankCopilotSummaryBanner({
   embedded = false,
   compact = false,
   linkOnly = false,
-  actionLabel = "See how it works",
+  actionLabel = "Set Copilot control",
   secondaryAction = false,
 }: BankCopilotSummaryBannerProps) {
   // PROTOTYPE: dismiss is session-only — refresh brings the banner back.
   const [isDismissed, setIsDismissed] = useState(false);
   const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false);
+  // PROTOTYPE: automation level is session-only — refresh resets to Auto.
+  const [automationLevel, setAutomationLevel] = useState<CopilotAutomationLevel>(
+    DEFAULT_COPILOT_AUTOMATION_LEVEL,
+  );
   const navigate = useNavigate();
   const location = useLocation();
   const { startAgentHubTask } = useAskSageCopilot();
@@ -145,7 +153,7 @@ export default function BankCopilotSummaryBanner({
                   There {remainingCount === 1 ? "is" : "are"} {remainingLabel} left to process.
                 </>
               ) : (
-                <>Copilot&apos;s auto posting transactions</>
+                <>{COPILOT_AUTOMATION_LEVELS[automationLevel].bannerSummary}</>
               )}
             </p>
           ) : null}
@@ -186,63 +194,50 @@ export default function BankCopilotSummaryBanner({
 
       {isHowItWorksOpen ? (
         <ProductShellCardDialog
-          title="How bank transactions work"
-          subtitle="What Copilot does with Pending, Posted, and Excluded"
+          title="Set Copilot control"
+          subtitle="Choose how much Copilot automates for you. This applies to all bank accounts."
           onClose={() => setIsHowItWorksOpen(false)}
         >
           <div className="bank-copilot-summary__dialog-body">
-            <Typography variant="p" as="p" m={0}>
-              Copilot works through new bank transactions for you. It codes and posts them when it is confident, and leaves the rest for you to check.
-            </Typography>
+            <CopilotAutomationLevelSlider
+              value={automationLevel}
+              onChange={setAutomationLevel}
+            />
 
-            <section className="bank-copilot-summary__dialog-section" aria-labelledby="bank-copilot-dialog-tabs-heading">
-              <Typography
-                id="bank-copilot-dialog-tabs-heading"
-                variant="strong"
-                as="h4"
-                m={0}
-                className="bank-copilot-summary__dialog-section-title"
-              >
-                The three tabs
-              </Typography>
+            <details className="bank-copilot-summary__dialog-disclosure">
+              <summary className="bank-copilot-summary__dialog-disclosure-trigger">
+                How your bank feed is organised
+                <ShellIcon icon={IconChevronDown} size={16} />
+              </summary>
+              <p className="bank-copilot-summary__dialog-intro">
+                As you and Copilot work through new bank transactions, they move between three
+                tabs depending on what still needs your attention.
+              </p>
               <dl className="bank-copilot-summary__dialog-list">
                 <div>
                   <dt>Pending</dt>
-                  <dd>Needs your review. Create a new transaction or match to an existing record.</dd>
+                  <dd>
+                    Transactions still waiting for you. Post when you&apos;re happy with the
+                    category and details, or match to an existing invoice or receipt.
+                  </dd>
                 </div>
                 <div>
                   <dt>Posted</dt>
-                  <dd>Already done. Copilot coded these and added them to your accounts.</dd>
+                  <dd>
+                    Transactions you&apos;ve finished. They&apos;re coded and in your accounts,
+                    ready for reporting and your next reconciliation.
+                  </dd>
                 </div>
                 <div>
                   <dt>Excluded</dt>
-                  <dd>Set aside. Use this for personal spending or other transactions that are not part of your business.</dd>
+                  <dd>
+                    Transactions you&apos;ve chosen not to include in your books, for example
+                    personal spending, or transfers that don&apos;t belong in your business
+                    records.
+                  </dd>
                 </div>
               </dl>
-            </section>
-
-            <section className="bank-copilot-summary__dialog-section" aria-labelledby="bank-copilot-dialog-auto-heading">
-              <Typography
-                id="bank-copilot-dialog-auto-heading"
-                variant="strong"
-                as="h4"
-                m={0}
-                className="bank-copilot-summary__dialog-section-title"
-              >
-                What Copilot does automatically
-              </Typography>
-              <ul className="bank-copilot-summary__dialog-points">
-                <li>
-                  Finds matching records in Sage. For example, it can link a bank payment to an unpaid invoice and mark it as paid.
-                </li>
-                <li>
-                  Suggests a category and shows how confident it is before posting.
-                </li>
-                <li>
-                  Leaves anything it cannot process in Pending for you to finish.
-                </li>
-              </ul>
-            </section>
+            </details>
           </div>
         </ProductShellCardDialog>
       ) : null}
