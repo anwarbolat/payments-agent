@@ -236,45 +236,78 @@ button.bank-accounts-page__institution-logo {
 .bank-transactions-toolbar__filter-panel {
   display: flex;
   flex-direction: column;
-  width: min(calc(var(--spacing800) * 7), calc(100vw - (var(--spacing400) * 2)));
+  width: min(calc(var(--spacing800) * 6), calc(100vw - (var(--spacing400) * 2)));
   max-height: min(calc(var(--spacing800) * 8), calc(100vh - (var(--spacing800) * 2)));
   box-sizing: border-box;
-  border-radius: var(--borderRadius200);
   overflow: hidden;
+}
+
+.bank-transactions-toolbar__filter-header {
+  padding: var(--spacing250) var(--spacing250) var(--spacing150);
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor075);
 }
 
 .bank-transactions-toolbar__filter-content {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing300);
-  padding: var(--spacing300);
+  gap: 0;
+  padding: var(--spacing150) var(--spacing250) var(--spacing300);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
 .bank-transactions-toolbar__filter-heading[data-component="typography"] {
-  font-size: var(--fontSizes200);
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-comp-medium-m);
 }
 
 .bank-transactions-toolbar__filter-section {
+  display: grid;
+  gap: var(--spacing100);
   margin: 0;
   min-width: 0;
-  padding: 0;
+  padding: var(--spacing150) 0;
   border: 0;
 }
 
+.bank-transactions-toolbar__filter-section + .bank-transactions-toolbar__filter-section {
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+}
+
+.bank-transactions-toolbar__filter-content
+  > .bank-transactions-toolbar__filter-section:last-child {
+  padding-bottom: var(--spacing250);
+}
+
 .bank-transactions-toolbar__filter-label {
-  margin: 0 0 var(--spacing100);
+  margin: 0;
   padding: 0;
   color: var(--colorsUtilityYin090);
-  font: var(--global-font-static-body-s);
-  font-weight: var(--fontWeights600);
+  font: var(--global-font-static-comp-medium-s);
+}
+
+.bank-transactions-toolbar__filter-content
+  [data-component="textbox"]
+  [data-role="label-wrapper"],
+.bank-transactions-toolbar__filter-content
+  [data-component="textbox"]
+  [data-role="label-wrapper"]
+  label {
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-comp-regular-s);
+  font-weight: var(--fontWeights400);
+}
+
+.bank-transactions-toolbar__date-field [data-role="label-wrapper"],
+.bank-transactions-toolbar__date-field [data-role="label-wrapper"] label {
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-comp-medium-s);
 }
 
 .bank-transactions-toolbar__date-range {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--spacing200);
+  gap: var(--spacing150);
 }
 
 .bank-transactions-toolbar__date-field {
@@ -294,33 +327,22 @@ button.bank-accounts-page__institution-logo {
   pointer-events: none;
 }
 
-.bank-transaction-direction-control.bank-transaction-row__mode--animated {
+.bank-account-status-control--filter.bank-transaction-row__mode {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   width: 100%;
   box-sizing: border-box;
+  margin-bottom: 0;
 }
 
-.bank-transaction-direction-control.bank-transaction-row__mode--animated::before {
-  width: calc((100% - (var(--spacing025) * 2)) / 3);
-}
-
-.bank-transaction-direction-control--in::before {
-  transform: translateX(100%);
-}
-
-.bank-transaction-direction-control--out::before {
-  transform: translateX(200%);
-}
-
-.bank-transaction-direction-control.bank-transaction-row__mode.bank-transaction-row__mode--animated button {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: var(--spacing100) var(--spacing200);
+.bank-account-status-control--filter.bank-transaction-row__mode button {
+  width: 100%;
 }
 
 .bank-transactions-toolbar__amount-range {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--spacing200);
+  gap: var(--spacing150);
 }
 
 .bank-transactions-toolbar__amount-range [data-component="textbox"] {
@@ -329,33 +351,42 @@ button.bank-accounts-page__institution-logo {
 
 .bank-transactions-toolbar__status-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--spacing150) var(--spacing300);
+  gap: var(--spacing075);
 }
 
 .bank-transactions-toolbar__status-list > div {
   margin-bottom: 0;
 }
 
+.bank-transactions-toolbar__status-list [data-component="checkbox"] label {
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-body-s);
+}
+
 .bank-transactions-toolbar__filter-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--spacing200);
-  padding: var(--spacing200) var(--spacing300);
+  gap: var(--spacing150);
+  padding: var(--spacing150) var(--spacing250);
   border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
-  border-radius: 0 0 var(--borderRadius200) var(--borderRadius200);
-  background: var(--colorsUtilityYang100);
+  background: var(--colorsUtilityMajor010);
 }
 
 .bank-transactions-toolbar__filter-actions {
   display: flex;
   align-items: center;
-  gap: var(--spacing100);
+  gap: var(--spacing050);
 }
 
 [data-element="popover-container-content"]:has(.bank-transactions-toolbar__filter-panel) {
   padding: 0;
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityYang100);
+  box-shadow: 0 var(--spacing025) var(--spacing100)
+    color-mix(in srgb, var(--colorsUtilityYin100) 8%, transparent);
+  overflow: hidden;
 }
 
 [data-element="popover-container-content"]:has(.bank-transactions-toolbar__columns-panel) {
@@ -380,6 +411,7 @@ button.bank-accounts-page__institution-logo {
     max-height: calc(100vh - (var(--spacing500) * 2));
   }
 
+  .bank-transactions-toolbar__filter-header,
   .bank-transactions-toolbar__filter-content,
   .bank-transactions-toolbar__filter-footer {
     padding-right: var(--spacing200);
@@ -390,8 +422,7 @@ button.bank-accounts-page__institution-logo {
     grid-template-columns: 1fr;
   }
 
-  .bank-transactions-toolbar__amount-range,
-  .bank-transactions-toolbar__status-list {
+  .bank-transactions-toolbar__amount-range {
     grid-template-columns: 1fr;
   }
 }
@@ -402,18 +433,19 @@ button.bank-accounts-page__institution-logo {
 }
 
 .bank-transactions-toolbar__columns-content {
-  gap: var(--spacing200);
+  gap: 0;
+  padding-top: var(--spacing200);
 }
 
 .bank-transactions-toolbar__columns-help {
-  margin: 0;
-  color: var(--colorsUtilityYin055);
+  margin: 0 0 var(--spacing150);
+  color: var(--colorsUtilityYin065);
   font: var(--global-font-static-body-s);
 }
 
 .bank-transactions-toolbar__columns-list {
   display: grid;
-  gap: var(--spacing150);
+  gap: var(--spacing100);
 }
 
 .bank-transactions-toolbar__columns-list > div {

@@ -5,7 +5,7 @@ import { IconCalendar, IconFilter2 } from "@tabler/icons-react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { Checkbox } from "carbon-react/lib/components/checkbox";
 import DateInput from "carbon-react/lib/components/date";
-import Decimal from "carbon-react/lib/components/decimal";
+import Textbox from "carbon-react/lib/components/textbox";
 import PopoverContainer from "carbon-react/lib/components/popover-container";
 import Typography from "carbon-react/lib/components/typography";
 import ExpandableToolbarSearch from "../toolbar/ExpandableToolbarSearch";
@@ -225,7 +225,7 @@ export default function BankTransactionToolbar({
             role="dialog"
             aria-labelledby={filterHeadingId}
           >
-            <div className="bank-transactions-toolbar__filter-content">
+            <header className="bank-transactions-toolbar__filter-header">
               <Typography
                 id={filterHeadingId}
                 className="bank-transactions-toolbar__filter-heading"
@@ -235,7 +235,9 @@ export default function BankTransactionToolbar({
               >
                 Filter
               </Typography>
+            </header>
 
+            <div className="bank-transactions-toolbar__filter-content">
               <section className="bank-transactions-toolbar__filter-section">
                 <div
                   className="bank-transactions-toolbar__date-range"
@@ -267,15 +269,26 @@ export default function BankTransactionToolbar({
                 </div>
               </section>
 
-              <fieldset
-                className="bank-transactions-toolbar__filter-section"
-              >
-                <legend className="bank-transactions-toolbar__filter-label">
+              <section className="bank-transactions-toolbar__filter-section">
+                <p className="bank-transactions-toolbar__filter-label" id={`${filterHeadingId}-direction`}>
                   Direction
-                </legend>
+                </p>
                 <div
-                  className={`bank-transaction-direction-control bank-transaction-direction-control--${draftFilters.direction} bank-transaction-row__mode bank-transaction-row__mode--animated`}
+                  className={[
+                    "bank-account-status-control",
+                    "bank-account-status-control--filter",
+                    "bank-transaction-row__mode",
+                    draftFilters.direction === "in"
+                      ? "bank-account-status-control--posted"
+                      : null,
+                    draftFilters.direction === "out"
+                      ? "bank-account-status-control--excluded"
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
                   role="group"
+                  aria-labelledby={`${filterHeadingId}-direction`}
                 >
                   {DIRECTION_OPTIONS.map((option) => (
                     <button
@@ -291,48 +304,46 @@ export default function BankTransactionToolbar({
                     </button>
                   ))}
                 </div>
-              </fieldset>
+              </section>
 
               <section className="bank-transactions-toolbar__filter-section">
                 <div className="bank-transactions-toolbar__amount-range">
-                  <Decimal
+                  <Textbox
                     label="Minimum"
-                    prefix="£"
-                    precision={2}
-                    allowEmptyValue
                     size="small"
+                    inputMode="decimal"
                     value={draftFilters.amountMin}
                     error={invalidAmountMin || invalidAmountOrder
                       ? invalidAmountOrder ? "Minimum must not exceed maximum" : "Enter zero or more"
                       : undefined}
                     onChange={(event) => setDraftFilters((current) => ({
                       ...current,
-                      amountMin: event.target.value.formattedValue,
+                      amountMin: event.target.value,
                     }))}
                   />
-                  <Decimal
+                  <Textbox
                     label="Maximum"
-                    prefix="£"
-                    precision={2}
-                    allowEmptyValue
                     size="small"
+                    inputMode="decimal"
                     value={draftFilters.amountMax}
                     error={invalidAmountMax ? "Enter zero or more" : undefined}
                     onChange={(event) => setDraftFilters((current) => ({
                       ...current,
-                      amountMax: event.target.value.formattedValue,
+                      amountMax: event.target.value,
                     }))}
                   />
                 </div>
               </section>
 
-              <fieldset
-                className="bank-transactions-toolbar__filter-section"
-              >
-                <legend className="bank-transactions-toolbar__filter-label">
+              <section className="bank-transactions-toolbar__filter-section">
+                <p className="bank-transactions-toolbar__filter-label" id={`${filterHeadingId}-status`}>
                   Status
-                </legend>
-                <div className="bank-transactions-toolbar__status-list">
+                </p>
+                <div
+                  className="bank-transactions-toolbar__status-list"
+                  role="group"
+                  aria-labelledby={`${filterHeadingId}-status`}
+                >
                   {statusOptions.map((option) => (
                     <Checkbox
                       key={option.id}
@@ -344,13 +355,13 @@ export default function BankTransactionToolbar({
                     />
                   ))}
                 </div>
-              </fieldset>
+              </section>
             </div>
 
-            <div className="bank-transactions-toolbar__filter-footer">
+            <footer className="bank-transactions-toolbar__filter-footer">
               <ButtonNext
                 type="button"
-                size="medium"
+                size="small"
                 variant="default"
                 variantType="subtle"
                 disabled={draftFilterCount === 0}
@@ -361,7 +372,7 @@ export default function BankTransactionToolbar({
               <div className="bank-transactions-toolbar__filter-actions">
                 <ButtonNext
                   type="button"
-                  size="medium"
+                  size="small"
                   variant="default"
                   variantType="subtle"
                   onClick={resetDraftAndClose}
@@ -370,7 +381,7 @@ export default function BankTransactionToolbar({
                 </ButtonNext>
                 <ButtonNext
                   type="button"
-                  size="medium"
+                  size="small"
                   variantType="primary"
                   disabled={hasValidationError}
                   onClick={() => {
@@ -381,7 +392,7 @@ export default function BankTransactionToolbar({
                   Apply
                 </ButtonNext>
               </div>
-            </div>
+            </footer>
           </div>
         </PopoverContainer>
       </div>

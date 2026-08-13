@@ -91,25 +91,27 @@ export default function BankTransactionColumnSettings({
           <span className="bank-transactions-toolbar__filter-close-slot" />
         )}
       >
-        <div
-          className="bank-transactions-toolbar__filter-panel bank-transactions-toolbar__columns-panel"
-          role="dialog"
-          aria-labelledby={headingId}
-        >
-          <div className="bank-transactions-toolbar__filter-content bank-transactions-toolbar__columns-content">
-            <Typography
-              id={headingId}
-              className="bank-transactions-toolbar__filter-heading"
-              variant="strong"
-              as="h3"
-              mb={0}
-            >
-              Table columns
-            </Typography>
-            <p className="bank-transactions-toolbar__columns-help">
-              Choose which columns are shown. Merchant and actions are always visible.
-            </p>
-            <div className="bank-transactions-toolbar__columns-list">
+          <div
+            className="bank-transactions-toolbar__filter-panel bank-transactions-toolbar__columns-panel"
+            role="dialog"
+            aria-labelledby={headingId}
+          >
+            <header className="bank-transactions-toolbar__filter-header">
+              <Typography
+                id={headingId}
+                className="bank-transactions-toolbar__filter-heading"
+                variant="strong"
+                as="h3"
+                mb={0}
+              >
+                Table columns
+              </Typography>
+            </header>
+            <div className="bank-transactions-toolbar__filter-content bank-transactions-toolbar__columns-content">
+              <p className="bank-transactions-toolbar__columns-help">
+                Choose which columns are shown. Merchant and actions are always visible.
+              </p>
+              <div className="bank-transactions-toolbar__columns-list">
               {options.map((option) => (
                 <Switch
                   key={option.id}
