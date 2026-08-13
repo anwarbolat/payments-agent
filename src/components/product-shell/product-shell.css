@@ -1667,6 +1667,38 @@
   color: var(--colorsUtilityYin065);
 }
 
+.product-shell__panel:has(.product-shell-page--tax-area) {
+  background: var(--colorsUtilityMajor010);
+}
+
+.product-shell-page--tax-area {
+  max-width: min(var(--product-shell-page-max-width), 100%);
+  margin-inline: auto;
+  background: var(--colorsUtilityMajor010);
+}
+
+.product-shell-page__back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing075);
+  margin-bottom: var(--spacing100);
+  color: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes100);
+  font-weight: var(--fontWeights500);
+  text-decoration: none;
+}
+
+.product-shell-page__back-link:hover,
+.product-shell-page__back-link:focus-visible {
+  color: var(--colorsActionMajor500);
+  text-decoration: underline;
+}
+
+.product-shell-page__back-link:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: 0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500);
+}
+
 /* Keep Carbon typography inside the shell on theme tokens */
 .product-shell-page [data-component="typography"] {
   max-width: 100%;

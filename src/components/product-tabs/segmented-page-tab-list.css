@@ -1,0 +1,109 @@
+/* Segmented page tabs shared with the Bank Transactions and Invoices pattern. */
+
+.segmented-page-tab-list {
+  --segmented-page-tab-ease: cubic-bezier(0.25, 1, 0.5, 1);
+  --segmented-page-tab-track-width: calc(var(--spacing800) + var(--spacing600));
+
+  position: relative;
+  display: inline-grid;
+  grid-auto-columns: var(--segmented-page-tab-track-width);
+  grid-auto-flow: column;
+  isolation: isolate;
+  width: max-content;
+  max-width: 100%;
+  padding: var(--spacing050);
+  border-radius: var(--borderRadius400);
+  background: var(--colorsUtilityMajor050);
+}
+
+.segmented-page-tab-list__measure {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  display: flex;
+  overflow: hidden;
+  width: max-content;
+  height: 0;
+}
+
+.segmented-page-tab-list__measure-item {
+  box-sizing: border-box;
+  padding: var(--spacing100) var(--spacing150);
+  font: var(--global-font-static-body-s);
+  font-weight: var(--fontWeights500, 500);
+  white-space: nowrap;
+}
+
+.segmented-page-tab-list::before {
+  position: absolute;
+  z-index: 0;
+  top: var(--spacing050);
+  bottom: var(--spacing050);
+  left: var(--spacing050);
+  width: var(--segmented-page-tab-track-width);
+  border-radius: var(--borderRadius400);
+  background: var(--colorsUtilityYang100);
+  box-shadow: var(--boxShadow090);
+  content: "";
+  transform: translateX(calc(var(--segmented-page-tab-index, 0) * 100%));
+  transition: transform 280ms var(--segmented-page-tab-ease);
+  will-change: transform;
+}
+
+.segmented-page-tab-list--index-0 {
+  --segmented-page-tab-index: 0;
+}
+
+.segmented-page-tab-list--index-1 {
+  --segmented-page-tab-index: 1;
+}
+
+.segmented-page-tab-list--index-2 {
+  --segmented-page-tab-index: 2;
+}
+
+.segmented-page-tab-list--index-3 {
+  --segmented-page-tab-index: 3;
+}
+
+.segmented-page-tab-list [role="tab"] {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--spacing100) var(--spacing150);
+  border: 0;
+  border-radius: var(--borderRadius400);
+  background: transparent;
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+  font-weight: var(--fontWeights500, 500);
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.segmented-page-tab-list [role="tab"][aria-selected="false"]:hover {
+  color: var(--colorsUtilityYin090);
+  background: var(--colorsUtilityMajor075);
+}
+
+.segmented-page-tab-list [role="tab"][aria-selected="true"] {
+  color: var(--colorsUtilityYin090);
+  background: transparent;
+  box-shadow: none;
+}
+
+.segmented-page-tab-list [role="tab"]:focus-visible {
+  outline: var(--borderWidth300) solid var(--colorsSemanticFocus500);
+  outline-offset: calc(var(--borderWidth300) * -1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segmented-page-tab-list::before {
+    transition: none;
+  }
+}

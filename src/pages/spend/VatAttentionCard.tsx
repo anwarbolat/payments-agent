@@ -12,7 +12,7 @@ type VatAttentionCardProps = {
 export default function VatAttentionCard({
   actionLabel = "Review",
   estimate = "Estimated time to complete: 5 minutes",
-  subtitle = "There are a few things Copilot has prepared for review.",
+  subtitle = "There are a few things Sage Copilot has prepared for review.",
   title = "2 outstanding VAT actions before submitting",
   titleId = "vat-review-pod-title",
 }: VatAttentionCardProps) {

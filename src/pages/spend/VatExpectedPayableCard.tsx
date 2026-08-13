@@ -16,7 +16,7 @@ export default function VatExpectedPayableCard({
   headingAs,
   supportingText = "Live from connected feeds",
   title = "Expected VAT payable",
-  trend = "(+7% up from last period)",
+  trend = "+7% up from last period",
 }: VatExpectedPayableCardProps) {
   return (
     <section className="vat-summary" aria-labelledby={headingId}>

@@ -1,9 +1,12 @@
 import Typography from "carbon-react/lib/components/typography";
+import { IconCheck } from "@tabler/icons-react";
+import ShellIcon from "../../components/product-shell/ShellIcon";
 import VatExpectedPayableCard from "./VatExpectedPayableCard";
 
 type VatSummaryCardsProps = {
   headingAs: "h2" | "h3";
   idPrefix: string;
+  isSubmitted?: boolean;
   variant?: "return" | "scheme";
 };
 
@@ -11,6 +14,7 @@ type VatSummaryCardsProps = {
 export default function VatSummaryCards({
   headingAs,
   idPrefix,
+  isSubmitted = false,
   variant = "return",
 }: VatSummaryCardsProps) {
   const periodTitleId = `${idPrefix}-period-title`;
@@ -28,9 +32,16 @@ export default function VatSummaryCards({
           {isScheme ? "Standard VAT accounting" : "1 Apr - 30 Jun"}
         </Typography>
         {!isScheme ? (
-          <Typography className="vat-summary__support" variant="small" as="p" m={0}>
-            Deadline: 7 Aug 2026
-          </Typography>
+          isSubmitted ? (
+            <span className="vat-summary__payment-status" role="status">
+              <ShellIcon icon={IconCheck} size={16} />
+              Payment scheduled
+            </span>
+          ) : (
+            <Typography className="vat-summary__support" variant="small" as="p" m={0}>
+              Deadline: 7 Aug 2026
+            </Typography>
+          )
         ) : null}
       </section>
 

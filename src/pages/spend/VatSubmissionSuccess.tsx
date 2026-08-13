@@ -1,0 +1,65 @@
+import { IconDownload } from "@tabler/icons-react";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
+import ShellIcon from "../../components/product-shell/ShellIcon";
+import { VAT_SUBMISSION_CONFIRMATION } from "../../data/vatSubmissionData";
+import { downloadVatSubmissionConfirmation } from "../../utils/downloadVatSubmissionConfirmation";
+
+const CONFIRMATION_ROWS = [
+  ["HMRC reference", VAT_SUBMISSION_CONFIRMATION.hmrcReference],
+  ["Filed at", VAT_SUBMISSION_CONFIRMATION.filedAt],
+  ["Period", VAT_SUBMISSION_CONFIRMATION.period],
+  ["Net VAT due", VAT_SUBMISSION_CONFIRMATION.netVatDue],
+  ["Payment deadline", VAT_SUBMISSION_CONFIRMATION.paymentDeadline],
+] as const;
+
+/** Confirmation card shown above the VAT summary after HMRC submission. */
+export default function VatSubmissionSuccess() {
+  return (
+    <section
+      className="vat-submission-success"
+      aria-labelledby="vat-submission-success-title"
+    >
+      <div className="vat-submission-success__summary">
+        <div className="vat-submission-success__status" role="status" aria-live="polite">
+          <div className="vat-submission-success__message">
+            <div className="vat-submission-success__title-row">
+              <h2 id="vat-submission-success-title">
+                VAT Return submitted successfully
+              </h2>
+            </div>
+            <p>Your VAT return has been successfully submitted online to HMRC.</p>
+          </div>
+        </div>
+
+        <ButtonNext
+          className="vat-submission-success__download"
+          variant="default"
+          variantType="subtle"
+          size="small"
+          type="button"
+          onClick={downloadVatSubmissionConfirmation}
+        >
+          <span className="vat-submit__button-label">
+            <ShellIcon icon={IconDownload} size={16} />
+            Download confirmation
+          </span>
+        </ButtonNext>
+      </div>
+
+      <section
+        className="vat-submission-success__confirmation"
+        aria-labelledby="vat-submission-confirmation-title"
+      >
+        <h3 id="vat-submission-confirmation-title">Submission confirmation</h3>
+        <dl>
+          {CONFIRMATION_ROWS.map(([label, value]) => (
+            <div key={label} className="vat-submission-success__confirmation-row">
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </section>
+  );
+}

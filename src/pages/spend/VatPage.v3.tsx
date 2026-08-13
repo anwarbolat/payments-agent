@@ -1,10 +1,12 @@
+import { useEffect, useState } from "react";
 import { IconArrowLeft } from "@tabler/icons-react";
+import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import { Link } from "react-router-dom";
 import ShellIcon from "../../components/product-shell/ShellIcon";
-import VatAttentionCard from "./VatAttentionCard";
 import VatRecentActivity from "./VatRecentActivity";
 import VatReturnBreakdown from "./VatReturnBreakdown";
 import VatReturnHeader from "./VatReturnHeader";
+import VatSubmissionSuccess from "./VatSubmissionSuccess";
 import VatSubmitSection from "./VatSubmitSection";
 import VatSummaryCards from "./VatSummaryCards";
 import "./vat-page.css";
@@ -14,8 +16,28 @@ type VatPageV3Props = {
   embedded?: boolean;
 };
 
+type SubmissionState = "ready" | "submitting" | "submitted";
+
+const PROTOTYPE_SUBMISSION_DELAY_MS = 3200;
+
 /** V3-only current-return workspace, reusable as a route or an embedded tab panel. */
 export default function VatPageV3({ embedded = false }: VatPageV3Props) {
+  const [submissionState, setSubmissionState] = useState<SubmissionState>("ready");
+  const isSubmitted = submissionState === "submitted";
+
+  useEffect(() => {
+    if (submissionState !== "submitting") {
+      return undefined;
+    }
+
+    // PROTOTYPE: simulate the HMRC request before restoring the page with confirmation.
+    const timeoutId = window.setTimeout(() => {
+      setSubmissionState("submitted");
+    }, PROTOTYPE_SUBMISSION_DELAY_MS);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [submissionState]);
+
   return (
     <div
       className={`${embedded ? "" : "product-shell-page "}vat-page-v3${
@@ -31,25 +53,44 @@ export default function VatPageV3({ embedded = false }: VatPageV3Props) {
 
       {!embedded ? <VatReturnHeader headingId="vat-page-title" headingAs="h1" /> : null}
 
-      <div className="vat-page-v3__columns">
+      {submissionState === "submitting" ? (
         <section
-          className="vat-page-v3__primary"
-          aria-label={embedded ? "Current VAT return" : undefined}
-          aria-labelledby={embedded ? undefined : "vat-page-title"}
+          className="vat-page-v3__loading-state"
+          aria-label="Submitting VAT return"
+          aria-live="polite"
+          aria-busy="true"
         >
-          <VatSummaryCards
-            idPrefix="vat-summary"
-            headingAs={embedded ? "h3" : "h2"}
-          />
-          <VatAttentionCard />
-          <VatReturnBreakdown />
-          <VatSubmitSection />
+          <div className="vat-page-v3__loading-content">
+            <LoaderSpinner spinnerLabel="Submitting to HMRC…" size="medium" />
+            <p>
+              We&apos;re securely sending your VAT return. This usually takes a few moments.
+            </p>
+          </div>
         </section>
+      ) : (
+        <div className="vat-page-v3__columns">
+          <section
+            className="vat-page-v3__primary"
+            aria-label={embedded ? "Current VAT return" : undefined}
+            aria-labelledby={embedded ? undefined : "vat-page-title"}
+          >
+            {isSubmitted ? <VatSubmissionSuccess /> : null}
+            <VatSummaryCards
+              idPrefix="vat-summary"
+              headingAs={embedded ? "h3" : "h2"}
+              isSubmitted={isSubmitted}
+            />
+            <VatReturnBreakdown />
+            {!isSubmitted ? (
+              <VatSubmitSection onSubmit={() => setSubmissionState("submitting")} />
+            ) : null}
+          </section>
 
-        <aside className="vat-page-v3__aside">
-          <VatRecentActivity />
-        </aside>
-      </div>
+          <aside className="vat-page-v3__aside">
+            <VatRecentActivity />
+          </aside>
+        </div>
+      )}
     </div>
   );
 }

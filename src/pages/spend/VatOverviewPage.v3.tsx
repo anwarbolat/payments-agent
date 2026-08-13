@@ -1,16 +1,14 @@
 import { useState } from "react";
 import { IconArrowLeft } from "@tabler/icons-react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
-import { TabPanel } from "carbon-react/lib/components/tabs/__next__";
 import Typography from "carbon-react/lib/components/typography";
 import { Link, useNavigate } from "react-router-dom";
 import ShellIcon from "../../components/product-shell/ShellIcon";
-import TaxYearForecast from "../../components/tax-year-forecast/TaxYearForecast";
-import ProductPageTabs from "../../components/product-tabs/ProductPageTabs";
+import SegmentedPageTabList from "../../components/product-tabs/SegmentedPageTabList";
 import VatPaymentsTable, {
   type VatPaymentTableItem,
 } from "../../components/vat-payments/VatPaymentsTable";
-import VatAttentionCard from "./VatAttentionCard";
+import { downloadVatPaymentsCsv } from "../../utils/downloadVatPaymentsCsv";
 import VatPageV3 from "./VatPage.v3";
 import VatReturnHeader from "./VatReturnHeader";
 import VatSummaryCards from "./VatSummaryCards";
@@ -224,7 +222,7 @@ export default function VatOverviewPageV3() {
 
   return (
     <div className="vat-overview-v3">
-      <div className="product-shell-page vat-overview-v3__wrapper">
+      <div className="vat-overview-v3__wrapper">
         <Link to="/tax" className="vat-overview-v3__back-link">
           <ShellIcon icon={IconArrowLeft} size={13} />
           Back to Taxes
@@ -236,22 +234,35 @@ export default function VatOverviewPageV3() {
           </div>
         </header>
 
-        <ProductPageTabs
-          ariaLabel="VAT return sections"
-          selectedTabId={activeTab}
-          tabs={VAT_OVERVIEW_TABS}
-          onTabChange={setActiveTab}
-          variant="underline"
+        <div className="vat-overview-v3__tabs">
+          <SegmentedPageTabList
+            ariaLabel="VAT return sections"
+            selectedTabId={activeTab}
+            tabs={VAT_OVERVIEW_TABS}
+            onTabChange={setActiveTab}
+          />
+        </div>
+
+        <section
+          id="vat-panel-current-return"
+          className="vat-overview-v3__panel"
+          role="tabpanel"
+          aria-labelledby="vat-panel-current-return-tab"
+          hidden={activeTab !== "current-return"}
         >
-        <TabPanel id="vat-panel-current-return" tabId="current-return">
           <div className="vat-overview-v3__tab-content">
             <VatPageV3 embedded />
           </div>
-        </TabPanel>
+        </section>
 
-        <TabPanel id="vat-panel-schedule" tabId="schedule">
-          <div className="vat-overview-v3__tab-content vat-overview-v3__schedule-tab">
-            <TaxYearForecast />
+        <section
+          id="vat-panel-schedule"
+          className="vat-overview-v3__panel"
+          role="tabpanel"
+          aria-labelledby="vat-panel-schedule-tab"
+          hidden={activeTab !== "schedule"}
+        >
+          <div className="vat-overview-v3__tab-content">
             <section
               className="vat-overview-v3__returns"
               aria-label="VAT return schedule for tax year 2026/27"
@@ -280,9 +291,15 @@ export default function VatOverviewPageV3() {
               ))}
             </section>
           </div>
-        </TabPanel>
+        </section>
 
-        <TabPanel id="vat-panel-scheme" tabId="scheme">
+        <section
+          id="vat-panel-scheme"
+          className="vat-overview-v3__panel"
+          role="tabpanel"
+          aria-labelledby="vat-panel-scheme-tab"
+          hidden={activeTab !== "scheme"}
+        >
           <div className="vat-overview-v3__tab-content">
             <div className="vat-page-v3 vat-page-v3--embedded">
               <VatReturnHeader
@@ -302,20 +319,19 @@ export default function VatOverviewPageV3() {
                     headingAs="h3"
                     variant="scheme"
                   />
-                  <VatAttentionCard
-                    titleId="vat-scheme-review-pod-title"
-                    title="Copilot found a better fit-scheme"
-                    subtitle="Based on your recent VAT returns, switching schemes could reduce your VAT costs by an estimated £1,500 per year."
-                    estimate={null}
-                    actionLabel="See comparison"
-                  />
                 </section>
               </div>
             </div>
           </div>
-        </TabPanel>
+        </section>
 
-        <TabPanel id="vat-panel-payments" tabId="payments">
+        <section
+          id="vat-panel-payments"
+          className="vat-overview-v3__panel"
+          role="tabpanel"
+          aria-labelledby="vat-panel-payments-tab"
+          hidden={activeTab !== "payments"}
+        >
           <div className="vat-overview-v3__tab-content">
             <section className="vat-overview-v3__returns" aria-label="VAT payments and submitted returns">
               <header className="vat-overview-v3__section-header">
@@ -337,7 +353,7 @@ export default function VatOverviewPageV3() {
                 />
               ))}
 
-              <header className="vat-overview-v3__section-header">
+              <header className="vat-overview-v3__section-header vat-overview-v3__section-header--with-action">
                 <Typography
                   className="vat-overview-v3__section-title"
                   variant="h2"
@@ -346,13 +362,22 @@ export default function VatOverviewPageV3() {
                 >
                   Paid to HMRC
                 </Typography>
+                <ButtonNext
+                  className="vat-overview-v3__section-action"
+                  variant="default"
+                  variantType="subtle"
+                  size="small"
+                  type="button"
+                  onClick={() => downloadVatPaymentsCsv(PAID_RETURNS)}
+                >
+                  Export all
+                </ButtonNext>
               </header>
 
               <VatPaymentsTable payments={PAID_RETURNS} />
             </section>
           </div>
-        </TabPanel>
-        </ProductPageTabs>
+        </section>
       </div>
     </div>
   );

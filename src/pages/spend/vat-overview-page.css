@@ -13,7 +13,19 @@
 }
 
 .vat-overview-v3__wrapper {
+  width: 100%;
+  max-width: min(var(--product-shell-page-max-width), 100%);
   min-width: 0;
+  margin-inline: auto;
+  padding-block: var(--spacing500);
+  padding-inline: var(--spacing500);
+  box-sizing: border-box;
+}
+
+@media (max-width: 1100px) {
+  .vat-overview-v3__wrapper {
+    padding-inline: var(--spacing300);
+  }
 }
 
 .vat-overview-v3__back-link {
@@ -48,8 +60,16 @@
   margin-bottom: var(--spacing200);
 }
 
-.vat-overview-v3__wrapper > .product-page-tabs {
+.vat-overview-v3__tabs {
+  display: flex;
+  align-items: center;
   width: 100%;
+  margin-bottom: var(--spacing400);
+}
+
+.vat-overview-v3__panel {
+  width: 100%;
+  min-width: 0;
 }
 
 .vat-overview-v3__heading {
@@ -79,12 +99,6 @@
   box-sizing: border-box;
 }
 
-.vat-overview-v3__schedule-tab {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing400);
-}
-
 .vat-overview-v3__tab-content
   > .vat-overview-v3__returns
   > .vat-overview-v3__section-header:first-child {
@@ -98,6 +112,18 @@
   margin-top: var(--spacing200);
   margin-bottom: var(--spacing200);
   padding-inline: 0;
+}
+
+.vat-overview-v3__section-header--with-action {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing200);
+}
+
+.vat-overview-v3__section-action {
+  flex: 0 0 auto;
+  min-height: auto;
 }
 
 .vat-overview-v3 h2.vat-overview-v3__section-title[data-component="typography"] {
@@ -241,7 +267,7 @@ a.vat-obligation-card__title:hover {
 
 @media (max-width: 900px) {
   .vat-overview-v3__wrapper {
-    padding: var(--spacing300) var(--spacing300) var(--spacing500);
+    padding: var(--spacing300) var(--spacing200) var(--spacing500);
   }
 
   .vat-overview-v3__header {

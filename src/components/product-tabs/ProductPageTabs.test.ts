@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("ProductPageTabs", () => {
-  it("is the single page-tabs implementation used by Bills and VAT", () => {
+  it("keeps Bills on Carbon tabs and gives VAT the shared segmented variant", () => {
     const billsPage = readFileSync(
       new URL("../../pages/spend/BillsPage.tsx", import.meta.url),
       "utf8",
@@ -13,13 +13,11 @@ describe("ProductPageTabs", () => {
     );
 
     expect(billsPage).toContain("<ProductPageTabs");
-    expect(vatPage).toContain("<ProductPageTabs");
+    expect(vatPage).toContain("<SegmentedPageTabList");
     expect(billsPage).not.toContain("<Tabs");
     expect(vatPage).not.toContain("<Tabs");
     expect(billsPage).not.toContain('variant="underline"');
-    expect(vatPage).toContain('variant="underline"');
-    expect(vatPage).not.toContain('useState<"default" | "underline">');
-    expect(vatPage).not.toContain("setTabVariant");
+    expect(vatPage).not.toContain("<ProductPageTabs");
   });
 
   it("retains the compensated focus gutter without disabling Carbon clipping", () => {
@@ -38,5 +36,24 @@ describe("ProductPageTabs", () => {
     expect(css).toContain('border-radius: var(--borderRadius000)');
     expect(css).toContain('width: 100%');
     expect(css).not.toMatch(/product-page-tabs--underline[^}]*:focus/);
+  });
+
+  it("matches the Bank Transactions and Invoices segmented treatment", () => {
+    const component = readFileSync(
+      new URL("./SegmentedPageTabList.tsx", import.meta.url),
+      "utf8",
+    );
+    const css = readFileSync(
+      new URL("./segmented-page-tab-list.css", import.meta.url),
+      "utf8",
+    );
+
+    expect(component).toContain('role="tablist"');
+    expect(component).toContain('role="tab"');
+    expect(component).toContain("ArrowRight");
+    expect(component).toContain("ArrowLeft");
+    expect(css).toContain("background: var(--colorsUtilityMajor050)");
+    expect(css).toContain("background: var(--colorsUtilityYang100)");
+    expect(css).toContain("box-shadow: var(--boxShadow090)");
   });
 });
