@@ -767,7 +767,7 @@
   width: var(--spacing050);
   height: var(--spacing050);
   border-radius: var(--borderRadiusCircle);
-  background: var(--colorsActionMajor500);
+  background: currentColor;
 }
 
 @media (max-width: 720px) {
