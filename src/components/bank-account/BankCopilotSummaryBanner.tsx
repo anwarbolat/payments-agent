@@ -208,7 +208,7 @@ export default function BankCopilotSummaryBanner({
               <dl className="bank-copilot-summary__dialog-list">
                 <div>
                   <dt>Pending</dt>
-                  <dd>Waiting for you. Copilot could not post these automatically, or they need a quick review.</dd>
+                  <dd>Needs your review. Create a new transaction or match to an existing record.</dd>
                 </div>
                 <div>
                   <dt>Posted</dt>
