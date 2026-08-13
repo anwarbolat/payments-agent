@@ -463,9 +463,30 @@ button.bank-accounts-page__institution-logo {
 .bank-transactions-toolbar__columns-list
   [data-component="switch"]
   > div:last-child
-  > span {
+  > span[aria-hidden="true"] {
+  display: inline-block;
   min-inline-size: 3ch;
   text-align: end;
+  font-size: 0;
+  color: transparent;
+}
+
+.bank-transactions-toolbar__columns-list
+  [data-component="switch"]:has([role="switch"]:checked)
+  > div:last-child
+  > span[aria-hidden="true"]::after {
+  content: "On";
+  font: var(--global-font-static-comp-medium-s);
+  color: var(--input-switch-label-default);
+}
+
+.bank-transactions-toolbar__columns-list
+  [data-component="switch"]:not(:has([role="switch"]:checked))
+  > div:last-child
+  > span[aria-hidden="true"]::after {
+  content: "Off";
+  font: var(--global-font-static-comp-medium-s);
+  color: var(--input-switch-label-default);
 }
 
 .bank-transactions [data-role="bank-transaction-hidden-column"] {
