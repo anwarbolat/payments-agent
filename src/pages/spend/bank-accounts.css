@@ -184,20 +184,6 @@
   min-width: 0;
 }
 
-/* Keep Fusion Search compact in the tabs bar */
-.bank-transactions-toolbar [data-component="search"] {
-  flex: 0 1 14rem;
-  min-width: 0;
-}
-
-.bank-transactions-toolbar [data-component="search"] [data-role="input-container"] {
-  border-color: var(--colorsUtilityMajor100);
-}
-
-.bank-transactions-toolbar [data-component="search"] [data-role="search-divider"] [data-role="divider-content"] {
-  border-left-color: var(--colorsUtilityMajor100);
-}
-
 .bank-transactions-toolbar__filter {
   position: relative;
   display: inline-flex;
@@ -1010,8 +996,9 @@
 
 /* V3 — figures left, chart right */
 .bank-account-summary--with-copilot {
+  --bank-summary-figures-width: calc((var(--spacing800) * 3) + var(--spacing200));
   display: grid;
-  grid-template-columns: minmax(0, calc(var(--spacing800) * 4)) minmax(0, 1fr);
+  grid-template-columns: minmax(0, var(--bank-summary-figures-width)) minmax(0, 1fr);
   align-items: stretch;
   gap: 0;
   min-height: calc((var(--spacing800) * 2) + var(--spacing600));
@@ -1024,7 +1011,7 @@
   flex-direction: column;
   gap: 0;
   min-width: 0;
-  max-width: calc(var(--spacing800) * 4);
+  max-width: var(--bank-summary-figures-width);
   padding-right: var(--spacing200);
 }
 
@@ -1178,8 +1165,7 @@
   flex-direction: column;
   justify-content: flex-start;
   gap: var(--spacing100);
-  padding-left: var(--spacing300);
-  border-left: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  padding-left: var(--spacing200);
 }
 
 .bank-account-summary__chart-toolbar {
@@ -3469,10 +3455,6 @@ html:has(.bank-match-workspace) body {
   .bank-transactions-toolbar {
     width: 100%;
     margin-left: 0;
-  }
-
-  .bank-transactions-toolbar [data-component="search"] {
-    flex: 1 1 auto;
   }
 
   .bank-account-summary__balances {

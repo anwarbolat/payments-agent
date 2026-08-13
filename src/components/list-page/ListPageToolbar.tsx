@@ -1,5 +1,5 @@
 import { IconFilter2, IconSettings } from "@tabler/icons-react";
-import Search from "carbon-react/lib/components/search";
+import ExpandableToolbarSearch from "../toolbar/ExpandableToolbarSearch";
 import ShellIcon from "../product-shell/ShellIcon";
 
 type ListPageToolbarProps = {
@@ -25,12 +25,10 @@ export default function ListPageToolbar({
 }: ListPageToolbarProps) {
   return (
     <div className="list-page-toolbar" role="toolbar" aria-label="List controls">
-      <Search
+      <ExpandableToolbarSearch
         value={searchQuery}
-        onChange={(event) => onSearchChange(event.target.value)}
-        aria-label={searchAriaLabel}
-        mb={0}
-        maxWidth="14rem"
+        onChange={onSearchChange}
+        ariaLabel={searchAriaLabel}
       />
 
       <div className="list-page-toolbar__icon-action">

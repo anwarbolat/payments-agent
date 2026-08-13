@@ -1,0 +1,81 @@
+/* Shared expandable search — bank transactions, invoices, and other list toolbars */
+
+.expandable-toolbar-search {
+  --expandable-toolbar-search-width: 14rem;
+  position: relative;
+  display: block;
+  flex: 0 0 var(--spacing400);
+  width: var(--spacing400);
+  height: var(--spacing400);
+  margin-left: 0;
+  overflow: hidden;
+  min-width: 0;
+  z-index: 1;
+}
+
+.expandable-toolbar-search--open {
+  flex: 0 0 var(--expandable-toolbar-search-width);
+  width: var(--expandable-toolbar-search-width);
+  margin-left: calc(var(--spacing400) - var(--expandable-toolbar-search-width));
+  overflow: visible;
+}
+
+.expandable-toolbar-search__field {
+  width: var(--expandable-toolbar-search-width);
+  transform: translateX(calc(var(--spacing400) - var(--expandable-toolbar-search-width)));
+}
+
+.expandable-toolbar-search--open .expandable-toolbar-search__field {
+  transform: translateX(0);
+}
+
+.expandable-toolbar-search__field [data-component="search"] {
+  width: 100%;
+  min-width: 0;
+}
+
+.expandable-toolbar-search__field [data-component="search"] [data-role="input-container"] {
+  border-color: var(--colorsUtilityMajor100);
+}
+
+.expandable-toolbar-search__field [data-component="search"] [data-role="search-divider"] [data-role="divider-content"] {
+  border-left-color: var(--colorsUtilityMajor100);
+}
+
+.expandable-toolbar-search__field .search-button [data-component="icon"] {
+  display: none;
+}
+
+.expandable-toolbar-search__button-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  color: var(--colorsUtilityYin090);
+}
+
+.expandable-toolbar-search:not(.expandable-toolbar-search--open) .search-button {
+  border-color: transparent;
+  background: transparent;
+}
+
+.expandable-toolbar-search:not(.expandable-toolbar-search--open) [data-role="input-container"] {
+  border-color: transparent;
+  background: transparent;
+}
+
+.expandable-toolbar-search:not(.expandable-toolbar-search--open) input {
+  pointer-events: none;
+}
+
+.expandable-toolbar-search:not(.expandable-toolbar-search--open) .search-button:hover
+  .expandable-toolbar-search__button-icon {
+  color: var(--colorsUtilityYin100);
+}
+
+@media (max-width: 64rem) {
+  .expandable-toolbar-search--open {
+    --expandable-toolbar-search-width: min(14rem, calc(100vw - (var(--spacing800) * 2)));
+    margin-left: calc(var(--spacing400) - var(--expandable-toolbar-search-width));
+  }
+}

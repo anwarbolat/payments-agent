@@ -138,19 +138,6 @@
   min-width: 0;
 }
 
-.list-page-toolbar [data-component="search"] {
-  flex: 0 1 14rem;
-  min-width: 0;
-}
-
-.list-page-toolbar [data-component="search"] [data-role="input-container"] {
-  border-color: var(--colorsUtilityMajor100);
-}
-
-.list-page-toolbar [data-component="search"] [data-role="search-divider"] [data-role="divider-content"] {
-  border-left-color: var(--colorsUtilityMajor100);
-}
-
 .list-page-toolbar__icon-action {
   display: inline-flex;
   align-items: center;

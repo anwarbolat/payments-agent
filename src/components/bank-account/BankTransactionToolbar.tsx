@@ -7,8 +7,8 @@ import { Checkbox } from "carbon-react/lib/components/checkbox";
 import DateInput from "carbon-react/lib/components/date";
 import Decimal from "carbon-react/lib/components/decimal";
 import PopoverContainer from "carbon-react/lib/components/popover-container";
-import Search from "carbon-react/lib/components/search";
 import Typography from "carbon-react/lib/components/typography";
+import ExpandableToolbarSearch from "../toolbar/ExpandableToolbarSearch";
 import type { BankAccountTabId } from "../../data/bankAccountsData";
 import {
   BANK_TRANSACTION_STATUS_OPTIONS,
@@ -162,12 +162,10 @@ export default function BankTransactionToolbar({
 
   return (
     <div className="bank-transactions-toolbar" role="toolbar" aria-label="Transaction controls">
-      <Search
+      <ExpandableToolbarSearch
         value={searchQuery}
-        onChange={(event) => onSearchChange(event.target.value)}
-        aria-label="Search transactions"
-        mb={0}
-        maxWidth="14rem"
+        onChange={onSearchChange}
+        ariaLabel="Search transactions"
       />
 
       <div

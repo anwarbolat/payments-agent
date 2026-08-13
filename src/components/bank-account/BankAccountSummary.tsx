@@ -209,7 +209,7 @@ function BankReconnectWarning({ warning }: { warning: BankReconnectWarning }) {
           {institutionLabel} expires in {dayLabel}
         </p>
         <p className="bank-account-summary__reconnect-warning-detail">
-          Reconnect your account to keep new transactions syncing into Sage.
+          Reconnect your account to keep new transactions syncing.
         </p>
       </div>
       <ButtonNext
