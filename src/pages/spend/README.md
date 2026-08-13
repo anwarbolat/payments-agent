@@ -62,6 +62,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-08-13 — Bank summary: hid the “Since you’ve been gone” Copilot pod (toggle `SHOW_COPILOT_SUMMARY_POD`), stacked Balance in Sage under Current balance with larger figures, and added an American Express reconnect warning with CTA when the connection expires in 10 days.
 - 2026-08-13 — “See how it works” on the Copilot bank banner now opens a small explainer dialog covering Pending, Posted, Excluded, and how Copilot matches and posts transactions.
 - 2026-08-13 — Restored the full-bleed Copilot summary banner at the top of Bank transactions, including the abstract transaction illustration and “Walk through with Copilot” action.
 - 2026-08-11 — Added the Fusion DS bulk-actions pattern to Banking. Row checkboxes stay visible and the responsive action bar replaces the tab/search/filter controls only after a selection, supporting page/all-item selection, shared Contact/Category/VAT updates, Post, Exclude, Undo, Restore, and nearby success feedback.

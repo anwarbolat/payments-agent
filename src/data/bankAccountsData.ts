@@ -348,6 +348,13 @@ export type BankAccountDetail = {
   transactions: BankAccountTransaction[];
   /** Connected accounts represented in a combined stream. */
   connectedAccountCount?: number;
+  /** When set, the account summary shows a reconnect warning before expiry. */
+  reconnectWarning?: BankReconnectWarning;
+};
+
+export type BankReconnectWarning = {
+  institutionName: string;
+  daysRemaining: number;
 };
 
 const BANK_ACTIVITY_RANGE_SHAPES: Record<
@@ -817,6 +824,10 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
       { date: formatDDMMMYY(mockDaysAgo(0)), balance: gbp(-1248.72) },
     ],
     path: "/bank/amex-card",
+    reconnectWarning: {
+      institutionName: "American Express",
+      daysRemaining: 10,
+    },
     transactions: [
       {
         id: "amex-1",
@@ -867,6 +878,19 @@ export function getBankAccountById(id: string | undefined) {
  * The landing page and single-account pages both pass this shape into
  * BankAccountsScreen, so Pending / Posted / Match / Create stay identical.
  */
+/** Surfaces reconnect warnings on single-account pages and the combined stream. */
+export function getAccountReconnectWarning(
+  account: BankAccountDetail,
+): BankReconnectWarning | undefined {
+  if (account.reconnectWarning) return account.reconnectWarning;
+
+  if (account.connectedAccountCount && account.connectedAccountCount > 1) {
+    return BANK_ACCOUNTS.find((entry) => entry.reconnectWarning)?.reconnectWarning;
+  }
+
+  return undefined;
+}
+
 export function getCombinedBankAccount(
   accounts: BankAccountDetail[] = BANK_ACCOUNTS,
 ): BankAccountDetail {

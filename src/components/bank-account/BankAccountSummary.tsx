@@ -1,17 +1,23 @@
 import { useState } from "react";
 import { ResponsiveLine } from "@nivo/line";
 import baseTokens from "@sage/design-tokens/js/base/es6";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { Option, Select } from "carbon-react/lib/components/select";
 import Typography from "carbon-react/lib/components/typography";
 import {
   BANK_ACTIVITY_RANGES,
   formatBankBalance,
+  getAccountReconnectWarning,
   getBankBalanceHistory,
   type BankActivityRangeId,
   type BankAccountDetail,
   type BankBalanceHistoryPoint,
+  type BankReconnectWarning,
 } from "../../data/bankAccountsData";
 import BankCopilotSummaryBanner from "./BankCopilotSummaryBanner";
+
+/** PROTOTYPE: hidden while we explore balance-first summary — restore when Copilot pod returns. */
+const SHOW_COPILOT_SUMMARY_POD = false;
 
 type BankAccountSummaryProps = {
   account: BankAccountDetail;
@@ -183,6 +189,40 @@ function BalanceHistoryChart({
   );
 }
 
+/** Prominent but calm warning when a bank connection is nearing expiry. */
+function BankReconnectWarning({ warning }: { warning: BankReconnectWarning }) {
+  const dayLabel = warning.daysRemaining === 1
+    ? "1 day"
+    : `${warning.daysRemaining} days`;
+  const institutionLabel = warning.institutionName === "American Express"
+    ? "Amex"
+    : warning.institutionName;
+
+  return (
+    <div
+      className="bank-account-summary__reconnect-warning"
+      role="alert"
+      aria-live="polite"
+    >
+      <div className="bank-account-summary__reconnect-warning-copy">
+        <p className="bank-account-summary__reconnect-warning-title">
+          {institutionLabel} expires in {dayLabel}
+        </p>
+        <p className="bank-account-summary__reconnect-warning-detail">
+          Reconnect your account to keep new transactions syncing into Sage.
+        </p>
+      </div>
+      <ButtonNext
+        variantType="secondary"
+        size="small"
+        onClick={() => undefined}
+      >
+        Reconnect now
+      </ButtonNext>
+    </div>
+  );
+}
+
 /** V3 — compact balances and Copilot summary beside the performance chart. */
 function BankAccountSummaryWithCopilot({
   account,
@@ -193,13 +233,23 @@ function BankAccountSummaryWithCopilot({
 }) {
   const [activityRange, setActivityRange] = useState<BankActivityRangeId>("7-days");
   const { transactionBalance } = summaryFigures(account);
-  const postedCount = account.transactions.filter(
-    (transaction) => transaction.status === "matched",
-  ).length;
-  const postedLabel = postedCount.toLocaleString("en-GB");
-  const pendingCopy = pendingCommentary(account, postedLabel);
   const activityRangeLabel = BANK_ACTIVITY_RANGES.find((range) => range.id === activityRange)?.label
     ?? BANK_ACTIVITY_RANGES[0].label;
+  const reconnectWarning = getAccountReconnectWarning(account);
+  const copilotPodContent = SHOW_COPILOT_SUMMARY_POD
+    ? (() => {
+      const postedCount = account.transactions.filter(
+        (transaction) => transaction.status === "matched",
+      ).length;
+      const postedLabel = postedCount.toLocaleString("en-GB");
+      const pendingCopy = pendingCommentary(account, postedLabel);
+
+      return {
+        pendingCopy,
+        postedCount,
+      };
+    })()
+    : null;
 
   return (
     <section
@@ -207,7 +257,7 @@ function BankAccountSummaryWithCopilot({
       aria-label="Account summary"
     >
       <div className="bank-account-summary__figures">
-        <dl className="bank-account-summary__metrics bank-account-summary__metrics--balances-row">
+        <dl className="bank-account-summary__metrics bank-account-summary__metrics--balances-stacked">
           <div className="bank-account-summary__metric bank-account-summary__metric--primary">
             <dt>Current balance</dt>
             <dd>
@@ -216,7 +266,7 @@ function BankAccountSummaryWithCopilot({
               </Typography>
             </dd>
           </div>
-          <div className="bank-account-summary__metric">
+          <div className="bank-account-summary__metric bank-account-summary__metric--secondary">
             <dt>Balance in Sage</dt>
             <dd>
               <Typography variant="h2" as="span" margin={0}>
@@ -225,30 +275,35 @@ function BankAccountSummaryWithCopilot({
             </dd>
           </div>
         </dl>
-        <section
-          className="bank-account-summary__copilot-pod"
-          aria-labelledby="bank-account-copilot-pod-heading"
-        >
-          <div className="bank-account-summary__copilot-text">
-            <h2
-              id="bank-account-copilot-pod-heading"
-              className="bank-account-summary__copilot-heading"
-            >
-              Since you&apos;ve been gone
-            </h2>
-            <p className="bank-account-summary__copilot-copy">
-              {pendingCopy}
-            </p>
-          </div>
-          <BankCopilotSummaryBanner
-            remainingCount={copilotRemainingCount}
-            processedCount={postedCount}
-            embedded
-            linkOnly
-            actionLabel="Review with Copilot"
-            secondaryAction
-          />
-        </section>
+        {reconnectWarning ? (
+          <BankReconnectWarning warning={reconnectWarning} />
+        ) : null}
+        {SHOW_COPILOT_SUMMARY_POD && copilotPodContent ? (
+          <section
+            className="bank-account-summary__copilot-pod"
+            aria-labelledby="bank-account-copilot-pod-heading"
+          >
+            <div className="bank-account-summary__copilot-text">
+              <h2
+                id="bank-account-copilot-pod-heading"
+                className="bank-account-summary__copilot-heading"
+              >
+                Since you&apos;ve been gone
+              </h2>
+              <p className="bank-account-summary__copilot-copy">
+                {copilotPodContent.pendingCopy}
+              </p>
+            </div>
+            <BankCopilotSummaryBanner
+              remainingCount={copilotRemainingCount}
+              processedCount={copilotPodContent.postedCount}
+              embedded
+              linkOnly
+              actionLabel="Review with Copilot"
+              secondaryAction
+            />
+          </section>
+        ) : null}
       </div>
 
       <div className="bank-account-summary__chart-panel">

@@ -1011,12 +1011,10 @@
 /* V3 — figures left, chart right */
 .bank-account-summary--with-copilot {
   display: grid;
-  /* Leave room for the secondary Copilot action — the previous narrow
-     track + overflow:hidden clipped the button against the card radius. */
-  grid-template-columns: calc(var(--spacing800) * 6) minmax(0, 1fr);
+  grid-template-columns: minmax(0, calc(var(--spacing800) * 4)) minmax(0, 1fr);
   align-items: stretch;
   gap: 0;
-  min-height: calc((var(--spacing800) * 3) + var(--spacing400));
+  min-height: calc((var(--spacing800) * 2) + var(--spacing600));
   padding: var(--spacing300);
   overflow: visible;
 }
@@ -1026,7 +1024,8 @@
   flex-direction: column;
   gap: 0;
   min-width: 0;
-  padding-right: var(--spacing300);
+  max-width: calc(var(--spacing800) * 4);
+  padding-right: var(--spacing200);
 }
 
 .bank-account-summary--with-copilot .bank-account-summary__figures {
@@ -1038,6 +1037,22 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: var(--spacing300);
   row-gap: 0;
+}
+
+.bank-account-summary__metrics--balances-stacked {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing300);
+}
+
+.bank-account-summary__metrics--balances-stacked .bank-account-summary__metric {
+  gap: var(--spacing050);
+}
+
+.bank-account-summary__metrics--balances-stacked .bank-account-summary__metric + .bank-account-summary__metric {
+  padding-left: 0;
+  border-left: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 
 .bank-account-summary__metrics--balances-row .bank-account-summary__metric {
@@ -1071,11 +1086,56 @@
 
 .bank-account-summary--with-copilot .bank-account-summary__metric dd [data-component="typography"] {
   display: block;
-  font-size: var(--fontSizes300);
-  font-weight: var(--fontWeights500);
-  line-height: var(--lineHeights300);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
+}
+
+.bank-account-summary--with-copilot
+  .bank-account-summary__metric--primary
+  dd
+  [data-component="typography"],
+.bank-account-summary--with-copilot
+  .bank-account-summary__metric--secondary
+  dd
+  [data-component="typography"] {
+  font-size: var(--fontSizes500);
+  font-weight: var(--fontWeights700);
+  line-height: var(--lineHeights500);
+}
+
+.bank-account-summary__reconnect-warning {
+  display: grid;
+  gap: var(--spacing200);
+  margin: 0;
+  padding: var(--spacing250) 0 0;
+  border: 0;
+  border-radius: var(--borderRadius200);
+  background: var(--colorsSemanticCaution025);
+}
+
+.bank-account-summary__reconnect-warning-copy {
+  display: grid;
+  gap: var(--spacing050);
+}
+
+.bank-account-summary__reconnect-warning-title {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-body-m);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights400);
+  white-space: nowrap;
+}
+
+.bank-account-summary__reconnect-warning-detail {
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+  line-height: var(--lineHeights400);
+}
+
+.bank-account-summary__reconnect-warning [data-component="button"] {
+  justify-self: start;
 }
 
 .bank-account-summary__copilot-pod {
@@ -1279,6 +1339,7 @@
   }
 
   .bank-account-summary__figures {
+    max-width: none;
     padding-right: 0;
   }
 
