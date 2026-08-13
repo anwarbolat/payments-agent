@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   ActionPopover,
   ActionPopoverDivider,
@@ -14,9 +15,9 @@ import {
   IconDots,
   IconFileImport,
   IconRefresh,
-  IconUnlink,
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
+import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import {
   BANK_ACCOUNT_TABS,
   BANK_CATEGORY_OPTIONS,
@@ -81,6 +82,7 @@ function accountSubtitle(account: BankAccountDetail) {
  * BankAccountDetail so tabs, summary, and transaction actions stay identical.
  */
 export default function BankAccountsScreen({ title, account }: BankAccountsScreenProps) {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<BankAccountTabId>("pending");
   const {
     transactions: sharedTransactions,
@@ -369,11 +371,13 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
               <ActionPopoverItem onClick={() => undefined}>
                 {bankActionLabel(IconRefresh, "Refresh feed")}
               </ActionPopoverItem>
-              <ActionPopoverItem onClick={() => undefined}>
-                {bankActionLabel(IconUnlink, "Disconnect bank")}
-              </ActionPopoverItem>
-              <ActionPopoverItem onClick={() => undefined}>
-                {bankActionLabel(IconBuildingBank, "Add an Account")}
+              <ActionPopoverItem
+                onClick={() => {
+                  setIsHeaderActionsOpen(false);
+                  navigate(PRODUCT_SHELL_ROUTES.connections);
+                }}
+              >
+                {bankActionLabel(IconBuildingBank, "Manage accounts")}
               </ActionPopoverItem>
               <ActionPopoverDivider />
               <ActionPopoverItem onClick={() => undefined}>
