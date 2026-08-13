@@ -114,7 +114,7 @@ export default function BankCopilotSummaryBanner({
 
   return (
     <>
-      <aside className={className} aria-label="Copilot bank feed summary">
+      <aside className={className} aria-label="Copilot bank transactions summary">
       <div className="bank-copilot-summary__content">
         {!hideVisual ? (
           <div className="bank-copilot-summary__visual" aria-hidden="true">
@@ -206,7 +206,7 @@ export default function BankCopilotSummaryBanner({
 
             <details className="bank-copilot-summary__dialog-disclosure">
               <summary className="bank-copilot-summary__dialog-disclosure-trigger">
-                How your bank feed is organised
+                How your transactions are organised
                 <ShellIcon icon={IconChevronDown} size={16} />
               </summary>
               <p className="bank-copilot-summary__dialog-intro">

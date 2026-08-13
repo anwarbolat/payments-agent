@@ -2,7 +2,7 @@ import { useId, type ChangeEvent, type CSSProperties } from "react";
 
 export type CopilotAutomationLevel = 0 | 1 | 2;
 
-/** Full automation — Copilot categorises and posts when confident. */
+/** Full automation: Copilot categorises and posts when confident. */
 export const DEFAULT_COPILOT_AUTOMATION_LEVEL: CopilotAutomationLevel = 2;
 
 export const COPILOT_AUTOMATION_LEVELS = [
@@ -11,7 +11,8 @@ export const COPILOT_AUTOMATION_LEVELS = [
     shortLabel: "Manual",
     bannerSummary: "You post all transactions yourself",
     title: "You handle everything",
-    description: "Copilot won't categorise or post transactions for you.",
+    description:
+      "Copilot won't categorise or post transactions for you. You code and post every new transaction yourself.",
     highlights: [
       "Everything stays in Pending until you action it.",
       "You choose the category, contact, and VAT rate.",
