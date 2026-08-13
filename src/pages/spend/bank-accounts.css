@@ -1115,15 +1115,15 @@
 
 .bank-account-summary__reconnect-warning-copy {
   display: grid;
-  gap: var(--spacing050);
+  gap: var(--spacing100);
 }
 
 .bank-account-summary__reconnect-warning-title {
   margin: 0;
-  color: var(--colorsUtilityYin090);
-  font: var(--global-font-static-body-m);
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
   font-weight: var(--fontWeights500);
-  line-height: var(--lineHeights400);
+  line-height: var(--lineHeights300);
   white-space: nowrap;
 }
 
