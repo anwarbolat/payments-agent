@@ -685,6 +685,16 @@ button.bank-accounts-page__institution-logo {
   margin-left: var(--spacing050);
 }
 
+.bank-copilot-summary__pill-tick {
+  flex-shrink: 0;
+  color: var(--colorsSemanticPositive500);
+}
+
+.bank-copilot-summary__visual--auto .bank-copilot-summary__pill:first-child {
+  border-color: color-mix(in srgb, var(--colorsSemanticPositive500) 28%, var(--colorsUtilityMajor075));
+  background: color-mix(in srgb, var(--colorsUtilityYang100) 90%, var(--colorsSemanticPositive500));
+}
+
 .bank-copilot-summary__pill.bank-copilot-summary__pill--plain {
   width: fit-content;
   gap: 0;

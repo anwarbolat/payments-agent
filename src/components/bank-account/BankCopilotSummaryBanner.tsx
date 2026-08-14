@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
-import { IconArrowRight, IconChevronDown, IconX } from "@tabler/icons-react";
+import { IconArrowRight, IconCheck, IconChevronDown, IconX } from "@tabler/icons-react";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { formatClockTime } from "../../utils/mockDates";
@@ -117,7 +117,17 @@ export default function BankCopilotSummaryBanner({
       <aside className={className} aria-label="Copilot bank transactions summary">
       <div className="bank-copilot-summary__content">
         {!hideVisual ? (
-          <div className="bank-copilot-summary__visual" aria-hidden="true">
+          <div
+            className={[
+              "bank-copilot-summary__visual",
+              automationLevel === 0 ? "bank-copilot-summary__visual--manual" : null,
+              automationLevel === 1 ? "bank-copilot-summary__visual--suggest" : null,
+              automationLevel === 2 ? "bank-copilot-summary__visual--auto" : null,
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            aria-hidden="true"
+          >
             <div className="bank-copilot-summary__txn">
               <span className="bank-copilot-summary__txn-logo">
                 <img
@@ -133,15 +143,25 @@ export default function BankCopilotSummaryBanner({
                 <span className="bank-copilot-summary__txn-line bank-copilot-summary__txn-line--meta" />
               </span>
             </div>
-            <div className="bank-copilot-summary__pills">
-              <span className="bank-copilot-summary__pill">
-                <CopilotGradientSparkles variant="single" size={10} />
-                Utilities
-              </span>
-              <span className="bank-copilot-summary__pill bank-copilot-summary__pill--plain">
-                Fuel
-              </span>
-            </div>
+            {automationLevel !== 0 ? (
+              <div className="bank-copilot-summary__pills">
+                <span className="bank-copilot-summary__pill">
+                  {automationLevel === 2 ? (
+                    <ShellIcon
+                      icon={IconCheck}
+                      size={10}
+                      className="bank-copilot-summary__pill-tick"
+                    />
+                  ) : (
+                    <CopilotGradientSparkles variant="single" size={10} />
+                  )}
+                  Utilities
+                </span>
+                <span className="bank-copilot-summary__pill bank-copilot-summary__pill--plain">
+                  Fuel
+                </span>
+              </div>
+            ) : null}
           </div>
         ) : null}
 
