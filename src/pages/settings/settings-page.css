@@ -1,4 +1,8 @@
 /* Shared settings canvas — inherits grey panel + Ask Copilot page padding from product-shell.css */
 .settings-page {
   --settings-page-max-width: var(--product-shell-page-max-width);
+  --settings-page-content-max-width: 44rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }

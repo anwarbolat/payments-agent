@@ -1,0 +1,227 @@
+/* Bank accounts settings — matches keyboard shortcuts layout rhythm */
+.bank-settings-page {
+  --bank-settings-content-max-width: var(--settings-page-content-max-width);
+}
+
+.bank-settings-page .bank-settings__header,
+.bank-settings-page .bank-settings__content {
+  width: 100%;
+  max-width: var(--bank-settings-content-max-width);
+  box-sizing: border-box;
+}
+
+.bank-settings__header {
+  margin-bottom: var(--spacing400);
+}
+
+.bank-settings__header p:last-child {
+  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+}
+
+.bank-settings__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing300);
+}
+
+.bank-settings__section {
+  padding: var(--spacing300);
+  border: var(--borderWidth100) solid var(--product-shell-border);
+  border-radius: var(--borderRadius100);
+  background: var(--product-shell-surface);
+}
+
+.bank-settings__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing200);
+  margin-bottom: var(--spacing300);
+}
+
+.bank-settings__section-head-copy {
+  display: grid;
+  gap: var(--spacing100);
+  min-width: 0;
+  flex: 1;
+}
+
+.bank-settings__section-head .bank-settings__section-intro {
+  margin-bottom: 0;
+}
+
+.bank-settings__section-intro {
+  margin-bottom: var(--spacing300);
+  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+}
+
+.bank-settings__section .bank-copilot-automation-slider {
+  margin-top: 0;
+}
+
+.bank-settings__accounts {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.bank-settings__account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing300);
+  padding: var(--spacing200) 0;
+}
+
+.bank-settings__account + .bank-settings__account {
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+}
+
+.bank-settings__account-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing200);
+  min-width: 0;
+}
+
+.bank-settings__account-logo {
+  display: inline-flex;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: var(--spacing600);
+  height: var(--spacing600);
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing050);
+  overflow: hidden;
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadiusCircle);
+  background: var(--colorsUtilityYang100);
+  color: var(--colorsUtilityYin055);
+  box-shadow: 0 0 0 var(--borderWidth100) var(--colorsUtilityYang100);
+}
+
+button.bank-settings__account-logo {
+  margin: 0;
+  cursor: default;
+  font: inherit;
+}
+
+.bank-settings__account-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: inherit;
+  object-fit: contain;
+  object-position: center;
+}
+
+.bank-settings__account-copy {
+  display: grid;
+  gap: var(--spacing025);
+  min-width: 0;
+}
+
+.bank-settings__account-copy p:not(:first-child),
+.bank-settings__accounts-empty {
+  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+}
+
+.bank-settings__account-sync {
+  font-size: var(--fontSizes100);
+}
+
+.bank-settings__account-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--spacing050);
+}
+
+.bank-settings__account-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--global-size-s);
+  height: var(--global-size-s);
+  margin: 0;
+  padding: 0;
+  border: var(--borderWidth200) solid transparent;
+  border-radius: var(--global-radius-action-circle);
+  background: transparent;
+  color: var(--button-typical-subtle-label-default);
+  cursor: pointer;
+}
+
+.bank-settings__account-action:hover {
+  background: var(--button-typical-subtle-bg-hover);
+  color: var(--button-typical-subtle-label-hover);
+}
+
+.bank-settings__account-action:active {
+  background: var(--button-typical-subtle-bg-active);
+  color: var(--button-typical-subtle-label-active);
+}
+
+.bank-settings__account-action:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: var(--focus-shadow-default);
+}
+
+.bank-settings__accounts-empty {
+  margin: 0;
+}
+
+.bank-settings__list {
+  padding: 0;
+  margin: var(--spacing050) 0 0;
+  list-style: none;
+}
+
+.bank-settings__copy {
+  display: grid;
+  gap: var(--spacing050);
+}
+
+.bank-settings__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing300);
+  min-height: var(--spacing600);
+  padding: var(--spacing150) 0;
+}
+
+.bank-settings__row + .bank-settings__row {
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+}
+
+.bank-settings__copy p:last-child {
+  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+}
+
+.bank-settings__row--disabled .bank-settings__copy p:last-child {
+  color: var(--colorsUtilityYin055);
+}
+
+.bank-settings__switch {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 640px) {
+  .bank-settings__account {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .bank-settings__row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .bank-settings__switch {
+    align-self: flex-start;
+  }
+}

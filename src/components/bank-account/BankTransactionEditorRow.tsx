@@ -51,6 +51,7 @@ import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { formatClockTime } from "../../utils/mockDates";
 import ShellIcon from "../product-shell/ShellIcon";
+import { useBankSettings } from "../../hooks/useBankSettings";
 import BankCategoryConfidenceIcon, {
   CopilotGradientSparkles,
 } from "./BankCategoryConfidenceIcon";
@@ -128,6 +129,13 @@ export default function BankTransactionEditorRow({
   const navigate = useNavigate();
   const location = useLocation();
   const { startAgentHubTask } = useAskSageCopilot();
+  const {
+    suggestCategoryEnabled,
+    categoryChangeFeedbackEnabled,
+    copilotAutomationLevel,
+  } = useBankSettings();
+  const categoryChangeFeedbackActive =
+    categoryChangeFeedbackEnabled && copilotAutomationLevel !== 0;
   const [mode, setMode] = useState<BankTransactionProcessingMode>(
     transaction.defaultProcessingMode
       ?? (transaction.matchingStatus === "Full match" ? "match" : "create"),
@@ -216,6 +224,24 @@ export default function BankTransactionEditorRow({
   }, [categoryFeedbackStatus]);
 
   useEffect(() => {
+    if (!suggestCategoryEnabled && categoryDescribeStatus !== "idle") {
+      setCategoryDescribeText("");
+      setCategoryDescribeResult(null);
+      setCategoryDescribeStatus("idle");
+    }
+  }, [categoryDescribeStatus, suggestCategoryEnabled]);
+
+  useEffect(() => {
+    if (!categoryChangeFeedbackActive && categoryChange) {
+      setCategoryChange(null);
+      setCategoryComment("");
+      setSubmittedCategoryComment("");
+      setCategoryCommentOpen(false);
+      setCategoryFeedbackStatus("idle");
+    }
+  }, [categoryChange, categoryChangeFeedbackActive]);
+
+  useEffect(() => {
     if (categoryDescribeStatus === "suggesting") {
       const thinkingTimer = window.setTimeout(() => {
         const suggestion = suggestCategoryFromDescription(categoryDescribeText, {
@@ -267,6 +293,7 @@ export default function BankTransactionEditorRow({
   ]);
 
   const openCategoryDescribe = () => {
+    if (!suggestCategoryEnabled) return;
     setCategoryChange(null);
     setCategoryCommentOpen(false);
     setCategoryComment("");
@@ -531,7 +558,7 @@ export default function BankTransactionEditorRow({
                 aria-label={`${categorySource === "user" ? "User-selected" : "AI-suggested"} category for ${transaction.description}`}
                 size="small"
                 value={category}
-                listActionButton={(
+                listActionButton={suggestCategoryEnabled ? (
                   <Button
                     buttonType="tertiary"
                     size="small"
@@ -540,8 +567,8 @@ export default function BankTransactionEditorRow({
                   >
                     {SUGGEST_CATEGORY_OPTION_LABEL}
                   </Button>
-                )}
-                onListAction={openCategoryDescribe}
+                ) : undefined}
+                onListAction={suggestCategoryEnabled ? openCategoryDescribe : undefined}
                 onChange={(event) => {
                   const nextCategory = event.target.value;
                   const suggestedCategory = getRememberedCategoryForMerchant(transaction.merchantName)
@@ -553,12 +580,14 @@ export default function BankTransactionEditorRow({
                   setCategoryDescribeStatus("idle");
                   setCategoryDescribeText("");
                   setCategoryDescribeResult(null);
-                  setCategoryChange(matchesSuggestion
-                    ? null
-                    : {
-                        from: suggestedCategory || "Uncategorised",
-                        to: nextCategory || "Uncategorised",
-                      });
+                  setCategoryChange(
+                    !categoryChangeFeedbackActive || matchesSuggestion
+                      ? null
+                      : {
+                          from: suggestedCategory || "Uncategorised",
+                          to: nextCategory || "Uncategorised",
+                        },
+                  );
                   setCategoryCommentOpen(false);
                   setCategoryComment("");
                   setSubmittedCategoryComment("");
@@ -683,7 +712,8 @@ export default function BankTransactionEditorRow({
         />
       )}
       </FlatTableRow>
-      {(categoryChange || isDescribeFollowUpOpen) && mode !== "match" ? (
+      {((categoryChange && categoryChangeFeedbackActive) || isDescribeFollowUpOpen)
+        && mode !== "match" ? (
         <FlatTableRow data-role="category-change-follow-up">
           <FlatTableCell colspan={pendingTableColumnCount}>
             <div

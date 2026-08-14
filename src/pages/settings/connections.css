@@ -2,7 +2,9 @@
 
 .connections-page__header,
 .connections-page__list {
-  max-width: 44rem;
+  width: 100%;
+  max-width: var(--settings-page-content-max-width);
+  box-sizing: border-box;
 }
 
 .connections-page__header {

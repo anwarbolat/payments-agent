@@ -1,19 +1,15 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
-import { IconArrowRight, IconCheck, IconChevronDown, IconX } from "@tabler/icons-react";
+import { IconArrowRight, IconCheck, IconX } from "@tabler/icons-react";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { formatClockTime } from "../../utils/mockDates";
 import { getLogoKitUrl } from "../../utils/logoKit";
 import { CopilotGradientSparkles } from "./BankCategoryConfidenceIcon";
-import ProductShellCardDialog from "../product-shell/ProductShellCardDialog";
 import ShellIcon from "../product-shell/ShellIcon";
-import CopilotAutomationLevelSlider, {
-  COPILOT_AUTOMATION_LEVELS,
-  DEFAULT_COPILOT_AUTOMATION_LEVEL,
-  type CopilotAutomationLevel,
-} from "./CopilotAutomationLevelSlider";
+import { COPILOT_AUTOMATION_LEVELS } from "./CopilotAutomationLevelSlider";
+import { useBankSettings } from "../../hooks/useBankSettings";
 
 const COPILOT_SUMMARY_TXN_LOGO_SIZE = 28;
 const COPILOT_SUMMARY_TXN_DOMAIN = "octopus.energy";
@@ -62,11 +58,7 @@ export default function BankCopilotSummaryBanner({
 }: BankCopilotSummaryBannerProps) {
   // PROTOTYPE: dismiss is session-only — refresh brings the banner back.
   const [isDismissed, setIsDismissed] = useState(false);
-  const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false);
-  // PROTOTYPE: automation level is session-only — refresh resets to Auto.
-  const [automationLevel, setAutomationLevel] = useState<CopilotAutomationLevel>(
-    DEFAULT_COPILOT_AUTOMATION_LEVEL,
-  );
+  const { copilotAutomationLevel } = useBankSettings();
   const navigate = useNavigate();
   const location = useLocation();
   const { startAgentHubTask } = useAskSageCopilot();
@@ -99,7 +91,7 @@ export default function BankCopilotSummaryBanner({
       return;
     }
 
-    setIsHowItWorksOpen(true);
+    navigate(PRODUCT_SHELL_ROUTES.connections);
   };
 
   const className = [
@@ -127,7 +119,7 @@ export default function BankCopilotSummaryBanner({
                   There {remainingCount === 1 ? "is" : "are"} {remainingLabel} left to process.
                 </>
               ) : (
-                <>{COPILOT_AUTOMATION_LEVELS[automationLevel].bannerSummary}</>
+                <>{COPILOT_AUTOMATION_LEVELS[copilotAutomationLevel].bannerSummary}</>
               )}
             </p>
           ) : null}
@@ -158,9 +150,9 @@ export default function BankCopilotSummaryBanner({
           <div
             className={[
               "bank-copilot-summary__visual",
-              automationLevel === 0 ? "bank-copilot-summary__visual--manual" : null,
-              automationLevel === 1 ? "bank-copilot-summary__visual--suggest" : null,
-              automationLevel === 2 ? "bank-copilot-summary__visual--auto" : null,
+              copilotAutomationLevel === 0 ? "bank-copilot-summary__visual--manual" : null,
+              copilotAutomationLevel === 1 ? "bank-copilot-summary__visual--suggest" : null,
+              copilotAutomationLevel === 2 ? "bank-copilot-summary__visual--auto" : null,
             ]
               .filter(Boolean)
               .join(" ")}
@@ -181,10 +173,10 @@ export default function BankCopilotSummaryBanner({
                 <span className="bank-copilot-summary__txn-line bank-copilot-summary__txn-line--meta" />
               </span>
             </div>
-            {automationLevel !== 0 ? (
+            {copilotAutomationLevel !== 0 ? (
               <div className="bank-copilot-summary__pills">
                 <span className="bank-copilot-summary__pill">
-                  {automationLevel === 2 ? (
+                  {copilotAutomationLevel === 2 ? (
                     <ShellIcon
                       icon={IconCheck}
                       size={10}
@@ -214,56 +206,6 @@ export default function BankCopilotSummaryBanner({
         </button>
       ) : null}
       </aside>
-
-      {isHowItWorksOpen ? (
-        <ProductShellCardDialog
-          title="Set Copilot control"
-          subtitle="Choose how much Copilot automates for you. This applies to all bank accounts."
-          onClose={() => setIsHowItWorksOpen(false)}
-        >
-          <div className="bank-copilot-summary__dialog-body">
-            <CopilotAutomationLevelSlider
-              value={automationLevel}
-              onChange={setAutomationLevel}
-            />
-
-            <details className="bank-copilot-summary__dialog-disclosure">
-              <summary className="bank-copilot-summary__dialog-disclosure-trigger">
-                How your transactions are organised
-                <ShellIcon icon={IconChevronDown} size={16} />
-              </summary>
-              <p className="bank-copilot-summary__dialog-intro">
-                As you and Copilot work through new bank transactions, they move between three
-                tabs depending on what still needs your attention.
-              </p>
-              <dl className="bank-copilot-summary__dialog-list">
-                <div>
-                  <dt>Pending</dt>
-                  <dd>
-                    Transactions still waiting for you. Post when you&apos;re happy with the
-                    category and details, or match to an existing invoice or receipt.
-                  </dd>
-                </div>
-                <div>
-                  <dt>Posted</dt>
-                  <dd>
-                    Transactions you&apos;ve finished. They&apos;re coded and in your accounts,
-                    ready for reporting and your next reconciliation.
-                  </dd>
-                </div>
-                <div>
-                  <dt>Excluded</dt>
-                  <dd>
-                    Transactions you&apos;ve chosen not to include in your books, for example
-                    personal spending, or transfers that don&apos;t belong in your business
-                    records.
-                  </dd>
-                </div>
-              </dl>
-            </details>
-          </div>
-        </ProductShellCardDialog>
-      ) : null}
     </>
   );
 }

@@ -82,7 +82,7 @@ function FeedConnectorPortrait({ connector }: FeedConnectorPortraitProps) {
 /**
  * Stacked connector brand marks for services feeding the Business feed,
  * plus a separate horizontal ActionPopover for feed-level actions.
- * Each mark opens Personal → Connections in settings.
+ * Each mark opens Bookkeeping → Banking in settings.
  */
 export function AgentHubFeedAccess() {
   const navigate = useNavigate();

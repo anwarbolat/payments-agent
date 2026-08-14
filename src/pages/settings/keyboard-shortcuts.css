@@ -1,6 +1,6 @@
-/* Narrow column — same width and left edge as Connections settings */
+/* Narrow centred column for settings content */
 .keyboard-shortcuts-page {
-  --keyboard-shortcuts-content-max-width: 44rem;
+  --keyboard-shortcuts-content-max-width: var(--settings-page-content-max-width);
 }
 
 .keyboard-shortcuts-page .keyboard-shortcuts__header,

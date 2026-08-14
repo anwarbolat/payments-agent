@@ -30,6 +30,7 @@ export default function CopilotRecentsMenu() {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        event.stopPropagation();
         setOpen(false);
         triggerRef.current?.focus();
       }

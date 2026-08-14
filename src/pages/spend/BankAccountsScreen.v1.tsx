@@ -11,12 +11,12 @@ import {
   IconArrowDownLeft,
   IconArrowUpRight,
   IconArrowsExchange,
-  IconBuildingBank,
   IconDots,
   IconEye,
   IconEyeOff,
   IconFileImport,
   IconRefresh,
+  IconSettings,
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
@@ -386,14 +386,6 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
               <ActionPopoverItem onClick={() => undefined}>
                 {bankActionLabel(IconRefresh, "Refresh feed")}
               </ActionPopoverItem>
-              <ActionPopoverItem
-                onClick={() => {
-                  setIsHeaderActionsOpen(false);
-                  navigate(PRODUCT_SHELL_ROUTES.connections);
-                }}
-              >
-                {bankActionLabel(IconBuildingBank, "Manage accounts")}
-              </ActionPopoverItem>
               {reconnectWarning ? (
                 <ActionPopoverItem onClick={handleToggleReconnectMessage}>
                   {bankActionLabel(
@@ -417,6 +409,15 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
               <ActionPopoverDivider />
               <ActionPopoverItem onClick={() => undefined}>
                 {bankActionLabel(IconFileImport, "Import bank statement")}
+              </ActionPopoverItem>
+              <ActionPopoverDivider />
+              <ActionPopoverItem
+                onClick={() => {
+                  setIsHeaderActionsOpen(false);
+                  navigate(PRODUCT_SHELL_ROUTES.connections);
+                }}
+              >
+                {bankActionLabel(IconSettings, "Banking settings")}
               </ActionPopoverItem>
             </ActionPopover>
           </div>

@@ -19,7 +19,6 @@ import {
   IconKeyboard,
   IconPercentage,
   IconPigMoney,
-  IconPlug,
   IconReceipt,
   IconReceiptTax,
   IconRobot,
@@ -27,6 +26,7 @@ import {
   IconSettings2,
   IconShieldCheck,
   IconArrowsLeftRight,
+  IconTag,
   IconUser,
   IconUsers,
   IconWallet,
@@ -267,6 +267,9 @@ export const PRODUCT_SHELL_SETTINGS = {
 /**
  * Account & settings navigation. Grouped like the main product nav,
  * with a dedicated Sage Copilot area. Every item routes to /settings/:id.
+ *
+ * Bookkeeping mirrors the SMB hub IA (Banking → coding → Sales → Expenses):
+ * bank feeds, categories & chart, invoicing, bills, and payment methods.
  */
 export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
   {
@@ -281,12 +284,6 @@ export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
         label: "Security & access",
         path: "/settings/security",
         icon: IconShieldCheck,
-      },
-      {
-        id: "connections",
-        label: "Connections",
-        path: "/settings/connections",
-        icon: IconPlug,
       },
       { id: "keyboard-shortcuts", label: "Keyboard shortcuts", path: "/settings/keyboard-shortcuts", icon: IconKeyboard },
     ],
@@ -311,6 +308,48 @@ export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
     ],
   },
   {
+    id: "bookkeeping",
+    label: "Bookkeeping",
+    items: [
+      {
+        id: "bank-accounts",
+        label: "Banking",
+        path: "/settings/bank-accounts",
+        icon: IconBuildingBank,
+      },
+      {
+        id: "categories",
+        label: "Categories",
+        path: "/settings/categories",
+        icon: IconTag,
+      },
+      {
+        id: "chart-of-accounts",
+        label: "Chart of accounts",
+        path: "/settings/chart-of-accounts",
+        icon: IconBook,
+      },
+      {
+        id: "invoicing",
+        label: "Invoicing",
+        path: "/settings/invoicing",
+        icon: IconFileText,
+      },
+      {
+        id: "bills-expenses",
+        label: "Bills & expenses",
+        path: "/settings/bills-expenses",
+        icon: IconReceipt,
+      },
+      {
+        id: "payment-methods",
+        label: "Payment methods",
+        path: "/settings/payment-methods",
+        icon: IconWallet,
+      },
+    ],
+  },
+  {
     id: "business",
     label: "Business",
     items: [
@@ -328,31 +367,6 @@ export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
         icon: IconCreditCard,
       },
       { id: "tax", label: "Tax & VAT", path: "/settings/tax", icon: IconPercentage },
-    ],
-  },
-  {
-    id: "bookkeeping",
-    label: "Bookkeeping",
-    items: [
-      {
-        id: "bank-accounts",
-        label: "Bank accounts",
-        path: "/settings/bank-accounts",
-        icon: IconBuildingBank,
-      },
-      { id: "invoicing", label: "Invoicing", path: "/settings/invoicing", icon: IconFileText },
-      {
-        id: "chart-of-accounts",
-        label: "Chart of accounts",
-        path: "/settings/chart-of-accounts",
-        icon: IconBook,
-      },
-      {
-        id: "payment-methods",
-        label: "Payment methods",
-        path: "/settings/payment-methods",
-        icon: IconWallet,
-      },
     ],
   },
 ];
@@ -389,8 +403,8 @@ export const PRODUCT_SHELL_ROUTES = {
   /** Account & settings drill-down (from the org menu). */
   settings: "/settings",
   accountSettings: "/settings",
-  /** Connected services (Gmail, banks, HMRC, etc.). */
-  connections: "/settings/connections",
+  /** Banking settings (legacy `/settings/connections` redirects here). */
+  connections: "/settings/bank-accounts",
   /** @deprecated Use settings. */
   business: "/settings",
   /** @deprecated Use businessFeed — kept for legacy links. */

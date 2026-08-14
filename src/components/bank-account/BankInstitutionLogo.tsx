@@ -14,24 +14,26 @@ type BankInstitutionLogoProps = {
   institutionDomains: string[];
   /** Optional wrapper class — defaults to banking page styling. */
   className?: string;
+  /** Logo fetch/render size in px — defaults to 48. */
+  logoSize?: number;
 };
 
-function SingleBankLogo({ domain }: { domain: string }) {
+function SingleBankLogo({ domain, logoSize }: { domain: string; logoSize: number }) {
   const [logoFailed, setLogoFailed] = useState(false);
-  const logoUrl = getLogoKitUrl(domain, BANK_LOGO_SIZE);
+  const logoUrl = getLogoKitUrl(domain, logoSize);
   const showLogo = Boolean(logoUrl) && !logoFailed;
 
   return showLogo ? (
     <img
       src={logoUrl!}
       alt=""
-      width={BANK_LOGO_SIZE}
-      height={BANK_LOGO_SIZE}
+      width={logoSize}
+      height={logoSize}
       loading="lazy"
       onError={() => setLogoFailed(true)}
     />
   ) : (
-    <ShellIcon icon={IconBuildingBank} size={24} />
+    <ShellIcon icon={IconBuildingBank} size={Math.round(logoSize * 0.5)} />
   );
 }
 
@@ -47,9 +49,10 @@ function getInstitutionTooltip(domain: string) {
 type InstitutionLogoTriggerProps = {
   domain: string;
   className: string;
+  logoSize: number;
 };
 
-function InstitutionLogoTrigger({ domain, className }: InstitutionLogoTriggerProps) {
+function InstitutionLogoTrigger({ domain, className, logoSize }: InstitutionLogoTriggerProps) {
   const account = getInstitutionAccount(domain);
   const tooltip = getInstitutionTooltip(domain);
   const label = account?.name ?? "Bank account";
@@ -66,7 +69,7 @@ function InstitutionLogoTrigger({ domain, className }: InstitutionLogoTriggerPro
         className={className}
         aria-label={`${label}: ${tooltip}`}
       >
-        <SingleBankLogo domain={domain} />
+        <SingleBankLogo domain={domain} logoSize={logoSize} />
       </button>
     </Tooltip>
   );
@@ -76,6 +79,7 @@ function InstitutionLogoTrigger({ domain, className }: InstitutionLogoTriggerPro
 export default function BankInstitutionLogo({
   institutionDomains,
   className = "bank-accounts-page__institution-logo",
+  logoSize = BANK_LOGO_SIZE,
 }: BankInstitutionLogoProps) {
   const domains = institutionDomains.filter(Boolean);
 
@@ -88,7 +92,7 @@ export default function BankInstitutionLogo({
   }
 
   if (domains.length === 1) {
-    return <InstitutionLogoTrigger domain={domains[0]} className={className} />;
+    return <InstitutionLogoTrigger domain={domains[0]} className={className} logoSize={logoSize} />;
   }
 
   return (
@@ -98,7 +102,7 @@ export default function BankInstitutionLogo({
     >
       {domains.map((domain) => (
         <span key={domain} className="bank-accounts-page__institution-logo-stack-item">
-          <InstitutionLogoTrigger domain={domain} className={className} />
+          <InstitutionLogoTrigger domain={domain} className={className} logoSize={logoSize} />
         </span>
       ))}
     </span>

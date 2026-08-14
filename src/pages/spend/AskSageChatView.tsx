@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo } from "react";
+import { lazy, Suspense, useEffect, useMemo } from "react";
 import {
   IconBuildingBank,
   IconFileInvoice,
@@ -157,6 +157,23 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
     (typeof chat.openCanvasIndex === "number"
       ? `msg-${chat.openCanvasIndex}-${dataMessage?.canvasTitle ?? "canvas"}`
       : String(chat.openCanvasIndex));
+
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+
+      // Nested menus and modals close themselves on Escape.
+      if (document.querySelector(".ask-sage__recents-menu")) return;
+      if (document.querySelector(".product-shell-card-dialog__overlay")) return;
+      if (chat.quickPickOpen) return;
+
+      event.preventDefault();
+      onCloseChat();
+    };
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [chat.quickPickOpen, onCloseChat]);
 
   return (
     <div className="ask-sage__chat-panel">

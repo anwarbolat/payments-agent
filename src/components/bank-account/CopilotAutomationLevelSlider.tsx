@@ -9,36 +9,37 @@ export const COPILOT_AUTOMATION_LEVELS = [
   {
     value: 0 as CopilotAutomationLevel,
     shortLabel: "Manual",
-    bannerSummary: "You post all transactions yourself",
-    title: "You handle everything",
+    bannerSummary: "You code and post every transaction",
+    title: "You code everything",
     description:
-      "Copilot won't categorise or post transactions for you. You code and post every new transaction yourself.",
+      "New transactions stay in Pending until you categorise and post them yourself.",
     highlights: [
-      "Everything stays in Pending until you action it.",
-      "You choose the category, contact, and VAT rate.",
+      "Copilot does not suggest categories or post for you.",
+      "You choose the category, contact, and VAT rate for every transaction.",
     ],
   },
   {
     value: 1 as CopilotAutomationLevel,
     shortLabel: "Suggest",
-    bannerSummary: "Copilot suggests categories, you post",
+    bannerSummary: "Copilot suggests, you post",
     title: "Copilot suggests, you post",
     description:
-      "Copilot categorises transactions and shows its confidence. You post when ready.",
+      "Copilot suggests a category and any matches in Sage. You review and post when you are ready.",
     highlights: [
-      "Matching records in Sage are surfaced for you to confirm.",
-      "Uncertain items stay in Pending until you post them.",
+      "Suggestions show how confident Copilot is.",
+      "Uncertain transactions stay in Pending until you post them.",
     ],
   },
   {
     value: 2 as CopilotAutomationLevel,
     shortLabel: "Auto",
-    bannerSummary: "Copilot's auto posting transactions",
-    title: "Copilot posts when confident",
-    description: "Copilot categorises and posts automatically, leaving the rest for you.",
+    bannerSummary: "Copilot posts automatically when it's sure",
+    title: "Copilot posts automatically when it's sure",
+    description:
+      "Copilot codes incoming transactions and posts them automatically when it is confident. Everything else waits for you.",
     highlights: [
-      "Confident matches are posted straight to your accounts.",
-      "Anything uncertain stays in Pending for you to finish.",
+      "High-confidence transactions are categorised and posted.",
+      "Anything Copilot is unsure about stays in Pending for you to check.",
     ],
   },
 ] as const;
@@ -46,6 +47,8 @@ export const COPILOT_AUTOMATION_LEVELS = [
 type CopilotAutomationLevelSliderProps = {
   value: CopilotAutomationLevel;
   onChange: (value: CopilotAutomationLevel) => void;
+  /** Strip card chrome — for settings pages where the slider sits inline. */
+  plain?: boolean;
 };
 
 /**
@@ -54,6 +57,7 @@ type CopilotAutomationLevelSliderProps = {
 export default function CopilotAutomationLevelSlider({
   value,
   onChange,
+  plain = false,
 }: CopilotAutomationLevelSliderProps) {
   const labelId = useId();
   const descriptionId = useId();
@@ -65,7 +69,12 @@ export default function CopilotAutomationLevelSlider({
 
   return (
     <div
-      className="bank-copilot-automation-slider"
+      className={[
+        "bank-copilot-automation-slider",
+        plain ? "bank-copilot-automation-slider--plain" : null,
+      ]
+        .filter(Boolean)
+        .join(" ")}
       style={{ "--automation-level": value } as CSSProperties}
     >
       <div className="bank-copilot-automation-slider__track-wrap">

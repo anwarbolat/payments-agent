@@ -44,6 +44,7 @@ export default function BankReconnectWarning({
           <p className="bank-reconnect-banner__message">{bannerMessage}</p>
           <ButtonNext
             className="bank-reconnect-banner__action"
+            variant="default"
             variantType="secondary"
             size="small"
             onClick={() => undefined}
@@ -66,6 +67,7 @@ export default function BankReconnectWarning({
         <p className="bank-account-summary__reconnect-warning-detail">{detail}</p>
       </div>
       <ButtonNext
+        variant="default"
         variantType="secondary"
         size="small"
         onClick={() => undefined}

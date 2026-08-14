@@ -13,6 +13,7 @@ import {
   type BankCategorySuggestion,
 } from "../../data/bankAccountsData";
 import ShellIcon from "../product-shell/ShellIcon";
+import { useBankSettings } from "../../hooks/useBankSettings";
 import { CopilotGradientSparkles } from "./BankCategoryConfidenceIcon";
 
 type DescribeStatus = "idle" | "open" | "suggesting" | "acknowledging" | "closing";
@@ -50,6 +51,7 @@ export default function BankTransactionSplitCategoryField({
   children,
 }: BankTransactionSplitCategoryFieldProps) {
   const onChangeRef = useRef(onChange);
+  const { suggestCategoryEnabled } = useBankSettings();
   const [describeStatus, setDescribeStatus] = useState<DescribeStatus>("idle");
   const [description, setDescription] = useState("");
   const [suggestion, setSuggestion] = useState<BankCategorySuggestion | null>(null);
@@ -57,6 +59,14 @@ export default function BankTransactionSplitCategoryField({
   useEffect(() => {
     onChangeRef.current = onChange;
   }, [onChange]);
+
+  useEffect(() => {
+    if (!suggestCategoryEnabled && describeStatus !== "idle") {
+      setDescribeStatus("idle");
+      setDescription("");
+      setSuggestion(null);
+    }
+  }, [describeStatus, suggestCategoryEnabled]);
 
   useEffect(() => {
     if (describeStatus === "suggesting") {
@@ -117,7 +127,7 @@ export default function BankTransactionSplitCategoryField({
             <CopilotGradientSparkles variant="filled" size={16} />
           </span>
         )}
-        listActionButton={(
+        listActionButton={suggestCategoryEnabled ? (
           <Button
             buttonType="tertiary"
             size="small"
@@ -126,12 +136,12 @@ export default function BankTransactionSplitCategoryField({
           >
             {SUGGEST_CATEGORY_OPTION_LABEL}
           </Button>
-        )}
-        onListAction={() => {
+        ) : undefined}
+        onListAction={suggestCategoryEnabled ? () => {
           setDescription("");
           setSuggestion(null);
           setDescribeStatus("open");
-        }}
+        } : undefined}
         onChange={(event) => {
           resetDescribe();
           onChange(event.target.value);

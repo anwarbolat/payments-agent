@@ -47,8 +47,8 @@ const InvoiceDetailPage = lazy(() => import("./pages/spend/InvoiceDetailPage"));
 const BankAccountPage = lazy(() => import("./pages/spend/BankAccountPage"));
 const BankAccountsPage = lazy(() => import("./pages/spend/BankAccountsPage"));
 const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
-const ConnectionsPage = lazy(() => import("./pages/settings/ConnectionsPage"));
 const KeyboardShortcutsPage = lazy(() => import("./pages/settings/KeyboardShortcutsPage"));
+const BankAccountsSettingsPage = lazy(() => import("./pages/settings/BankAccountsSettingsPage"));
 
 export const ROUTES = {
   home: PRODUCT_SHELL_ROUTES.home,
@@ -183,11 +183,7 @@ export default function App() {
               <Route index element={<Navigate to="/settings/preferences" replace />} />
               <Route
                 path="connections"
-                element={
-                  <LazyPage>
-                    <ConnectionsPage />
-                  </LazyPage>
-                }
+                element={<Navigate to="/settings/bank-accounts" replace />}
               />
               <Route
                 path="keyboard-shortcuts"
@@ -198,8 +194,16 @@ export default function App() {
                 }
               />
               <Route
+                path="bank-accounts"
+                element={
+                  <LazyPage>
+                    <BankAccountsSettingsPage />
+                  </LazyPage>
+                }
+              />
+              <Route
                 path="connected-apps"
-                element={<Navigate to="/settings/connections" replace />}
+                element={<Navigate to="/settings/bank-accounts" replace />}
               />
               <Route
                 path=":section"
