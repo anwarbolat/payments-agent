@@ -539,8 +539,9 @@ button.bank-accounts-page__institution-logo {
   z-index: 0;
   grid-column: 2;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: var(--spacing200);
+  width: 100%;
   min-width: 0;
   max-width: 100%;
 }
@@ -710,6 +711,7 @@ button.bank-accounts-page__institution-logo {
 .bank-copilot-summary__message {
   display: grid;
   gap: var(--spacing050);
+  justify-items: start;
   margin: 0;
   font: var(--global-font-static-body-s);
 }
@@ -1057,11 +1059,81 @@ button.bank-accounts-page__institution-logo {
 @media (max-width: 720px) {
   .bank-copilot-summary__content {
     flex-direction: column;
-    text-align: center;
+    align-items: flex-start;
+    text-align: left;
   }
 
   .bank-copilot-summary__message {
-    justify-items: center;
+    justify-items: start;
+  }
+
+  .bank-copilot-summary__visual {
+    align-self: flex-end;
+  }
+}
+
+.bank-reconnect-banner {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  margin: calc(var(--bank-page-padding-top) * -1)
+    calc(var(--bank-page-padding-inline) * -1)
+    calc(var(--spacing300) + var(--spacing200));
+  padding: var(--spacing150) calc(var(--bank-page-padding-inline) + var(--spacing100));
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(
+      ellipse 55% 140% at 0% 50%,
+      color-mix(in srgb, var(--colorsSemanticCaution500) 3%, transparent),
+      transparent 65%
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--colorsSemanticCaution500) 2.5%, var(--colorsUtilityYang100)) 0%,
+      color-mix(in srgb, var(--colorsSemanticCaution500) 2%, var(--colorsUtilityYang100)) 100%
+    );
+  color: var(--colorsUtilityYin090);
+}
+
+.bank-reconnect-banner__content {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing200) var(--spacing300);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.bank-reconnect-banner__message {
+  flex: 0 1 auto;
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-body-s);
+  line-height: var(--lineHeights400);
+  text-align: center;
+}
+
+.bank-reconnect-banner__action {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+@media (max-width: 720px) {
+  .bank-reconnect-banner__content {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .bank-reconnect-banner__message {
+    flex: 1 1 100%;
+    text-align: left;
   }
 }
 
@@ -1307,7 +1379,7 @@ button.bank-accounts-page__institution-logo {
 .bank-account-summary__figures {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: var(--spacing200);
   min-width: 0;
   max-width: var(--bank-summary-figures-width);
   padding-right: var(--spacing200);
@@ -1389,11 +1461,15 @@ button.bank-accounts-page__institution-logo {
 }
 
 .bank-account-summary__reconnect-warning {
-  display: grid;
-  gap: var(--spacing200);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing150) var(--spacing200);
   margin: 0;
-  padding: var(--spacing250) 0 0;
-  border: 0;
+  padding: var(--spacing200);
+  border: var(--borderWidth100) solid
+    color-mix(in srgb, var(--colorsSemanticCaution500) 18%, var(--colorsUtilityMajor075));
   border-radius: var(--borderRadius200);
   background: var(--colorsSemanticCaution025);
 }
@@ -1405,11 +1481,10 @@ button.bank-accounts-page__institution-logo {
 
 .bank-account-summary__reconnect-warning-title {
   margin: 0;
-  color: var(--colorsUtilityYin065);
+  color: var(--colorsUtilityYin090);
   font: var(--global-font-static-body-s);
   font-weight: var(--fontWeights500);
   line-height: var(--lineHeights300);
-  white-space: nowrap;
 }
 
 .bank-account-summary__reconnect-warning-detail {
@@ -1420,7 +1495,58 @@ button.bank-accounts-page__institution-logo {
 }
 
 .bank-account-summary__reconnect-warning [data-component="button"] {
-  justify-self: start;
+  flex-shrink: 0;
+}
+
+.bank-account-summary__copilot-banner {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.bank-account-summary__copilot-banner .bank-copilot-summary--embedded {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.bank-account-summary__copilot-banner .bank-copilot-summary__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: var(--spacing150);
+}
+
+.bank-account-summary__copilot-banner .bank-copilot-summary__message {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  gap: var(--spacing150);
+}
+
+.bank-account-summary__copilot-banner .bank-copilot-summary__copy {
+  width: 100%;
+}
+
+.bank-account-summary__copilot-banner
+  .bank-copilot-summary__action:not(.bank-copilot-summary__action--secondary) {
+  align-self: flex-start;
+  width: auto;
+  justify-content: flex-start;
 }
 
 .bank-account-summary__copilot-pod {
@@ -1557,6 +1683,10 @@ button.bank-accounts-page__institution-logo {
   padding: 0;
   border: 0;
   background: transparent;
+}
+
+.bank-copilot-summary--embedded .bank-copilot-summary__content {
+  justify-content: flex-start;
 }
 
 .bank-copilot-summary--compact .bank-copilot-summary__content,

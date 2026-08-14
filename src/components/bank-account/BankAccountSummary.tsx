@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { ResponsiveLine } from "@nivo/line";
 import baseTokens from "@sage/design-tokens/js/base/es6";
-import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { Option, Select } from "carbon-react/lib/components/select";
 import Typography from "carbon-react/lib/components/typography";
 import {
@@ -12,9 +11,9 @@ import {
   type BankActivityRangeId,
   type BankAccountDetail,
   type BankBalanceHistoryPoint,
-  type BankReconnectWarning,
 } from "../../data/bankAccountsData";
 import BankCopilotSummaryBanner from "./BankCopilotSummaryBanner";
+import BankReconnectWarning from "./BankReconnectWarning";
 
 /** PROTOTYPE: hidden while we explore balance-first summary — restore when Copilot pod returns. */
 const SHOW_COPILOT_SUMMARY_POD = false;
@@ -34,6 +33,14 @@ type BankAccountSummaryProps = {
    * layout — used by v3.
    */
   copilotRemainingCount?: number;
+  /** Posted count for the embedded Copilot banner when it sits in figures. */
+  copilotProcessedCount?: number;
+  /** Reconnect alert is shown in the page banner — hide the inline duplicate. */
+  reconnectWarningAtPageTop?: boolean;
+  /** When false, hides reconnect warnings in the summary figures. */
+  showReconnectWarning?: boolean;
+  /** Copilot banner sits in figures when reconnect uses the top strip. */
+  copilotBannerInFigures?: boolean;
 };
 
 function compactCurrency(value: number) {
@@ -189,47 +196,21 @@ function BalanceHistoryChart({
   );
 }
 
-/** Prominent but calm warning when a bank connection is nearing expiry. */
-function BankReconnectWarning({ warning }: { warning: BankReconnectWarning }) {
-  const dayLabel = warning.daysRemaining === 1
-    ? "1 day"
-    : `${warning.daysRemaining} days`;
-  const institutionLabel = warning.institutionName === "American Express"
-    ? "Amex"
-    : warning.institutionName;
-
-  return (
-    <div
-      className="bank-account-summary__reconnect-warning"
-      role="alert"
-      aria-live="polite"
-    >
-      <div className="bank-account-summary__reconnect-warning-copy">
-        <p className="bank-account-summary__reconnect-warning-title">
-          {institutionLabel} expires in {dayLabel}
-        </p>
-        <p className="bank-account-summary__reconnect-warning-detail">
-          Reconnect your account to keep new transactions syncing.
-        </p>
-      </div>
-      <ButtonNext
-        variantType="secondary"
-        size="small"
-        onClick={() => undefined}
-      >
-        Reconnect now
-      </ButtonNext>
-    </div>
-  );
-}
-
 /** V3 — compact balances and Copilot summary beside the performance chart. */
 function BankAccountSummaryWithCopilot({
   account,
   copilotRemainingCount,
+  copilotProcessedCount = 0,
+  reconnectWarningAtPageTop = false,
+  showReconnectWarning = true,
+  copilotBannerInFigures = false,
 }: {
   account: BankAccountDetail;
   copilotRemainingCount: number;
+  copilotProcessedCount?: number;
+  reconnectWarningAtPageTop?: boolean;
+  showReconnectWarning?: boolean;
+  copilotBannerInFigures?: boolean;
 }) {
   const [activityRange, setActivityRange] = useState<BankActivityRangeId>("7-days");
   const { transactionBalance } = summaryFigures(account);
@@ -275,8 +256,18 @@ function BankAccountSummaryWithCopilot({
             </dd>
           </div>
         </dl>
-        {reconnectWarning ? (
+        {reconnectWarning && showReconnectWarning && !reconnectWarningAtPageTop ? (
           <BankReconnectWarning warning={reconnectWarning} />
+        ) : null}
+        {copilotBannerInFigures ? (
+          <div className="bank-account-summary__copilot-banner">
+            <BankCopilotSummaryBanner
+              remainingCount={copilotRemainingCount}
+              processedCount={copilotProcessedCount}
+              embedded
+              hideIllustration
+            />
+          </div>
         ) : null}
         {SHOW_COPILOT_SUMMARY_POD && copilotPodContent ? (
           <section
@@ -341,9 +332,17 @@ function BankAccountSummaryWithCopilot({
 function BankAccountSummaryBalances({
   account,
   copilotRemainingCount,
+  copilotProcessedCount,
+  reconnectWarningAtPageTop,
+  showReconnectWarning,
+  copilotBannerInFigures,
 }: {
   account: BankAccountDetail;
   copilotRemainingCount?: number;
+  copilotProcessedCount?: number;
+  reconnectWarningAtPageTop?: boolean;
+  showReconnectWarning?: boolean;
+  copilotBannerInFigures?: boolean;
 }) {
   const { transactionBalance, sevenDayChange } = summaryFigures(account);
   const trendPositive = sevenDayChange >= 0;
@@ -354,6 +353,10 @@ function BankAccountSummaryBalances({
       <BankAccountSummaryWithCopilot
         account={account}
         copilotRemainingCount={copilotRemainingCount}
+        copilotProcessedCount={copilotProcessedCount}
+        reconnectWarningAtPageTop={reconnectWarningAtPageTop}
+        showReconnectWarning={showReconnectWarning}
+        copilotBannerInFigures={copilotBannerInFigures}
       />
     );
   }
@@ -395,12 +398,20 @@ export default function BankAccountSummary({
   account,
   variant = "default",
   copilotRemainingCount,
+  copilotProcessedCount,
+  reconnectWarningAtPageTop,
+  showReconnectWarning,
+  copilotBannerInFigures,
 }: BankAccountSummaryProps) {
   if (variant === "balances") {
     return (
       <BankAccountSummaryBalances
         account={account}
         copilotRemainingCount={copilotRemainingCount}
+        copilotProcessedCount={copilotProcessedCount}
+        reconnectWarningAtPageTop={reconnectWarningAtPageTop}
+        showReconnectWarning={showReconnectWarning}
+        copilotBannerInFigures={copilotBannerInFigures}
       />
     );
   }

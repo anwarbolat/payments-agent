@@ -42,6 +42,8 @@ type BankCopilotSummaryBannerProps = {
   actionLabel?: string;
   /** Uses Carbon's secondary action treatment instead of the compact text link. */
   secondaryAction?: boolean;
+  /** Hides the transaction illustration while keeping banner copy and action. */
+  hideIllustration?: boolean;
 };
 
 /**
@@ -56,6 +58,7 @@ export default function BankCopilotSummaryBanner({
   linkOnly = false,
   actionLabel = "Set Copilot control",
   secondaryAction = false,
+  hideIllustration = false,
 }: BankCopilotSummaryBannerProps) {
   // PROTOTYPE: dismiss is session-only — refresh brings the banner back.
   const [isDismissed, setIsDismissed] = useState(false);
@@ -70,7 +73,7 @@ export default function BankCopilotSummaryBanner({
 
   const processedLabel = processedCount.toLocaleString("en-GB");
   const remainingLabel = remainingCount.toLocaleString("en-GB");
-  const hideVisual = compact || linkOnly;
+  const hideVisual = compact || linkOnly || hideIllustration;
   const hideCopy = linkOnly;
 
   const walkThroughWithCopilot = () => {
@@ -116,6 +119,41 @@ export default function BankCopilotSummaryBanner({
     <>
       <aside className={className} aria-label="Copilot bank transactions summary">
       <div className="bank-copilot-summary__content">
+        <div className="bank-copilot-summary__message">
+          {!hideCopy ? (
+            <p className="bank-copilot-summary__copy">
+              {compact ? (
+                <>
+                  There {remainingCount === 1 ? "is" : "are"} {remainingLabel} left to process.
+                </>
+              ) : (
+                <>{COPILOT_AUTOMATION_LEVELS[automationLevel].bannerSummary}</>
+              )}
+            </p>
+          ) : null}
+          {secondaryAction ? (
+            <ButtonNext
+              className="bank-copilot-summary__action bank-copilot-summary__action--secondary"
+              size="medium"
+              variant="default"
+              variantType="secondary"
+              onClick={handleActionClick}
+            >
+              {actionLabel}
+              <ShellIcon icon={IconArrowRight} size={14} />
+            </ButtonNext>
+          ) : (
+            <button
+              type="button"
+              className="bank-copilot-summary__action"
+              onClick={handleActionClick}
+            >
+              {actionLabel}
+              <ShellIcon icon={IconArrowRight} size={14} />
+            </button>
+          )}
+        </div>
+
         {!hideVisual ? (
           <div
             className={[
@@ -164,41 +202,6 @@ export default function BankCopilotSummaryBanner({
             ) : null}
           </div>
         ) : null}
-
-        <div className="bank-copilot-summary__message">
-          {!hideCopy ? (
-            <p className="bank-copilot-summary__copy">
-              {compact ? (
-                <>
-                  There {remainingCount === 1 ? "is" : "are"} {remainingLabel} left to process.
-                </>
-              ) : (
-                <>{COPILOT_AUTOMATION_LEVELS[automationLevel].bannerSummary}</>
-              )}
-            </p>
-          ) : null}
-          {secondaryAction ? (
-            <ButtonNext
-              className="bank-copilot-summary__action bank-copilot-summary__action--secondary"
-              size="medium"
-              variant="default"
-              variantType="secondary"
-              onClick={handleActionClick}
-            >
-              {actionLabel}
-              <ShellIcon icon={IconArrowRight} size={14} />
-            </ButtonNext>
-          ) : (
-            <button
-              type="button"
-              className="bank-copilot-summary__action"
-              onClick={handleActionClick}
-            >
-              {actionLabel}
-              <ShellIcon icon={IconArrowRight} size={14} />
-            </button>
-          )}
-        </div>
       </div>
       {!embedded ? (
         <button

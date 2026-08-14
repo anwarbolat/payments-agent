@@ -13,6 +13,8 @@ import {
   IconArrowsExchange,
   IconBuildingBank,
   IconDots,
+  IconEye,
+  IconEyeOff,
   IconFileImport,
   IconRefresh,
   type Icon as TablerIcon,
@@ -26,9 +28,10 @@ import {
   type BankAccountTabId,
   type BankAccountDetail,
   type BankTransactionVatRate,
+  getAccountReconnectWarning,
 } from "../../data/bankAccountsData";
 import BankAccountSummary from "../../components/bank-account/BankAccountSummary";
-import BankCopilotSummaryBanner from "../../components/bank-account/BankCopilotSummaryBanner";
+import BankReconnectWarning from "../../components/bank-account/BankReconnectWarning";
 import BankInstitutionLogo from "../../components/bank-account/BankInstitutionLogo";
 import BankTransactionTable from "../../components/bank-account/BankTransactionTable";
 import BankTransactionToolbar from "../../components/bank-account/BankTransactionToolbar";
@@ -39,6 +42,7 @@ import BulkActionsBar, {
 } from "../../components/bulk-actions/BulkActionsBar";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import { useBankTransactions } from "../../context/BankTransactionsContext";
+import { useReconnectMessageVisibility } from "../../hooks/useReconnectMessageVisibility";
 import { createEmptyBankTransactionFilters } from "../../utils/bankTransactionFilters";
 import "./bank-accounts.css";
 
@@ -91,6 +95,7 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
     undoTransaction,
     updateTransactions,
   } = useBankTransactions();
+  const { showReconnectMessage, toggleReconnectMessage } = useReconnectMessageVisibility();
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState(
     () => createEmptyBankTransactionFilters(),
@@ -107,6 +112,11 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
     visibleTransactionIds: [] as string[],
   });
   const [bulkActionFeedback, setBulkActionFeedback] = useState<string | null>(null);
+
+  const handleToggleReconnectMessage = useCallback(() => {
+    toggleReconnectMessage();
+    setIsHeaderActionsOpen(false);
+  }, [toggleReconnectMessage]);
 
   const transactions = useMemo(() => {
     if (!account) return [];
@@ -310,13 +320,18 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
     updateTransactions,
   ]);
 
+  const reconnectWarning = currentAccount
+    ? getAccountReconnectWarning(currentAccount)
+    : undefined;
+  const showReconnectBanner = Boolean(reconnectWarning && showReconnectMessage);
+  const showCopilotBannerInFigures = Boolean(
+    currentAccount && pendingTransactionCount > 0,
+  );
+
   return (
     <div className="bank-accounts-page bank-accounts-page--v1" aria-label={title}>
-      {currentAccount && pendingTransactionCount > 0 ? (
-        <BankCopilotSummaryBanner
-          remainingCount={pendingTransactionCount}
-          processedCount={postedTransactionCount}
-        />
+      {showReconnectBanner ? (
+        <BankReconnectWarning warning={reconnectWarning!} variant="banner" />
       ) : null}
 
       <header className="bank-accounts-page__header">
@@ -379,6 +394,16 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
               >
                 {bankActionLabel(IconBuildingBank, "Manage accounts")}
               </ActionPopoverItem>
+              {reconnectWarning ? (
+                <ActionPopoverItem onClick={handleToggleReconnectMessage}>
+                  {bankActionLabel(
+                    showReconnectMessage ? IconEyeOff : IconEye,
+                    showReconnectMessage
+                      ? "Hide reconnect message"
+                      : "Show reconnect message",
+                  )}
+                </ActionPopoverItem>
+              ) : null}
               <ActionPopoverDivider />
               <ActionPopoverItem onClick={() => undefined}>
                 {bankActionLabel(IconArrowDownLeft, "New money in")}
@@ -403,6 +428,10 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
           account={currentAccount}
           variant="balances"
           copilotRemainingCount={pendingTransactionCount}
+          copilotProcessedCount={postedTransactionCount}
+          reconnectWarningAtPageTop={showReconnectBanner}
+          showReconnectWarning={showReconnectMessage}
+          copilotBannerInFigures={showCopilotBannerInFigures}
         />
       ) : null}
 
