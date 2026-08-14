@@ -3,7 +3,6 @@ import {
   IconActivity,
   IconAddressBook,
   IconBell,
-  IconBook,
   IconBuilding,
   IconBuildingBank,
   IconBuildingStore,
@@ -322,12 +321,6 @@ export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
         label: "Categories",
         path: "/settings/categories",
         icon: IconTag,
-      },
-      {
-        id: "chart-of-accounts",
-        label: "Chart of accounts",
-        path: "/settings/chart-of-accounts",
-        icon: IconBook,
       },
       {
         id: "invoicing",
