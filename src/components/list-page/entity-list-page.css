@@ -1,0 +1,68 @@
+/* Shared Invoices-style page frame for Customers, Expenses, Suppliers, and Employees. */
+
+.entity-list-page {
+  min-width: 0;
+  color: var(--colorsUtilityYin090);
+}
+
+.entity-list-page__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing300);
+  margin-bottom: var(--spacing600);
+}
+
+.entity-list-page__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing025);
+  min-width: 0;
+}
+
+.entity-list-page__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing200);
+  flex-shrink: 0;
+}
+
+.entity-list-page__menu-host {
+  display: inline-flex;
+  align-items: center;
+}
+
+.entity-list-page__title {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-heading-l);
+  letter-spacing: normal;
+}
+
+.entity-list-page__controls,
+.entity-list-page__table-block {
+  width: 100%;
+  min-width: 0;
+}
+
+.entity-list-page__table-block {
+  min-height: calc(var(--spacing800) * 4);
+}
+
+.entity-list-page__table-block [data-component="flat-table"] {
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .entity-list-page__header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .entity-list-page__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

@@ -6,7 +6,14 @@ import {
 } from "carbon-react/lib/components/action-popover";
 import Portrait from "carbon-react/lib/components/portrait";
 import Tooltip from "carbon-react/lib/components/tooltip";
-import { IconBuildingBank, IconDots, IconPlug, IconRss, type Icon as TablerIcon } from "@tabler/icons-react";
+import {
+  IconAdjustmentsHorizontal,
+  IconBuildingBank,
+  IconDots,
+  IconPlug,
+  IconRss,
+  type Icon as TablerIcon,
+} from "@tabler/icons-react";
 import {
   getAgentHubFeedConnectors,
   type AgentHubFeedConnector,
@@ -160,6 +167,11 @@ export function AgentHubFeedAccess() {
           {/* PROTOTYPE: manage connections opens Connections; other actions are placeholders */}
           <ActionPopoverItem onClick={() => openConnections()}>
             {menuItemLabel(IconPlug, "Manage connections")}
+          </ActionPopoverItem>
+          <ActionPopoverItem
+            onClick={() => navigate(`${PRODUCT_SHELL_ROUTES.connections}#copilot-control`)}
+          >
+            {menuItemLabel(IconAdjustmentsHorizontal, "Set Copilot Control")}
           </ActionPopoverItem>
           <ActionPopoverItem onClick={() => undefined}>
             {menuItemLabel(IconRss, "Manage feed")}

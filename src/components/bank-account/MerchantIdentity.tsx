@@ -43,7 +43,11 @@ export default function MerchantIdentity({
 
   return (
     <div className="bank-merchant">
-      <span className="bank-merchant__logo" aria-hidden="true">
+      <span
+        className="bank-merchant__logo"
+        data-logo-domain={transaction.merchantDomain}
+        aria-hidden="true"
+      >
         {showLogo ? (
           <img
             src={logoUrl!}

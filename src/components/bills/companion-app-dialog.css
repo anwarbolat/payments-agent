@@ -1,0 +1,104 @@
+.companion-app-dialog {
+  display: grid;
+  gap: var(--spacing300);
+}
+
+.companion-app-dialog__scan {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing300);
+  padding: var(--spacing250);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityMajor010);
+}
+
+.companion-app-dialog__qr {
+  display: grid;
+  flex: 0 0 auto;
+  width: calc(var(--spacing800) * 2);
+  height: calc(var(--spacing800) * 2);
+  place-items: center;
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityYang100);
+  color: var(--colorsUtilityYin100);
+}
+
+.companion-app-dialog__qr svg {
+  width: calc(var(--spacing800) + var(--spacing400));
+  height: calc(var(--spacing800) + var(--spacing400));
+}
+
+.companion-app-dialog__scan-copy,
+.companion-app-dialog__form-copy {
+  display: grid;
+  gap: var(--spacing050);
+}
+
+.companion-app-dialog h3,
+.companion-app-dialog p {
+  margin: 0;
+}
+
+.companion-app-dialog h3 {
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-comp-medium-m);
+}
+
+.companion-app-dialog p {
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+}
+
+.companion-app-dialog__divider {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing150);
+  color: var(--colorsUtilityYin055);
+  font: var(--global-font-static-comp-regular-s);
+  text-transform: uppercase;
+}
+
+.companion-app-dialog__divider::before,
+.companion-app-dialog__divider::after {
+  flex: 1;
+  height: var(--borderWidth100);
+  background: var(--colorsUtilityMajor075);
+  content: "";
+}
+
+.companion-app-dialog__form {
+  display: grid;
+  gap: var(--spacing200);
+}
+
+.companion-app-dialog__send-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--spacing150);
+}
+
+.companion-app-dialog__mobile-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.companion-app-dialog__success {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing100);
+  color: var(--colorsSemanticPositive600);
+}
+
+@media (max-width: 640px) {
+  .companion-app-dialog__scan,
+  .companion-app-dialog__send-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .companion-app-dialog__qr {
+    align-self: center;
+  }
+}

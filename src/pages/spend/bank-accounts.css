@@ -825,10 +825,14 @@ button.bank-accounts-page__institution-logo {
 }
 
 .bank-copilot-automation-slider--plain .bank-copilot-automation-slider__track-area {
-  padding-top: var(--spacing250);
+  display: flex;
+  align-items: center;
+  min-height: var(--spacing600);
+  padding-block: var(--spacing100);
 }
 
 .bank-copilot-automation-slider--plain .bank-copilot-automation-slider__track {
+  width: 100%;
   height: var(--automation-track-height);
 }
 
@@ -968,6 +972,11 @@ button.bank-accounts-page__institution-logo {
   margin: 0;
   opacity: 0;
   cursor: pointer;
+  touch-action: pan-y;
+}
+
+.bank-copilot-automation-slider__input:active {
+  cursor: grabbing;
 }
 
 .bank-copilot-automation-slider__track-area:focus-within .bank-copilot-automation-slider__thumb {
@@ -979,14 +988,14 @@ button.bank-accounts-page__institution-logo {
 
 .bank-copilot-automation-slider__input::-webkit-slider-thumb {
   appearance: none;
-  width: var(--spacing300);
-  height: var(--spacing300);
+  width: var(--spacing600);
+  height: var(--spacing600);
   cursor: grab;
 }
 
 .bank-copilot-automation-slider__input::-moz-range-thumb {
-  width: var(--spacing300);
-  height: var(--spacing300);
+  width: var(--spacing600);
+  height: var(--spacing600);
   border: none;
   background: transparent;
   cursor: grab;
@@ -3701,6 +3710,15 @@ html:has(.bank-match-workspace) body {
   border-radius: inherit;
   object-fit: contain;
   object-position: center;
+}
+
+.bank-merchant__logo[data-logo-domain="ee.co.uk"] img {
+  object-fit: cover;
+}
+
+.bank-merchant__logo[data-logo-domain="lidl.co.uk"] img {
+  object-fit: cover;
+  transform: scale(1.5);
 }
 
 .bank-merchant__details {

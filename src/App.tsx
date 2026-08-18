@@ -28,7 +28,6 @@ const ExamplePage4 = lazy(() => import("./pages/ExamplePage4"));
 const ExamplePage5 = lazy(() => import("./pages/ExamplePage5"));
 const ChatDrivenActionsPage = lazy(() => import("./pages/chat-driven-actions/ChatDrivenActionsPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
-const VendorsPage = lazy(() => import("./pages/spend/VendorsPage"));
 const SpendPlaceholderPage = lazy(() => import("./pages/spend/SpendPlaceholderPage"));
 const TaxCompliancePage = lazy(() => import("./pages/spend/TaxCompliancePage"));
 const TaxCompliancePlaceholderPage = lazy(
@@ -43,6 +42,10 @@ const HomePage = lazy(() => import("./pages/spend/home/HomePage"));
 import BusinessFeed from "./pages/spend/BusinessFeed";
 const BillsPage = lazy(() => import("./pages/spend/BillsPage"));
 const InvoicesPage = lazy(() => import("./pages/spend/InvoicesPage"));
+const CustomersPage = lazy(() => import("./pages/spend/CustomersPage"));
+const ExpensesPage = lazy(() => import("./pages/spend/ExpensesPage"));
+const SuppliersPage = lazy(() => import("./pages/spend/SuppliersPage"));
+const EmployeesPage = lazy(() => import("./pages/spend/EmployeesPage"));
 const InvoiceDetailPage = lazy(() => import("./pages/spend/InvoiceDetailPage"));
 const BankAccountPage = lazy(() => import("./pages/spend/BankAccountPage"));
 const BankAccountsPage = lazy(() => import("./pages/spend/BankAccountsPage"));
@@ -235,7 +238,7 @@ export default function App() {
               path="customers"
               element={
                 <LazyPage>
-                  <SpendPlaceholderPage />
+                  <CustomersPage />
                 </LazyPage>
               }
             />
@@ -259,7 +262,7 @@ export default function App() {
               path="expenses"
               element={
                 <LazyPage>
-                  <SpendPlaceholderPage />
+                  <ExpensesPage />
                 </LazyPage>
               }
             />
@@ -275,7 +278,7 @@ export default function App() {
               path="suppliers"
               element={
                 <LazyPage>
-                  <VendorsPage />
+                  <SuppliersPage />
                 </LazyPage>
               }
             />
@@ -283,7 +286,7 @@ export default function App() {
               path="employees"
               element={
                 <LazyPage>
-                  <SpendPlaceholderPage />
+                  <EmployeesPage />
                 </LazyPage>
               }
             />

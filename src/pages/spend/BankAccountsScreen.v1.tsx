@@ -11,6 +11,7 @@ import {
   IconArrowDownLeft,
   IconArrowUpRight,
   IconArrowsExchange,
+  IconAdjustmentsHorizontal,
   IconDots,
   IconEye,
   IconEyeOff,
@@ -411,6 +412,14 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
                 {bankActionLabel(IconFileImport, "Import bank statement")}
               </ActionPopoverItem>
               <ActionPopoverDivider />
+              <ActionPopoverItem
+                onClick={() => {
+                  setIsHeaderActionsOpen(false);
+                  navigate(`${PRODUCT_SHELL_ROUTES.connections}#copilot-control`);
+                }}
+              >
+                {bankActionLabel(IconAdjustmentsHorizontal, "Set Copilot Control")}
+              </ActionPopoverItem>
               <ActionPopoverItem
                 onClick={() => {
                   setIsHeaderActionsOpen(false);

@@ -12,13 +12,15 @@ export default function SettingsPage() {
   const title = getPageTitle(pathname);
 
   return (
-    <div className="product-shell-page settings-page">
-      <Typography variant="h1" as="h1" mb={1}>
-        {title}
-      </Typography>
-      <Typography variant="p" as="p" color="var(--product-shell-ink-muted)" m={0}>
-        Placeholder content for the {title} settings. Use this shell to prototype the panel layout.
-      </Typography>
+    <div className="product-shell-page settings-page settings-page--placeholder">
+      <div className="settings-page__placeholder-content">
+        <Typography variant="h1" as="h1" mb={1}>
+          {title}
+        </Typography>
+        <Typography variant="p" as="p" color="var(--product-shell-ink-muted)" m={0}>
+          Placeholder content for the {title} settings. Use this shell to prototype the panel layout.
+        </Typography>
+      </div>
     </div>
   );
 }

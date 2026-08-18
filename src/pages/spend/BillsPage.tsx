@@ -6,18 +6,22 @@ import {
 import Button from "carbon-react/lib/components/button";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import MultiActionButton from "carbon-react/lib/components/multi-action-button";
-import { TabPanel } from "carbon-react/lib/components/tabs/__next__";
+import { useNavigate } from "react-router-dom";
 import {
-  IconFileOff,
+  IconDeviceMobile,
   IconMail,
   IconTable,
   IconUpload,
 } from "@tabler/icons-react";
+import CompanionAppDialog from "../../components/bills/CompanionAppDialog";
+import BillsTablePanel from "../../components/bills/BillsTablePanel";
+import ListPageToolbar from "../../components/list-page/ListPageToolbar";
 import ShellIcon from "../../components/product-shell/ShellIcon";
-import ProductPageTabs from "../../components/product-tabs/ProductPageTabs";
+import SegmentedPageTabList from "../../components/product-tabs/SegmentedPageTabList";
 import {
   BILLS_ALT_METHODS,
-  BILLS_EMPTY_TAB_COPY,
+  BILLS_LIST_PAGE_SIZE,
+  BILLS_LIST_TAB_IDS,
   BILLS_PAGE,
   BILLS_TABS,
   type BillsTabId,
@@ -27,26 +31,32 @@ import "./bills.css";
 const ALT_ICONS = {
   email: IconMail,
   spreadsheet: IconTable,
-  /** Matches the reference “invoice with a strike” idea — bill without a document. */
-  manual: IconFileOff,
+  "mobile-app": IconDeviceMobile,
 } as const;
+
+type BillsActionId = (typeof BILLS_ALT_METHODS)[number]["actionId"] | "new-manual";
 
 const SAMPLE_INVOICE_NAME = "Sample invoice — Northern Supplies Ltd.pdf";
 
 /**
- * Bills overview — empty / first-run state.
- * Layout follows a first-run Bills empty state; colour and spacing use Sage tokens + Carbon.
+ * Bills workspace. Overview keeps the first-run upload experience while the
+ * remaining tabs expose searchable, paginated accounts-payable lists.
  */
 export default function BillsPage() {
+  const navigate = useNavigate();
   const fileInputId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dragDepthRef = useRef(0);
   const copyResetRef = useRef<number | null>(null);
 
   const [activeTab, setActiveTab] = useState<BillsTabId>("overview");
+  const [billSearchQuery, setBillSearchQuery] = useState("");
+  const [billPage, setBillPage] = useState(1);
+  const [billPageSize, setBillPageSize] = useState(BILLS_LIST_PAGE_SIZE);
   const [dragging, setDragging] = useState(false);
   const [uploadedName, setUploadedName] = useState<string | null>(null);
   const [emailCopied, setEmailCopied] = useState(false);
+  const [companionAppDialogOpen, setCompanionAppDialogOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
   useEffect(() => {
@@ -91,13 +101,17 @@ export default function BillsPage() {
   }, []);
 
   const onAltAction = useCallback(
-    (actionId: (typeof BILLS_ALT_METHODS)[number]["actionId"]) => {
+    (actionId: BillsActionId) => {
       if (actionId === "copy-email") {
         void copyEmail();
         return;
       }
       if (actionId === "upload-spreadsheet") {
         openFilePicker();
+        return;
+      }
+      if (actionId === "get-mobile-app") {
+        setCompanionAppDialogOpen(true);
         return;
       }
       // PROTOTYPE: manual bill creation would open a form drawer
@@ -109,6 +123,15 @@ export default function BillsPage() {
   const dropLabel = uploadedName
     ? `Selected ${uploadedName}. Click to choose a different file.`
     : BILLS_PAGE.upload.dropTitle;
+
+  const activeBillTabLabel =
+    BILLS_TABS.find((tab) => tab.id === activeTab)?.label ?? "Bills";
+
+  const handleTabChange = (nextTab: BillsTabId) => {
+    setActiveTab(nextTab);
+    setBillSearchQuery("");
+    setBillPage(1);
+  };
 
   return (
     <div className="bills-page" aria-label="Bills">
@@ -125,7 +148,9 @@ export default function BillsPage() {
           <span className="bills-page__menu-host">
             <ActionPopover aria-label="More bill actions">
               <ActionPopoverItem onClick={() => undefined}>Export bills</ActionPopoverItem>
-              <ActionPopoverItem onClick={() => undefined}>Bills settings</ActionPopoverItem>
+              <ActionPopoverItem onClick={() => navigate("/settings/bills-expenses")}>
+                Bills settings
+              </ActionPopoverItem>
             </ActionPopover>
           </span>
 
@@ -134,20 +159,45 @@ export default function BillsPage() {
           </ButtonNext>
 
           <MultiActionButton text={BILLS_PAGE.createLabel} buttonType="primary" size="medium">
-            <Button onClick={openFilePicker}>IconUpload invoice</Button>
+            <Button onClick={openFilePicker}>Upload invoice</Button>
             <Button onClick={() => onAltAction("new-manual")}>Create without invoice</Button>
             <Button onClick={openFilePicker}>Import from spreadsheet</Button>
           </MultiActionButton>
         </div>
       </header>
 
-      <ProductPageTabs
-        ariaLabel="Bills sections"
-        selectedTabId={activeTab}
-        tabs={BILLS_TABS}
-        onTabChange={setActiveTab}
-      >
-        <TabPanel id="bills-panel-overview" tabId="overview">
+      <div className="bills-page__tabs">
+        <div className="bills-page__tabs-bar">
+          <div className="bills-page__tabs-list">
+            <SegmentedPageTabList
+              ariaLabel="Bills sections"
+              selectedTabId={activeTab}
+              tabs={BILLS_TABS}
+              onTabChange={handleTabChange}
+            />
+          </div>
+
+          {activeTab !== "overview" ? (
+            <ListPageToolbar
+              searchQuery={billSearchQuery}
+              onSearchChange={(value) => {
+                setBillSearchQuery(value);
+                setBillPage(1);
+              }}
+              searchAriaLabel={`Search ${activeBillTabLabel.toLowerCase()} bills`}
+              filterAriaLabel={`Filter ${activeBillTabLabel.toLowerCase()} bills`}
+              settingsAriaLabel="Bill table settings"
+            />
+          ) : null}
+        </div>
+
+        <section
+          id="bills-panel-overview"
+          className="bills-page__tab-panel"
+          role="tabpanel"
+          aria-labelledby="bills-panel-overview-tab"
+          hidden={activeTab !== "overview"}
+        >
           <div className="bills-page__content">
             <section aria-labelledby="bills-upload-heading">
               <h2 id="bills-upload-heading" className="bills-page__section-title">
@@ -264,11 +314,9 @@ export default function BillsPage() {
                         iconType={
                           isCopy
                             ? "copy"
-                            : method.actionId === "new-manual"
-                              ? "plus"
-                              : method.actionId === "upload-spreadsheet"
-                                ? "upload"
-                                : undefined
+                            : method.actionId === "upload-spreadsheet"
+                              ? "upload"
+                              : undefined
                         }
                         iconPosition="before"
                         onClick={() => onAltAction(method.actionId)}
@@ -277,9 +325,7 @@ export default function BillsPage() {
                             ? emailCopied
                               ? "Email address copied"
                               : `Copy ${BILLS_PAGE.forwardEmail}`
-                            : method.actionId === "new-manual"
-                              ? "Create bill without an invoice"
-                              : method.action
+                            : method.action
                         }
                       >
                         {label}
@@ -290,27 +336,44 @@ export default function BillsPage() {
               </div>
             </section>
           </div>
-        </TabPanel>
+        </section>
 
-        {(Object.keys(BILLS_EMPTY_TAB_COPY) as Array<keyof typeof BILLS_EMPTY_TAB_COPY>).map(
-          (tabId) => {
-            const tab = BILLS_TABS.find((item) => item.id === tabId);
-            if (!tab) return null;
-            const copy = BILLS_EMPTY_TAB_COPY[tabId];
+        {BILLS_LIST_TAB_IDS.map((tabId) => {
+          const tab = BILLS_TABS.find((item) => item.id === tabId);
+          if (!tab) return null;
 
-            return (
-              <TabPanel key={tab.panelId} id={tab.panelId} tabId={tab.id}>
-                <div className="bills-page__content">
-                  <div className="bills-page__empty">
-                    <h2 className="bills-page__empty-title">{copy.title}</h2>
-                    <p className="bills-page__empty-body">{copy.body}</p>
-                  </div>
-                </div>
-              </TabPanel>
-            );
-          },
-        )}
-      </ProductPageTabs>
+          return (
+            <section
+              key={tab.panelId}
+              id={tab.panelId}
+              className="bills-page__tab-panel"
+              role="tabpanel"
+              aria-labelledby={`${tab.panelId}-tab`}
+              hidden={activeTab !== tab.id}
+            >
+              {activeTab === tabId ? (
+                <BillsTablePanel
+                  tabId={tabId}
+                  page={billPage}
+                  pageSize={billPageSize}
+                  searchQuery={billSearchQuery}
+                  onPageChange={setBillPage}
+                  onPageSizeChange={setBillPageSize}
+                />
+              ) : null}
+            </section>
+          );
+        })}
+      </div>
+
+      {companionAppDialogOpen ? (
+        <CompanionAppDialog
+          onCancel={() => setCompanionAppDialogOpen(false)}
+          onLinkSent={(mobileNumber) => {
+            setStatusMessage(`Download link sent to ${mobileNumber}.`);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

@@ -111,7 +111,7 @@ const AGENT_HUB_FEED_HMRC: AgentHubFeedConnector = {
   id: "hmrc",
   label: "HMRC",
   tooltip: "HMRC Connected",
-  src: "/connectors/hmrc.png",
+  src: "/connectors/hmrc.png?v=2026-08-18",
   category: "Making Tax Digital",
   detail: "VAT return filing",
 };

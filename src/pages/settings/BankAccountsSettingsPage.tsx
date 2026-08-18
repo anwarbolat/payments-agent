@@ -1,4 +1,5 @@
-import { useState, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
+import { useLocation } from "react-router-dom";
 import { IconPlugOff, IconPlus, IconRefresh, type Icon as TablerIcon } from "@tabler/icons-react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Dialog from "carbon-react/lib/components/dialog";
@@ -52,6 +53,7 @@ function AccountIconAction({
 
 /** Bookkeeping → Banking settings. */
 export default function BankAccountsSettingsPage() {
+  const { hash } = useLocation();
   const {
     copilotAutomationLevel,
     suggestCategoryEnabled,
@@ -65,6 +67,16 @@ export default function BankAccountsSettingsPage() {
 
   const isManualCopilot = copilotAutomationLevel === 0;
   const categoryChangeFeedbackActive = !isManualCopilot && categoryChangeFeedbackEnabled;
+
+  useEffect(() => {
+    if (hash !== "#copilot-control") return;
+    window.requestAnimationFrame(() => {
+      document.getElementById("copilot-control")?.scrollIntoView({
+        block: "start",
+        behavior: "smooth",
+      });
+    });
+  }, [hash]);
 
   return (
     <div className="product-shell-page settings-page bank-settings-page">
@@ -144,7 +156,11 @@ export default function BankAccountsSettingsPage() {
 
         </section>
 
-        <section className="bank-settings__section" aria-labelledby="bank-settings-copilot-heading">
+        <section
+          id="copilot-control"
+          className="bank-settings__section"
+          aria-labelledby="bank-settings-copilot-heading"
+        >
           <Typography id="bank-settings-copilot-heading" variant="h3" as="h2" mb={1}>
             Incoming transactions
           </Typography>

@@ -6,3 +6,10 @@
   flex-direction: column;
   align-items: center;
 }
+
+.settings-page__placeholder-content {
+  width: 100%;
+  max-width: var(--settings-page-content-max-width);
+  box-sizing: border-box;
+  text-align: left;
+}

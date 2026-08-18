@@ -6,21 +6,15 @@
   --bills-ease: cubic-bezier(0.25, 1, 0.5, 1);
 
   width: 100%;
-  max-width: none;
+  max-width: min(var(--product-shell-page-max-width), 100%);
   min-height: 0;
+  margin-inline: auto;
   box-sizing: border-box;
   overflow-x: clip;
   background: transparent;
   color: var(--colorsUtilityYin090);
-  padding-block: var(--product-shell-page-padding-block-start)
-    var(--product-shell-page-padding-block-end);
-  padding-inline: max(
-    var(--product-shell-page-padding-inline),
-    calc(
-      (100% - var(--product-shell-page-max-width)) / 2 +
-        var(--product-shell-page-padding-inline)
-    )
-  );
+  padding-block: var(--spacing500);
+  padding-inline: var(--spacing500);
 }
 
 .bills-page__header {
@@ -58,12 +52,47 @@
   align-items: center;
 }
 
-/* Keep overview / empty-state content from stretching on wide screens */
+.bills-page__tabs {
+  min-width: 0;
+}
+
+.bills-page__tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing300);
+  flex-wrap: wrap;
+}
+
+.bills-page__tabs-list {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.bills-page__tab-panel {
+  padding-top: var(--spacing200);
+}
+
+#bills-panel-overview {
+  padding-top: var(--spacing400);
+}
+
 .bills-page__content {
   width: 100%;
-  max-width: calc(var(--spacing800) * 12);
-  margin-inline: auto;
+  max-width: none;
+  margin-inline: 0;
   box-sizing: border-box;
+}
+
+.bills-table-panel {
+  width: 100%;
+  min-width: 0;
+  min-height: calc(var(--spacing800) * 4);
+}
+
+.bills-table-panel [data-component="flat-table"] {
+  width: 100%;
 }
 
 .bills-page__section-title {
@@ -257,7 +286,7 @@
 .bills-page__alt-icon {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   width: var(--spacing400);
   height: var(--spacing400);
   color: var(--colorsUtilityYin065);
@@ -313,6 +342,17 @@
 
   .bills-page__title {
     font-size: var(--fontSizes600);
+  }
+
+  .bills-page__tabs-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .bills-page__tabs-bar .list-page-toolbar {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
   }
 
   .bills-page__alt-grid {
