@@ -1677,6 +1677,10 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
   color: var(--colorsUtilityYin055);
 }
 
+.agent-hub-priority-pod__estimate[data-component="typography"] {
+  color: var(--colorsUtilityYin055) !important;
+}
+
 .agent-hub-priority-pod__footer [data-component="button"] {
   margin-inline-start: 0;
 }
