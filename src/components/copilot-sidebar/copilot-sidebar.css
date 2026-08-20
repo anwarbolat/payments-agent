@@ -3276,3 +3276,281 @@ body.sage-copilot-canvas-resizing * {
   font: var(--global-font-static-comp-regular-s);
   font-variant-numeric: tabular-nums;
 }
+
+/* Focused VAT priority journey: action review and scheme-comparison canvases. */
+.sage-copilot-vat-actions-canvas__body > .sage-copilot-vat-actions,
+.sage-copilot-vat-actions-canvas__body > .sage-copilot-vat-scheme-comparison {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.sage-copilot-vat-actions {
+  --sage-copilot-vat-actions-border: var(--colorsUtilityMajor100, #ccd6db);
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-layout-s, 32px);
+  padding: var(--global-space-layout-s, 32px);
+  color: var(--colorsUtilityYin090, #1a1a1a);
+}
+
+.sage-copilot-vat-actions__muted,
+.sage-copilot-vat-scheme-comparison__muted {
+  color: var(--colorsUtilityYin065, #5e6a70);
+}
+
+.sage-copilot-vat-actions__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--global-space-layout-s, 32px);
+  align-items: start;
+}
+
+.sage-copilot-vat-actions__hero-main,
+.sage-copilot-vat-actions__amount-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-xs, 4px);
+}
+
+.sage-copilot-vat-actions__amount-block {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.sage-copilot-vat-actions__cards,
+.sage-copilot-vat-actions__reverse-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--global-space-comp-l, 16px);
+}
+
+.sage-copilot-vat-actions__card,
+.sage-copilot-vat-actions__summary-card {
+  min-width: 0;
+  padding: var(--global-space-layout-xs, 24px);
+  border: var(--borderWidth100, 1px) solid var(--sage-copilot-vat-actions-border);
+  border-radius: var(--global-radius-container-m, 8px);
+  background: var(--container-standard-bg-default, #fff);
+  box-sizing: border-box;
+}
+
+.sage-copilot-vat-actions__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-l, 16px);
+}
+
+.sage-copilot-vat-actions__treatment-select {
+  position: relative;
+  width: 100%;
+}
+
+.sage-copilot-vat-actions__treatment-select > [data-component="simple-select"] {
+  width: 100%;
+}
+
+.sage-copilot-vat-actions__treatment-suggestion {
+  position: absolute;
+  top: 34px;
+  left: var(--global-space-comp-m, 12px);
+  z-index: 2;
+  display: inline-flex;
+  color: var(--colorsActionMajor500);
+  pointer-events: none;
+}
+
+.sage-copilot-vat-actions__treatment-select--suggested [data-element="select-text"] {
+  padding-left: 38px;
+}
+
+.sage-copilot-vat-actions__totals,
+.sage-copilot-vat-actions__evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+}
+
+.sage-copilot-vat-actions__totals > div,
+.sage-copilot-vat-actions__evidence > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--global-space-comp-l, 16px);
+  padding-block: var(--global-space-comp-m, 12px);
+  border-bottom: var(--borderWidth100, 1px) solid var(--sage-copilot-vat-actions-border);
+}
+
+.sage-copilot-vat-actions__totals dt,
+.sage-copilot-vat-actions__totals dd,
+.sage-copilot-vat-actions__evidence dt,
+.sage-copilot-vat-actions__evidence dd {
+  margin: 0;
+}
+
+.sage-copilot-vat-actions__totals dd,
+.sage-copilot-vat-actions__evidence dd {
+  font-weight: var(--fontWeights500, 500);
+  text-align: right;
+}
+
+.sage-copilot-vat-actions__table-scroll,
+.sage-copilot-vat-scheme-comparison__table-wrap {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.sage-copilot-vat-actions__reverse-table {
+  width: 100%;
+  min-width: 680px;
+  border: var(--borderWidth100, 1px) solid var(--sage-copilot-vat-actions-border);
+  border-spacing: 0;
+  border-collapse: separate;
+}
+
+.sage-copilot-vat-actions__reverse-table th,
+.sage-copilot-vat-actions__reverse-table td {
+  padding: var(--global-space-comp-m, 12px) var(--global-space-comp-l, 16px);
+  border-bottom: var(--borderWidth100, 1px) solid var(--sage-copilot-vat-actions-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.sage-copilot-vat-actions__reverse-table thead th {
+  background: var(--colorsUtilityMajor025, #f2f5f6);
+}
+
+.sage-copilot-vat-actions__reverse-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.sage-copilot-vat-actions__reverse-table .sage-copilot-vat-actions__numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sage-copilot-vat-actions__reverse-action-control,
+.sage-copilot-vat-actions__summary-card,
+.sage-copilot-vat-scheme-comparison__summary-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--global-space-comp-m, 12px);
+}
+
+.sage-copilot-vat-actions__reverse-action-fixed {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+}
+
+.sage-copilot-vat-actions__summary-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--colorsActionMajor500);
+}
+
+.sage-copilot-vat-actions__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sage-copilot-vat-scheme-comparison {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-layout-xs, 24px);
+  padding: var(--global-space-layout-s, 32px);
+}
+
+.sage-copilot-vat-scheme-comparison__hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--global-space-layout-s, 32px);
+}
+
+.sage-copilot-vat-scheme-comparison__hero > :first-child {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-s, 8px);
+  max-width: 620px;
+}
+
+.sage-copilot-vat-scheme-comparison__saving {
+  flex: 0 0 220px;
+  padding: var(--global-space-comp-l, 16px);
+  border-radius: var(--global-radius-container-m, 8px);
+  background: var(--colorsUtilityMajor025, #f2f5f6);
+}
+
+.sage-copilot-vat-scheme-comparison__saving [data-component="typography"]:nth-child(2) {
+  color: var(--colorsSemanticPositive600, #008200);
+}
+
+.sage-copilot-vat-scheme-comparison__table-wrap {
+  margin-top: var(--global-space-comp-l, 16px);
+}
+
+.sage-copilot-vat-scheme-comparison__table-wrap [data-component="flat-table"] {
+  min-width: 680px;
+}
+
+.sage-copilot-vat-scheme-comparison__table-wrap [data-component="flat-table-header"] > span {
+  display: block;
+  margin-top: var(--global-space-comp-xs, 4px);
+  font-weight: var(--fontWeights400, 400);
+}
+
+.sage-copilot-vat-scheme-comparison__recommended-label,
+.sage-copilot-vat-scheme-comparison__recommended-value {
+  color: var(--colorsSemanticPositive600, #008200);
+  font-weight: var(--fontWeights500, 500);
+}
+
+.sage-copilot-vat-scheme-comparison__summary-note {
+  margin-top: var(--global-space-comp-l, 16px);
+  padding: var(--global-space-comp-m, 12px);
+  border-radius: var(--global-radius-container-s, 4px);
+  background: var(--colorsUtilityMajor025, #f2f5f6);
+}
+
+.sage-copilot-vat-scheme-comparison__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-s, 8px);
+}
+
+@container invoice-canvas (max-width: 640px) {
+  .sage-copilot-vat-actions,
+  .sage-copilot-vat-scheme-comparison {
+    padding: var(--global-space-comp-l, 16px);
+  }
+
+  .sage-copilot-vat-actions__hero,
+  .sage-copilot-vat-actions__cards,
+  .sage-copilot-vat-actions__reverse-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sage-copilot-vat-actions__amount-block {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .sage-copilot-vat-scheme-comparison__hero {
+    flex-direction: column;
+  }
+
+  .sage-copilot-vat-scheme-comparison__saving {
+    width: 100%;
+    flex-basis: auto;
+    box-sizing: border-box;
+  }
+}

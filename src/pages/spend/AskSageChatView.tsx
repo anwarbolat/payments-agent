@@ -76,7 +76,11 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
   const showVatReturnCanvas =
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
-    !!dataMessage?.vatReturn;
+    !!(
+      dataMessage?.vatReturn ||
+      dataMessage?.outstandingVatActions ||
+      dataMessage?.schemeComparison
+    );
 
   const showBusinessHealthCanvas =
     chat.openCanvasIndex !== null &&
@@ -237,6 +241,7 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
                 : "drawer"}
               onFileSelect={chat.handleComposerFileSelect}
               chatColumnWidthPx={chat.chatColumnWidthPx}
+              selectedVatTreatment={chat.selectedVatTreatment}
               showWelcome={!useHomepageComposer}
               showWelcomeSuggestions={!useHomepageComposer}
               footerComposer={useHomepageComposer ? (
@@ -314,6 +319,8 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
               }}
               chatColumnWidthPx={chat.chatColumnWidthPx}
               onChatColumnWidthChange={chat.setChatColumnWidthPx}
+              selectedVatTreatment={chat.selectedVatTreatment}
+              onVatTreatmentChange={chat.setSelectedVatTreatment}
             />
           </Suspense>
         ) : null}

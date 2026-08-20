@@ -6,6 +6,8 @@ import { CanvasResizeHandle } from "./CanvasResizeHandle";
 import { CanvasPanelHeader } from "./CanvasPanelHeader";
 import { CanvasMobileBack } from "./CanvasMobileBack";
 import { CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX } from "./constants";
+import { OutstandingVatActionsCanvasContent } from "./OutstandingVatActionsCanvasContent";
+import { VatSchemeComparisonCanvasContent } from "./VatSchemeComparisonCanvasContent";
 
 type CopilotVatReturnCanvasProps = {
   message: CopilotMessage;
@@ -19,6 +21,8 @@ type CopilotVatReturnCanvasProps = {
   onHide: () => void;
   chatColumnWidthPx?: number;
   onChatColumnWidthChange?: (widthPx: number) => void;
+  selectedVatTreatment?: string;
+  onVatTreatmentChange?: (value: string) => void;
 };
 
 /**
@@ -37,9 +41,13 @@ export function CopilotVatReturnCanvas({
   onHide,
   chatColumnWidthPx = CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX,
   onChatColumnWidthChange,
+  selectedVatTreatment = "",
+  onVatTreatmentChange = () => undefined,
 }: CopilotVatReturnCanvasProps) {
   const vatReturn = message.vatReturn;
-  if (!vatReturn) {
+  const outstandingVatActions = message.outstandingVatActions;
+  const schemeComparison = message.schemeComparison;
+  if (!vatReturn && !outstandingVatActions && !schemeComparison) {
     return null;
   }
 
@@ -75,12 +83,28 @@ export function CopilotVatReturnCanvas({
               onExpand={onExpand}
               onHide={onHide}
               showDownload
-              downloadLabel="Download VAT return"
+              downloadLabel={
+                schemeComparison
+                  ? "Download VAT scheme comparison"
+                  : outstandingVatActions
+                    ? "Download VAT action details"
+                    : "Download VAT return"
+              }
               onDownload={handleDownload}
             />
 
-            <div className="sage-copilot-invoice-canvas__body sage-copilot-invoice-canvas__body--full-bleed">
-              <article
+            <div className="sage-copilot-invoice-canvas__body sage-copilot-invoice-canvas__body--full-bleed sage-copilot-vat-actions-canvas__body">
+              {outstandingVatActions ? (
+                <OutstandingVatActionsCanvasContent
+                  action={outstandingVatActions}
+                  selectedVatTreatment={selectedVatTreatment}
+                  onVatTreatmentChange={onVatTreatmentChange}
+                  vatTreatmentSuggestion={message.suggestedVatTreatment}
+                />
+              ) : schemeComparison ? (
+                <VatSchemeComparisonCanvasContent comparison={schemeComparison} />
+              ) : vatReturn ? (
+                <article
                 className="sage-copilot-invoice-document sage-copilot-vat-return"
                 aria-label={`VAT return for ${vatReturn.periodLabelLong}`}
               >
@@ -210,7 +234,8 @@ export function CopilotVatReturnCanvas({
                     </Typography>
                   </section>
                 </footer>
-              </article>
+                </article>
+              ) : null}
             </div>
           </>
         )}

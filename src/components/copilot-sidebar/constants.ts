@@ -103,6 +103,39 @@ export const REVIEW_VAT_RETURN_LABEL = "Review VAT return";
 /** Canvas / chat action after the VAT return is open for review */
 export const SUBMIT_VAT_LABEL = "Submit VAT";
 
+/** Focused VAT priority workflow actions. */
+export const ASK_SAM_VAT_ACTION_LABEL = "Ask Sam";
+export const LOG_AS_NEW_INCOME_VAT_ACTION_LABEL = "Log as new income";
+export const NOT_BUSINESS_RELATED_VAT_ACTION_LABEL = "It's not business related";
+export const APPLY_REVERSE_CHARGE_CHANGES_LABEL = "Apply changes";
+export const ASK_ACCOUNTANT_REVERSE_CHARGE_LABEL = "Ask accountant";
+export const OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS = [
+  ASK_SAM_VAT_ACTION_LABEL,
+  LOG_AS_NEW_INCOME_VAT_ACTION_LABEL,
+  NOT_BUSINESS_RELATED_VAT_ACTION_LABEL,
+] as const;
+export const SAM_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS = [
+  LOG_AS_NEW_INCOME_VAT_ACTION_LABEL,
+  NOT_BUSINESS_RELATED_VAT_ACTION_LABEL,
+] as const;
+export const REVERSE_CHARGE_VAT_ACTION_FOLLOW_UP_ACTIONS = [
+  APPLY_REVERSE_CHARGE_CHANGES_LABEL,
+  ASK_ACCOUNTANT_REVERSE_CHARGE_LABEL,
+] as const;
+export const ACCOUNTANT_REPLY_REVERSE_CHARGE_FOLLOW_UP_ACTIONS = [
+  APPLY_REVERSE_CHARGE_CHANGES_LABEL,
+] as const;
+
+export const ACCEPT_RECOMMENDED_VAT_SCHEME_LABEL = "Accept recommended scheme";
+export const ASK_ACCOUNTANT_VAT_SCHEME_LABEL = "Ask my accountant";
+export const REVIEW_VAT_SCHEME_CHANGE_LABEL = "Review scheme change";
+export const KEEP_CURRENT_SCHEME_AND_FLAG_LABEL =
+  "Keep current scheme and flag next return";
+export const VAT_SCHEME_COMPARISON_FOLLOW_UP_ACTIONS = [
+  ACCEPT_RECOMMENDED_VAT_SCHEME_LABEL,
+  ASK_ACCOUNTANT_VAT_SCHEME_LABEL,
+] as const;
+
 /** VAT registration threshold advisory (Business feed + seeded chat) */
 export const VAT_REGISTRATION_THRESHOLD_TITLE =
   "VAT registration threshold on track for November";

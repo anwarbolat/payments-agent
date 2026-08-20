@@ -7,6 +7,7 @@ import { KeyboardShortcutsProvider } from "../../context/KeyboardShortcutsContex
 import ProductKeyboardShortcutHandler from "./ProductKeyboardShortcutHandler";
 import ProductHeader from "./ProductHeader";
 import ProductSidebar from "./ProductSidebar";
+import ProductShellCopilotWorkspace from "./ProductShellCopilotWorkspace";
 import "./product-shell.css";
 
 const MOBILE_NAV_QUERY = "(max-width: 900px)";
@@ -98,7 +99,7 @@ export default function ProductShellLayout() {
     .join(" ");
 
   return (
-    <AskSageCopilotProvider active={isBusinessFeed}>
+    <AskSageCopilotProvider active>
       <KeyboardShortcutsProvider>
       <ProductKeyboardShortcutHandler />
       <div className={shellClassName} data-theme={colorScheme}>
@@ -127,16 +128,21 @@ export default function ProductShellLayout() {
             className={`product-shell__main${isBusinessFeed ? " product-shell__main--ask-sage" : ""}`}
           >
             <div className="product-shell__panel">
-              <Outlet
-                context={{
-                  isMobileNav,
-                  navOpen,
-                  navId,
-                  onToggleNav: toggleNav,
-                  focusMode,
-                  onToggleFocus: toggleFocus,
-                }}
-              />
+              <div className="product-shell__route-layer">
+                <div className="product-shell__route-content">
+                  <Outlet
+                    context={{
+                      isMobileNav,
+                      navOpen,
+                      navId,
+                      onToggleNav: toggleNav,
+                      focusMode,
+                      onToggleFocus: toggleFocus,
+                    }}
+                  />
+                </div>
+                <ProductShellCopilotWorkspace />
+              </div>
             </div>
           </main>
         </div>

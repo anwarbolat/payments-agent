@@ -12,6 +12,10 @@ import { downloadVatPaymentsCsv } from "../../utils/downloadVatPaymentsCsv";
 import VatPageV3 from "./VatPage.v3";
 import VatReturnHeader from "./VatReturnHeader";
 import VatSummaryCards from "./VatSummaryCards";
+import VatAttentionCard from "./VatAttentionCard";
+import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { buildSeededChatForWorkflow } from "../../components/copilot-sidebar/workflows";
+import { VAT_SCHEME_RECOMMENDATION } from "../../data/vatSchemeData";
 import "./vat-overview-page.css";
 
 type VatOverviewTab = "current-return" | "schedule" | "scheme" | "payments";
@@ -219,6 +223,26 @@ function VatObligationCard({
 
 export default function VatOverviewPageV3() {
   const [activeTab, setActiveTab] = useState<VatOverviewTab>("current-return");
+  const { openChatScenario, vatPriorityStage } = useAskSageCopilot();
+
+  const openVatWorkflow = (
+    workflowId: "outstanding-vat-actions" | "vat-scheme-comparison",
+    title: string,
+  ) => {
+    const seededState = buildSeededChatForWorkflow(workflowId);
+    if (!seededState) return;
+
+    openChatScenario(
+      {
+        id: `vat-${workflowId}`,
+        title,
+        intro: "",
+        starterQuestion: "",
+        seededState,
+      },
+      title,
+    );
+  };
 
   return (
     <div className="vat-overview-v3">
@@ -233,6 +257,38 @@ export default function VatOverviewPageV3() {
             <h1 className="vat-overview-v3__title">VAT Returns</h1>
           </div>
         </header>
+
+        {vatPriorityStage !== "complete" ? (
+          <div className="vat-overview-v3__priority-tile">
+            {vatPriorityStage === "outstanding" ? (
+              <VatAttentionCard
+                title="2 outstanding VAT actions before submitting"
+                subtitle="Copilot found two items that need a decision before this return can be submitted."
+                estimate="Estimated time to complete: 5 minutes"
+                actionLabel="Review"
+                onAction={() =>
+                  openVatWorkflow(
+                    "outstanding-vat-actions",
+                    "2 outstanding VAT actions",
+                  )
+                }
+              />
+            ) : (
+              <VatAttentionCard
+                title={VAT_SCHEME_RECOMMENDATION.title}
+                subtitle={VAT_SCHEME_RECOMMENDATION.subtitle}
+                estimate={VAT_SCHEME_RECOMMENDATION.estimate}
+                actionLabel={VAT_SCHEME_RECOMMENDATION.actionLabel}
+                onAction={() =>
+                  openVatWorkflow(
+                    "vat-scheme-comparison",
+                    VAT_SCHEME_RECOMMENDATION.title,
+                  )
+                }
+              />
+            )}
+          </div>
+        ) : null}
 
         <div className="vat-overview-v3__tabs">
           <SegmentedPageTabList

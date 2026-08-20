@@ -48,6 +48,7 @@ export type BankTransactionComposerContext = {
 export type CopilotWorkflowStepResolvedEvent = {
   workflowId: ActiveWorkflowState["workflowId"];
   workflowStepId: string;
+  resolvedWorkflowStepId: string | null;
   userText: string;
 };
 
@@ -105,6 +106,7 @@ export function useCopilotChat(
   const [selectedBankTransactionIds, setSelectedBankTransactionIds] = useState<Set<string>>(
     () => new Set()
   );
+  const [selectedVatTreatment, setSelectedVatTreatment] = useState("");
 
   const latestOpenBtnRef = useRef<ButtonHandle>(null);
   const chatScrollRef = useRef<HTMLDivElement>(null);
@@ -437,6 +439,7 @@ export function useCopilotChat(
     setIsCanvasLoading(false);
     setSelectedInvoiceIds(new Set());
     setSelectedBankTransactionIds(new Set());
+    setSelectedVatTreatment("");
     setComposerAttachment(null);
     setWelcomeSuggestionsKey((k) => k + 1);
     setQuickPickOpen(false);
@@ -568,9 +571,14 @@ export function useCopilotChat(
           const completedStep = getWorkflowById(workflowAtSend.workflowId)
             ?.steps[workflowAtSend.stepIndex];
           if (completedStep) {
+            const resolvedStep = workflowResult.nextWorkflowState
+              ? getWorkflowById(workflowResult.nextWorkflowState.workflowId)
+                  ?.steps[workflowResult.nextWorkflowState.stepIndex]
+              : undefined;
             onWorkflowStepResolved?.({
               workflowId: workflowAtSend.workflowId,
               workflowStepId: completedStep.id,
+              resolvedWorkflowStepId: resolvedStep?.id ?? null,
               userText: content,
             });
           }
@@ -580,6 +588,11 @@ export function useCopilotChat(
 
         if (workflowResult.assistantMessage?.emailDraft) {
           setSelectedInvoiceIds(new Set());
+        }
+        if (workflowResult.assistantMessage?.suggestedVatTreatment) {
+          setSelectedVatTreatment(
+            workflowResult.assistantMessage.suggestedVatTreatment.label,
+          );
         }
 
         if (workflowResult.assistantMessage) {
@@ -625,6 +638,8 @@ export function useCopilotChat(
                 newMessage.profitChartData != null ||
                 newMessage.invoiceDocument != null ||
                 newMessage.vatReturn != null ||
+                newMessage.outstandingVatActions != null ||
+                newMessage.schemeComparison != null ||
                 newMessage.businessHealth != null ||
                 newMessage.bankReview != null)
             ) {
@@ -813,6 +828,7 @@ export function useCopilotChat(
     setActiveQuickPick(null);
     setSelectedInvoiceIds(new Set());
     setSelectedBankTransactionIds(new Set());
+    setSelectedVatTreatment("");
     pendingWorkflowCanvasTransitionRef.current = false;
 
     if (typeof seeded.canvasMessageIndex === "number") {
@@ -896,6 +912,8 @@ export function useCopilotChat(
     selectedBankTransactionContexts,
     toggleBankTransactionSelection,
     toggleVisibleBankTransactionSelection,
+    selectedVatTreatment,
+    setSelectedVatTreatment,
     bankTransactionComposerPillPrefix: BANK_TRANSACTION_COMPOSER_PILL_PREFIX,
     composerAttachment,
     handleComposerFileSelect,

@@ -7,6 +7,7 @@ type VatAttentionCardProps = {
   subtitle?: string;
   title?: string;
   titleId?: string;
+  onAction?: () => void;
 };
 
 export default function VatAttentionCard({
@@ -15,6 +16,7 @@ export default function VatAttentionCard({
   subtitle = "There are a few things Sage Copilot has prepared for review.",
   title = "2 outstanding VAT actions before submitting",
   titleId = "vat-review-pod-title",
+  onAction,
 }: VatAttentionCardProps) {
   return (
     <section className="vat-review-pod" aria-labelledby={titleId}>
@@ -41,7 +43,7 @@ export default function VatAttentionCard({
         ) : null}
 
         <div className="vat-review-pod__actions">
-          <ButtonNext variantType="secondary" size="medium">
+          <ButtonNext variantType="secondary" size="medium" onClick={onAction}>
             {actionLabel}
           </ButtonNext>
         </div>

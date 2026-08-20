@@ -55,7 +55,11 @@ export function CopilotChatSidebar({
   const showVatReturnCanvas =
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
-    !!dataMessage?.vatReturn;
+    !!(
+      dataMessage?.vatReturn ||
+      dataMessage?.outstandingVatActions ||
+      dataMessage?.schemeComparison
+    );
 
   const showBusinessHealthCanvas =
     chat.openCanvasIndex !== null &&
@@ -252,6 +256,7 @@ export function CopilotChatSidebar({
                 : "drawer"}
               onFileSelect={chat.handleComposerFileSelect}
               chatColumnWidthPx={chat.chatColumnWidthPx}
+              selectedVatTreatment={chat.selectedVatTreatment}
             />
           ) : null}
 
@@ -305,6 +310,8 @@ export function CopilotChatSidebar({
               }}
               chatColumnWidthPx={chat.chatColumnWidthPx}
               onChatColumnWidthChange={chat.setChatColumnWidthPx}
+              selectedVatTreatment={chat.selectedVatTreatment}
+              onVatTreatmentChange={chat.setSelectedVatTreatment}
             />
           )}
 

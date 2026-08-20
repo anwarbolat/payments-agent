@@ -60,12 +60,28 @@ export function AskSageCopilotProvider({
   const prevActiveRef = useRef(false);
   const [taskName, setTaskName] = useState<string | null>(null);
   const [chatScenario, setChatScenario] = useState<CopilotChatScenario | null>(null);
+  const [vatPriorityStage, setVatPriorityStage] = useState<
+    AskSageCopilotContextValue["vatPriorityStage"]
+  >("outstanding");
   const { postTransaction } = useBankTransactions();
   const handleWorkflowStepResolved = useCallback(({
     workflowId,
     workflowStepId,
+    resolvedWorkflowStepId,
     userText,
   }: CopilotWorkflowStepResolvedEvent) => {
+    if (
+      resolvedWorkflowStepId === "reverse-charge-apply-changes" ||
+      resolvedWorkflowStepId === "reverse-charge-accountant-apply-changes"
+    ) {
+      setVatPriorityStage("scheme");
+    } else if (
+      resolvedWorkflowStepId === "vat-scheme-review-change" ||
+      resolvedWorkflowStepId === "vat-scheme-keep-current"
+    ) {
+      setVatPriorityStage("complete");
+    }
+
     if (
       workflowId !== "bank-transactions-review"
       || !workflowStepId.startsWith("bank-review-pending-")
@@ -206,6 +222,26 @@ export function AskSageCopilotProvider({
 
     pendingNewChatRef.current = true;
   }, [active, openNewChatNow]);
+
+  const openChatScenario = useCallback(
+    (scenario: CopilotChatScenario, title?: string) => {
+      saveActiveTaskChatSnapshot();
+      completePendingTask();
+      returnPathAfterCloseRef.current = null;
+      clearChat();
+      setSelectedId(null);
+      activeTaskIdRef.current = null;
+      setActiveTaskId(null);
+      openTaskBaselineRef.current = scenario.seededState?.messages.length ?? 0;
+      setTaskName(title ?? scenario.title);
+      setChatScenario({
+        ...scenario,
+        id: `${scenario.id}-${Date.now()}`,
+      });
+      setView("chat");
+    },
+    [clearChat, completePendingTask, saveActiveTaskChatSnapshot],
+  );
 
   const sendPrompt = useCallback(
     (prompt: string, id?: string) => {
@@ -542,10 +578,12 @@ export function AskSageCopilotProvider({
       selectedId,
       taskSections: displayTaskSections,
       businessFeedBadgeCount,
+      vatPriorityStage,
       applyPrompt,
       sendPrompt,
       runCopilotAction,
       openNewChat,
+      openChatScenario,
       openExistingChat,
       startAgentHubTask,
       toggleAgentHubTaskPin,
@@ -560,10 +598,12 @@ export function AskSageCopilotProvider({
       selectedId,
       displayTaskSections,
       businessFeedBadgeCount,
+      vatPriorityStage,
       applyPrompt,
       sendPrompt,
       runCopilotAction,
       openNewChat,
+      openChatScenario,
       openExistingChat,
       startAgentHubTask,
       toggleAgentHubTaskPin,

@@ -38,6 +38,15 @@ import {
   BELMONT_FOLLOW_UP_LABEL,
   BELMONT_APPLY_SWEETENER_LABEL,
   BANK_REVIEW_WORKFLOW_PROMPT,
+  ACCEPT_RECOMMENDED_VAT_SCHEME_LABEL,
+  APPLY_REVERSE_CHARGE_CHANGES_LABEL,
+  ASK_ACCOUNTANT_REVERSE_CHARGE_LABEL,
+  ASK_ACCOUNTANT_VAT_SCHEME_LABEL,
+  ASK_SAM_VAT_ACTION_LABEL,
+  KEEP_CURRENT_SCHEME_AND_FLAG_LABEL,
+  LOG_AS_NEW_INCOME_VAT_ACTION_LABEL,
+  NOT_BUSINESS_RELATED_VAT_ACTION_LABEL,
+  REVIEW_VAT_SCHEME_CHANGE_LABEL,
 } from "./constants";
 import {
   BANK_REVIEW_AUTO_PROCESSED_COUNT,
@@ -63,6 +72,15 @@ import {
   MORNING_ADMIN_UNMATCHED_BANK_LINES,
 } from "../../data/morningAdminWorkflowData";
 import { ROSE_AND_RYE_VAT_RETURN } from "../../data/vatReturnData";
+import {
+  OUTSTANDING_VAT_ACTIONS_FIRST,
+  OUTSTANDING_VAT_ACTIONS_SAM_REPLY,
+  OUTSTANDING_VAT_ACTIONS_SECOND,
+  REVERSE_CHARGE_ACTION_DETAILS,
+  STANDARD_RATE_VAT_TREATMENT,
+  UNASSIGNED_PAYMENT_DETAILS,
+} from "../../data/outstandingVatActionsData";
+import { VAT_SCHEME_COMPARISON } from "../../data/vatSchemeData";
 import {
   formatDDMMMYYYY,
   formatMonthYearLong,
@@ -822,6 +840,46 @@ function matchesSubmitVat(text: string) {
   );
 }
 
+function matchesExactAction(text: string, label: string) {
+  return normalizeMessage(text).startsWith(normalizeMessage(label));
+}
+
+function matchesAskSamVatAction(text: string) {
+  return matchesExactAction(text, ASK_SAM_VAT_ACTION_LABEL);
+}
+
+function matchesLogVatIncome(text: string) {
+  return matchesExactAction(text, LOG_AS_NEW_INCOME_VAT_ACTION_LABEL);
+}
+
+function matchesNotBusinessRelatedVatAction(text: string) {
+  return matchesExactAction(text, NOT_BUSINESS_RELATED_VAT_ACTION_LABEL);
+}
+
+function matchesApplyReverseChargeChanges(text: string) {
+  return matchesExactAction(text, APPLY_REVERSE_CHARGE_CHANGES_LABEL);
+}
+
+function matchesAskAccountantReverseCharge(text: string) {
+  return matchesExactAction(text, ASK_ACCOUNTANT_REVERSE_CHARGE_LABEL);
+}
+
+function matchesAcceptRecommendedVatScheme(text: string) {
+  return matchesExactAction(text, ACCEPT_RECOMMENDED_VAT_SCHEME_LABEL);
+}
+
+function matchesAskAccountantVatScheme(text: string) {
+  return matchesExactAction(text, ASK_ACCOUNTANT_VAT_SCHEME_LABEL);
+}
+
+function matchesReviewVatSchemeChange(text: string) {
+  return matchesExactAction(text, REVIEW_VAT_SCHEME_CHANGE_LABEL);
+}
+
+function matchesKeepCurrentVatScheme(text: string) {
+  return matchesExactAction(text, KEEP_CURRENT_SCHEME_AND_FLAG_LABEL);
+}
+
 function matchesPrepareVatRegistration(text: string) {
   const normalized = normalizeMessage(text);
   return (
@@ -1065,6 +1123,261 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
             workflowStepId: "show-created-invoice",
           };
         },
+      },
+    ],
+  },
+  {
+    id: "outstanding-vat-actions",
+    label: "Review the outstanding VAT actions",
+    matchUserMessage: (text) => {
+      const normalized = normalizeMessage(text);
+      return normalized.includes("outstanding") && normalized.includes("vat");
+    },
+    steps: [
+      {
+        id: "show-outstanding-vat-actions",
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          content: [
+            "There are two outstanding VAT actions to resolve before this return can be submitted.",
+            "",
+            `First, I found an unassigned ${UNASSIGNED_PAYMENT_DETAILS.amount} payment from ${UNASSIGNED_PAYMENT_DETAILS.businessName}. Review the evidence and choose how it should be treated.`,
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          cardTitle: "2 outstanding VAT actions",
+          cardTimestamp: formatTodayTime(9, 46),
+          canvasTitle: "Outstanding VAT actions",
+          outstandingVatActions: OUTSTANDING_VAT_ACTIONS_FIRST,
+          workflowId: "outstanding-vat-actions",
+          workflowStepId: "show-outstanding-vat-actions",
+        }),
+      },
+      {
+        id: "unassigned-payment-ask-sam",
+        matchUserMessage: matchesAskSamVatAction,
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          content: [
+            "Sam reviewed the payment and the supporting quote.",
+            "",
+            `It appears to be business income from ${UNASSIGNED_PAYMENT_DETAILS.businessName}. Sam recommends logging it at ${STANDARD_RATE_VAT_TREATMENT.label.toLowerCase()}, which gives a VAT amount of ${UNASSIGNED_PAYMENT_DETAILS.vatAmount}.`,
+          ].join("\n"),
+          speaker: PRIYA_SPEAKER,
+          cardTitle: "Unassigned payment reviewed",
+          cardTimestamp: formatTodayTime(9, 48),
+          canvasTitle: "Outstanding VAT actions",
+          outstandingVatActions: OUTSTANDING_VAT_ACTIONS_SAM_REPLY,
+          suggestedVatTreatment: STANDARD_RATE_VAT_TREATMENT,
+          workflowId: "outstanding-vat-actions",
+          workflowStepId: "unassigned-payment-ask-sam",
+        }),
+      },
+      {
+        id: "unassigned-payment-log-income",
+        matchUserMessage: matchesLogVatIncome,
+        opensCanvas: true,
+        buildAssistantMessage: (userText) => ({
+          content: [
+            `I've logged the ${UNASSIGNED_PAYMENT_DETAILS.amount} payment from ${UNASSIGNED_PAYMENT_DETAILS.businessName} as new income${userText.includes(":") ? ` using ${userText.split(":").slice(1).join(":").trim()}` : ""}.`,
+            "",
+            `One action remains: ${REVERSE_CHARGE_ACTION_DETAILS.description.toLowerCase()}`,
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          cardTitle: "1 outstanding VAT action",
+          cardTimestamp: formatTodayTime(9, 49),
+          canvasTitle: "Outstanding VAT actions",
+          outstandingVatActions: OUTSTANDING_VAT_ACTIONS_SECOND,
+          workflowId: "outstanding-vat-actions",
+          workflowStepId: "unassigned-payment-log-income",
+        }),
+      },
+      {
+        id: "unassigned-payment-not-business-related",
+        matchUserMessage: matchesNotBusinessRelatedVatAction,
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          content: [
+            `I've kept the ${UNASSIGNED_PAYMENT_DETAILS.amount} payment outside the business records and noted your decision.`,
+            "",
+            `One action remains: ${REVERSE_CHARGE_ACTION_DETAILS.description.toLowerCase()}`,
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          cardTitle: "1 outstanding VAT action",
+          cardTimestamp: formatTodayTime(9, 49),
+          canvasTitle: "Outstanding VAT actions",
+          outstandingVatActions: OUTSTANDING_VAT_ACTIONS_SECOND,
+          workflowId: "outstanding-vat-actions",
+          workflowStepId: "unassigned-payment-not-business-related",
+        }),
+      },
+      {
+        id: "reverse-charge-apply-changes",
+        matchUserMessage: matchesApplyReverseChargeChanges,
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          content: [
+            "I've applied reverse-charge VAT treatment to all three purchases.",
+            "",
+            "Both outstanding VAT actions are now complete, so the return is ready for its final review.",
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          cardTitle: "Outstanding VAT actions complete",
+          cardTimestamp: formatTodayTime(9, 51),
+          canvasTitle: "Outstanding VAT actions",
+          outstandingVatActions: {
+            ...OUTSTANDING_VAT_ACTIONS_SECOND,
+            remainingCount: 0,
+            reverseChargeApplied: true,
+          },
+          workflowId: "outstanding-vat-actions",
+          workflowStepId: "reverse-charge-apply-changes",
+        }),
+      },
+      {
+        id: "reverse-charge-ask-accountant",
+        matchUserMessage: matchesAskAccountantReverseCharge,
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          content: [
+            "I've checked this as your accountant. Shopify, Canva and Meta Ads are overseas services used by the business, so the reverse charge is the appropriate treatment.",
+            "",
+            "The entries increase Box 1 and Box 4 by the same amount, so the net VAT impact is £0.00. You can apply the changes.",
+          ].join("\n"),
+          speaker: PRIYA_SPEAKER,
+          cardTitle: "Reverse-charge treatment reviewed",
+          cardTimestamp: formatTodayTime(9, 52),
+          canvasTitle: "Outstanding VAT actions",
+          outstandingVatActions: OUTSTANDING_VAT_ACTIONS_SECOND,
+          workflowId: "outstanding-vat-actions",
+          workflowStepId: "reverse-charge-ask-accountant",
+        }),
+      },
+      {
+        id: "reverse-charge-accountant-apply-changes",
+        matchUserMessage: matchesApplyReverseChargeChanges,
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          content: [
+            "I've applied the accountant-reviewed reverse-charge treatment to all three purchases.",
+            "",
+            "Both outstanding VAT actions are now complete, so the return is ready for its final review.",
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          cardTitle: "Outstanding VAT actions complete",
+          cardTimestamp: formatTodayTime(9, 53),
+          canvasTitle: "Outstanding VAT actions",
+          outstandingVatActions: {
+            ...OUTSTANDING_VAT_ACTIONS_SECOND,
+            remainingCount: 0,
+            reverseChargeApplied: true,
+          },
+          workflowId: "outstanding-vat-actions",
+          workflowStepId: "reverse-charge-accountant-apply-changes",
+        }),
+      },
+    ],
+  },
+  {
+    id: "vat-scheme-comparison",
+    label: "Show me the VAT scheme comparison",
+    matchUserMessage: (text) => {
+      const normalized = normalizeMessage(text);
+      return normalized.includes("vat") && normalized.includes("scheme");
+    },
+    steps: [
+      {
+        id: "show-vat-scheme-comparison",
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          content: [
+            "I compared your current Standard VAT accounting scheme with Cash Accounting using your recent payment patterns.",
+            "",
+            `Cash Accounting could improve cash flow and reduce your estimated annual VAT cost by ${VAT_SCHEME_COMPARISON.annualSaving}. Review the comparison on the canvas before deciding.`,
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          cardTitle: "VAT scheme comparison",
+          cardTimestamp: formatTodayTime(9, 55),
+          canvasTitle: "VAT scheme comparison",
+          schemeComparison: VAT_SCHEME_COMPARISON,
+          workflowId: "vat-scheme-comparison",
+          workflowStepId: "show-vat-scheme-comparison",
+        }),
+      },
+      {
+        id: "vat-scheme-accept-recommendation",
+        matchUserMessage: matchesAcceptRecommendedVatScheme,
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          content: [
+            "I've prepared the switch to Cash Accounting using the recommended effective date.",
+            "",
+            "Review the scheme change on the canvas before I mark this recommendation as complete.",
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          cardTitle: "Cash Accounting scheme prepared",
+          cardTimestamp: formatTodayTime(9, 56),
+          canvasTitle: "VAT scheme comparison",
+          schemeComparison: VAT_SCHEME_COMPARISON,
+          workflowId: "vat-scheme-comparison",
+          workflowStepId: "vat-scheme-accept-recommendation",
+        }),
+      },
+      {
+        id: "vat-scheme-review-change",
+        matchUserMessage: matchesReviewVatSchemeChange,
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          content: [
+            "The VAT scheme change is reviewed and ready to use from the next eligible period.",
+            "",
+            "I've marked the recommendation as complete.",
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          cardTitle: "VAT scheme recommendation complete",
+          cardTimestamp: formatTodayTime(9, 57),
+          canvasTitle: "VAT scheme comparison",
+          schemeComparison: VAT_SCHEME_COMPARISON,
+          workflowId: "vat-scheme-comparison",
+          workflowStepId: "vat-scheme-review-change",
+        }),
+      },
+      {
+        id: "vat-scheme-ask-accountant",
+        matchUserMessage: matchesAskAccountantVatScheme,
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          content: [
+            "I've reviewed the comparison. Cash Accounting looks appropriate for your current payment profile, but the benefit depends on customers continuing to pay after your invoice dates.",
+            "",
+            "If you'd rather wait, keep the current scheme and Copilot can flag the recommendation again with your next return.",
+          ].join("\n"),
+          speaker: PRIYA_SPEAKER,
+          cardTitle: "VAT scheme comparison reviewed",
+          cardTimestamp: formatTodayTime(9, 58),
+          canvasTitle: "VAT scheme comparison",
+          schemeComparison: VAT_SCHEME_COMPARISON,
+          workflowId: "vat-scheme-comparison",
+          workflowStepId: "vat-scheme-ask-accountant",
+        }),
+      },
+      {
+        id: "vat-scheme-keep-current",
+        matchUserMessage: matchesKeepCurrentVatScheme,
+        opensCanvas: true,
+        buildAssistantMessage: () => ({
+          content: [
+            "I've kept Standard VAT accounting as your current scheme and scheduled Copilot to reassess this after your next return.",
+            "",
+            "The recommendation is complete for now.",
+          ].join("\n"),
+          speaker: COPILOT_SPEAKER,
+          cardTitle: "Current VAT scheme retained",
+          cardTimestamp: formatTodayTime(9, 59),
+          canvasTitle: "VAT scheme comparison",
+          schemeComparison: VAT_SCHEME_COMPARISON,
+          workflowId: "vat-scheme-comparison",
+          workflowStepId: "vat-scheme-keep-current",
+        }),
       },
     ],
   },
@@ -1745,6 +2058,26 @@ export function buildSeededChatForWorkflow(
 
   if (workflowId === "morning-admin-workflow") {
     return buildMorningAdminSeededState();
+  }
+
+  if (
+    workflowId === "outstanding-vat-actions" ||
+    workflowId === "vat-scheme-comparison"
+  ) {
+    const step = workflow.steps[0];
+    const assistantPayload = step.buildAssistantMessage?.(workflow.label);
+    if (!assistantPayload) {
+      return null;
+    }
+
+    return {
+      messages: [{ role: "assistant", ...assistantPayload }],
+      activeWorkflow: {
+        workflowId,
+        stepIndex: 0,
+      },
+      canvasMessageIndex: 0,
+    };
   }
 
   if (workflowId === "review-vat-return") {

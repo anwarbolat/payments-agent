@@ -24,6 +24,8 @@ export type CopilotWorkflowId =
   | "create-invoice-guided"
   | "create-invoice-canny-cakes"
   | "review-vat-return"
+  | "outstanding-vat-actions"
+  | "vat-scheme-comparison"
   | "morning-admin-workflow"
   | "bank-transactions-review"
   | "daily-health-brief"
@@ -123,6 +125,11 @@ export type InvoiceDocument = {
 import type { BankReviewCanvasData } from "../../data/bankReviewWorkflowData";
 import type { BusinessHealthDocument } from "../../data/businessHealthData";
 import type { VatReturnDocument } from "../../data/vatReturnData";
+import type {
+  OutstandingVatActionsDocument,
+  VatTreatmentOption,
+} from "../../data/outstandingVatActionsData";
+import type { VatSchemeComparisonDocument } from "../../data/vatSchemeData";
 import type { InvoiceEmailDraft } from "./invoiceEmailDraft";
 
 /** Attribution for multi-person threads (e.g. Kyle / Priya on a VAT review) */
@@ -149,6 +156,12 @@ export type CopilotMessage = {
   invoiceDocument?: InvoiceDocument;
   /** UK VAT return (nine boxes) shown on the canvas */
   vatReturn?: VatReturnDocument;
+  /** VAT actions requiring a decision before the return can be submitted. */
+  outstandingVatActions?: OutstandingVatActionsDocument;
+  /** Copilot's suggested VAT treatment for an outstanding payment. */
+  suggestedVatTreatment?: VatTreatmentOption;
+  /** Comparison shown after the outstanding VAT actions are complete. */
+  schemeComparison?: VatSchemeComparisonDocument;
   /** Daily business dashboard shown on the canvas */
   businessHealth?: BusinessHealthDocument;
   /** Bank transaction under review — focus card, transaction table, invoice matching */

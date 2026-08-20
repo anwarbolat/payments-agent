@@ -1,7 +1,13 @@
 import Typography from "carbon-react/lib/components/typography";
 import { IconCheck } from "@tabler/icons-react";
 import ShellIcon from "../../components/product-shell/ShellIcon";
+import { BANK_ACCOUNTS } from "../../data/bankAccountsData";
+import { getLogoKitUrl } from "../../utils/logoKit";
 import VatExpectedPayableCard from "./VatExpectedPayableCard";
+
+const VAT_RESERVE_ACCOUNTS = BANK_ACCOUNTS
+  .filter((account) => account.accountType === "Current account")
+  .slice(0, 2);
 
 type VatSummaryCardsProps = {
   headingAs: "h2" | "h3";
@@ -62,9 +68,32 @@ export default function VatSummaryCards({
           {isScheme ? "1 July - 30 Sep 2026" : "£15,470.00"}
         </Typography>
         {!isScheme ? (
-          <Typography className="vat-summary__support" variant="small" as="p" m={0}>
-            From Barclays Bank
-          </Typography>
+          <div
+            className="vat-summary__accounts"
+            aria-label={`Reserved across ${VAT_RESERVE_ACCOUNTS
+              .map((account) => account.name)
+              .join(" and ")}`}
+          >
+            <span className="vat-summary__account-icons" aria-hidden="true">
+              {VAT_RESERVE_ACCOUNTS.map((account) => (
+                <span key={account.id} className="vat-summary__account-icon">
+                  <img
+                    className="vat-summary__account-logo"
+                    src={getLogoKitUrl(account.institutionDomain) ?? undefined}
+                    alt=""
+                  />
+                </span>
+              ))}
+            </span>
+            <Typography
+              className="vat-summary__support vat-summary__account-count"
+              variant="small"
+              as="p"
+              m={0}
+            >
+              {VAT_RESERVE_ACCOUNTS.length} accounts
+            </Typography>
+          </div>
         ) : null}
       </section>
     </div>
