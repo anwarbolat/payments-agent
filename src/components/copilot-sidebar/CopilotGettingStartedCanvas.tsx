@@ -74,7 +74,11 @@ export function CopilotGettingStartedCanvas({
                 <Typography variant="h4" as="h4" marginBottom="8px" className="sage-copilot-getting-started-canvas__section-title">
                   Here&apos;s some prompts to try
                 </Typography>
-                <Typography variant="p" marginBottom="16px" color="var(--colorsUtilityYin065)">
+                <Typography
+                  variant="p"
+                  marginBottom="16px"
+                  className="sage-copilot-getting-started-canvas__body-copy"
+                >
                   Click one of the prompts below to generate a result.
                 </Typography>
                 <Box display="flex" flexWrap="wrap" gap="12px">
@@ -102,7 +106,11 @@ export function CopilotGettingStartedCanvas({
                     <Typography variant="h4" as="h4" marginBottom="8px" className="sage-copilot-getting-started-canvas__section-title">
                       Ask questions and get answers
                     </Typography>
-                    <Typography variant="p" margin={0} color="var(--colorsUtilityYin065)">
+                    <Typography
+                      variant="p"
+                      margin={0}
+                      className="sage-copilot-getting-started-canvas__body-copy"
+                    >
                       Got different questions about your business? Get answers in a simple conversation, using chat.
                     </Typography>
                   </div>
@@ -121,7 +129,11 @@ export function CopilotGettingStartedCanvas({
               <Typography variant="h3" as="h3" marginBottom="8px" className="sage-copilot-getting-started-canvas__section-title">
                 What&apos;s new?
               </Typography>
-              <Typography variant="p" marginBottom="24px" color="var(--colorsUtilityYin075)">
+              <Typography
+                variant="p"
+                marginBottom="24px"
+                className="sage-copilot-getting-started-canvas__body-copy"
+              >
                 Explore a completely new way to interact with Sage Copilot.
               </Typography>
               <Box display="flex" flexDirection={isMobile ? "column" : "row"} gap="24px">
@@ -129,7 +141,11 @@ export function CopilotGettingStartedCanvas({
                   <Typography variant="h4" as="h4" marginBottom="8px" className="sage-copilot-getting-started-canvas__section-title">
                     Visualise your data
                   </Typography>
-                  <Typography variant="p" marginBottom="16px" color="var(--colorsUtilityYin065)">
+                  <Typography
+                    variant="p"
+                    marginBottom="16px"
+                    className="sage-copilot-getting-started-canvas__body-copy"
+                  >
                     Don&apos;t just view your data, see your data in new charts and graphs.
                   </Typography>
                   <img src={graphDemoImage} alt="Charts and graphs visualisation example" />
@@ -138,7 +154,11 @@ export function CopilotGettingStartedCanvas({
                   <Typography variant="h4" as="h4" marginBottom="8px" className="sage-copilot-getting-started-canvas__section-title">
                     Ask for specific requests and view it in a table
                   </Typography>
-                  <Typography variant="p" marginBottom="16px" color="var(--colorsUtilityYin065)">
+                  <Typography
+                    variant="p"
+                    marginBottom="16px"
+                    className="sage-copilot-getting-started-canvas__body-copy"
+                  >
                     Want to do this? Want to view that in a certain way? Just ask.
                   </Typography>
                   <img src={gridImage} alt="Table view example for specific requests" />

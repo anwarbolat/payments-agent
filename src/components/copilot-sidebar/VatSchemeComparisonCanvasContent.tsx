@@ -21,10 +21,27 @@ export function VatSchemeComparisonCanvasContent({
   comparison: VatSchemeComparisonDocument;
 }) {
   return (
-    <article className="sage-copilot-vat-scheme-comparison" aria-label="VAT scheme comparison">
+    <article
+      className="sage-copilot-vat-canvas__content sage-copilot-vat-scheme-comparison"
+      aria-label="VAT scheme comparison"
+    >
+      <Typography
+        className="sage-copilot-vat-canvas__intro"
+        variant="small"
+        as="p"
+        margin={0}
+      >
+        Review the key differences before deciding what is right for your business.
+      </Typography>
+
       <Box as="header" className="sage-copilot-vat-scheme-comparison__hero">
         <Box>
-          <Typography variant="h1" as="h3" margin={0}>
+          <Typography
+            className="sage-copilot-vat-scheme-comparison__title"
+            variant="h3"
+            as="h3"
+            margin={0}
+          >
             {comparison.title}
           </Typography>
           <Typography variant="small" as="p" margin={0} className="sage-copilot-vat-scheme-comparison__muted">
@@ -42,11 +59,14 @@ export function VatSchemeComparisonCanvasContent({
       <Divider type="horizontal" variant="typical" />
 
       <Box as="section" aria-labelledby="vat-scheme-comparison-heading">
-        <Typography id="vat-scheme-comparison-heading" variant="h2" as="h4" margin={0}>
+        <Typography
+          id="vat-scheme-comparison-heading"
+          className="sage-copilot-vat-scheme-comparison__section-title"
+          variant="h3"
+          as="h4"
+          margin={0}
+        >
           Compare your options
-        </Typography>
-        <Typography variant="small" as="p" margin={0} className="sage-copilot-vat-scheme-comparison__muted">
-          Review the key differences before deciding what is right for your business.
         </Typography>
 
         <Box className="sage-copilot-vat-scheme-comparison__table-wrap">
@@ -93,7 +113,14 @@ export function VatSchemeComparisonCanvasContent({
       <Divider type="horizontal" variant="typical" />
 
       <Box as="section" className="sage-copilot-vat-scheme-comparison__details" aria-label="More about this recommendation">
-        <Typography variant="h3" as="h4" margin={0}>More about this recommendation</Typography>
+        <Typography
+          className="sage-copilot-vat-scheme-comparison__section-title"
+          variant="h3"
+          as="h4"
+          margin={0}
+        >
+          More about this recommendation
+        </Typography>
         {comparison.details.map((detail) => (
           <Accordion key={detail.id} title={detail.title} variant="simple" size="small" borders="none">
             <Typography variant="small" as="p" margin={0}>{detail.body}</Typography>

@@ -551,7 +551,8 @@
   box-sizing: border-box;
 }
 
-.ask-sage .sage-copilot-data-canvas__content {
+.ask-sage .sage-copilot-data-canvas__content,
+.ask-sage .sage-copilot-vat-canvas__content {
   /* Horizontal inset matches .sage-copilot-canvas__header-row */
   padding: var(--global-space-layout-xs, 24px) var(--invoice-canvas-pad-x);
 }
@@ -563,6 +564,7 @@
 }
 
 .ask-sage .sage-copilot-getting-started-canvas__panel {
+  --invoice-canvas-pad-x: var(--global-space-layout-s, 32px);
   border: none;
   border-radius: 0;
   margin: 0;
@@ -575,8 +577,8 @@
 }
 
 .ask-sage .sage-copilot-getting-started-canvas__body {
-  padding-left: var(--global-space-layout-xs, 24px);
-  padding-right: var(--global-space-layout-xs, 24px);
+  padding-left: var(--invoice-canvas-pad-x);
+  padding-right: var(--invoice-canvas-pad-x);
 }
 
 /* Footer inherits sidebar tint in copilot-sidebar.css — match Ask Sage canvas */
@@ -638,6 +640,10 @@ html:has(.product-shell__main--ask-sage) body {
 
   .ask-sage .sage-copilot-canvas__header-row {
     padding-inline: var(--invoice-canvas-pad-x);
+  }
+
+  .ask-sage .sage-copilot-getting-started-canvas__panel {
+    --invoice-canvas-pad-x: var(--global-space-comp-l, 16px);
   }
 }
 

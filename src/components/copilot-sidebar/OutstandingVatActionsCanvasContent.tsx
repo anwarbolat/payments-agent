@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { IconCalculator, IconCheck, IconSparkles } from "@tabler/icons-react";
 import Divider from "carbon-react/lib/components/divider";
+import {
+  FlatTable,
+  FlatTableBody,
+  FlatTableCell,
+  FlatTableHead,
+  FlatTableHeader,
+  FlatTableRow,
+  FlatTableRowHeader,
+} from "carbon-react/lib/components/flat-table";
 import Link from "carbon-react/lib/components/link";
 import { Option, Select } from "carbon-react/lib/components/select";
 import Typography from "carbon-react/lib/components/typography";
@@ -46,64 +55,121 @@ export function OutstandingVatActionsCanvasContent({
   if (!isUnassignedPayment) {
     return (
       <article
-        className="sage-copilot-vat-actions sage-copilot-vat-actions--next"
+        className="sage-copilot-vat-canvas__content sage-copilot-vat-actions sage-copilot-vat-actions--next"
         aria-label={REVERSE_CHARGE_ACTION_DETAILS.title}
       >
+        <Typography
+          className="sage-copilot-vat-canvas__intro"
+          variant="small"
+          as="p"
+          margin={0}
+        >
+          {REVERSE_CHARGE_ACTION_DETAILS.description}
+        </Typography>
+
+        <header className="sage-copilot-vat-actions__hero">
+          <div className="sage-copilot-vat-actions__hero-main">
+            <Typography
+              className="sage-copilot-vat-actions__title"
+              variant="h3"
+              as="h3"
+              margin={0}
+            >
+              {REVERSE_CHARGE_ACTION_DETAILS.title}
+            </Typography>
+            <Typography
+              className="sage-copilot-vat-actions__meta"
+              variant="small"
+              as="p"
+              margin={0}
+            >
+              {REVERSE_CHARGE_PURCHASES.length} overseas purchases
+            </Typography>
+          </div>
+          <div className="sage-copilot-vat-actions__amount-block">
+            <Typography
+              className="sage-copilot-vat-actions__fact-label"
+              variant="small"
+              as="p"
+              margin={0}
+            >
+              Status
+            </Typography>
+            <Typography
+              className="sage-copilot-vat-actions__status"
+              variant="b"
+              as="p"
+              margin={0}
+            >
+              {isReverseChargeApplied
+                ? REVERSE_CHARGE_ACTION_DETAILS.appliedStatus
+                : REVERSE_CHARGE_ACTION_DETAILS.status}
+            </Typography>
+          </div>
+        </header>
+
+        <Divider type="horizontal" variant="typical" mt={0} mb={0} />
+
         <div className="sage-copilot-vat-actions__table-scroll">
-          <table className="sage-copilot-vat-actions__reverse-table">
-            <caption className="sage-copilot-vat-actions__sr-only">
-              Overseas purchases awaiting reverse-charge VAT treatment
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Transaction</th>
-                <th scope="col" className="sage-copilot-vat-actions__numeric">Qty</th>
-                <th scope="col" className="sage-copilot-vat-actions__numeric">Unit price</th>
-                <th scope="col" className="sage-copilot-vat-actions__numeric">VAT</th>
-                <th scope="col">Country</th>
-                <th scope="col">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {REVERSE_CHARGE_PURCHASES.map((purchase) => (
-                <tr key={purchase.id}>
-                  <th scope="row"><Link href={`#${purchase.id}`}>{purchase.transaction}</Link></th>
-                  <td className="sage-copilot-vat-actions__numeric">{purchase.quantity}</td>
-                  <td className="sage-copilot-vat-actions__numeric">{purchase.unitPrice}</td>
-                  <td className="sage-copilot-vat-actions__numeric">{purchase.vat}</td>
-                  <td>{purchase.country}</td>
-                  <td>
-                    <div className="sage-copilot-vat-actions__reverse-action-control">
-                      <ShellIcon icon={IconSparkles} size={16} />
-                      {isReverseChargeApplied ? (
-                        <span className="sage-copilot-vat-actions__reverse-action-fixed">
-                          {reverseChargeTreatments[purchase.id] ?? purchase.treatment}
-                        </span>
-                      ) : (
-                        <Select
-                          id={`reverse-charge-treatment-${purchase.id}`}
-                          name={`reverse-charge-treatment-${purchase.id}`}
-                          aria-label={`VAT treatment for ${purchase.transaction}`}
-                          inputWidth={100}
-                          value={reverseChargeTreatments[purchase.id] ?? purchase.treatment}
-                          onChange={(event) =>
-                            setReverseChargeTreatments((current) => ({
-                              ...current,
-                              [purchase.id]: event.target.value,
-                            }))
-                          }
-                        >
-                          {REVERSE_CHARGE_TREATMENT_OPTIONS.map((option) => (
-                            <Option key={option.id} text={option.label} value={option.label} />
-                          ))}
-                        </Select>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="sage-copilot-vat-actions__reverse-table">
+            <FlatTable
+              caption="Overseas purchases awaiting reverse-charge VAT treatment"
+              colorTheme="transparent-base"
+              size="medium"
+            >
+              <FlatTableHead>
+                <FlatTableRow>
+                  <FlatTableHeader>Transaction</FlatTableHeader>
+                  <FlatTableHeader align="right">Qty</FlatTableHeader>
+                  <FlatTableHeader align="right">Unit price</FlatTableHeader>
+                  <FlatTableHeader align="right">VAT</FlatTableHeader>
+                  <FlatTableHeader>Country</FlatTableHeader>
+                  <FlatTableHeader>Action</FlatTableHeader>
+                </FlatTableRow>
+              </FlatTableHead>
+              <FlatTableBody>
+                {REVERSE_CHARGE_PURCHASES.map((purchase) => (
+                  <FlatTableRow key={purchase.id}>
+                    <FlatTableRowHeader>
+                      <Link href={`#${purchase.id}`}>{purchase.transaction}</Link>
+                    </FlatTableRowHeader>
+                    <FlatTableCell align="right">{purchase.quantity}</FlatTableCell>
+                    <FlatTableCell align="right">{purchase.unitPrice}</FlatTableCell>
+                    <FlatTableCell align="right">{purchase.vat}</FlatTableCell>
+                    <FlatTableCell>{purchase.country}</FlatTableCell>
+                    <FlatTableCell>
+                      <div className="sage-copilot-vat-actions__reverse-action-control">
+                        <ShellIcon icon={IconSparkles} size={16} />
+                        {isReverseChargeApplied ? (
+                          <span className="sage-copilot-vat-actions__reverse-action-fixed">
+                            {reverseChargeTreatments[purchase.id] ?? purchase.treatment}
+                          </span>
+                        ) : (
+                          <Select
+                            id={`reverse-charge-treatment-${purchase.id}`}
+                            name={`reverse-charge-treatment-${purchase.id}`}
+                            aria-label={`VAT treatment for ${purchase.transaction}`}
+                            inputWidth={100}
+                            value={reverseChargeTreatments[purchase.id] ?? purchase.treatment}
+                            onChange={(event) =>
+                              setReverseChargeTreatments((current) => ({
+                                ...current,
+                                [purchase.id]: event.target.value,
+                              }))
+                            }
+                          >
+                            {REVERSE_CHARGE_TREATMENT_OPTIONS.map((option) => (
+                              <Option key={option.id} text={option.label} value={option.label} />
+                            ))}
+                          </Select>
+                        )}
+                      </div>
+                    </FlatTableCell>
+                  </FlatTableRow>
+                ))}
+              </FlatTableBody>
+            </FlatTable>
+          </div>
         </div>
 
         <div className="sage-copilot-vat-actions__reverse-summary">
@@ -112,8 +178,10 @@ export function OutstandingVatActionsCanvasContent({
               <ShellIcon icon={IconCalculator} size={18} />
             </span>
             <div>
-              <Typography variant="small" as="p" margin={0}>Estimated tax impact</Typography>
-              <Typography variant="b" as="p" margin={0}>
+              <Typography className="sage-copilot-vat-actions__fact-label" variant="small" as="p" margin={0}>
+                Estimated tax impact
+              </Typography>
+              <Typography className="sage-copilot-vat-actions__fact-value" variant="b" as="p" margin={0}>
                 {REVERSE_CHARGE_REVIEW_SUMMARY.estimatedTaxImpact}
               </Typography>
             </div>
@@ -123,8 +191,10 @@ export function OutstandingVatActionsCanvasContent({
               <ShellIcon icon={IconCheck} size={18} />
             </span>
             <div>
-              <Typography variant="small" as="p" margin={0}>Confidence score</Typography>
-              <Typography variant="b" as="p" margin={0}>
+              <Typography className="sage-copilot-vat-actions__fact-label" variant="small" as="p" margin={0}>
+                Confidence score
+              </Typography>
+              <Typography className="sage-copilot-vat-actions__fact-value" variant="b" as="p" margin={0}>
                 {REVERSE_CHARGE_REVIEW_SUMMARY.confidence}
               </Typography>
             </div>
@@ -136,23 +206,38 @@ export function OutstandingVatActionsCanvasContent({
 
   return (
     <article
-      className="sage-copilot-vat-actions"
+      className="sage-copilot-vat-canvas__content sage-copilot-vat-actions"
       aria-label={`${UNASSIGNED_PAYMENT_DETAILS.title}, ${action.remainingCount} actions remaining`}
     >
+      <Typography
+        className="sage-copilot-vat-canvas__intro"
+        variant="small"
+        as="p"
+        margin={0}
+      >
+        Review the supporting evidence and choose how this payment should be treated.
+      </Typography>
+
       <section className="sage-copilot-vat-actions__hero" aria-label="Payment details">
         <div className="sage-copilot-vat-actions__hero-main">
-          <Typography variant="h1" as="h3" margin={0}>
+          <Typography className="sage-copilot-vat-actions__title" variant="h3" as="h3" margin={0}>
             {UNASSIGNED_PAYMENT_DETAILS.businessName}
           </Typography>
-          <Typography variant="p" as="p" margin={0} className="sage-copilot-vat-actions__muted">
+          <Typography variant="small" as="p" margin={0} className="sage-copilot-vat-actions__meta">
             {UNASSIGNED_PAYMENT_DETAILS.date}
           </Typography>
-          <Link href="#payment-reference">{UNASSIGNED_PAYMENT_DETAILS.paymentReference}</Link>
+          <Link className="sage-copilot-vat-actions__reference" href="#payment-reference">
+            {UNASSIGNED_PAYMENT_DETAILS.paymentReference}
+          </Link>
         </div>
         <div className="sage-copilot-vat-actions__amount-block">
-          <Typography variant="small" as="p" margin={0}>Net amount</Typography>
-          <Typography variant="h1" as="p" margin={0}>{UNASSIGNED_PAYMENT_DETAILS.amount}</Typography>
-          <Typography variant="b" as="p" margin={0} className="sage-copilot-vat-actions__muted">
+          <Typography className="sage-copilot-vat-actions__fact-label" variant="small" as="p" margin={0}>
+            Net amount
+          </Typography>
+          <Typography className="sage-copilot-vat-actions__amount" variant="h3" as="p" margin={0}>
+            {UNASSIGNED_PAYMENT_DETAILS.amount}
+          </Typography>
+          <Typography variant="small" as="p" margin={0} className="sage-copilot-vat-actions__meta">
             VAT impact {UNASSIGNED_PAYMENT_DETAILS.vatImpact}
           </Typography>
         </div>
@@ -162,7 +247,13 @@ export function OutstandingVatActionsCanvasContent({
 
       <div className="sage-copilot-vat-actions__cards">
         <section className="sage-copilot-vat-actions__card" aria-labelledby="vat-treatment-title">
-          <Typography id="vat-treatment-title" variant="h2" as="h3" margin={0}>
+          <Typography
+            id="vat-treatment-title"
+            className="sage-copilot-vat-actions__section-title"
+            variant="h3"
+            as="h3"
+            margin={0}
+          >
             VAT treatment
           </Typography>
           <div
@@ -200,7 +291,13 @@ export function OutstandingVatActionsCanvasContent({
         </section>
 
         <section className="sage-copilot-vat-actions__card" aria-labelledby="vat-evidence-title">
-          <Typography id="vat-evidence-title" variant="h2" as="h3" margin={0}>
+          <Typography
+            id="vat-evidence-title"
+            className="sage-copilot-vat-actions__section-title"
+            variant="h3"
+            as="h3"
+            margin={0}
+          >
             Supporting evidence
           </Typography>
           <dl className="sage-copilot-vat-actions__evidence">

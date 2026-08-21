@@ -18,10 +18,12 @@ export function CopilotVatReturnCanvasSkeleton() {
         aria-label="Loading VAT return"
       >
         <article
-          className="sage-copilot-invoice-document sage-copilot-invoice-document--skeleton sage-copilot-vat-return sage-copilot-vat-return--skeleton"
+          className="sage-copilot-invoice-document sage-copilot-invoice-document--skeleton sage-copilot-vat-canvas__content sage-copilot-vat-return sage-copilot-vat-return--skeleton"
           aria-busy="true"
           aria-hidden="true"
         >
+          <Preview loading width="min(100%, 360px)" height="12px" shape="text" />
+
           <header className="sage-copilot-invoice-document__hero">
             <div className="sage-copilot-invoice-document__issuer">
               <Preview loading width="72px" height="10px" shape="text" />

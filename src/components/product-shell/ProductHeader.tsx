@@ -6,9 +6,8 @@ import {
   IconMenu2,
   IconX,
 } from "@tabler/icons-react";
-import Portrait from "carbon-react/lib/components/portrait";
-import { PRODUCT_SHELL_USER } from "../../data/productShellNav";
 import UniversalSearch from "../universal-search/UniversalSearch";
+import ProductProfileMenu from "./ProductProfileMenu";
 import ShellIcon from "./ShellIcon";
 
 type ProductHeaderProps = {
@@ -69,20 +68,7 @@ export default function ProductHeader({
         <button type="button" className="product-shell-header__icon-btn" aria-label="Notifications">
           <ShellIcon icon={IconBell} size={18} />
         </button>
-        <button
-          type="button"
-          className="product-shell-header__avatar-btn"
-          aria-label={`${PRODUCT_SHELL_USER.name} profile`}
-        >
-          <Portrait
-            src={PRODUCT_SHELL_USER.avatarSrc}
-            initials={PRODUCT_SHELL_USER.initials}
-            alt={PRODUCT_SHELL_USER.name}
-            size="S"
-            shape="circle"
-            variant="black"
-          />
-        </button>
+        <ProductProfileMenu />
       </div>
     </header>
   );

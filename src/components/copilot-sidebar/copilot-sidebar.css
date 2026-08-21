@@ -149,7 +149,13 @@
 
 /* Canvas panel entrance animation */
 .sage-copilot-canvas {
+  --sage-copilot-canvas-ink: var(
+    --container-standard-txt-default,
+    rgba(0, 0, 0, 0.95)
+  );
+  --sage-copilot-canvas-muted: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
   animation: sage-copilot-canvas-enter 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  color: var(--sage-copilot-canvas-ink);
 }
 @keyframes sage-copilot-canvas-enter {
   from {
@@ -183,13 +189,16 @@
   font-weight: 400 !important;
 }
 
-/* Connect table and pagination visually */
+/* Shared table shell — mirrors the list-page table used by Expenses and Invoices. */
 .sage-copilot-canvas [data-component="flat-table"] {
-  border-bottom: none !important;
+  width: 100%;
   margin-bottom: 0 !important;
+  border-radius: var(--borderRadius100) !important;
+  background: var(--colorsUtilityYang100);
 }
 
 .sage-copilot-canvas [data-component="flat-table"] table {
+  width: 100%;
   margin-bottom: 0 !important;
 }
 
@@ -199,6 +208,7 @@
   height: auto !important;
   max-height: none !important;
   overflow: visible !important;
+  border-radius: var(--borderRadius100) !important;
 }
 
 /* Shared canvas table header — matches the banking table treatment */
@@ -208,13 +218,29 @@
   border-left: 0 !important;
   border-right: 0 !important;
   background-color: var(--colorsUtilityMajor010) !important;
-  color: var(--colorsUtilityYin090) !important;
+  color: var(--sage-copilot-canvas-ink) !important;
+  font: var(--global-font-static-comp-medium-s) !important;
+}
+
+.sage-copilot-canvas [data-component="flat-table"] tbody th,
+.sage-copilot-canvas [data-component="flat-table"] tbody td {
+  color: var(--sage-copilot-canvas-ink) !important;
+  font: var(--global-font-static-comp-regular-m) !important;
+}
+
+.sage-copilot-canvas [data-component="flat-table"] tbody tr {
+  height: var(--spacing800);
+}
+
+.sage-copilot-canvas [data-component="flat-table"] tbody tr:hover > th,
+.sage-copilot-canvas [data-component="flat-table"] tbody tr:hover > td {
+  background-color: var(--colorsUtilityMajor025) !important;
 }
 
 .sage-copilot-canvas [data-component="flat-table"] thead th:first-child {
-  border-left: var(--borderWidth100) solid var(--colorsUtilityMajor100) !important;
+  border-left: 0 !important;
   border-top-left-radius: var(--borderRadius100);
-  box-shadow: none !important;
+  box-shadow: inset var(--borderWidth100) 0 0 var(--colorsUtilityMajor100) !important;
 }
 
 .sage-copilot-canvas [data-component="flat-table"] thead th:last-child {
@@ -402,6 +428,7 @@
 .sage-copilot-canvas__title,
 .sage-copilot-canvas__title[data-component="typography"] {
   font: var(--global-font-static-section-heading-s) !important;
+  color: var(--sage-copilot-canvas-ink) !important;
   margin: 0 !important;
 }
 
@@ -571,8 +598,9 @@
   border: 0;
 }
 
-/* Data canvas — align table chrome with invoice document canvas */
-.sage-copilot-data-canvas__content {
+/* Canvas content — shared inset and flow for data, bank-review, and VAT views. */
+.sage-copilot-data-canvas__content,
+.sage-copilot-vat-canvas__content {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
@@ -582,6 +610,13 @@
   min-height: 0;
   padding: var(--global-space-layout-xs, 24px);
   box-sizing: border-box;
+}
+
+.sage-copilot-vat-canvas__intro,
+.sage-copilot-vat-canvas__intro[data-component="typography"] {
+  margin: 0 !important;
+  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55)) !important;
+  font: var(--global-font-static-comp-regular-m) !important;
 }
 
 .sage-copilot-data-canvas__table-block {
@@ -1690,14 +1725,16 @@ body.sage-copilot-canvas-resizing * {
 }
 
 .sage-copilot-invoice-document__company-name {
-  font: var(--global-font-static-section-heading-m);
+  font: var(--global-font-static-heading-l);
+  font-weight: var(--fontWeights600, 600);
   color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
   margin: 0;
 }
 
 /* Beat Carbon Typography styled-components — same pattern as status pill */
 .sage-copilot-invoice-document__company-name[data-component="typography"] {
-  font: var(--global-font-static-section-heading-m) !important;
+  font: var(--global-font-static-heading-l) !important;
+  font-weight: var(--fontWeights600, 600) !important;
   color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
 }
 
@@ -1712,15 +1749,19 @@ body.sage-copilot-canvas-resizing * {
 }
 
 .sage-copilot-invoice-document__amount {
-  font: var(--global-font-static-section-heading-m);
+  font: var(--global-font-static-heading-l);
+  font-size: var(--fontSizes500);
+  font-variant-numeric: tabular-nums;
   color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
 }
 
 .sage-copilot-invoice-document__amount[data-component="typography"] {
-  font: var(--global-font-static-section-heading-m) !important;
+  font: var(--global-font-static-heading-l) !important;
+  font-size: var(--fontSizes500) !important;
   color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
   margin: 0 !important;
   letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
 }
 
 .sage-copilot-invoice-document__muted {
@@ -1733,8 +1774,8 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-invoice-document__label {
   margin-bottom: var(--global-space-comp-s, 8px);
-  font: var(--global-font-static-comp-medium-s);
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  font: var(--global-font-static-comp-regular-s);
+  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
 }
 
 .sage-copilot-invoice-document__amount-due .sage-copilot-invoice-document__label {
@@ -1742,8 +1783,8 @@ body.sage-copilot-canvas-resizing * {
 }
 
 .sage-copilot-invoice-document__label[data-component="typography"] {
-  font: var(--global-font-static-comp-medium-s) !important;
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
+  font: var(--global-font-static-comp-regular-s) !important;
+  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55)) !important;
 }
 
 .sage-copilot-invoice-document__info {
@@ -1788,13 +1829,13 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-invoice-document__info-pair dt {
   margin: 0;
-  font: var(--global-font-static-comp-medium-s);
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  font: var(--global-font-static-comp-regular-s);
+  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
 }
 
 .sage-copilot-invoice-document__info-pair dd {
   margin: 0;
-  font: var(--global-font-static-comp-regular-m);
+  font: var(--global-font-static-comp-medium-s);
   color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
 }
 
@@ -1884,7 +1925,10 @@ body.sage-copilot-canvas-resizing * {
   text-align: right;
 }
 
-.sage-copilot-invoice-document__lines-block [data-component="flat-table"] th,
+.sage-copilot-invoice-document__lines-block [data-component="flat-table"] th {
+  font: var(--global-font-static-comp-medium-s);
+}
+
 .sage-copilot-invoice-document__lines-block [data-component="flat-table"] td {
   font: var(--global-font-static-comp-regular-m);
 }
@@ -2018,7 +2062,7 @@ body.sage-copilot-canvas-resizing * {
   margin: 0;
   grid-column: 1;
   padding-right: var(--global-space-comp-l, 16px);
-  font: var(--global-font-static-comp-medium-m);
+  font: var(--global-font-static-comp-regular-m);
   color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
   text-align: left;
 }
@@ -2029,7 +2073,7 @@ body.sage-copilot-canvas-resizing * {
   box-sizing: border-box;
   width: 100%;
   padding-inline: var(--global-space-comp-l, 16px);
-  font: var(--global-font-static-comp-regular-m);
+  font: var(--global-font-static-comp-medium-m);
   font-variant-numeric: tabular-nums;
   color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
   text-align: right;
@@ -2325,6 +2369,38 @@ body.sage-copilot-canvas-resizing * {
   min-height: 100%;
 }
 
+.sage-copilot-vat-return.sage-copilot-vat-canvas__content {
+  gap: var(--global-space-layout-xs, 24px);
+}
+
+.sage-copilot-vat-return .sage-copilot-invoice-document__company-name,
+.sage-copilot-vat-return
+  .sage-copilot-invoice-document__company-name[data-component="typography"] {
+  font: var(--global-font-static-heading-l) !important;
+  font-weight: var(--fontWeights600) !important;
+}
+
+.sage-copilot-vat-return .sage-copilot-invoice-document__amount-due {
+  padding-right: 0;
+}
+
+.sage-copilot-vat-return .sage-copilot-invoice-document__amount,
+.sage-copilot-vat-return
+  .sage-copilot-invoice-document__amount[data-component="typography"] {
+  font: var(--global-font-static-heading-l) !important;
+  font-size: var(--fontSizes500) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.sage-copilot-vat-return.sage-copilot-vat-canvas__content
+  .sage-copilot-invoice-document__hero,
+.sage-copilot-vat-return.sage-copilot-vat-canvas__content
+  .sage-copilot-vat-return__boxes-section,
+.sage-copilot-vat-return.sage-copilot-vat-canvas__content
+  .sage-copilot-invoice-document__footer {
+  padding: 0;
+}
+
 /* UK VAT return boxes — same document chrome as the sales invoice */
 .sage-copilot-vat-return__boxes-section {
   display: flex;
@@ -2338,6 +2414,13 @@ body.sage-copilot-canvas-resizing * {
   display: flex;
   flex-direction: column;
   gap: var(--global-space-comp-s, 8px);
+}
+
+.sage-copilot-vat-return__section-title,
+.sage-copilot-vat-return__section-title[data-component="typography"] {
+  margin: 0 !important;
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
+  font: var(--global-font-static-section-heading-s) !important;
 }
 
 .sage-copilot-vat-return__boxes {
@@ -2375,8 +2458,7 @@ body.sage-copilot-canvas-resizing * {
   border-radius: var(--borderRadius050);
   background: var(--colorsUtilityMajor025);
   color: var(--colorsUtilityYin090);
-  font-size: var(--fontSizes025);
-  font-weight: 600;
+  font: var(--global-font-static-comp-medium-s);
   line-height: 1;
 }
 
@@ -2387,13 +2469,18 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-vat-return__box-label {
   color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  font: var(--global-font-static-comp-regular-s);
+}
+
+.sage-copilot-vat-return__box-label[data-component="typography"] {
+  font: var(--global-font-static-comp-regular-s) !important;
 }
 
 .sage-copilot-vat-return__box-amount {
   margin: 0;
   padding-top: var(--spacing025);
   text-align: right;
-  font: var(--global-font-static-comp-medium-l, inherit);
+  font: var(--global-font-static-comp-medium-s, inherit);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
@@ -2501,15 +2588,16 @@ body.sage-copilot-canvas-resizing * {
   width: 100%;
   max-width: none;
   box-sizing: border-box;
-  padding: var(--spacing400) calc(var(--spacing300) + var(--spacing100));
+  padding: var(--global-space-layout-xs, 24px)
+    var(--invoice-canvas-pad-x, var(--global-space-layout-s, 32px));
   margin: 0;
+  color: var(--sage-copilot-canvas-ink);
 }
 
 .sage-copilot-health__intro p {
   margin: 0;
-  color: var(--colorsUtilityYin090);
-  font-size: var(--fontSizes200);
-  line-height: var(--sizing275);
+  color: var(--sage-copilot-canvas-muted);
+  font: var(--global-font-static-comp-regular-m);
 }
 
 /* At a glance — four across when wide, snapping to two per line when it wraps */
@@ -2538,22 +2626,15 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-health__kpi-hint,
 .sage-copilot-health__sub {
   margin: 0;
-  color: var(--colorsUtilityYin065);
-  font-size: var(--fontSizes100);
-  line-height: var(--sizing200);
-}
-
-.sage-copilot-health__kpi-hint {
-  font-size: var(--fontSizes075);
+  color: var(--sage-copilot-canvas-muted);
+  font: var(--global-font-static-comp-regular-s);
 }
 
 .sage-copilot-health__kpi-value {
   margin: 0;
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  color: var(--colorsUtilityYin090);
-  font-size: var(--fontSizes500);
-  line-height: var(--sizing300);
+  color: var(--sage-copilot-canvas-ink);
+  font: var(--global-font-static-section-heading-s);
 }
 
 /* Sections */
@@ -2572,10 +2653,16 @@ body.sage-copilot-canvas-resizing * {
   gap: var(--spacing100);
 }
 
+.sage-copilot-health__section-head [data-component="typography"] {
+  margin: 0 !important;
+  color: var(--sage-copilot-canvas-ink) !important;
+  font: var(--global-font-static-section-heading-s) !important;
+}
+
 .sage-copilot-health__section-total {
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  color: var(--colorsUtilityYin090);
+  color: var(--sage-copilot-canvas-ink);
+  font: var(--global-font-static-section-heading-s);
 }
 
 /* Rows (accounts, bills) */
@@ -2599,22 +2686,21 @@ body.sage-copilot-canvas-resizing * {
 }
 
 .sage-copilot-health__row-name {
-  font-weight: 500;
-  color: var(--colorsUtilityYin090);
-  font-size: var(--fontSizes100);
+  color: var(--sage-copilot-canvas-ink);
+  font: var(--global-font-static-comp-medium-m);
 }
 
 .sage-copilot-health__row-amount {
   font-variant-numeric: tabular-nums;
-  color: var(--colorsUtilityYin090);
-  font-size: var(--fontSizes100);
+  color: var(--sage-copilot-canvas-ink);
+  font: var(--global-font-static-comp-regular-m);
   text-align: right;
 }
 
 .sage-copilot-health__row-meta {
   grid-column: 1 / -1;
-  color: var(--colorsUtilityYin065);
-  font-size: var(--fontSizes075);
+  color: var(--sage-copilot-canvas-muted);
+  font: var(--global-font-static-comp-regular-s);
 }
 
 /* Cash chart */
@@ -2631,8 +2717,8 @@ body.sage-copilot-canvas-resizing * {
   background: var(--colorsUtilityYang100);
   border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
   border-radius: var(--borderRadius050);
-  font-size: var(--fontSizes075);
-  font-family: "Sage UI", sans-serif;
+  color: var(--sage-copilot-canvas-ink);
+  font: var(--global-font-static-comp-regular-s);
 }
 
 /* Sales progress — thin line with a simple fill */
@@ -2653,8 +2739,8 @@ body.sage-copilot-canvas-resizing * {
 }
 
 .sage-copilot-health__bar-label {
-  font-size: var(--fontSizes075);
-  color: var(--colorsUtilityYin065);
+  color: var(--sage-copilot-canvas-muted);
+  font: var(--global-font-static-comp-regular-s);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2678,15 +2764,15 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-health__bar-row--today .sage-copilot-health__bar-label,
 .sage-copilot-health__bar-row--today .sage-copilot-health__bar-value {
-  font-weight: 600;
-  color: var(--colorsUtilityYin090);
+  color: var(--sage-copilot-canvas-ink);
+  font: var(--global-font-static-comp-medium-s);
 }
 
 .sage-copilot-health__bar-value {
   text-align: right;
-  font-size: var(--fontSizes075);
+  font: var(--global-font-static-comp-regular-s);
   font-variant-numeric: tabular-nums;
-  color: var(--colorsUtilityYin090);
+  color: var(--sage-copilot-canvas-ink);
 }
 
 /* Overdue table */
@@ -2699,6 +2785,7 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-health__table [data-component="flat-table"] th:nth-child(3),
 .sage-copilot-health__table [data-component="flat-table"] th:nth-child(4) {
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 /* VAT callout */
@@ -2722,9 +2809,13 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-health__vat-amount {
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  font-size: var(--fontSizes400);
-  color: var(--colorsUtilityYin090);
+  color: var(--sage-copilot-canvas-ink);
+  font: var(--global-font-static-section-heading-m);
+}
+
+.sage-copilot-health__vat-copy [data-component="typography"] {
+  color: var(--sage-copilot-canvas-ink) !important;
+  font: var(--global-font-static-comp-medium-m) !important;
 }
 
 /* Daily business brief skeleton — echo the sectioned layout with soft placeholders */
@@ -2833,9 +2924,8 @@ body.sage-copilot-canvas-resizing * {
 }
 
 .sage-copilot-health-skeleton__table-head {
-  color: var(--colorsUtilityYin065);
-  font-size: var(--fontSizes075);
-  font-weight: 500;
+  color: var(--sage-copilot-canvas-muted);
+  font: var(--global-font-static-comp-medium-s);
 }
 
 .sage-copilot-health-skeleton__table-head > :nth-child(3),
@@ -2862,7 +2952,7 @@ body.sage-copilot-canvas-resizing * {
 
 @media (max-width: 767px) {
   .sage-copilot-health {
-    padding: var(--spacing300) calc(var(--spacing200) + var(--spacing100));
+    padding: var(--global-space-layout-xs, 24px) var(--global-space-comp-l, 16px);
   }
 
   .sage-copilot-health__bar-row {
@@ -2950,7 +3040,13 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-getting-started-canvas__intro {
   margin-bottom: var(--global-space-layout-xs, 24px);
-  color: var(--colorsUtilityYin075);
+  color: var(--sage-copilot-canvas-muted);
+  font: var(--global-font-static-comp-regular-m);
+}
+
+.sage-copilot-getting-started-canvas__intro[data-component="typography"] {
+  color: var(--sage-copilot-canvas-muted) !important;
+  font: var(--global-font-static-comp-regular-m) !important;
 }
 
 .sage-copilot-getting-started-canvas__card {
@@ -2971,8 +3067,20 @@ body.sage-copilot-canvas-resizing * {
 }
 
 .sage-copilot-getting-started-canvas__section-title {
-  font: var(--global-font-static-comp-bold-m);
+  color: var(--sage-copilot-canvas-ink);
+  font: var(--global-font-static-section-heading-s);
   margin: 0 0 var(--spacing100);
+}
+
+.sage-copilot-getting-started-canvas__section-title[data-component="typography"] {
+  color: var(--sage-copilot-canvas-ink) !important;
+  font: var(--global-font-static-section-heading-s) !important;
+}
+
+.sage-copilot-getting-started-canvas__body-copy,
+.sage-copilot-getting-started-canvas__body-copy[data-component="typography"] {
+  color: var(--sage-copilot-canvas-muted) !important;
+  font: var(--global-font-static-comp-regular-m) !important;
 }
 
 .sage-copilot-getting-started-canvas__section-grid {
@@ -3001,22 +3109,6 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-getting-started-canvas__illustration[data-mobile="true"] {
   max-width: 100%;
-}
-
-/* —— Focus refinements (Phase 5) —— */
-
-.sage-copilot-health__intro p {
-  font: var(--global-font-static-body-regular-m);
-}
-
-.sage-copilot-health__kpi-label,
-.sage-copilot-health__kpi-hint,
-.sage-copilot-health__sub {
-  font: var(--global-font-static-comp-regular-s);
-}
-
-.sage-copilot-health__kpi-value {
-  font: var(--global-font-static-section-heading-s);
 }
 
 /* —— Bank review canvas (Business feed v2, For you) ——
@@ -3078,14 +3170,15 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-bank-review__hero-main .bank-merchant__type {
   margin-top: var(--spacing050);
-  color: var(--colorsUtilityYin065);
-  font: var(--global-font-static-body-m);
+  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
+  font: var(--global-font-static-comp-regular-s);
 }
 
 .sage-copilot-bank-review__title,
 .sage-copilot-bank-review__title[data-component="typography"] {
   margin: 0 !important;
-  font: var(--global-font-static-section-heading-m) !important;
+  font: var(--global-font-static-heading-l) !important;
+  font-weight: var(--fontWeights600, 600) !important;
   color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
 }
 
@@ -3115,7 +3208,7 @@ body.sage-copilot-canvas-resizing * {
   justify-content: flex-end;
   gap: var(--spacing100);
   color: var(--colorsUtilityYin055);
-  font: var(--global-font-static-body-s);
+  font: var(--global-font-static-comp-regular-s);
 }
 
 .sage-copilot-bank-review__amount {
@@ -3272,7 +3365,7 @@ body.sage-copilot-canvas-resizing * {
 }
 
 .sage-copilot-bank-review__match-balance {
-  color: var(--colorsUtilityYin065);
+  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
   font: var(--global-font-static-comp-regular-s);
   font-variant-numeric: tabular-nums;
 }
@@ -3289,14 +3382,13 @@ body.sage-copilot-canvas-resizing * {
   --sage-copilot-vat-actions-border: var(--colorsUtilityMajor100, #ccd6db);
   display: flex;
   flex-direction: column;
-  gap: var(--global-space-layout-s, 32px);
-  padding: var(--global-space-layout-s, 32px);
-  color: var(--colorsUtilityYin090, #1a1a1a);
+  gap: var(--global-space-layout-xs, 24px);
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
 }
 
 .sage-copilot-vat-actions__muted,
 .sage-copilot-vat-scheme-comparison__muted {
-  color: var(--colorsUtilityYin065, #5e6a70);
+  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
 }
 
 .sage-copilot-vat-actions__hero {
@@ -3311,6 +3403,63 @@ body.sage-copilot-canvas-resizing * {
   display: flex;
   flex-direction: column;
   gap: var(--global-space-comp-xs, 4px);
+}
+
+.sage-copilot-vat-actions__title,
+.sage-copilot-vat-actions__title[data-component="typography"],
+.sage-copilot-vat-scheme-comparison__title,
+.sage-copilot-vat-scheme-comparison__title[data-component="typography"] {
+  margin: 0 !important;
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
+  font: var(--global-font-static-heading-l) !important;
+  font-weight: var(--fontWeights600) !important;
+}
+
+.sage-copilot-vat-actions__meta,
+.sage-copilot-vat-actions__meta[data-component="typography"] {
+  margin: 0 !important;
+  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55)) !important;
+  font: var(--global-font-static-comp-regular-s) !important;
+}
+
+.sage-copilot-vat-actions__reference,
+.sage-copilot-vat-actions__reference a,
+.sage-copilot-vat-actions__reference button {
+  font: var(--global-font-static-comp-medium-s);
+}
+
+.sage-copilot-vat-actions__fact-label,
+.sage-copilot-vat-actions__fact-label[data-component="typography"] {
+  margin: 0 !important;
+  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55)) !important;
+  font: var(--global-font-static-comp-regular-s) !important;
+}
+
+.sage-copilot-vat-actions__fact-value,
+.sage-copilot-vat-actions__fact-value[data-component="typography"],
+.sage-copilot-vat-actions__status,
+.sage-copilot-vat-actions__status[data-component="typography"] {
+  margin: 0 !important;
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
+  font: var(--global-font-static-comp-medium-s) !important;
+}
+
+.sage-copilot-vat-actions__amount,
+.sage-copilot-vat-actions__amount[data-component="typography"] {
+  margin: 0 !important;
+  color: var(--colorsUtilityYin100) !important;
+  font: var(--global-font-static-heading-l) !important;
+  font-size: var(--fontSizes500) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.sage-copilot-vat-actions__section-title,
+.sage-copilot-vat-actions__section-title[data-component="typography"],
+.sage-copilot-vat-scheme-comparison__section-title,
+.sage-copilot-vat-scheme-comparison__section-title[data-component="typography"] {
+  margin: 0 !important;
+  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
+  font: var(--global-font-static-section-heading-s) !important;
 }
 
 .sage-copilot-vat-actions__amount-block {
@@ -3386,12 +3535,14 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-vat-actions__evidence dt,
 .sage-copilot-vat-actions__evidence dd {
   margin: 0;
+  font: var(--global-font-static-comp-regular-s);
 }
 
 .sage-copilot-vat-actions__totals dd,
 .sage-copilot-vat-actions__evidence dd {
-  font-weight: var(--fontWeights500, 500);
+  font: var(--global-font-static-comp-medium-s);
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .sage-copilot-vat-actions__table-scroll,
@@ -3404,38 +3555,40 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-vat-actions__reverse-table {
   width: 100%;
   min-width: 680px;
-  border: var(--borderWidth100, 1px) solid var(--sage-copilot-vat-actions-border);
-  border-spacing: 0;
-  border-collapse: separate;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityYang100);
 }
 
-.sage-copilot-vat-actions__reverse-table th,
-.sage-copilot-vat-actions__reverse-table td {
-  padding: var(--global-space-comp-m, 12px) var(--global-space-comp-l, 16px);
-  border-bottom: var(--borderWidth100, 1px) solid var(--sage-copilot-vat-actions-border);
-  text-align: left;
-  vertical-align: middle;
+.sage-copilot-vat-actions__reverse-table [data-component="flat-table"],
+.sage-copilot-vat-actions__reverse-table table {
+  width: 100%;
+  min-width: 680px;
 }
 
-.sage-copilot-vat-actions__reverse-table thead th {
-  background: var(--colorsUtilityMajor025, #f2f5f6);
-}
-
-.sage-copilot-vat-actions__reverse-table tbody tr:last-child > * {
-  border-bottom: 0;
-}
-
-.sage-copilot-vat-actions__reverse-table .sage-copilot-vat-actions__numeric {
-  text-align: right;
+.sage-copilot-vat-actions__reverse-table thead th:nth-child(2),
+.sage-copilot-vat-actions__reverse-table thead th:nth-child(3),
+.sage-copilot-vat-actions__reverse-table thead th:nth-child(4),
+.sage-copilot-vat-actions__reverse-table tbody td:nth-child(2),
+.sage-copilot-vat-actions__reverse-table tbody td:nth-child(3),
+.sage-copilot-vat-actions__reverse-table tbody td:nth-child(4) {
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.sage-copilot-vat-actions__reverse-action-control,
 .sage-copilot-vat-actions__summary-card,
 .sage-copilot-vat-scheme-comparison__summary-note {
   display: flex;
   align-items: flex-start;
   gap: var(--global-space-comp-m, 12px);
+}
+
+.sage-copilot-vat-actions__reverse-action-control {
+  display: flex;
+  align-items: center;
+  gap: var(--global-space-comp-m, 12px);
+  white-space: nowrap;
 }
 
 .sage-copilot-vat-actions__reverse-action-fixed {
@@ -3466,7 +3619,6 @@ body.sage-copilot-canvas-resizing * {
   display: flex;
   flex-direction: column;
   gap: var(--global-space-layout-xs, 24px);
-  padding: var(--global-space-layout-s, 32px);
 }
 
 .sage-copilot-vat-scheme-comparison__hero {
@@ -3528,8 +3680,7 @@ body.sage-copilot-canvas-resizing * {
 }
 
 @container invoice-canvas (max-width: 640px) {
-  .sage-copilot-vat-actions,
-  .sage-copilot-vat-scheme-comparison {
+  .sage-copilot-vat-canvas__content {
     padding: var(--global-space-comp-l, 16px);
   }
 

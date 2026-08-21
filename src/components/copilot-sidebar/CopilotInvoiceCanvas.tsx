@@ -306,7 +306,7 @@ export function CopilotInvoiceCanvas({
                   <div className="sage-copilot-invoice-document__lines-block">
                     <FlatTable
                       caption={`Line items for ${documentNoun} ${invoice.invoiceNumber}`}
-                      colorTheme="light"
+                      colorTheme="transparent-base"
                       size="medium"
                     >
                       <FlatTableHead>

@@ -5,6 +5,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .settings-page__placeholder-content {

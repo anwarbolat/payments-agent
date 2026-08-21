@@ -54,18 +54,18 @@ export function CopilotBusinessHealthCanvas({
   onChatColumnWidthChange,
 }: CopilotBusinessHealthCanvasProps) {
   const health = message.businessHealth;
+  const briefingSpeechScript = useMemo(
+    () => (health ? buildBriefingSpeechScript(health) : ""),
+    [health],
+  );
+  const { isSupported: isSpeechSupported, isPlaying, isPaused, togglePlayback } =
+    useCopilotSpeechSynthesis(briefingSpeechScript);
+
   if (!health) {
     return null;
   }
 
   const maxRevenue = Math.max(...health.revenueDays.map((day) => day.amountValue), 1);
-
-  const briefingSpeechScript = useMemo(
-    () => buildBriefingSpeechScript(health),
-    [health],
-  );
-  const { isSupported: isSpeechSupported, isPlaying, isPaused, togglePlayback } =
-    useCopilotSpeechSynthesis(briefingSpeechScript);
 
   return (
     <div
@@ -182,7 +182,13 @@ export function CopilotBusinessHealthCanvas({
                       )}
                       theme={{
                         axis: {
-                          ticks: { text: { fontFamily: '"Sage UI", sans-serif', fontSize: 12 } },
+                          ticks: {
+                            text: {
+                              fill: "var(--colorsUtilityYin055)",
+                              fontFamily: '"Sage UI", sans-serif',
+                              fontSize: 12,
+                            },
+                          },
                         },
                       }}
                     />

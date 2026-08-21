@@ -1,0 +1,71 @@
+import { useId, type CSSProperties } from "react";
+import { IconLogout } from "@tabler/icons-react";
+import Portrait from "carbon-react/lib/components/portrait";
+import { PRODUCT_SHELL_USER } from "../../data/productShellNav";
+import { useAnimatedMenu } from "../../hooks/useAnimatedMenu";
+import ShellIcon from "./ShellIcon";
+
+export default function ProductProfileMenu() {
+  const menuId = useId();
+  const {
+    isMenuMounted,
+    isMenuOpen,
+    menuMotion,
+    toggleMenu,
+    triggerRef,
+    wrapRef,
+  } = useAnimatedMenu();
+
+  const menuClassName = [
+    "product-shell-sidebar__org-menu",
+    "product-shell-header__profile-menu",
+    menuMotion === "entering" ? "product-shell-sidebar__org-menu--entering" : "",
+    menuMotion === "open" ? "product-shell-sidebar__org-menu--open" : "",
+    menuMotion === "closing" ? "product-shell-sidebar__org-menu--closing" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <div ref={wrapRef} className="product-shell-header__profile-wrap">
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`product-shell-header__avatar-btn${isMenuOpen ? " product-shell-header__avatar-btn--open" : ""}`}
+        aria-label={`${PRODUCT_SHELL_USER.name} profile`}
+        aria-haspopup="menu"
+        aria-expanded={isMenuOpen}
+        aria-controls={isMenuMounted ? menuId : undefined}
+        onClick={toggleMenu}
+      >
+        <Portrait
+          src={PRODUCT_SHELL_USER.avatarSrc}
+          initials={PRODUCT_SHELL_USER.initials}
+          alt={PRODUCT_SHELL_USER.name}
+          size="S"
+          shape="circle"
+          variant="black"
+        />
+      </button>
+
+      {isMenuMounted ? (
+        <div id={menuId} className={menuClassName} role="menu" aria-label="Profile options">
+          <ul className="product-shell-sidebar__org-menu-list" role="none">
+            <li role="none" style={{ "--org-menu-item-delay": "40ms" } as CSSProperties}>
+              <button
+                type="button"
+                role="menuitem"
+                className="product-shell-sidebar__org-menu-item product-shell-sidebar__org-menu-item--action"
+              >
+                <span className="product-shell-sidebar__org-menu-icon" aria-hidden>
+                  <ShellIcon icon={IconLogout} size={16} />
+                </span>
+                <span className="product-shell-sidebar__org-menu-label">Sign out</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}

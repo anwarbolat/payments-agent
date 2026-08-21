@@ -105,9 +105,18 @@ export function CopilotVatReturnCanvas({
                 <VatSchemeComparisonCanvasContent comparison={schemeComparison} />
               ) : vatReturn ? (
                 <article
-                className="sage-copilot-invoice-document sage-copilot-vat-return"
+                className="sage-copilot-invoice-document sage-copilot-vat-canvas__content sage-copilot-vat-return"
                 aria-label={`VAT return for ${vatReturn.periodLabelLong}`}
               >
+                <Typography
+                  className="sage-copilot-vat-canvas__intro"
+                  variant="small"
+                  as="p"
+                  margin={0}
+                >
+                  Review the nine VAT boxes and submission total before sending this return to HMRC.
+                </Typography>
+
                 <header className="sage-copilot-invoice-document__hero">
                   <div className="sage-copilot-invoice-document__issuer">
                     <Typography
@@ -168,7 +177,12 @@ export function CopilotVatReturnCanvas({
 
                 <section className="sage-copilot-vat-return__boxes-section" aria-label="VAT boxes 1 to 9">
                   <div className="sage-copilot-vat-return__boxes-header">
-                    <Typography variant="b" as="h3" margin={0}>
+                    <Typography
+                      className="sage-copilot-vat-return__section-title"
+                      variant="h3"
+                      as="h3"
+                      margin={0}
+                    >
                       Boxes 1 to 9
                     </Typography>
                     <Typography

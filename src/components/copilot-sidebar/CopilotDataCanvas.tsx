@@ -172,10 +172,29 @@ export function CopilotDataCanvas({
                       )}
                       theme={{
                         axis: {
-                          ticks: { text: { fontFamily: '"Sage UI", sans-serif', fontSize: 14 } },
-                          legend: { text: { fontFamily: '"Sage UI", sans-serif', fontSize: 14, fontWeight: 500 } },
+                          ticks: {
+                            text: {
+                              fill: "var(--colorsUtilityYin055)",
+                              fontFamily: '"Sage UI", sans-serif',
+                              fontSize: 12,
+                            },
+                          },
+                          legend: {
+                            text: {
+                              fill: "var(--container-standard-txt-default)",
+                              fontFamily: '"Sage UI", sans-serif',
+                              fontSize: 14,
+                              fontWeight: 500,
+                            },
+                          },
                         },
-                        legends: { text: { fontFamily: '"Sage UI", sans-serif', fontSize: 14 } },
+                        legends: {
+                          text: {
+                            fill: "var(--colorsUtilityYin055)",
+                            fontFamily: '"Sage UI", sans-serif',
+                            fontSize: 12,
+                          },
+                        },
                       }}
                     />
                   </div>
@@ -193,7 +212,7 @@ export function CopilotDataCanvas({
                   <div className="sage-copilot-data-canvas__table-block">
                     <FlatTable
                       caption={message.canvasTitle}
-                      colorTheme="light"
+                      colorTheme="transparent-base"
                       size="medium"
                     >
                       <FlatTableHead>

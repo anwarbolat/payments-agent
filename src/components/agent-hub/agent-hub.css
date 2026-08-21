@@ -628,6 +628,11 @@
   pointer-events: none;
 }
 
+.ask-sage.agent-hub-composer-skills-overlay {
+  background: transparent;
+  animation: none;
+}
+
 .agent-hub-composer-skills-portal {
   position: fixed;
   z-index: 1;
