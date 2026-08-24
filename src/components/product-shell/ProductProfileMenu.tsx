@@ -3,9 +3,12 @@ import { IconLogout } from "@tabler/icons-react";
 import Portrait from "carbon-react/lib/components/portrait";
 import { PRODUCT_SHELL_USER } from "../../data/productShellNav";
 import { useAnimatedMenu } from "../../hooks/useAnimatedMenu";
+import { useNavigate } from "react-router-dom";
+import { endDemoSession, GET_STARTED_ROUTE } from "../../utils/demoAuthSession";
 import ShellIcon from "./ShellIcon";
 
 export default function ProductProfileMenu() {
+  const navigate = useNavigate();
   const menuId = useId();
   const {
     isMenuMounted,
@@ -56,6 +59,10 @@ export default function ProductProfileMenu() {
                 type="button"
                 role="menuitem"
                 className="product-shell-sidebar__org-menu-item product-shell-sidebar__org-menu-item--action"
+                onClick={() => {
+                  endDemoSession();
+                  navigate(GET_STARTED_ROUTE, { replace: true });
+                }}
               >
                 <span className="product-shell-sidebar__org-menu-icon" aria-hidden>
                   <ShellIcon icon={IconLogout} size={16} />

@@ -14,6 +14,7 @@ import { BankTransactionsProvider } from "./context/BankTransactionsContext";
 import type { CopilotChatScenario, SidebarMode } from "./context/SidebarContext";
 import useDocumentTitle from "./hooks/useDocumentTitle";
 import { PRODUCT_SHELL_ROUTES } from "./data/productShellNav";
+import { GET_STARTED_ROUTE, hasDemoSession } from "./utils/demoAuthSession";
 
 const CopilotSidebars = lazy(async () => {
   const module = await import("./components/copilot-sidebar");
@@ -51,12 +52,14 @@ const BankAccountsPage = lazy(() => import("./pages/spend/BankAccountsPage"));
 const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
 const KeyboardShortcutsPage = lazy(() => import("./pages/settings/KeyboardShortcutsPage"));
 const BankAccountsSettingsPage = lazy(() => import("./pages/settings/BankAccountsSettingsPage"));
+const GetStartedPage = lazy(() => import("./pages/get-started/GetStartedPage"));
 
 export const ROUTES = {
   home: PRODUCT_SHELL_ROUTES.home,
   carbonComponents: "/carbon-components",
   choicePicker: "/choice-picker",
   chatDrivenActions: "/chat-driven-actions",
+  getStarted: GET_STARTED_ROUTE,
   spendVendors: PRODUCT_SHELL_ROUTES.suppliers,
   example: (n: 1 | 2 | 3 | 4 | 5) => `/example-page-${n}`,
 } as const;
@@ -125,6 +128,7 @@ export default function App() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isPlayground = isDesignPlaygroundRoute(pathname);
+  const isGetStarted = pathname === ROUTES.getStarted;
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarMode, setSidebarMode] = useState<SidebarMode>(null);
   const [chatScenario, setChatScenario] = useState<CopilotChatScenario | null>(null);
@@ -144,7 +148,22 @@ export default function App() {
           setChatScenario,
         }}
       >
-      {!isPlayground ? (
+      {isGetStarted ? (
+        <Routes>
+          <Route
+            path={ROUTES.getStarted}
+            element={
+              hasDemoSession() ? (
+                <Navigate to={ROUTES.home} replace />
+              ) : (
+                <LazyPage>
+                  <GetStartedPage />
+                </LazyPage>
+              )
+            }
+          />
+        </Routes>
+      ) : !isPlayground ? (
         <Routes>
           <Route element={<ProductShellLayout />}>
             <Route index element={<BusinessFeed />} />

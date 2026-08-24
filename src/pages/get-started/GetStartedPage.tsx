@@ -1,0 +1,202 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
+import Password from "carbon-react/lib/components/password";
+import Textbox from "carbon-react/lib/components/textbox";
+import { startDemoSession } from "../../utils/demoAuthSession";
+import "./get-started.css";
+
+type Step = 1 | 2 | 3;
+type FieldName = "email" | "firstName" | "surname" | "password" | "businessName";
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export default function GetStartedPage() {
+  const navigate = useNavigate();
+  const emailRef = useRef<HTMLInputElement>(null);
+  const firstNameRef = useRef<HTMLInputElement>(null);
+  const businessNameRef = useRef<HTMLInputElement>(null);
+  const [step, setStep] = useState<Step>(1);
+  const [email, setEmail] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [surname, setSurname] = useState("");
+  const [password, setPassword] = useState("");
+  const [businessName, setBusinessName] = useState("");
+  const [errors, setErrors] = useState<FieldErrors>({});
+
+  useEffect(() => {
+    if (step === 1) emailRef.current?.focus();
+    if (step === 2) firstNameRef.current?.focus();
+    if (step === 3) businessNameRef.current?.focus();
+  }, [step]);
+
+  const clearError = (field: FieldName) => {
+    setErrors((currentErrors) => {
+      if (!currentErrors[field]) return currentErrors;
+      return { ...currentErrors, [field]: undefined };
+    });
+  };
+
+  const handleContinue = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (step === 1) {
+      const trimmedEmail = email.trim();
+      const emailError = !trimmedEmail
+        ? "Enter your email address."
+        : !EMAIL_PATTERN.test(trimmedEmail)
+          ? "Enter an email address in the correct format."
+          : undefined;
+
+      if (emailError) {
+        setErrors({ email: emailError });
+        emailRef.current?.focus();
+        return;
+      }
+
+      setEmail(trimmedEmail);
+      setErrors({});
+      setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      const nextErrors: FieldErrors = {};
+      if (!firstName.trim()) nextErrors.firstName = "Enter your first name.";
+      if (!surname.trim()) nextErrors.surname = "Enter your surname.";
+      if (password.length < 8) {
+        nextErrors.password = "Your password must contain at least 8 characters.";
+      }
+
+      if (Object.keys(nextErrors).length > 0) {
+        setErrors(nextErrors);
+        if (nextErrors.firstName) firstNameRef.current?.focus();
+        return;
+      }
+
+      setFirstName(firstName.trim());
+      setSurname(surname.trim());
+      setErrors({});
+      setStep(3);
+      return;
+    }
+
+    if (!businessName.trim()) {
+      setErrors({ businessName: "Enter your business name." });
+      businessNameRef.current?.focus();
+      return;
+    }
+
+    // PROTOTYPE: only the signed-in flag is persisted; entered account details are discarded.
+    startDemoSession();
+    navigate("/", { replace: true });
+  };
+
+  const heading =
+    step === 1
+      ? "Get started"
+      : step === 2
+        ? "Create your account"
+        : "Tell us about your business";
+
+  return (
+    <main className="get-started">
+      <img className="get-started__logo" src="/sage-logo.svg" alt="Sage" />
+
+      <section className="get-started__content" aria-labelledby="get-started-heading">
+        <h1 id="get-started-heading" className="get-started__heading">
+          {heading}
+        </h1>
+
+        <form className="get-started__form" noValidate onSubmit={handleContinue}>
+          <div className="get-started__fields">
+            {step === 1 ? (
+              <Textbox
+                ref={emailRef}
+                id="get-started-email"
+                name="email"
+                label="Email address"
+                value={email}
+                error={errors.email}
+                autoComplete="email"
+                required
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  clearError("email");
+                }}
+              />
+            ) : null}
+
+            {step === 2 ? (
+              <>
+                <Textbox
+                  ref={firstNameRef}
+                  id="get-started-first-name"
+                  name="firstName"
+                  label="First name"
+                  value={firstName}
+                  error={errors.firstName}
+                  autoComplete="given-name"
+                  required
+                  onChange={(event) => {
+                    setFirstName(event.target.value);
+                    clearError("firstName");
+                  }}
+                />
+                <Textbox
+                  id="get-started-surname"
+                  name="surname"
+                  label="Surname"
+                  value={surname}
+                  error={errors.surname}
+                  autoComplete="family-name"
+                  required
+                  onChange={(event) => {
+                    setSurname(event.target.value);
+                    clearError("surname");
+                  }}
+                />
+                <Password
+                  id="get-started-password"
+                  name="password"
+                  label="Password"
+                  inputHint="Use at least 8 characters."
+                  value={password}
+                  error={errors.password}
+                  autoComplete="new-password"
+                  required
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    clearError("password");
+                  }}
+                />
+              </>
+            ) : null}
+
+            {step === 3 ? (
+              <Textbox
+                ref={businessNameRef}
+                id="get-started-business-name"
+                name="businessName"
+                label="Business name"
+                value={businessName}
+                error={errors.businessName}
+                autoComplete="organization"
+                required
+                onChange={(event) => {
+                  setBusinessName(event.target.value);
+                  clearError("businessName");
+                }}
+              />
+            ) : null}
+          </div>
+
+          <ButtonNext type="submit" variantType="primary" size="medium" fullWidth>
+            Continue
+          </ButtonNext>
+        </form>
+      </section>
+    </main>
+  );
+}
