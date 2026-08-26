@@ -160,7 +160,9 @@ export default function App() {
                 <Navigate to={ROUTES.home} replace />
               ) : (
                 <LazyPage>
-                  <GetStartedPage />
+                  <RouteErrorBoundary>
+                    <GetStartedPage />
+                  </RouteErrorBoundary>
                 </LazyPage>
               )
             }

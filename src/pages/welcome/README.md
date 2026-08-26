@@ -32,16 +32,34 @@ Complete `/get-started` and wait for the “Loading your experience…” transi
 - A labelled **Continue** action combines the free-text business description and selected intents into the first submitted Copilot message; the shared composer does not use its chat-style send action here.
 - Submitting opens a fresh Copilot chat on the Business feed with no canvas open initially.
 - Copilot acknowledges the onboarding message, then presents a read-only Companies House match inline with confirmation actions; this step does not open a canvas.
+- After the business is confirmed, Copilot proactively suggests connecting Barclays Business Current (looked up via Experian) with Connect / Choose another bank / I need a business account actions.
+- After bank connection and import complete, Copilot offers **Continue to set up invoices** and **See transactions**.
+- Choosing Continue to set up invoices confirms an invoice template for Kyle sourced from Companies House and roseryebakery.co.uk, and automatically opens the personalised invoice preview canvas (ported from ai-accounting-onboarding-4).
+- Choosing Connect to Barclays opens a faux Open Banking browser window; Connect shows a brief connecting delay and in-window success, then chat confirms connection success followed by transaction import progress and success.
+- A “2 sources” chip under the company card shows that the match used Companies House and Experian; opening it previews those providers without linking out.
+- The bank suggestion uses a “1 source” chip for Experian only.
+- Chat history (recents) is hidden for this first-time onboarding Copilot thread.
 
 ## Known limitations
 
 - The submitted onboarding message uses the prototype Copilot response flow and is not sent to a live service.
 - Companies House details are realistic mock data ported from the onboarding prototype; no live registry request is made.
+- The sources preview lists Companies House and Experian as informational only — items are not links and no live credit check is performed.
+- The Barclays suggestion is prototype mock data attributed to Experian; no live Open Banking or credit lookup is performed.
+- The invoice template canvas is a visual preview ported from `ai-accounting-onboarding-4`; colour-theme editing and sample-send flows are not included yet.
 - Voice dictation depends on browser Web Speech API support and microphone permission.
 - The post-submit personalised Copilot journey is deliberately not included in this first selective port.
 
 ## Change log
 
+- 2026-08-26 — Replaced the blank invoice canvas with the personalised invoice template preview from `ai-accounting-onboarding-4`, adapted for Rose & Rye.
+- 2026-08-26 — After bank import, added Continue to set up invoices / See transactions; invoice path opens a blank canvas with Companies House and roseryebakery.co.uk sources.
+- 2026-08-26 — After Connect in the Barclays mock, added a connecting delay, in-window success, then sequenced chat success for connection and transaction import.
+- 2026-08-26 — Connect to Barclays opens a faux Open Banking browser mock with a waiting card in chat, then an importing-transactions confirmation.
+- 2026-08-26 — After company confirmation, Copilot proactively suggests connecting Barclays Business Current via Experian, with Connect / Choose another bank / I need a business account actions.
+- 2026-08-26 — Hid the Recent chats control during the welcome onboarding Copilot thread for a first-time-user experience.
+- 2026-08-26 — Renamed the onboarding Copilot thread title to match the welcome greeting (e.g. “Kyle, let's make Sage work for you”).
+- 2026-08-26 — Added a “2 sources” chip between the Companies House card and confirmation actions, opening a profile-menu-style preview of Companies House and Experian.
 - 2026-08-26 — Replaced the generic invoice response with a purpose-built onboarding acknowledgement, inline Companies House record, and standard business-confirmation actions without opening a canvas.
 - 2026-08-26 — Connected **Continue** to a fresh Copilot chat, submitting the business description followed by a natural-language summary of selected intents as the first user message.
 - 2026-08-26 — Aligned `/welcome` to the Home feed's shared maximum width and responsive page padding.

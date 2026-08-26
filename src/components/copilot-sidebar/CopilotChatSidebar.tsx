@@ -20,6 +20,7 @@ import { CopilotBusinessHealthCanvas } from "./CopilotBusinessHealthCanvas";
 import { CopilotInvoiceCanvas } from "./CopilotInvoiceCanvas";
 import { CopilotVatReturnCanvas } from "./CopilotVatReturnCanvas";
 import { CopilotBankReviewCanvas } from "./CopilotBankReviewCanvas";
+import { CopilotInvoiceTemplateCanvas } from "./CopilotInvoiceTemplateCanvas";
 import { useCopilotChat } from "./useCopilotChat";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import type { CopilotChatScenario, CopilotComposerPill } from "./types";
@@ -71,10 +72,16 @@ export function CopilotChatSidebar({
     chat.openCanvasIndex !== "getting-started" &&
     !!dataMessage?.bankReview;
 
+  const showInvoiceTemplateCanvas =
+    chat.openCanvasIndex !== null &&
+    chat.openCanvasIndex !== "getting-started" &&
+    !!dataMessage?.invoiceTemplatePreview;
+
   const showDataCanvas =
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
     !showBusinessHealthCanvas &&
+    !showInvoiceTemplateCanvas &&
     (dataMessage?.invoices || dataMessage?.profitChartData);
 
   const keepChatVisibleForEmailDraft = hasPendingEmailDraft(chat.messages);
@@ -369,6 +376,25 @@ export function CopilotChatSidebar({
               selectedInvoiceIds={chat.selectedInvoiceIds}
               onToggleInvoiceSelection={chat.toggleInvoiceSelection}
               onToggleAllInvoiceSelection={chat.toggleAllInvoiceSelection}
+              onBackToChat={() => chat.setOpenCanvasIndex(null)}
+              onMinimise={() => chat.setIsCanvasExpanded(false)}
+              onExpand={() => chat.setIsCanvasExpanded(true)}
+              onHide={() => {
+                chat.setIsCanvasExpanded(false);
+                chat.setOpenCanvasIndex(null);
+              }}
+              chatColumnWidthPx={chat.chatColumnWidthPx}
+              onChatColumnWidthChange={chat.setChatColumnWidthPx}
+            />
+          )}
+
+          {showInvoiceTemplateCanvas && dataMessage && (
+            <CopilotInvoiceTemplateCanvas
+              message={dataMessage}
+              isMobile={chat.isMobile}
+              isFullScreen={chat.isFullScreen}
+              chatPosition={chat.chatPosition}
+              isCanvasLoading={chat.isCanvasLoading}
               onBackToChat={() => chat.setOpenCanvasIndex(null)}
               onMinimise={() => chat.setIsCanvasExpanded(false)}
               onExpand={() => chat.setIsCanvasExpanded(true)}

@@ -21,7 +21,7 @@ export default function WelcomePage() {
   const continueToCopilot = (initialMessage: string) => {
     openChatScenario({
       id: "welcome-onboarding",
-      title: "New chat",
+      title: `${firstName}, let's make Sage work for you`,
       intro: "",
       starterQuestion: initialMessage,
       autoSend: true,

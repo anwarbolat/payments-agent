@@ -22,29 +22,54 @@
 
 .navigation-settings__selection-note {
   margin: var(--spacing150) 0 0;
-  padding: var(--spacing150);
-  border-radius: var(--borderRadius100);
-  background: var(--colorsSemanticInfo150);
+  padding: 0;
   color: var(--colorsUtilityYin090);
   font-size: var(--fontSizes050);
   line-height: var(--lineHeights500);
 }
 
-.navigation-settings__choice-group [data-role="tile-select-group-radio-button-mapper"] {
+/* RadioButtonMapper renders a Fragment, so tiles live directly in fieldset-content. */
+.navigation-settings__choice-group [data-role="fieldset-content"] {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--spacing200);
 }
 
-.navigation-settings__choice-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--spacing500);
-  height: var(--spacing500);
-  border-radius: var(--borderRadius100);
-  background: var(--colorsUtilityMajor025);
-  color: var(--colorsUtilityYin065);
+.navigation-settings__choice-group [data-element="tile-select-group-description"] {
+  grid-column: 1 / -1;
+}
+
+/* Carbon stacks tiles with an overlapping border; reset that for the side-by-side layout. */
+.navigation-settings__choice-group [data-component="tile-select"] + [data-component="tile-select"] {
+  margin-top: 0;
+}
+
+/* Keep paired tiles the same height when copy lengths differ. */
+.navigation-settings__choice-group [data-component="tile-select"] {
+  height: 100%;
+}
+
+.navigation-settings__choice-group [data-component="tile-select"] [data-role="focus-wrapper"] {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* Selected/hover fill lives on this inner panel — stretch it to the bordered frame. */
+.navigation-settings__choice-group [data-component="tile-select"] [data-role="focus-wrapper"] > div {
+  flex: 1 1 auto;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+.navigation-settings__choice-group [data-component="tile-select"] h3 {
+  font-weight: var(--fontWeights500);
+}
+
+/* One option is always selected — hide Carbon’s empty Deselect wrapper. */
+.navigation-settings__choice-group [data-role="deselect-wrapper"] {
+  display: none !important;
 }
 
 .navigation-settings__behaviour-list {
@@ -60,10 +85,7 @@
   display: flex;
   align-items: flex-start;
   gap: var(--spacing125);
-  padding: var(--spacing200);
-  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
-  border-radius: var(--borderRadius100);
-  background: var(--colorsUtilityYang100);
+  padding: 0;
 }
 
 .navigation-settings__behaviour-icon {
@@ -87,7 +109,7 @@
 }
 
 @media (max-width: 760px) {
-  .navigation-settings__choice-group [data-role="tile-select-group-radio-button-mapper"],
+  .navigation-settings__choice-group [data-role="fieldset-content"],
   .navigation-settings__behaviour-list {
     grid-template-columns: 1fr;
   }

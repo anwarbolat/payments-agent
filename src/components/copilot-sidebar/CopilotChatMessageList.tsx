@@ -10,14 +10,83 @@ import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
 import { CopilotEmailDraftCard } from "./CopilotEmailDraftCard";
 import { CopilotCompanyProfileCard } from "./CopilotCompanyProfileCard";
+import { CopilotBankConnectionStatusCard } from "./CopilotBankConnectionWaitingCard";
+import { CopilotMessageSources } from "./CopilotMessageSources";
+import { CopilotSuggestedBankCard } from "./CopilotSuggestedBankCard";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import { CopilotQuickPickOverlay } from "./CopilotQuickPickOverlay";
 import { linkifyMessageContent } from "./linkifyMessageContent";
 import { scrollChatLogToBottomAfterLayout } from "./utils";
 import type { CopilotChatScenario, CopilotComposerPill, CopilotMessage, CopilotMessageSpeaker, CopilotQuickPickConfig, CopilotSendOptions, OpenCanvasIndex } from "./types";
 import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
-import { WELCOME_COMPANY_CONFIRMATION_ACTIONS } from "../../data/companiesHouseData";
+import {
+  WELCOME_BANK_CONNECTION_ACTIONS,
+  WELCOME_COMPANY_CONFIRMATION_ACTIONS,
+  WELCOME_POST_BANK_ACTIONS,
+  type SuggestedBusinessBankAccount,
+} from "../../data/companiesHouseData";
 import "./copilot-sidebar.css";
+
+function BankConnectionStatusForMessage({
+  workflowStepId,
+  account,
+}: {
+  workflowStepId: string | undefined;
+  account: SuggestedBusinessBankAccount;
+}) {
+  if (workflowStepId === "onboarding-bank-waiting") {
+    return (
+      <CopilotBankConnectionStatusCard
+        account={account}
+        tone="waiting"
+        title={`Waiting for ${account.institution} connection`}
+        detail={`Complete the secure connection in the ${account.institution} window to continue.`}
+      />
+    );
+  }
+
+  if (workflowStepId === "onboarding-bank-connected") {
+    return (
+      <CopilotBankConnectionStatusCard
+        account={account}
+        tone="success"
+        title="Bank connected"
+        detail={`${account.accountName} is linked and ready for import.`}
+      />
+    );
+  }
+
+  if (workflowStepId === "onboarding-bank-importing") {
+    return (
+      <CopilotBankConnectionStatusCard
+        account={account}
+        tone="progress"
+        title="Importing transactions"
+        detail={`Pulling recent activity from ${account.institution}…`}
+      />
+    );
+  }
+
+  if (workflowStepId === "onboarding-bank-imported") {
+    return (
+      <CopilotBankConnectionStatusCard
+        account={account}
+        tone="progress"
+        title="Importing today's transactions"
+        detail="This keeps running as new activity comes through."
+      />
+    );
+  }
+
+  return null;
+}
+
+const BANK_STATUS_CARD_STEPS = new Set([
+  "onboarding-bank-waiting",
+  "onboarding-bank-connected",
+  "onboarding-bank-importing",
+  "onboarding-bank-imported",
+]);
 
 const COPILOT_SPEAKER: CopilotMessageSpeaker = (() => {
   const member = AGENT_HUB_FEED_ACCESS.find((person) => person.id === "copilot");
@@ -159,6 +228,58 @@ function MessageFollowUpActions({
     return null;
   }
 
+  if (msg.workflowStepId === "onboarding-bank-cancelled") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Retry business bank connection"
+      >
+        {WELCOME_BANK_CONNECTION_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            className="sage-copilot-follow-up-action"
+            onClick={() => onSend(label)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
+  if (msg.workflowStepId === "onboarding-bank-imported") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Continue after connecting bank"
+      >
+        {WELCOME_POST_BANK_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            className="sage-copilot-follow-up-action"
+            onClick={() => onSend(label)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
   if (msg.workflowStepId === "confirm-onboarding-company") {
     return (
       <Box
@@ -169,6 +290,32 @@ function MessageFollowUpActions({
         aria-label="Confirm Companies House business"
       >
         {WELCOME_COMPANY_CONFIRMATION_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            className="sage-copilot-follow-up-action"
+            onClick={() => onSend(label)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
+  if (msg.workflowStepId === "confirm-onboarding-bank") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Connect suggested business bank account"
+      >
+        {WELCOME_BANK_CONNECTION_ACTIONS.map((label) => (
           <ButtonNext
             key={label}
             variant="default"
@@ -883,6 +1030,17 @@ export function CopilotChatMessageList({
                     {msg.companiesHouseProfile ? (
                       <CopilotCompanyProfileCard profile={msg.companiesHouseProfile} />
                     ) : null}
+                    {msg.suggestedBankConnection &&
+                    BANK_STATUS_CARD_STEPS.has(msg.workflowStepId ?? "") ? (
+                      <BankConnectionStatusForMessage
+                        workflowStepId={msg.workflowStepId}
+                        account={msg.suggestedBankConnection}
+                      />
+                    ) : null}
+                    {msg.suggestedBankConnection &&
+                    !BANK_STATUS_CARD_STEPS.has(msg.workflowStepId ?? "") ? (
+                      <CopilotSuggestedBankCard account={msg.suggestedBankConnection} />
+                    ) : null}
                     <CanvasPreviewCard
                       msg={msg}
                       messageIndex={i}
@@ -892,6 +1050,9 @@ export function CopilotChatMessageList({
                       onOpenCanvas={onOpenCanvas}
                     />
                   </div>
+                  {msg.messageSources?.length ? (
+                    <CopilotMessageSources sources={msg.messageSources} />
+                  ) : null}
                   <MessageFollowUpActions
                     msg={msg}
                     messages={messages}
@@ -931,6 +1092,17 @@ export function CopilotChatMessageList({
                   {msg.companiesHouseProfile ? (
                     <CopilotCompanyProfileCard profile={msg.companiesHouseProfile} />
                   ) : null}
+                  {msg.suggestedBankConnection &&
+                  BANK_STATUS_CARD_STEPS.has(msg.workflowStepId ?? "") ? (
+                    <BankConnectionStatusForMessage
+                      workflowStepId={msg.workflowStepId}
+                      account={msg.suggestedBankConnection}
+                    />
+                  ) : null}
+                  {msg.suggestedBankConnection &&
+                  !BANK_STATUS_CARD_STEPS.has(msg.workflowStepId ?? "") ? (
+                    <CopilotSuggestedBankCard account={msg.suggestedBankConnection} />
+                  ) : null}
                   <CanvasPreviewCard
                     msg={msg}
                     messageIndex={i}
@@ -940,6 +1112,9 @@ export function CopilotChatMessageList({
                     onOpenCanvas={onOpenCanvas}
                   />
                 </div>
+                {msg.messageSources?.length ? (
+                  <CopilotMessageSources sources={msg.messageSources} />
+                ) : null}
                 <MessageFollowUpActions
                   msg={msg}
                   messages={messages}

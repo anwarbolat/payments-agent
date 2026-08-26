@@ -26,7 +26,7 @@ const GLOBAL_BEHAVIOURS = [
 export default function NavigationBehaviourSummary() {
   return (
     <section className="navigation-settings__section" aria-labelledby="navigation-behaviour-heading">
-      <Typography id="navigation-behaviour-heading" variant="h3" as="h2" mb={1}>
+      <Typography id="navigation-behaviour-heading" variant="h3" as="h2" mb={3}>
         Global Navigation behaviour
       </Typography>
       <ul className="navigation-settings__behaviour-list">

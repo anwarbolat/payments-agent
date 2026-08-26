@@ -8,7 +8,9 @@ const LOCAL_LOGO_ASSET_VERSIONS: Record<string, string> = {
   "amazon.co.uk": "2026-08-18",
   "barclays.co.uk": "2026-08-18",
   "ee.co.uk": "2026-08-18",
+  "experian.co.uk": "2026-08-26b",
   "gov.uk": "2026-08-18",
+  "roseryebakery.co.uk": "2026-08-26c",
   "starlingbank.com": "2026-08-18",
 };
 

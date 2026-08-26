@@ -1,10 +1,8 @@
-import { IconNavigation, IconSparkles, IconUser, IconUsers } from "@tabler/icons-react";
 import {
   TileSelect,
   TileSelectGroup,
 } from "carbon-react/lib/components/tile-select";
 import Typography from "carbon-react/lib/components/typography";
-import ShellIcon from "../../components/product-shell/ShellIcon";
 import type { NavigationAudience, NavigationMode } from "../../data/globalNavigation";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import NavigationBehaviourSummary from "./NavigationBehaviourSummary";
@@ -17,6 +15,11 @@ function isNavigationMode(value: unknown): value is NavigationMode {
 
 function isNavigationAudience(value: unknown): value is NavigationAudience {
   return value === "business-owner" || value === "accountant";
+}
+
+/** TileSelect always requires a selection here — no Deselect action. */
+function suppressTileDeselect() {
+  return <></>;
 }
 
 export default function NavigationSettingsPage() {
@@ -47,28 +50,18 @@ export default function NavigationSettingsPage() {
               }}
             >
               <TileSelect
-              id="navigation-style-ai-accounting"
-              value="ai-accounting"
-              title="AI Accounting Navigation"
-              subtitle="Default"
-              description="The current lightweight navigation, unchanged from today’s prototype."
-              prefixAdornment={
-                <span className="navigation-settings__choice-icon" aria-hidden>
-                  <ShellIcon icon={IconSparkles} size={20} />
-                </span>
-              }
+                id="navigation-style-ai-accounting"
+                value="ai-accounting"
+                title="AI Accounting Navigation"
+                description="The current lightweight navigation — the default experience, unchanged from today’s prototype."
+                customActionButton={suppressTileDeselect}
               />
               <TileSelect
-              id="navigation-style-global"
-              value="global"
-              title="Global Navigation"
-              subtitle="Optional vision"
-              description="A cross-Sage frame with app switching and a flat two-level menu."
-              prefixAdornment={
-                <span className="navigation-settings__choice-icon" aria-hidden>
-                  <ShellIcon icon={IconNavigation} size={20} />
-                </span>
-              }
+                id="navigation-style-global"
+                value="global"
+                title="Global Navigation"
+                description="An optional vision with a cross-Sage frame, app switching, and a flat two-level menu."
+                customActionButton={suppressTileDeselect}
               />
             </TileSelectGroup>
           </div>
@@ -92,28 +85,18 @@ export default function NavigationSettingsPage() {
                 }}
               >
                 <TileSelect
-                id="navigation-audience-business-owner"
-                value="business-owner"
-                title="Business owner"
-                subtitle="3 apps"
-                description="Accounting, Payroll, and HR."
-                prefixAdornment={
-                  <span className="navigation-settings__choice-icon" aria-hidden>
-                    <ShellIcon icon={IconUser} size={20} />
-                  </span>
-                }
+                  id="navigation-audience-business-owner"
+                  value="business-owner"
+                  title="Business owner"
+                  description="3 apps — Accounting, Payroll, and HR."
+                  customActionButton={suppressTileDeselect}
                 />
                 <TileSelect
-                id="navigation-audience-accountant"
-                value="accountant"
-                title="Accountant"
-                subtitle="8 apps"
-                description="Includes client management and connected practice tools."
-                prefixAdornment={
-                  <span className="navigation-settings__choice-icon" aria-hidden>
-                    <ShellIcon icon={IconUsers} size={20} />
-                  </span>
-                }
+                  id="navigation-audience-accountant"
+                  value="accountant"
+                  title="Accountant"
+                  description="8 apps — includes client management and connected practice tools."
+                  customActionButton={suppressTileDeselect}
                 />
               </TileSelectGroup>
             </div>

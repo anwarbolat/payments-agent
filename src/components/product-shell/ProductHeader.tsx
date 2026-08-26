@@ -70,27 +70,13 @@ export default function ProductHeader({
       <UniversalSearch />
 
       <div className="product-shell-header__actions">
-        {isGlobalNavigation ? (
-          <>
-            <button type="button" className="product-shell-header__icon-btn" aria-label="Notifications">
-              <ShellIcon icon={IconBell} size={18} />
-            </button>
-            <ProductProfileMenu />
-            <button type="button" className="product-shell-header__icon-btn" aria-label="Help">
-              <ShellIcon icon={IconHelpCircle} size={18} />
-            </button>
-          </>
-        ) : (
-          <>
-            <button type="button" className="product-shell-header__icon-btn" aria-label="Help">
-              <ShellIcon icon={IconHelpCircle} size={18} />
-            </button>
-            <button type="button" className="product-shell-header__icon-btn" aria-label="Notifications">
-              <ShellIcon icon={IconBell} size={18} />
-            </button>
-            <ProductProfileMenu />
-          </>
-        )}
+        <button type="button" className="product-shell-header__icon-btn" aria-label="Help">
+          <ShellIcon icon={IconHelpCircle} size={18} />
+        </button>
+        <button type="button" className="product-shell-header__icon-btn" aria-label="Notifications">
+          <ShellIcon icon={IconBell} size={18} />
+        </button>
+        <ProductProfileMenu />
       </div>
     </header>
   );

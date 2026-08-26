@@ -1,5 +1,4 @@
 import Box from "carbon-react/lib/components/box";
-import Link from "carbon-react/lib/components/link";
 import Typography from "carbon-react/lib/components/typography";
 import type { CompaniesHouseCompanyProfile } from "../../data/companiesHouseData";
 
@@ -27,24 +26,7 @@ export function CopilotCompanyProfileCard({
           >
             {profile.name}
           </Typography>
-          <Typography
-            variant="small"
-            margin={0}
-            className="sage-copilot-company-profile__source"
-          >
-            Companies House · Official UK register
-          </Typography>
         </Box>
-        <Link
-          className="sage-copilot-company-profile__record-link"
-          href={profile.source.url}
-          target="_blank"
-          rel="noreferrer"
-          underline="always"
-          ariaLabel={`${profile.source.label} (opens in a new tab)`}
-        >
-          {profile.source.label}
-        </Link>
       </Box>
 
       <dl className="sage-copilot-company-profile__details">

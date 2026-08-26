@@ -133,7 +133,11 @@ import type {
 } from "../../data/outstandingVatActionsData";
 import type { VatSchemeComparisonDocument } from "../../data/vatSchemeData";
 import type { InvoiceEmailDraft } from "./invoiceEmailDraft";
-import type { CompaniesHouseCompanyProfile } from "../../data/companiesHouseData";
+import type {
+  CompaniesHouseCompanyProfile,
+  CompanyVerificationSource,
+  SuggestedBusinessBankAccount,
+} from "../../data/companiesHouseData";
 
 /** Attribution for multi-person threads (e.g. Kyle / Priya on a VAT review) */
 export type CopilotMessageSpeaker = {
@@ -157,6 +161,8 @@ export type CopilotMessage = {
   totalRecords?: number;
   profitChartData?: ProfitChartSeries;
   invoiceDocument?: InvoiceDocument;
+  /** Personalised invoice template preview shown on the Copilot canvas (welcome onboarding). */
+  invoiceTemplatePreview?: boolean;
   /** UK VAT return (nine boxes) shown on the canvas */
   vatReturn?: VatReturnDocument;
   /** VAT actions requiring a decision before the return can be submitted. */
@@ -175,6 +181,10 @@ export type CopilotMessage = {
   emailDraft?: InvoiceEmailDraft;
   /** Read-only Companies House record shown inline in the conversation. */
   companiesHouseProfile?: CompaniesHouseCompanyProfile;
+  /** Suggested business bank account to connect during onboarding. */
+  suggestedBankConnection?: SuggestedBusinessBankAccount;
+  /** External providers shown under an inline record (e.g. Companies House, Experian). */
+  messageSources?: CompanyVerificationSource[];
 };
 
 /** Optional payload when sending from inline chat actions (e.g. edited email draft) */
