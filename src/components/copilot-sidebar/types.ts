@@ -8,6 +8,8 @@ export type CopilotChatScenario = {
   starterQuestion: string;
   /** PROTOTYPE: sends starterQuestion when the chat sidebar opens */
   autoSend?: boolean;
+  /** PROTOTYPE: selects a purpose-built response flow for an auto-sent prompt. */
+  responsePreset?: "welcome-company-confirmation";
   /** PROTOTYPE: opens chat with existing messages and canvas — skips empty state */
   seededState?: CopilotChatSeededState;
 };
@@ -131,6 +133,7 @@ import type {
 } from "../../data/outstandingVatActionsData";
 import type { VatSchemeComparisonDocument } from "../../data/vatSchemeData";
 import type { InvoiceEmailDraft } from "./invoiceEmailDraft";
+import type { CompaniesHouseCompanyProfile } from "../../data/companiesHouseData";
 
 /** Attribution for multi-person threads (e.g. Kyle / Priya on a VAT review) */
 export type CopilotMessageSpeaker = {
@@ -170,6 +173,8 @@ export type CopilotMessage = {
   workflowStepId?: string;
   /** Pre-built email draft for the email-invoice-draft step (e.g. payment reminders) */
   emailDraft?: InvoiceEmailDraft;
+  /** Read-only Companies House record shown inline in the conversation. */
+  companiesHouseProfile?: CompaniesHouseCompanyProfile;
 };
 
 /** Optional payload when sending from inline chat actions (e.g. edited email draft) */

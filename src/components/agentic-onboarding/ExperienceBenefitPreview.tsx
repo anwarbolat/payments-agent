@@ -69,7 +69,9 @@ export default function ExperienceBenefitPreview({
               <span className={`circular-carousel__category-chip circular-carousel__category-chip--${category.toLowerCase()}`}>
                 {category}
               </span>
-              <span className="circular-carousel__expense-amount"><span /></span>
+              <span className={`circular-carousel__expense-amount circular-carousel__expense-amount--${index}`}>
+                <span />
+              </span>
             </span>
           ))}
         </span>

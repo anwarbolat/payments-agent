@@ -8,17 +8,20 @@ import {
   PRODUCT_SHELL_SETUP,
   type ProductShellNavItem,
 } from "../../data/productShellNav";
+import type { NavigationMode } from "../../data/globalNavigation";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import ProductOrgMenu from "./ProductOrgMenu";
 import ProductBankAccountsNavItem from "./ProductBankAccountsNavItem";
 import ProductNestedNavItem from "./ProductNestedNavItem";
 import ProductSettingsSidebar from "./ProductSettingsSidebar";
 import ShellIcon from "./ShellIcon";
+import GlobalNavigationSidebar from "./GlobalNavigationSidebar";
 
 type ProductSidebarProps = {
   id?: string;
   /** When true, sidebar is off-canvas and should be excluded from focus. */
   inert?: boolean;
+  navigationMode?: NavigationMode;
 };
 
 /** Matches ForkedComponent id in BusinessFeed.tsx — uifork stores the active version under this key. */
@@ -76,7 +79,11 @@ function SidebarNavItem({
   );
 }
 
-export default function ProductSidebar({ id, inert = false }: ProductSidebarProps) {
+export default function ProductSidebar({
+  id,
+  inert = false,
+  navigationMode = "ai-accounting",
+}: ProductSidebarProps) {
   const navRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const { returnToHub, businessFeedBadgeCount } = useAskSageCopilot();
@@ -111,6 +118,10 @@ export default function ProductSidebar({ id, inert = false }: ProductSidebarProp
         <ProductSettingsSidebar disabled={inert} />
       </nav>
     );
+  }
+
+  if (navigationMode === "global") {
+    return <GlobalNavigationSidebar id={id} inert={inert} />;
   }
 
   return (

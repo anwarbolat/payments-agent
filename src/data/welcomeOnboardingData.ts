@@ -47,3 +47,28 @@ export const WELCOME_INTENT_PROMPTS: WelcomeIntentPrompt[] = [
     icon: IconReceiptTax,
   },
 ];
+
+function formatIntentList(intentLabels: string[]): string {
+  const labels = intentLabels.map(
+    (label) => `${label.charAt(0).toLowerCase()}${label.slice(1)}`,
+  );
+
+  if (labels.length === 1) return labels[0];
+  if (labels.length === 2) return `${labels[0]} and ${labels[1]}`;
+
+  return `${labels.slice(0, -1).join(", ")}, and ${labels.at(-1)}`;
+}
+
+export function buildWelcomeOnboardingMessage(
+  description: string,
+  selectedIntentIds: string[],
+): string {
+  const selectedIntentLabels = WELCOME_INTENT_PROMPTS
+    .filter((intent) => selectedIntentIds.includes(intent.id))
+    .map((intent) => intent.label);
+  const intentParagraph = selectedIntentLabels.length > 0
+    ? `I also want to ${formatIntentList(selectedIntentLabels)}.`
+    : "";
+
+  return [description.trim(), intentParagraph].filter(Boolean).join("\n\n");
+}

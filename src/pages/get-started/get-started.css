@@ -15,6 +15,21 @@
   height: auto;
 }
 
+.get-started__logo-shortcut {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--borderRadius050);
+  background: transparent;
+  cursor: pointer;
+}
+
+.get-started__logo-shortcut:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: 0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500);
+}
+
 .get-started__content {
   width: 100%;
   max-width: calc(

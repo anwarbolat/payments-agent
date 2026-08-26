@@ -420,6 +420,118 @@
   margin-bottom: var(--global-space-comp-m, 12px);
 }
 
+.sage-copilot-message--assistant-bubble:has(.sage-copilot-company-profile) .sage-copilot-message__body {
+  margin-bottom: var(--global-space-comp-m);
+}
+
+.sage-copilot-company-profile {
+  overflow: hidden;
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityYang100);
+  color: var(--colorsUtilityYin090);
+}
+
+.sage-copilot-company-profile__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--global-space-comp-l);
+  padding: var(--global-space-comp-l);
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  background: color-mix(
+    in srgb,
+    var(--colorsUtilityYang100) 97%,
+    var(--colorsActionMajor150)
+  );
+}
+
+.sage-copilot-company-profile__identity {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--global-space-comp-xs);
+}
+
+.sage-copilot-company-profile__source {
+  color: var(--colorsUtilityYin065);
+}
+
+.sage-copilot-company-profile__name[data-component="typography"] {
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-section-heading-m);
+  font-weight: var(--fontWeights500);
+}
+
+.sage-copilot-company-profile__record-link {
+  flex: none;
+  white-space: nowrap;
+}
+
+.sage-copilot-company-profile__details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--global-space-comp-l);
+  margin: 0;
+  padding: var(--global-space-comp-l);
+}
+
+.sage-copilot-company-profile__details > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--global-space-comp-2-xs);
+}
+
+.sage-copilot-company-profile__details dt {
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-comp-regular-s);
+}
+
+.sage-copilot-company-profile__details dd {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-comp-medium-m);
+  overflow-wrap: anywhere;
+}
+
+.sage-copilot-company-profile__wide-detail {
+  grid-column: 1 / -1;
+}
+
+.sage-copilot-company-profile__officers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--global-space-comp-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sage-copilot-company-profile__officers li {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--global-space-comp-2-xs);
+}
+
+.sage-copilot-company-profile__officers small {
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-regular-s);
+}
+
+@media (max-width: 700px) {
+  .sage-copilot-company-profile__header {
+    flex-wrap: wrap;
+  }
+
+  .sage-copilot-company-profile__details,
+  .sage-copilot-company-profile__officers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .sage-copilot-follow-up-action {
   /* Subtle chip-style follow-ups — lower visual weight than secondary buttons */
 }

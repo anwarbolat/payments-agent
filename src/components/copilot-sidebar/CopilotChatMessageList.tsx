@@ -9,12 +9,14 @@ import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID
 import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
 import { CopilotEmailDraftCard } from "./CopilotEmailDraftCard";
+import { CopilotCompanyProfileCard } from "./CopilotCompanyProfileCard";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import { CopilotQuickPickOverlay } from "./CopilotQuickPickOverlay";
 import { linkifyMessageContent } from "./linkifyMessageContent";
 import { scrollChatLogToBottomAfterLayout } from "./utils";
 import type { CopilotChatScenario, CopilotComposerPill, CopilotMessage, CopilotMessageSpeaker, CopilotQuickPickConfig, CopilotSendOptions, OpenCanvasIndex } from "./types";
 import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
+import { WELCOME_COMPANY_CONFIRMATION_ACTIONS } from "../../data/companiesHouseData";
 import "./copilot-sidebar.css";
 
 const COPILOT_SPEAKER: CopilotMessageSpeaker = (() => {
@@ -155,6 +157,32 @@ function MessageFollowUpActions({
 }) {
   if (messages.slice(messageIndex + 1).some((m) => m.role === "user")) {
     return null;
+  }
+
+  if (msg.workflowStepId === "confirm-onboarding-company") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Confirm Companies House business"
+      >
+        {WELCOME_COMPANY_CONFIRMATION_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            className="sage-copilot-follow-up-action"
+            onClick={() => onSend(label)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
   }
 
   const bankReviewActions = msg.workflowStepId
@@ -852,6 +880,9 @@ export function CopilotChatMessageList({
                         {linkifyMessageContent(msg.content)}
                       </Typography>
                     ) : null}
+                    {msg.companiesHouseProfile ? (
+                      <CopilotCompanyProfileCard profile={msg.companiesHouseProfile} />
+                    ) : null}
                     <CanvasPreviewCard
                       msg={msg}
                       messageIndex={i}
@@ -896,6 +927,9 @@ export function CopilotChatMessageList({
                   ) : null}
                   {msg.workflowStepId === "email-invoice-draft" ? (
                     <CopilotEmailDraftCard messages={messages} onSend={onSend} />
+                  ) : null}
+                  {msg.companiesHouseProfile ? (
+                    <CopilotCompanyProfileCard profile={msg.companiesHouseProfile} />
                   ) : null}
                   <CanvasPreviewCard
                     msg={msg}

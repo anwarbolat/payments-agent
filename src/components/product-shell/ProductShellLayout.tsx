@@ -8,9 +8,12 @@ import ProductKeyboardShortcutHandler from "./ProductKeyboardShortcutHandler";
 import ProductHeader from "./ProductHeader";
 import ProductSidebar from "./ProductSidebar";
 import ProductShellCopilotWorkspace from "./ProductShellCopilotWorkspace";
+import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import "./product-shell.css";
+import "./global-navigation.css";
 
-const MOBILE_NAV_QUERY = "(max-width: 900px)";
+const AI_ACCOUNTING_MOBILE_NAV_QUERY = "(max-width: 900px)";
+const GLOBAL_MOBILE_NAV_QUERY = "(max-width: 700px)";
 const WELCOME_ROUTE = "/welcome";
 
 function isBusinessFeedRoute(pathname: string) {
@@ -31,11 +34,17 @@ export default function ProductShellLayout() {
   const { pathname } = useLocation();
   const navId = useId();
   const colorScheme = usePreferredColorScheme();
+  const { mode: navigationMode } = useNavigationPreferences();
   const isBusinessFeed = isBusinessFeedRoute(pathname);
+  const isSettings = pathname.startsWith(PRODUCT_SHELL_ROUTES.settings);
   const isWelcomeRoute = pathname === WELCOME_ROUTE;
+  const mobileNavQuery =
+    navigationMode === "global" && !isSettings
+      ? GLOBAL_MOBILE_NAV_QUERY
+      : AI_ACCOUNTING_MOBILE_NAV_QUERY;
   const [navState, setNavState] = useState(() => ({ pathname, open: false }));
   const [isMobileNav, setIsMobileNav] = useState(() =>
-    typeof window !== "undefined" ? window.matchMedia(MOBILE_NAV_QUERY).matches : false,
+    typeof window !== "undefined" ? window.matchMedia(mobileNavQuery).matches : false,
   );
   const [focusOverride, setFocusOverride] = useState<{
     pathname: string;
@@ -69,7 +78,7 @@ export default function ProductShellLayout() {
   );
 
   useEffect(() => {
-    const media = window.matchMedia(MOBILE_NAV_QUERY);
+    const media = window.matchMedia(mobileNavQuery);
     const onChange = () => {
       setIsMobileNav(media.matches);
       if (!media.matches) {
@@ -80,7 +89,7 @@ export default function ProductShellLayout() {
     onChange();
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
-  }, []);
+  }, [mobileNavQuery]);
 
   useEffect(() => {
     if (!navOpen || !isMobileNav) return;
@@ -115,6 +124,8 @@ export default function ProductShellLayout() {
     "product-shell",
     navOpen ? "product-shell--nav-open" : "",
     focusMode ? "product-shell--focus" : "",
+    navigationMode === "global" ? "product-shell--global-navigation" : "",
+    isSettings ? "product-shell--settings" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -133,7 +144,11 @@ export default function ProductShellLayout() {
           />
         ) : null}
 
-        <ProductSidebar id={navId} inert={isMobileNav && !navOpen} />
+        <ProductSidebar
+          id={navId}
+          inert={isMobileNav && !navOpen}
+          navigationMode={navigationMode}
+        />
 
         <div className="product-shell__column">
           {!isWelcomeRoute ? (
@@ -143,8 +158,9 @@ export default function ProductShellLayout() {
               showNavToggle={isMobileNav}
               onToggleNav={toggleNav}
               focusMode={focusMode}
-              showFocusToggle={!isMobileNav}
+              showFocusToggle={!isMobileNav && navigationMode === "ai-accounting"}
               onToggleFocus={toggleFocus}
+              navigationMode={navigationMode}
             />
           ) : null}
           <main

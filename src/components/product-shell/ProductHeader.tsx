@@ -6,7 +6,9 @@ import {
   IconMenu2,
   IconX,
 } from "@tabler/icons-react";
+import type { NavigationMode } from "../../data/globalNavigation";
 import UniversalSearch from "../universal-search/UniversalSearch";
+import GlobalNavigationHeaderIdentity from "./GlobalNavigationHeaderIdentity";
 import ProductProfileMenu from "./ProductProfileMenu";
 import ShellIcon from "./ShellIcon";
 
@@ -18,6 +20,7 @@ type ProductHeaderProps = {
   focusMode: boolean;
   showFocusToggle: boolean;
   onToggleFocus: () => void;
+  navigationMode?: NavigationMode;
 };
 
 export default function ProductHeader({
@@ -28,7 +31,10 @@ export default function ProductHeader({
   focusMode,
   showFocusToggle,
   onToggleFocus,
+  navigationMode = "ai-accounting",
 }: ProductHeaderProps) {
+  const isGlobalNavigation = navigationMode === "global";
+
   return (
     <header className="product-shell-header">
       {showNavToggle ? (
@@ -59,16 +65,32 @@ export default function ProductHeader({
         </button>
       ) : null}
 
+      {isGlobalNavigation ? <GlobalNavigationHeaderIdentity /> : null}
+
       <UniversalSearch />
 
       <div className="product-shell-header__actions">
-        <button type="button" className="product-shell-header__icon-btn" aria-label="Help">
-          <ShellIcon icon={IconHelpCircle} size={18} />
-        </button>
-        <button type="button" className="product-shell-header__icon-btn" aria-label="Notifications">
-          <ShellIcon icon={IconBell} size={18} />
-        </button>
-        <ProductProfileMenu />
+        {isGlobalNavigation ? (
+          <>
+            <button type="button" className="product-shell-header__icon-btn" aria-label="Notifications">
+              <ShellIcon icon={IconBell} size={18} />
+            </button>
+            <ProductProfileMenu />
+            <button type="button" className="product-shell-header__icon-btn" aria-label="Help">
+              <ShellIcon icon={IconHelpCircle} size={18} />
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" className="product-shell-header__icon-btn" aria-label="Help">
+              <ShellIcon icon={IconHelpCircle} size={18} />
+            </button>
+            <button type="button" className="product-shell-header__icon-btn" aria-label="Notifications">
+              <ShellIcon icon={IconBell} size={18} />
+            </button>
+            <ProductProfileMenu />
+          </>
+        )}
       </div>
     </header>
   );

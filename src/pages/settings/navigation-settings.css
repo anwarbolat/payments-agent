@@ -1,0 +1,94 @@
+.navigation-settings__header,
+.navigation-settings__content {
+  width: 100%;
+  max-width: var(--settings-page-content-max-width);
+  box-sizing: border-box;
+}
+
+.navigation-settings__header {
+  margin-bottom: var(--spacing500);
+}
+
+.navigation-settings__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing500);
+}
+
+.navigation-settings__section {
+  display: flex;
+  flex-direction: column;
+}
+
+.navigation-settings__selection-note {
+  margin: var(--spacing150) 0 0;
+  padding: var(--spacing150);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsSemanticInfo150);
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes050);
+  line-height: var(--lineHeights500);
+}
+
+.navigation-settings__choice-group [data-role="tile-select-group-radio-button-mapper"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing200);
+}
+
+.navigation-settings__choice-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing500);
+  height: var(--spacing500);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityMajor025);
+  color: var(--colorsUtilityYin065);
+}
+
+.navigation-settings__behaviour-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing150);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navigation-settings__behaviour {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing125);
+  padding: var(--spacing200);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityYang100);
+}
+
+.navigation-settings__behaviour-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--colorsUtilityYin065);
+}
+
+.navigation-settings__behaviour-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing050);
+  color: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes050);
+  line-height: var(--lineHeights500);
+}
+
+.navigation-settings__behaviour-copy strong {
+  color: var(--colorsUtilityYin090);
+  font-weight: var(--fontWeights500);
+}
+
+@media (max-width: 760px) {
+  .navigation-settings__choice-group [data-role="tile-select-group-radio-button-mapper"],
+  .navigation-settings__behaviour-list {
+    grid-template-columns: 1fr;
+  }
+}

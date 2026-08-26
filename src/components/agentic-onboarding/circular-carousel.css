@@ -21,8 +21,16 @@
   z-index: 0;
   inset: var(--spacing250) calc(var(--spacing500) * -1);
   background:
-    radial-gradient(circle at 35% 58%, color-mix(in srgb, var(--colorsActionMajor500) 5%, transparent), transparent 34%),
-    radial-gradient(circle at 68% 55%, color-mix(in srgb, var(--colorsActionMinor500) 6%, transparent), transparent 36%);
+    radial-gradient(
+      circle at 35% 58%,
+      color-mix(in srgb, var(--experience-ai-green, var(--colorsLogo)) 5%, transparent),
+      transparent 34%
+    ),
+    radial-gradient(
+      circle at 68% 55%,
+      color-mix(in srgb, var(--experience-ai-violet, var(--colorsSemanticInfo400)) 6%, transparent),
+      transparent 36%
+    );
 }
 
 .circular-carousel__loading {
@@ -33,17 +41,17 @@
   margin: 0;
   background: linear-gradient(
     90deg,
-    var(--colorsActionMajor500),
-    var(--colorsSemanticInfo500) 40%,
-    var(--colorsActionMinor500) 80%,
-    var(--colorsActionMajor500)
+    var(--experience-ai-green, var(--colorsLogo)),
+    var(--experience-ai-cyan, var(--colorsSemanticInfo400)) 40%,
+    var(--experience-ai-violet, var(--colorsSemanticInfo150)) 80%,
+    var(--experience-ai-green, var(--colorsLogo))
   );
   background-size: 220% 100%;
   background-clip: text;
   color: transparent;
-  font: var(--global-font-static-comp-medium-s);
+  font: var(--fontWeights700) var(--fontSizes025) / var(--lineHeights500)
+    var(--fontFamiliesDefault);
   letter-spacing: 0.02em;
-  text-transform: uppercase;
   transform: translate(-50%, -50%);
   white-space: nowrap;
   animation:
@@ -69,6 +77,8 @@
   color: var(--colorsUtilityYang100);
   font-family: var(--fontFamiliesDefault);
   cursor: pointer;
+  box-shadow: 0 var(--spacing100) var(--spacing150)
+    color-mix(in srgb, var(--colorsUtilityYin100) 40%, transparent);
   text-align: left;
   transform-origin: center;
   animation: circular-carousel-card-enter 920ms cubic-bezier(0.16, 1, 0.3, 1)
@@ -134,7 +144,11 @@
     color-mix(in srgb, var(--colorsUtilityYang100) 4%, var(--colorsUtilityYin100)),
     color-mix(in srgb, var(--colorsUtilityYang100) 7%, var(--colorsUtilityYin100))
   );
-  box-shadow: 0 var(--spacing300) var(--spacing800) color-mix(in srgb, var(--colorsUtilityYin100) 70%, transparent);
+  box-shadow:
+    0 var(--spacing300) var(--spacing800)
+      color-mix(in srgb, var(--colorsUtilityYin100) 70%, transparent),
+    0 0 var(--spacing100)
+      color-mix(in srgb, var(--experience-ai-green, var(--colorsLogo)) 12%, transparent);
 }
 
 .circular-carousel__card:not(.circular-carousel__card--active) {
@@ -172,15 +186,19 @@
   background: linear-gradient(
     90deg,
     transparent,
-    color-mix(in srgb, var(--colorsActionMajor500) 50%, transparent) 40%,
-    color-mix(in srgb, var(--colorsSemanticInfo500) 40%, transparent) 70%,
+    color-mix(in srgb, var(--experience-ai-green, var(--colorsLogo)) 50%, transparent) 40%,
+    color-mix(in srgb, var(--experience-ai-cyan, var(--colorsSemanticInfo400)) 40%, transparent) 70%,
     transparent
   );
   content: "";
 }
 
+.circular-carousel__card:hover:not(.circular-carousel__card--active) {
+  border-color: color-mix(in srgb, var(--colorsUtilityYang100) 12%, transparent);
+}
+
 .circular-carousel__card:focus-visible {
-  outline: var(--borderWidth300) solid var(--colorsSemanticFocus500);
+  outline: var(--borderWidth200) solid var(--experience-ai-green, var(--colorsLogo));
   outline-offset: var(--borderWidth300);
 }
 
@@ -190,25 +208,21 @@
   display: inline-flex;
   align-items: center;
   gap: var(--spacing050);
-  color: var(--colorsActionMajor500);
-  font: var(--global-font-static-comp-medium-s);
+  color: var(--experience-ai-green, var(--colorsLogo));
+  font: var(--fontWeights700) var(--fontSizes010) / var(--lineHeights500)
+    var(--fontFamiliesDefault);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .circular-carousel__tag > span:last-child {
   padding: var(--spacing025) var(--spacing100);
-  border-radius: var(--borderRadiusCircle);
-  background: color-mix(in srgb, var(--colorsActionMajor500) 15%, transparent);
-}
-
-.circular-carousel__tag-dot {
-  width: var(--spacing100);
-  height: var(--spacing100);
-  border-radius: var(--borderRadiusCircle);
-  background: var(--colorsActionMajor500);
-  opacity: 0.58;
-  box-shadow: 0 0 0 var(--borderWidth300) color-mix(in srgb, var(--colorsActionMajor500) 7%, transparent);
+  border-radius: var(--borderRadius400);
+  background: color-mix(
+    in srgb,
+    var(--experience-ai-green, var(--colorsLogo)) 15%,
+    transparent
+  );
 }
 
 .circular-carousel__copy {
@@ -216,10 +230,14 @@
   z-index: 1;
   display: flex;
   width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
 }
 
 .circular-carousel__copy strong {
-  font: var(--global-font-static-heading-s);
+  font: var(--fontWeights700) var(--fontSizes200) / var(--lineHeights400)
+    var(--fontFamiliesDefault);
 }
 
 .circular-carousel__preview {
@@ -238,11 +256,10 @@
   gap: var(--spacing050);
 }
 
-.circular-carousel__balance-label,
-.circular-carousel__chart-column small,
-.circular-carousel__automation-summary small {
+.circular-carousel__balance-label {
   color: color-mix(in srgb, var(--colorsUtilityYang100) 58%, transparent);
-  font: var(--global-font-static-body-regular-s);
+  font: var(--fontWeights400) var(--fontSizes010) / var(--lineHeights400)
+    var(--fontFamiliesDefault);
 }
 
 .circular-carousel__balance-row {
@@ -253,20 +270,26 @@
 
 .circular-carousel__balance-row strong {
   color: var(--colorsUtilityYang100);
-  font: var(--global-font-static-heading-s);
+  font: var(--fontWeights500) var(--fontSizes300) / var(--lineHeights400)
+    var(--fontFamiliesDefault);
 }
 
 .circular-carousel__balance-row > span {
   padding: var(--spacing025) var(--spacing075);
   border-radius: var(--borderRadius050);
-  background: color-mix(in srgb, var(--colorsActionMajor500) 28%, var(--colorsUtilityYin100));
-  color: var(--colorsActionMajor300);
-  font: var(--global-font-static-comp-medium-s);
+  background: color-mix(
+    in srgb,
+    var(--colorsSemanticPositive600) 62%,
+    var(--colorsUtilityYin100)
+  );
+  color: color-mix(in srgb, var(--colorsSemanticPositive400) 72%, var(--colorsUtilityYang100));
+  font: var(--fontWeights700) var(--fontSizes010) / var(--lineHeights400)
+    var(--fontFamiliesDefault);
 }
 
 .circular-carousel__chart {
   display: flex;
-  height: calc(var(--spacing600) + var(--spacing100));
+  height: calc(var(--spacing600) + var(--spacing100) + var(--borderWidth200));
   align-items: flex-end;
   gap: var(--spacing050);
 }
@@ -285,29 +308,34 @@
 .circular-carousel__chart-bar {
   width: 100%;
   border-radius: var(--borderRadius050);
-  background: color-mix(in srgb, var(--colorsActionMajor500) 38%, var(--colorsUtilityYin100));
+  background: color-mix(in srgb, var(--colorsSemanticPositive600) 74%, var(--colorsUtilityYin100));
 }
 
-.circular-carousel__chart-bar--0 { height: 28%; }
-.circular-carousel__chart-bar--1 { height: 40%; }
-.circular-carousel__chart-bar--2 { height: 24%; }
-.circular-carousel__chart-bar--3 { height: 48%; }
-.circular-carousel__chart-bar--4 { height: 36%; }
-.circular-carousel__chart-bar--5 { height: 52%; background: var(--colorsActionMajor500); }
-.circular-carousel__chart-bar--6 { height: 44%; }
+.circular-carousel__chart-bar--0 { height: calc(var(--spacing300) + var(--spacing050)); }
+.circular-carousel__chart-bar--1 { height: var(--spacing500); }
+.circular-carousel__chart-bar--2 { height: var(--spacing300); }
+.circular-carousel__chart-bar--3 { height: var(--spacing600); }
+.circular-carousel__chart-bar--4 { height: calc(var(--spacing400) + var(--spacing050)); }
+.circular-carousel__chart-bar--5 {
+  height: calc(var(--spacing600) + var(--spacing050));
+  background: var(--colorsSemanticPositive400);
+}
+.circular-carousel__chart-bar--6 { height: calc(var(--spacing500) + var(--spacing050)); }
 
-.circular-carousel__preview--efficiency,
-.circular-carousel__preview--security,
-.circular-carousel__expense-table {
-  border: var(--borderWidth100) solid color-mix(in srgb, var(--colorsUtilityYang100) 10%, transparent);
-  border-radius: var(--borderRadius100);
-  background: color-mix(in srgb, var(--colorsUtilityYang100) 3%, transparent);
+.circular-carousel__chart-column small {
+  color: color-mix(in srgb, var(--colorsUtilityYang100) 45%, transparent);
+  font: var(--fontWeights400) var(--fontSizes010) / var(--lineHeights300)
+    var(--fontFamiliesDefault);
 }
 
 .circular-carousel__preview--efficiency {
   flex-direction: column;
-  gap: var(--spacing075);
-  padding: var(--spacing100);
+  gap: calc(var(--spacing100) - var(--borderWidth100));
+  padding: calc(var(--spacing100) + var(--borderWidth100));
+  border: var(--borderWidth100) solid
+    color-mix(in srgb, var(--colorsUtilityYang100) 10%, transparent);
+  border-radius: calc(var(--borderRadius100) + var(--spacing050));
+  background: var(--colorsUtilityYin100);
 }
 
 .circular-carousel__preview-header,
@@ -316,7 +344,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font: var(--global-font-static-body-regular-s);
+  font: var(--fontWeights400) var(--fontSizes010) / var(--fontSizes025)
+    var(--fontFamiliesDefault);
 }
 
 .circular-carousel__live,
@@ -328,27 +357,35 @@
 
 .circular-carousel__live {
   padding: var(--spacing025) var(--spacing075);
-  border-radius: var(--borderRadiusCircle);
-  background: color-mix(in srgb, var(--colorsActionMajor500) 10%, transparent);
-  color: var(--colorsActionMajor500);
+  border: var(--borderWidth100) solid
+    color-mix(in srgb, var(--experience-ai-green, var(--colorsLogo)) 20%, transparent);
+  border-radius: var(--borderRadius400);
+  background: color-mix(
+    in srgb,
+    var(--experience-ai-green, var(--colorsLogo)) 10%,
+    transparent
+  );
+  color: var(--experience-ai-green, var(--colorsLogo));
   font-weight: var(--fontWeights700);
 }
 
 .circular-carousel__transaction-row {
   padding: var(--spacing075) var(--spacing100);
+  border: var(--borderWidth100) solid
+    color-mix(in srgb, var(--colorsUtilityYang100) 8%, transparent);
   border-radius: var(--borderRadius100);
   background: color-mix(in srgb, var(--colorsUtilityYang100) 3%, transparent);
 }
 
 .circular-carousel__transaction-row > span:last-child,
 .circular-carousel__sync-meta strong:last-child {
-  color: var(--colorsActionMajor300);
+  color: color-mix(in srgb, var(--colorsSemanticPositive400) 72%, var(--colorsUtilityYang100));
 }
 
 .circular-carousel__sync-track {
   height: var(--spacing075);
   overflow: hidden;
-  border-radius: var(--borderRadiusCircle);
+  border-radius: var(--borderRadius400);
   background: color-mix(in srgb, var(--colorsUtilityYang100) 8%, transparent);
 }
 
@@ -357,33 +394,50 @@
   width: 78%;
   height: 100%;
   border-radius: inherit;
-  background: var(--colorsActionMajor400);
+  background: var(--colorsSemanticPositive400);
 }
 
 .circular-carousel__preview--automation {
   flex-direction: column;
-  gap: var(--spacing075);
+  gap: calc(var(--spacing100) - var(--borderWidth100));
+  color: var(--colorsUtilityYang100);
 }
 
 .circular-carousel__automation-summary {
   display: flex;
   align-items: center;
   gap: var(--spacing050);
+  color: color-mix(in srgb, var(--colorsUtilityYang100) 58%, transparent);
+}
+
+.circular-carousel__automation-summary small {
+  font: var(--fontWeights500) var(--fontSizes010) / var(--fontSizes025)
+    var(--fontFamiliesDefault);
 }
 
 .circular-carousel__expense-table {
   display: flex;
   overflow: hidden;
   flex-direction: column;
+  border: var(--borderWidth100) solid
+    color-mix(in srgb, var(--colorsUtilityYang100) 9%, transparent);
+  border-radius: calc(var(--borderRadius100) + var(--borderWidth100));
+  background: color-mix(in srgb, var(--colorsUtilityYang100) 2%, transparent);
 }
 
 .circular-carousel__expense-row {
   display: grid;
-  min-height: var(--spacing400);
-  grid-template-columns: minmax(var(--spacing400), 1fr) auto var(--spacing400);
+  min-height: calc(var(--spacing400) - var(--borderWidth300));
+  box-sizing: border-box;
+  grid-template-columns:
+    minmax(calc(var(--spacing400) + var(--borderWidth200)), 1fr)
+    auto
+    calc(var(--spacing400) - var(--borderWidth200));
   align-items: center;
   gap: var(--spacing075);
-  padding: var(--spacing050) var(--spacing075);
+  padding:
+    calc(var(--spacing050) + var(--borderWidth100))
+    calc(var(--spacing100) - var(--borderWidth100));
 }
 
 .circular-carousel__expense-row + .circular-carousel__expense-row {
@@ -393,31 +447,64 @@
 .circular-carousel__expense-redaction,
 .circular-carousel__expense-amount > span {
   display: block;
-  height: var(--spacing050);
-  border-radius: var(--borderRadiusCircle);
+  height: calc(var(--spacing050) + var(--borderWidth100));
+  border-radius: var(--borderRadius050);
   background: color-mix(in srgb, var(--colorsUtilityYang100) 15%, transparent);
 }
 
 .circular-carousel__expense-redaction--0 { width: 72%; }
 .circular-carousel__expense-redaction--1 { width: 86%; }
 .circular-carousel__expense-redaction--2 { width: 64%; }
-.circular-carousel__expense-amount > span { width: 70%; margin-inline-start: auto; }
+.circular-carousel__expense-amount--0 > span { width: 58%; }
+.circular-carousel__expense-amount--1 > span { width: 74%; }
+.circular-carousel__expense-amount--2 > span { width: 50%; }
 
-.circular-carousel__category-chip {
-  padding: var(--spacing025) var(--spacing075);
-  border-radius: var(--borderRadiusCircle);
-  font: var(--global-font-static-comp-medium-s);
+.circular-carousel__expense-amount {
+  display: flex;
+  justify-content: flex-end;
 }
 
-.circular-carousel__category-chip--food { color: var(--colorsSemanticCaution400); }
-.circular-carousel__category-chip--transport { color: var(--colorsSemanticInfo400); }
-.circular-carousel__category-chip--bills { color: var(--colorsActionMinor300); }
+.circular-carousel__category-chip {
+  display: inline-flex;
+  min-height: calc(var(--spacing250) - var(--borderWidth200));
+  align-items: center;
+  padding: var(--spacing025) var(--spacing075);
+  border: var(--borderWidth100) solid
+    color-mix(in srgb, var(--colorsUtilityYang100) 12%, transparent);
+  border-radius: var(--borderRadius400);
+  font: var(--typographyBadgeLabelS);
+}
+
+.circular-carousel__category-chip--food {
+  background: color-mix(in srgb, var(--colorsSemanticCaution400) 13%, transparent);
+  color: color-mix(in srgb, var(--colorsSemanticCaution400) 55%, var(--colorsUtilityYang100));
+}
+.circular-carousel__category-chip--transport {
+  background: color-mix(in srgb, var(--colorsSemanticInfo400) 14%, transparent);
+  color: color-mix(in srgb, var(--colorsSemanticInfo400) 55%, var(--colorsUtilityYang100));
+}
+.circular-carousel__category-chip--bills {
+  background: color-mix(
+    in srgb,
+    var(--experience-ai-violet, var(--colorsSemanticInfo150)) 13%,
+    transparent
+  );
+  color: color-mix(
+    in srgb,
+    var(--experience-ai-violet, var(--colorsSemanticInfo150)) 55%,
+    var(--colorsUtilityYang100)
+  );
+}
 
 .circular-carousel__preview--security {
-  height: calc(var(--spacing1000) + var(--spacing300));
+  height: calc(var(--spacing1000) + var(--spacing300) + var(--spacing050) + var(--borderWidth100));
   align-items: center;
   justify-content: center;
   gap: var(--spacing075);
+  border: var(--borderWidth100) solid
+    color-mix(in srgb, var(--colorsUtilityYang100) 8%, transparent);
+  border-radius: calc(var(--borderRadius100) + var(--spacing050));
+  background: color-mix(in srgb, var(--colorsUtilityYang100) 2%, transparent);
   color: color-mix(in srgb, var(--colorsUtilityYang100) 62%, transparent);
 }
 
@@ -426,48 +513,64 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--borderRadius100);
 }
 
 .circular-carousel__connection-node {
-  width: var(--spacing500);
-  height: var(--spacing500);
+  width: calc(var(--spacing500) + var(--borderWidth100));
+  height: calc(var(--spacing500) + var(--borderWidth100));
+  border: var(--borderWidth100) solid
+    color-mix(in srgb, var(--colorsUtilityYang100) 10%, transparent);
+  border-radius: var(--borderRadius100);
   background: color-mix(in srgb, var(--colorsUtilityYang100) 4%, transparent);
 }
 
 .circular-carousel__connection-lock {
   width: var(--spacing250);
   height: var(--spacing250);
-  background: color-mix(in srgb, var(--colorsActionMajor500) 10%, transparent);
-  color: var(--colorsActionMajor500);
+  border: var(--borderWidth100) solid
+    color-mix(in srgb, var(--experience-ai-green, var(--colorsLogo)) 20%, transparent);
+  border-radius: var(--spacing075);
+  background: color-mix(
+    in srgb,
+    var(--experience-ai-green, var(--colorsLogo)) 10%,
+    transparent
+  );
+  color: var(--experience-ai-green, var(--colorsLogo));
 }
 
 .circular-carousel__preview--copilot {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--spacing075);
-  font: var(--global-font-static-body-regular-s);
+  font: var(--fontWeights400) var(--fontSizes025) / var(--lineHeights400)
+    var(--fontFamiliesDefault);
 }
 
 .circular-carousel__chat-user,
 .circular-carousel__chat-ai,
 .circular-carousel__chat-input {
   box-sizing: border-box;
-  padding: var(--spacing100);
-  border-radius: var(--borderRadius100);
+  padding: var(--spacing100) calc(var(--spacing100) + var(--borderWidth200));
+  border-radius: calc(var(--borderRadius100) + var(--borderWidth200));
 }
 
 .circular-carousel__chat-user {
   width: 100%;
+  border: var(--borderWidth100) solid
+    color-mix(in srgb, var(--colorsUtilityYang100) 8%, transparent);
   background: color-mix(in srgb, var(--colorsUtilityYang100) 4%, transparent);
   color: color-mix(in srgb, var(--colorsUtilityYang100) 80%, transparent);
 }
 
 .circular-carousel__chat-ai {
   width: 81%;
-  border: var(--borderWidth100) solid var(--colorsActionMajor500);
-  background: color-mix(in srgb, var(--colorsActionMajor500) 15%, transparent);
-  color: var(--colorsActionMajor500);
+  border: var(--borderWidth100) solid var(--experience-ai-green, var(--colorsLogo));
+  background: color-mix(
+    in srgb,
+    var(--experience-ai-green, var(--colorsLogo)) 15%,
+    transparent
+  );
+  color: var(--experience-ai-green, var(--colorsLogo));
 }
 
 .circular-carousel__chat-input {
@@ -476,7 +579,9 @@
   height: var(--spacing400);
   align-items: center;
   justify-content: space-between;
-  background: color-mix(in srgb, var(--colorsUtilityYang100) 3%, transparent);
+  border: var(--borderWidth100) solid
+    color-mix(in srgb, var(--colorsUtilityYang100) 10%, transparent);
+  background: color-mix(in srgb, var(--colorsUtilityYang100) 4%, var(--colorsUtilityYin100));
   color: color-mix(in srgb, var(--colorsUtilityYang100) 40%, transparent);
 }
 
@@ -487,8 +592,12 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--borderRadiusCircle);
-  background: color-mix(in srgb, var(--colorsActionMajor500) 15%, transparent);
-  color: var(--colorsActionMajor500);
+  background: color-mix(
+    in srgb,
+    var(--experience-ai-green, var(--colorsLogo)) 15%,
+    transparent
+  );
+  color: var(--experience-ai-green, var(--colorsLogo));
 }
 
 .circular-carousel__controls {
@@ -514,6 +623,11 @@
   background: color-mix(in srgb, var(--colorsUtilityYang100) 4%, transparent);
   color: color-mix(in srgb, var(--colorsUtilityYang100) 70%, transparent);
   cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.circular-carousel__controls > button:active {
+  transform: scale(0.95);
 }
 
 .circular-carousel__controls > button:hover {
@@ -524,7 +638,8 @@
 
 .circular-carousel__controls > button:focus-visible,
 .circular-carousel__tabs button:focus-visible {
-  outline: var(--borderWidth300) solid var(--colorsSemanticFocus500);
+  outline: var(--borderWidth200) solid
+    color-mix(in srgb, var(--colorsUtilityYang100) 48%, transparent);
   outline-offset: var(--borderWidth300);
 }
 
@@ -533,29 +648,36 @@
   align-items: center;
   gap: var(--spacing075);
   padding: var(--spacing100) var(--spacing150);
-  border-radius: var(--borderRadiusCircle);
+  border: var(--borderWidth100) solid
+    color-mix(in srgb, var(--colorsUtilityYang100) 6%, transparent);
+  border-radius: var(--borderRadius400);
   background: color-mix(in srgb, var(--colorsUtilityYang100) 4%, transparent);
 }
 
 .circular-carousel__tabs button {
+  box-sizing: border-box;
+  flex: 0 0 var(--spacing075);
   width: var(--spacing075);
+  min-width: var(--spacing075);
   height: var(--spacing075);
+  min-height: var(--spacing075);
   padding: 0;
   border: 0;
   border-radius: var(--borderRadiusCircle);
   background: color-mix(in srgb, var(--colorsUtilityYang100) 22%, transparent);
   cursor: pointer;
-  transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease;
 }
 
 .circular-carousel__tabs button[aria-selected="true"] {
-  width: var(--spacing250);
-  background: var(--colorsActionMajor500);
+  background: var(--experience-ai-green, var(--colorsLogo));
+  transform: scale(1.35);
 }
 
 @keyframes circular-carousel-loading { to { background-position: -220% 0; } }
 @keyframes circular-carousel-track-enter {
   from { opacity: 0; transform: translateY(var(--spacing200)) scale(0.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes circular-carousel-card-enter {
   from { opacity: 0; filter: blur(var(--spacing100)); transform: translate(-50%, -42%) scale(0.86); }
@@ -565,6 +687,7 @@
 }
 @keyframes circular-carousel-controls-enter {
   from { opacity: 0; transform: translateY(var(--spacing150)); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (max-width: 700px) {
@@ -578,6 +701,9 @@
     width: calc(var(--spacing1000) * 3 - var(--spacing150));
     height: calc(var(--spacing1000) * 3 + var(--spacing100));
     padding: var(--global-space-comp-l, var(--spacing200));
+  }
+  .circular-carousel__copy strong {
+    font-size: var(--fontSizes100);
   }
 }
 

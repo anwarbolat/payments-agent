@@ -35,6 +35,11 @@ import {
   getPendingBankTransactions,
   getPostedBankTransactions,
 } from "../../data/bankAccountsData";
+import {
+  buildWelcomeCompanyConfirmationMessage,
+  buildWelcomeCompanyDecisionReply,
+  WELCOME_ONBOARDING_RESPONSE_PRESET,
+} from "./welcomeOnboardingChat";
 
 /** PROTOTYPE: simulated canvas fetch — keep in sync across open paths */
 const CANVAS_LOADING_MS = 2000;
@@ -552,6 +557,23 @@ export function useCopilotChat(
         }, 0);
       }, 3000);
       return;
+    }
+
+    if (chatScenario?.responsePreset === WELCOME_ONBOARDING_RESPONSE_PRESET) {
+      const hasCompanyConfirmation = messages.some(
+        (message) => message.companiesHouseProfile != null,
+      );
+      const onboardingResponse = hasCompanyConfirmation
+        ? buildWelcomeCompanyDecisionReply(content)
+        : buildWelcomeCompanyConfirmationMessage();
+
+      if (onboardingResponse) {
+        window.setTimeout(() => {
+          setMessages((previous) => [...previous, onboardingResponse]);
+          setIsWaitingForResponse(false);
+        }, 3000);
+        return;
+      }
     }
 
     const workflowAtSend = activeWorkflow;

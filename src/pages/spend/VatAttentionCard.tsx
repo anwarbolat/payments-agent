@@ -1,9 +1,11 @@
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Typography from "carbon-react/lib/components/typography";
+import ArrivalGlow from "../../components/ui/ArrivalGlow";
 
 type VatAttentionCardProps = {
   actionLabel?: string;
   estimate?: string | null;
+  highlightOnArrival?: boolean;
   subtitle?: string;
   title?: string;
   titleId?: string;
@@ -13,13 +15,19 @@ type VatAttentionCardProps = {
 export default function VatAttentionCard({
   actionLabel = "Review",
   estimate = "Estimated time to complete: 5 minutes",
+  highlightOnArrival = false,
   subtitle = "There are a few things Sage Copilot has prepared for review.",
   title = "2 outstanding VAT actions before submitting",
   titleId = "vat-review-pod-title",
   onAction,
 }: VatAttentionCardProps) {
   return (
-    <section className="vat-review-pod" aria-labelledby={titleId}>
+    <ArrivalGlow
+      as="section"
+      active={highlightOnArrival}
+      className="vat-review-pod"
+      aria-labelledby={titleId}
+    >
       <div className="vat-review-pod__heading">
         <Typography
           id={titleId}
@@ -48,6 +56,6 @@ export default function VatAttentionCard({
           </ButtonNext>
         </div>
       </footer>
-    </section>
+    </ArrivalGlow>
   );
 }

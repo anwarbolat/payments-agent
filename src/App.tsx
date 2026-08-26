@@ -52,6 +52,7 @@ const BankAccountsPage = lazy(() => import("./pages/spend/BankAccountsPage"));
 const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
 const KeyboardShortcutsPage = lazy(() => import("./pages/settings/KeyboardShortcutsPage"));
 const BankAccountsSettingsPage = lazy(() => import("./pages/settings/BankAccountsSettingsPage"));
+const NavigationSettingsPage = lazy(() => import("./pages/settings/NavigationSettingsPage"));
 const GetStartedPage = lazy(() => import("./pages/get-started/GetStartedPage"));
 const WelcomePage = lazy(() => import("./pages/welcome/WelcomePage"));
 
@@ -217,6 +218,14 @@ export default function App() {
                 element={<Navigate to="/settings/bank-accounts" replace />}
               />
               <Route
+                path="navigation"
+                element={
+                  <LazyPage>
+                    <NavigationSettingsPage />
+                  </LazyPage>
+                }
+              />
+              <Route
                 path="keyboard-shortcuts"
                 element={
                   <LazyPage>
@@ -250,6 +259,22 @@ export default function App() {
               element={
                 <LazyPage>
                   <BankAccountsPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="bank-accounts"
+              element={
+                <LazyPage>
+                  <BankAccountsPage title="Bank accounts" />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="transactions"
+              element={
+                <LazyPage>
+                  <BankAccountsPage title="Transactions" />
                 </LazyPage>
               }
             />

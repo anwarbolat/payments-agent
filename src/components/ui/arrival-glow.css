@@ -1,0 +1,58 @@
+/* Intended UX: briefly guide attention without changing layout or blocking interaction. */
+.arrival-glow {
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.arrival-glow::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      ellipse 90% 100% at 0% 0%,
+      color-mix(in srgb, var(--mode-color-ai-stop-1) 6.5%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 75% 100% at 100% 0%,
+      color-mix(in srgb, var(--mode-color-ai-stop-3) 6%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--mode-color-ai-stop-2) 4%, transparent),
+      transparent 42%,
+      color-mix(in srgb, var(--mode-color-ai-stop-3) 3.5%, transparent)
+    );
+  box-shadow: inset 0 0 var(--spacing500)
+    color-mix(in srgb, var(--mode-color-ai-stop-2) 9%, transparent);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  animation: arrival-glow-wash 2s ease-out both;
+}
+
+@keyframes arrival-glow-wash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  22% {
+    opacity: 1;
+  }
+
+  62% {
+    opacity: 0.76;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrival-glow::after {
+    animation: none;
+  }
+}

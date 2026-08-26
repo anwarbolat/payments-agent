@@ -1,5 +1,5 @@
-import { useId, type CSSProperties } from "react";
-import { IconLogout } from "@tabler/icons-react";
+import { useId } from "react";
+import { IconLogout, IconSettings } from "@tabler/icons-react";
 import Portrait from "carbon-react/lib/components/portrait";
 import { PRODUCT_SHELL_USER } from "../../data/productShellNav";
 import { useAnimatedMenu } from "../../hooks/useAnimatedMenu";
@@ -11,6 +11,7 @@ export default function ProductProfileMenu() {
   const navigate = useNavigate();
   const menuId = useId();
   const {
+    closeMenu,
     isMenuMounted,
     isMenuOpen,
     menuMotion,
@@ -54,7 +55,23 @@ export default function ProductProfileMenu() {
       {isMenuMounted ? (
         <div id={menuId} className={menuClassName} role="menu" aria-label="Profile options">
           <ul className="product-shell-sidebar__org-menu-list" role="none">
-            <li role="none" style={{ "--org-menu-item-delay": "40ms" } as CSSProperties}>
+            <li role="none">
+              <button
+                type="button"
+                role="menuitem"
+                className="product-shell-sidebar__org-menu-item product-shell-sidebar__org-menu-item--action"
+                onClick={() => {
+                  closeMenu();
+                  navigate("/settings/preferences");
+                }}
+              >
+                <span className="product-shell-sidebar__org-menu-icon" aria-hidden>
+                  <ShellIcon icon={IconSettings} size={16} />
+                </span>
+                <span className="product-shell-sidebar__org-menu-label">User preferences</span>
+              </button>
+            </li>
+            <li role="none">
               <button
                 type="button"
                 role="menuitem"

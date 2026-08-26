@@ -27,6 +27,7 @@ Open `/get-started`. After completing the flow, use the profile menu in the prod
 - Successful completion persists only a demo signed-in flag, never the entered password or account details.
 - Completing the final step opens the “Loading your experience…” transition, then `/welcome`.
 - A signed-in visitor who opens `/get-started` is returned to the homepage until they sign out.
+- Double-clicking the Sage logo bypasses account creation and opens `/welcome` as a hidden prototype-review shortcut.
 
 ## Known limitations
 
@@ -36,6 +37,7 @@ Open `/get-started`. After completing the flow, use the profile menu in the prod
 
 ## Change log
 
+- 2026-08-26 — Added an accessible double-click shortcut on the Sage logo for opening `/welcome` directly during prototype reviews.
 - 2026-08-25 — Matched the loading interstitial's liquid headline, circular previews, gradient motion, and timings to `ai-accounting-onboarding-4`.
 - 2026-08-25 — Added the Sage Copilot loading transition and routed successful account creation to the isolated `/welcome` experience.
 - 2026-08-24 — Added the three-step account-creation flow, persistent demo session, and sign-out return path for stakeholder review.

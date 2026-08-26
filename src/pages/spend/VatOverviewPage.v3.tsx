@@ -266,6 +266,7 @@ export default function VatOverviewPageV3() {
                 subtitle="Copilot found two items that need a decision before this return can be submitted."
                 estimate="Estimated time to complete: 5 minutes"
                 actionLabel="Review"
+                highlightOnArrival
                 onAction={() =>
                   openVatWorkflow(
                     "outstanding-vat-actions",

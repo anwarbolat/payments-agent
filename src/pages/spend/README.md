@@ -64,6 +64,8 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-08-26 — Added Personal → Navigation as a working framework switcher: AI Accounting Navigation remains the default, while the optional Global Navigation vision adds a Sage/app/business header, role-aware app chooser, flat two-level Helix menu, tablet icon rail with focus/hover labels, and mobile drawer.
+- 2026-08-26 — Added a reusable, two-second, reduced-motion-safe `ArrivalGlow` pattern and applied it to the outstanding VAT actions card on `/vat`, using the same Sage AI green, teal, and violet tokens as the `/welcome` background wash without introducing a runtime dependency.
 - 2026-08-18 — Populated the Bills Drafts, For approval, For payment, and History tabs with workflow-specific searchable Carbon tables and realistic paginated supplier records, while preserving the Overview upload experience.
 - 2026-08-18 — Replaced the Customers, Expenses, Suppliers, and Employees placeholders with consistent Invoices-style listing pages, including page-specific actions, status tabs, searchable Carbon tables, realistic mock records, and pagination.
 - 2026-08-18 — Refined the connected accounting shell after browser review: Bills now uses the Banking segmented-tab treatment and shared page width, replaces manual bill creation with a companion-app download hand-off, Banking and Home menus link directly to Copilot control, connected-account logos fill their frames, the automation slider has a larger grab area, and placeholder Settings headings align left.

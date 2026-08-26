@@ -17,6 +17,7 @@ import {
   IconFileText,
   IconHierarchy2,
   IconKeyboard,
+  IconNavigation,
   IconPercentage,
   IconPigMoney,
   IconReceipt,
@@ -277,6 +278,7 @@ export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
     label: "Personal",
     items: [
       { id: "preferences", label: "Preferences", path: "/settings/preferences", icon: IconSettings2 },
+      { id: "navigation", label: "Navigation", path: "/settings/navigation", icon: IconNavigation },
       { id: "profile", label: "Profile", path: "/settings/profile", icon: IconUser },
       { id: "notifications", label: "Notifications", path: "/settings/notifications", icon: IconBell },
       {

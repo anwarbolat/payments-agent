@@ -81,7 +81,6 @@ export default function ExperienceBenefitCarousel() {
               onClick={() => showBenefit(index)}
             >
               <span className="circular-carousel__tag">
-                <span className="circular-carousel__tag-dot" aria-hidden />
                 <span>{benefit.eyebrow}</span>
               </span>
               <span className="circular-carousel__copy"><strong>{benefit.title}</strong></span>

@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { useNavigate } from "react-router-dom";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Password from "carbon-react/lib/components/password";
@@ -95,6 +101,17 @@ export default function GetStartedPage() {
     setIsPreparingExperience(true);
   };
 
+  const openWelcomeShortcut = () => {
+    // PROTOTYPE: hidden review shortcut that bypasses the account-creation flow.
+    navigate("/welcome");
+  };
+
+  const handleWelcomeShortcutKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    openWelcomeShortcut();
+  };
+
   const heading =
     step === 1
       ? "Get started"
@@ -108,7 +125,15 @@ export default function GetStartedPage() {
 
   return (
     <main className="get-started">
-      <img className="get-started__logo" src="/sage-logo.svg" alt="Sage" />
+      <button
+        className="get-started__logo-shortcut"
+        type="button"
+        aria-label="Open welcome page shortcut"
+        onDoubleClick={openWelcomeShortcut}
+        onKeyDown={handleWelcomeShortcutKeyDown}
+      >
+        <img className="get-started__logo" src="/sage-logo.svg" alt="Sage" />
+      </button>
 
       <section className="get-started__content" aria-labelledby="get-started-heading">
         <h1 id="get-started-heading" className="get-started__heading">

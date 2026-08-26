@@ -2,14 +2,16 @@ import { useEffect, useState } from "react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Typography from "carbon-react/lib/components/typography";
 import { CopilotChatComposer } from "../../components/copilot-sidebar/CopilotChatComposer";
+import { PRODUCT_SHELL_ORG } from "../../data/productShellNav";
 import {
   BUSINESS_DESCRIPTION_EXAMPLES,
+  buildWelcomeOnboardingMessage,
   type WelcomeIntentPrompt,
 } from "../../data/welcomeOnboardingData";
 import WelcomeIntentPrompts from "./WelcomeIntentPrompts";
 
 type WelcomeDescriptionFormProps = {
-  onComplete: () => void;
+  onComplete: (message: string) => void;
 };
 
 export default function WelcomeDescriptionForm({ onComplete }: WelcomeDescriptionFormProps) {
@@ -42,7 +44,7 @@ export default function WelcomeDescriptionForm({ onComplete }: WelcomeDescriptio
 
   const submitDescription = () => {
     if (selectedIntentIds.length === 0) return;
-    onComplete();
+    onComplete(buildWelcomeOnboardingMessage(description, selectedIntentIds));
   };
 
   const composerPills = attachedFile
@@ -79,7 +81,7 @@ export default function WelcomeDescriptionForm({ onComplete }: WelcomeDescriptio
             as="h2"
             mb={0}
           >
-            Tell us a little more
+            Tell us more about {PRODUCT_SHELL_ORG.name}
           </Typography>
           <Typography
             className="welcome-form-section__description"

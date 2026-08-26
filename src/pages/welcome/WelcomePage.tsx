@@ -1,31 +1,32 @@
-import { useMemo, useRef, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { IconUser } from "@tabler/icons-react";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import { PRODUCT_SHELL_USER } from "../../data/productShellNav";
-import usePointerOrbMotion from "../../hooks/usePointerOrbMotion";
 import WelcomeActivityDialog from "./WelcomeActivityDialog";
 import WelcomeDescriptionForm from "./WelcomeDescriptionForm";
 import WelcomeOptionsMenu from "./WelcomeOptionsMenu";
+import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { WELCOME_ONBOARDING_RESPONSE_PRESET } from "../../components/copilot-sidebar/welcomeOnboardingChat";
 import "./welcome-page.css";
 
 export default function WelcomePage() {
   const navigate = useNavigate();
-  const canvasRef = useRef<HTMLElement>(null);
+  const { openChatScenario } = useAskSageCopilot();
   const [activityOpen, setActivityOpen] = useState(false);
   const [backgroundAnimationEnabled, setBackgroundAnimationEnabled] = useState(true);
   const firstName = PRODUCT_SHELL_USER.name.split(" ")[0] ?? "there";
-  const orbMovements = useMemo(() => [
-    { xProperty: "--welcome-orb-x", yProperty: "--welcome-orb-y", xDistance: 86, yDistance: 62 },
-    { xProperty: "--welcome-orb-x-far", yProperty: "--welcome-orb-y-far", xDistance: 122, yDistance: 88 },
-    { xProperty: "--welcome-orb-x-reverse", yProperty: "--welcome-orb-y-reverse", xDistance: -56, yDistance: -40 },
-  ], []);
-  usePointerOrbMotion(canvasRef, orbMovements, backgroundAnimationEnabled);
 
-  const continueToProduct = () => {
-    // PROTOTYPE: the downstream personalised Copilot journey is deliberately not
-    // imported yet; this temporary handoff preserves the existing product home.
+  const continueToCopilot = (initialMessage: string) => {
+    openChatScenario({
+      id: "welcome-onboarding",
+      title: "New chat",
+      intro: "",
+      starterQuestion: initialMessage,
+      autoSend: true,
+      responsePreset: WELCOME_ONBOARDING_RESPONSE_PRESET,
+    });
     navigate("/", { replace: true });
   };
 
@@ -72,21 +73,12 @@ export default function WelcomePage() {
           </header>
 
           <main
-            ref={canvasRef}
             className={`welcome-page__canvas${
               backgroundAnimationEnabled ? "" : " welcome-page__canvas--plain"
             }`}
           >
-            {backgroundAnimationEnabled ? (
-              <>
-                <span className="welcome-page__orb welcome-page__orb--green" aria-hidden />
-                <span className="welcome-page__orb welcome-page__orb--violet" aria-hidden />
-                <span className="welcome-page__orb welcome-page__orb--teal" aria-hidden />
-              </>
-            ) : null}
-
             <div className="welcome-page__content">
-              <WelcomeDescriptionForm onComplete={continueToProduct} />
+              <WelcomeDescriptionForm onComplete={continueToCopilot} />
             </div>
           </main>
         </div>
