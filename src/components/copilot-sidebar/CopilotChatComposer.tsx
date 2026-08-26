@@ -34,6 +34,7 @@ export function CopilotChatComposer({
   setQuestion,
   onSend,
   isWaitingForResponse,
+  variant = "default",
   isCanvasLoading = false,
   textareaId,
   ariaLabel,
@@ -50,6 +51,8 @@ export function CopilotChatComposer({
   composerPillsLabel = "Invoice",
   composerPillsPlacement = "drawer",
   sendAlwaysEnabled = false,
+  showSendAction = true,
+  submitOnEnter = true,
   focusAtEndRequest = 0,
 }: CopilotChatComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -286,7 +289,7 @@ export function CopilotChatComposer({
       }
     }
 
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (submitOnEnter && e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       if (canSend) {
         onSend();
@@ -376,17 +379,19 @@ export function CopilotChatComposer({
           <ShellIcon icon={IconMicrophone} size={16} />
         </ButtonNext>
       )}
-      <ButtonNext
-        className="sage-copilot-chat-composer__send"
-        variant="default"
-        variantType="primary"
-        size="small"
-        onClick={onSend}
-        disabled={sendAlwaysEnabled ? inputLocked : !canSend}
-        aria-label="Send message"
-      >
-        <ShellIcon icon={IconArrowUp} size={16} />
-      </ButtonNext>
+      {showSendAction ? (
+        <ButtonNext
+          className="sage-copilot-chat-composer__send"
+          variant="default"
+          variantType="primary"
+          size="small"
+          onClick={onSend}
+          disabled={sendAlwaysEnabled ? inputLocked : !canSend}
+          aria-label="Send message"
+        >
+          <ShellIcon icon={IconArrowUp} size={16} />
+        </ButtonNext>
+      ) : null}
     </div>
   );
 
@@ -422,7 +427,9 @@ export function CopilotChatComposer({
         <div
           className={`sage-copilot-chat-composer${
             inputLocked ? " sage-copilot-chat-composer--disabled" : ""
-          }${showMultilineLayout || isLarge ? " sage-copilot-chat-composer--multiline" : ""}${
+          }${variant === "feed-v3" ? " sage-copilot-chat-composer--feed-v3" : ""}${
+            showMultilineLayout || isLarge ? " sage-copilot-chat-composer--multiline" : ""
+          }${
             usesMultilineLayout ? " sage-copilot-chat-composer--landing" : ""
           }${isLarge ? " sage-copilot-chat-composer--large" : ""}${
             inlineMultilineActions ? " sage-copilot-chat-composer--multiline-inline-actions" : ""

@@ -463,6 +463,7 @@ export function AgentHubComposer({
           setQuestion={handlePromptChange}
           onSend={handleSend}
           isWaitingForResponse={isWaitingForResponse}
+          variant={isFeedV3Composer ? "feed-v3" : "default"}
           isCanvasLoading={isCanvasLoading}
           textareaId={AGENT_HUB_COMPOSER_TEXTAREA_ID}
           ariaLabel={AGENT_HUB_COMPOSER_ARIA_LABEL}

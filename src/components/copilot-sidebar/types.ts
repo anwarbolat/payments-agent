@@ -201,6 +201,8 @@ export type CopilotChatComposerProps = {
   setQuestion: (value: string) => void;
   onSend: () => void;
   isWaitingForResponse: boolean;
+  /** Shared visual configuration used by the homepage feed composer. */
+  variant?: "default" | "feed-v3";
   isCanvasLoading?: boolean;
   textareaId: string;
   ariaLabel?: string;
@@ -232,6 +234,10 @@ export type CopilotChatComposerProps = {
   composerPillsPlacement?: "drawer" | "inline" | "cards";
   /** Keep send as an enabled primary control when the field is empty (Enter still requires text). */
   sendAlwaysEnabled?: boolean;
+  /** Hide the chat-style send control when an enclosing form owns submission. */
+  showSendAction?: boolean;
+  /** Submit on unmodified Enter; disable for form-style multiline input. */
+  submitOnEnter?: boolean;
   /** Increment to focus the field and place the caret at the end (after the value has updated). */
   focusAtEndRequest?: number;
 };

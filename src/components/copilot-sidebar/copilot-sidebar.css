@@ -1107,6 +1107,22 @@
   box-shadow: var(--focus-shadow-default);
 }
 
+/* Shared homepage feed treatment — also used by onboarding and other feed entry points. */
+.sage-copilot-chat-composer--feed-v3 {
+  border-color: var(--colorsUtilityMajor075);
+  box-shadow:
+    0 0 0 var(--borderWidth200) transparent,
+    0 0 0 var(--borderWidth400) transparent;
+}
+
+.sage-copilot-chat-composer--feed-v3:focus-within {
+  box-shadow: var(--focus-shadow-default);
+}
+
+.sage-copilot-chat-composer--feed-v3 textarea::placeholder {
+  color: var(--colorsUtilityYin075);
+}
+
 /* Landing multiline composer: lock shell height until content exceeds two lines */
 .sage-copilot-chat-composer--landing.sage-copilot-chat-composer--multiline {
   min-height: calc(
@@ -1254,6 +1270,49 @@
   min-height: calc(
     var(--global-space-comp-l, 16px) + 67px + var(--global-space-comp-l, 16px)
   );
+}
+
+/* Homepage feed: field spans the first row; add, voice and send sit beneath it. */
+.sage-copilot-chat-composer--feed-v3.sage-copilot-chat-composer--multiline-inline-actions
+  .sage-copilot-chat-composer__input-section {
+  position: static;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, auto) auto;
+  align-items: end;
+  column-gap: var(--spacing100);
+  row-gap: var(--spacing100);
+  padding-block: var(--spacing200);
+  padding-inline-end: var(--global-space-comp-m, var(--spacing150));
+  padding-inline-start: var(--spacing200);
+}
+
+.sage-copilot-chat-composer--feed-v3.sage-copilot-chat-composer--multiline-inline-actions
+  .sage-copilot-chat-composer__field {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 0;
+  flex: none;
+  align-self: stretch;
+  padding-inline-start: var(--spacing100);
+}
+
+.sage-copilot-chat-composer--feed-v3.sage-copilot-chat-composer--multiline-inline-actions
+  .sage-copilot-chat-composer__actions-start {
+  position: static;
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.sage-copilot-chat-composer--feed-v3.sage-copilot-chat-composer--multiline-inline-actions
+  .sage-copilot-chat-composer__actions-end {
+  grid-column: 2;
+  grid-row: 2;
+  flex-shrink: 0;
+  align-self: end;
 }
 
 .sage-copilot-chat-composer__field {

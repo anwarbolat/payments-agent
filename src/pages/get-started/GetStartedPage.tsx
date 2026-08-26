@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Password from "carbon-react/lib/components/password";
 import Textbox from "carbon-react/lib/components/textbox";
+import ExperienceLoadingScreen from "../../components/agentic-onboarding/ExperienceLoadingScreen";
 import { startDemoSession } from "../../utils/demoAuthSession";
 import "./get-started.css";
 
@@ -24,6 +25,7 @@ export default function GetStartedPage() {
   const [password, setPassword] = useState("");
   const [businessName, setBusinessName] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [isPreparingExperience, setIsPreparingExperience] = useState(false);
 
   useEffect(() => {
     if (step === 1) emailRef.current?.focus();
@@ -90,7 +92,7 @@ export default function GetStartedPage() {
 
     // PROTOTYPE: only the signed-in flag is persisted; entered account details are discarded.
     startDemoSession();
-    navigate("/", { replace: true });
+    setIsPreparingExperience(true);
   };
 
   const heading =
@@ -99,6 +101,10 @@ export default function GetStartedPage() {
       : step === 2
         ? "Create your account"
         : "Tell us about your business";
+
+  if (isPreparingExperience) {
+    return <ExperienceLoadingScreen onComplete={() => navigate("/welcome", { replace: true })} />;
+  }
 
   return (
     <main className="get-started">

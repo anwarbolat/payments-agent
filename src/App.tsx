@@ -53,6 +53,7 @@ const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
 const KeyboardShortcutsPage = lazy(() => import("./pages/settings/KeyboardShortcutsPage"));
 const BankAccountsSettingsPage = lazy(() => import("./pages/settings/BankAccountsSettingsPage"));
 const GetStartedPage = lazy(() => import("./pages/get-started/GetStartedPage"));
+const WelcomePage = lazy(() => import("./pages/welcome/WelcomePage"));
 
 export const ROUTES = {
   home: PRODUCT_SHELL_ROUTES.home,
@@ -60,6 +61,7 @@ export const ROUTES = {
   choicePicker: "/choice-picker",
   chatDrivenActions: "/chat-driven-actions",
   getStarted: GET_STARTED_ROUTE,
+  welcome: "/welcome",
   spendVendors: PRODUCT_SHELL_ROUTES.suppliers,
   example: (n: 1 | 2 | 3 | 4 | 5) => `/example-page-${n}`,
 } as const;
@@ -167,6 +169,14 @@ export default function App() {
         <Routes>
           <Route element={<ProductShellLayout />}>
             <Route index element={<BusinessFeed />} />
+            <Route
+              path="welcome"
+              element={
+                <LazyPage>
+                  <WelcomePage />
+                </LazyPage>
+              }
+            />
             <Route
               path="home"
               element={

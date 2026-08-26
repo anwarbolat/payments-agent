@@ -1026,75 +1026,12 @@ html:has(.product-shell__main--ask-sage) body {
   color: var(--colorsActionMinor500);
 }
 
-/* Flat composer — no drop shadow; keep Carbon focus ring when focused */
-.ask-sage--feed-v3 .sage-copilot-chat-composer {
-  border-color: var(--agent-hub-feed-v3-stroke);
-  box-shadow:
-    0 0 0 2px transparent,
-    0 0 0 4px transparent;
-}
-
-.ask-sage--feed-v3 .sage-copilot-chat-composer:focus-within {
-  box-shadow: var(--focus-shadow-default);
-}
-
-.ask-sage--feed-v3 .sage-copilot-chat-composer textarea::placeholder {
-  color: var(--colorsUtilityYin075);
-}
-
 .ask-sage--feed-v3 .sage-copilot-chat-composer-stack--has-drawer {
   filter: none;
 }
 
 .ask-sage--feed-v3 .sage-copilot-composer-drawer__handle {
   display: none;
-}
-
-/* Two rows: ask field full width (16px inset), + and send on the bottom row */
-.ask-sage--feed-v3
-  .sage-copilot-chat-composer--multiline-inline-actions
-  .sage-copilot-chat-composer__input-section {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: minmax(0, auto) auto;
-  column-gap: var(--spacing100);
-  row-gap: var(--spacing100);
-  padding-block: var(--spacing200);
-  padding-inline-end: var(--global-space-comp-m, 12px);
-  padding-inline-start: var(--spacing200);
-  align-items: end;
-  position: static;
-}
-
-.ask-sage--feed-v3
-  .sage-copilot-chat-composer--multiline-inline-actions
-  .sage-copilot-chat-composer__field {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  flex: none;
-  min-width: 0;
-  align-self: stretch;
-  padding-inline-start: var(--spacing100);
-}
-
-.ask-sage--feed-v3
-  .sage-copilot-chat-composer--multiline-inline-actions
-  .sage-copilot-chat-composer__actions-start {
-  position: static;
-  grid-column: 1;
-  grid-row: 2;
-  justify-self: start;
-  flex-shrink: 0;
-  margin: 0;
-}
-
-.ask-sage--feed-v3
-  .sage-copilot-chat-composer--multiline-inline-actions
-  .sage-copilot-chat-composer__actions-end {
-  grid-column: 2;
-  grid-row: 2;
-  flex-shrink: 0;
-  align-self: end;
 }
 
 /* v3 — GitHub-style subtle action chips under the ask box */
