@@ -1,15 +1,18 @@
 import Box from "carbon-react/lib/components/box";
 import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import Typography from "carbon-react/lib/components/typography";
+import { type CSSProperties } from "react";
 import {
   ROSE_AND_RYE_COMPANIES_HOUSE_PROFILE,
   ROSE_AND_RYE_SUGGESTED_BANK_ACCOUNT,
   ROSE_AND_RYE_WEBSITE_SOURCE,
 } from "../../data/companiesHouseData";
 import {
-  DEFAULT_INVOICE_TEMPLATE_THEME,
-  type InvoiceTemplateThemeId,
+  DEFAULT_INVOICE_TEMPLATE_ACCENT_HEX,
+  DEFAULT_INVOICE_TEMPLATE_LAYOUT,
+  type InvoiceTemplateLayoutId,
 } from "../../data/invoiceTemplateThemes";
+import { resolveInvoiceAccessiblePalette } from "../../utils/invoiceTemplateContrast";
 import { getLogoKitUrl } from "../../utils/logoKit";
 import type { CopilotMessage } from "./types";
 import { CanvasResizeHandle } from "./CanvasResizeHandle";
@@ -20,7 +23,8 @@ import "./copilot-invoice-template.css";
 
 type CopilotInvoiceTemplateCanvasProps = {
   message: CopilotMessage;
-  selectedTheme?: InvoiceTemplateThemeId;
+  accentHex?: string;
+  selectedLayout?: InvoiceTemplateLayoutId;
   isMobile: boolean;
   isFullScreen: boolean;
   chatPosition: "left" | "right";
@@ -40,7 +44,8 @@ type CopilotInvoiceTemplateCanvasProps = {
  */
 export function CopilotInvoiceTemplateCanvas({
   message,
-  selectedTheme = DEFAULT_INVOICE_TEMPLATE_THEME,
+  accentHex = DEFAULT_INVOICE_TEMPLATE_ACCENT_HEX,
+  selectedLayout = DEFAULT_INVOICE_TEMPLATE_LAYOUT,
   isMobile,
   isFullScreen,
   chatPosition,
@@ -54,6 +59,7 @@ export function CopilotInvoiceTemplateCanvas({
 }: CopilotInvoiceTemplateCanvasProps) {
   const company = ROSE_AND_RYE_COMPANIES_HOUSE_PROFILE;
   const bank = ROSE_AND_RYE_SUGGESTED_BANK_ACCOUNT;
+  const palette = resolveInvoiceAccessiblePalette(accentHex, selectedLayout);
 
   return (
     <div
@@ -101,8 +107,19 @@ export function CopilotInvoiceTemplateCanvas({
               aria-busy={false}
             >
               <article
-                className={`invoice-template-preview invoice-template-preview--${selectedTheme}`}
+                className={`invoice-template-preview invoice-template-preview--layout-${selectedLayout}`}
                 aria-label="Personalised invoice template preview"
+                id={`invoice-template-layout-${selectedLayout}`}
+                style={
+                  {
+                    "--invoice-template-accent": palette.accent,
+                    "--invoice-template-surface": palette.surface,
+                    "--invoice-template-ink": palette.ink,
+                    "--invoice-template-muted-ink": palette.mutedInk,
+                    "--invoice-template-rule": palette.rule,
+                    "--invoice-template-wash": palette.wash,
+                  } as CSSProperties
+                }
               >
                 <header className="invoice-template-preview__header">
                   <div className="invoice-template-preview__brand">

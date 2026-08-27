@@ -14,11 +14,54 @@ export const INVOICE_TEMPLATE_THEME_OPTIONS = [
   { id: "red", label: "Red", displayValue: "#CB374A" },
   { id: "plum", label: "Plum", displayValue: "#A22C3B" },
   { id: "rose", label: "Rose", displayValue: "#DB7380" },
-  { id: "purple", label: "Purple", displayValue: "#335B70" },
 ] as const;
 
 export type InvoiceTemplateThemeId =
   (typeof INVOICE_TEMPLATE_THEME_OPTIONS)[number]["id"];
 
-/** Default theme for Rose & Rye welcome onboarding. */
+/** Default accent colour for Rose & Rye welcome onboarding. */
 export const DEFAULT_INVOICE_TEMPLATE_THEME: InvoiceTemplateThemeId = "rose";
+
+export const DEFAULT_INVOICE_TEMPLATE_ACCENT_HEX =
+  INVOICE_TEMPLATE_THEME_OPTIONS.find((option) => option.id === "rose")
+    ?.displayValue ?? "#DB7380";
+
+/**
+ * Suggested layout variants shown as Theme 1 / 2 / 3 tabs in chat.
+ * Colour accent is controlled separately via the colour picker.
+ * Theme 1 (cream) is the default — matches the Rose & Rye logo ground.
+ */
+export const INVOICE_TEMPLATE_LAYOUT_OPTIONS = [
+  {
+    id: "cream",
+    label: "Theme 1",
+    panelId: "invoice-template-layout-cream",
+  },
+  {
+    id: "classic",
+    label: "Theme 2",
+    panelId: "invoice-template-layout-classic",
+  },
+  {
+    id: "bold",
+    label: "Theme 3",
+    panelId: "invoice-template-layout-bold",
+  },
+] as const;
+
+export type InvoiceTemplateLayoutId =
+  (typeof INVOICE_TEMPLATE_LAYOUT_OPTIONS)[number]["id"];
+
+export const DEFAULT_INVOICE_TEMPLATE_LAYOUT: InvoiceTemplateLayoutId = "cream";
+
+export const WELCOME_INVOICE_STYLE_ACTIONS = [
+  "Use this style",
+  "Pick a different colour",
+] as const;
+
+export function findInvoiceTemplateThemeByHex(hex: string) {
+  const normalised = hex.trim().toUpperCase();
+  return INVOICE_TEMPLATE_THEME_OPTIONS.find(
+    (option) => option.displayValue.toUpperCase() === normalised,
+  );
+}

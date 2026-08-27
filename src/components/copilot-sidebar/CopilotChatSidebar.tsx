@@ -264,6 +264,11 @@ export function CopilotChatSidebar({
               onFileSelect={chat.handleComposerFileSelect}
               chatColumnWidthPx={chat.chatColumnWidthPx}
               selectedVatTreatment={chat.selectedVatTreatment}
+              invoiceTemplateLayout={chat.invoiceTemplateLayout}
+              invoiceTemplateAccentHex={chat.invoiceTemplateAccentHex}
+              onInvoiceTemplateLayoutChange={chat.setInvoiceTemplateLayout}
+              onInvoiceTemplateAccentHexChange={chat.setInvoiceTemplateAccentHex}
+              onUndoLastUserTurn={chat.undoLastUserTurn}
             />
           ) : null}
 
@@ -391,6 +396,8 @@ export function CopilotChatSidebar({
           {showInvoiceTemplateCanvas && dataMessage && (
             <CopilotInvoiceTemplateCanvas
               message={dataMessage}
+              accentHex={chat.invoiceTemplateAccentHex}
+              selectedLayout={chat.invoiceTemplateLayout}
               isMobile={chat.isMobile}
               isFullScreen={chat.isFullScreen}
               chatPosition={chat.chatPosition}

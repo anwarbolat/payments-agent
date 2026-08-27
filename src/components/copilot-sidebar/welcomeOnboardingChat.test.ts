@@ -123,6 +123,31 @@ describe("welcome onboarding chat", () => {
     expect(message?.content).toContain("roseryebakery.co.uk");
   });
 
+  it("confirms when Use this style is chosen for the invoice template", () => {
+    const prior = [
+      buildWelcomeCompanyConfirmationMessage(),
+      buildWelcomeInvoiceTemplateMessage(),
+    ];
+    const message = buildWelcomeOnboardingFollowUp("Use this style", prior);
+
+    expect(message?.workflowStepId).toBe("onboarding-invoice-style-saved");
+    expect(message?.content).toContain("saved this invoice style");
+  });
+
+  it("opens the colour picker reply when Pick a different colour is chosen", () => {
+    const prior = [
+      buildWelcomeCompanyConfirmationMessage(),
+      buildWelcomeInvoiceTemplateMessage(),
+    ];
+    const message = buildWelcomeOnboardingFollowUp(
+      "Pick a different colour",
+      prior,
+    );
+
+    expect(message?.workflowStepId).toBe("onboarding-invoice-colour-pick");
+    expect(message?.content).toContain("pick a colour");
+  });
+
   it("replies when See transactions is chosen after bank import", () => {
     const prior = [
       buildWelcomeCompanyConfirmationMessage(),

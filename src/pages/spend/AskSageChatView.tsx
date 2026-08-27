@@ -264,6 +264,11 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
               onFileSelect={chat.handleComposerFileSelect}
               chatColumnWidthPx={chat.chatColumnWidthPx}
               selectedVatTreatment={chat.selectedVatTreatment}
+              invoiceTemplateLayout={chat.invoiceTemplateLayout}
+              invoiceTemplateAccentHex={chat.invoiceTemplateAccentHex}
+              onInvoiceTemplateLayoutChange={chat.setInvoiceTemplateLayout}
+              onInvoiceTemplateAccentHexChange={chat.setInvoiceTemplateAccentHex}
+              onUndoLastUserTurn={chat.undoLastUserTurn}
               showWelcome={!useHomepageComposer}
               showWelcomeSuggestions={!useHomepageComposer}
               footerComposer={useHomepageComposer ? (
@@ -427,6 +432,8 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
             <CopilotInvoiceTemplateCanvas
               key={canvasInstanceKey}
               message={dataMessage}
+              accentHex={chat.invoiceTemplateAccentHex}
+              selectedLayout={chat.invoiceTemplateLayout}
               isMobile={chat.isMobile}
               isFullScreen={chat.isFullScreen}
               chatPosition={chat.chatPosition}

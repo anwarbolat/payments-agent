@@ -8,6 +8,7 @@ import {
   WELCOME_COMPANY_CONFIRMATION_ACTIONS,
   WELCOME_POST_BANK_ACTIONS,
 } from "../../data/companiesHouseData";
+import { WELCOME_INVOICE_STYLE_ACTIONS } from "../../data/invoiceTemplateThemes";
 import { formatTodayTime } from "../../utils/mockDates";
 import type { CopilotMessage } from "./types";
 
@@ -111,7 +112,7 @@ export function buildWelcomeInvoiceTemplateMessage(): CopilotMessage {
     role: "assistant",
     content: [
       "I've created an invoice template for Kyle based on information from Companies House and your website, roseryebakery.co.uk.",
-      "I've opened it on the canvas so we can refine the details together next.",
+      "I've opened it on the canvas so we can refine the details together next. Try a suggested theme, or pick a different colour.",
     ].join("\n\n"),
     workflowStepId: "onboarding-invoice-template",
     canvasTitle: "Here is a preview of your invoice",
@@ -119,6 +120,24 @@ export function buildWelcomeInvoiceTemplateMessage(): CopilotMessage {
     cardTimestamp: formatTodayTime(16, 58),
     invoiceTemplatePreview: true,
     messageSources: ROSE_AND_RYE_INVOICE_TEMPLATE_SOURCES,
+  };
+}
+
+export function buildWelcomeInvoiceStyleSavedMessage(): CopilotMessage {
+  return {
+    role: "assistant",
+    content:
+      "Perfect — I've saved this invoice style for Rose & Rye Bakery Ltd. We can refine the details or move on whenever you're ready.",
+    workflowStepId: "onboarding-invoice-style-saved",
+  };
+}
+
+export function buildWelcomeInvoiceColourPickMessage(): CopilotMessage {
+  return {
+    role: "assistant",
+    content:
+      "Sure — pick a colour below and I'll update the invoice on the canvas as you go. Choose Use this style when you're happy.",
+    workflowStepId: "onboarding-invoice-colour-pick",
   };
 }
 
@@ -173,11 +192,34 @@ export function buildWelcomePostBankDecisionReply(
   return null;
 }
 
+export function buildWelcomeInvoiceStyleDecisionReply(
+  userMessage: string,
+): CopilotMessage | null {
+  if (userMessage === WELCOME_INVOICE_STYLE_ACTIONS[0]) {
+    return buildWelcomeInvoiceStyleSavedMessage();
+  }
+
+  if (userMessage === WELCOME_INVOICE_STYLE_ACTIONS[1]) {
+    return buildWelcomeInvoiceColourPickMessage();
+  }
+
+  return null;
+}
+
 /** Routes welcome-onboarding follow-ups after the first Companies House reply exists. */
 export function buildWelcomeOnboardingFollowUp(
   userMessage: string,
   messages: CopilotMessage[],
 ): CopilotMessage | null {
+  const hasInvoiceStyleFlow = messages.some(
+    (message) =>
+      message.workflowStepId === "onboarding-invoice-template" ||
+      message.workflowStepId === "onboarding-invoice-colour-pick",
+  );
+  if (hasInvoiceStyleFlow) {
+    return buildWelcomeInvoiceStyleDecisionReply(userMessage);
+  }
+
   const hasCompletedBankImport = messages.some(
     (message) => message.workflowStepId === "onboarding-bank-imported",
   );

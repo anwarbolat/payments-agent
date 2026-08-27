@@ -347,6 +347,61 @@
 .sage-copilot-message--user-wrap {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: var(--spacing100);
+}
+
+.sage-copilot-message--user-wrap--undoable {
+  /* Expand the hover target slightly so the undo control feels “near-hover”. */
+  padding-block: var(--spacing150);
+  margin-block: calc(var(--spacing150) * -1);
+}
+
+.sage-copilot-message__undo-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing500);
+  height: var(--spacing500);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--product-shell-radius, var(--borderRadius100));
+  background: transparent;
+  color: var(--colorsUtilityYin065);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 150ms ease-out,
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+
+.sage-copilot-message--user-wrap--undoable:hover .sage-copilot-message__undo-btn,
+.sage-copilot-message--user-wrap--undoable:focus-within .sage-copilot-message__undo-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sage-copilot-message__undo-btn:hover {
+  background: var(--colorsUtilityMajor050);
+  color: var(--colorsUtilityYin090);
+}
+
+.sage-copilot-message__undo-btn:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: 0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500);
+}
+
+@media (hover: none) {
+  .sage-copilot-message--user-wrap--undoable .sage-copilot-message__undo-btn {
+    opacity: 0.7;
+    pointer-events: auto;
+  }
 }
 
 .sage-copilot-message--user {

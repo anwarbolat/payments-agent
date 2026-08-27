@@ -36,6 +36,10 @@ import {
   getPostedBankTransactions,
 } from "../../data/bankAccountsData";
 import {
+  DEFAULT_INVOICE_TEMPLATE_ACCENT_HEX,
+  DEFAULT_INVOICE_TEMPLATE_LAYOUT,
+} from "../../data/invoiceTemplateThemes";
+import {
   buildWelcomeBankConnectedMessage,
   buildWelcomeBankConnectionCancelledMessage,
   buildWelcomeBankImportedMessage,
@@ -122,7 +126,15 @@ export function useCopilotChat(
   );
   const [selectedVatTreatment, setSelectedVatTreatment] = useState("");
   const [barclaysConnectOpen, setBarclaysConnectOpen] = useState(false);
+  const [invoiceTemplateLayout, setInvoiceTemplateLayout] = useState(
+    DEFAULT_INVOICE_TEMPLATE_LAYOUT,
+  );
+  const [invoiceTemplateAccentHex, setInvoiceTemplateAccentHex] = useState(
+    DEFAULT_INVOICE_TEMPLATE_ACCENT_HEX,
+  );
   const barclaysFlowTimersRef = useRef<number[]>([]);
+  /** Bumped on undo so in-flight simulated replies are ignored. */
+  const sendGenerationRef = useRef(0);
 
   const clearBarclaysFlowTimers = () => {
     barclaysFlowTimersRef.current.forEach((timer) => window.clearTimeout(timer));
@@ -454,6 +466,7 @@ export function useCopilotChat(
   const clearChat = () => {
     clearCanvasLoadingTimeout();
     clearBarclaysFlowTimers();
+    sendGenerationRef.current += 1;
     pendingWorkflowCanvasTransitionRef.current = false;
     setMessages([]);
     setQuestion("");
@@ -469,6 +482,8 @@ export function useCopilotChat(
     setQuickPickOpen(false);
     setActiveQuickPick(null);
     setBarclaysConnectOpen(false);
+    setInvoiceTemplateLayout(DEFAULT_INVOICE_TEMPLATE_LAYOUT);
+    setInvoiceTemplateAccentHex(DEFAULT_INVOICE_TEMPLATE_ACCENT_HEX);
     autoSentScenarioRef.current = false;
     appliedSeededScenarioIdRef.current = null;
     prevMessageCountRef.current = 0;
@@ -483,11 +498,79 @@ export function useCopilotChat(
   const closeChatSidebar = () => {
     clearCanvasLoadingTimeout();
     clearBarclaysFlowTimers();
+    sendGenerationRef.current += 1;
     pendingWorkflowCanvasTransitionRef.current = false;
     setBarclaysConnectOpen(false);
     setOpenCanvasIndex(null);
     setIsCanvasExpanded(false);
     setIsCanvasLoading(false);
+  };
+
+  /**
+   * PROTOTYPE: remove the latest user turn and any assistant follow-up so
+   * designers can step back through onboarding options.
+   */
+  const undoLastUserTurn = () => {
+    sendGenerationRef.current += 1;
+    clearBarclaysFlowTimers();
+    clearCanvasLoadingTimeout();
+    setBarclaysConnectOpen(false);
+    setIsWaitingForResponse(false);
+    setLoadingPhase(0);
+    setIsCanvasLoading(false);
+
+    setMessages((previous) => {
+      let lastUserIndex = -1;
+      for (let index = previous.length - 1; index >= 0; index -= 1) {
+        if (previous[index].role === "user") {
+          lastUserIndex = index;
+          break;
+        }
+      }
+      if (lastUserIndex < 0) {
+        return previous;
+      }
+
+      const next = previous.slice(0, lastUserIndex);
+
+      setOpenCanvasIndex((canvasIndex) => {
+        if (canvasIndex === "getting-started") {
+          const stillHasGettingStarted = next.some(
+            (message) => message.canvasTitle === GETTING_STARTED_CANVAS_TITLE,
+          );
+          return stillHasGettingStarted ? "getting-started" : null;
+        }
+
+        if (typeof canvasIndex !== "number") {
+          return canvasIndex;
+        }
+
+        if (canvasIndex < lastUserIndex) {
+          return canvasIndex;
+        }
+
+        for (let index = next.length - 1; index >= 0; index -= 1) {
+          const message = next[index];
+          if (
+            message.invoiceTemplatePreview ||
+            message.invoiceDocument ||
+            message.invoices ||
+            message.profitChartData ||
+            message.vatReturn ||
+            message.outstandingVatActions ||
+            message.schemeComparison ||
+            message.businessHealth ||
+            message.bankReview
+          ) {
+            return index;
+          }
+        }
+
+        return null;
+      });
+
+      return next;
+    });
   };
 
   const handleSend = (messageOverride?: string, sendOptions?: CopilotSendOptions) => {
@@ -558,11 +641,19 @@ export function useCopilotChat(
 
     setIsWaitingForResponse(true);
     setLoadingPhase(0);
-    window.setTimeout(() => setLoadingPhase(1), 1000);
-    window.setTimeout(() => setLoadingPhase(2), 2000);
+    const sendGeneration = ++sendGenerationRef.current;
+    window.setTimeout(() => {
+      if (sendGeneration !== sendGenerationRef.current) return;
+      setLoadingPhase(1);
+    }, 1000);
+    window.setTimeout(() => {
+      if (sendGeneration !== sendGenerationRef.current) return;
+      setLoadingPhase(2);
+    }, 2000);
 
     if (content === "Learn more about Sage Copilot") {
       window.setTimeout(() => {
+        if (sendGeneration !== sendGenerationRef.current) return;
         setMessages((prev) => [
           ...prev,
           {
@@ -575,6 +666,7 @@ export function useCopilotChat(
         ]);
         setIsWaitingForResponse(false);
         window.setTimeout(() => {
+          if (sendGeneration !== sendGenerationRef.current) return;
           openCanvasWithLoading("getting-started");
         }, 0);
       }, 3000);
@@ -596,11 +688,13 @@ export function useCopilotChat(
           Boolean(onboardingResponse.invoiceTemplatePreview) &&
           Boolean(onboardingResponse.canvasTitle);
         window.setTimeout(() => {
+          if (sendGeneration !== sendGenerationRef.current) return;
           setMessages((previous) => {
             const next = [...previous, onboardingResponse];
             if (opensInvoiceTemplateCanvas) {
               const newCanvasIndex = next.length - 1;
               window.setTimeout(() => {
+                if (sendGeneration !== sendGenerationRef.current) return;
                 openCanvasWithLoading(newCanvasIndex);
               }, 0);
             }
@@ -610,6 +704,7 @@ export function useCopilotChat(
           if (isBankWaiting) {
             // Show waiting copy/card first, then open the faux Barclays window.
             const openTimer = window.setTimeout(() => {
+              if (sendGeneration !== sendGenerationRef.current) return;
               setBarclaysConnectOpen(true);
             }, BANK_WAITING_BEFORE_POPOVER_MS);
             barclaysFlowTimersRef.current.push(openTimer);
@@ -622,6 +717,7 @@ export function useCopilotChat(
     const workflowAtSend = activeWorkflow;
 
     window.setTimeout(() => {
+      if (sendGeneration !== sendGenerationRef.current) return;
       const matchedWorkflow = findWorkflowForMessage(content);
       const workflowResult =
         workflowAtSend &&
@@ -1041,5 +1137,10 @@ export function useCopilotChat(
     barclaysConnectOpen,
     completeBarclaysConnect,
     cancelBarclaysConnect,
+    invoiceTemplateLayout,
+    setInvoiceTemplateLayout,
+    invoiceTemplateAccentHex,
+    setInvoiceTemplateAccentHex,
+    undoLastUserTurn,
   };
 }
