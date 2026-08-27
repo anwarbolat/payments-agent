@@ -47,6 +47,10 @@ export function getPageTitle(pathname: string): string {
     if (account) return account.name;
   }
 
+  if (pathname === "/invoices/recurring") {
+    return "Recurring invoices";
+  }
+
   const invoiceDetailMatch = pathname.match(/^\/invoices\/([^/]+)$/);
   if (invoiceDetailMatch) {
     return `Invoice ${decodeURIComponent(invoiceDetailMatch[1])}`;

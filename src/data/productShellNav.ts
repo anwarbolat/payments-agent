@@ -388,6 +388,7 @@ export const PRODUCT_SHELL_ROUTES = {
   banking: "/bank",
   customers: "/customers",
   invoices: "/invoices",
+  recurringInvoices: "/invoices/recurring",
   expenses: "/expenses",
   bills: "/bills",
   suppliers: "/suppliers",

@@ -77,6 +77,10 @@
   --list-page-status-index: 3;
 }
 
+.list-page-status-control--index-4 {
+  --list-page-status-index: 4;
+}
+
 .list-page-status-control button {
   position: relative;
   z-index: 1;
@@ -188,23 +192,25 @@
   min-width: calc(var(--spacing800) * 14);
 }
 
-.list-page-table thead th {
+/* Specific enough to override Carbon's transparent-base header fill. */
+.list-page-table [data-component="flat-table"] thead th {
   border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
   border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
   background: var(--colorsUtilityMajor010);
 }
 
-.list-page-table thead th:first-child {
+.list-page-table [data-component="flat-table"] thead th:first-child {
   border-top-left-radius: var(--borderRadius100);
   box-shadow: inset var(--borderWidth100) 0 0 var(--colorsUtilityMajor100);
 }
 
-.list-page-table thead th:last-child {
+.list-page-table [data-component="flat-table"] thead th:last-child {
   border-right: var(--borderWidth100) solid var(--colorsUtilityMajor100);
   border-top-right-radius: var(--borderRadius100);
 }
 
-.list-page-table tbody tr {
+.list-page-table tbody tr,
+.list-page-table tbody td {
   height: var(--spacing800);
 }
 

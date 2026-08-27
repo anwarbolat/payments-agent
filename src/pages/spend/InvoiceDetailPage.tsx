@@ -1,87 +1,68 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import type { MouseEvent } from "react";
-import {
-  ActionPopover,
-  ActionPopoverItem,
-} from "carbon-react/lib/components/action-popover";
-import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Link from "carbon-react/lib/components/link";
 import Typography from "carbon-react/lib/components/typography";
-import {
-  IconArrowLeft,
-  IconCopy,
-  IconDownload,
-  IconLink,
-  IconMailCheck,
-  IconPencil,
-  IconPrinter,
-  IconSend,
-  IconSparkles,
-  IconTrash,
-  type Icon as TablerIcon,
-} from "@tabler/icons-react";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
+import { IconArrowLeft, IconSparkles } from "@tabler/icons-react";
 import InvoiceDocumentView from "../../components/invoice-document/InvoiceDocumentView";
 import InvoiceDocumentAttachmentFooter from "../../components/invoice-document/InvoiceDocumentAttachmentFooter";
+import InvoiceActivityPanel from "../../components/invoices/InvoiceActivityPanel";
+import InvoiceActionDialogs from "../../components/invoices/InvoiceActionDialogs";
+import { InvoiceHeaderActions } from "../../components/invoices/InvoiceRowActions";
+import { InvoiceOverview } from "../../components/invoices/InvoiceSplitPreview";
+import { useInvoiceWorkspace } from "../../components/invoices/InvoiceWorkspaceContext";
+import { useInvoiceActionHandler } from "../../components/invoices/useInvoiceActionHandler";
+import ProductPageTabs from "../../components/product-tabs/ProductPageTabs";
 import ShellIcon from "../../components/product-shell/ShellIcon";
-import { getInvoiceDocument } from "../../data/invoiceDetailData";
+import { buildInvoiceDocument } from "../../data/invoiceDetailData";
+import { INVOICE_LIFECYCLE_LABELS } from "../../data/invoicesPageData";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { formatClockTime } from "../../utils/mockDates";
+import { useState } from "react";
 import "./invoice-detail.css";
+import "./invoices.css";
 
-const INVOICES_LIST_PATH = `${PRODUCT_SHELL_ROUTES.invoices}?tab=drafts`;
 const BACK_ICON_SIZE = 14;
 const ACTION_ICON_SIZE = 16;
+const DETAIL_TABS = [
+  { id: "overview", label: "Overview", panelId: "invoice-detail-overview" },
+  { id: "activity", label: "Activity", panelId: "invoice-detail-activity" },
+] as const;
 
-/**
- * Carbon types ActionPopoverItem children as `string`. Runtime still accepts
- * React nodes — same Tabler + ShellIcon pattern as the product shell / Agent Hub.
- */
-function menuItemLabel(icon: TablerIcon, label: string) {
-  return (
-    <span className="invoice-detail-page__menu-item">
-      <ShellIcon icon={icon} size={ACTION_ICON_SIZE} />
-      {label}
-    </span>
-  ) as unknown as string;
-}
-
-/**
- * Full-page invoice detail — same document template as the Copilot canvas,
- * presented as a dedicated Sales screen (not a modal or side panel).
- */
 export default function InvoiceDetailPage() {
   const { invoiceId = "" } = useParams<{ invoiceId: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { startAgentHubTask } = useAskSageCopilot();
-  const invoice = getInvoiceDocument(invoiceId);
+  const { invoices, getInvoice, statusMessage } = useInvoiceWorkspace();
+  const invoice = getInvoice(invoiceId);
+  const tabFromList = searchParams.get("tab");
+  const [previewTab, setPreviewTab] = useState<"overview" | "activity">("overview");
+  const handleAction = useInvoiceActionHandler();
 
-  // Carbon Link can render as <a> or <button>, so the handler must accept both.
+  const listPath = `${PRODUCT_SHELL_ROUTES.invoices}?tab=${tabFromList ?? invoice?.status ?? "outstanding"}`;
+
   const goToInvoices = (
     event: MouseEvent<HTMLAnchorElement> | MouseEvent<HTMLButtonElement>,
   ) => {
     event.preventDefault();
-    navigate(INVOICES_LIST_PATH);
+    navigate(listPath);
   };
 
   const handleAskCopilot = () => {
-    if (!invoice) {
-      return;
-    }
-
-    // Same path as Business feed tasks: seed chat + open invoice canvas, then
-    // navigate to Business feed (queued while that route isn’t active yet).
+    if (!invoice) return;
     startAgentHubTask(
       {
-        id: `invoice-detail-${invoice.invoiceNumber}`,
-        title: `Draft sales invoice ${invoice.invoiceNumber}`,
+        id: `invoice-detail-${invoice.number}`,
+        title: `Sales invoice ${invoice.number}`,
         timestamp: formatClockTime(9, 40),
-        lastMessage: `Draft for ${invoice.billTo.name} — total ${invoice.total}.`,
+        lastMessage: `${INVOICE_LIFECYCLE_LABELS[invoice.lifecycleStatus]} for ${invoice.customer}.`,
         status: "completed",
-        workflowPrompt: `Help me with draft sales invoice ${invoice.invoiceNumber}`,
-        seededWorkflowId: "draft-invoice-si-2851",
+        workflowPrompt: `Help me with sales invoice ${invoice.number}`,
+        seededWorkflowId: invoice.id === "draft-1" ? "draft-invoice-si-2851" : undefined,
       },
-      { returnPath: `${PRODUCT_SHELL_ROUTES.invoices}/${invoice.invoiceNumber}` },
+      { returnPath: `${PRODUCT_SHELL_ROUTES.invoices}/${invoice.id}` },
     );
     navigate(PRODUCT_SHELL_ROUTES.businessFeed);
   };
@@ -119,12 +100,15 @@ export default function InvoiceDetailPage() {
     );
   }
 
+  const document = buildInvoiceDocument(invoice);
+
   return (
-    <div className="invoice-detail-page" aria-label={`Invoice ${invoice.invoiceNumber}`}>
+    <div className="invoice-detail-page" aria-label={`Invoice ${invoice.number}`}>
+      <div className="invoices-page__live" aria-live="polite">{statusMessage}</div>
       <header className="invoice-detail-page__header">
         <div className="invoice-detail-page__heading">
           <Link
-            href={INVOICES_LIST_PATH}
+            href={listPath}
             onClick={goToInvoices}
             className="invoice-detail-page__back"
             underline="never"
@@ -135,12 +119,14 @@ export default function InvoiceDetailPage() {
             </span>
           </Link>
           <div className="invoice-detail-page__title-row">
-            <h1 className="invoice-detail-page__title">Draft sales invoice</h1>
+            <h1 className="invoice-detail-page__title">{invoice.number}</h1>
+            <span className="invoice-split__status">
+              {INVOICE_LIFECYCLE_LABELS[invoice.lifecycleStatus]}
+            </span>
           </div>
         </div>
 
         <div className="invoice-detail-page__actions">
-          {/* PROTOTYPE: actions are layout-only — wire to real flows later */}
           <ButtonNext
             variant="default"
             variantType="subtle"
@@ -152,53 +138,41 @@ export default function InvoiceDetailPage() {
               Ask Copilot
             </span>
           </ButtonNext>
-          <ButtonNext variant="default" variantType="subtle" size="medium">
-            <span className="invoice-detail-page__action-label">
-              <ShellIcon icon={IconPencil} size={ACTION_ICON_SIZE} />
-              Edit
-            </span>
-          </ButtonNext>
-          <ButtonNext variantType="primary" size="medium">
-            <span className="invoice-detail-page__action-label">
-              <ShellIcon icon={IconSend} size={ACTION_ICON_SIZE} />
-              Send
-            </span>
-          </ButtonNext>
-          <span className="invoice-detail-page__more">
-            <ActionPopover aria-label="More invoice actions">
-              <ActionPopoverItem onClick={() => undefined}>
-                {menuItemLabel(IconDownload, "Download PDF")}
-              </ActionPopoverItem>
-              <ActionPopoverItem onClick={() => undefined}>
-                {menuItemLabel(IconPrinter, "Print")}
-              </ActionPopoverItem>
-              <ActionPopoverItem onClick={() => undefined}>
-                {menuItemLabel(IconCopy, "Duplicate")}
-              </ActionPopoverItem>
-              <ActionPopoverItem onClick={() => undefined}>
-                {menuItemLabel(IconMailCheck, "Mark as sent")}
-              </ActionPopoverItem>
-              <ActionPopoverItem onClick={() => undefined}>
-                {menuItemLabel(IconLink, "Copy link")}
-              </ActionPopoverItem>
-              <ActionPopoverItem onClick={() => undefined}>
-                {menuItemLabel(IconTrash, "Delete")}
-              </ActionPopoverItem>
-            </ActionPopover>
-          </span>
+          <InvoiceHeaderActions invoice={invoice} onAction={handleAction} includeExpand={false} />
         </div>
       </header>
 
       <div className="invoice-detail-page__body">
         <div className="invoice-detail-page__document">
-          <InvoiceDocumentView
-            invoice={invoice}
-            linesFooter={
-              <InvoiceDocumentAttachmentFooter invoiceNumber={invoice.invoiceNumber} />
-            }
-          />
+          <ProductPageTabs
+            ariaLabel="Invoice"
+            selectedTabId={previewTab}
+            onTabChange={(id) => setPreviewTab(id)}
+            tabs={DETAIL_TABS}
+            variant="underline"
+          >
+            {previewTab === "overview" ? (
+              <div id="invoice-detail-overview" role="tabpanel">
+                <InvoiceOverview invoice={invoice} />
+                <InvoiceDocumentView
+                  invoice={document}
+                  linesFooter={
+                    <InvoiceDocumentAttachmentFooter invoiceNumber={invoice.number} />
+                  }
+                />
+              </div>
+            ) : (
+              <div id="invoice-detail-activity" role="tabpanel">
+                <InvoiceActivityPanel
+                  invoice={invoice}
+                  onCompareVersions={() => handleAction("compare-versions", invoice)}
+                />
+              </div>
+            )}
+          </ProductPageTabs>
         </div>
       </div>
+      <InvoiceActionDialogs invoices={invoices} />
     </div>
   );
 }

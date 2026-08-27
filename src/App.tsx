@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, type ReactNode } from "react";
-import { useLocation, useNavigate, Routes, Route, Navigate } from "react-router-dom";
+import { useLocation, useNavigate, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import Box from "carbon-react/lib/components/box";
 import {
   VerticalMenu,
@@ -14,6 +14,7 @@ import { BankTransactionsProvider } from "./context/BankTransactionsContext";
 import type { CopilotChatScenario, SidebarMode } from "./context/SidebarContext";
 import useDocumentTitle from "./hooks/useDocumentTitle";
 import { PRODUCT_SHELL_ROUTES } from "./data/productShellNav";
+import { InvoiceWorkspaceProvider } from "./components/invoices/InvoiceWorkspaceContext";
 import { GET_STARTED_ROUTE, hasDemoSession } from "./utils/demoAuthSession";
 
 const CopilotSidebars = lazy(async () => {
@@ -47,6 +48,7 @@ const ExpensesPage = lazy(() => import("./pages/spend/ExpensesPage"));
 const SuppliersPage = lazy(() => import("./pages/spend/SuppliersPage"));
 const EmployeesPage = lazy(() => import("./pages/spend/EmployeesPage"));
 const InvoiceDetailPage = lazy(() => import("./pages/spend/InvoiceDetailPage"));
+const RecurringInvoicesPage = lazy(() => import("./pages/spend/RecurringInvoicesPage"));
 const BankAccountPage = lazy(() => import("./pages/spend/BankAccountPage"));
 const BankAccountsPage = lazy(() => import("./pages/spend/BankAccountsPage"));
 const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
@@ -125,6 +127,14 @@ function isDesignPlaygroundRoute(pathname: string) {
 
 function LazyPage({ children }: { children: ReactNode }) {
   return <Suspense fallback={<RouteFallback />}>{children}</Suspense>;
+}
+
+function InvoiceWorkspaceLayout() {
+  return (
+    <InvoiceWorkspaceProvider>
+      <Outlet />
+    </InvoiceWorkspaceProvider>
+  );
 }
 
 export default function App() {
@@ -297,22 +307,32 @@ export default function App() {
                 </LazyPage>
               }
             />
-            <Route
-              path="invoices/:invoiceId"
-              element={
-                <LazyPage>
-                  <InvoiceDetailPage />
-                </LazyPage>
-              }
-            />
-            <Route
-              path="invoices"
-              element={
-                <LazyPage>
-                  <InvoicesPage />
-                </LazyPage>
-              }
-            />
+            <Route element={<InvoiceWorkspaceLayout />}>
+              <Route
+                path="invoices/recurring"
+                element={
+                  <LazyPage>
+                    <RecurringInvoicesPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="invoices/:invoiceId"
+                element={
+                  <LazyPage>
+                    <InvoiceDetailPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="invoices"
+                element={
+                  <LazyPage>
+                    <InvoicesPage />
+                  </LazyPage>
+                }
+              />
+            </Route>
             <Route
               path="expenses"
               element={

@@ -1,0 +1,52 @@
+/* Icon + label inside header action buttons (Tabler via ShellIcon) */
+.invoice-detail-page__action-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+}
+
+.invoice-detail-page__action-label svg {
+  flex-shrink: 0;
+}
+
+.invoice-detail-page__more {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Icon + label sit inside Carbon's ActionPopover row. min-height: 1lh keeps
+   each item the same height as the text-only header menu. */
+.invoice-menu-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+  min-width: 0;
+  color: inherit;
+}
+
+.invoice-menu-item__icon {
+  display: inline-flex;
+  flex: 0 0 var(--spacing200);
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing200);
+  height: var(--spacing200);
+  color: var(--colorsUtilityYin065);
+}
+
+.invoice-menu-item__icon svg {
+  display: block;
+}
+
+.invoice-menu-item__label {
+  min-width: 0;
+}
+
+[data-element="action-popover-menu-item-inner-text"]:has(.invoice-menu-item) {
+  display: flex;
+  align-items: center;
+  min-height: 1lh;
+  width: 100%;
+  padding: 0;
+  box-sizing: border-box;
+}
