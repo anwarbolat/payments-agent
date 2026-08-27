@@ -22,7 +22,7 @@ export type InvoiceTemplateThemeId =
 /** Default accent colour for Rose & Rye welcome onboarding. */
 export const DEFAULT_INVOICE_TEMPLATE_THEME: InvoiceTemplateThemeId = "rose";
 
-export const DEFAULT_INVOICE_TEMPLATE_ACCENT_HEX =
+export const DEFAULT_INVOICE_TEMPLATE_ACCENT_HEX: string =
   INVOICE_TEMPLATE_THEME_OPTIONS.find((option) => option.id === "rose")
     ?.displayValue ?? "#DB7380";
 
