@@ -175,7 +175,7 @@ export const AGENT_HUB_PRIORITY_POD_V3_VAT_THRESHOLD: AgentHubPriorityPod = {
 export const AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN: AgentHubPriorityPod = {
   id: "v2-vat-return",
   title: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
-  subtitle: `Needs submitting in 14 days. Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue} — Copilot has finished the checks so the return is compliant and ready to send.`,
+  subtitle: `Needs submitting by ${ROSE_AND_RYE_VAT_RETURN.dueDate}. Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue} — Copilot has finished the checks so the return is compliant and ready to send.`,
   steps: [
     ...ROSE_AND_RYE_VAT_RETURN.checks.map((label, index) => ({
       id: `vat-check-${index + 1}`,

@@ -32,6 +32,7 @@ Kyle Mayne — 22 Jul 2026
 - Compare versions is display-only.
 
 ## Change log
+- 28 Aug 2026 — Invoicing settings at `/settings/invoicing` now hosts the invoice template editor in-page (layout, colour, defaults, and live preview) instead of the Copilot canvas.
 - 27 Aug 2026 — Kept the Sales Invoices page heading and header actions visible when the desktop split preview is open.
 - 27 Aug 2026 — Contained the split preview in its own rounded panel with a clear gap from the invoice table, instead of a flush divider.
 - 27 Aug 2026 — Aligned the invoices table with bank transactions: split next-action + chevron row controls, sticky Action column, and list toolbar pinned to the right.

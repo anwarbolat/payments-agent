@@ -54,6 +54,12 @@ export type InvoiceTemplateLayoutId =
 
 export const DEFAULT_INVOICE_TEMPLATE_LAYOUT: InvoiceTemplateLayoutId = "cream";
 
+export function isInvoiceTemplateLayoutId(
+  value: unknown,
+): value is InvoiceTemplateLayoutId {
+  return INVOICE_TEMPLATE_LAYOUT_OPTIONS.some((option) => option.id === value);
+}
+
 export const WELCOME_INVOICE_STYLE_ACTIONS = [
   "Use this style",
   "Pick a different colour",

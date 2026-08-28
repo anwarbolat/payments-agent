@@ -1,0 +1,63 @@
+.connector-beam {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.connector-beam__track,
+.connector-beam__pulse {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: var(--borderWidth200);
+  vector-effect: non-scaling-stroke;
+}
+
+.connector-beam__track {
+  stroke: var(--colorsUtilityMajor100);
+}
+
+.connector-beam__pulse {
+  stroke-dasharray: 16 84;
+  animation: connector-beam-flow 4.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.connector-beam__pulse--reverse {
+  animation-direction: reverse;
+}
+
+.connector-beam__pulse--delay-short {
+  animation-delay: -1.6s;
+}
+
+.connector-beam__pulse--delay-long {
+  animation-delay: -3.2s;
+}
+
+.connector-beam__gradient-start,
+.connector-beam__gradient-end {
+  stop-color: var(--colorsActionMajor500);
+}
+
+.connector-beam__gradient-middle {
+  stop-color: var(--colorsActionMinor500);
+}
+
+@keyframes connector-beam-flow {
+  from {
+    stroke-dashoffset: 100;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connector-beam__pulse {
+    animation: none;
+    stroke-dasharray: none;
+    opacity: 0.45;
+  }
+}

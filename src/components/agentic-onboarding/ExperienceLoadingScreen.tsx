@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import usePointerOrbMotion from "../../hooks/usePointerOrbMotion";
 import LiquidText from "../ui/LiquidText";
+import ConstellationGrid from "../ui/constellation-grid";
 import ExperienceBenefitCarousel from "./ExperienceBenefitCarousel";
 import "./experience-loading-screen.css";
 
@@ -53,6 +54,7 @@ export default function ExperienceLoadingScreen({ onComplete }: ExperienceLoadin
       <div className="experience-loading-screen__green-glow" aria-hidden />
       <div className="experience-loading-screen__violet-glow" aria-hidden />
       <div className="experience-loading-screen__teal-wash" aria-hidden />
+      <ConstellationGrid tone="dark" />
 
       <div className="experience-loading-screen__content">
         <div className="experience-loading-screen__intro">
@@ -60,6 +62,8 @@ export default function ExperienceLoadingScreen({ onComplete }: ExperienceLoadin
             className="experience-loading-screen__logo"
             src="/copilot-logo.svg"
             alt="Sage Copilot"
+            width="64"
+            height="64"
           />
           <h1 id="experience-loading-title" className="experience-loading-screen__heading">
             <LiquidText

@@ -47,6 +47,16 @@ const CustomersPage = lazy(() => import("./pages/spend/CustomersPage"));
 const ExpensesPage = lazy(() => import("./pages/spend/ExpensesPage"));
 const SuppliersPage = lazy(() => import("./pages/spend/SuppliersPage"));
 const EmployeesPage = lazy(() => import("./pages/spend/EmployeesPage"));
+const PayRunsPage = lazy(() => import("./pages/payroll/PayRunsPage"));
+const PayslipsPage = lazy(() => import("./pages/payroll/PayslipsPage"));
+const PensionsPage = lazy(() => import("./pages/payroll/PensionsPage"));
+const PayePage = lazy(() => import("./pages/payroll/PayePage"));
+const PayrollReportsPage = lazy(() => import("./pages/payroll/PayrollReportsPage"));
+const TimeOffPage = lazy(() => import("./pages/hr/TimeOffPage"));
+const TimesheetsPage = lazy(() => import("./pages/hr/TimesheetsPage"));
+const RecruitmentPage = lazy(() => import("./pages/hr/RecruitmentPage"));
+const PerformancePage = lazy(() => import("./pages/hr/PerformancePage"));
+const HrDocumentsPage = lazy(() => import("./pages/hr/HrDocumentsPage"));
 const InvoiceDetailPage = lazy(() => import("./pages/spend/InvoiceDetailPage"));
 const RecurringInvoicesPage = lazy(() => import("./pages/spend/RecurringInvoicesPage"));
 const BankAccountPage = lazy(() => import("./pages/spend/BankAccountPage"));
@@ -55,6 +65,8 @@ const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
 const KeyboardShortcutsPage = lazy(() => import("./pages/settings/KeyboardShortcutsPage"));
 const BankAccountsSettingsPage = lazy(() => import("./pages/settings/BankAccountsSettingsPage"));
 const NavigationSettingsPage = lazy(() => import("./pages/settings/NavigationSettingsPage"));
+const InvoicingSettingsPage = lazy(() => import("./pages/settings/InvoicingSettingsPage"));
+const ConnectorsPage = lazy(() => import("./pages/connectors/ConnectorsPage"));
 const GetStartedPage = lazy(() => import("./pages/get-started/GetStartedPage"));
 const WelcomePage = lazy(() => import("./pages/welcome/WelcomePage"));
 
@@ -208,6 +220,26 @@ export default function App() {
             />
             <Route path="business-feed" element={<Navigate to="/" replace />} />
             <Route
+              path="agents"
+              element={
+                <LazyPage>
+                  <SpendPlaceholderPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="goals"
+              element={
+                <LazyPage>
+                  <SpendPlaceholderPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="connectors"
+              element={<Navigate to={PRODUCT_SHELL_ROUTES.connectors} replace />}
+            />
+            <Route
               path="insights"
               element={
                 <LazyPage>
@@ -250,6 +282,22 @@ export default function App() {
                 element={
                   <LazyPage>
                     <BankAccountsSettingsPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="invoicing"
+                element={
+                  <LazyPage>
+                    <InvoicingSettingsPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="connectors"
+                element={
+                  <LazyPage>
+                    <ConnectorsPage />
                   </LazyPage>
                 }
               />
@@ -369,7 +417,15 @@ export default function App() {
               path="pay-runs"
               element={
                 <LazyPage>
-                  <SpendPlaceholderPage />
+                  <PayRunsPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="payslips"
+              element={
+                <LazyPage>
+                  <PayslipsPage />
                 </LazyPage>
               }
             />
@@ -377,7 +433,7 @@ export default function App() {
               path="leave"
               element={
                 <LazyPage>
-                  <SpendPlaceholderPage />
+                  <TimeOffPage />
                 </LazyPage>
               }
             />
@@ -385,10 +441,62 @@ export default function App() {
               path="pensions"
               element={
                 <LazyPage>
-                  <SpendPlaceholderPage />
+                  <PensionsPage />
                 </LazyPage>
               }
             />
+            <Route
+              path="paye"
+              element={
+                <LazyPage>
+                  <PayePage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="timesheets"
+              element={
+                <LazyPage>
+                  <TimesheetsPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="recruitment"
+              element={
+                <LazyPage>
+                  <RecruitmentPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="performance"
+              element={
+                <LazyPage>
+                  <PerformancePage />
+                </LazyPage>
+              }
+            />
+            <Route path="payroll">
+              <Route
+                path="reports"
+                element={
+                  <LazyPage>
+                    <PayrollReportsPage />
+                  </LazyPage>
+                }
+              />
+            </Route>
+            <Route path="hr">
+              <Route
+                path="documents"
+                element={
+                  <LazyPage>
+                    <HrDocumentsPage />
+                  </LazyPage>
+                }
+              />
+            </Route>
             <Route
               path="reports"
               element={

@@ -42,7 +42,7 @@ import {
   APPLY_REVERSE_CHARGE_CHANGES_LABEL,
   ASK_ACCOUNTANT_REVERSE_CHARGE_LABEL,
   ASK_ACCOUNTANT_VAT_SCHEME_LABEL,
-  ASK_SAM_VAT_ACTION_LABEL,
+  ASK_PRIYA_VAT_ACTION_LABEL,
   KEEP_CURRENT_SCHEME_AND_FLAG_LABEL,
   LOG_AS_NEW_INCOME_VAT_ACTION_LABEL,
   NOT_BUSINESS_RELATED_VAT_ACTION_LABEL,
@@ -74,7 +74,7 @@ import {
 import { ROSE_AND_RYE_VAT_RETURN } from "../../data/vatReturnData";
 import {
   OUTSTANDING_VAT_ACTIONS_FIRST,
-  OUTSTANDING_VAT_ACTIONS_SAM_REPLY,
+  OUTSTANDING_VAT_ACTIONS_PRIYA_REPLY,
   OUTSTANDING_VAT_ACTIONS_SECOND,
   REVERSE_CHARGE_ACTION_DETAILS,
   STANDARD_RATE_VAT_TREATMENT,
@@ -844,8 +844,8 @@ function matchesExactAction(text: string, label: string) {
   return normalizeMessage(text).startsWith(normalizeMessage(label));
 }
 
-function matchesAskSamVatAction(text: string) {
-  return matchesExactAction(text, ASK_SAM_VAT_ACTION_LABEL);
+function matchesAskPriyaVatAction(text: string) {
+  return matchesExactAction(text, ASK_PRIYA_VAT_ACTION_LABEL);
 }
 
 function matchesLogVatIncome(text: string) {
@@ -1153,23 +1153,23 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
         }),
       },
       {
-        id: "unassigned-payment-ask-sam",
-        matchUserMessage: matchesAskSamVatAction,
+        id: "unassigned-payment-ask-priya",
+        matchUserMessage: matchesAskPriyaVatAction,
         opensCanvas: true,
         buildAssistantMessage: () => ({
           content: [
-            "Sam reviewed the payment and the supporting quote.",
+            "I've reviewed the payment and the supporting quote.",
             "",
-            `It appears to be business income from ${UNASSIGNED_PAYMENT_DETAILS.businessName}. Sam recommends logging it at ${STANDARD_RATE_VAT_TREATMENT.label.toLowerCase()}, which gives a VAT amount of ${UNASSIGNED_PAYMENT_DETAILS.vatAmount}.`,
+            `It appears to be business income from ${UNASSIGNED_PAYMENT_DETAILS.businessName}. I recommend logging it at ${STANDARD_RATE_VAT_TREATMENT.label.toLowerCase()}, which gives a VAT amount of ${UNASSIGNED_PAYMENT_DETAILS.vatAmount}.`,
           ].join("\n"),
           speaker: PRIYA_SPEAKER,
           cardTitle: "Unassigned payment reviewed",
           cardTimestamp: formatTodayTime(9, 48),
           canvasTitle: "Outstanding VAT actions",
-          outstandingVatActions: OUTSTANDING_VAT_ACTIONS_SAM_REPLY,
+          outstandingVatActions: OUTSTANDING_VAT_ACTIONS_PRIYA_REPLY,
           suggestedVatTreatment: STANDARD_RATE_VAT_TREATMENT,
           workflowId: "outstanding-vat-actions",
-          workflowStepId: "unassigned-payment-ask-sam",
+          workflowStepId: "unassigned-payment-ask-priya",
         }),
       },
       {

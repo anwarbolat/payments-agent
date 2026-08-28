@@ -1,4 +1,5 @@
 import Typography from "carbon-react/lib/components/typography";
+import { ROSE_AND_RYE_VAT_RETURN } from "../../data/vatReturnData";
 
 type VatExpectedPayableCardProps = {
   amount?: string;
@@ -11,7 +12,7 @@ type VatExpectedPayableCardProps = {
 
 /** Shared expected-payable summary used across VAT tab prototypes. */
 export default function VatExpectedPayableCard({
-  amount = "£15,470.00",
+  amount = ROSE_AND_RYE_VAT_RETURN.netVatDue,
   headingId,
   headingAs,
   supportingText = "Live from connected feeds",

@@ -20,6 +20,7 @@ import {
   IconNavigation,
   IconPercentage,
   IconPigMoney,
+  IconPlug,
   IconReceipt,
   IconReceiptTax,
   IconRobot,
@@ -307,6 +308,12 @@ export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
         path: "/settings/copilot-data",
         icon: IconDatabase,
       },
+      {
+        id: "connectors",
+        label: "Connectors",
+        path: "/settings/connectors",
+        icon: IconPlug,
+      },
     ],
   },
   {
@@ -381,6 +388,8 @@ export const PRODUCT_SHELL_ROUTES = {
   root: "/",
   home: "/",
   v3Home: "/home",
+  agents: "/agents",
+  goals: "/goals",
   setupGuide: "/setup-guide",
   businessFeed: "/",
   insights: "/insights",
@@ -396,8 +405,15 @@ export const PRODUCT_SHELL_ROUTES = {
   vendors: "/suppliers",
   employees: "/employees",
   payRuns: "/pay-runs",
+  payslips: "/payslips",
   leave: "/leave",
   pensions: "/pensions",
+  paye: "/paye",
+  payrollReports: "/payroll/reports",
+  timesheets: "/timesheets",
+  recruitment: "/recruitment",
+  performance: "/performance",
+  hrDocuments: "/hr/documents",
   reports: "/reports",
   vat: "/vat",
   taxCompliance: "/tax",
@@ -406,6 +422,8 @@ export const PRODUCT_SHELL_ROUTES = {
   /** Account & settings drill-down (from the org menu). */
   settings: "/settings",
   accountSettings: "/settings",
+  /** Copilot connectors catalogue (legacy `/connectors` redirects here). */
+  connectors: "/settings/connectors",
   /** Banking settings (legacy `/settings/connections` redirects here). */
   connections: "/settings/bank-accounts",
   /** @deprecated Use settings. */

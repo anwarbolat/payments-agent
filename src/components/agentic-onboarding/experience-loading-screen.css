@@ -107,7 +107,11 @@
   padding: var(--global-space-layout-l, var(--spacing600)) 0
     var(--global-space-layout-xl, var(--spacing800));
   animation: experience-loading-content-enter 920ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
-  transition: opacity 620ms ease, transform 760ms ease, filter 620ms ease;
+  transition:
+    opacity 620ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 760ms cubic-bezier(0.4, 0, 0.2, 1),
+    filter 620ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity, transform, filter;
 }
 
 .experience-loading-screen--after-brand-splash .experience-loading-screen__content {
@@ -137,10 +141,17 @@
 }
 
 .experience-loading-screen__heading {
-  width: min(calc(var(--spacing1000) * 7), 82vw);
+  width: min(calc(var(--spacing1000) * 8 + var(--spacing500)), 88vw);
   margin: 0;
   color: var(--colorsUtilityYang100);
   font: var(--global-font-static-section-heading-m);
+  font-size: clamp(
+    calc((var(--fontSizes700) + var(--fontSizes800)) / 2),
+    4.5vw,
+    calc((var(--fontSizes900) + var(--fontSizes1000)) / 2)
+  );
+  line-height: 1.06;
+  letter-spacing: -0.025em;
   text-align: center;
 }
 
@@ -192,13 +203,17 @@
   }
 
   .experience-loading-screen__heading {
-    max-width: calc(var(--spacing1000) * 4 - var(--spacing300));
-    font: var(--global-font-static-heading-m);
+    max-width: calc(var(--spacing1000) * 4 + var(--spacing500));
+    font-size: clamp(var(--fontSizes700), 8vw, var(--fontSizes800));
+    line-height: 1.08;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .experience-loading-screen,
+  .experience-loading-screen {
+    transition: none;
+  }
+
   .experience-loading-screen__content,
   .experience-loading-screen__green-glow,
   .experience-loading-screen__violet-glow,

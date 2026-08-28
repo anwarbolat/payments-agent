@@ -37,6 +37,7 @@ Open `/get-started`. After completing the flow, use the profile menu in the prod
 
 ## Change log
 
+- 2026-08-28 — Brought the latest loading-screen treatment from `ai-accounting-onboarding-4`: constellation background, larger liquid headline, and smoother morphing.
 - 2026-08-26 — Added an accessible double-click shortcut on the Sage logo for opening `/welcome` directly during prototype reviews.
 - 2026-08-25 — Matched the loading interstitial's liquid headline, circular previews, gradient motion, and timings to `ai-accounting-onboarding-4`.
 - 2026-08-25 — Added the Sage Copilot loading transition and routed successful account creation to the isolated `/welcome` experience.

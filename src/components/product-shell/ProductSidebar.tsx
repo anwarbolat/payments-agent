@@ -16,12 +16,15 @@ import ProductNestedNavItem from "./ProductNestedNavItem";
 import ProductSettingsSidebar from "./ProductSettingsSidebar";
 import ShellIcon from "./ShellIcon";
 import GlobalNavigationSidebar from "./GlobalNavigationSidebar";
+import GlobalNavigationV2Sidebar from "./GlobalNavigationV2Sidebar";
 
 type ProductSidebarProps = {
   id?: string;
   /** When true, sidebar is off-canvas and should be excluded from focus. */
   inert?: boolean;
   navigationMode?: NavigationMode;
+  showNavCollapse?: boolean;
+  onToggleFocus?: () => void;
 };
 
 /** Matches ForkedComponent id in BusinessFeed.tsx — uifork stores the active version under this key. */
@@ -83,6 +86,8 @@ export default function ProductSidebar({
   id,
   inert = false,
   navigationMode = "ai-accounting",
+  showNavCollapse = false,
+  onToggleFocus,
 }: ProductSidebarProps) {
   const navRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
@@ -122,6 +127,17 @@ export default function ProductSidebar({
 
   if (navigationMode === "global") {
     return <GlobalNavigationSidebar id={id} inert={inert} />;
+  }
+
+  if (navigationMode === "global-v2") {
+    return (
+      <GlobalNavigationV2Sidebar
+        id={id}
+        inert={inert}
+        showCollapse={showNavCollapse}
+        onToggleFocus={onToggleFocus}
+      />
+    );
   }
 
   return (

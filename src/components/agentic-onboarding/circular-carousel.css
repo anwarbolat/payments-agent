@@ -52,6 +52,7 @@
   font: var(--fontWeights700) var(--fontSizes025) / var(--lineHeights500)
     var(--fontFamiliesDefault);
   letter-spacing: 0.02em;
+  text-transform: uppercase;
   transform: translate(-50%, -50%);
   white-space: nowrap;
   animation:

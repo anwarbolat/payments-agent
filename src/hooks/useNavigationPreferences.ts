@@ -2,6 +2,7 @@ import { useCallback, useSyncExternalStore } from "react";
 import {
   DEFAULT_NAVIGATION_AUDIENCE,
   DEFAULT_NAVIGATION_MODE,
+  isNavigationMode,
   type NavigationAudience,
   type NavigationMode,
 } from "../data/globalNavigation";
@@ -9,6 +10,7 @@ import {
 type NavigationPreferences = {
   mode: NavigationMode;
   audience: NavigationAudience;
+  selectedAppId: string | null;
 };
 
 export const NAVIGATION_PREFERENCES_STORAGE_KEY = "sage-navigation-preferences-v1";
@@ -16,14 +18,15 @@ export const NAVIGATION_PREFERENCES_STORAGE_KEY = "sage-navigation-preferences-v
 const DEFAULT_PREFERENCES: NavigationPreferences = {
   mode: DEFAULT_NAVIGATION_MODE,
   audience: DEFAULT_NAVIGATION_AUDIENCE,
+  selectedAppId: null,
 };
-
-function isNavigationMode(value: unknown): value is NavigationMode {
-  return value === "ai-accounting" || value === "global";
-}
 
 function isNavigationAudience(value: unknown): value is NavigationAudience {
   return value === "business-owner" || value === "accountant";
+}
+
+function isSelectedAppId(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0;
 }
 
 function readPreferences(): NavigationPreferences {
@@ -39,6 +42,7 @@ function readPreferences(): NavigationPreferences {
       audience: isNavigationAudience(parsed.audience)
         ? parsed.audience
         : DEFAULT_NAVIGATION_AUDIENCE,
+      selectedAppId: isSelectedAppId(parsed.selectedAppId) ? parsed.selectedAppId : null,
     };
   } catch {
     return DEFAULT_PREFERENCES;
@@ -100,12 +104,17 @@ export function useNavigationPreferences() {
   }, []);
 
   const setAudience = useCallback((audience: NavigationAudience) => {
-    updatePreferences({ audience });
+    updatePreferences({ audience, selectedAppId: null });
+  }, []);
+
+  const setSelectedAppId = useCallback((selectedAppId: string) => {
+    updatePreferences({ selectedAppId });
   }, []);
 
   return {
     ...preferences,
     setMode,
     setAudience,
+    setSelectedAppId,
   };
 }

@@ -1,5 +1,6 @@
 import Typography from "carbon-react/lib/components/typography";
 import Divider from "carbon-react/lib/components/divider";
+import VatReturnBreakdown from "../../pages/spend/VatReturnBreakdown";
 import type { CopilotMessage } from "./types";
 import { CopilotVatReturnCanvasSkeleton } from "./CopilotVatReturnCanvasSkeleton";
 import { CanvasResizeHandle } from "./CanvasResizeHandle";
@@ -26,8 +27,8 @@ type CopilotVatReturnCanvasProps = {
 };
 
 /**
- * Canvas showing a UK VAT return (VAT100) nine-box layout.
- * Layout mirrors the sales invoice canvas — full-bleed document in the canvas body.
+ * Canvas showing a UK VAT return. The nine-box table is VatReturnBreakdown —
+ * the same component as the VAT Returns page — so labels and layout cannot drift.
  */
 export function CopilotVatReturnCanvas({
   message,
@@ -175,55 +176,10 @@ export function CopilotVatReturnCanvas({
                   </div>
                 </header>
 
-                <section className="sage-copilot-vat-return__boxes-section" aria-label="VAT boxes 1 to 9">
-                  <div className="sage-copilot-vat-return__boxes-header">
-                    <Typography
-                      className="sage-copilot-vat-return__section-title"
-                      variant="h3"
-                      as="h3"
-                      margin={0}
-                    >
-                      Boxes 1 to 9
-                    </Typography>
-                    <Typography
-                      variant="small"
-                      as="p"
-                      margin={0}
-                      className="sage-copilot-invoice-document__muted"
-                    >
-                      Figures prepared for HMRC submission
-                    </Typography>
-                  </div>
-
-                  <ol className="sage-copilot-vat-return__boxes">
-                    {vatReturn.boxes.map((box) => (
-                      <li key={box.box} className="sage-copilot-vat-return__box">
-                        <span className="sage-copilot-vat-return__box-number" aria-hidden="true">
-                          {box.box}
-                        </span>
-                        <div className="sage-copilot-vat-return__box-copy">
-                          <Typography
-                            variant="p"
-                            as="p"
-                            margin={0}
-                            className="sage-copilot-vat-return__box-label"
-                          >
-                            <span className="sage-copilot-vat-return__sr-only">Box {box.box}. </span>
-                            {box.label}
-                          </Typography>
-                        </div>
-                        <Typography
-                          variant="b"
-                          as="p"
-                          margin={0}
-                          className="sage-copilot-vat-return__box-amount"
-                        >
-                          {box.amount}
-                        </Typography>
-                      </li>
-                    ))}
-                  </ol>
-                </section>
+                <VatReturnBreakdown
+                  boxes={vatReturn.boxes}
+                  headingId="copilot-vat-breakdown-title"
+                />
 
                 <Divider variant="typical" mt={0} mb={0} />
 

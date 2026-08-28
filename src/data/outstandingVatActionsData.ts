@@ -40,7 +40,7 @@ export const OUTSTANDING_VAT_ACTIONS_FIRST: OutstandingVatActionsDocument = {
   remainingCount: 2,
 };
 
-export const OUTSTANDING_VAT_ACTIONS_SAM_REPLY: OutstandingVatActionsDocument = {
+export const OUTSTANDING_VAT_ACTIONS_PRIYA_REPLY: OutstandingVatActionsDocument = {
   currentAction: "unassigned-payment",
   remainingCount: 1,
 };

@@ -2797,120 +2797,22 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-vat-return.sage-copilot-vat-canvas__content
   .sage-copilot-invoice-document__hero,
 .sage-copilot-vat-return.sage-copilot-vat-canvas__content
-  .sage-copilot-vat-return__boxes-section,
-.sage-copilot-vat-return.sage-copilot-vat-canvas__content
   .sage-copilot-invoice-document__footer {
   padding: 0;
 }
 
-/* UK VAT return boxes — same document chrome as the sales invoice */
-.sage-copilot-vat-return__boxes-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--global-space-layout-xs, 24px);
-  padding: var(--global-space-layout-xs, 24px) var(--global-space-layout-s, 32px)
-    var(--global-space-layout-s, 32px);
+.sage-copilot-vat-return .vat-breakdown {
+  width: 100%;
 }
 
-.sage-copilot-vat-return__boxes-header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--global-space-comp-s, 8px);
+.sage-copilot-vat-return--skeleton .vat-breakdown__row:hover,
+.sage-copilot-vat-return--skeleton
+  .vat-breakdown__item--net
+  .vat-breakdown__row:hover {
+  background: transparent;
 }
 
-.sage-copilot-vat-return__section-title,
-.sage-copilot-vat-return__section-title[data-component="typography"] {
-  margin: 0 !important;
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
-  font: var(--global-font-static-section-heading-s) !important;
-}
-
-.sage-copilot-vat-return__boxes {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--container-standard-border-default, #a3adb5);
-  border-radius: var(--global-radius-container-m, 8px);
-  overflow: hidden;
-  background: var(--container-standard-bg-default, #ffffff);
-}
-
-.sage-copilot-vat-return__box {
-  display: grid;
-  grid-template-columns: var(--spacing400) minmax(0, 1fr) auto;
-  gap: var(--global-space-comp-l, 16px);
-  align-items: start;
-  padding: var(--global-space-comp-l, 16px) var(--global-space-layout-2-xs, 16px);
-  border-bottom: 1px solid var(--container-standard-border-default, #a3adb5);
-  background: var(--container-standard-bg-default, #ffffff);
-}
-
-.sage-copilot-vat-return__box:last-child {
-  border-bottom: none;
-}
-
-.sage-copilot-vat-return__box-number {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--spacing300);
-  height: var(--spacing300);
-  border-radius: var(--borderRadius050);
-  background: var(--colorsUtilityMajor025);
-  color: var(--colorsUtilityYin090);
-  font: var(--global-font-static-comp-medium-s);
-  line-height: 1;
-}
-
-.sage-copilot-vat-return__box-copy {
-  min-width: 0;
-  padding-top: var(--spacing025);
-}
-
-.sage-copilot-vat-return__box-label {
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
-  font: var(--global-font-static-comp-regular-s);
-}
-
-.sage-copilot-vat-return__box-label[data-component="typography"] {
-  font: var(--global-font-static-comp-regular-s) !important;
-}
-
-.sage-copilot-vat-return__box-amount {
-  margin: 0;
-  padding-top: var(--spacing025);
-  text-align: right;
-  font: var(--global-font-static-comp-medium-s, inherit);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
-}
-
-.sage-copilot-vat-return__sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* VAT return skeleton — echo the nine-box layout with soft placeholders */
-.sage-copilot-vat-return--skeleton .sage-copilot-vat-return__boxes--skeleton {
-  border-color: var(--colorsUtilityMajor050);
-}
-
-.sage-copilot-vat-return__box--skeleton {
-  align-items: center;
-  border-bottom-color: var(--colorsUtilityMajor050);
-}
-
-.sage-copilot-vat-return__box-number--skeleton {
+.vat-breakdown__number--skeleton {
   background: linear-gradient(
     135deg,
     var(--colorsUtilityMajor050),
@@ -2919,13 +2821,8 @@ body.sage-copilot-canvas-resizing * {
   animation: sage-copilot-invoice-skeleton-pulse 2.5s ease-in-out infinite;
 }
 
-.sage-copilot-vat-return--skeleton .sage-copilot-invoice-document__footer {
-  padding: var(--global-space-layout-xs, 24px) var(--global-space-layout-s, 32px)
-    var(--global-space-layout-s, 32px);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .sage-copilot-vat-return__box-number--skeleton {
+  .vat-breakdown__number--skeleton {
     animation: none;
     opacity: 0.45;
   }
@@ -2935,32 +2832,6 @@ body.sage-copilot-canvas-resizing * {
   .sage-copilot-vat-return .sage-copilot-invoice-document__summary {
     align-items: flex-start;
     text-align: left;
-  }
-
-  .sage-copilot-vat-return__box {
-    grid-template-columns: var(--spacing400) minmax(0, 1fr);
-    grid-template-areas:
-      "number label"
-      "number amount";
-  }
-
-  .sage-copilot-vat-return__box-number {
-    grid-area: number;
-  }
-
-  .sage-copilot-vat-return__box-copy {
-    grid-area: label;
-  }
-
-  .sage-copilot-vat-return__box-amount {
-    grid-area: amount;
-    text-align: left;
-  }
-
-  .sage-copilot-vat-return__box--skeleton {
-    grid-template-areas:
-      "number label"
-      "number amount";
   }
 }
 

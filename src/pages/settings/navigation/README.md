@@ -23,18 +23,24 @@ Tyler Hammond with Codex — 26 Aug 2026
 ## Key decisions
 
 - AI Accounting Navigation remains the default and is not redesigned by this exploration.
-- Global Navigation is an optional, browser-persisted setting.
-- The Global Navigation menu shows both hierarchy levels at once, with no expanding or collapsing parents.
+- Global Navigation is an optional, browser-persisted setting with two visions to compare:
+  - **V1** — cross-Sage app switcher and a flat two-level menu.
+  - **V2** — two-pane Sage rail (icon rail + area panel) from the `ai-accounting-nav` exploration.
+- The three navigation styles are listed vertically on this settings page.
 - Business-owner and accountant app portfolios can be previewed from the same settings page.
-- Responsive behaviour has three states: full rail, icon rail with focus/hover labels, and a mobile drawer.
+- V1 responsive behaviour has three states: full rail, icon rail with focus/hover labels, and a mobile drawer.
+- V2 keeps the two-pane frame until the mobile drawer breakpoint.
 
 ## Known limitations
 
-- The external Sage apps are represented in the app chooser, but their product content is outside this prototype.
+- The external Sage apps are represented in the app chooser or rail, but their product content is outside this prototype.
 - Purchase invoices reuse the existing Bills experience.
 - Bank accounts and Transactions reuse the combined bank-account workflow with route-specific headings.
+- Agents, Goals, and the top-level Connectors destination are lightweight placeholders so the V2 Home panel can be clicked through.
+- In Global Navigation V2, Employees and Time off live under HR. AI Accounting Navigation still keeps them under Payroll.
 - The supplied Miro board could not be programmatically inspected in the development environment; the implementation follows the written brief.
 
 ## Change log
 
+- 2026-08-28 — Added Global Navigation - V2 (two-pane Sage rail from `ai-accounting-nav`) as a third settings option, renamed the original vision to V1, and listed the styles vertically.
 - 2026-08-26 — Added the persistent navigation-mode and audience controls for the first stakeholder-review build of the Global Navigation vision.

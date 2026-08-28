@@ -3,15 +3,15 @@ import {
   TileSelectGroup,
 } from "carbon-react/lib/components/tile-select";
 import Typography from "carbon-react/lib/components/typography";
-import type { NavigationAudience, NavigationMode } from "../../data/globalNavigation";
+import {
+  isGlobalNavigationMode,
+  isNavigationMode,
+  type NavigationAudience,
+} from "../../data/globalNavigation";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import NavigationBehaviourSummary from "./NavigationBehaviourSummary";
 import "./navigation-settings.css";
 import "./settings-page.css";
-
-function isNavigationMode(value: unknown): value is NavigationMode {
-  return value === "ai-accounting" || value === "global";
-}
 
 function isNavigationAudience(value: unknown): value is NavigationAudience {
   return value === "business-owner" || value === "accountant";
@@ -24,6 +24,7 @@ function suppressTileDeselect() {
 
 export default function NavigationSettingsPage() {
   const { mode, audience, setMode, setAudience } = useNavigationPreferences();
+  const isGlobalSelected = isGlobalNavigationMode(mode);
 
   return (
     <div className="product-shell-page settings-page navigation-settings-page">
@@ -59,26 +60,38 @@ export default function NavigationSettingsPage() {
               <TileSelect
                 id="navigation-style-global"
                 value="global"
-                title="Global Navigation"
+                title="Global Navigation - V1"
                 description="An optional vision with a cross-Sage frame, app switching, and a flat two-level menu."
+                customActionButton={suppressTileDeselect}
+              />
+              <TileSelect
+                id="navigation-style-global-v2"
+                value="global-v2"
+                title="Global Navigation - V2"
+                description="A two-pane Sage rail: icons switch areas, and the panel lists that area’s navigation."
                 customActionButton={suppressTileDeselect}
               />
             </TileSelectGroup>
           </div>
-          {mode === "global" ? (
+          {isGlobalSelected ? (
             <p className="navigation-settings__selection-note" role="status">
-              Global Navigation is selected. Choose Back to app in the left menu to preview it.
+              {mode === "global-v2" ? "Global Navigation - V2" : "Global Navigation - V1"} is
+              selected. Choose Back to app in the left menu to preview it.
             </p>
           ) : null}
         </section>
 
-        {mode === "global" ? (
+        {isGlobalSelected ? (
           <section className="navigation-settings__section">
             <div className="navigation-settings__choice-group">
               <TileSelectGroup
                 name="navigation-audience"
                 legend="Preview audience"
-                description="This changes the apps listed in the Global Navigation app switcher."
+                description={
+                  mode === "global-v2"
+                    ? "This changes the icons in the Global Navigation rail and the areas they open."
+                    : "This changes the apps listed in the Global Navigation app switcher."
+                }
                 value={audience}
                 onChange={(event) => {
                   if (isNavigationAudience(event.target.value)) setAudience(event.target.value);
@@ -88,14 +101,22 @@ export default function NavigationSettingsPage() {
                   id="navigation-audience-business-owner"
                   value="business-owner"
                   title="Business owner"
-                  description="3 apps — Accounting, Payroll, and HR."
+                  description={
+                    mode === "global-v2"
+                      ? "4 areas — Home, Accounting, Payroll, and HR."
+                      : "3 apps — Accounting, Payroll, and HR."
+                  }
                   customActionButton={suppressTileDeselect}
                 />
                 <TileSelect
                   id="navigation-audience-accountant"
                   value="accountant"
                   title="Accountant"
-                  description="8 apps — includes client management and connected practice tools."
+                  description={
+                    mode === "global-v2"
+                      ? "Home plus 8 apps — includes client management and connected practice tools."
+                      : "8 apps — includes client management and connected practice tools."
+                  }
                   customActionButton={suppressTileDeselect}
                 />
               </TileSelectGroup>
@@ -103,7 +124,7 @@ export default function NavigationSettingsPage() {
           </section>
         ) : null}
 
-        <NavigationBehaviourSummary />
+        <NavigationBehaviourSummary mode={mode} />
       </div>
     </div>
   );

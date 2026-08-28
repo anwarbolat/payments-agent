@@ -2,7 +2,12 @@ import Typography from "carbon-react/lib/components/typography";
 import { IconCheck } from "@tabler/icons-react";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import { BANK_ACCOUNTS } from "../../data/bankAccountsData";
+import { ROSE_AND_RYE_VAT_RETURN } from "../../data/vatReturnData";
 import { getLogoKitUrl } from "../../utils/logoKit";
+import {
+  MOCK_VAT_DUE_DATE_LONG,
+  MOCK_VAT_PERIOD_SUMMARY,
+} from "../../utils/mockDates";
 import VatExpectedPayableCard from "./VatExpectedPayableCard";
 
 const VAT_RESERVE_ACCOUNTS = BANK_ACCOUNTS
@@ -35,7 +40,7 @@ export default function VatSummaryCards({
           {isScheme ? "Scheme" : "Current period"}
         </Typography>
         <Typography className="vat-summary__amount" variant="h1" as="p" m={0}>
-          {isScheme ? "Standard VAT accounting" : "1 Apr - 30 Jun"}
+          {isScheme ? "Standard VAT accounting" : MOCK_VAT_PERIOD_SUMMARY}
         </Typography>
         {!isScheme ? (
           isSubmitted ? (
@@ -45,7 +50,7 @@ export default function VatSummaryCards({
             </span>
           ) : (
             <Typography className="vat-summary__support" variant="small" as="p" m={0}>
-              Deadline: 7 Aug 2026
+              Deadline: {MOCK_VAT_DUE_DATE_LONG}
             </Typography>
           )
         ) : null}
@@ -65,7 +70,7 @@ export default function VatSummaryCards({
           {isScheme ? "Next period" : "Set aside so far"}
         </Typography>
         <Typography className="vat-summary__amount" variant="h1" as="p" m={0}>
-          {isScheme ? "1 July - 30 Sep 2026" : "£15,470.00"}
+          {isScheme ? "1 July - 30 Sep 2026" : ROSE_AND_RYE_VAT_RETURN.netVatDue}
         </Typography>
         {!isScheme ? (
           <div

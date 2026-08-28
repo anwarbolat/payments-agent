@@ -5,7 +5,7 @@ import {
   PRODUCT_SHELL_SETTINGS_GROUPS,
   PRODUCT_SHELL_SETUP,
 } from "../data/productShellNav";
-import { GLOBAL_NAVIGATION_GROUPS } from "../data/globalNavigation";
+import { getGlobalNavigationItems } from "../data/globalNavigation";
 
 /** App name shown in the browser tab after the page title. */
 export const APP_DOCUMENT_TITLE = "Sage AI SMB Platform";
@@ -70,9 +70,8 @@ export function getPageTitle(pathname: string): string {
     }
   }
 
-  for (const group of GLOBAL_NAVIGATION_GROUPS) {
-    const match = group.items.find((item) => item.path === pathname);
-    if (match) return match.label;
+  for (const item of getGlobalNavigationItems()) {
+    if (item.path === pathname) return item.label;
   }
 
   if (pathname === "/settings") {

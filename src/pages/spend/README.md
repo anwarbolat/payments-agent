@@ -64,6 +64,9 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-08-28 — Outstanding VAT actions chip is now **Ask Priya** (the accountant in this prototype), and her reply is in first person instead of referring to Sam.
+- 2026-08-27 — Copilot VAT canvas now uses the same VAT return breakdown table as the VAT Returns page (labels, amounts, and row layout).
+- 2026-08-27 — Aligned the For You VAT return (priority pod, Copilot chat, and canvas) to the same Q2 quarter as the VAT Returns page: 1 Apr to 30 Jun 2026, due 7 Aug 2026, net VAT £15,470.00.
 - 2026-08-26 — Added Personal → Navigation as a working framework switcher: AI Accounting Navigation remains the default, while the optional Global Navigation vision adds a Sage/app/business header, role-aware app chooser, flat two-level Helix menu, tablet icon rail with focus/hover labels, and mobile drawer.
 - 2026-08-26 — Added a reusable, two-second, reduced-motion-safe `ArrivalGlow` pattern and applied it to the outstanding VAT actions card on `/vat`, using the same Sage AI green, teal, and violet tokens as the `/welcome` background wash without introducing a runtime dependency.
 - 2026-08-18 — Populated the Bills Drafts, For approval, For payment, and History tabs with workflow-specific searchable Carbon tables and realistic paginated supplier records, while preserving the Overview upload experience.

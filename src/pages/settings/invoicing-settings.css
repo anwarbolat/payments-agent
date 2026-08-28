@@ -1,0 +1,116 @@
+/* Invoicing settings — traditional template editor with a live preview. */
+.invoicing-settings-page {
+  --invoicing-settings-content-max-width: var(--product-shell-page-max-width);
+}
+
+.invoicing-settings-page .invoicing-settings__header,
+.invoicing-settings-page .invoicing-settings__layout {
+  width: 100%;
+  max-width: var(--invoicing-settings-content-max-width);
+  box-sizing: border-box;
+}
+
+.invoicing-settings__header {
+  margin-bottom: var(--spacing400);
+}
+
+.invoicing-settings__header p:last-child {
+  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+}
+
+.invoicing-settings__layout {
+  display: grid;
+  grid-template-columns: minmax(20rem, 32rem) minmax(0, 1fr);
+  gap: var(--spacing400);
+  align-items: start;
+}
+
+.invoicing-settings__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing300);
+  min-width: 0;
+}
+
+.invoicing-settings__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing300);
+  padding: var(--spacing300);
+  border: var(--borderWidth100) solid var(--product-shell-border);
+  border-radius: var(--borderRadius100);
+  background: var(--product-shell-surface);
+}
+
+.invoicing-settings__section-intro,
+.invoicing-settings__preview-intro {
+  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+}
+
+.invoicing-settings__layout-field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.invoicing-settings__layout-legend {
+  margin-bottom: var(--spacing100);
+  padding: 0;
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes100);
+  line-height: var(--lineHeights400);
+}
+
+.invoicing-settings-page .invoice-template-style-controls__tabs.list-page__tabs-bar {
+  margin-bottom: 0;
+}
+
+.invoicing-settings__colour {
+  container-type: inline-size;
+}
+
+.invoicing-settings__colour .invoice-template-editor-message__controls {
+  gap: 0;
+}
+
+/* Match the chat canvas wrap when the settings form is narrower than 7 swatches. */
+@container (max-width: 26rem) {
+  .invoicing-settings__colour .invoice-template-editor-message__palette {
+    grid-template-columns: repeat(5, var(--spacing500));
+  }
+}
+
+.invoicing-settings__restore {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.invoicing-settings__preview {
+  position: sticky;
+  top: 0;
+  min-width: 0;
+  padding: var(--spacing300);
+  border: var(--borderWidth100) solid var(--product-shell-border);
+  border-radius: var(--borderRadius100);
+  background: var(--product-shell-page-canvas, var(--colorsUtilityMajor010));
+}
+
+.invoicing-settings__preview-intro {
+  margin-bottom: var(--spacing300);
+}
+
+.invoicing-settings-page .invoice-template-preview--settings-page {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+@media (max-width: 960px) {
+  .invoicing-settings__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .invoicing-settings__preview {
+    position: static;
+  }
+}

@@ -3,6 +3,8 @@ import {
   DEFAULT_NAVIGATION_MODE,
   GLOBAL_NAVIGATION_APPS,
   GLOBAL_NAVIGATION_GROUPS,
+  GLOBAL_NAVIGATION_V2_APPS,
+  GLOBAL_NAVIGATION_V2_PANELS,
 } from "./globalNavigation";
 import { getPageTitle } from "../utils/pageTitle";
 
@@ -44,9 +46,33 @@ describe("global navigation vision data", () => {
     expect(labelledGroups.every((group) => group.items.length === 2)).toBe(true);
   });
 
+  it("gives Global Navigation V2 a Home-led rail and grouped area panels", () => {
+    expect(GLOBAL_NAVIGATION_V2_APPS["business-owner"].map((app) => app.label)).toEqual([
+      "Home",
+      "Accounting",
+      "Payroll",
+      "HR",
+    ]);
+    expect(GLOBAL_NAVIGATION_V2_PANELS.home[0]?.items.map((item) => item.label)).toEqual([
+      "Business feed",
+      "Agents",
+      "Goals",
+      "Connectors",
+    ]);
+    expect(GLOBAL_NAVIGATION_V2_PANELS.payroll.map((group) => group.label)).toEqual([
+      "Pay",
+      "Pensions",
+      "Compliance",
+    ]);
+  });
+
   it("resolves titles for the new settings and banking vision routes", () => {
     expect(getPageTitle("/settings/navigation")).toBe("Navigation");
+    expect(getPageTitle("/settings/connectors")).toBe("Connectors");
+    expect(getPageTitle("/settings/invoicing")).toBe("Invoicing");
     expect(getPageTitle("/bank-accounts")).toBe("Bank accounts");
     expect(getPageTitle("/transactions")).toBe("Transactions");
+    expect(getPageTitle("/pay-runs")).toBe("Pay runs");
+    expect(getPageTitle("/agents")).toBe("Agents");
   });
 });

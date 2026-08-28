@@ -9,10 +9,18 @@
   text-align: center;
 }
 
+.liquid-text__layers > span:first-child {
+  opacity: 1;
+}
+
+.liquid-text__layers > span:last-child {
+  opacity: 0;
+}
+
 .liquid-text__layers {
   position: absolute;
   inset: 0;
-  filter: url("#liquid-text-threshold") blur(var(--borderWidth100));
+  filter: url("#liquid-text-threshold") blur(calc(var(--borderWidth100) * 0.6));
 }
 
 .liquid-text__layers > span {
@@ -23,14 +31,6 @@
   justify-content: center;
   text-wrap: balance;
   white-space: pre-line;
-}
-
-.liquid-text__layers > span:first-child {
-  opacity: 1;
-}
-
-.liquid-text__layers > span:last-child {
-  opacity: 0;
 }
 
 .liquid-text__static {

@@ -19,7 +19,6 @@ import {
   formatClockTime,
   formatDDMMM,
   formatMonthNameLong,
-  formatMonthRangeShort,
   mockDayInMonth,
   mockDaysAgo,
   mockLabelDateShort,
@@ -28,6 +27,7 @@ import {
   MOCK_MONTH,
   MOCK_VAT_PERIOD_LABEL,
   MOCK_VAT_PERIOD_TITLE,
+  MOCK_VAT_PREVIOUS_PERIOD_LABEL,
 } from "../utils/mockDates";
 import {
   BUSINESS_HEALTH_BRIEF_DATE_SHORT,
@@ -757,11 +757,11 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
       },
       {
         id: "task-6",
-        title: `VAT return submitted for ${MOCK_VAT_PERIOD_LABEL}`,
+        title: `VAT return submitted for ${MOCK_VAT_PREVIOUS_PERIOD_LABEL}`,
         actionedBy: { type: "account", label: "HMRC account" },
         timestamp: formatDDMMM(mockDaysAgo(3)),
         daysAgo: 3,
-        lastMessage: `Your VAT return for ${MOCK_VAT_PERIOD_LABEL} has been submitted to HMRC.`,
+        lastMessage: `Your VAT return for ${MOCK_VAT_PREVIOUS_PERIOD_LABEL} has been submitted to HMRC.`,
         status: "completed",
       },
       {
@@ -818,7 +818,4 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
 ];
 
 /** Exposed for copy that references the active VAT review window */
-export const AGENT_HUB_VAT_PERIOD_LABEL = formatMonthRangeShort(
-  MOCK_MONTH.twoMonthsAgo,
-  MOCK_MONTH.lastMonth
-);
+export const AGENT_HUB_VAT_PERIOD_LABEL = MOCK_VAT_PERIOD_LABEL;

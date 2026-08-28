@@ -11,6 +11,7 @@ import ProductShellCopilotWorkspace from "./ProductShellCopilotWorkspace";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import "./product-shell.css";
 import "./global-navigation.css";
+import "./global-navigation-v2.css";
 
 const AI_ACCOUNTING_MOBILE_NAV_QUERY = "(max-width: 900px)";
 const GLOBAL_MOBILE_NAV_QUERY = "(max-width: 700px)";
@@ -38,10 +39,10 @@ export default function ProductShellLayout() {
   const isBusinessFeed = isBusinessFeedRoute(pathname);
   const isSettings = pathname.startsWith(PRODUCT_SHELL_ROUTES.settings);
   const isWelcomeRoute = pathname === WELCOME_ROUTE;
+  const isGlobalV1 = navigationMode === "global";
+  const isGlobalV2 = navigationMode === "global-v2";
   const mobileNavQuery =
-    navigationMode === "global" && !isSettings
-      ? GLOBAL_MOBILE_NAV_QUERY
-      : AI_ACCOUNTING_MOBILE_NAV_QUERY;
+    isGlobalV1 && !isSettings ? GLOBAL_MOBILE_NAV_QUERY : AI_ACCOUNTING_MOBILE_NAV_QUERY;
   const [navState, setNavState] = useState(() => ({ pathname, open: false }));
   const [isMobileNav, setIsMobileNav] = useState(() =>
     typeof window !== "undefined" ? window.matchMedia(mobileNavQuery).matches : false,
@@ -124,7 +125,8 @@ export default function ProductShellLayout() {
     "product-shell",
     navOpen ? "product-shell--nav-open" : "",
     focusMode ? "product-shell--focus" : "",
-    navigationMode === "global" ? "product-shell--global-navigation" : "",
+    isGlobalV1 ? "product-shell--global-navigation" : "",
+    isGlobalV2 ? "product-shell--global-navigation-v2" : "",
     isSettings ? "product-shell--settings" : "",
   ]
     .filter(Boolean)
@@ -148,6 +150,8 @@ export default function ProductShellLayout() {
           id={navId}
           inert={isMobileNav && !navOpen}
           navigationMode={navigationMode}
+          showNavCollapse={!isMobileNav && isGlobalV2 && !focusMode}
+          onToggleFocus={toggleFocus}
         />
 
         <div className="product-shell__column">
@@ -158,7 +162,10 @@ export default function ProductShellLayout() {
               showNavToggle={isMobileNav}
               onToggleNav={toggleNav}
               focusMode={focusMode}
-              showFocusToggle={!isMobileNav && navigationMode === "ai-accounting"}
+              showFocusToggle={
+                !isMobileNav &&
+                (navigationMode === "ai-accounting" || (isGlobalV2 && focusMode))
+              }
               onToggleFocus={toggleFocus}
               navigationMode={navigationMode}
             />

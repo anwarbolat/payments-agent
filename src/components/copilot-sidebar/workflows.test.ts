@@ -8,7 +8,7 @@ import {
 import {
   ACCEPT_RECOMMENDED_VAT_SCHEME_LABEL,
   APPLY_REVERSE_CHARGE_CHANGES_LABEL,
-  ASK_SAM_VAT_ACTION_LABEL,
+  ASK_PRIYA_VAT_ACTION_LABEL,
   KEEP_CURRENT_SCHEME_AND_FLAG_LABEL,
   LOG_AS_NEW_INCOME_VAT_ACTION_LABEL,
   REVIEW_VAT_SCHEME_CHANGE_LABEL,
@@ -99,19 +99,20 @@ describe("focused VAT priority journey", () => {
       ],
     });
 
-    const samReply = seeded?.activeWorkflow
-      ? resolveWorkflowStep(seeded.activeWorkflow, ASK_SAM_VAT_ACTION_LABEL)
+    const priyaReply = seeded?.activeWorkflow
+      ? resolveWorkflowStep(seeded.activeWorkflow, ASK_PRIYA_VAT_ACTION_LABEL)
       : null;
-    expect(samReply).toMatchObject({
+    expect(priyaReply).toMatchObject({
       assistantMessage: {
-        workflowStepId: "unassigned-payment-ask-sam",
+        workflowStepId: "unassigned-payment-ask-priya",
         suggestedVatTreatment: { label: "Standard rate (20%)" },
       },
     });
+    expect(priyaReply?.assistantMessage?.content).toContain("I recommend logging it");
 
-    const reverseCharge = samReply?.nextWorkflowState
+    const reverseCharge = priyaReply?.nextWorkflowState
       ? resolveWorkflowStep(
-          samReply.nextWorkflowState,
+          priyaReply.nextWorkflowState,
           `${LOG_AS_NEW_INCOME_VAT_ACTION_LABEL}: Standard rate (20%)`,
         )
       : null;

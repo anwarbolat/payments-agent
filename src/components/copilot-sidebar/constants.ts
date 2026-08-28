@@ -104,17 +104,17 @@ export const REVIEW_VAT_RETURN_LABEL = "Review VAT return";
 export const SUBMIT_VAT_LABEL = "Submit VAT";
 
 /** Focused VAT priority workflow actions. */
-export const ASK_SAM_VAT_ACTION_LABEL = "Ask Sam";
+export const ASK_PRIYA_VAT_ACTION_LABEL = "Ask Priya";
 export const LOG_AS_NEW_INCOME_VAT_ACTION_LABEL = "Log as new income";
 export const NOT_BUSINESS_RELATED_VAT_ACTION_LABEL = "It's not business related";
 export const APPLY_REVERSE_CHARGE_CHANGES_LABEL = "Apply changes";
 export const ASK_ACCOUNTANT_REVERSE_CHARGE_LABEL = "Ask accountant";
 export const OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS = [
-  ASK_SAM_VAT_ACTION_LABEL,
+  ASK_PRIYA_VAT_ACTION_LABEL,
   LOG_AS_NEW_INCOME_VAT_ACTION_LABEL,
   NOT_BUSINESS_RELATED_VAT_ACTION_LABEL,
 ] as const;
-export const SAM_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS = [
+export const PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS = [
   LOG_AS_NEW_INCOME_VAT_ACTION_LABEL,
   NOT_BUSINESS_RELATED_VAT_ACTION_LABEL,
 ] as const;
