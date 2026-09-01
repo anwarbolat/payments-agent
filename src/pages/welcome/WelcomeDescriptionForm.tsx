@@ -1,34 +1,33 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Typography from "carbon-react/lib/components/typography";
 import { CopilotChatComposer } from "../../components/copilot-sidebar/CopilotChatComposer";
 import { PRODUCT_SHELL_ORG } from "../../data/productShellNav";
 import {
-  BUSINESS_DESCRIPTION_EXAMPLES,
   buildWelcomeOnboardingMessage,
   type WelcomeIntentPrompt,
 } from "../../data/welcomeOnboardingData";
 import WelcomeIntentPrompts from "./WelcomeIntentPrompts";
 
-type WelcomeDescriptionFormProps = {
-  onComplete: (message: string) => void;
+type WelcomeFormDraft = {
+  selectedIntentIds: string[];
+  description: string;
 };
 
-export default function WelcomeDescriptionForm({ onComplete }: WelcomeDescriptionFormProps) {
-  const [description, setDescription] = useState("");
-  const [selectedIntentIds, setSelectedIntentIds] = useState<string[]>([]);
-  const [examplePromptIndex, setExamplePromptIndex] = useState(0);
-  const [attachedFile, setAttachedFile] = useState<File | null>(null);
+type WelcomeDescriptionFormProps = {
+  onComplete: (message: string, draft: WelcomeFormDraft) => void;
+  initialSelectedIntentIds?: string[];
+  initialDescription?: string;
+};
 
-  useEffect(() => {
-    if (description) return;
-    const exampleTimer = window.setInterval(() => {
-      setExamplePromptIndex(
-        (current) => (current + 1) % BUSINESS_DESCRIPTION_EXAMPLES.length,
-      );
-    }, 3_200);
-    return () => window.clearInterval(exampleTimer);
-  }, [description]);
+export default function WelcomeDescriptionForm({
+  onComplete,
+  initialSelectedIntentIds = [],
+  initialDescription = "",
+}: WelcomeDescriptionFormProps) {
+  const [description, setDescription] = useState(initialDescription);
+  const [selectedIntentIds, setSelectedIntentIds] = useState(initialSelectedIntentIds);
+  const [attachedFile, setAttachedFile] = useState<File | null>(null);
 
   const updateDescription = (nextDescription: string) => {
     setDescription(nextDescription);
@@ -44,7 +43,8 @@ export default function WelcomeDescriptionForm({ onComplete }: WelcomeDescriptio
 
   const submitDescription = () => {
     if (selectedIntentIds.length === 0) return;
-    onComplete(buildWelcomeOnboardingMessage(description, selectedIntentIds));
+    const draft = { selectedIntentIds, description };
+    onComplete(buildWelcomeOnboardingMessage(description, selectedIntentIds), draft);
   };
 
   const composerPills = attachedFile
@@ -103,7 +103,7 @@ export default function WelcomeDescriptionForm({ onComplete }: WelcomeDescriptio
             ariaLabelledBy="welcome-details-label"
             defaultMultilineLayout
             multilineActionsPlacement="inline"
-            placeholder={`For example: “${BUSINESS_DESCRIPTION_EXAMPLES[examplePromptIndex]}”`}
+            placeholder=""
             showFileUpload
             onFileSelect={setAttachedFile}
             composerPills={composerPills}

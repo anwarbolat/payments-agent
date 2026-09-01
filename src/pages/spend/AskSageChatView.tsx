@@ -66,12 +66,18 @@ type AskSageChatViewProps = {
   chat: ReturnType<typeof useAskSageCopilot>["chat"];
   taskTitle: string | null;
   onCloseChat: () => void;
+  onUndoLastUserTurn?: () => void;
 };
 
 /**
  * Copilot chat + canvas panel — loaded on demand so the Business feed hub stays lean.
  */
-export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSageChatViewProps) {
+export default function AskSageChatView({
+  chat,
+  taskTitle,
+  onCloseChat,
+  onUndoLastUserTurn,
+}: AskSageChatViewProps) {
   const { runCopilotAction } = useAskSageCopilot();
   const useHomepageComposer = taskTitle === "New chat";
   const dataMessage =
@@ -268,9 +274,9 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
               invoiceTemplateAccentHex={chat.invoiceTemplateAccentHex}
               onInvoiceTemplateLayoutChange={chat.setInvoiceTemplateLayout}
               onInvoiceTemplateAccentHexChange={chat.setInvoiceTemplateAccentHex}
-              onUndoLastUserTurn={chat.undoLastUserTurn}
-              showWelcome={!useHomepageComposer}
-              showWelcomeSuggestions={!useHomepageComposer}
+              onUndoLastUserTurn={onUndoLastUserTurn ?? chat.undoLastUserTurn}
+              showWelcome={!useHomepageComposer && !chat.chatScenario?.autoSend}
+              showWelcomeSuggestions={!useHomepageComposer && !chat.chatScenario?.autoSend}
               footerComposer={useHomepageComposer ? (
                 <div className="ask-sage__new-chat-composer">
                   <AgentHubComposer

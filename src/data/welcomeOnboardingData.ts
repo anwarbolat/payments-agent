@@ -1,9 +1,14 @@
 // MOCK DATA — replace with real API responses
 import {
+  IconArrowsLeftRight,
   IconBook2,
   IconCash,
+  IconCashBanknote,
+  IconFileInvoice,
   IconReceiptTax,
   IconTrendingUp,
+  IconUserPlus,
+  IconUsers,
   type Icon,
 } from "@tabler/icons-react";
 
@@ -29,6 +34,12 @@ export const WELCOME_INTENT_PROMPTS: WelcomeIntentPrompt[] = [
     icon: IconCash,
   },
   {
+    id: "first-invoice",
+    label: "Create first invoice",
+    prompt: "I’d like help creating my first invoice.",
+    icon: IconFileInvoice,
+  },
+  {
     id: "cash-flow",
     label: "Manage cash flow",
     prompt: "I’d like help staying on top of cash flow.",
@@ -46,29 +57,61 @@ export const WELCOME_INTENT_PROMPTS: WelcomeIntentPrompt[] = [
     prompt: "I’d like help preparing for VAT and staying compliant.",
     icon: IconReceiptTax,
   },
+  {
+    id: "payroll",
+    label: "Run payroll",
+    prompt: "I’d like help running payroll and paying my team.",
+    icon: IconCashBanknote,
+  },
+  {
+    id: "hr",
+    label: "Manage my team",
+    prompt: "I’d like help managing my team and HR.",
+    icon: IconUsers,
+  },
+  {
+    id: "accountant",
+    label: "Connect my accountant",
+    prompt: "I’d like help connecting my accountant.",
+    icon: IconUserPlus,
+  },
+  {
+    id: "switch-provider",
+    label: "Move from another provider",
+    prompt: "I’d like help moving from another accounting provider.",
+    icon: IconArrowsLeftRight,
+  },
 ];
 
-function formatIntentList(intentLabels: string[]): string {
-  const labels = intentLabels.map(
-    (label) => `${label.charAt(0).toLowerCase()}${label.slice(1)}`,
+function summarizeSelectedIntents(selectedIntentIds: string[]): string {
+  const intentPhrases = WELCOME_INTENT_PROMPTS.filter((intent) =>
+    selectedIntentIds.includes(intent.id),
+  ).map((intent) =>
+    intent.prompt
+      .replace(/^I['’]d like help /i, "")
+      .replace(/\.$/, ""),
   );
 
-  if (labels.length === 1) return labels[0];
-  if (labels.length === 2) return `${labels[0]} and ${labels[1]}`;
+  if (intentPhrases.length === 0) return "";
+  if (intentPhrases.length === 1) {
+    return `I'd like help ${intentPhrases[0]}.`;
+  }
+  if (intentPhrases.length === 2) {
+    return `I'd like help ${intentPhrases[0]} and ${intentPhrases[1]}.`;
+  }
 
-  return `${labels.slice(0, -1).join(", ")}, and ${labels.at(-1)}`;
+  return `I'd like help ${intentPhrases.slice(0, -1).join(", ")}, and ${intentPhrases.at(-1)}.`;
 }
 
 export function buildWelcomeOnboardingMessage(
   description: string,
   selectedIntentIds: string[],
 ): string {
-  const selectedIntentLabels = WELCOME_INTENT_PROMPTS
-    .filter((intent) => selectedIntentIds.includes(intent.id))
-    .map((intent) => intent.label);
-  const intentParagraph = selectedIntentLabels.length > 0
-    ? `I also want to ${formatIntentList(selectedIntentLabels)}.`
-    : "";
+  const intentSummary = summarizeSelectedIntents(selectedIntentIds);
+  const trimmedDescription = description.trim();
 
-  return [description.trim(), intentParagraph].filter(Boolean).join("\n\n");
+  if (!trimmedDescription) return intentSummary;
+  if (!intentSummary) return trimmedDescription;
+
+  return `${intentSummary}\n\n${trimmedDescription}`;
 }

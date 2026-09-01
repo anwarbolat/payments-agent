@@ -1003,27 +1003,26 @@ export function useCopilotChat(
     }
   }, [chatSidebarOpen, chatScenario?.id, chatScenario?.seededState]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!chatSidebarOpen) {
       autoSentScenarioRef.current = false;
       return;
     }
 
     const prompt = chatScenario?.starterQuestion.trim();
-    if (
-      autoSentScenarioRef.current ||
-      chatScenario?.seededState ||
-      !chatScenario?.autoSend ||
-      !prompt
-    ) {
+    if (chatScenario?.seededState || !chatScenario?.autoSend || !prompt) {
+      autoSentScenarioRef.current = false;
+      return;
+    }
+
+    if (autoSentScenarioRef.current) {
       return;
     }
 
     autoSentScenarioRef.current = true;
-    const id = window.setTimeout(() => {
-      handleSend(prompt);
-    }, 300);
-    return () => window.clearTimeout(id);
+    setIsWaitingForResponse(true);
+    setLoadingPhase(0);
+    handleSend(prompt);
     // handleSend is stable enough for this one-shot auto-send on open
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatSidebarOpen, chatScenario?.id, chatScenario?.autoSend, chatScenario?.starterQuestion]);

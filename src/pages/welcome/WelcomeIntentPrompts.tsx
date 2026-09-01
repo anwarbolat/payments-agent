@@ -26,7 +26,7 @@ export default function WelcomeIntentPrompts({
           as="h2"
           mb={0}
         >
-          What would you like Sage to help with?
+          What do you want help with?
         </Typography>
         <Typography
           id="welcome-intents-hint"
@@ -52,16 +52,19 @@ export default function WelcomeIntentPrompts({
               key={intent.id}
               className="welcome-intents__chip"
               variant="default"
-              variantType="subtle"
+              variantType="tertiary"
               size="small"
               type="button"
+              noWrap
               aria-pressed={isSelected}
               onClick={() => onToggleIntent(intent)}
             >
-              <span className="welcome-intents__chip-label">
-                <ShellIcon icon={isSelected ? IconCheck : intent.icon} size={16} />
-                {intent.label}
+              <span className="welcome-intents__selection" aria-hidden>
+                {isSelected ? (
+                  <ShellIcon icon={IconCheck} size={12} strokeWidth={3} />
+                ) : null}
               </span>
+              {intent.label}
             </ButtonNext>
           );
         })}

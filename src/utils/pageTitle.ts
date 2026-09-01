@@ -12,7 +12,7 @@ export const APP_DOCUMENT_TITLE = "Sage AI SMB Platform";
 
 const PLAYGROUND_TITLES: Record<string, string> = {
   "/get-started": "Get started",
-  "/welcome": "Let's make Sage work for you",
+  "/welcome": "Get your business set up",
   "/carbon-components": "Carbon components",
   "/choice-picker": "Quick Pick UI",
   "/chat-driven-actions": "Chat-driven actions",
