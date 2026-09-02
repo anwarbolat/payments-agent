@@ -26,7 +26,7 @@ export default function WelcomeIntentPrompts({
           as="h2"
           mb={0}
         >
-          What do you want help with?
+          What should we personalise for you?
         </Typography>
         <Typography
           id="welcome-intents-hint"
@@ -35,7 +35,7 @@ export default function WelcomeIntentPrompts({
           as="p"
           mb={0}
         >
-          Choose one or more.
+          Choose one or more priorities.
         </Typography>
       </div>
       <div
@@ -53,7 +53,7 @@ export default function WelcomeIntentPrompts({
               className="welcome-intents__chip"
               variant="default"
               variantType="tertiary"
-              size="small"
+              size="medium"
               type="button"
               noWrap
               aria-pressed={isSelected}
@@ -61,7 +61,7 @@ export default function WelcomeIntentPrompts({
             >
               <span className="welcome-intents__selection" aria-hidden>
                 {isSelected ? (
-                  <ShellIcon icon={IconCheck} size={12} strokeWidth={3} />
+                  <ShellIcon icon={IconCheck} size={14} strokeWidth={3} />
                 ) : null}
               </span>
               {intent.label}

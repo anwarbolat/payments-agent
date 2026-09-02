@@ -9,8 +9,15 @@ import { useNavigate } from "react-router-dom";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Password from "carbon-react/lib/components/password";
 import Textbox from "carbon-react/lib/components/textbox";
-import ExperienceLoadingScreen from "../../components/agentic-onboarding/ExperienceLoadingScreen";
+import ExperienceLoadingScreen, {
+  EXPERIENCE_LOADING_SCREEN_ENABLED,
+} from "../../components/agentic-onboarding/ExperienceLoadingScreen";
+import ConstellationGrid from "../../components/ui/constellation-grid";
+import OnboardingSageLogo from "../../components/onboarding/OnboardingSageLogo";
+import useWelcomeOrbMotion from "../../hooks/useWelcomeOrbMotion";
 import { startDemoSession } from "../../utils/demoAuthSession";
+import "../../styles/onboarding-shell.css";
+import "../welcome/welcome-page.css";
 import "./get-started.css";
 
 type Step = 1 | 2 | 3;
@@ -21,6 +28,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function GetStartedPage() {
   const navigate = useNavigate();
+  const surfaceRef = useRef<HTMLElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const firstNameRef = useRef<HTMLInputElement>(null);
   const businessNameRef = useRef<HTMLInputElement>(null);
@@ -32,6 +40,8 @@ export default function GetStartedPage() {
   const [businessName, setBusinessName] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [isPreparingExperience, setIsPreparingExperience] = useState(false);
+
+  useWelcomeOrbMotion(surfaceRef);
 
   useEffect(() => {
     if (step === 1) emailRef.current?.focus();
@@ -98,7 +108,12 @@ export default function GetStartedPage() {
 
     // PROTOTYPE: only the signed-in flag is persisted; entered account details are discarded.
     startDemoSession();
-    setIsPreparingExperience(true);
+    if (EXPERIENCE_LOADING_SCREEN_ENABLED) {
+      setIsPreparingExperience(true);
+      return;
+    }
+
+    navigate("/welcome", { replace: true });
   };
 
   const openWelcomeShortcut = () => {
@@ -119,115 +134,123 @@ export default function GetStartedPage() {
         ? "Create your account"
         : "Tell us about your business";
 
-  if (isPreparingExperience) {
+  if (isPreparingExperience && EXPERIENCE_LOADING_SCREEN_ENABLED) {
     return <ExperienceLoadingScreen onComplete={() => navigate("/welcome", { replace: true })} />;
   }
 
   return (
-    <main className="get-started">
-      <button
-        className="get-started__logo-shortcut"
-        type="button"
-        aria-label="Open welcome page shortcut"
-        onDoubleClick={openWelcomeShortcut}
-        onKeyDown={handleWelcomeShortcutKeyDown}
-      >
-        <img className="get-started__logo" src="/sage-logo.svg" alt="Sage" />
-      </button>
+    <main
+      ref={surfaceRef}
+      className="get-started onboarding-shell welcome-page--ready"
+    >
+      <span className="welcome-page__orb welcome-page__orb--green" aria-hidden />
+      <span className="welcome-page__orb welcome-page__orb--violet" aria-hidden />
+      <span className="welcome-page__orb welcome-page__orb--teal" aria-hidden />
+      <ConstellationGrid />
 
-      <section className="get-started__content" aria-labelledby="get-started-heading">
-        <h1 id="get-started-heading" className="get-started__heading">
-          {heading}
-        </h1>
+      <div className="onboarding-shell__foreground">
+        <OnboardingSageLogo
+          onDoubleClickShortcut={openWelcomeShortcut}
+          onShortcutKeyDown={handleWelcomeShortcutKeyDown}
+        />
 
-        <form className="get-started__form" noValidate onSubmit={handleContinue}>
-          <div className="get-started__fields">
-            {step === 1 ? (
-              <Textbox
-                ref={emailRef}
-                id="get-started-email"
-                name="email"
-                label="Email address"
-                value={email}
-                error={errors.email}
-                autoComplete="email"
-                required
-                onChange={(event) => {
-                  setEmail(event.target.value);
-                  clearError("email");
-                }}
-              />
-            ) : null}
+        <section
+          className="onboarding-shell__column get-started__content"
+          aria-labelledby="get-started-heading"
+        >
+          <header className="onboarding-shell__heading">
+            <h1 id="get-started-heading">{heading}</h1>
+          </header>
 
-            {step === 2 ? (
-              <>
+          <form className="onboarding-shell__panel get-started__form" noValidate onSubmit={handleContinue}>
+            <div className="get-started__fields">
+              {step === 1 ? (
                 <Textbox
-                  ref={firstNameRef}
-                  id="get-started-first-name"
-                  name="firstName"
-                  label="First name"
-                  value={firstName}
-                  error={errors.firstName}
-                  autoComplete="given-name"
+                  ref={emailRef}
+                  id="get-started-email"
+                  name="email"
+                  label="Email address"
+                  value={email}
+                  error={errors.email}
+                  autoComplete="email"
                   required
                   onChange={(event) => {
-                    setFirstName(event.target.value);
-                    clearError("firstName");
+                    setEmail(event.target.value);
+                    clearError("email");
                   }}
                 />
+              ) : null}
+
+              {step === 2 ? (
+                <>
+                  <Textbox
+                    ref={firstNameRef}
+                    id="get-started-first-name"
+                    name="firstName"
+                    label="First name"
+                    value={firstName}
+                    error={errors.firstName}
+                    autoComplete="given-name"
+                    required
+                    onChange={(event) => {
+                      setFirstName(event.target.value);
+                      clearError("firstName");
+                    }}
+                  />
+                  <Textbox
+                    id="get-started-surname"
+                    name="surname"
+                    label="Surname"
+                    value={surname}
+                    error={errors.surname}
+                    autoComplete="family-name"
+                    required
+                    onChange={(event) => {
+                      setSurname(event.target.value);
+                      clearError("surname");
+                    }}
+                  />
+                  <Password
+                    id="get-started-password"
+                    name="password"
+                    label="Password"
+                    inputHint="Use at least 8 characters."
+                    value={password}
+                    error={errors.password}
+                    autoComplete="new-password"
+                    required
+                    onChange={(event) => {
+                      setPassword(event.target.value);
+                      clearError("password");
+                    }}
+                  />
+                </>
+              ) : null}
+
+              {step === 3 ? (
                 <Textbox
-                  id="get-started-surname"
-                  name="surname"
-                  label="Surname"
-                  value={surname}
-                  error={errors.surname}
-                  autoComplete="family-name"
+                  ref={businessNameRef}
+                  id="get-started-business-name"
+                  name="businessName"
+                  label="Business name"
+                  value={businessName}
+                  error={errors.businessName}
+                  autoComplete="organization"
                   required
                   onChange={(event) => {
-                    setSurname(event.target.value);
-                    clearError("surname");
+                    setBusinessName(event.target.value);
+                    clearError("businessName");
                   }}
                 />
-                <Password
-                  id="get-started-password"
-                  name="password"
-                  label="Password"
-                  inputHint="Use at least 8 characters."
-                  value={password}
-                  error={errors.password}
-                  autoComplete="new-password"
-                  required
-                  onChange={(event) => {
-                    setPassword(event.target.value);
-                    clearError("password");
-                  }}
-                />
-              </>
-            ) : null}
+              ) : null}
+            </div>
 
-            {step === 3 ? (
-              <Textbox
-                ref={businessNameRef}
-                id="get-started-business-name"
-                name="businessName"
-                label="Business name"
-                value={businessName}
-                error={errors.businessName}
-                autoComplete="organization"
-                required
-                onChange={(event) => {
-                  setBusinessName(event.target.value);
-                  clearError("businessName");
-                }}
-              />
-            ) : null}
-          </div>
-
-          <ButtonNext type="submit" variantType="primary" size="medium" fullWidth>
-            Continue
-          </ButtonNext>
-        </form>
-      </section>
+            <ButtonNext type="submit" variantType="primary" size="medium" fullWidth>
+              Continue
+            </ButtonNext>
+          </form>
+        </section>
+      </div>
     </main>
   );
 }

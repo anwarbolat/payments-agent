@@ -5,13 +5,13 @@ import {
   IconBook,
   IconBriefcase,
   IconBuilding,
-  IconBuildingBank,
   IconBuildingStore,
   IconCalculator,
   IconCalendarEvent,
   IconCashBanknote,
   IconChartBar,
   IconChartLine,
+  IconCircleCheck,
   IconClipboardList,
   IconClock,
   IconCoinPound,
@@ -67,6 +67,8 @@ export type GlobalNavigationItem = {
   path: string;
   icon: Icon;
   end?: boolean;
+  /** Render as a setup card instead of a standard nav row (Global Navigation V2). */
+  presentation?: "card";
   /** Extra prefixes that should count as this destination (e.g. /bank for Bank accounts). */
   matchPrefixes?: string[];
 };
@@ -77,7 +79,7 @@ export type GlobalNavigationGroup = {
   items: GlobalNavigationItem[];
 };
 
-export const DEFAULT_NAVIGATION_MODE: NavigationMode = "ai-accounting";
+export const DEFAULT_NAVIGATION_MODE: NavigationMode = "global-v2";
 export const DEFAULT_NAVIGATION_AUDIENCE: NavigationAudience = "business-owner";
 
 export const GLOBAL_NAVIGATION_CURRENT_APP = {
@@ -146,12 +148,6 @@ export const GLOBAL_NAVIGATION_GROUPS: GlobalNavigationGroup[] = [
     id: "banking",
     label: "Banking",
     items: [
-      {
-        id: "bank-accounts",
-        label: "Bank accounts",
-        path: "/bank-accounts",
-        icon: IconBuildingBank,
-      },
       {
         id: "transactions",
         label: "Transactions",
@@ -251,6 +247,14 @@ const HOME_GROUPS_V2: GlobalNavigationGroup[] = [
     id: "home",
     items: [
       {
+        id: "setup-guide",
+        label: "Setup guide",
+        path: "/setup-guide",
+        icon: IconCircleCheck,
+        end: true,
+        presentation: "card",
+      },
+      {
         id: "business-feed",
         label: "Business feed",
         path: "/",
@@ -272,7 +276,7 @@ const HOME_GROUPS_V2: GlobalNavigationGroup[] = [
       {
         id: "connectors",
         label: "Connectors",
-        path: "/settings/connectors",
+        path: "/connectors",
         icon: IconPlugConnected,
       },
     ],
@@ -301,13 +305,6 @@ const ACCOUNTING_GROUPS_V2: GlobalNavigationGroup[] = [
     id: "banking",
     label: "Banking",
     items: [
-      {
-        id: "bank-accounts",
-        label: "Bank accounts",
-        path: "/bank-accounts",
-        icon: IconBuildingBank,
-        matchPrefixes: ["/bank"],
-      },
       {
         id: "transactions",
         label: "Transactions",

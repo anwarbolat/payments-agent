@@ -1,11 +1,10 @@
 import { useEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useLocalStorage } from "uifork";
-import { IconCircleCheck, IconHome, IconSparkles } from "@tabler/icons-react";
+import { IconHome, IconSparkles } from "@tabler/icons-react";
 import {
   PRODUCT_SHELL_NAV_GROUPS,
   PRODUCT_SHELL_ROUTES,
-  PRODUCT_SHELL_SETUP,
   type ProductShellNavItem,
 } from "../../data/productShellNav";
 import type { NavigationMode } from "../../data/globalNavigation";
@@ -17,6 +16,7 @@ import ProductSettingsSidebar from "./ProductSettingsSidebar";
 import ShellIcon from "./ShellIcon";
 import GlobalNavigationSidebar from "./GlobalNavigationSidebar";
 import GlobalNavigationV2Sidebar from "./GlobalNavigationV2Sidebar";
+import ProductShellSetupGuideLink from "./ProductShellSetupGuideLink";
 
 type ProductSidebarProps = {
   id?: string;
@@ -145,32 +145,7 @@ export default function ProductSidebar({
       <div className="product-shell-sidebar__top">
         <ProductOrgMenu disabled={inert} />
 
-        <NavLink
-          to={PRODUCT_SHELL_ROUTES.setupGuide}
-          end
-          className={({ isActive }) =>
-            `product-shell-sidebar__setup${isActive ? " product-shell-sidebar__setup--active" : ""}`
-          }
-        >
-          <span className="product-shell-sidebar__setup-label">
-            <ShellIcon icon={IconCircleCheck} size={14} />
-            {PRODUCT_SHELL_SETUP.label}
-          </span>
-          <p className="product-shell-sidebar__setup-next">{PRODUCT_SHELL_SETUP.nextStep}</p>
-          <span
-            className="product-shell-sidebar__progress"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={PRODUCT_SHELL_SETUP.progress}
-            aria-label="Setup progress"
-          >
-            <span
-              className="product-shell-sidebar__progress-fill"
-              style={{ width: `${PRODUCT_SHELL_SETUP.progress}%` }}
-            />
-          </span>
-        </NavLink>
+        <ProductShellSetupGuideLink />
       </div>
 
       <div className="product-shell-sidebar__nav">

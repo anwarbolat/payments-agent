@@ -3,11 +3,10 @@ import { useLocation } from "react-router-dom";
 import RouteFallback from "../RouteFallback";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
+import { isWelcomeFocusRoute } from "../../pages/welcome/welcomeRoutes";
 import "../../pages/spend/ask-sage-copilot.css";
 
 const AskSageChatView = lazy(() => import("../../pages/spend/AskSageChatView"));
-const WELCOME_ROUTE = "/welcome";
-
 /**
  * Hosts the shared Copilot chat-and-canvas workspace over a product route.
  * The route remains mounted underneath so closing Copilot preserves page state.
@@ -19,7 +18,7 @@ export default function ProductShellCopilotWorkspace() {
   if (
     pathname === PRODUCT_SHELL_ROUTES.businessFeed ||
     pathname === PRODUCT_SHELL_ROUTES.businessFeedLegacy ||
-    pathname === WELCOME_ROUTE ||
+    isWelcomeFocusRoute(pathname) ||
     view !== "chat"
   ) {
     return null;

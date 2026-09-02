@@ -34,10 +34,11 @@ Open **Account and settings → Sage Copilot → Connectors** (`/settings/connec
 
 - Connector availability and data access are illustrative; no external service is connected.
 - All Connect actions currently use simulated connection feedback rather than a live provider flow.
-- Connector logos currently use the short-lived Figma export URLs supplied by design context because shell download access was unavailable.
+- Catalogue marks use Tabler brand icons already in the shell, not remote Figma export URLs.
 
 ## Change log
 
+- 1 Sep 2026 — Replaced expired Figma MCP asset URLs on catalogue cards with Tabler brand icons so connector marks load offline.
 - 28 Aug 2026 — Moved Connectors into Account and settings → Sage Copilot at `/settings/connectors`, keeping the workspace map and catalogue from the `ai-accounting-nav` exploration. `/connectors` now redirects to the settings route.
 - 21 Aug 2026 — Replaced the Connectors placeholder with an accessible, responsive animated service map centred on Sage.
 - 21 Aug 2026 — Added the Figma-sourced connector catalogue and MCP empty state beneath the animated workspace, with simulated connection feedback for stakeholder review.

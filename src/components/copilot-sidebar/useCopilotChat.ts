@@ -46,6 +46,7 @@ import {
   buildWelcomeBankImportingMessage,
   buildWelcomeCompanyConfirmationMessage,
   buildWelcomeOnboardingFollowUp,
+  hasWelcomeInvoiceStyleFlow,
   WELCOME_ONBOARDING_RESPONSE_PRESET,
 } from "./welcomeOnboardingChat";
 
@@ -674,12 +675,14 @@ export function useCopilotChat(
     }
 
     if (chatScenario?.responsePreset === WELCOME_ONBOARDING_RESPONSE_PRESET) {
+      const hasInvoiceStyleFlow = hasWelcomeInvoiceStyleFlow(messages);
       const hasCompanyConfirmation = messages.some(
         (message) => message.companiesHouseProfile != null,
       );
-      const onboardingResponse = hasCompanyConfirmation
-        ? buildWelcomeOnboardingFollowUp(content, messages)
-        : buildWelcomeCompanyConfirmationMessage();
+      const onboardingResponse =
+        hasInvoiceStyleFlow || hasCompanyConfirmation
+          ? buildWelcomeOnboardingFollowUp(content, messages)
+          : buildWelcomeCompanyConfirmationMessage();
 
       if (onboardingResponse) {
         const isBankWaiting =

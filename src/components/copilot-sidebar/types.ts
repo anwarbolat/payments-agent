@@ -228,6 +228,8 @@ export type CopilotChatComposerProps = {
   multilineActionsPlacement?: "footer" | "inline";
   /** Agent Hub and other full-width contexts use a taller default field */
   composerSize?: "default" | "large";
+  /** Override empty multiline field height (px); defaults from composer size when omitted */
+  textareaMinHeightPx?: number;
   placeholder?: string;
   /** Shows an attachment picker in the composer action row. */
   showFileUpload?: boolean;

@@ -10,6 +10,9 @@ const EXPERIENCE_HOLD_MS = 10_000;
 const EXPERIENCE_EXIT_MS = 760;
 const LIQUID_HEADLINE = ["Sage Copilot", "Confidence\nthat businesses are built on"] as const;
 
+/** Set to true to show the full-screen benefit carousel between sign-up and welcome. */
+export const EXPERIENCE_LOADING_SCREEN_ENABLED = false;
+
 type ExperienceLoadingScreenProps = {
   onComplete: () => void;
 };

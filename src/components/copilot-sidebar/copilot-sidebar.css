@@ -489,7 +489,8 @@
 
 .sage-copilot-company-profile__header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--global-space-comp-l);
   padding: var(--global-space-comp-l);
   border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
@@ -498,6 +499,11 @@
     var(--colorsUtilityYang100) 97%,
     var(--colorsActionMajor150)
   );
+}
+
+.sage-copilot-company-profile__header-aside {
+  flex-shrink: 0;
+  margin-inline-start: auto;
 }
 
 .sage-copilot-company-profile__identity {

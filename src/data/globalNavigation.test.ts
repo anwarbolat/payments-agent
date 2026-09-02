@@ -10,7 +10,7 @@ import { getPageTitle } from "../utils/pageTitle";
 
 describe("global navigation vision data", () => {
   it("keeps AI Accounting Navigation as the default", () => {
-    expect(DEFAULT_NAVIGATION_MODE).toBe("ai-accounting");
+    expect(DEFAULT_NAVIGATION_MODE).toBe("global-v2");
   });
 
   it("uses the requested business-owner app set", () => {
@@ -43,7 +43,12 @@ describe("global navigation vision data", () => {
       "Banking",
       "Taxes",
     ]);
-    expect(labelledGroups.every((group) => group.items.length === 2)).toBe(true);
+    expect(labelledGroups.find((group) => group.id === "banking")?.items.map((item) => item.label)).toEqual([
+      "Transactions",
+    ]);
+    expect(
+      labelledGroups.filter((group) => group.id !== "banking").every((group) => group.items.length === 2),
+    ).toBe(true);
   });
 
   it("gives Global Navigation V2 a Home-led rail and grouped area panels", () => {
@@ -54,6 +59,7 @@ describe("global navigation vision data", () => {
       "HR",
     ]);
     expect(GLOBAL_NAVIGATION_V2_PANELS.home[0]?.items.map((item) => item.label)).toEqual([
+      "Setup guide",
       "Business feed",
       "Agents",
       "Goals",
@@ -68,7 +74,7 @@ describe("global navigation vision data", () => {
 
   it("resolves titles for the new settings and banking vision routes", () => {
     expect(getPageTitle("/settings/navigation")).toBe("Navigation");
-    expect(getPageTitle("/settings/connectors")).toBe("Connectors");
+    expect(getPageTitle("/connectors")).toBe("Connectors");
     expect(getPageTitle("/settings/invoicing")).toBe("Invoicing");
     expect(getPageTitle("/bank-accounts")).toBe("Bank accounts");
     expect(getPageTitle("/transactions")).toBe("Transactions");

@@ -20,7 +20,6 @@ import {
   IconNavigation,
   IconPercentage,
   IconPigMoney,
-  IconPlug,
   IconReceipt,
   IconReceiptTax,
   IconRobot,
@@ -77,7 +76,7 @@ export const PRODUCT_SHELL_SAGE_LOGO_SRC = "/sage-icon.png";
 
 export const PRODUCT_SHELL_SETUP = {
   label: "Setup guide",
-  nextStep: "Next: Connect your bank",
+  nextStep: "Next: Send first invoice",
   /** 0–100 */
   progress: 72,
 } as const;
@@ -308,12 +307,6 @@ export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
         path: "/settings/copilot-data",
         icon: IconDatabase,
       },
-      {
-        id: "connectors",
-        label: "Connectors",
-        path: "/settings/connectors",
-        icon: IconPlug,
-      },
     ],
   },
   {
@@ -422,8 +415,8 @@ export const PRODUCT_SHELL_ROUTES = {
   /** Account & settings drill-down (from the org menu). */
   settings: "/settings",
   accountSettings: "/settings",
-  /** Copilot connectors catalogue (legacy `/connectors` redirects here). */
-  connectors: "/settings/connectors",
+  /** Copilot connectors catalogue — Home nav in Global Navigation V2. */
+  connectors: "/connectors",
   /** Banking settings (legacy `/settings/connections` redirects here). */
   connections: "/settings/bank-accounts",
   /** @deprecated Use settings. */

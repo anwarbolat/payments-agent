@@ -235,6 +235,10 @@
   background: var(--product-shell-surface);
 }
 
+.product-shell__panel:has(.welcome-getting-started-page) {
+  background: var(--colorsUtilityMajor010, #fafbfb);
+}
+
 .product-shell__panel > * {
   flex: 1;
   min-height: 0;
@@ -1911,3 +1915,4 @@
     pointer-events: none;
   }
 }
+

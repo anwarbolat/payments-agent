@@ -2,26 +2,22 @@ import { useState } from "react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Typography from "carbon-react/lib/components/typography";
 import { CopilotChatComposer } from "../../components/copilot-sidebar/CopilotChatComposer";
+import { COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX } from "../../components/copilot-sidebar/constants";
 import { PRODUCT_SHELL_ORG } from "../../data/productShellNav";
-import {
-  buildWelcomeOnboardingMessage,
-  type WelcomeIntentPrompt,
-} from "../../data/welcomeOnboardingData";
+import type { WelcomeIntentPrompt } from "../../data/welcomeOnboardingData";
+import type { WelcomeFormDraft } from "./WelcomeWizardContext";
 import WelcomeIntentPrompts from "./WelcomeIntentPrompts";
 
-type WelcomeFormDraft = {
-  selectedIntentIds: string[];
-  description: string;
-};
-
 type WelcomeDescriptionFormProps = {
-  onComplete: (message: string, draft: WelcomeFormDraft) => void;
+  onComplete: (draft: WelcomeFormDraft) => void;
+  onBack?: () => void;
   initialSelectedIntentIds?: string[];
   initialDescription?: string;
 };
 
 export default function WelcomeDescriptionForm({
   onComplete,
+  onBack,
   initialSelectedIntentIds = [],
   initialDescription = "",
 }: WelcomeDescriptionFormProps) {
@@ -43,8 +39,7 @@ export default function WelcomeDescriptionForm({
 
   const submitDescription = () => {
     if (selectedIntentIds.length === 0) return;
-    const draft = { selectedIntentIds, description };
-    onComplete(buildWelcomeOnboardingMessage(description, selectedIntentIds), draft);
+    onComplete({ selectedIntentIds, description });
   };
 
   const composerPills = attachedFile
@@ -89,7 +84,7 @@ export default function WelcomeDescriptionForm({
             as="p"
             mb={0}
           >
-            For example, tell us about your team, how customers pay, or how you handle VAT.
+            The more you share, the better we can tailor Sage. Tell us about your team, how customers pay, VAT, and so on.
           </Typography>
         </div>
         <div className="welcome-composer-shell">
@@ -102,6 +97,7 @@ export default function WelcomeDescriptionForm({
             textareaId="welcome-business-description"
             ariaLabelledBy="welcome-details-label"
             defaultMultilineLayout
+            textareaMinHeightPx={COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX + 24}
             multilineActionsPlacement="inline"
             placeholder=""
             showFileUpload
@@ -117,6 +113,17 @@ export default function WelcomeDescriptionForm({
       </section>
 
       <div className="welcome-onboarding-form__actions">
+        {onBack ? (
+          <ButtonNext
+            variant="default"
+            variantType="subtle"
+            size="medium"
+            type="button"
+            onClick={onBack}
+          >
+            Back
+          </ButtonNext>
+        ) : null}
         <ButtonNext
           variantType="primary"
           size="medium"

@@ -40,6 +40,10 @@ import {
   useCopilotChat,
   type CopilotWorkflowStepResolvedEvent,
 } from "../copilot-sidebar/useCopilotChat";
+import {
+  hasWelcomeInvoiceStyleFlow,
+  WELCOME_ONBOARDING_RESPONSE_PRESET,
+} from "../copilot-sidebar/welcomeOnboardingChat";
 import { useBankTransactions } from "../../context/BankTransactionsContext";
 
 type PendingAgentHubTask = {
@@ -364,6 +368,9 @@ export function AskSageCopilotProvider({
           intro: "",
           starterQuestion,
           seededState,
+          ...(hasWelcomeInvoiceStyleFlow(seededState.messages)
+            ? { responsePreset: WELCOME_ONBOARDING_RESPONSE_PRESET }
+            : {}),
         });
         return;
       }

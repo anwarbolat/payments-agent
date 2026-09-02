@@ -7,6 +7,7 @@ import {
 } from "carbon-react/lib/components/vertical-menu";
 import GlobalNav from "./components/GlobalNav";
 import ProductShellLayout from "./components/product-shell/ProductShellLayout";
+import { WelcomeWizardProvider } from "./pages/welcome/WelcomeWizardContext";
 import RouteErrorBoundary from "./components/RouteErrorBoundary";
 import RouteFallback from "./components/RouteFallback";
 import { SidebarContext } from "./context/SidebarContext";
@@ -68,7 +69,12 @@ const NavigationSettingsPage = lazy(() => import("./pages/settings/NavigationSet
 const InvoicingSettingsPage = lazy(() => import("./pages/settings/InvoicingSettingsPage"));
 const ConnectorsPage = lazy(() => import("./pages/connectors/ConnectorsPage"));
 const GetStartedPage = lazy(() => import("./pages/get-started/GetStartedPage"));
-const WelcomePage = lazy(() => import("./pages/welcome/WelcomePage"));
+const WelcomeWizardRoutes = lazy(() => import("./pages/welcome/WelcomeWizardRoutes"));
+const WelcomeWizardProviderLayout = lazy(
+  () => import("./pages/welcome/WelcomeWizardProviderLayout"),
+);
+const WelcomeCompanyPage = lazy(() => import("./pages/welcome/WelcomeCompanyPage"));
+const WelcomeSetupPage = lazy(() => import("./pages/welcome/WelcomeSetupPage"));
 
 export const ROUTES = {
   home: PRODUCT_SHELL_ROUTES.home,
@@ -192,29 +198,66 @@ export default function App() {
         </Routes>
       ) : !isPlayground ? (
         <Routes>
-          <Route element={<ProductShellLayout />}>
+          <Route
+            element={
+              <WelcomeWizardProvider>
+                <ProductShellLayout />
+              </WelcomeWizardProvider>
+            }
+          >
             <Route index element={<BusinessFeed />} />
             <Route
-              path="welcome"
               element={
                 <LazyPage>
-                  <WelcomePage />
+                  <WelcomeWizardProviderLayout />
                 </LazyPage>
               }
-            />
+            >
+              <Route
+                path="welcome"
+                element={
+                  <LazyPage>
+                    <WelcomeWizardRoutes />
+                  </LazyPage>
+                }
+              >
+                <Route
+                  index
+                  element={
+                    <LazyPage>
+                      <WelcomeCompanyPage />
+                    </LazyPage>
+                  }
+                />
+                <Route
+                  path="setup"
+                  element={
+                    <LazyPage>
+                      <WelcomeSetupPage />
+                    </LazyPage>
+                  }
+                />
+                <Route
+                  path="getting-started"
+                  element={<Navigate to={PRODUCT_SHELL_ROUTES.setupGuide} replace />}
+                />
+              </Route>
+              <Route
+                path="setup-guide"
+                element={
+                  <LazyPage>
+                    <RouteErrorBoundary>
+                      <SetupGuidePage />
+                    </RouteErrorBoundary>
+                  </LazyPage>
+                }
+              />
+            </Route>
             <Route
               path="home"
               element={
                 <LazyPage>
                   <HomePage />
-                </LazyPage>
-              }
-            />
-            <Route
-              path="setup-guide"
-              element={
-                <LazyPage>
-                  <SetupGuidePage />
                 </LazyPage>
               }
             />
@@ -237,7 +280,13 @@ export default function App() {
             />
             <Route
               path="connectors"
-              element={<Navigate to={PRODUCT_SHELL_ROUTES.connectors} replace />}
+              element={
+                <LazyPage>
+                  <RouteErrorBoundary>
+                    <ConnectorsPage />
+                  </RouteErrorBoundary>
+                </LazyPage>
+              }
             />
             <Route
               path="insights"
@@ -295,11 +344,7 @@ export default function App() {
               />
               <Route
                 path="connectors"
-                element={
-                  <LazyPage>
-                    <ConnectorsPage />
-                  </LazyPage>
-                }
+                element={<Navigate to={PRODUCT_SHELL_ROUTES.connectors} replace />}
               />
               <Route
                 path="connected-apps"

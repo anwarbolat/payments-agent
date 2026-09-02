@@ -1,6 +1,6 @@
 /* Global Navigation V2 — two-pane Sage rail + area panel from ai-accounting-nav. */
 
-.product-shell--global-navigation-v2:not(.product-shell--settings) {
+.product-shell--global-navigation-v2 {
   --global-nav-rail-width: var(--spacing800);
   --global-nav-panel-width: calc(var(--spacing800) * 2 + var(--spacing600));
   --global-nav-identity-used: 0px;
@@ -135,6 +135,11 @@
   padding: 0 0 0 var(--spacing150);
   position: relative;
   z-index: 1;
+}
+
+.global-navigation-v2__setup {
+  flex-shrink: 0;
+  padding: var(--spacing100) var(--spacing100) 0;
 }
 
 .global-navigation-v2__business-wrap {
@@ -305,7 +310,7 @@
 }
 
 @media (max-width: 900px) {
-  .product-shell--global-navigation-v2:not(.product-shell--settings) {
+  .product-shell--global-navigation-v2 {
     --product-shell-sidebar-width: min(
       calc(var(--global-nav-rail-width) + var(--global-nav-panel-width)),
       92vw

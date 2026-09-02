@@ -42,6 +42,7 @@ export function CopilotChatComposer({
   defaultMultilineLayout = false,
   multilineActionsPlacement = "footer",
   composerSize = "default",
+  textareaMinHeightPx: textareaMinHeightPxOverride,
   placeholder = "Ask Copilot a question",
   showFileUpload = false,
   fileUploadPlacement = "start",
@@ -66,9 +67,11 @@ export function CopilotChatComposer({
   const defaultTextareaLines = isLarge
     ? AGENT_HUB_COMPOSER_TEXTAREA_LINES
     : DEFAULT_COMPOSER_TEXTAREA_LINES;
-  const textareaMinHeightPx = isLarge
-    ? AGENT_HUB_COMPOSER_TEXTAREA_MIN_HEIGHT_PX
-    : COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX;
+  const textareaMinHeightPx =
+    textareaMinHeightPxOverride ??
+    (isLarge
+      ? AGENT_HUB_COMPOSER_TEXTAREA_MIN_HEIGHT_PX
+      : COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX);
   const multilineSectionMaxPx = isLarge
     ? AGENT_HUB_COMPOSER_MULTILINE_SECTION_MAX_PX
     : COMPOSER_MULTILINE_SECTION_MAX_PX;
@@ -103,13 +106,14 @@ export function CopilotChatComposer({
     const pt = parseFloat(cs.paddingTop) || 0;
     const pb = parseFloat(cs.paddingBottom) || 0;
     const twoLinePx = pt + pb + lineHeight * defaultTextareaLines;
+    const multilineBaselinePx = textareaMinHeightPxOverride ?? twoLinePx;
     const maxScrollPx = pt + pb + lineHeight * MAX_TEXTAREA_LINES;
 
     setIsMultilineLayout(usesMultilineLayout);
 
     if (question.length === 0) {
       el.style.height = usesMultilineLayout
-        ? `${twoLinePx}px`
+        ? `${multilineBaselinePx}px`
         : `${lineHeight}px`;
       return;
     }
@@ -117,15 +121,16 @@ export function CopilotChatComposer({
     el.style.height = "auto";
     const scrollHeight = el.scrollHeight;
     const exceedsTwoLines = scrollHeight > twoLinePx + 1;
+    const exceedsMultilineBaseline = scrollHeight > multilineBaselinePx + 1;
 
     if (usesMultilineLayout) {
-      if (!exceedsTwoLines) {
-        el.style.height = `${twoLinePx}px`;
+      if (!exceedsMultilineBaseline) {
+        el.style.height = `${multilineBaselinePx}px`;
         return;
       }
       const sectionMax = multilineSectionMaxPx - 12;
       const next = Math.min(
-        Math.max(scrollHeight, twoLinePx),
+        Math.max(scrollHeight, multilineBaselinePx),
         Math.min(maxScrollPx, sectionMax)
       );
       el.style.height = `${next}px`;
@@ -151,6 +156,7 @@ export function CopilotChatComposer({
     usesMultilineLayout,
     defaultTextareaLines,
     multilineSectionMaxPx,
+    textareaMinHeightPxOverride,
     composerPills.length,
   ]);
 

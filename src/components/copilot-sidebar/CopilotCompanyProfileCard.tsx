@@ -1,13 +1,19 @@
 import Box from "carbon-react/lib/components/box";
 import Typography from "carbon-react/lib/components/typography";
-import type { CompaniesHouseCompanyProfile } from "../../data/companiesHouseData";
+import type {
+  CompaniesHouseCompanyProfile,
+  CompanyVerificationSource,
+} from "../../data/companiesHouseData";
+import { CopilotMessageSources } from "./CopilotMessageSources";
 
 type CopilotCompanyProfileCardProps = {
   profile: CompaniesHouseCompanyProfile;
+  messageSources?: CompanyVerificationSource[];
 };
 
 export function CopilotCompanyProfileCard({
   profile,
+  messageSources,
 }: CopilotCompanyProfileCardProps) {
   return (
     <Box
@@ -27,6 +33,11 @@ export function CopilotCompanyProfileCard({
             {profile.name}
           </Typography>
         </Box>
+        {messageSources?.length ? (
+          <Box className="sage-copilot-company-profile__header-aside">
+            <CopilotMessageSources sources={messageSources} />
+          </Box>
+        ) : null}
       </Box>
 
       <dl className="sage-copilot-company-profile__details">

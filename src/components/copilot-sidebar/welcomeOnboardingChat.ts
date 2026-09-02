@@ -15,6 +15,14 @@ import type { CopilotMessage } from "./types";
 export const WELCOME_ONBOARDING_RESPONSE_PRESET =
   "welcome-company-confirmation" as const;
 
+export function hasWelcomeInvoiceStyleFlow(messages: CopilotMessage[]): boolean {
+  return messages.some(
+    (message) =>
+      message.workflowStepId === "onboarding-invoice-template" ||
+      message.workflowStepId === "onboarding-invoice-colour-pick",
+  );
+}
+
 export function buildWelcomeCompanyConfirmationMessage(): CopilotMessage {
   return {
     role: "assistant",
@@ -211,11 +219,7 @@ export function buildWelcomeOnboardingFollowUp(
   userMessage: string,
   messages: CopilotMessage[],
 ): CopilotMessage | null {
-  const hasInvoiceStyleFlow = messages.some(
-    (message) =>
-      message.workflowStepId === "onboarding-invoice-template" ||
-      message.workflowStepId === "onboarding-invoice-colour-pick",
-  );
+  const hasInvoiceStyleFlow = hasWelcomeInvoiceStyleFlow(messages);
   if (hasInvoiceStyleFlow) {
     return buildWelcomeInvoiceStyleDecisionReply(userMessage);
   }

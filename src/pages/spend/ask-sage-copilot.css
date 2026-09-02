@@ -523,6 +523,30 @@
   -webkit-overflow-scrolling: touch;
 }
 
+/* Invoice template — fill the canvas body; horizontal inset matches the header row */
+.ask-sage .sage-copilot-invoice-template-canvas .sage-copilot-invoice-canvas__body.invoice-template-canvas {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-inline: var(--invoice-canvas-pad-x);
+  padding-top: var(--global-space-layout-xs, 24px);
+  padding-bottom: var(--invoice-canvas-pad-x);
+  box-sizing: border-box;
+}
+
+.ask-sage .sage-copilot-invoice-template-canvas .invoice-template-preview {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+  margin: 0;
+}
+
+.ask-sage .sage-copilot-invoice-template-canvas .invoice-template-preview__footer {
+  margin-top: auto;
+}
+
 /* Flat canvas — left divider only, no boxed panel chrome */
 .ask-sage .sage-copilot-invoice-canvas__panel,
 .ask-sage .sage-copilot-invoice-canvas__panel[data-mobile="false"][data-fullscreen="false"][data-chat-position="left"],

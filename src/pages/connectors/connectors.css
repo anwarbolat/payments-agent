@@ -156,8 +156,7 @@
   box-shadow: 0 var(--spacing050) var(--spacing300) color-mix(in srgb, var(--colorsUtilityYin100) 8%, transparent);
 }
 
-.connectors-network__node span,
-.connectors-network__hub span {
+.connectors-network__node span {
   position: absolute;
   inset-block-start: calc(100% + var(--spacing075));
   width: max-content;
@@ -194,19 +193,20 @@
 .connectors-network__hub {
   grid-area: hub;
   overflow: hidden;
-  width: calc(var(--spacing800) + var(--spacing300));
-  height: calc(var(--spacing800) + var(--spacing300));
+  width: calc(var(--spacing800) + var(--spacing200));
+  height: calc(var(--spacing800) + var(--spacing200));
   border-color: color-mix(in srgb, var(--colorsActionMajor500) 42%, var(--colorsUtilityMajor100));
   border-radius: var(--global-radius-container-circle, 50%);
+  background: var(--colorsUtilityYin100, #000000);
   box-shadow: 0 var(--spacing100) var(--spacing500) color-mix(in srgb, var(--colorsActionMajor500) 18%, transparent);
 }
 
 .connectors-network__hub img {
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: inherit;
+  width: 68%;
+  height: 68%;
+  object-fit: contain;
+  object-position: center;
 }
 
 .connector-catalogue {
@@ -253,10 +253,11 @@
 }
 
 .connector-catalogue-card__logo {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: var(--global-size-l, var(--spacing600));
   height: var(--global-size-l, var(--spacing600));
-  object-fit: contain;
 }
 
 .connector-catalogue-card__copy {
@@ -325,8 +326,13 @@
   }
 
   .connectors-network__hub {
-    width: var(--spacing800);
-    height: var(--spacing800);
+    width: var(--spacing700);
+    height: var(--spacing700);
+  }
+
+  .connectors-network__hub img {
+    width: 64%;
+    height: 64%;
   }
 
   .connector-catalogue__grid {

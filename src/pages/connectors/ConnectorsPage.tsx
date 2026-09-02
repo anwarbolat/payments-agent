@@ -154,8 +154,7 @@ export default function ConnectorsPage() {
           <ConnectorNode ref={notionRef} icon={IconBrandNotion} label="Notion" position="middle-left" />
 
           <div ref={sageRef} className="connectors-network__hub" aria-label="Sage" role="img">
-            <img src="/sage-icon.png" alt="" />
-            <span>Sage</span>
+            <img src="/sage-logo-brilliant-green.png" alt="" />
           </div>
 
           <ConnectorNode ref={automationRef} icon={IconBolt} label="Automation" position="middle-right" />

@@ -13,6 +13,7 @@ import {
   buildWelcomeCompanyDecisionReply,
   buildWelcomeInvoiceTemplateMessage,
   buildWelcomeOnboardingFollowUp,
+  hasWelcomeInvoiceStyleFlow,
 } from "./welcomeOnboardingChat";
 
 describe("welcome onboarding chat", () => {
@@ -146,6 +147,16 @@ describe("welcome onboarding chat", () => {
 
     expect(message?.workflowStepId).toBe("onboarding-invoice-colour-pick");
     expect(message?.content).toContain("pick a colour");
+  });
+
+  it("opens the colour picker from the setup guide invoice seed without company confirmation", () => {
+    const prior = [buildWelcomeInvoiceTemplateMessage()];
+
+    expect(hasWelcomeInvoiceStyleFlow(prior)).toBe(true);
+    expect(
+      buildWelcomeOnboardingFollowUp("Pick a different colour", prior)
+        ?.workflowStepId,
+    ).toBe("onboarding-invoice-colour-pick");
   });
 
   it("replies when See transactions is chosen after bank import", () => {

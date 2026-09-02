@@ -14,6 +14,7 @@ import { PRODUCT_SHELL_SAGE_LOGO_SRC } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import GlobalNavigationV2Identity from "./GlobalNavigationV2Identity";
+import ProductShellSetupGuideLink from "./ProductShellSetupGuideLink";
 import ShellIcon from "./ShellIcon";
 
 type GlobalNavigationV2SidebarProps = {
@@ -52,28 +53,30 @@ function GlobalNavigationV2PanelList({
                 ? { "aria-labelledby": headingId }
                 : { "aria-label": ariaLabel })}
             >
-              {group.items.map((item) => (
-                <li key={item.id}>
-                  <NavLink
-                    to={item.path}
-                    end={item.end}
-                    aria-label={item.label}
-                    className={() =>
-                      `product-shell-sidebar__item global-navigation-v2__item${
-                        itemMatchesPath(pathname, item)
-                          ? " product-shell-sidebar__item--active"
-                          : ""
-                      }`
-                    }
-                    onClick={item.id === "business-feed" ? onOpenHome : undefined}
-                  >
-                    <span className="product-shell-sidebar__item-icon" aria-hidden>
-                      <ShellIcon icon={item.icon} size={17} />
-                    </span>
-                    <span className="product-shell-sidebar__item-label">{item.label}</span>
-                  </NavLink>
-                </li>
-              ))}
+              {group.items
+                .filter((item) => item.presentation !== "card")
+                .map((item) => (
+                  <li key={item.id}>
+                    <NavLink
+                      to={item.path}
+                      end={item.end}
+                      aria-label={item.label}
+                      className={() =>
+                        `product-shell-sidebar__item global-navigation-v2__item${
+                          itemMatchesPath(pathname, item)
+                            ? " product-shell-sidebar__item--active"
+                            : ""
+                        }`
+                      }
+                      onClick={item.id === "business-feed" ? onOpenHome : undefined}
+                    >
+                      <span className="product-shell-sidebar__item-icon" aria-hidden>
+                        <ShellIcon icon={item.icon} size={17} />
+                      </span>
+                      <span className="product-shell-sidebar__item-label">{item.label}</span>
+                    </NavLink>
+                  </li>
+                ))}
             </ul>
           </div>
         );
@@ -201,6 +204,12 @@ export default function GlobalNavigationV2Sidebar({
         <div className="global-navigation-v2__identity">
           <GlobalNavigationV2Identity disabled={inert} />
         </div>
+
+        {activeApp?.id === "home" && panelGroups ? (
+          <div className="global-navigation-v2__setup">
+            <ProductShellSetupGuideLink />
+          </div>
+        ) : null}
 
         {activeApp?.placeholderMessage || !panelGroups ? (
           <div key={activeApp?.id} className="global-navigation-v2__empty">

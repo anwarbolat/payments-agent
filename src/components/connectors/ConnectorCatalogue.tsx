@@ -4,6 +4,7 @@ import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import { Tile } from "carbon-react/lib/components/tile";
 import Typography from "carbon-react/lib/components/typography";
+import ShellIcon from "../product-shell/ShellIcon";
 import {
   CONNECTOR_CATALOGUE_ITEMS,
   CONNECTOR_CATALOGUE_TOTAL,
@@ -47,14 +48,13 @@ function ConnectorCatalogueCard({
           gap={2}
           minWidth={0}
         >
-          <img
-            className="connector-catalogue-card__logo"
-            src={connector.logoSrc}
-            alt=""
-            width="40"
-            height="40"
-            loading="lazy"
-          />
+          <span className="connector-catalogue-card__logo" aria-hidden>
+            <ShellIcon
+              icon={connector.icon}
+              size={28}
+              color={connector.brandColor}
+            />
+          </span>
           <Box
             className="connector-catalogue-card__copy"
             display="flex"
