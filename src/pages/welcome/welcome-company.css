@@ -40,11 +40,9 @@
   flex-direction: column;
   overflow: hidden;
   margin-block-end: var(--global-space-layout-s, var(--spacing400));
-  border: var(--borderWidth100) solid var(--colorsUtilityMajor150);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   border-radius: var(--borderRadius200);
   background: var(--colorsUtilityYang100);
-  box-shadow: 0 var(--spacing025) var(--spacing150)
-    color-mix(in srgb, var(--colorsUtilityYin100) 5%, transparent);
 }
 
 .welcome-company__profile-panel .sage-copilot-company-profile {
@@ -57,20 +55,10 @@
 
 .welcome-company__profile-panel .sage-copilot-company-profile__header {
   position: relative;
-  padding: var(--spacing250) var(--spacing300);
+  padding: var(--spacing250) var(--spacing300) var(--spacing050);
   border-bottom: none;
   border-start-start-radius: var(--borderRadius200);
   border-start-end-radius: var(--borderRadius200);
-}
-
-.welcome-company__profile-panel .sage-copilot-company-profile__header::after {
-  content: "";
-  position: absolute;
-  right: var(--spacing300);
-  bottom: 0;
-  left: var(--spacing300);
-  height: var(--borderWidth100);
-  background: var(--colorsUtilityMajor100);
 }
 
 .welcome-company__profile-panel .sage-copilot-company-profile__header-aside {
@@ -141,20 +129,25 @@
 
 .welcome-company__loading {
   display: flex;
+  width: 100%;
+  min-height: calc(var(--spacing800) * 8 + var(--spacing500) + var(--spacing300));
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  padding: var(--spacing400);
+  gap: var(--spacing200);
+  text-align: center;
+}
+
+.welcome-company__loading-label[data-component="typography"] {
   color: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes100);
+  line-height: var(--lineHeights400);
 }
 
 @media (max-width: 700px) {
   .welcome-company__profile-panel .sage-copilot-company-profile__header,
   .welcome-company__profile-panel .sage-copilot-company-profile__details {
     padding-inline: var(--spacing200);
-  }
-
-  .welcome-company__profile-panel .sage-copilot-company-profile__header::after {
-    right: var(--spacing200);
-    left: var(--spacing200);
   }
 
   .welcome-company__profile-panel .sage-copilot-company-profile__header {

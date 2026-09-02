@@ -70,7 +70,7 @@
 .onboarding-shell__column {
   width: 100%;
   max-width: var(--onboarding-shell-column-max-width);
-  margin-top: var(--spacing1000);
+  margin-top: var(--spacing700);
 }
 
 .welcome-page--wizard,

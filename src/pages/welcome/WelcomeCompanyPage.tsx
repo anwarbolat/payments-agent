@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
+import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import Textbox from "carbon-react/lib/components/textbox";
 import Typography from "carbon-react/lib/components/typography";
 import { CopilotCompanyProfileCard } from "../../components/copilot-sidebar/CopilotCompanyProfileCard";
@@ -108,8 +109,9 @@ export default function WelcomeCompanyPage() {
         ) : null}
 
         {phase === "loading" ? (
-          <div className="welcome-company__loading" aria-live="polite">
-            <Typography variant="small" as="p" mb={0}>
+          <div className="welcome-company__loading" aria-live="polite" aria-busy="true">
+            <LoaderSpinner size="medium" showSpinnerLabel={false} />
+            <Typography className="welcome-company__loading-label" variant="small" as="p" mb={0}>
               Searching Companies House…
             </Typography>
           </div>
@@ -138,7 +140,7 @@ export default function WelcomeCompanyPage() {
                 as="p"
                 mb={0}
               >
-                We&apos;ll use these details on your documents and to personalise your setup. You can change them later.
+                You can always change these details later
               </Typography>
             </div>
 

@@ -78,7 +78,7 @@ export const PRODUCT_SHELL_SETUP = {
   label: "Setup guide",
   nextStep: "Next: Send first invoice",
   /** 0–100 */
-  progress: 72,
+  progress: 10,
 } as const;
 
 export const PRODUCT_SHELL_USER = {

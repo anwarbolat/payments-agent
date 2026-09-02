@@ -13,6 +13,10 @@
   padding: var(--spacing500) var(--spacing300);
 }
 
+.welcome-page--wizard .onboarding-shell__panel {
+  background: color-mix(in srgb, var(--colorsUtilityYang100) 20%, transparent);
+}
+
 .welcome-page__layout {
   display: grid;
   flex: 1;

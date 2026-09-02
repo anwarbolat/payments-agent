@@ -2,6 +2,7 @@
 import {
   IconArrowsLeftRight,
   IconBook2,
+  IconBuilding,
   IconCash,
   IconCashBanknote,
   IconFileInvoice,
@@ -53,9 +54,21 @@ export const WELCOME_INTENT_PROMPTS: WelcomeIntentPrompt[] = [
   },
   {
     id: "vat",
-    label: "Prepare for VAT",
-    prompt: "I’d like help preparing for VAT and staying compliant.",
+    label: "Submit VAT",
+    prompt: "I’d like help submitting VAT returns and staying compliant.",
     icon: IconReceiptTax,
+  },
+  {
+    id: "mtd",
+    label: "Submit MTD for Income Tax",
+    prompt: "I’d like help submitting MTD for Income Tax and staying compliant.",
+    icon: IconReceiptTax,
+  },
+  {
+    id: "cis",
+    label: "Construction Industry Scheme",
+    prompt: "I’d like help with the Construction Industry Scheme and CIS returns.",
+    icon: IconBuilding,
   },
   {
     id: "payroll",

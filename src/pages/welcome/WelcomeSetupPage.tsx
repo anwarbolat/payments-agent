@@ -20,7 +20,7 @@ export default function WelcomeSetupPage() {
   return (
     <WelcomeWizardLayout
       title={`${firstName}, let's personalise Sage for you`}
-      subtitle="Choose what matters most and share a little context. We'll tailor Copilot and your next steps around you."
+      subtitle="Choose what matters most and share a little context."
     >
       <WelcomeDescriptionForm
         initialSelectedIntentIds={draft.selectedIntentIds}

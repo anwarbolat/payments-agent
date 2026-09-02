@@ -9,7 +9,7 @@ describe("buildWelcomeOnboardingMessage", () => {
         ["vat", "get-paid", "cash-flow"],
       ),
     ).toBe(
-      "I'd like help getting paid faster, staying on top of cash flow, and preparing for VAT and staying compliant.\n\nWe are a five-person bakery.",
+      "I'd like help getting paid faster, staying on top of cash flow, and submitting VAT returns and staying compliant.\n\nWe are a five-person bakery.",
     );
   });
 
@@ -21,7 +21,7 @@ describe("buildWelcomeOnboardingMessage", () => {
 
   it("formats two selected intents without an Oxford comma", () => {
     expect(buildWelcomeOnboardingMessage("A small bakery.", ["cash-flow", "vat"])).toBe(
-      "I'd like help staying on top of cash flow and preparing for VAT and staying compliant.\n\nA small bakery.",
+      "I'd like help staying on top of cash flow and submitting VAT returns and staying compliant.\n\nA small bakery.",
     );
   });
 });
