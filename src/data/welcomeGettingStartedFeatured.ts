@@ -3,7 +3,7 @@ export const WELCOME_GETTING_STARTED_FEATURED = {
   eyebrow: "Start here",
   title: "Send your first invoice and get paid",
   description: "Three steps to bill customers, take payments, and stay on top of what you are owed.",
-  ctaLabel: "Get started with Copilot",
+  ctaLabel: "Continue",
   leadTaskId: "create-invoice",
   steps: [
     {

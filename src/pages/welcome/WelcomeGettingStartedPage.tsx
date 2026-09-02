@@ -110,7 +110,7 @@ export default function WelcomeGettingStartedPage() {
           </Typography>
           <Typography variant="p" as="p" m={0}>
             Based on what you shared, these tasks are ordered for your business. Pick
-            one to work through it with Copilot.
+            one to work through it.
           </Typography>
         </header>
 

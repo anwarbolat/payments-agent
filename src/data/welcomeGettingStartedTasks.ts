@@ -110,13 +110,13 @@ export const WELCOME_GETTING_STARTED_TASKS: WelcomeGettingStartedTask[] = [
   },
   {
     id: "add-transactions",
-    title: "Add transactions",
-    description: "Start with sales or expenses you already have.",
+    title: "Apply for a business account",
+    description: "Pay suppliers and get paid without leaving Sage.",
     intentIds: ["bookkeeping"],
     groupId: "banking",
     icon: IconUpload,
     illustrationSrc: ILLUSTRATIONS.transactions,
-    workflowPrompt: "Help me add my first sales or expense transactions to Sage.",
+    workflowPrompt: "Help me apply for a Sage Business Account.",
   },
   {
     id: "explore-reporting",
@@ -184,7 +184,7 @@ export const WELCOME_GETTING_STARTED_TASKS: WelcomeGettingStartedTask[] = [
   },
   {
     id: "setup-mtd",
-    title: "Set up Making Tax Digital",
+    title: "Set up MTD for Income Tax",
     description: "Prepare digital records and HMRC submission.",
     intentIds: ["mtd"],
     groupId: "tax",
