@@ -193,7 +193,7 @@ export default function ActivityPage() {
                   </FlatTableRow>
                 </FlatTableHead>
                 <FlatTableBody>
-                  {rows.map((task, index) => (
+                  {rows.map((task) => (
                     <ActivityTableRow
                       key={task.id}
                       task={task}
