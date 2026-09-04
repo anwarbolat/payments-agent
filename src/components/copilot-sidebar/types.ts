@@ -8,6 +8,8 @@ export type CopilotChatScenario = {
   starterQuestion: string;
   /** PROTOTYPE: sends starterQuestion when the chat sidebar opens */
   autoSend?: boolean;
+  /** PROTOTYPE: selects a purpose-built response flow for an auto-sent prompt. */
+  responsePreset?: "welcome-company-confirmation";
   /** PROTOTYPE: opens chat with existing messages and canvas — skips empty state */
   seededState?: CopilotChatSeededState;
 };
@@ -24,6 +26,8 @@ export type CopilotWorkflowId =
   | "create-invoice-guided"
   | "create-invoice-canny-cakes"
   | "review-vat-return"
+  | "outstanding-vat-actions"
+  | "vat-scheme-comparison"
   | "morning-admin-workflow"
   | "bank-transactions-review"
   | "daily-health-brief"
@@ -123,7 +127,17 @@ export type InvoiceDocument = {
 import type { BankReviewCanvasData } from "../../data/bankReviewWorkflowData";
 import type { BusinessHealthDocument } from "../../data/businessHealthData";
 import type { VatReturnDocument } from "../../data/vatReturnData";
+import type {
+  OutstandingVatActionsDocument,
+  VatTreatmentOption,
+} from "../../data/outstandingVatActionsData";
+import type { VatSchemeComparisonDocument } from "../../data/vatSchemeData";
 import type { InvoiceEmailDraft } from "./invoiceEmailDraft";
+import type {
+  CompaniesHouseCompanyProfile,
+  CompanyVerificationSource,
+  SuggestedBusinessBankAccount,
+} from "../../data/companiesHouseData";
 
 /** Attribution for multi-person threads (e.g. Kyle / Priya on a VAT review) */
 export type CopilotMessageSpeaker = {
@@ -147,8 +161,16 @@ export type CopilotMessage = {
   totalRecords?: number;
   profitChartData?: ProfitChartSeries;
   invoiceDocument?: InvoiceDocument;
+  /** Personalised invoice template preview shown on the Copilot canvas (welcome onboarding). */
+  invoiceTemplatePreview?: boolean;
   /** UK VAT return (nine boxes) shown on the canvas */
   vatReturn?: VatReturnDocument;
+  /** VAT actions requiring a decision before the return can be submitted. */
+  outstandingVatActions?: OutstandingVatActionsDocument;
+  /** Copilot's suggested VAT treatment for an outstanding payment. */
+  suggestedVatTreatment?: VatTreatmentOption;
+  /** Comparison shown after the outstanding VAT actions are complete. */
+  schemeComparison?: VatSchemeComparisonDocument;
   /** Daily business dashboard shown on the canvas */
   businessHealth?: BusinessHealthDocument;
   /** Bank transaction under review — focus card, transaction table, invoice matching */
@@ -157,6 +179,12 @@ export type CopilotMessage = {
   workflowStepId?: string;
   /** Pre-built email draft for the email-invoice-draft step (e.g. payment reminders) */
   emailDraft?: InvoiceEmailDraft;
+  /** Read-only Companies House record shown inline in the conversation. */
+  companiesHouseProfile?: CompaniesHouseCompanyProfile;
+  /** Suggested business bank account to connect during onboarding. */
+  suggestedBankConnection?: SuggestedBusinessBankAccount;
+  /** External providers shown under an inline record (e.g. Companies House, Experian). */
+  messageSources?: CompanyVerificationSource[];
 };
 
 /** Optional payload when sending from inline chat actions (e.g. edited email draft) */
@@ -188,6 +216,8 @@ export type CopilotChatComposerProps = {
   setQuestion: (value: string) => void;
   onSend: () => void;
   isWaitingForResponse: boolean;
+  /** Shared visual configuration used by the homepage feed composer. */
+  variant?: "default" | "feed-v3";
   isCanvasLoading?: boolean;
   textareaId: string;
   ariaLabel?: string;
@@ -198,6 +228,8 @@ export type CopilotChatComposerProps = {
   multilineActionsPlacement?: "footer" | "inline";
   /** Agent Hub and other full-width contexts use a taller default field */
   composerSize?: "default" | "large";
+  /** Override empty multiline field height (px); defaults from composer size when omitted */
+  textareaMinHeightPx?: number;
   placeholder?: string;
   /** Shows an attachment picker in the composer action row. */
   showFileUpload?: boolean;
@@ -219,6 +251,10 @@ export type CopilotChatComposerProps = {
   composerPillsPlacement?: "drawer" | "inline" | "cards";
   /** Keep send as an enabled primary control when the field is empty (Enter still requires text). */
   sendAlwaysEnabled?: boolean;
+  /** Hide the chat-style send control when an enclosing form owns submission. */
+  showSendAction?: boolean;
+  /** Submit on unmodified Enter; disable for form-style multiline input. */
+  submitOnEnter?: boolean;
   /** Increment to focus the field and place the caret at the end (after the value has updated). */
   focusAtEndRequest?: number;
 };

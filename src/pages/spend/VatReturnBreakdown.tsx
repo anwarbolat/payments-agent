@@ -4,15 +4,25 @@ import {
 } from "carbon-react/lib/components/action-popover";
 import Typography from "carbon-react/lib/components/typography";
 import { IconDots } from "@tabler/icons-react";
+import type { VatReturnBox } from "../../data/vatReturnData";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import { VAT_RETURN_BOXES } from "./vatReturnPageData";
+import "./vat-return-breakdown.css";
 
-export default function VatReturnBreakdown() {
+type VatReturnBreakdownProps = {
+  boxes?: VatReturnBox[];
+  headingId?: string;
+};
+
+export default function VatReturnBreakdown({
+  boxes = VAT_RETURN_BOXES,
+  headingId = "vat-breakdown-title",
+}: VatReturnBreakdownProps) {
   return (
-    <section className="vat-breakdown" aria-labelledby="vat-breakdown-title">
+    <section className="vat-breakdown" aria-labelledby={headingId}>
       <header className="vat-breakdown__header">
         <Typography
-          id="vat-breakdown-title"
+          id={headingId}
           className="vat-breakdown__title"
           variant="h3"
           as="h2"
@@ -22,7 +32,7 @@ export default function VatReturnBreakdown() {
         </Typography>
       </header>
       <ol className="vat-breakdown__list">
-        {VAT_RETURN_BOXES.map((item) => (
+        {boxes.map((item) => (
           <li
             key={item.box}
             className={

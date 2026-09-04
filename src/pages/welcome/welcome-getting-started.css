@@ -1,0 +1,388 @@
+/* The shell hands the route a fixed-height frame, so the page is the scroll container. */
+.welcome-getting-started-page {
+  --welcome-plan-canvas: var(--colorsUtilityMajor010, #fafbfb);
+  --welcome-plan-ai-green: #13a038;
+  --welcome-plan-ai-teal: #00b4aa;
+
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 0;
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
+  color: var(--product-shell-ink);
+  background: var(--welcome-plan-canvas);
+}
+
+/* Reset generic shell page padding — layout matches Business feed (.agent-hub-page). */
+.welcome-getting-started-page.product-shell-page {
+  max-width: none;
+  padding: 0;
+}
+
+.welcome-plan {
+  display: flex;
+  width: 100%;
+  max-width: min(var(--product-shell-copilot-page-max-width), 100%);
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: var(--global-space-layout-m, var(--spacing500));
+  margin-inline: auto;
+  padding: var(--spacing800) var(--spacing500) var(--spacing800);
+}
+
+.welcome-plan > * {
+  flex-shrink: 0;
+}
+
+/* Header ------------------------------------------------------------------ */
+
+.welcome-plan__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-xs, var(--spacing050));
+}
+
+.welcome-plan__header h1[data-component="typography"],
+.welcome-plan__header p[data-component="typography"] {
+  text-wrap: nowrap;
+  overflow-wrap: normal;
+}
+
+.welcome-plan__header p {
+  color: var(--colorsUtilityYin065);
+}
+
+/* Featured panel ---------------------------------------------------------- */
+
+.welcome-plan__featured {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-layout-xs, var(--spacing300));
+  padding: var(--global-space-layout-m, var(--spacing500));
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--global-radius-container-xl, var(--borderRadius300));
+  background: var(--colorsUtilityYang100);
+  box-sizing: border-box;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.welcome-plan__featured > :not(.constellation-grid):not(.welcome-plan__featured-wash) {
+  position: relative;
+  z-index: 1;
+}
+
+.welcome-plan__featured-wash {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse at 12% -10%,
+      color-mix(in srgb, var(--welcome-plan-ai-green) 14%, transparent) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 100% 110%,
+      color-mix(in srgb, var(--welcome-plan-ai-teal) 9%, transparent) 0%,
+      transparent 50%
+    );
+  pointer-events: none;
+}
+
+.welcome-plan__featured-copy {
+  display: flex;
+  max-width: calc(var(--spacing800) * 8);
+  flex-direction: column;
+  gap: var(--global-space-comp-xs, var(--spacing050));
+}
+
+.welcome-plan__featured-eyebrow[data-component="typography"] {
+  color: var(--colorsActionMajor500);
+  font-weight: var(--fontWeights500);
+}
+
+.welcome-plan__featured-copy p:not(.welcome-plan__featured-eyebrow) {
+  color: var(--colorsUtilityYin065);
+}
+
+.welcome-plan__featured-steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--global-space-comp-l, var(--spacing200));
+  list-style: none;
+}
+
+.welcome-plan__featured-step {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--global-space-comp-m, var(--spacing150));
+}
+
+.welcome-plan__featured-step-illustration {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  flex-shrink: 0;
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--global-radius-container-m, var(--borderRadius200));
+  background: #fafbfa;
+}
+
+.welcome-plan__featured-step-illustration img {
+  position: absolute;
+  inset: var(--spacing075);
+  display: block;
+  width: calc(100% - (var(--spacing075) * 2));
+  height: calc(100% - (var(--spacing075) * 2));
+  object-fit: contain;
+  object-position: center;
+}
+
+.welcome-plan__featured-step-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing050);
+}
+
+.welcome-plan__featured-step-label[data-component="typography"] {
+  color: var(--colorsUtilityYin090);
+  font-weight: var(--fontWeights500);
+}
+
+.welcome-plan__featured-step-copy p[data-component="typography"] {
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes100);
+  line-height: var(--lineHeights400);
+}
+
+.welcome-plan__featured-action {
+  display: flex;
+  justify-content: flex-end;
+  padding-block-start: var(--spacing050);
+}
+
+.welcome-plan__featured-action [data-component="button"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing075);
+}
+
+/* Groups ------------------------------------------------------------------ */
+
+.welcome-plan__groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-layout-m, var(--spacing500));
+}
+
+.welcome-plan__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-l, var(--spacing200));
+}
+
+.welcome-plan__group-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-xxs, var(--spacing025));
+}
+
+.welcome-plan__group-grid {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--global-space-comp-m, var(--spacing150));
+  list-style: none;
+}
+
+.welcome-plan__group-grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+/* One task in a group: same column width as multi-item rows, not full bleed. */
+.welcome-plan__group-grid:has(> li:only-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.welcome-plan__group-grid:has(> li:only-child) > li:only-child {
+  width: auto;
+  max-width: 100%;
+}
+
+/* Cards ------------------------------------------------------------------- */
+
+.welcome-plan-card {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--global-radius-container-m, var(--borderRadius200));
+  background: var(--colorsUtilityYang100);
+  color: var(--colorsUtilityYin090);
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+  overflow: hidden;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.welcome-plan-card:hover {
+  border-color: var(--colorsUtilityMajor200);
+  box-shadow: 0 var(--spacing050) var(--spacing200)
+    color-mix(in srgb, var(--colorsUtilityYin100) 7%, transparent);
+  transform: translateY(calc(var(--spacing025) * -1));
+}
+
+.welcome-plan-card:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500),
+    0 0 0 var(--borderWidth600) var(--colorsUtilityYang100);
+}
+
+.welcome-plan-card__illustration {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  background: var(--welcome-plan-canvas, #fafafa);
+}
+
+.welcome-plan-card__illustration img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.welcome-plan-card:hover .welcome-plan-card__illustration img {
+  transform: scale(1.03);
+}
+
+.welcome-plan-card__copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--spacing025);
+}
+
+.welcome-plan-card__title[data-component="typography"] {
+  color: var(--colorsUtilityYin090);
+  text-wrap: balance;
+}
+
+.welcome-plan-card__description[data-component="typography"] {
+  color: var(--colorsUtilityYin065);
+}
+
+/* Compact card: thumbnail, copy, trailing arrow */
+
+.welcome-plan-card--compact {
+  align-items: center;
+  gap: var(--global-space-comp-m, var(--spacing150));
+  padding: var(--global-space-comp-m, var(--spacing150));
+  padding-inline-end: var(--global-space-comp-l, var(--spacing200));
+}
+
+.welcome-plan-card--compact .welcome-plan-card__illustration {
+  width: calc(var(--spacing800) + var(--spacing200));
+  aspect-ratio: 4 / 3;
+  height: auto;
+  border-radius: var(--global-radius-container-m, var(--borderRadius200));
+}
+
+.welcome-plan-card--compact .welcome-plan-card__copy {
+  flex: 1;
+}
+
+.welcome-plan-card__chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--colorsUtilityYin055);
+  transition:
+    color 160ms ease,
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.welcome-plan-card:hover .welcome-plan-card__chevron {
+  color: var(--colorsActionMajor500);
+  transform: translateX(var(--spacing025));
+}
+
+/* Responsive -------------------------------------------------------------- */
+
+@media (max-width: 960px) {
+  .welcome-plan__featured-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .welcome-plan {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 720px) {
+  .welcome-plan {
+    gap: var(--global-space-layout-s, var(--spacing400));
+    padding: var(--spacing500) var(--spacing300) var(--spacing500);
+  }
+
+  .welcome-plan__header h1[data-component="typography"],
+  .welcome-plan__header p[data-component="typography"] {
+    text-wrap: pretty;
+  }
+
+  .welcome-plan__featured {
+    padding: var(--global-space-layout-xs, var(--spacing300));
+  }
+
+  .welcome-plan__featured-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .welcome-plan__group-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-plan-card,
+  .welcome-plan-card__illustration img,
+  .welcome-plan-card__chevron {
+    transition: none;
+  }
+
+  .welcome-plan-card:hover {
+    transform: none;
+  }
+
+  .welcome-plan-card:hover .welcome-plan-card__illustration img,
+  .welcome-plan-card:hover .welcome-plan-card__chevron {
+    transform: none;
+  }
+}

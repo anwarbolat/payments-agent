@@ -2,6 +2,7 @@ import Typography from "carbon-react/lib/components/typography";
 import { Link } from "react-router-dom";
 import { IconArrowRight } from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
+import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import type { AgentHubTask, AgentHubTaskActor } from "../../data/agentHubData";
 import "./agent-hub.css";
 
@@ -30,7 +31,7 @@ export function AgentHubActivityPanel({
   tasks,
   maxItems = DEFAULT_MAX_ITEMS,
   onStartTask,
-  viewAllPath = "#",
+  viewAllPath = PRODUCT_SHELL_ROUTES.activity,
 }: AgentHubActivityPanelProps) {
   const visibleTasks = tasks.slice(0, maxItems);
 

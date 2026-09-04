@@ -1,21 +1,97 @@
-import { useState, useLayoutEffect, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useState, useLayoutEffect, useMemo, type CSSProperties, type ReactNode, type RefObject } from "react";
 import Box from "carbon-react/lib/components/box";
 import Portrait from "carbon-react/lib/components/portrait";
 import Typography from "carbon-react/lib/components/typography";
 import Link from "carbon-react/lib/components/link";
 import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/button/__next__";
+import { IconArrowBackUp } from "@tabler/icons-react";
+import ShellIcon from "../product-shell/ShellIcon";
 import sparkleIcon from "../../assets/sparkle-loading.png";
-import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_STEP_LABELS, DAILY_HEALTH_BRIEF_ACTION_MESSAGE_STEPS, REVIEW_PENDING_TRANSACTIONS_LABEL, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS } from "./constants";
+import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_STEP_LABELS, DAILY_HEALTH_BRIEF_ACTION_MESSAGE_STEPS, REVIEW_PENDING_TRANSACTIONS_LABEL, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS, OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS, PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS, REVERSE_CHARGE_VAT_ACTION_FOLLOW_UP_ACTIONS, ACCOUNTANT_REPLY_REVERSE_CHARGE_FOLLOW_UP_ACTIONS, LOG_AS_NEW_INCOME_VAT_ACTION_LABEL, VAT_SCHEME_COMPARISON_FOLLOW_UP_ACTIONS, REVIEW_VAT_SCHEME_CHANGE_LABEL, KEEP_CURRENT_SCHEME_AND_FLAG_LABEL } from "./constants";
 import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
 import { CopilotEmailDraftCard } from "./CopilotEmailDraftCard";
+import { CopilotCompanyProfileCard } from "./CopilotCompanyProfileCard";
+import { CopilotBankConnectionStatusCard } from "./CopilotBankConnectionWaitingCard";
+import { CopilotMessageSources } from "./CopilotMessageSources";
+import { CopilotSuggestedBankCard } from "./CopilotSuggestedBankCard";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import { CopilotQuickPickOverlay } from "./CopilotQuickPickOverlay";
 import { linkifyMessageContent } from "./linkifyMessageContent";
 import { scrollChatLogToBottomAfterLayout } from "./utils";
 import type { CopilotChatScenario, CopilotComposerPill, CopilotMessage, CopilotMessageSpeaker, CopilotQuickPickConfig, CopilotSendOptions, OpenCanvasIndex } from "./types";
 import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
+import {
+  WELCOME_BANK_CONNECTION_ACTIONS,
+  WELCOME_COMPANY_CONFIRMATION_ACTIONS,
+  WELCOME_POST_BANK_ACTIONS,
+  type SuggestedBusinessBankAccount,
+} from "../../data/companiesHouseData";
+import type { InvoiceTemplateLayoutId } from "../../data/invoiceTemplateThemes";
+import { DEFAULT_INVOICE_TEMPLATE_ACCENT_HEX } from "../../data/invoiceTemplateThemes";
+import { InvoiceTemplateStyleControls } from "./InvoiceTemplateStyleControls";
 import "./copilot-sidebar.css";
+
+function BankConnectionStatusForMessage({
+  workflowStepId,
+  account,
+}: {
+  workflowStepId: string | undefined;
+  account: SuggestedBusinessBankAccount;
+}) {
+  if (workflowStepId === "onboarding-bank-waiting") {
+    return (
+      <CopilotBankConnectionStatusCard
+        account={account}
+        tone="waiting"
+        title={`Waiting for ${account.institution} connection`}
+        detail={`Complete the secure connection in the ${account.institution} window to continue.`}
+      />
+    );
+  }
+
+  if (workflowStepId === "onboarding-bank-connected") {
+    return (
+      <CopilotBankConnectionStatusCard
+        account={account}
+        tone="success"
+        title="Bank connected"
+        detail={`${account.accountName} is linked and ready for import.`}
+      />
+    );
+  }
+
+  if (workflowStepId === "onboarding-bank-importing") {
+    return (
+      <CopilotBankConnectionStatusCard
+        account={account}
+        tone="progress"
+        title="Importing transactions"
+        detail={`Pulling recent activity from ${account.institution}…`}
+      />
+    );
+  }
+
+  if (workflowStepId === "onboarding-bank-imported") {
+    return (
+      <CopilotBankConnectionStatusCard
+        account={account}
+        tone="progress"
+        title="Importing today's transactions"
+        detail="This keeps running as new activity comes through."
+      />
+    );
+  }
+
+  return null;
+}
+
+const BANK_STATUS_CARD_STEPS = new Set([
+  "onboarding-bank-waiting",
+  "onboarding-bank-connected",
+  "onboarding-bank-importing",
+  "onboarding-bank-imported",
+]);
 
 const COPILOT_SPEAKER: CopilotMessageSpeaker = (() => {
   const member = AGENT_HUB_FEED_ACCESS.find((person) => person.id === "copilot");
@@ -145,14 +221,162 @@ function MessageFollowUpActions({
   messages,
   messageIndex,
   onSend,
+  selectedVatTreatment,
+  invoiceTemplateLayout,
+  invoiceTemplateAccentHex,
+  onInvoiceTemplateLayoutChange,
+  onInvoiceTemplateAccentHexChange,
 }: {
   msg: CopilotMessage;
   messages: CopilotMessage[];
   messageIndex: number;
   onSend: (messageOverride?: string, sendOptions?: CopilotSendOptions) => void;
+  selectedVatTreatment: string;
+  invoiceTemplateLayout: InvoiceTemplateLayoutId;
+  invoiceTemplateAccentHex: string;
+  onInvoiceTemplateLayoutChange?: (layout: InvoiceTemplateLayoutId) => void;
+  onInvoiceTemplateAccentHexChange?: (hex: string) => void;
 }) {
   if (messages.slice(messageIndex + 1).some((m) => m.role === "user")) {
     return null;
+  }
+
+  if (
+    msg.workflowStepId === "onboarding-invoice-template" &&
+    onInvoiceTemplateLayoutChange &&
+    onInvoiceTemplateAccentHexChange
+  ) {
+    return (
+      <InvoiceTemplateStyleControls
+        mode="themes"
+        selectedLayout={invoiceTemplateLayout}
+        accentHex={invoiceTemplateAccentHex}
+        onLayoutChange={onInvoiceTemplateLayoutChange}
+        onAccentHexChange={onInvoiceTemplateAccentHexChange}
+        onSend={onSend}
+      />
+    );
+  }
+
+  if (
+    msg.workflowStepId === "onboarding-invoice-colour-pick" &&
+    onInvoiceTemplateLayoutChange &&
+    onInvoiceTemplateAccentHexChange
+  ) {
+    return (
+      <InvoiceTemplateStyleControls
+        mode="palette"
+        selectedLayout={invoiceTemplateLayout}
+        accentHex={invoiceTemplateAccentHex}
+        onLayoutChange={onInvoiceTemplateLayoutChange}
+        onAccentHexChange={onInvoiceTemplateAccentHexChange}
+        onSend={onSend}
+      />
+    );
+  }
+
+  if (msg.workflowStepId === "onboarding-bank-cancelled") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Retry business bank connection"
+      >
+        {WELCOME_BANK_CONNECTION_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            className="sage-copilot-follow-up-action"
+            onClick={() => onSend(label)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
+  if (msg.workflowStepId === "onboarding-bank-imported") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Continue after connecting bank"
+      >
+        {WELCOME_POST_BANK_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            className="sage-copilot-follow-up-action"
+            onClick={() => onSend(label)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
+  if (msg.workflowStepId === "confirm-onboarding-company") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Confirm Companies House business"
+      >
+        {WELCOME_COMPANY_CONFIRMATION_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            className="sage-copilot-follow-up-action"
+            onClick={() => onSend(label)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
+  if (msg.workflowStepId === "confirm-onboarding-bank") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Connect suggested business bank account"
+      >
+        {WELCOME_BANK_CONNECTION_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            className="sage-copilot-follow-up-action"
+            onClick={() => onSend(label)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
   }
 
   const bankReviewActions = msg.workflowStepId
@@ -169,6 +393,123 @@ function MessageFollowUpActions({
         aria-label="Bank transaction review actions"
       >
         {bankReviewActions.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            className="sage-copilot-follow-up-action"
+            onClick={() => onSend(label)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
+  const unassignedVatActions =
+    msg.workflowStepId === "show-outstanding-vat-actions"
+      ? OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS
+      : msg.workflowStepId === "unassigned-payment-ask-priya"
+        ? PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS
+        : null;
+
+  if (unassignedVatActions) {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Outstanding VAT action choices"
+      >
+        {unassignedVatActions.map((label) => {
+          const isLogIncome = label === LOG_AS_NEW_INCOME_VAT_ACTION_LABEL;
+          const disabled = isLogIncome && !selectedVatTreatment;
+          return (
+            <ButtonNext
+              key={label}
+              variant="default"
+              variantType="secondary"
+              size="small"
+              className="sage-copilot-follow-up-action"
+              disabled={disabled}
+              onClick={() =>
+                onSend(
+                  isLogIncome && selectedVatTreatment
+                    ? `${label}: ${selectedVatTreatment}`
+                    : label,
+                )
+              }
+              aria-label={
+                disabled
+                  ? `${label}; select a VAT treatment on the canvas first`
+                  : label
+              }
+            >
+              {label}
+            </ButtonNext>
+          );
+        })}
+      </Box>
+    );
+  }
+
+  const reverseChargeActions =
+    msg.workflowStepId === "unassigned-payment-log-income" ||
+    msg.workflowStepId === "unassigned-payment-not-business-related"
+      ? REVERSE_CHARGE_VAT_ACTION_FOLLOW_UP_ACTIONS
+      : msg.workflowStepId === "reverse-charge-ask-accountant"
+        ? ACCOUNTANT_REPLY_REVERSE_CHARGE_FOLLOW_UP_ACTIONS
+        : null;
+
+  if (reverseChargeActions) {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Reverse-charge VAT actions"
+      >
+        {reverseChargeActions.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            className="sage-copilot-follow-up-action"
+            onClick={() => onSend(label)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
+  const vatSchemeActions =
+    msg.workflowStepId === "show-vat-scheme-comparison"
+      ? VAT_SCHEME_COMPARISON_FOLLOW_UP_ACTIONS
+      : msg.workflowStepId === "vat-scheme-accept-recommendation"
+        ? [REVIEW_VAT_SCHEME_CHANGE_LABEL]
+        : msg.workflowStepId === "vat-scheme-ask-accountant"
+          ? [KEEP_CURRENT_SCHEME_AND_FLAG_LABEL]
+          : null;
+
+  if (vatSchemeActions) {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="VAT scheme recommendation actions"
+      >
+        {vatSchemeActions.map((label) => (
           <ButtonNext
             key={label}
             variant="default"
@@ -488,6 +829,13 @@ type CopilotChatMessageListProps = {
   showWelcome?: boolean;
   /** Chat column width when canvas is open — driven by the canvas resize handle */
   chatColumnWidthPx?: number;
+  selectedVatTreatment?: string;
+  invoiceTemplateLayout?: InvoiceTemplateLayoutId;
+  invoiceTemplateAccentHex?: string;
+  onInvoiceTemplateLayoutChange?: (layout: InvoiceTemplateLayoutId) => void;
+  onInvoiceTemplateAccentHexChange?: (hex: string) => void;
+  /** PROTOTYPE: undo the latest user turn so designers can revisit prior options. */
+  onUndoLastUserTurn?: () => void;
 };
 
 export function CopilotChatMessageList({
@@ -522,9 +870,23 @@ export function CopilotChatMessageList({
   showWelcomeSuggestions = true,
   showWelcome = true,
   chatColumnWidthPx = CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX,
+  selectedVatTreatment = "",
+  invoiceTemplateLayout = "cream",
+  invoiceTemplateAccentHex = DEFAULT_INVOICE_TEMPLATE_ACCENT_HEX,
+  onInvoiceTemplateLayoutChange,
+  onInvoiceTemplateAccentHexChange,
+  onUndoLastUserTurn,
 }: CopilotChatMessageListProps) {
   const keepChatVisibleForEmailDraft = hasPendingEmailDraft(messages);
   const [showMoreSuggestions, setShowMoreSuggestions] = useState(false);
+  const lastUserMessageIndex = useMemo(() => {
+    for (let index = messages.length - 1; index >= 0; index -= 1) {
+      if (messages[index].role === "user") {
+        return index;
+      }
+    }
+    return -1;
+  }, [messages]);
 
   const visibleRandomSuggestions = showMoreSuggestions
     ? welcomeSuggestions
@@ -669,8 +1031,26 @@ export function CopilotChatMessageList({
                 msg.canvasTitle === GETTING_STARTED_CANVAS_TITLE);
 
             if (msg.role === "user") {
+              const isLastUserMessage = i === lastUserMessageIndex;
               return (
-                <div key={i} className="sage-copilot-message--user-wrap">
+                <div
+                  key={i}
+                  className={`sage-copilot-message--user-wrap${
+                    isLastUserMessage && onUndoLastUserTurn
+                      ? " sage-copilot-message--user-wrap--undoable"
+                      : ""
+                  }`}
+                >
+                  {isLastUserMessage && onUndoLastUserTurn ? (
+                    <button
+                      type="button"
+                      className="sage-copilot-message__undo-btn"
+                      aria-label="Undo last message"
+                      onClick={onUndoLastUserTurn}
+                    >
+                      <ShellIcon icon={IconArrowBackUp} size={18} />
+                    </button>
+                  ) : null}
                   <div className="sage-copilot-message--user">
                     {msg.content ? (
                       <Typography variant="p" margin={0} className="sage-copilot-message__body">
@@ -731,6 +1111,20 @@ export function CopilotChatMessageList({
                         {linkifyMessageContent(msg.content)}
                       </Typography>
                     ) : null}
+                    {msg.companiesHouseProfile ? (
+                      <CopilotCompanyProfileCard profile={msg.companiesHouseProfile} />
+                    ) : null}
+                    {msg.suggestedBankConnection &&
+                    BANK_STATUS_CARD_STEPS.has(msg.workflowStepId ?? "") ? (
+                      <BankConnectionStatusForMessage
+                        workflowStepId={msg.workflowStepId}
+                        account={msg.suggestedBankConnection}
+                      />
+                    ) : null}
+                    {msg.suggestedBankConnection &&
+                    !BANK_STATUS_CARD_STEPS.has(msg.workflowStepId ?? "") ? (
+                      <CopilotSuggestedBankCard account={msg.suggestedBankConnection} />
+                    ) : null}
                     <CanvasPreviewCard
                       msg={msg}
                       messageIndex={i}
@@ -740,11 +1134,19 @@ export function CopilotChatMessageList({
                       onOpenCanvas={onOpenCanvas}
                     />
                   </div>
+                  {msg.messageSources?.length ? (
+                    <CopilotMessageSources sources={msg.messageSources} />
+                  ) : null}
                   <MessageFollowUpActions
                     msg={msg}
                     messages={messages}
                     messageIndex={i}
                     onSend={onSend}
+                    selectedVatTreatment={selectedVatTreatment}
+                    invoiceTemplateLayout={invoiceTemplateLayout}
+                    invoiceTemplateAccentHex={invoiceTemplateAccentHex}
+                    onInvoiceTemplateLayoutChange={onInvoiceTemplateLayoutChange}
+                    onInvoiceTemplateAccentHexChange={onInvoiceTemplateAccentHexChange}
                   />
                 </Box>
               );
@@ -775,6 +1177,20 @@ export function CopilotChatMessageList({
                   {msg.workflowStepId === "email-invoice-draft" ? (
                     <CopilotEmailDraftCard messages={messages} onSend={onSend} />
                   ) : null}
+                  {msg.companiesHouseProfile ? (
+                    <CopilotCompanyProfileCard profile={msg.companiesHouseProfile} />
+                  ) : null}
+                  {msg.suggestedBankConnection &&
+                  BANK_STATUS_CARD_STEPS.has(msg.workflowStepId ?? "") ? (
+                    <BankConnectionStatusForMessage
+                      workflowStepId={msg.workflowStepId}
+                      account={msg.suggestedBankConnection}
+                    />
+                  ) : null}
+                  {msg.suggestedBankConnection &&
+                  !BANK_STATUS_CARD_STEPS.has(msg.workflowStepId ?? "") ? (
+                    <CopilotSuggestedBankCard account={msg.suggestedBankConnection} />
+                  ) : null}
                   <CanvasPreviewCard
                     msg={msg}
                     messageIndex={i}
@@ -784,11 +1200,19 @@ export function CopilotChatMessageList({
                     onOpenCanvas={onOpenCanvas}
                   />
                 </div>
+                {msg.messageSources?.length ? (
+                  <CopilotMessageSources sources={msg.messageSources} />
+                ) : null}
                 <MessageFollowUpActions
                   msg={msg}
                   messages={messages}
                   messageIndex={i}
                   onSend={onSend}
+                  selectedVatTreatment={selectedVatTreatment}
+                  invoiceTemplateLayout={invoiceTemplateLayout}
+                  invoiceTemplateAccentHex={invoiceTemplateAccentHex}
+                  onInvoiceTemplateLayoutChange={onInvoiceTemplateLayoutChange}
+                  onInvoiceTemplateAccentHexChange={onInvoiceTemplateAccentHexChange}
                 />
               </Box>
             );

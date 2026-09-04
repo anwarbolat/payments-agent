@@ -3,13 +3,17 @@ import {
   PRODUCT_SHELL_BUSINESS_FEED,
   PRODUCT_SHELL_NAV_GROUPS,
   PRODUCT_SHELL_SETTINGS_GROUPS,
-  PRODUCT_SHELL_SETUP,
 } from "../data/productShellNav";
+import { getGlobalNavigationItems } from "../data/globalNavigation";
 
 /** App name shown in the browser tab after the page title. */
 export const APP_DOCUMENT_TITLE = "Sage AI SMB Platform";
 
 const PLAYGROUND_TITLES: Record<string, string> = {
+  "/get-started": "Get started",
+  "/welcome": "Personalise Sage",
+  "/welcome/setup": "Personalise your Sage",
+  "/setup-guide": "Your personalised plan",
   "/carbon-components": "Carbon components",
   "/choice-picker": "Quick Pick UI",
   "/chat-driven-actions": "Chat-driven actions",
@@ -30,18 +34,22 @@ export function getPageTitle(pathname: string): string {
     return "Home";
   }
 
-  if (pathname === "/setup-guide") {
-    return PRODUCT_SHELL_SETUP.label;
-  }
-
   if (pathname.endsWith("/ask-sage")) {
     return PRODUCT_SHELL_BUSINESS_FEED.label;
+  }
+
+  if (pathname === "/bank-accounts") {
+    return "Bank accounts";
   }
 
   const bankingMatch = pathname.match(/^\/bank\/([^/]+)$/);
   if (bankingMatch) {
     const account = getBankAccountById(bankingMatch[1]);
     if (account) return account.name;
+  }
+
+  if (pathname === "/invoices/recurring") {
+    return "Recurring invoices";
   }
 
   const invoiceDetailMatch = pathname.match(/^\/invoices\/([^/]+)$/);
@@ -61,6 +69,10 @@ export function getPageTitle(pathname: string): string {
       const childMatch = item.children?.find((child) => child.path === pathname);
       if (childMatch) return childMatch.label;
     }
+  }
+
+  for (const item of getGlobalNavigationItems()) {
+    if (item.path === pathname) return item.label;
   }
 
   if (pathname === "/settings") {

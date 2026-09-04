@@ -78,35 +78,6 @@
   flex-shrink: 0;
 }
 
-/* Icon + label inside header action buttons (Tabler via ShellIcon) */
-.invoice-detail-page__action-label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing100);
-}
-
-.invoice-detail-page__action-label svg {
-  flex-shrink: 0;
-}
-
-.invoice-detail-page__menu-item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing100);
-  color: inherit;
-  padding-inline-end: var(--spacing200);
-}
-
-.invoice-detail-page__menu-item svg {
-  flex-shrink: 0;
-  color: var(--colorsUtilityYin065);
-}
-
-.invoice-detail-page__more {
-  display: inline-flex;
-  align-items: center;
-}
-
 .invoice-detail-page__body {
   flex: 1;
   min-height: 0;

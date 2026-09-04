@@ -31,6 +31,10 @@
   background: var(--product-shell-surface);
 }
 
+#copilot-control {
+  scroll-margin-top: var(--spacing300);
+}
+
 .bank-settings__section-head {
   display: flex;
   align-items: center;
@@ -92,13 +96,12 @@
   height: var(--spacing600);
   align-items: center;
   justify-content: center;
-  padding: var(--spacing050);
+  padding: 0;
   overflow: hidden;
   border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   border-radius: var(--borderRadiusCircle);
   background: var(--colorsUtilityYang100);
   color: var(--colorsUtilityYin055);
-  box-shadow: 0 0 0 var(--borderWidth100) var(--colorsUtilityYang100);
 }
 
 button.bank-settings__account-logo {
@@ -114,7 +117,7 @@ button.bank-settings__account-logo {
   max-width: 100%;
   max-height: 100%;
   border-radius: inherit;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
 }
 

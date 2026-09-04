@@ -11,6 +11,7 @@ import {
   type AgentHubComposerSendMetadata,
 } from "../../components/agent-hub/AgentHubComposer";
 import type { CopilotComposerPill } from "../../components/copilot-sidebar/types";
+import { WELCOME_ONBOARDING_RESPONSE_PRESET } from "../../components/copilot-sidebar/welcomeOnboardingChat";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { hasPendingEmailDraft } from "../../components/copilot-sidebar/invoiceEmailDraft";
 import RouteFallback from "../../components/RouteFallback";
@@ -51,18 +52,32 @@ const CopilotBankReviewCanvas = lazy(async () => {
   return { default: module.CopilotBankReviewCanvas };
 });
 
+const CopilotInvoiceTemplateCanvas = lazy(async () => {
+  const module = await import("../../components/copilot-sidebar/CopilotInvoiceTemplateCanvas");
+  return { default: module.CopilotInvoiceTemplateCanvas };
+});
+
 const CopilotRecentsMenu = lazy(() => import("../../components/copilot-sidebar/CopilotRecentsMenu"));
+const BarclaysConnectBrowserMock = lazy(
+  () => import("../../components/copilot-sidebar/BarclaysConnectBrowserMock"),
+);
 
 type AskSageChatViewProps = {
   chat: ReturnType<typeof useAskSageCopilot>["chat"];
   taskTitle: string | null;
   onCloseChat: () => void;
+  onUndoLastUserTurn?: () => void;
 };
 
 /**
  * Copilot chat + canvas panel — loaded on demand so the Business feed hub stays lean.
  */
-export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSageChatViewProps) {
+export default function AskSageChatView({
+  chat,
+  taskTitle,
+  onCloseChat,
+  onUndoLastUserTurn,
+}: AskSageChatViewProps) {
   const { runCopilotAction } = useAskSageCopilot();
   const useHomepageComposer = taskTitle === "New chat";
   const dataMessage =
@@ -76,7 +91,11 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
   const showVatReturnCanvas =
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
-    !!dataMessage?.vatReturn;
+    !!(
+      dataMessage?.vatReturn ||
+      dataMessage?.outstandingVatActions ||
+      dataMessage?.schemeComparison
+    );
 
   const showBusinessHealthCanvas =
     chat.openCanvasIndex !== null &&
@@ -88,11 +107,17 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
     chat.openCanvasIndex !== "getting-started" &&
     !!dataMessage?.bankReview;
 
+  const showInvoiceTemplateCanvas =
+    chat.openCanvasIndex !== null &&
+    chat.openCanvasIndex !== "getting-started" &&
+    !!dataMessage?.invoiceTemplatePreview;
+
   const showDataCanvas =
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
     !showBusinessHealthCanvas &&
     !showBankReviewCanvas &&
+    !showInvoiceTemplateCanvas &&
     !!(dataMessage?.invoices || dataMessage?.profitChartData);
 
   const keepChatVisibleForEmailDraft = hasPendingEmailDraft(chat.messages);
@@ -158,12 +183,17 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
       ? `msg-${chat.openCanvasIndex}-${dataMessage?.canvasTitle ?? "canvas"}`
       : String(chat.openCanvasIndex));
 
+  // First-time onboarding: no prior chats exist, so hide the recents switcher.
+  const showRecentsMenu =
+    chat.chatScenario?.responsePreset !== WELCOME_ONBOARDING_RESPONSE_PRESET;
+
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
 
       // Nested menus and modals close themselves on Escape.
       if (document.querySelector(".ask-sage__recents-menu")) return;
+      if (document.querySelector(".barclays-connect-mock")) return;
       if (document.querySelector(".product-shell-card-dialog__overlay")) return;
       if (chat.quickPickOpen) return;
 
@@ -183,9 +213,11 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
             <h2 className="ask-sage__task-header-title" title={taskTitle}>
               {taskTitle}
             </h2>
-            <Suspense fallback={null}>
-              <CopilotRecentsMenu />
-            </Suspense>
+            {showRecentsMenu ? (
+              <Suspense fallback={null}>
+                <CopilotRecentsMenu />
+              </Suspense>
+            ) : null}
           </div>
           <div className="ask-sage__task-header-actions">
             <button
@@ -237,8 +269,14 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
                 : "drawer"}
               onFileSelect={chat.handleComposerFileSelect}
               chatColumnWidthPx={chat.chatColumnWidthPx}
-              showWelcome={!useHomepageComposer}
-              showWelcomeSuggestions={!useHomepageComposer}
+              selectedVatTreatment={chat.selectedVatTreatment}
+              invoiceTemplateLayout={chat.invoiceTemplateLayout}
+              invoiceTemplateAccentHex={chat.invoiceTemplateAccentHex}
+              onInvoiceTemplateLayoutChange={chat.setInvoiceTemplateLayout}
+              onInvoiceTemplateAccentHexChange={chat.setInvoiceTemplateAccentHex}
+              onUndoLastUserTurn={onUndoLastUserTurn ?? chat.undoLastUserTurn}
+              showWelcome={!useHomepageComposer && !chat.chatScenario?.autoSend}
+              showWelcomeSuggestions={!useHomepageComposer && !chat.chatScenario?.autoSend}
               footerComposer={useHomepageComposer ? (
                 <div className="ask-sage__new-chat-composer">
                   <AgentHubComposer
@@ -314,6 +352,8 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
               }}
               chatColumnWidthPx={chat.chatColumnWidthPx}
               onChatColumnWidthChange={chat.setChatColumnWidthPx}
+              selectedVatTreatment={chat.selectedVatTreatment}
+              onVatTreatmentChange={chat.setSelectedVatTreatment}
             />
           </Suspense>
         ) : null}
@@ -392,7 +432,41 @@ export default function AskSageChatView({ chat, taskTitle, onCloseChat }: AskSag
             />
           </Suspense>
         ) : null}
+
+        {showInvoiceTemplateCanvas && dataMessage ? (
+          <Suspense fallback={<RouteFallback />}>
+            <CopilotInvoiceTemplateCanvas
+              key={canvasInstanceKey}
+              message={dataMessage}
+              accentHex={chat.invoiceTemplateAccentHex}
+              selectedLayout={chat.invoiceTemplateLayout}
+              isMobile={chat.isMobile}
+              isFullScreen={chat.isFullScreen}
+              chatPosition={chat.chatPosition}
+              isCanvasLoading={chat.isCanvasLoading}
+              onBackToChat={() => chat.setOpenCanvasIndex(null)}
+              onMinimise={() => chat.setIsCanvasExpanded(false)}
+              onExpand={() => chat.setIsCanvasExpanded(true)}
+              onHide={() => {
+                chat.setIsCanvasExpanded(false);
+                chat.setOpenCanvasIndex(null);
+              }}
+              chatColumnWidthPx={chat.chatColumnWidthPx}
+              onChatColumnWidthChange={chat.setChatColumnWidthPx}
+            />
+          </Suspense>
+        ) : null}
       </div>
+
+      {chat.barclaysConnectOpen ? (
+        <Suspense fallback={null}>
+          <BarclaysConnectBrowserMock
+            open={chat.barclaysConnectOpen}
+            onConnect={chat.completeBarclaysConnect}
+            onCancel={chat.cancelBarclaysConnect}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

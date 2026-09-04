@@ -1,0 +1,314 @@
+.barclays-connect-mock {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: var(--spacing400);
+  box-sizing: border-box;
+}
+
+.barclays-connect-mock__backdrop {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--colorsUtilityYin100) 45%, transparent);
+  cursor: pointer;
+}
+
+.barclays-connect-mock__window {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, calc(var(--spacing800) * 5 + var(--spacing400)));
+  max-height: min(90vh, calc(var(--spacing800) * 7));
+  overflow: hidden;
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityYang100);
+  box-shadow:
+    0 var(--spacing100) var(--spacing400) color-mix(in srgb, var(--colorsUtilityYin100) 18%, transparent),
+    0 var(--spacing050) var(--spacing200) color-mix(in srgb, var(--colorsUtilityYin100) 10%, transparent);
+}
+
+.barclays-connect-mock__chrome {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--spacing150);
+  padding: var(--spacing100) var(--spacing150);
+  background: var(--colorsUtilityMajor025);
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+}
+
+.barclays-connect-mock__traffic {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing075);
+}
+
+.barclays-connect-mock__traffic span {
+  width: var(--spacing150);
+  height: var(--spacing150);
+  border-radius: 50%;
+  background: var(--colorsUtilityMajor150);
+}
+
+.barclays-connect-mock__traffic span:nth-child(1) {
+  background: #ff5f57;
+}
+
+.barclays-connect-mock__traffic span:nth-child(2) {
+  background: #febc2e;
+}
+
+.barclays-connect-mock__traffic span:nth-child(3) {
+  background: #28c840;
+}
+
+.barclays-connect-mock__chrome-title {
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes050);
+  line-height: var(--lineHeights500);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.barclays-connect-mock__chrome-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing300);
+  height: var(--spacing300);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--borderRadius050);
+  background: transparent;
+  color: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes200);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.barclays-connect-mock__chrome-close:hover {
+  background: var(--colorsUtilityMajor050);
+  color: var(--colorsUtilityYin090);
+}
+
+.barclays-connect-mock__chrome-close:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: 0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500);
+}
+
+.barclays-connect-mock__url {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing100);
+  padding: var(--spacing100) var(--spacing200);
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  background: var(--colorsUtilityYang100);
+  color: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes050);
+  line-height: var(--lineHeights500);
+}
+
+.barclays-connect-mock__url-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barclays-connect-mock__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing300);
+  padding: var(--spacing400);
+  overflow: auto;
+}
+
+.barclays-connect-mock__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing200);
+}
+
+.barclays-connect-mock__facts {
+  display: grid;
+  gap: var(--spacing200);
+  margin: 0;
+  padding: var(--spacing200);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityMajor025);
+}
+
+.barclays-connect-mock__facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+  gap: var(--spacing150);
+}
+
+.barclays-connect-mock__facts dt {
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-comp-regular-s);
+}
+
+.barclays-connect-mock__facts dd {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-comp-medium-m);
+}
+
+.barclays-connect-mock__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing150);
+}
+
+.barclays-connect-mock__legal {
+  color: var(--colorsUtilityYin055);
+}
+
+.barclays-connect-mock__status {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing200);
+  min-height: calc(var(--spacing800) * 2);
+  padding: var(--spacing300);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityMajor025);
+}
+
+.barclays-connect-mock__status--success {
+  border-color: color-mix(in srgb, var(--colorsSemanticPositive500) 35%, var(--colorsUtilityMajor100));
+  background: color-mix(in srgb, var(--colorsSemanticPositive500) 8%, var(--colorsUtilityYang100));
+}
+
+.barclays-connect-mock__success-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing500);
+  height: var(--spacing500);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--colorsSemanticPositive500) 16%, var(--colorsUtilityYang100));
+  color: var(--colorsSemanticPositive500);
+}
+
+.barclays-connect-mock__backdrop:disabled,
+.barclays-connect-mock__chrome-close:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+/* Status cards in chat during bank connect / import */
+.sage-copilot-bank-status {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing150);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--spacing200);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityYang100);
+}
+
+.sage-copilot-bank-status--success {
+  border-color: color-mix(in srgb, var(--colorsSemanticPositive500) 28%, var(--colorsUtilityMajor100));
+  background: color-mix(in srgb, var(--colorsSemanticPositive500) 6%, var(--colorsUtilityYang100));
+}
+
+.sage-copilot-bank-status__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing400);
+  height: var(--spacing400);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--colorsSemanticPositive500) 14%, var(--colorsUtilityYang100));
+  color: var(--colorsSemanticPositive500);
+}
+
+/* Quiet live-status pulse — mirrors welcome activity indicator, not a spin loader */
+.sage-copilot-bank-status__pulse {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--spacing150);
+  height: var(--spacing150);
+  margin-top: var(--spacing100);
+  border-radius: var(--borderRadiusCircle);
+  background: var(--colorsUtilityYin065);
+}
+
+.sage-copilot-bank-status__pulse::after {
+  position: absolute;
+  inset: calc(var(--spacing050) * -1);
+  border: var(--borderWidth100) solid var(--colorsUtilityYin065);
+  border-radius: inherit;
+  content: "";
+  animation: sage-copilot-bank-status-pulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes sage-copilot-bank-status-pulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.65;
+  }
+
+  70% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sage-copilot-bank-status__pulse::after {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
+.sage-copilot-bank-status__copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing050);
+}
+
+.sage-copilot-bank-status__title {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes100);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights500);
+}
+
+.sage-copilot-bank-status__detail {
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes050);
+  line-height: var(--lineHeights500);
+}
+
+.sage-copilot-message--assistant-bubble:has(.sage-copilot-bank-status) .sage-copilot-message__body {
+  margin-bottom: var(--global-space-comp-m);
+}

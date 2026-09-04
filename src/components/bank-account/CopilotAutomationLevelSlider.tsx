@@ -36,7 +36,7 @@ export const COPILOT_AUTOMATION_LEVELS = [
     bannerSummary: "Copilot posts automatically when it's sure",
     title: "Copilot posts automatically when it's sure",
     description:
-      "Copilot codes incoming transactions and posts them automatically when it is confident. Everything else waits for you.",
+      "Copilot automatically codes and posts confident incoming transactions; anything uncertain stays in Pending.",
     highlights: [
       "High-confidence transactions are categorised and posted.",
       "Anything Copilot is unsure about stays in Pending for you to check.",
@@ -109,6 +109,7 @@ export default function CopilotAutomationLevelSlider({
             onChange={handleChange}
             aria-labelledby={labelId}
             aria-describedby={descriptionId}
+            aria-label="Copilot automation level"
             aria-valuetext={`${activeLevel.title}. ${activeLevel.description}`}
           />
         </div>

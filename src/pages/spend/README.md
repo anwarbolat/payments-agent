@@ -25,7 +25,8 @@ Insights: `/insights` (sidebar **Insights**)
 Pulse: `/pulse` (sidebar **Pulse**)
 Business feed / Copilot: `/` (sidebar **Home** in v2, **Business feed** in v1; legacy `/business-feed` redirects)
 
-Bills: `/bills` (sidebar **Expenses → Bills**)  
+Bills: `/bills` (sidebar **Expenses → Bills**)
+Listing pages: Customers `/customers`; Expenses `/expenses`; Suppliers `/suppliers`; Employees `/employees`
 Taxes: `/tax` (sidebar **Reports → Taxes**). VAT: `/vat` (sidebar **Taxes → VAT Returns**); the current return is embedded in the **Current Return** tab. The legacy `/vat/2026-q2` deep link redirects there.
 Payroll: `/employees`, `/pay-runs`, `/leave`, `/pensions` (sidebar **Payroll**)
 Bank accounts: `/bank` (combined stream across all connected accounts) and `/bank/:accountId` (single-account detail from the submenu)
@@ -54,7 +55,8 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Known limitations
 
-- Most destinations are placeholders except Setup guide, Bills, and Ask Sage Copilot.
+- Pay runs, Leave, Pensions, and Reporting remain placeholder destinations.
+- Customer, expense, supplier, and employee create/import/export actions are visual prototype controls; their list filtering, search, tab selection, and pagination are functional.
 - File upload on Bills is local-only (no OCR / draft creation).
 - Business feed is a standard main-nav page (same sidebar and header as other areas); chat opens when you send a prompt or pick a task.
 - The bank review conversation uses shared in-memory mock data: posting and undoing update Pending and Posted across routes, but the state resets when the page is refreshed.
@@ -62,6 +64,17 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-09-04 — Business feed v4: started the **Business snapshot** with compact Nivo views for the 90-day cash forecast and four-week money movement, backed by reconciled mock data.
+- 2026-09-04 — Business feed v4: hid the recent activity timeline while retaining its right-rail heading, renamed **Business snapshot**.
+- 2026-09-04 — Business feed v4: expanded the page wrapper to the full product viewport and aligned its outer spacing with Banking.
+- 2026-08-28 — Outstanding VAT actions chip is now **Ask Priya** (the accountant in this prototype), and her reply is in first person instead of referring to Sam.
+- 2026-08-27 — Copilot VAT canvas now uses the same VAT return breakdown table as the VAT Returns page (labels, amounts, and row layout).
+- 2026-08-27 — Aligned the For You VAT return (priority pod, Copilot chat, and canvas) to the same Q2 quarter as the VAT Returns page: 1 Apr to 30 Jun 2026, due 7 Aug 2026, net VAT £15,470.00.
+- 2026-08-26 — Added Personal → Navigation as a working framework switcher: AI Accounting Navigation remains the default, while the optional Global Navigation vision adds a Sage/app/business header, role-aware app chooser, flat two-level Helix menu, tablet icon rail with focus/hover labels, and mobile drawer.
+- 2026-08-26 — Added a reusable, two-second, reduced-motion-safe `ArrivalGlow` pattern and applied it to the outstanding VAT actions card on `/vat`, using the same Sage AI green, teal, and violet tokens as the `/welcome` background wash without introducing a runtime dependency.
+- 2026-08-18 — Populated the Bills Drafts, For approval, For payment, and History tabs with workflow-specific searchable Carbon tables and realistic paginated supplier records, while preserving the Overview upload experience.
+- 2026-08-18 — Replaced the Customers, Expenses, Suppliers, and Employees placeholders with consistent Invoices-style listing pages, including page-specific actions, status tabs, searchable Carbon tables, realistic mock records, and pagination.
+- 2026-08-18 — Refined the connected accounting shell after browser review: Bills now uses the Banking segmented-tab treatment and shared page width, replaces manual bill creation with a companion-app download hand-off, Banking and Home menus link directly to Copilot control, connected-account logos fill their frames, the automation slider has a larger grab area, and placeholder Settings headings align left.
 - 2026-08-14 — Swapped reconnect and Copilot banner placement when both show: expiry alert uses the top strip, Copilot control sits in the account summary. Banner copy now leads with the illustration on the right.
 - 2026-08-13 — Refined the bank transactions filter popover: dialog-style header, hairline section dividers, single-column status list, lighter footer, and styling aligned with the Copilot control panel.
 - 2026-08-13 — Copilot bank banner action and dialog retitled to “Set Copilot control”, with banner copy that reflects the selected automation level (Manual, Suggest, Auto).

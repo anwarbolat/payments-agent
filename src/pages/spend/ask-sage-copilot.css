@@ -523,6 +523,30 @@
   -webkit-overflow-scrolling: touch;
 }
 
+/* Invoice template — fill the canvas body; horizontal inset matches the header row */
+.ask-sage .sage-copilot-invoice-template-canvas .sage-copilot-invoice-canvas__body.invoice-template-canvas {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-inline: var(--invoice-canvas-pad-x);
+  padding-top: var(--global-space-layout-xs, 24px);
+  padding-bottom: var(--invoice-canvas-pad-x);
+  box-sizing: border-box;
+}
+
+.ask-sage .sage-copilot-invoice-template-canvas .invoice-template-preview {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+  margin: 0;
+}
+
+.ask-sage .sage-copilot-invoice-template-canvas .invoice-template-preview__footer {
+  margin-top: auto;
+}
+
 /* Flat canvas — left divider only, no boxed panel chrome */
 .ask-sage .sage-copilot-invoice-canvas__panel,
 .ask-sage .sage-copilot-invoice-canvas__panel[data-mobile="false"][data-fullscreen="false"][data-chat-position="left"],
@@ -551,7 +575,8 @@
   box-sizing: border-box;
 }
 
-.ask-sage .sage-copilot-data-canvas__content {
+.ask-sage .sage-copilot-data-canvas__content,
+.ask-sage .sage-copilot-vat-canvas__content {
   /* Horizontal inset matches .sage-copilot-canvas__header-row */
   padding: var(--global-space-layout-xs, 24px) var(--invoice-canvas-pad-x);
 }
@@ -563,6 +588,7 @@
 }
 
 .ask-sage .sage-copilot-getting-started-canvas__panel {
+  --invoice-canvas-pad-x: var(--global-space-layout-s, 32px);
   border: none;
   border-radius: 0;
   margin: 0;
@@ -575,8 +601,8 @@
 }
 
 .ask-sage .sage-copilot-getting-started-canvas__body {
-  padding-left: var(--global-space-layout-xs, 24px);
-  padding-right: var(--global-space-layout-xs, 24px);
+  padding-left: var(--invoice-canvas-pad-x);
+  padding-right: var(--invoice-canvas-pad-x);
 }
 
 /* Footer inherits sidebar tint in copilot-sidebar.css — match Ask Sage canvas */
@@ -638,6 +664,10 @@ html:has(.product-shell__main--ask-sage) body {
 
   .ask-sage .sage-copilot-canvas__header-row {
     padding-inline: var(--invoice-canvas-pad-x);
+  }
+
+  .ask-sage .sage-copilot-getting-started-canvas__panel {
+    --invoice-canvas-pad-x: var(--global-space-comp-l, 16px);
   }
 }
 
@@ -1020,75 +1050,12 @@ html:has(.product-shell__main--ask-sage) body {
   color: var(--colorsActionMinor500);
 }
 
-/* Flat composer — no drop shadow; keep Carbon focus ring when focused */
-.ask-sage--feed-v3 .sage-copilot-chat-composer {
-  border-color: var(--agent-hub-feed-v3-stroke);
-  box-shadow:
-    0 0 0 2px transparent,
-    0 0 0 4px transparent;
-}
-
-.ask-sage--feed-v3 .sage-copilot-chat-composer:focus-within {
-  box-shadow: var(--focus-shadow-default);
-}
-
-.ask-sage--feed-v3 .sage-copilot-chat-composer textarea::placeholder {
-  color: var(--colorsUtilityYin075);
-}
-
 .ask-sage--feed-v3 .sage-copilot-chat-composer-stack--has-drawer {
   filter: none;
 }
 
 .ask-sage--feed-v3 .sage-copilot-composer-drawer__handle {
   display: none;
-}
-
-/* Two rows: ask field full width (16px inset), + and send on the bottom row */
-.ask-sage--feed-v3
-  .sage-copilot-chat-composer--multiline-inline-actions
-  .sage-copilot-chat-composer__input-section {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: minmax(0, auto) auto;
-  column-gap: var(--spacing100);
-  row-gap: var(--spacing100);
-  padding-block: var(--spacing200);
-  padding-inline-end: var(--global-space-comp-m, 12px);
-  padding-inline-start: var(--spacing200);
-  align-items: end;
-  position: static;
-}
-
-.ask-sage--feed-v3
-  .sage-copilot-chat-composer--multiline-inline-actions
-  .sage-copilot-chat-composer__field {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  flex: none;
-  min-width: 0;
-  align-self: stretch;
-  padding-inline-start: var(--spacing100);
-}
-
-.ask-sage--feed-v3
-  .sage-copilot-chat-composer--multiline-inline-actions
-  .sage-copilot-chat-composer__actions-start {
-  position: static;
-  grid-column: 1;
-  grid-row: 2;
-  justify-self: start;
-  flex-shrink: 0;
-  margin: 0;
-}
-
-.ask-sage--feed-v3
-  .sage-copilot-chat-composer--multiline-inline-actions
-  .sage-copilot-chat-composer__actions-end {
-  grid-column: 2;
-  grid-row: 2;
-  flex-shrink: 0;
-  align-self: end;
 }
 
 /* v3 — GitHub-style subtle action chips under the ask box */
@@ -1324,6 +1291,35 @@ html:has(.product-shell__main--ask-sage) body {
   background: var(--agent-hub-feed-v4-canvas);
 }
 
+/* v4 business feed — centred dashboard wrapper capped at 1440px */
+.ask-sage--feed-v4 .agent-hub-page--feed-v4 {
+  --agent-hub-feed-v4-layout-max: 1440px;
+  --agent-hub-page-max-width: var(--agent-hub-feed-v4-layout-max);
+  width: 100%;
+  max-width: min(var(--agent-hub-feed-v4-layout-max), 100%);
+  margin-inline: auto;
+  padding: var(--spacing500) var(--spacing300) var(--spacing600);
+}
+
+@media (max-width: 900px) {
+  .ask-sage--feed-v4 .agent-hub-page--feed-v4 {
+    max-width: 100%;
+  }
+}
+
+/* v4 — greeting→composer spacing (composer padding-top removed on v4) */
+.ask-sage--feed-v4 .agent-hub-page--feed-v4 .agent-hub-page__primary {
+  gap: var(--spacing400);
+}
+
+/* v4 — equal columns: Message Copilot + For you | Business snapshot */
+@media (min-width: 1025px) {
+  .ask-sage--feed-v4 .agent-hub-page--feed-v4 .agent-hub-page__columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--spacing500);
+  }
+}
+
 .product-shell__main--ask-sage .ask-sage--feed-v4,
 .product-shell__main--ask-sage .ask-sage--feed-v4 .ask-sage__workspace {
   background: var(--agent-hub-feed-v4-canvas);
@@ -1337,6 +1333,12 @@ html:has(.product-shell__main--ask-sage) body {
 .ask-sage--feed-v4 .agent-hub-feed-sticky-chrome {
   background-color: var(--agent-hub-feed-v4-canvas);
   background-image: none;
+}
+
+.ask-sage--feed-v4 .agent-hub-composer--scroll-with-page,
+.ask-sage--feed-v4 .agent-hub-composer {
+  margin-top: 0;
+  padding-top: 0;
 }
 
 .ask-sage--feed-v4 .agent-hub-composer--stuck {
@@ -1395,8 +1397,37 @@ html:has(.product-shell__main--ask-sage) body {
  * Priority pod titles — requested 19px; no Sage token at 19.
  * Using fontSizes300 (18px). Switch to fontSizes400 (20px) if this feels small.
  */
-.ask-sage--feed-v4 h3.agent-hub-priority-pod__title[data-component="typography"] {
+.ask-sage--feed-v4 h3.agent-hub-priority-pod__title[data-component="typography"],
+.ask-sage--feed-v4 h3.business-snapshot-panel__section-title[data-component="typography"] {
   margin: 0;
   font-size: var(--fontSizes300) !important;
   line-height: var(--lineHeights500);
+}
+
+/* Business snapshot — align rail heading and aside scroll with feed v4 */
+.ask-sage--feed-v4 h2.agent-hub-activity-panel__heading[data-component="typography"],
+.ask-sage--feed-v4 h2.business-snapshot-panel__title[data-component="typography"] {
+  font-size: var(--fontSizes500) !important;
+  font-weight: var(--agent-hub-weight-semibold) !important;
+  line-height: var(--lineHeights500) !important;
+  letter-spacing: normal;
+}
+
+@media (min-width: 1025px) {
+  .ask-sage--feed-v4 .agent-hub-page--feed-v4 .agent-hub-page__aside {
+    position: sticky;
+    top: var(--spacing200);
+    align-self: start;
+    max-height: calc(100vh - var(--spacing400));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@supports (height: 1cqh) {
+  @media (min-width: 1025px) {
+    .ask-sage--feed-v4 .agent-hub-page--feed-v4 .agent-hub-page__aside {
+      max-height: calc(100cqh - var(--spacing400));
+    }
+  }
 }

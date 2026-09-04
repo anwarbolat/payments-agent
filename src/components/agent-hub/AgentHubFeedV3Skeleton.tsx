@@ -137,7 +137,7 @@ function AgentHubPriorityPodSkeleton({
           <Preview
             loading
             width={previewWidthForButton(pod.ctaLabel)}
-            height="40px"
+            height="32px"
             shape="rectangle-round"
           />
           {menuInFooter ? (

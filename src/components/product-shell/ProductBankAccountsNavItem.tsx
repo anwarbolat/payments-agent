@@ -5,6 +5,7 @@ import {
   PRODUCT_SHELL_ROUTES,
   type ProductShellNavItem,
 } from "../../data/productShellNav";
+import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import ShellIcon from "./ShellIcon";
 
 type ProductBankAccountsNavItemProps = {
@@ -28,6 +29,7 @@ export default function ProductBankAccountsNavItem({
 }: ProductBankAccountsNavItemProps) {
   const menuId = useId();
   const navigate = useNavigate();
+  const { dismissChatIfOpen } = useAskSageCopilot();
   const { pathname } = useLocation();
   const bankingPath = item.path ?? PRODUCT_SHELL_ROUTES.banking;
   const isBankingRoute = pathname === bankingPath || pathname.startsWith(`${bankingPath}/`);
@@ -52,6 +54,7 @@ export default function ProductBankAccountsNavItem({
         disabled={disabled}
         onClick={() => {
           if (disabled) return;
+          dismissChatIfOpen();
           // Open the account list and show the combined all-accounts stream.
           navigate(bankingPath);
         }}
@@ -85,6 +88,7 @@ export default function ProductBankAccountsNavItem({
                     isActive ? " product-shell-sidebar__bank-menu-item--active" : ""
                   }`}
                   tabIndex={isOpen ? undefined : -1}
+                  onClick={() => dismissChatIfOpen()}
                 >
                   <span className="product-shell-sidebar__bank-menu-item-label">
                     {account.name}

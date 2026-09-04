@@ -5,4 +5,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.settings-page__placeholder-content {
+  width: 100%;
+  max-width: var(--settings-page-content-max-width);
+  box-sizing: border-box;
+  text-align: left;
 }

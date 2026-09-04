@@ -1,0 +1,96 @@
+.navigation-settings__header,
+.navigation-settings__content {
+  width: 100%;
+  max-width: var(--settings-page-content-max-width);
+  box-sizing: border-box;
+}
+
+.navigation-settings__header {
+  margin-bottom: var(--spacing500);
+}
+
+.navigation-settings__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing500);
+}
+
+.navigation-settings__section {
+  display: flex;
+  flex-direction: column;
+}
+
+.navigation-settings__selection-note {
+  margin: var(--spacing150) 0 0;
+  padding: 0;
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes050);
+  line-height: var(--lineHeights500);
+}
+
+/* RadioButtonMapper renders a Fragment, so tiles live directly in fieldset-content. */
+.navigation-settings__choice-group [data-role="fieldset-content"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+}
+
+.navigation-settings__choice-group [data-element="tile-select-group-description"] {
+  width: 100%;
+}
+
+/* Carbon stacks tiles with an overlapping border; reset that for the spaced list. */
+.navigation-settings__choice-group [data-component="tile-select"] + [data-component="tile-select"] {
+  margin-top: 0;
+}
+
+.navigation-settings__choice-group [data-component="tile-select"] h3 {
+  font-weight: var(--fontWeights500);
+}
+
+/* One option is always selected — hide Carbon’s empty Deselect wrapper. */
+.navigation-settings__choice-group [data-role="deselect-wrapper"] {
+  display: none !important;
+}
+
+.navigation-settings__behaviour-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing150);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navigation-settings__behaviour {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing125);
+  padding: 0;
+}
+
+.navigation-settings__behaviour-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--colorsUtilityYin065);
+}
+
+.navigation-settings__behaviour-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing050);
+  color: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes050);
+  line-height: var(--lineHeights500);
+}
+
+.navigation-settings__behaviour-copy strong {
+  color: var(--colorsUtilityYin090);
+  font-weight: var(--fontWeights500);
+}
+
+@media (max-width: 760px) {
+  .navigation-settings__behaviour-list {
+    grid-template-columns: 1fr;
+  }
+}

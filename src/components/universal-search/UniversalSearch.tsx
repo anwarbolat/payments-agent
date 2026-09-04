@@ -1,25 +1,18 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { IconSearch } from "@tabler/icons-react";
 import Loader from "carbon-react/lib/components/loader";
-import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import usePreferredColorScheme from "../../hooks/usePreferredColorScheme";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import ShellIcon from "../product-shell/ShellIcon";
 import UniversalSearchPanel from "./UniversalSearchPanel";
 import useUniversalSearch from "./useUniversalSearch";
-import { useKeyboardShortcuts } from "../../hooks/useKeyboardShortcuts";
-import { SHORTCUT_COMMANDS, formatShortcut, getShortcut } from "../../utils/keyboardShortcuts";
-import type { UniversalSearchResult } from "../../data/universalSearchData";
+import {
+  conversationFromTask,
+  type UniversalSearchResult,
+} from "../../data/universalSearchData";
 import "./universal-search.css";
-
-function isBusinessFeedPath(pathname: string) {
-  return (
-    pathname === PRODUCT_SHELL_ROUTES.businessFeed ||
-    pathname === PRODUCT_SHELL_ROUTES.businessFeedLegacy
-  );
-}
 
 type PanelRect = {
   top: number;
@@ -28,21 +21,23 @@ type PanelRect = {
 };
 
 /**
- * Universal search. The header field is a live combobox: typing filters an
- * index of chats, customers, invoices, transactions, suppliers and pages, and
- * matches drop down in a panel anchored directly beneath the input.
+ * Universal search. The header field is a live combobox: typing filters pages,
+ * business data, and Copilot conversations, and matches drop down in a panel
+ * anchored directly beneath the input.
  *
  * The panel is portaled to document.body so it can sit above every shell layer
  * (sidebar, canvas, overlays) and match the search field’s exact width.
  */
 export default function UniversalSearch() {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
   const colorScheme = usePreferredColorScheme();
-  const { openExistingChat } = useAskSageCopilot();
-  const { assignments } = useKeyboardShortcuts();
+  const { openExistingChat, startAgentHubTask, taskSections } = useAskSageCopilot();
+  const liveConversations = useMemo(
+    () => taskSections.flatMap((section) => section.tasks.map(conversationFromTask)),
+    [taskSections],
+  );
   const { query, setQuery, loading, groups, suggestions, isEmpty, flatResults } =
-    useUniversalSearch(true);
+    useUniversalSearch(true, liveConversations);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [panelRect, setPanelRect] = useState<PanelRect | null>(null);
@@ -51,10 +46,6 @@ export default function UniversalSearch() {
   const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listboxId = useId();
-
-  const shortcutLabel = formatShortcut(
-    getShortcut(SHORTCUT_COMMANDS.find((command) => command.id === "open-search")!, assignments),
-  );
 
   const hasQuery = query.trim().length > 0;
   const navResults = useMemo(
@@ -124,18 +115,27 @@ export default function UniversalSearch() {
       setOpen(false);
       setQuery("");
 
-      // Existing Copilot chats hop into chat + canvas (seeded when available).
-      if (result.type === "chat" && result.chatHistoryId) {
-        openExistingChat(result.chatHistoryId);
-        if (!isBusinessFeedPath(pathname)) {
-          navigate(PRODUCT_SHELL_ROUTES.businessFeed);
+      // Copilot conversations open over the current page — the shared workspace
+      // overlays any product route, so search works from invoices, bank, etc.
+      if (result.type === "chat") {
+        if (result.agentHubTaskId) {
+          const task = taskSections
+            .flatMap((section) => section.tasks)
+            .find((item) => item.id === result.agentHubTaskId);
+          if (task) {
+            startAgentHubTask(task);
+            return;
+          }
         }
-        return;
+        if (result.chatHistoryId) {
+          openExistingChat(result.chatHistoryId);
+          return;
+        }
       }
 
       navigate(result.path);
     },
-    [navigate, openExistingChat, pathname, setQuery],
+    [navigate, openExistingChat, setQuery, startAgentHubTask, taskSections],
   );
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
@@ -190,11 +190,7 @@ export default function UniversalSearch() {
           onFocus={() => setOpen(true)}
           onKeyDown={handleKeyDown}
         />
-        {loading ? (
-          <Loader size="small" />
-        ) : (
-          <span className="product-shell-header__kbd">{shortcutLabel}</span>
-        )}
+        {loading ? <Loader size="small" /> : null}
       </div>
 
       {open && panelRect

@@ -240,24 +240,24 @@ export const MOCK_MONTH = {
   twoMonthsAhead: 2,
 } as const;
 
-/** VAT review period — previous period ending last month (short: May to Jun 2026) */
-export const MOCK_VAT_PERIOD_LABEL = formatMonthRangeShort(
-  MOCK_MONTH.twoMonthsAgo,
-  MOCK_MONTH.lastMonth
-);
-
-/** Same period with long month names (May to June 2026) — used in titles and canvas */
-export const MOCK_VAT_PERIOD_LABEL_LONG = formatMonthRangeLong(
-  MOCK_MONTH.twoMonthsAgo,
-  MOCK_MONTH.lastMonth
-);
+/**
+ * Current UK VAT quarter — matches the VAT Returns page (stagger 1).
+ * Frozen to Q2 2026 so For You, Copilot, and `/vat` stay aligned.
+ */
+export const MOCK_VAT_PERIOD_LABEL = "1 Apr to 30 Jun 2026";
+/** Same period with long month names — used in chat, canvas titles, and headers */
+export const MOCK_VAT_PERIOD_LABEL_LONG = "1 April to 30 June 2026";
+/** Compact card label on the VAT Returns page (year lives in the deadline line) */
+export const MOCK_VAT_PERIOD_SUMMARY = "1 Apr - 30 Jun";
+/** Previous completed quarter — used in activity history so it doesn't clash with the current return */
+export const MOCK_VAT_PREVIOUS_PERIOD_LABEL = "1 Jan to 31 Mar 2026";
 
 /**
- * UK quarterly-style due date: 7th of the month after the period ends
- * (period ends last month → due next month on the 7th).
+ * UK VAT due date: 1 month + 7 days after the period ends (30 Jun → 7 Aug).
  */
-export const MOCK_VAT_DUE_DATE = mockDayInMonth(MOCK_MONTH.nextMonth, 7);
-export const MOCK_VAT_DUE_DATE_SHORT = formatDDMMM(MOCK_VAT_DUE_DATE);
-export const MOCK_VAT_DUE_DATE_LONG = formatDDMMMYYYY(MOCK_VAT_DUE_DATE);
+export const MOCK_VAT_DUE_DATE = new Date(2026, 7, 7);
+export const MOCK_VAT_DUE_DATE_SHORT = "7 Aug";
+export const MOCK_VAT_DUE_DATE_LONG = "7 Aug 2026";
+export const MOCK_VAT_HEADER_SUBTITLE = "Q2 · 1 April – 30 June 2026 · due 7 August";
 
-export const MOCK_VAT_PERIOD_TITLE = `Upcoming VAT return (${formatDaysLeft(mockDaysUntil(MOCK_VAT_DUE_DATE))} to submit)`;
+export const MOCK_VAT_PERIOD_TITLE = `Upcoming VAT return (${MOCK_VAT_PERIOD_LABEL})`;

@@ -16,6 +16,7 @@ import {
   IconFileText,
   IconHierarchy2,
   IconKeyboard,
+  IconNavigation,
   IconPercentage,
   IconPigMoney,
   IconReceipt,
@@ -74,9 +75,9 @@ export const PRODUCT_SHELL_SAGE_LOGO_SRC = "/sage-icon.png";
 
 export const PRODUCT_SHELL_SETUP = {
   label: "Setup guide",
-  nextStep: "Next: Connect your bank",
+  nextStep: "Next: Send first invoice",
   /** 0–100 */
-  progress: 72,
+  progress: 10,
 } as const;
 
 export const PRODUCT_SHELL_USER = {
@@ -267,7 +268,7 @@ export const PRODUCT_SHELL_SETTINGS = {
  * Account & settings navigation. Grouped like the main product nav,
  * with a dedicated Sage Copilot area. Every item routes to /settings/:id.
  *
- * Bookkeeping mirrors the SMB hub IA (Banking → coding → Sales → Expenses):
+ * Accounting mirrors the SMB hub IA (Banking → coding → Sales → Expenses):
  * bank feeds, categories & chart, invoicing, bills, and payment methods.
  */
 export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
@@ -276,6 +277,7 @@ export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
     label: "Personal",
     items: [
       { id: "preferences", label: "Preferences", path: "/settings/preferences", icon: IconSettings2 },
+      { id: "navigation", label: "Navigation", path: "/settings/navigation", icon: IconNavigation },
       { id: "profile", label: "Profile", path: "/settings/profile", icon: IconUser },
       { id: "notifications", label: "Notifications", path: "/settings/notifications", icon: IconBell },
       {
@@ -308,7 +310,7 @@ export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
   },
   {
     id: "bookkeeping",
-    label: "Bookkeeping",
+    label: "Accounting",
     items: [
       {
         id: "bank-accounts",
@@ -372,6 +374,9 @@ export const PRODUCT_SHELL_ROUTES = {
   root: "/",
   home: "/",
   v3Home: "/home",
+  agents: "/agents",
+  activity: "/activity",
+  goals: "/goals",
   setupGuide: "/setup-guide",
   businessFeed: "/",
   insights: "/insights",
@@ -379,6 +384,7 @@ export const PRODUCT_SHELL_ROUTES = {
   banking: "/bank",
   customers: "/customers",
   invoices: "/invoices",
+  recurringInvoices: "/invoices/recurring",
   expenses: "/expenses",
   bills: "/bills",
   suppliers: "/suppliers",
@@ -386,8 +392,15 @@ export const PRODUCT_SHELL_ROUTES = {
   vendors: "/suppliers",
   employees: "/employees",
   payRuns: "/pay-runs",
+  payslips: "/payslips",
   leave: "/leave",
   pensions: "/pensions",
+  paye: "/paye",
+  payrollReports: "/payroll/reports",
+  timesheets: "/timesheets",
+  recruitment: "/recruitment",
+  performance: "/performance",
+  hrDocuments: "/hr/documents",
   reports: "/reports",
   vat: "/vat",
   taxCompliance: "/tax",
@@ -396,6 +409,8 @@ export const PRODUCT_SHELL_ROUTES = {
   /** Account & settings drill-down (from the org menu). */
   settings: "/settings",
   accountSettings: "/settings",
+  /** Copilot connectors catalogue — Home nav in Global Navigation V2. */
+  connectors: "/connectors",
   /** Banking settings (legacy `/settings/connections` redirects here). */
   connections: "/settings/bank-accounts",
   /** @deprecated Use settings. */

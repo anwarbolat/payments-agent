@@ -1,17 +1,44 @@
-// MOCK DATA — replace with real API responses (universal / global search index)
+// MOCK DATA — replace with a real universal / global search index
 
 import type { Icon } from "@tabler/icons-react";
 import {
   IconArrowsLeftRight,
   IconBuildingStore,
+  IconClipboardList,
   IconFileText,
   IconLayoutGrid,
   IconMessage,
+  IconReceipt,
+  IconUser,
   IconUsers,
 } from "@tabler/icons-react";
-import { ASK_SAGE_CHAT_HISTORY } from "./askSageCopilotData";
-import { PRODUCT_SHELL_ROUTES } from "./productShellNav";
-import { formatDDMMMYYYY, mockDaysAgo } from "../utils/mockDates";
+import { ASK_SAGE_CHAT_HISTORY, type AskSageChatItem } from "./askSageCopilotData";
+import { AGENT_HUB_TASK_SECTIONS, type AgentHubTask } from "./agentHubData";
+import {
+  BANK_ACCOUNTS,
+  bankTransactionStatusLabel,
+  formatBankAmount,
+  type BankAccountTransactionStatus,
+} from "./bankAccountsData";
+import { BILLS_LIST, formatBillGbp } from "./billsPageData";
+import {
+  CUSTOMERS_PAGE_CONFIG,
+  EMPLOYEES_PAGE_CONFIG,
+  EXPENSES_PAGE_CONFIG,
+  SUPPLIERS_PAGE_CONFIG,
+} from "./entityListPagesData";
+import {
+  INVOICE_LIFECYCLE_LABELS,
+  INVOICE_LIST,
+  formatInvoiceGbp,
+} from "./invoicesPageData";
+import {
+  PRODUCT_SHELL_NAV_GROUPS,
+  PRODUCT_SHELL_ROUTES,
+  PRODUCT_SHELL_SETTINGS_GROUPS,
+  type ProductShellNavGroup,
+  type ProductShellNavItem,
+} from "./productShellNav";
 
 /**
  * The kinds of records Universal search can return. Each maps to a group in
@@ -20,8 +47,11 @@ import { formatDDMMMYYYY, mockDaysAgo } from "../utils/mockDates";
 export type UniversalSearchType =
   | "customer"
   | "invoice"
+  | "bill"
+  | "expense"
   | "transaction"
   | "supplier"
+  | "employee"
   | "chat"
   | "page";
 
@@ -39,10 +69,15 @@ export type UniversalSearchResult = {
   /** Extra terms to match on that aren't shown in the row (e.g. references). */
   keywords?: string[];
   /**
-   * For Copilot chats — the history id used to reopen the thread in chat + canvas.
+   * For Copilot history — the id used to reopen the thread in chat + canvas.
    * When set, Universal search hops into Ask Sage instead of a plain route change.
    */
   chatHistoryId?: string;
+  /**
+   * For Business feed conversations — the task opened via startAgentHubTask.
+   * Takes precedence over chatHistoryId when both are present.
+   */
+  agentHubTaskId?: string;
 };
 
 /** Display config for each group: heading label, icon, and render order. */
@@ -50,337 +85,247 @@ export const UNIVERSAL_SEARCH_GROUPS: Record<
   UniversalSearchType,
   { label: string; icon: Icon; order: number }
 > = {
-  chat: { label: "Copilot chats", icon: IconMessage, order: 0 },
-  customer: { label: "Customers", icon: IconUsers, order: 1 },
-  invoice: { label: "Invoices", icon: IconFileText, order: 2 },
-  transaction: { label: "Transactions", icon: IconArrowsLeftRight, order: 3 },
-  supplier: { label: "Suppliers", icon: IconBuildingStore, order: 4 },
-  page: { label: "Go to", icon: IconLayoutGrid, order: 5 },
+  chat: { label: "Copilot conversations", icon: IconMessage, order: 0 },
+  page: { label: "Pages", icon: IconLayoutGrid, order: 1 },
+  customer: { label: "Customers", icon: IconUsers, order: 2 },
+  invoice: { label: "Invoices", icon: IconFileText, order: 3 },
+  bill: { label: "Bills", icon: IconClipboardList, order: 4 },
+  expense: { label: "Expenses", icon: IconReceipt, order: 5 },
+  transaction: { label: "Transactions", icon: IconArrowsLeftRight, order: 6 },
+  supplier: { label: "Suppliers", icon: IconBuildingStore, order: 7 },
+  employee: { label: "Employees", icon: IconUser, order: 8 },
 };
 
-function gbp(amount: number) {
-  const formatted = new Intl.NumberFormat("en-GB", {
-    style: "currency",
-    currency: "GBP",
-  }).format(Math.abs(amount));
-  if (amount < 0) return `−${formatted}`;
-  if (amount > 0) return `+${formatted}`;
-  return formatted;
+function listPath(base: string, query: string, tab = "all") {
+  const params = new URLSearchParams({ tab, q: query });
+  return `${base}?${params.toString()}`;
 }
 
-/** MOCK — Rose & Rye customers (Sales). */
-const CUSTOMERS: UniversalSearchResult[] = [
-  {
-    id: "cust-canny",
-    type: "customer",
-    title: "Canny Cakes Ltd",
-    subtitle: "£0.00 outstanding · 4 invoices",
-    path: PRODUCT_SHELL_ROUTES.customers,
-    keywords: ["cake", "wholesale"],
-  },
-  {
-    id: "cust-harvest",
-    type: "customer",
-    title: "Harvest Kitchen",
-    subtitle: "£890.00 overdue · 3 invoices",
-    path: PRODUCT_SHELL_ROUTES.customers,
-    keywords: ["restaurant"],
-  },
-  {
-    id: "cust-daily-loaf",
-    type: "customer",
-    title: "The Daily Loaf Café",
-    subtitle: "£1,240.50 due · 2 invoices",
-    path: PRODUCT_SHELL_ROUTES.customers,
-    keywords: ["cafe", "coffee"],
-  },
-  {
-    id: "cust-greenwich",
-    type: "customer",
-    title: "Greenwich Deli Co",
-    subtitle: "£0.00 outstanding · 1 invoice",
-    path: PRODUCT_SHELL_ROUTES.customers,
-    keywords: ["deli"],
-  },
-  {
-    id: "cust-riverside",
-    type: "customer",
-    title: "Riverside Bistro",
-    subtitle: "£0.00 outstanding · 5 invoices",
-    path: PRODUCT_SHELL_ROUTES.customers,
-    keywords: ["bistro", "restaurant"],
-  },
-  {
-    id: "cust-borough",
-    type: "customer",
-    title: "Borough Market Stall",
-    subtitle: "£0.00 outstanding · 8 invoices",
-    path: PRODUCT_SHELL_ROUTES.customers,
-    keywords: ["market", "stall"],
-  },
-];
+function bankTabForStatus(status: BankAccountTransactionStatus) {
+  if (status === "excluded") return "excluded";
+  if (status === "matched") return "posted";
+  return "pending";
+}
 
-/** MOCK — invoices (amounts tie back to the customers above). */
-const INVOICES: UniversalSearchResult[] = [
-  {
-    id: "inv-2045",
-    type: "invoice",
-    title: "INV-2045 · Riverside Bistro",
-    subtitle: "Paid",
-    meta: gbp(2105.75),
-    path: PRODUCT_SHELL_ROUTES.invoices,
-    keywords: ["riverside", "bistro"],
-  },
-  {
-    id: "inv-2044",
-    type: "invoice",
-    title: "INV-2044 · Greenwich Deli Co",
-    subtitle: "Draft",
-    meta: gbp(312),
-    path: PRODUCT_SHELL_ROUTES.invoices,
-    keywords: ["greenwich", "deli"],
-  },
-  {
-    id: "inv-2043",
-    type: "invoice",
-    title: "INV-2043 · The Daily Loaf Café",
-    subtitle: "Sent · due in 9 days",
-    meta: gbp(1240.5),
-    path: PRODUCT_SHELL_ROUTES.invoices,
-    keywords: ["daily", "loaf", "cafe"],
-  },
-  {
-    id: "inv-2042",
-    type: "invoice",
-    title: "INV-2042 · Harvest Kitchen",
-    subtitle: "Overdue by 6 days",
-    meta: gbp(890),
-    path: PRODUCT_SHELL_ROUTES.invoices,
-    keywords: ["harvest", "kitchen"],
-  },
-  {
-    id: "inv-2041",
-    type: "invoice",
-    title: "INV-2041 · Canny Cakes Ltd",
-    subtitle: "Paid",
-    meta: gbp(523.14),
-    path: PRODUCT_SHELL_ROUTES.invoices,
-    keywords: ["canny", "cakes"],
-  },
-];
+function collectNavPages(
+  groups: readonly ProductShellNavGroup[],
+  areaFallback: string,
+): UniversalSearchResult[] {
+  const results: UniversalSearchResult[] = [];
 
-/** MOCK — recent bank transactions across connected accounts. */
-const TRANSACTIONS: UniversalSearchResult[] = [
-  {
-    id: "txn-canny",
-    type: "transaction",
-    title: "Faster payment from Canny Cakes Ltd",
-    subtitle: `Barclays Business Current · ${formatDDMMMYYYY(mockDaysAgo(1))}`,
-    meta: gbp(523.14),
-    path: "/bank/barclays-current",
-    keywords: ["canny", "cakes", "income"],
-  },
-  {
-    id: "txn-booker",
-    type: "transaction",
-    title: "Card payment — Booker Wholesale",
-    subtitle: `Barclays Business Current · ${formatDDMMMYYYY(mockDaysAgo(1))}`,
-    meta: gbp(-412.9),
-    path: "/bank/barclays-current",
-    keywords: ["booker", "wholesale", "supplies"],
-  },
-  {
-    id: "txn-rent",
-    type: "transaction",
-    title: "Standing order — Rent unit 4",
-    subtitle: `Barclays Business Current · ${formatDDMMMYYYY(mockDaysAgo(2))}`,
-    meta: gbp(-2850),
-    path: "/bank/barclays-current",
-    keywords: ["rent", "premises"],
-  },
-  {
-    id: "txn-british-gas",
-    type: "transaction",
-    title: "Direct debit — British Gas",
-    subtitle: `Barclays Business Current · ${formatDDMMMYYYY(mockDaysAgo(0))}`,
-    meta: gbp(-214.18),
-    path: "/bank/barclays-current",
-    keywords: ["gas", "utilities", "energy"],
-  },
-  {
-    id: "txn-harvest",
-    type: "transaction",
-    title: "Faster payment from Harvest Kitchen",
-    subtitle: `Barclays Business Current · ${formatDDMMMYYYY(mockDaysAgo(5))}`,
-    meta: gbp(890),
-    path: "/bank/barclays-current",
-    keywords: ["harvest", "kitchen", "income"],
-  },
-  {
-    id: "txn-packaging",
-    type: "transaction",
-    title: "Faster payment — Packaging Hub Ltd",
-    subtitle: `Starling Business · ${formatDDMMMYYYY(mockDaysAgo(1))}`,
-    meta: gbp(-188.4),
-    path: "/bank/starling-current",
-    keywords: ["packaging", "supplies"],
-  },
-];
+  const walk = (item: ProductShellNavItem, area: string) => {
+    if (item.path) {
+      results.push({
+        id: `page-${item.id}`,
+        type: "page",
+        title: item.label,
+        subtitle: area,
+        path: item.path,
+        keywords: [area, item.id, "page", "go to"],
+      });
+    }
+    item.children?.forEach((child) => walk(child, area));
+  };
 
-/** MOCK — suppliers (Expenses). */
-const SUPPLIERS: UniversalSearchResult[] = [
-  {
-    id: "sup-booker",
-    type: "supplier",
-    title: "Booker Wholesale",
-    subtitle: "Ingredients · £412.90 this month",
-    path: PRODUCT_SHELL_ROUTES.suppliers,
-    keywords: ["wholesale", "ingredients"],
-  },
-  {
-    id: "sup-flour",
-    type: "supplier",
-    title: "Flour & Co Supplies",
-    subtitle: "Ingredients · £640.00 this month",
-    path: PRODUCT_SHELL_ROUTES.suppliers,
-    keywords: ["flour", "baking"],
-  },
-  {
-    id: "sup-packaging",
-    type: "supplier",
-    title: "Packaging Hub Ltd",
-    subtitle: "Packaging · £188.40 this month",
-    path: PRODUCT_SHELL_ROUTES.suppliers,
-    keywords: ["packaging", "boxes"],
-  },
-  {
-    id: "sup-british-gas",
-    type: "supplier",
-    title: "British Gas",
-    subtitle: "Utilities · £214.18 this month",
-    path: PRODUCT_SHELL_ROUTES.suppliers,
-    keywords: ["gas", "energy", "utilities"],
-  },
-  {
-    id: "sup-sage",
-    type: "supplier",
-    title: "Sage Business Cloud",
-    subtitle: "Software · £79.00 this month",
-    path: PRODUCT_SHELL_ROUTES.suppliers,
-    keywords: ["software", "subscription"],
-  },
-];
+  groups.forEach((group) => {
+    const area = group.label ?? areaFallback;
+    group.items.forEach((item) => walk(item, area));
+  });
 
-/** MOCK — Copilot chat history, reused from the sidebar so it stays in sync. */
-const CHATS: UniversalSearchResult[] = ASK_SAGE_CHAT_HISTORY.map((chat) => ({
-  id: `chat-${chat.id}`,
-  type: "chat",
-  title: chat.title,
-  subtitle: `Copilot chat · ${chat.meta}`,
-  path: PRODUCT_SHELL_ROUTES.businessFeed,
-  keywords: ["copilot", "chat"],
-  chatHistoryId: chat.id,
+  return results;
+}
+
+function uniqueByPath(pages: UniversalSearchResult[]) {
+  const seen = new Set<string>();
+  return pages.filter((page) => {
+    if (seen.has(page.path)) return false;
+    seen.add(page.path);
+    return true;
+  });
+}
+
+/** Destinations from product nav, settings, bank accounts, and a few extras. */
+const PAGES: UniversalSearchResult[] = uniqueByPath([
+  ...collectNavPages(PRODUCT_SHELL_NAV_GROUPS, "Go to"),
+  ...collectNavPages(PRODUCT_SHELL_SETTINGS_GROUPS, "Settings"),
+  ...BANK_ACCOUNTS.map((account) => ({
+    id: `page-bank-${account.id}`,
+    type: "page" as const,
+    title: account.name,
+    subtitle: `${account.institution} · Bank account`,
+    path: account.path,
+    keywords: [account.institution, account.accountType, "bank", "account", "feed"],
+  })),
+  {
+    id: "page-setup-guide",
+    type: "page",
+    title: "Setup guide",
+    subtitle: "Get started with Sage",
+    path: PRODUCT_SHELL_ROUTES.setupGuide,
+    keywords: ["onboarding", "welcome", "getting started"],
+  },
+  {
+    id: "page-connectors",
+    type: "page",
+    title: "Connectors",
+    subtitle: "Apps and data Copilot can use",
+    path: PRODUCT_SHELL_ROUTES.connectors,
+    keywords: ["integrations", "connections", "apps"],
+  },
+  {
+    id: "page-recurring-invoices",
+    type: "page",
+    title: "Recurring invoices",
+    subtitle: "Sales · repeating invoices",
+    path: PRODUCT_SHELL_ROUTES.recurringInvoices,
+    keywords: ["repeat", "schedule", "sales"],
+  },
+]);
+
+const CUSTOMERS: UniversalSearchResult[] = CUSTOMERS_PAGE_CONFIG.rows.map((row) => ({
+  id: `cust-${row.id}`,
+  type: "customer",
+  title: row.cells.customer,
+  subtitle: `${row.cells.outstanding} outstanding · ${row.cells.openInvoices} open invoices`,
+  path: listPath(PRODUCT_SHELL_ROUTES.customers, row.cells.customer),
+  keywords: [row.cells.contact, "customer", "sales"],
 }));
 
-/** MOCK — key destinations, so search doubles as a quick navigator. */
-const PAGES: UniversalSearchResult[] = [
-  {
-    id: "page-business-feed",
-    type: "page",
-    title: "Business feed",
-    subtitle: "Your Copilot-powered feed",
+const INVOICES: UniversalSearchResult[] = INVOICE_LIST.map((invoice) => ({
+  id: `inv-${invoice.id}`,
+  type: "invoice",
+  title: `${invoice.number} · ${invoice.customer}`,
+  subtitle: INVOICE_LIFECYCLE_LABELS[invoice.lifecycleStatus],
+  meta: formatInvoiceGbp(invoice.totalGbp),
+  path: invoice.detailPath ?? `${PRODUCT_SHELL_ROUTES.invoices}/${invoice.number}`,
+  keywords: [invoice.number, invoice.customer, invoice.reference, invoice.status, "invoice", "sales"],
+}));
+
+const BILLS: UniversalSearchResult[] = BILLS_LIST.map((bill) => ({
+  id: `bill-${bill.id}`,
+  type: "bill",
+  title: `${bill.reference} · ${bill.supplier}`,
+  subtitle: bill.state,
+  meta: formatBillGbp(bill.totalGbp),
+  path: listPath(PRODUCT_SHELL_ROUTES.bills, bill.reference, bill.status),
+  keywords: [bill.reference, bill.supplier, bill.status, "bill", "payable"],
+}));
+
+const EXPENSES: UniversalSearchResult[] = EXPENSES_PAGE_CONFIG.rows.map((row) => ({
+  id: `exp-${row.id}`,
+  type: "expense",
+  title: `${row.cells.reference} · ${row.cells.supplier}`,
+  subtitle: `${row.cells.status} · ${row.cells.category}`,
+  meta: row.cells.total,
+  path: listPath(PRODUCT_SHELL_ROUTES.expenses, row.cells.reference),
+  keywords: [row.cells.supplier, row.cells.category, row.cells.reference, "expense", "receipt"],
+}));
+
+const TRANSACTIONS: UniversalSearchResult[] = BANK_ACCOUNTS.flatMap((account) =>
+  account.transactions.map((transaction) => ({
+    id: `txn-${account.id}-${transaction.id}`,
+    type: "transaction" as const,
+    title: transaction.merchantName,
+    subtitle: `${account.name} · ${transaction.date} · ${bankTransactionStatusLabel(transaction.status)}`,
+    meta: formatBankAmount(transaction.amount),
+    path: listPath(account.path, transaction.merchantName, bankTabForStatus(transaction.status)),
+    keywords: [
+      transaction.description,
+      transaction.merchantType,
+      transaction.contact,
+      transaction.category,
+      transaction.matchedInvoiceReference,
+      account.institution,
+      account.name,
+      "transaction",
+      "bank",
+    ].filter((value): value is string => Boolean(value)),
+  })),
+);
+
+const SUPPLIERS: UniversalSearchResult[] = SUPPLIERS_PAGE_CONFIG.rows.map((row) => ({
+  id: `sup-${row.id}`,
+  type: "supplier",
+  title: row.cells.supplier,
+  subtitle: `${row.cells.category} · ${row.cells.amountOwed} owed`,
+  path: listPath(PRODUCT_SHELL_ROUTES.suppliers, row.cells.supplier),
+  keywords: [row.cells.contact, row.cells.category, "supplier", "vendor"],
+}));
+
+const EMPLOYEES: UniversalSearchResult[] = EMPLOYEES_PAGE_CONFIG.rows.map((row) => ({
+  id: `emp-${row.id}`,
+  type: "employee",
+  title: row.cells.employee,
+  subtitle: `${row.cells.role} · ${row.cells.department}`,
+  meta: row.cells.monthlyGross,
+  path: listPath(PRODUCT_SHELL_ROUTES.employees, row.cells.employee),
+  keywords: [row.cells.role, row.cells.department, "employee", "payroll", "staff"],
+}));
+
+export function conversationFromHistory(chat: AskSageChatItem): UniversalSearchResult {
+  return {
+    id: `chat-hist-${chat.id}`,
+    type: "chat",
+    title: chat.title,
+    subtitle: `Copilot chat · ${chat.meta}`,
     path: PRODUCT_SHELL_ROUTES.businessFeed,
-    keywords: ["home", "feed", "copilot"],
-  },
-  {
-    id: "page-insights",
-    type: "page",
-    title: "Insights",
-    subtitle: "Business health & trends",
-    path: PRODUCT_SHELL_ROUTES.insights,
-  },
-  {
-    id: "page-pulse",
-    type: "page",
-    title: "Pulse",
-    subtitle: "Live business signals",
-    path: PRODUCT_SHELL_ROUTES.pulse,
-  },
-  {
-    id: "page-banking",
-    type: "page",
-    title: "Bank Accounts",
-    subtitle: "Review & reconcile transactions",
-    path: PRODUCT_SHELL_ROUTES.banking,
-    keywords: ["reconcile", "feed", "transactions"],
-  },
-  {
-    id: "page-customers",
-    type: "page",
-    title: "Customers",
-    subtitle: "Manage who you sell to",
-    path: PRODUCT_SHELL_ROUTES.customers,
-  },
-  {
-    id: "page-invoices",
-    type: "page",
-    title: "Invoices",
-    subtitle: "Raise & track sales invoices",
-    path: PRODUCT_SHELL_ROUTES.invoices,
-  },
-  {
-    id: "page-bills",
-    type: "page",
-    title: "Bills",
-    subtitle: "Capture & pay supplier bills",
-    path: PRODUCT_SHELL_ROUTES.bills,
-  },
-  {
-    id: "page-suppliers",
-    type: "page",
-    title: "Suppliers",
-    subtitle: "Manage who you buy from",
-    path: PRODUCT_SHELL_ROUTES.suppliers,
-  },
-  {
-    id: "page-reports",
-    type: "page",
-    title: "Reporting",
-    subtitle: "P&L, balance sheet & more",
-    path: PRODUCT_SHELL_ROUTES.reports,
-  },
-  {
-    id: "page-vat",
-    type: "page",
-    title: "VAT",
-    subtitle: "Prepare & submit VAT returns",
-    path: PRODUCT_SHELL_ROUTES.vat,
-    keywords: ["tax", "hmrc", "return"],
-  },
-];
+    keywords: ["copilot", "chat", "conversation", chat.prompt, chat.meta],
+    chatHistoryId: chat.id,
+  };
+}
+
+export function conversationFromTask(task: AgentHubTask): UniversalSearchResult {
+  return {
+    id: `chat-task-${task.id}`,
+    type: "chat",
+    title: task.title,
+    subtitle: task.lastMessage,
+    path: PRODUCT_SHELL_ROUTES.businessFeed,
+    keywords: [
+      "copilot",
+      "chat",
+      "conversation",
+      "feed",
+      task.workflowPrompt,
+      task.lastMessage,
+    ].filter((value): value is string => Boolean(value)),
+    agentHubTaskId: task.id,
+  };
+}
+
+const HISTORY_CHATS: UniversalSearchResult[] = ASK_SAGE_CHAT_HISTORY.map(conversationFromHistory);
+
+const SEEDED_FEED_CHATS: UniversalSearchResult[] = AGENT_HUB_TASK_SECTIONS.flatMap((section) =>
+  section.tasks.map(conversationFromTask),
+);
 
 /** The full flat search index. Combine records once at module load. */
 export const UNIVERSAL_SEARCH_INDEX: UniversalSearchResult[] = [
-  ...CHATS,
+  ...HISTORY_CHATS,
+  ...SEEDED_FEED_CHATS,
   ...CUSTOMERS,
   ...INVOICES,
+  ...BILLS,
+  ...EXPENSES,
   ...TRANSACTIONS,
   ...SUPPLIERS,
+  ...EMPLOYEES,
   ...PAGES,
 ];
 
 /**
- * Recent examples shown before the user types — a mix of content types so the
- * empty panel demonstrates the breadth of Universal search (not only chats).
+ * Recent examples shown before the user types — a mix of pages, data, and
+ * Copilot conversations so the empty panel shows the breadth of search.
  */
 export const UNIVERSAL_SEARCH_SUGGESTIONS: UniversalSearchResult[] = [
-  CHATS[0], // Daily business brief
-  CUSTOMERS[0], // Canny Cakes Ltd
-  INVOICES[3], // INV-2042 · Harvest Kitchen (overdue)
-  TRANSACTIONS[0], // Faster payment from Canny Cakes
-  SUPPLIERS[0], // Booker Wholesale
-  PAGES[3], // Bank Accounts
+  HISTORY_CHATS[0],
+  SEEDED_FEED_CHATS[0],
+  CUSTOMERS[0],
+  INVOICES.find((invoice) => invoice.subtitle === "Overdue") ?? INVOICES[0],
+  TRANSACTIONS[0],
+  PAGES.find((page) => page.path === PRODUCT_SHELL_ROUTES.banking) ?? PAGES[0],
 ].filter(Boolean);
+
 export type UniversalSearchGroup = {
   type: UniversalSearchType;
   label: string;
@@ -389,25 +334,48 @@ export type UniversalSearchGroup = {
 };
 
 /** Max rows shown per group so no single category floods the list. */
-const PER_GROUP_LIMIT = 4;
+const PER_GROUP_LIMIT = 5;
 
 function matchesQuery(result: UniversalSearchResult, needle: string) {
-  const haystack = [result.title, result.subtitle, ...(result.keywords ?? [])]
+  const haystack = [
+    result.title,
+    result.subtitle,
+    result.meta,
+    ...(result.keywords ?? []),
+  ]
+    .filter(Boolean)
     .join(" ")
     .toLowerCase();
-  return haystack.includes(needle);
+
+  return needle
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((token) => haystack.includes(token));
+}
+
+export function mergeSearchIndex(
+  extras: UniversalSearchResult[] = [],
+  base: UniversalSearchResult[] = UNIVERSAL_SEARCH_INDEX,
+): UniversalSearchResult[] {
+  if (!extras.length) return base;
+  const seen = new Set(extras.map((result) => result.id));
+  return [...extras, ...base.filter((result) => !seen.has(result.id))];
 }
 
 /**
  * Filter the index by a query and group the matches for display.
+ * `extras` lets live Copilot conversations (created this session) join the index.
  * Returns groups in the order defined by UNIVERSAL_SEARCH_GROUPS.
  */
-export function searchUniversalIndex(query: string): UniversalSearchGroup[] {
+export function searchUniversalIndex(
+  query: string,
+  extras: UniversalSearchResult[] = [],
+): UniversalSearchGroup[] {
   const needle = query.trim().toLowerCase();
   if (!needle) return [];
 
   const buckets = new Map<UniversalSearchType, UniversalSearchResult[]>();
-  for (const result of UNIVERSAL_SEARCH_INDEX) {
+  for (const result of mergeSearchIndex(extras)) {
     if (!matchesQuery(result, needle)) continue;
     const bucket = buckets.get(result.type) ?? [];
     if (bucket.length < PER_GROUP_LIMIT) bucket.push(result);

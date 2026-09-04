@@ -1,6 +1,7 @@
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { AiIconInverse } from "carbon-react/lib/__internal__/ai-icon";
 import Typography from "carbon-react/lib/components/typography";
+import { MOCK_VAT_HEADER_SUBTITLE } from "../../utils/mockDates";
 
 type VatReturnHeaderProps = {
   headingId: string;
@@ -15,7 +16,7 @@ export default function VatReturnHeader({
   headingId,
   headingAs,
   showCopilotAction = true,
-  subtitle = "Q2 · 1 April – 30 June 2026 · due 7 August",
+  subtitle = MOCK_VAT_HEADER_SUBTITLE,
   title = "Current VAT Return",
 }: VatReturnHeaderProps) {
   return (

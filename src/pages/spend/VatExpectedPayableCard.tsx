@@ -1,4 +1,5 @@
 import Typography from "carbon-react/lib/components/typography";
+import { ROSE_AND_RYE_VAT_RETURN } from "../../data/vatReturnData";
 
 type VatExpectedPayableCardProps = {
   amount?: string;
@@ -11,12 +12,12 @@ type VatExpectedPayableCardProps = {
 
 /** Shared expected-payable summary used across VAT tab prototypes. */
 export default function VatExpectedPayableCard({
-  amount = "£15,470.00",
+  amount = ROSE_AND_RYE_VAT_RETURN.netVatDue,
   headingId,
   headingAs,
   supportingText = "Live from connected feeds",
   title = "Expected VAT payable",
-  trend = "+7% up from last period",
+  trend = "7% up from last period",
 }: VatExpectedPayableCardProps) {
   return (
     <section className="vat-summary" aria-labelledby={headingId}>
@@ -27,11 +28,20 @@ export default function VatExpectedPayableCard({
         <Typography className="vat-summary__amount" variant="h1" as="p" m={0}>
           {amount}
         </Typography>
-        {trend ? <span className="vat-summary__trend">{trend}</span> : null}
       </div>
-      {supportingText ? (
-        <Typography className="vat-summary__support" variant="small" as="p" m={0}>
-          {supportingText}
+      {trend || supportingText ? (
+        <Typography
+          className={trend ? "vat-summary__support vat-summary__trend" : "vat-summary__support"}
+          variant="small"
+          as="p"
+          m={0}
+        >
+          {trend ? (
+            <>
+              <span className="vat-summary__trend-arrow" aria-hidden="true">▲</span>
+              {trend}
+            </>
+          ) : supportingText}
         </Typography>
       ) : null}
     </section>

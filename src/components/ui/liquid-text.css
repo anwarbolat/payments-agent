@@ -1,0 +1,60 @@
+.liquid-text {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 2.3em;
+  color: inherit;
+  font: inherit;
+  line-height: 1.08;
+  text-align: center;
+}
+
+.liquid-text__layers > span:first-child {
+  opacity: 1;
+}
+
+.liquid-text__layers > span:last-child {
+  opacity: 0;
+}
+
+.liquid-text__layers {
+  position: absolute;
+  inset: 0;
+  filter: url("#liquid-text-threshold") blur(calc(var(--borderWidth100) * 0.6));
+}
+
+.liquid-text__layers > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-wrap: balance;
+  white-space: pre-line;
+}
+
+.liquid-text__static {
+  display: none;
+  white-space: pre-line;
+}
+
+.liquid-text__filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-text {
+    min-height: 0;
+  }
+
+  .liquid-text__layers {
+    display: none;
+  }
+
+  .liquid-text__static {
+    display: block;
+  }
+}

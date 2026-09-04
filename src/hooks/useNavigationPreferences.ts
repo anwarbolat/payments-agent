@@ -1,0 +1,120 @@
+import { useCallback, useSyncExternalStore } from "react";
+import {
+  DEFAULT_NAVIGATION_AUDIENCE,
+  DEFAULT_NAVIGATION_MODE,
+  isNavigationMode,
+  type NavigationAudience,
+  type NavigationMode,
+} from "../data/globalNavigation";
+
+type NavigationPreferences = {
+  mode: NavigationMode;
+  audience: NavigationAudience;
+  selectedAppId: string | null;
+};
+
+export const NAVIGATION_PREFERENCES_STORAGE_KEY = "sage-navigation-preferences-v1";
+
+const DEFAULT_PREFERENCES: NavigationPreferences = {
+  mode: DEFAULT_NAVIGATION_MODE,
+  audience: DEFAULT_NAVIGATION_AUDIENCE,
+  selectedAppId: null,
+};
+
+function isNavigationAudience(value: unknown): value is NavigationAudience {
+  return value === "business-owner" || value === "accountant";
+}
+
+function isSelectedAppId(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0;
+}
+
+function readPreferences(): NavigationPreferences {
+  if (typeof window === "undefined") return DEFAULT_PREFERENCES;
+
+  try {
+    const stored = window.localStorage.getItem(NAVIGATION_PREFERENCES_STORAGE_KEY);
+    if (!stored) return DEFAULT_PREFERENCES;
+
+    const parsed = JSON.parse(stored) as Partial<NavigationPreferences>;
+    return {
+      mode: isNavigationMode(parsed.mode) ? parsed.mode : DEFAULT_NAVIGATION_MODE,
+      audience: isNavigationAudience(parsed.audience)
+        ? parsed.audience
+        : DEFAULT_NAVIGATION_AUDIENCE,
+      selectedAppId: isSelectedAppId(parsed.selectedAppId) ? parsed.selectedAppId : null,
+    };
+  } catch {
+    return DEFAULT_PREFERENCES;
+  }
+}
+
+let navigationPreferences = readPreferences();
+const listeners = new Set<() => void>();
+
+function emitChange() {
+  listeners.forEach((listener) => listener());
+}
+
+function syncFromStorage(event: StorageEvent) {
+  if (event.key !== NAVIGATION_PREFERENCES_STORAGE_KEY) return;
+  navigationPreferences = readPreferences();
+  emitChange();
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  if (typeof window !== "undefined" && listeners.size === 1) {
+    window.addEventListener("storage", syncFromStorage);
+  }
+
+  return () => {
+    listeners.delete(listener);
+    if (typeof window !== "undefined" && listeners.size === 0) {
+      window.removeEventListener("storage", syncFromStorage);
+    }
+  };
+}
+
+function getSnapshot() {
+  return navigationPreferences;
+}
+
+function updatePreferences(partial: Partial<NavigationPreferences>) {
+  navigationPreferences = { ...navigationPreferences, ...partial };
+
+  try {
+    window.localStorage.setItem(
+      NAVIGATION_PREFERENCES_STORAGE_KEY,
+      JSON.stringify(navigationPreferences),
+    );
+  } catch {
+    // PROTOTYPE: keep the in-memory selection when storage is unavailable.
+  }
+
+  emitChange();
+}
+
+/** Persistent prototype preference shared by the settings page and product shell. */
+export function useNavigationPreferences() {
+  const preferences = useSyncExternalStore(subscribe, getSnapshot, () => DEFAULT_PREFERENCES);
+
+  const setMode = useCallback((mode: NavigationMode) => {
+    updatePreferences({ mode });
+  }, []);
+
+  const setAudience = useCallback((audience: NavigationAudience) => {
+    updatePreferences({ audience, selectedAppId: null });
+  }, []);
+
+  const setSelectedAppId = useCallback((selectedAppId: string) => {
+    updatePreferences({ selectedAppId });
+  }, []);
+
+  return {
+    ...preferences,
+    setMode,
+    setAudience,
+    setSelectedAppId,
+  };
+}

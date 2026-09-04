@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import { ROSE_AND_RYE_BUSINESS_HEALTH } from "./businessHealthData";
+import {
+  BUSINESS_SNAPSHOT_CASH_FORECAST,
+  BUSINESS_SNAPSHOT_MONEY_IN,
+  BUSINESS_SNAPSHOT_MONEY_OUT,
+} from "./businessSnapshotData";
+
+function parseGbp(value: string): number {
+  return Number.parseFloat(value.replace(/[£,]/g, ""));
+}
+
+describe("business snapshot mock data", () => {
+  it("keeps the forecast summary aligned with the plotted balances", () => {
+    const forecastPoints = BUSINESS_SNAPSHOT_CASH_FORECAST.series[0].data;
+
+    expect(BUSINESS_SNAPSHOT_CASH_FORECAST.currentBalance).toBe(forecastPoints[0].y);
+    expect(BUSINESS_SNAPSHOT_CASH_FORECAST.outlookBalance).toBe(forecastPoints.at(-1)?.y);
+    expect(BUSINESS_SNAPSHOT_CASH_FORECAST.lowPoint.amount).toBe(
+      Math.min(...forecastPoints.map(({ y }) => y)),
+    );
+  });
+
+  it("reconciles receivables ageing with total receivables", () => {
+    const ageingTotal = BUSINESS_SNAPSHOT_MONEY_IN.ageing.reduce(
+      (total, bar) => total + bar.amount,
+      0,
+    );
+
+    expect(BUSINESS_SNAPSHOT_MONEY_IN.totalReceivables).toBe(ageingTotal);
+  });
+
+  it("reconciles payment due buckets with the 30-day total", () => {
+    const dueTotal = BUSINESS_SNAPSHOT_MONEY_OUT.dueBuckets.reduce(
+      (total, bar) => total + bar.amount,
+      0,
+    );
+
+    expect(BUSINESS_SNAPSHOT_MONEY_OUT.dueIn30Days).toBe(dueTotal);
+  });
+
+  it("aligns cash, receivables, and payables with the daily briefing", () => {
+    const briefingCash = ROSE_AND_RYE_BUSINESS_HEALTH.bankAccounts.reduce(
+      (total, account) => total + account.balanceValue,
+      0,
+    );
+
+    expect(BUSINESS_SNAPSHOT_CASH_FORECAST.currentBalance).toBe(briefingCash);
+    expect(BUSINESS_SNAPSHOT_MONEY_IN.totalReceivables).toBe(
+      parseGbp(ROSE_AND_RYE_BUSINESS_HEALTH.totalReceivable),
+    );
+    expect(BUSINESS_SNAPSHOT_MONEY_OUT.dueBuckets.find(({ id }) => id === "next-7")?.amount).toBe(
+      parseGbp(ROSE_AND_RYE_BUSINESS_HEALTH.totalPayablesDueSoon),
+    );
+    expect(BUSINESS_SNAPSHOT_MONEY_OUT.nextLargeOutgoing.amount).toBe(
+      parseGbp(ROSE_AND_RYE_BUSINESS_HEALTH.vatNetDue),
+    );
+    expect(BUSINESS_SNAPSHOT_MONEY_IN.topDebtors.map(({ name }) => name)).toEqual([
+      "Savory Sweets",
+      "Whisk & Whip",
+      "The Cookie Jar",
+    ]);
+  });
+});

@@ -1,16 +1,26 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
+import { useWelcomeWizard } from "../../pages/welcome/WelcomeWizardContext";
+import {
+  isWelcomeFocusRoute,
+  isWelcomeGettingStartedRoute,
+} from "../../pages/welcome/welcomeRoutes";
 import usePreferredColorScheme from "../../hooks/usePreferredColorScheme";
 import { AskSageCopilotProvider } from "./AskSageCopilotContext";
 import { KeyboardShortcutsProvider } from "../../context/KeyboardShortcutsContext";
 import ProductKeyboardShortcutHandler from "./ProductKeyboardShortcutHandler";
 import ProductHeader from "./ProductHeader";
 import ProductSidebar from "./ProductSidebar";
+import ProductShellCopilotWorkspace from "./ProductShellCopilotWorkspace";
+import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import "./product-shell.css";
+import "./global-navigation.css";
+import "./global-navigation-v2.css";
+import "./welcome-post-personalisation-reveal.css";
 
-const MOBILE_NAV_QUERY = "(max-width: 900px)";
-
+const AI_ACCOUNTING_MOBILE_NAV_QUERY = "(max-width: 900px)";
+const GLOBAL_MOBILE_NAV_QUERY = "(max-width: 700px)";
 function isBusinessFeedRoute(pathname: string) {
   return (
     pathname === PRODUCT_SHELL_ROUTES.businessFeed ||
@@ -26,39 +36,71 @@ function isBusinessFeedRoute(pathname: string) {
  * Theme follows the user’s system light / dark preference.
  */
 export default function ProductShellLayout() {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
   const navId = useId();
   const colorScheme = usePreferredColorScheme();
+  const { mode: navigationMode } = useNavigationPreferences();
   const isBusinessFeed = isBusinessFeedRoute(pathname);
-  const [navOpen, setNavOpen] = useState(false);
-  // Focus mode hides the left nav to give the centre (and embedded Copilot) full width.
-  const [focusMode, setFocusMode] = useState(false);
+  const isSettings = pathname.startsWith(PRODUCT_SHELL_ROUTES.settings);
+  const isWelcomeFocusRouteActive = isWelcomeFocusRoute(pathname);
+  const isGlobalV1 = navigationMode === "global";
+  const isGlobalV2 = navigationMode === "global-v2";
+  const mobileNavQuery =
+    isGlobalV1 && !isSettings ? GLOBAL_MOBILE_NAV_QUERY : AI_ACCOUNTING_MOBILE_NAV_QUERY;
+  const [navState, setNavState] = useState(() => ({ pathname, open: false }));
   const [isMobileNav, setIsMobileNav] = useState(() =>
-    typeof window !== "undefined" ? window.matchMedia(MOBILE_NAV_QUERY).matches : false,
+    typeof window !== "undefined" ? window.matchMedia(mobileNavQuery).matches : false,
+  );
+  const [focusOverride, setFocusOverride] = useState<{
+    pathname: string;
+    focus: boolean;
+  } | null>(null);
+  const navOpen = navState.pathname === pathname && navState.open;
+  const welcomeWizardFocus =
+    focusOverride?.pathname === pathname
+      ? focusOverride.focus
+      : isWelcomeFocusRouteActive;
+  const focusMode = welcomeWizardFocus;
+  const { postPersonalisationReveal } = useWelcomeWizard();
+  const hideProductChrome = isWelcomeFocusRouteActive;
+  const postPersonalisationRevealActive =
+    postPersonalisationReveal && isWelcomeGettingStartedRoute(pathname);
+
+  const closeNav = useCallback(
+    () => setNavState({ pathname, open: false }),
+    [pathname],
+  );
+  const toggleNav = useCallback(
+    () =>
+      setNavState((current) => ({
+        pathname,
+        open: current.pathname === pathname ? !current.open : true,
+      })),
+    [pathname],
+  );
+  const toggleFocus = useCallback(
+    () => setFocusOverride({ pathname, focus: !focusMode }),
+    [focusMode, pathname],
+  );
+  const exitFocus = useCallback(
+    () => setFocusOverride({ pathname, focus: false }),
+    [pathname],
   );
 
-  const closeNav = useCallback(() => setNavOpen(false), []);
-  const toggleNav = useCallback(() => setNavOpen((open) => !open), []);
-  const toggleFocus = useCallback(() => setFocusMode((focus) => !focus), []);
-
   useEffect(() => {
-    const media = window.matchMedia(MOBILE_NAV_QUERY);
+    const media = window.matchMedia(mobileNavQuery);
     const onChange = () => {
       setIsMobileNav(media.matches);
-      if (!media.matches) setNavOpen(false);
-      // The focus toggle is desktop-only, so don't leave focus mode active on mobile.
-      if (media.matches) setFocusMode(false);
+      if (!media.matches) {
+        setNavState((current) => ({ ...current, open: false }));
+      }
     };
 
     onChange();
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
-  }, []);
-
-  // Close the drawer after navigating on small screens.
-  useEffect(() => {
-    closeNav();
-  }, [pathname, closeNav]);
+  }, [mobileNavQuery]);
 
   useEffect(() => {
     if (!navOpen || !isMobileNav) return;
@@ -82,23 +124,33 @@ export default function ProductShellLayout() {
     if (!focusMode) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setFocusMode(false);
+      if (event.key === "Escape") exitFocus();
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [focusMode]);
+  }, [exitFocus, focusMode]);
+
+  useEffect(() => {
+    if (isWelcomeFocusRoute(pathname)) {
+      setFocusOverride(null);
+    }
+  }, [pathname]);
 
   const shellClassName = [
     "product-shell",
     navOpen ? "product-shell--nav-open" : "",
     focusMode ? "product-shell--focus" : "",
+    isGlobalV1 ? "product-shell--global-navigation" : "",
+    isGlobalV2 ? "product-shell--global-navigation-v2" : "",
+    isSettings ? "product-shell--settings" : "",
+    postPersonalisationRevealActive ? "product-shell--post-personalisation-reveal" : "",
   ]
     .filter(Boolean)
     .join(" ");
 
   return (
-    <AskSageCopilotProvider active={isBusinessFeed}>
+    <AskSageCopilotProvider active>
       <KeyboardShortcutsProvider>
       <ProductKeyboardShortcutHandler />
       <div className={shellClassName} data-theme={colorScheme}>
@@ -111,32 +163,51 @@ export default function ProductShellLayout() {
           />
         ) : null}
 
-        <ProductSidebar id={navId} inert={isMobileNav && !navOpen} />
-
-        <div className="product-shell__column">
-          <ProductHeader
-            navId={navId}
-            navOpen={navOpen}
-            showNavToggle={isMobileNav}
-            onToggleNav={toggleNav}
-            focusMode={focusMode}
-            showFocusToggle={!isMobileNav}
+        {!hideProductChrome ? (
+          <ProductSidebar
+            id={navId}
+            inert={isMobileNav && !navOpen}
+            navigationMode={navigationMode}
+            showNavCollapse={!isMobileNav && isGlobalV2 && !focusMode}
             onToggleFocus={toggleFocus}
           />
+        ) : null}
+
+        <div className="product-shell__column">
+          {!hideProductChrome ? (
+            <ProductHeader
+              navId={navId}
+              navOpen={navOpen}
+              showNavToggle={isMobileNav}
+              onToggleNav={toggleNav}
+              focusMode={focusMode}
+              showFocusToggle={
+                !isMobileNav &&
+                (navigationMode === "ai-accounting" || (isGlobalV2 && focusMode))
+              }
+              onToggleFocus={toggleFocus}
+              navigationMode={navigationMode}
+            />
+          ) : null}
           <main
             className={`product-shell__main${isBusinessFeed ? " product-shell__main--ask-sage" : ""}`}
           >
             <div className="product-shell__panel">
-              <Outlet
-                context={{
-                  isMobileNav,
-                  navOpen,
-                  navId,
-                  onToggleNav: toggleNav,
-                  focusMode,
-                  onToggleFocus: toggleFocus,
-                }}
-              />
+              <div className="product-shell__route-layer">
+                <div className="product-shell__route-content">
+                  <Outlet
+                    context={{
+                      isMobileNav,
+                      navOpen,
+                      navId,
+                      onToggleNav: toggleNav,
+                      focusMode,
+                      onToggleFocus: toggleFocus,
+                    }}
+                  />
+                </div>
+                <ProductShellCopilotWorkspace />
+              </div>
             </div>
           </main>
         </div>

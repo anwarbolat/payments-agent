@@ -6,6 +6,7 @@ import {
   PRODUCT_SHELL_SETTINGS,
   PRODUCT_SHELL_SETTINGS_GROUPS,
 } from "../../data/productShellNav";
+import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import ShellIcon from "./ShellIcon";
 
 type ProductSettingsSidebarProps = {
@@ -19,6 +20,7 @@ type ProductSettingsSidebarProps = {
  */
 export default function ProductSettingsSidebar({ disabled = false }: ProductSettingsSidebarProps) {
   const [query, setQuery] = useState("");
+  const { dismissChatIfOpen } = useAskSageCopilot();
 
   const groups = useMemo(() => {
     const trimmed = query.trim().toLowerCase();
@@ -37,6 +39,7 @@ export default function ProductSettingsSidebar({ disabled = false }: ProductSett
           to={PRODUCT_SHELL_ROUTES.home}
           className="product-shell-sidebar__back"
           aria-label={PRODUCT_SHELL_SETTINGS.backLabel}
+          onClick={() => dismissChatIfOpen()}
         >
           <span className="product-shell-sidebar__item-icon" aria-hidden>
             <ShellIcon icon={IconArrowLeft} size={16} />
@@ -84,6 +87,7 @@ export default function ProductSettingsSidebar({ disabled = false }: ProductSett
                         className={({ isActive }) =>
                           `product-shell-sidebar__item${isActive ? " product-shell-sidebar__item--active" : ""}`
                         }
+                        onClick={() => dismissChatIfOpen()}
                       >
                         <span className="product-shell-sidebar__item-icon" aria-hidden>
                           {item.icon ? <ShellIcon icon={item.icon} size={16} /> : null}

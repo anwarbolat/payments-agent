@@ -6,12 +6,12 @@ import BankAccountsScreen from "./BankAccountsScreen";
  * Uses the same tabbed shell and transaction workflow as individual accounts
  * so Match / Create / Post / Undo stay consistent as the prototype evolves.
  */
-export default function BankAccountsPage() {
+export default function BankAccountsPage({ title }: { title?: string }) {
   const combinedAccount = getCombinedBankAccount();
 
   return (
     <BankAccountsScreen
-      title={combinedAccount.name}
+      title={title ?? combinedAccount.name}
       account={combinedAccount}
     />
   );

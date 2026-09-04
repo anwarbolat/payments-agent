@@ -68,7 +68,7 @@ export function BankReviewInvoiceMatch({ match, onSendPrompt }: BankReviewInvoic
       </div>
 
       <div className="sage-copilot-bank-review__table-block sage-copilot-bank-review__table-block--invoices">
-        <FlatTable caption={match.caption} colorTheme="light" size="medium">
+        <FlatTable caption={match.caption} colorTheme="transparent-base" size="medium">
           <FlatTableHead>
             <FlatTableRow>
               <FlatTableHeader>&nbsp;</FlatTableHeader>

@@ -1,10 +1,11 @@
 import Preview from "carbon-react/lib/components/preview";
 import { CanvasPanelHeaderSkeleton } from "./CanvasPanelHeaderSkeleton";
+import "../../pages/spend/vat-return-breakdown.css";
 
 const VAT_BOX_SKELETON_COUNT = 9;
 
 /**
- * Skeleton placeholder for the VAT return canvas — ghosts the hero, nine-box list, and footer.
+ * Skeleton placeholder for the VAT return canvas — ghosts the hero, breakdown table, and footer.
  */
 export function CopilotVatReturnCanvasSkeleton() {
   return (
@@ -18,10 +19,12 @@ export function CopilotVatReturnCanvasSkeleton() {
         aria-label="Loading VAT return"
       >
         <article
-          className="sage-copilot-invoice-document sage-copilot-invoice-document--skeleton sage-copilot-vat-return sage-copilot-vat-return--skeleton"
+          className="sage-copilot-invoice-document sage-copilot-invoice-document--skeleton sage-copilot-vat-canvas__content sage-copilot-vat-return sage-copilot-vat-return--skeleton"
           aria-busy="true"
           aria-hidden="true"
         >
+          <Preview loading width="min(100%, 360px)" height="12px" shape="text" />
+
           <header className="sage-copilot-invoice-document__hero">
             <div className="sage-copilot-invoice-document__issuer">
               <Preview loading width="72px" height="10px" shape="text" />
@@ -38,29 +41,34 @@ export function CopilotVatReturnCanvasSkeleton() {
             </div>
           </header>
 
-          <section className="sage-copilot-vat-return__boxes-section" aria-hidden="true">
-            <div className="sage-copilot-vat-return__boxes-header">
-              <Preview loading width="100px" height="14px" shape="text" />
-              <Preview loading width="min(100%, 220px)" height="12px" shape="text" mt="8px" />
-            </div>
-
-            <ol className="sage-copilot-vat-return__boxes sage-copilot-vat-return__boxes--skeleton">
+          <section className="vat-breakdown vat-breakdown--skeleton" aria-hidden="true">
+            <header className="vat-breakdown__header">
+              <Preview loading width="180px" height="16px" shape="text" />
+            </header>
+            <ol className="vat-breakdown__list">
               {Array.from({ length: VAT_BOX_SKELETON_COUNT }, (_, index) => (
-                <li key={index} className="sage-copilot-vat-return__box sage-copilot-vat-return__box--skeleton">
-                  <span className="sage-copilot-vat-return__box-number sage-copilot-vat-return__box-number--skeleton" />
-                  <div className="sage-copilot-vat-return__box-copy">
-                    <Preview
-                      loading
-                      width={index % 3 === 0 ? "92%" : index % 3 === 1 ? "78%" : "85%"}
-                      height="12px"
-                      shape="text"
-                    />
-                    {index % 2 === 0 ? (
-                      <Preview loading width="62%" height="12px" shape="text" mt="8px" />
-                    ) : null}
-                  </div>
-                  <div className="sage-copilot-vat-return__box-amount">
-                    <Preview loading width="72px" height="14px" shape="text" />
+                <li
+                  key={index}
+                  className={
+                    index === 4
+                      ? "vat-breakdown__item vat-breakdown__item--net"
+                      : "vat-breakdown__item"
+                  }
+                >
+                  <div className="vat-breakdown__row">
+                    <span className="vat-breakdown__number vat-breakdown__number--skeleton" />
+                    <span className="vat-breakdown__label">
+                      <Preview
+                        loading
+                        width={index % 3 === 0 ? "92%" : index % 3 === 1 ? "78%" : "85%"}
+                        height="12px"
+                        shape="text"
+                      />
+                    </span>
+                    <span className="vat-breakdown__amount">
+                      <Preview loading width="72px" height="14px" shape="text" />
+                    </span>
+                    <span className="vat-breakdown__menu" />
                   </div>
                 </li>
               ))}

@@ -1,10 +1,12 @@
 import { createContext } from "react";
 import type { useCopilotChat } from "../components/copilot-sidebar/useCopilotChat";
 import type { AgentHubTask, AgentHubTaskSection } from "../data/agentHubData";
+import type { CopilotChatScenario } from "../components/copilot-sidebar/types";
 
 type AskSageCopilotChat = ReturnType<typeof useCopilotChat>;
 
 export type AskSageView = "hub" | "chat";
+export type VatPriorityStage = "outstanding" | "scheme" | "complete";
 
 export type AskSageCopilotContextValue = {
   chat: AskSageCopilotChat;
@@ -15,6 +17,8 @@ export type AskSageCopilotContextValue = {
   taskSections: AgentHubTaskSection[];
   /** Count of To review tasks — used for the Business feed nav badge. */
   businessFeedBadgeCount: number;
+  /** Current step in the focused VAT priority-card journey. */
+  vatPriorityStage: VatPriorityStage;
   /** Fill the composer without sending. */
   applyPrompt: (prompt: string, id?: string) => void;
   /** Send a prompt through the embedded Copilot chat. */
@@ -23,6 +27,8 @@ export type AskSageCopilotContextValue = {
   runCopilotAction: (actionId: string, prompt: string) => void;
   /** Open a fresh, blank full-page Copilot chat. */
   openNewChat: () => void;
+  /** Open a seeded Copilot chat-and-canvas workspace without changing route. */
+  openChatScenario: (scenario: CopilotChatScenario, title?: string) => void;
   /**
    * Reopen an existing Copilot chat (from history / Universal search).
    * Seeded chats hop straight into chat + canvas; others send the stored prompt.
@@ -47,6 +53,8 @@ export type AskSageCopilotContextValue = {
   closeChat: () => void;
   /** Reset chat and stay on / return to the Business feed hub (clears any return path). */
   returnToHub: () => void;
+  /** Close an open Copilot chat when the user picks another nav destination. */
+  dismissChatIfOpen: () => void;
   clearSelection: () => void;
 };
 

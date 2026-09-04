@@ -19,7 +19,6 @@ import {
   formatClockTime,
   formatDDMMM,
   formatMonthNameLong,
-  formatMonthRangeShort,
   mockDayInMonth,
   mockDaysAgo,
   mockLabelDateShort,
@@ -28,6 +27,7 @@ import {
   MOCK_MONTH,
   MOCK_VAT_PERIOD_LABEL,
   MOCK_VAT_PERIOD_TITLE,
+  MOCK_VAT_PREVIOUS_PERIOD_LABEL,
 } from "../utils/mockDates";
 import {
   BUSINESS_HEALTH_BRIEF_DATE_SHORT,
@@ -111,7 +111,7 @@ const AGENT_HUB_FEED_HMRC: AgentHubFeedConnector = {
   id: "hmrc",
   label: "HMRC",
   tooltip: "HMRC Connected",
-  src: "/connectors/hmrc.png",
+  src: "/connectors/hmrc.png?v=2026-08-18",
   category: "Making Tax Digital",
   detail: "VAT return filing",
 };
@@ -214,6 +214,11 @@ export type AgentHubTask = {
    * opened, then read (bold ink); cleared when the conversation moves on.
    */
   mentionIndicator?: "unread" | "read";
+  /**
+   * Activity page — completed while the user was away. Bold title and orange dot
+   * until the audit row is opened.
+   */
+  activityUnread?: boolean;
 };
 
 export type AgentHubTaskSection = {
@@ -269,7 +274,7 @@ export function completeAgentHubTask(
     ...section,
     tasks: section.tasks.map((task) =>
       task.id === taskId && task.status === "attention"
-        ? { ...task, status: "completed" }
+        ? { ...task, status: "completed", activityUnread: true }
         : task,
     ),
   }));
@@ -284,6 +289,20 @@ export function markAgentHubTaskMentionRead(
     tasks: section.tasks.map((task) =>
       task.id === taskId && task.mentionIndicator === "unread"
         ? { ...task, mentionIndicator: "read" as const }
+        : task,
+    ),
+  }));
+}
+
+export function markAgentHubActivityRead(
+  sections: AgentHubTaskSection[],
+  taskId: string,
+): AgentHubTaskSection[] {
+  return sections.map((section) => ({
+    ...section,
+    tasks: section.tasks.map((task) =>
+      task.id === taskId && task.activityUnread
+        ? { ...task, activityUnread: false }
         : task,
     ),
   }));
@@ -690,6 +709,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         daysAgo: 0,
         lastMessage: `Copilot matched ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_OUT} out and ${BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN} in against suppliers and customers this month.`,
         status: "completed",
+        activityUnread: true,
         workflowPrompt: BANK_REVIEW_WORKFLOW_PROMPT,
       },
       {
@@ -701,6 +721,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         lastMessage:
           "Updated wholesale quote emailed with delivery window and 5% introductory discount.",
         status: "completed",
+        activityUnread: true,
         workflowPrompt: BELMONT_QUOTE_TITLE,
         seededWorkflowId: "belmont-quote-follow-up",
       },
@@ -757,11 +778,11 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
       },
       {
         id: "task-6",
-        title: `VAT return submitted for ${MOCK_VAT_PERIOD_LABEL}`,
+        title: `VAT return submitted for ${MOCK_VAT_PREVIOUS_PERIOD_LABEL}`,
         actionedBy: { type: "account", label: "HMRC account" },
         timestamp: formatDDMMM(mockDaysAgo(3)),
         daysAgo: 3,
-        lastMessage: `Your VAT return for ${MOCK_VAT_PERIOD_LABEL} has been submitted to HMRC.`,
+        lastMessage: `Your VAT return for ${MOCK_VAT_PREVIOUS_PERIOD_LABEL} has been submitted to HMRC.`,
         status: "completed",
       },
       {
@@ -782,6 +803,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         daysAgo: 0,
         lastMessage: `FPS filed successfully for 14 employees for ${formatMonthNameLong(MOCK_MONTH.lastMonth)}.`,
         status: "completed",
+        activityUnread: true,
       },
       {
         id: "task-9",
@@ -818,7 +840,4 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
 ];
 
 /** Exposed for copy that references the active VAT review window */
-export const AGENT_HUB_VAT_PERIOD_LABEL = formatMonthRangeShort(
-  MOCK_MONTH.twoMonthsAgo,
-  MOCK_MONTH.lastMonth
-);
+export const AGENT_HUB_VAT_PERIOD_LABEL = MOCK_VAT_PERIOD_LABEL;

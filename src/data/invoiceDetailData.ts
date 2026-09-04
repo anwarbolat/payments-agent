@@ -1,90 +1,34 @@
 // MOCK DATA — replace with real API responses (invoice detail documents)
 
 import type { InvoiceDocument } from "../components/copilot-sidebar/types";
+import {
+  formatInvoiceGbp,
+  INVOICE_LIFECYCLE_LABELS,
+  INVOICE_LIST,
+  resolveInvoiceListItem,
+  type InvoiceListItem,
+} from "./invoicesPageData";
+
+const ROSE_AND_RYE = {
+  name: "Rose & Rye Bakery Ltd",
+  addressLines: ["14 Mill Lane", "Leeds", "LS1 4DY"],
+  email: "accounts@roseandrye.co.uk",
+};
+
+const BAKERY_LINES = [
+  "Deli sandwich platters",
+  "Sourdough loaves",
+  "Pastry assortment",
+  "Soft drinks crate",
+  "Wholesale bakery order",
+  "Catering counter order",
+] as const;
 
 /**
- * Full invoice documents keyed by invoice number.
- * Totals must match the list row amounts in invoicesPageData.
- *
+ * Hand-authored documents — totals must match the list row.
  * SI-2851: net £260.00 + VAT £52.00 = £312.00
  */
 export const INVOICE_DOCUMENTS: Record<string, InvoiceDocument> = {
-  "SI-2806": {
-    invoiceNumber: "SI-2806",
-    issueDate: "19 Jul 2026",
-    dueDate: "02 Aug 2026",
-    status: "Paid",
-    sentStatus: "Sent",
-    paymentTermsLabel: "Net 14",
-    from: {
-      name: "Rose & Rye Bakery Ltd",
-      addressLines: ["14 Mill Lane", "Leeds", "LS1 4DY"],
-      email: "accounts@roseandrye.co.uk",
-    },
-    billTo: {
-      name: "IKEA Business",
-      addressLines: ["6 Glover Drive", "London", "N18 3HF"],
-      email: "business.accounts@ikea.co.uk",
-    },
-    deliverTo: {
-      name: "IKEA Business",
-      addressLines: ["6 Glover Drive", "London", "N18 3HF"],
-      email: "business.accounts@ikea.co.uk",
-    },
-    lineItems: [
-      {
-        description: "Bakery counter catering",
-        quantity: 1,
-        unitPrice: "£344.08",
-        amount: "£344.08",
-        vatRate: "20%",
-        vatAmount: "£68.82",
-      },
-    ],
-    subtotal: "£344.08",
-    vatRate: "20%",
-    vatAmount: "£68.82",
-    total: "£412.90",
-    notes: "Matched to the bank transaction dated 02 Aug 2026.",
-  },
-  "SI-2809": {
-    invoiceNumber: "SI-2809",
-    issueDate: "17 Jul 2026",
-    dueDate: "31 Jul 2026",
-    status: "Paid",
-    sentStatus: "Sent",
-    paymentTermsLabel: "Net 14",
-    from: {
-      name: "Rose & Rye Bakery Ltd",
-      addressLines: ["14 Mill Lane", "Leeds", "LS1 4DY"],
-      email: "accounts@roseandrye.co.uk",
-    },
-    billTo: {
-      name: "Booker Wholesale",
-      addressLines: ["Irthlingborough Road", "Wellingborough", "NN8 1LT"],
-      email: "accounts@booker.co.uk",
-    },
-    deliverTo: {
-      name: "Booker Wholesale",
-      addressLines: ["Irthlingborough Road", "Wellingborough", "NN8 1LT"],
-      email: "accounts@booker.co.uk",
-    },
-    lineItems: [
-      {
-        description: "Wholesale bakery order",
-        quantity: 1,
-        unitPrice: "£533.33",
-        amount: "£533.33",
-        vatRate: "20%",
-        vatAmount: "£106.67",
-      },
-    ],
-    subtotal: "£533.33",
-    vatRate: "20%",
-    vatAmount: "£106.67",
-    total: "£640.00",
-    notes: "Matched to the bank transaction dated 31 Jul 2026.",
-  },
   "SI-2851": {
     invoiceNumber: "SI-2851",
     issueDate: "21 Jul 2026",
@@ -92,11 +36,7 @@ export const INVOICE_DOCUMENTS: Record<string, InvoiceDocument> = {
     status: "Draft",
     sentStatus: "Unsent",
     paymentTermsLabel: "Net 14",
-    from: {
-      name: "Rose & Rye Bakery Ltd",
-      addressLines: ["14 Mill Lane", "Leeds", "LS1 4DY"],
-      email: "accounts@roseandrye.co.uk",
-    },
+    from: ROSE_AND_RYE,
     billTo: {
       name: "Greenwich Deli Co",
       addressLines: ["88 Trafalgar Road", "London", "SE10 9UW"],
@@ -133,6 +73,69 @@ export const INVOICE_DOCUMENTS: Record<string, InvoiceDocument> = {
   },
 };
 
-export function getInvoiceDocument(invoiceNumber: string): InvoiceDocument | undefined {
-  return INVOICE_DOCUMENTS[invoiceNumber];
+function gbp(amount: number) {
+  return formatInvoiceGbp(amount);
+}
+
+export function buildInvoiceDocument(invoice: InvoiceListItem): InvoiceDocument {
+  const authored = INVOICE_DOCUMENTS[invoice.number];
+  if (authored && invoice.id === "draft-1") {
+    return {
+      ...authored,
+      status: INVOICE_LIFECYCLE_LABELS[invoice.lifecycleStatus],
+    };
+  }
+
+  const net = Math.round((invoice.totalGbp / 1.2) * 100) / 100;
+  const vat = Math.round((invoice.totalGbp - net) * 100) / 100;
+  const description = BAKERY_LINES[invoice.id.length % BAKERY_LINES.length];
+
+  return {
+    invoiceNumber: invoice.number,
+    issueDate: invoice.invoiceDate,
+    dueDate: invoice.dueDate,
+    status: INVOICE_LIFECYCLE_LABELS[invoice.lifecycleStatus],
+    sentStatus: invoice.lifecycleStatus === "draft" ? "Unsent" : "Sent",
+    paymentTermsLabel: "Net 14",
+    from: ROSE_AND_RYE,
+    billTo: {
+      name: invoice.customer,
+      addressLines: invoice.addressLines,
+      email: invoice.customerEmail,
+    },
+    deliverTo: {
+      name: invoice.customer,
+      addressLines: invoice.shippingAddressLines,
+      email: invoice.customerEmail,
+    },
+    lineItems: [
+      {
+        description,
+        quantity: 1,
+        unitPrice: gbp(net),
+        amount: gbp(net),
+        vatRate: "20%",
+        vatAmount: gbp(vat),
+      },
+    ],
+    subtotal: gbp(net),
+    vatRate: "20%",
+    vatAmount: gbp(vat),
+    total: gbp(invoice.totalGbp),
+    notes:
+      invoice.lifecycleStatus === "draft"
+        ? "Draft — confirm delivery window before sending. Payment due within 14 days."
+        : invoice.lifecycleStatus === "voided"
+          ? "This invoice was voided and is kept for your records."
+          : "Payment due within 14 days.",
+  };
+}
+
+export function getInvoiceDocument(
+  invoiceKey: string,
+  invoices: readonly InvoiceListItem[] = INVOICE_LIST,
+): InvoiceDocument | undefined {
+  const item = resolveInvoiceListItem(invoiceKey, invoices);
+  if (item) return buildInvoiceDocument(item);
+  return INVOICE_DOCUMENTS[invoiceKey];
 }

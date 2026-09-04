@@ -1,0 +1,241 @@
+.tax-detail-page__trend {
+  font-size: 0.75em;
+}
+
+.tax-detail-page__trend--up {
+  color: var(--colorsSemanticPositive500);
+}
+
+.tax-detail-page__trend--down {
+  color: var(--colorsSemanticNegative500);
+}
+
+.tax-detail-table,
+.tax-detail-page__success {
+  overflow: hidden;
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor050);
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityYang100);
+}
+
+.tax-detail-table__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing200);
+  padding: var(--spacing175) var(--spacing250);
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor025);
+}
+
+.tax-detail-table__header > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing050);
+  min-width: 0;
+}
+
+.tax-detail-table__title[data-component="typography"] {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes300) !important;
+  line-height: var(--lineHeights500) !important;
+}
+
+.tax-detail-table__context[data-component="typography"] {
+  color: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes100);
+  line-height: var(--lineHeights400);
+}
+
+.tax-detail-table__scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tax-detail-table table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes100);
+  line-height: var(--lineHeights400);
+}
+
+.tax-detail-page #cis-panel-subcontractors .tax-detail-table table,
+.tax-detail-page #cis-panel-statements .tax-detail-table table,
+.tax-detail-page #cis-panel-history .tax-detail-table table {
+  min-width: 62rem;
+}
+
+.tax-detail-page #cis-panel-current-return .tax-detail-table__scroll {
+  overflow-x: visible;
+}
+
+.tax-detail-page #cis-panel-current-return .tax-detail-table table {
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.tax-detail-page #cis-panel-current-return .tax-detail-table th,
+.tax-detail-page #cis-panel-current-return .tax-detail-table td {
+  white-space: normal;
+}
+
+.tax-detail-page #cis-panel-current-return .tax-detail-table :is(th, td):nth-child(1) {
+  width: 25%;
+}
+
+.tax-detail-page #cis-panel-current-return .tax-detail-table :is(th, td):nth-child(2) {
+  width: 20%;
+}
+
+.tax-detail-page #cis-panel-current-return .tax-detail-table :is(th, td):nth-child(3) {
+  width: 23%;
+}
+
+.tax-detail-page #cis-panel-current-return .tax-detail-table :is(th, td):nth-child(4),
+.tax-detail-page #cis-panel-current-return .tax-detail-table :is(th, td):nth-child(5) {
+  width: 16%;
+}
+
+.tax-detail-table th,
+.tax-detail-table td {
+  padding: var(--spacing150) var(--spacing250);
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor025);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.tax-detail-table th {
+  background: var(--colorsUtilityMajor010);
+  color: var(--colorsUtilityYin075);
+  font-weight: var(--fontWeights500);
+}
+
+.tax-detail-table td {
+  font-weight: var(--fontWeights400);
+}
+
+.tax-detail-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tax-detail-table tbody tr:hover td {
+  background: var(--colorsUtilityMajor010);
+}
+
+.tax-detail-table__row--emphasized td {
+  background: var(--colorsActionMajor025);
+  font-weight: var(--fontWeights600, 600);
+}
+
+.tax-detail-table .tax-detail-table__numeric {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.tax-detail-page__success {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing150);
+  padding: var(--spacing250);
+}
+
+.tax-detail-page__success-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: var(--spacing400);
+  height: var(--spacing400);
+  border-radius: 50%;
+  background: var(--colorsSemanticPositive100);
+  color: var(--colorsSemanticPositive600);
+}
+
+.tax-detail-page__success h2 {
+  margin: 0 0 var(--spacing050);
+  color: var(--colorsUtilityYin090);
+  font-size: var(--fontSizes300);
+  line-height: var(--lineHeights500);
+}
+
+.tax-detail-page__success p {
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes100);
+  line-height: var(--lineHeights400);
+}
+
+@media (max-width: 700px) {
+  .tax-detail-table__header {
+    padding-inline: var(--spacing200);
+  }
+
+  .tax-detail-table th,
+  .tax-detail-table td {
+    padding-inline: var(--spacing200);
+  }
+
+  .tax-detail-page #cis-panel-current-return .tax-detail-table thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tax-detail-page #cis-panel-current-return .tax-detail-table :is(table, tbody, tr, td) {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .tax-detail-page #cis-panel-current-return .tax-detail-table tr {
+    padding-block: var(--spacing100);
+    border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor025);
+  }
+
+  .tax-detail-page #cis-panel-current-return .tax-detail-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .tax-detail-page #cis-panel-current-return .tax-detail-table td,
+  .tax-detail-page #cis-panel-current-return .tax-detail-table td.tax-detail-table__numeric {
+    display: grid;
+    grid-template-columns: minmax(7.5rem, 42%) minmax(0, 1fr);
+    gap: var(--spacing100);
+    width: auto;
+    padding-block: var(--spacing075);
+    border: 0;
+    text-align: left;
+  }
+
+  .tax-detail-page #cis-panel-current-return .tax-detail-table td::before {
+    color: var(--colorsUtilityYin065);
+    font-weight: var(--fontWeights500);
+  }
+
+  .tax-detail-page #cis-panel-current-return .tax-detail-table td:nth-child(1)::before {
+    content: "Subcontractor";
+  }
+
+  .tax-detail-page #cis-panel-current-return .tax-detail-table td:nth-child(2)::before {
+    content: "CIS treatment";
+  }
+
+  .tax-detail-page #cis-panel-current-return .tax-detail-table td:nth-child(3)::before {
+    content: "Gross / materials";
+  }
+
+  .tax-detail-page #cis-panel-current-return .tax-detail-table td:nth-child(4)::before {
+    content: "Deduction";
+  }
+
+  .tax-detail-page #cis-panel-current-return .tax-detail-table td:nth-child(5)::before {
+    content: "Net paid";
+  }
+}

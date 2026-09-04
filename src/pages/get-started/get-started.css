@@ -1,0 +1,16 @@
+.get-started.onboarding-shell {
+  min-height: 100vh;
+  padding: var(--spacing500) var(--spacing300);
+  background: var(--colorsUtilityMajor010);
+  color: var(--colorsUtilityYin090);
+}
+
+.get-started__form,
+.get-started__fields {
+  display: flex;
+  flex-direction: column;
+}
+
+.get-started__fields {
+  gap: var(--spacing300);
+}

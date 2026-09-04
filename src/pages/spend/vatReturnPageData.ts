@@ -1,22 +1,11 @@
 // MOCK DATA — replace with real API responses
 
-export type VatReturnBox = {
-  box: number;
-  label: string;
-  amount: string;
-};
+import { ROSE_AND_RYE_VAT_RETURN } from "../../data/vatReturnData";
 
-export const VAT_RETURN_BOXES: VatReturnBox[] = [
-  { box: 1, label: "VAT due on sales and other outputs", amount: "£24,380.00" },
-  { box: 2, label: "VAT due on acquisitions from EC member states", amount: "£0.00" },
-  { box: 3, label: "Total VAT due (Box 1 + Box 2)", amount: "£24,380.00" },
-  { box: 4, label: "VAT reclaimed on purchases and other inputs", amount: "£8,910.00" },
-  { box: 5, label: "Net VAT to pay HMRC (Box 3 − Box 4)", amount: "£15,470.00" },
-  { box: 6, label: "Total value of sales and all other outputs ex VAT", amount: "£121,900.00" },
-  { box: 7, label: "Total value of purchases and all other inputs ex VAT", amount: "£44,550.00" },
-  { box: 8, label: "Total value of all supplies of goods to EC member states ex VAT", amount: "£0.00" },
-  { box: 9, label: "Total value of acquisitions of goods from EC member states ex VAT", amount: "£0.00" },
-];
+export type { VatReturnBox } from "../../data/vatReturnData";
+
+/** Same nine-box table as the Copilot VAT canvas — one source of truth. */
+export const VAT_RETURN_BOXES = ROSE_AND_RYE_VAT_RETURN.boxes;
 
 export const VAT_ACTIVITY_ITEMS = [
   {

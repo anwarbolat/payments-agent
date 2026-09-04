@@ -244,6 +244,25 @@
   flex-shrink: 0;
 }
 
+.tax-compliance-v3 .tax-compact-action {
+  min-width: var(--spacing700);
+  justify-content: center;
+  padding-inline: var(--spacing150);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075) !important;
+  border-radius: var(--borderRadius400) !important;
+  background-color: var(--colorsUtilityYang100);
+}
+
+.tax-compliance-v3 .tax-compact-action:hover {
+  background-color: var(--button-typical-subtle-bg-hover);
+  color: var(--button-typical-subtle-label-hover);
+}
+
+.tax-compliance-v3 .tax-compact-action:active {
+  background-color: var(--button-typical-subtle-bg-active);
+  color: var(--button-typical-subtle-label-active);
+}
+
 .tax-reserve-card {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

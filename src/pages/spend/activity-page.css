@@ -1,0 +1,182 @@
+/* Aligned with Business feed v4 — same canvas, inset, max width, and heading rhythm */
+
+.activity-page {
+  --agent-hub-feed-v4-layout-max: 1440px;
+  --agent-hub-feed-v4-canvas: var(--colorsUtilityMajor010, #fafbfb);
+
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: min(var(--agent-hub-feed-v4-layout-max), 100%);
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  margin-inline: auto;
+  padding: var(--spacing500) var(--spacing300) var(--spacing600);
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: var(--agent-hub-feed-v4-canvas);
+  color: var(--colorsUtilityYin090);
+}
+
+@media (max-width: 900px) {
+  .activity-page {
+    max-width: 100%;
+  }
+}
+
+.product-shell__panel:has(.activity-page) {
+  background: var(--agent-hub-feed-v4-canvas, var(--colorsUtilityMajor010, #fafbfb));
+}
+
+.activity-page__header {
+  flex-shrink: 0;
+  margin-bottom: var(--spacing400);
+}
+
+.activity-page__heading {
+  min-width: 0;
+}
+
+.activity-page__subtitle {
+  max-width: 52ch;
+}
+
+.activity-page__controls {
+  flex-shrink: 0;
+  width: 100%;
+}
+
+.activity-page__controls .list-page__tabs-bar {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-bottom: var(--spacing200);
+}
+
+.activity-page__table-block {
+  display: grid;
+  gap: var(--spacing200);
+  min-width: 0;
+}
+
+.list-page-table--activity table {
+  min-width: calc(var(--spacing800) * 11);
+}
+
+.list-page-table--activity [data-component="flat-table"] thead th:first-child,
+.list-page-table--activity [data-component="flat-table"] tbody td:first-child {
+  padding-inline-start: var(--spacing100);
+}
+
+.list-page-table--activity [data-role="activity-item-column"] {
+  min-width: calc(var(--spacing800) * 6);
+}
+
+.list-page-table--activity [data-role="activity-actor-column"] {
+  width: calc(var(--spacing800) * 2);
+  white-space: nowrap;
+  color: var(--colorsUtilityYin065);
+}
+
+.list-page-table--activity [data-role="activity-time-column"] {
+  width: calc(var(--spacing800) * 2);
+  white-space: nowrap;
+}
+
+.activity-table-row__button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--spacing800);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.activity-table-row__main {
+  display: grid;
+  grid-template-columns: var(--spacing100) minmax(0, 1fr);
+  gap: var(--spacing150);
+  align-items: center;
+  min-width: 0;
+}
+
+.activity-table-row__leading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing100);
+  height: 100%;
+  align-self: center;
+}
+
+.activity-table-row__copy {
+  display: grid;
+  gap: var(--spacing025);
+  min-width: 0;
+  flex: 1;
+}
+
+.activity-table-row__button:focus-visible {
+  outline: var(--borderWidth300) solid var(--colorsSemanticFocus500);
+  outline-offset: var(--spacing025);
+  border-radius: var(--borderRadius050);
+}
+
+.activity-table-row__title {
+  font: var(--global-font-static-body-m);
+  font-weight: var(--fontWeights400, 400);
+  color: var(--colorsUtilityYin090);
+}
+
+.activity-table-row__title--highlighted {
+  font-weight: var(--fontWeights500, 500);
+}
+
+.activity-table-row__unread-dot {
+  width: var(--spacing100);
+  height: var(--spacing100);
+  border-radius: var(--borderRadiusCircle);
+  background: var(--product-shell-badge, var(--colorsSemanticCaution500));
+}
+
+.activity-table-row__preview {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--colorsUtilityYin065);
+}
+
+.activity-table-row__preview .sage-copilot-message__user-mention {
+  font-weight: var(--fontWeights500, 500);
+  color: var(--product-shell-badge, var(--colorsSemanticCaution500));
+}
+
+.activity-table-row__timestamp {
+  font-variant-numeric: tabular-nums;
+  color: var(--colorsUtilityYin065);
+}
+
+[data-role="activity-row"][data-unread="true"] [data-role="activity-time-column"] {
+  color: var(--colorsUtilityYin090);
+  font-weight: var(--fontWeights500, 500);
+}
+
+.activity-page ::selection {
+  background: color-mix(in srgb, var(--colorsActionMajor500) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activity-table-row__button {
+    transition: none;
+  }
+}

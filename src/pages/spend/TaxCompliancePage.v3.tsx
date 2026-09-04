@@ -2,7 +2,7 @@ import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Pill from "carbon-react/lib/components/pill";
 import { IconWallet } from "@tabler/icons-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import { BANK_ACCOUNTS } from "../../data/bankAccountsData";
 import { getLogoKitUrl } from "../../utils/logoKit";
@@ -151,9 +151,15 @@ function TaxOverviewRow({ item }: { item: TaxOverviewItem }) {
               {item.actionLabel}
             </ButtonNext>
           ) : (
-            <Link className="tax-overview-row__link" to={item.href}>
+            <ButtonNext
+              variant="default"
+              variantType="subtle"
+              size="small"
+              className="tax-compact-action"
+              onClick={() => navigate(item.href)}
+            >
               {item.actionLabel}
-            </Link>
+            </ButtonNext>
           )}
         </div>
       </article>
@@ -195,14 +201,6 @@ export default function TaxCompliancePageV3() {
             <h1 className="tax-compliance-v3__title">Taxes</h1>
             <div className="tax-compliance-v3__intro">
               <span>Keep track of upcoming deadlines and see what&apos;s already been handled.</span>
-              <a
-                href="https://www.gov.uk/government/collections/making-tax-digital"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Learn about Making Tax Digital
-                <span className="tax-compliance-v3__sr-only"> (opens in a new tab)</span>
-              </a>
             </div>
           </div>
         </header>
@@ -281,7 +279,12 @@ export default function TaxCompliancePageV3() {
                     {reserveRefreshState === "refreshing" ? "Updating…" : "Updated: Just now"}
                   </span>
                 </div>
-                <ButtonNext variantType="tertiary" size="small">
+                <ButtonNext
+                  variant="default"
+                  variantType="subtle"
+                  size="small"
+                  className="tax-compact-action"
+                >
                   Manage
                 </ButtonNext>
               </div>

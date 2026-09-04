@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("ProductPageTabs", () => {
-  it("keeps Bills on Carbon tabs and gives VAT the shared segmented variant", () => {
+  it("gives Bills and VAT the shared segmented tab treatment", () => {
     const billsPage = readFileSync(
       new URL("../../pages/spend/BillsPage.tsx", import.meta.url),
       "utf8",
@@ -12,11 +12,11 @@ describe("ProductPageTabs", () => {
       "utf8",
     );
 
-    expect(billsPage).toContain("<ProductPageTabs");
+    expect(billsPage).toContain("<SegmentedPageTabList");
     expect(vatPage).toContain("<SegmentedPageTabList");
     expect(billsPage).not.toContain("<Tabs");
     expect(vatPage).not.toContain("<Tabs");
-    expect(billsPage).not.toContain('variant="underline"');
+    expect(billsPage).not.toContain("<ProductPageTabs");
     expect(vatPage).not.toContain("<ProductPageTabs");
   });
 
@@ -55,5 +55,6 @@ describe("ProductPageTabs", () => {
     expect(css).toContain("background: var(--colorsUtilityMajor050)");
     expect(css).toContain("background: var(--colorsUtilityYang100)");
     expect(css).toContain("box-shadow: var(--boxShadow090)");
+    expect(css).toContain(".segmented-page-tab-list--index-4");
   });
 });

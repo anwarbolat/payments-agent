@@ -628,6 +628,11 @@
   pointer-events: none;
 }
 
+.ask-sage.agent-hub-composer-skills-overlay {
+  background: transparent;
+  animation: none;
+}
+
 .agent-hub-composer-skills-portal {
   position: fixed;
   z-index: 1;
@@ -1675,6 +1680,10 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
   font-size: var(--agent-hub-type-caption-size);
   line-height: var(--agent-hub-type-caption-leading);
   color: var(--colorsUtilityYin055);
+}
+
+.agent-hub-priority-pod__estimate[data-component="typography"] {
+  color: var(--colorsUtilityYin055) !important;
 }
 
 .agent-hub-priority-pod__footer [data-component="button"] {

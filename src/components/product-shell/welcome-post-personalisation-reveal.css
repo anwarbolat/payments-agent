@@ -1,0 +1,165 @@
+.product-shell--post-personalisation-reveal {
+  --welcome-reveal-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --welcome-reveal-duration: 920ms;
+}
+
+.product-shell--post-personalisation-reveal .product-shell-sidebar,
+.product-shell--post-personalisation-reveal .product-shell-header,
+.product-shell--post-personalisation-reveal .welcome-getting-started-page,
+.product-shell--post-personalisation-reveal .welcome-plan__header,
+.product-shell--post-personalisation-reveal .welcome-plan__featured,
+.product-shell--post-personalisation-reveal .welcome-plan__group,
+.product-shell--post-personalisation-reveal .global-navigation-v2__rail,
+.product-shell--post-personalisation-reveal .global-navigation-v2__panel,
+.product-shell--post-personalisation-reveal .global-navigation-v2__nav,
+.product-shell--post-personalisation-reveal .global-navigation-v2__empty,
+.product-shell--post-personalisation-reveal .global-navigation-v2__setup {
+  opacity: 0;
+  will-change: opacity, transform, filter;
+}
+
+.product-shell--post-personalisation-reveal .product-shell-sidebar:not(.global-navigation-v2) {
+  animation: welcome-post-personalisation-shell-in var(--welcome-reveal-duration)
+    var(--welcome-reveal-ease) forwards;
+  animation-delay: 120ms;
+}
+
+.product-shell--post-personalisation-reveal .global-navigation-v2__rail {
+  animation: welcome-post-personalisation-rail-in calc(var(--welcome-reveal-duration) - 80ms)
+    var(--welcome-reveal-ease) forwards;
+  animation-delay: 100ms;
+}
+
+.product-shell--post-personalisation-reveal .global-navigation-v2__panel {
+  animation: welcome-post-personalisation-panel-in calc(var(--welcome-reveal-duration) - 40ms)
+    var(--welcome-reveal-ease) forwards;
+  animation-delay: 220ms;
+}
+
+.product-shell--post-personalisation-reveal .global-navigation-v2__nav,
+.product-shell--post-personalisation-reveal .global-navigation-v2__empty,
+.product-shell--post-personalisation-reveal .global-navigation-v2__setup {
+  animation: welcome-post-personalisation-fade-up calc(var(--welcome-reveal-duration) - 120ms)
+    var(--welcome-reveal-ease) forwards;
+  animation-delay: 380ms;
+}
+
+.product-shell--post-personalisation-reveal .product-shell-header {
+  animation: welcome-post-personalisation-shell-in var(--welcome-reveal-duration)
+    var(--welcome-reveal-ease) forwards;
+  animation-delay: 200ms;
+}
+
+.product-shell--post-personalisation-reveal .welcome-getting-started-page {
+  opacity: 1;
+  animation: none;
+  will-change: auto;
+}
+
+.product-shell--post-personalisation-reveal .welcome-plan__header {
+  animation: welcome-post-personalisation-fade-up var(--welcome-reveal-duration)
+    var(--welcome-reveal-ease) forwards;
+  animation-delay: 320ms;
+}
+
+.product-shell--post-personalisation-reveal .welcome-plan__featured {
+  animation: welcome-post-personalisation-fade-up calc(var(--welcome-reveal-duration) + 40ms)
+    var(--welcome-reveal-ease) forwards;
+  animation-delay: 420ms;
+}
+
+.product-shell--post-personalisation-reveal .welcome-plan__groups .welcome-plan__group {
+  animation: welcome-post-personalisation-fade-up calc(var(--welcome-reveal-duration) + 40ms)
+    var(--welcome-reveal-ease) forwards;
+}
+
+.product-shell--post-personalisation-reveal .welcome-plan__groups .welcome-plan__group:nth-child(1) {
+  animation-delay: 520ms;
+}
+
+.product-shell--post-personalisation-reveal .welcome-plan__groups .welcome-plan__group:nth-child(2) {
+  animation-delay: 620ms;
+}
+
+.product-shell--post-personalisation-reveal .welcome-plan__groups .welcome-plan__group:nth-child(3) {
+  animation-delay: 720ms;
+}
+
+.product-shell--post-personalisation-reveal .welcome-plan__groups .welcome-plan__group:nth-child(4) {
+  animation-delay: 820ms;
+}
+
+@keyframes welcome-post-personalisation-shell-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translate3d(0, calc(var(--spacing050) * -1.5), 0);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes welcome-post-personalisation-rail-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translate3d(calc(var(--spacing100) * -1), 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes welcome-post-personalisation-panel-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translate3d(calc(var(--spacing050) * -2), 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes welcome-post-personalisation-fade-up {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translate3d(0, var(--spacing150), 0);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-shell--post-personalisation-reveal .product-shell-sidebar,
+  .product-shell--post-personalisation-reveal .product-shell-header,
+  .product-shell--post-personalisation-reveal .welcome-plan__header,
+  .product-shell--post-personalisation-reveal .welcome-plan__featured,
+  .product-shell--post-personalisation-reveal .welcome-plan__group,
+  .product-shell--post-personalisation-reveal .global-navigation-v2__rail,
+  .product-shell--post-personalisation-reveal .global-navigation-v2__panel,
+  .product-shell--post-personalisation-reveal .global-navigation-v2__nav,
+  .product-shell--post-personalisation-reveal .global-navigation-v2__empty,
+  .product-shell--post-personalisation-reveal .global-navigation-v2__setup {
+    animation: none;
+    opacity: 1;
+    filter: none;
+    transform: none;
+    will-change: auto;
+  }
+}

@@ -8,32 +8,54 @@ export const INVOICE_TABS = [
   { id: "outstanding", label: "Outstanding", panelId: "invoices-panel-outstanding" },
   { id: "overdue", label: "Overdue", panelId: "invoices-panel-overdue" },
   { id: "paid", label: "Paid", panelId: "invoices-panel-paid" },
+  { id: "voided", label: "Voided", panelId: "invoices-panel-voided" },
 ] as const;
 
 export type InvoiceTabId = (typeof INVOICE_TABS)[number]["id"];
 
-export type InvoiceListItem = {
+/** Finer status shown as plain text inside a tab. */
+export type InvoiceLifecycleStatus =
+  | "draft"
+  | "sent"
+  | "viewed"
+  | "part-paid"
+  | "overdue"
+  | "paid"
+  | "voided";
+
+export const INVOICE_LIFECYCLE_LABELS: Record<InvoiceLifecycleStatus, string> = {
+  draft: "Draft",
+  sent: "Sent",
+  viewed: "Viewed",
+  "part-paid": "Part paid",
+  overdue: "Overdue",
+  paid: "Paid",
+  voided: "Voided",
+};
+
+type InvoiceListSeed = {
   id: string;
   number: string;
   customer: string;
-  /** Invoice date — DD MMM YYYY */
   invoiceDate: string;
-  /** Due date — DD MMM YYYY */
   dueDate: string;
-  /** Paid date — DD MMM YYYY (paid tab only) */
   paidDate?: string;
-  /** Gross total in GBP */
   totalGbp: number;
-  /** Amount still owed in GBP (0 when paid or draft) */
   outstandingGbp: number;
-  /** Days past due — overdue tab only */
   daysOverdue?: number;
   status: InvoiceTabId;
-  /**
-   * When set, the list row is clickable and navigates to this path.
-   * PROTOTYPE: only SI-2851 is wired to a detail page so far.
-   */
   detailPath?: string;
+};
+
+export type InvoiceListItem = InvoiceListSeed & {
+  /** Stable URL/selection key — displayed number can duplicate. */
+  reference: string;
+  lifecycleStatus: InvoiceLifecycleStatus;
+  customerEmail: string;
+  customerPhone: string;
+  addressLines: string[];
+  shippingAddressLines: string[];
+  shippingSameAsInvoice: boolean;
 };
 
 export const INVOICE_PAGE_SIZE_OPTIONS = [10, 25, 50, 100].map((size) => ({
@@ -64,6 +86,10 @@ export const INVOICES_PAGE = {
       title: "No paid invoices yet",
       body: "Once customers pay, invoices move here for your records.",
     },
+    voided: {
+      title: "No voided invoices",
+      body: "Voided invoices stay here for your records.",
+    },
   },
 } as const;
 
@@ -79,7 +105,7 @@ export function formatInvoiceGbp(amount: number): string {
  * Rose & Rye bakery sales invoices across draft / outstanding / overdue / paid.
  * Amounts are source-of-truth numbers — format at render time.
  */
-export const INVOICE_LIST: InvoiceListItem[] = [
+const INVOICE_LIST_SEED: InvoiceListSeed[] = [
   // —— Drafts ——
   {
     id: "draft-1",
@@ -844,21 +870,197 @@ export const INVOICE_LIST: InvoiceListItem[] = [
     outstandingGbp: 0,
     status: "paid",
   },
+
+  // Duplicate displayed numbers with distinct stable ids
+  {
+    id: "draft-shared-a",
+    number: "SI-DRAFT",
+    customer: "Greenwich Deli Co",
+    invoiceDate: formatDDMMMYYYY(mockDaysAgo(1)),
+    dueDate: formatDDMMMYYYY(mockDaysAgo(-13)),
+    totalGbp: 96.0,
+    outstandingGbp: 0,
+    status: "drafts",
+  },
+  {
+    id: "draft-shared-b",
+    number: "SI-DRAFT",
+    customer: "Borough Market Bakery",
+    invoiceDate: formatDDMMMYYYY(mockDaysAgo(2)),
+    dueDate: formatDDMMMYYYY(mockDaysAgo(-12)),
+    totalGbp: 144.0,
+    outstandingGbp: 0,
+    status: "drafts",
+  },
+
+  // Voided
+  {
+    id: "void-1",
+    number: "SI-2799",
+    customer: "Canny Cakes Ltd",
+    invoiceDate: formatDDMMMYYYY(mockDaysAgo(40)),
+    dueDate: formatDDMMMYYYY(mockDaysAgo(26)),
+    totalGbp: 312.0,
+    outstandingGbp: 0,
+    status: "voided",
+  },
+  {
+    id: "void-2",
+    number: "SI-2794",
+    customer: "Harvest Kitchen",
+    invoiceDate: formatDDMMMYYYY(mockDaysAgo(44)),
+    dueDate: formatDDMMMYYYY(mockDaysAgo(30)),
+    totalGbp: 188.5,
+    outstandingGbp: 0,
+    status: "voided",
+  },
+  {
+    id: "void-3",
+    number: "SI-2788",
+    customer: "Southbank Coffee Co",
+    invoiceDate: formatDDMMMYYYY(mockDaysAgo(52)),
+    dueDate: formatDDMMMYYYY(mockDaysAgo(38)),
+    totalGbp: 420.0,
+    outstandingGbp: 0,
+    status: "voided",
+  },
+  {
+    id: "void-4",
+    number: "SI-2781",
+    customer: "Peckham Provisions",
+    invoiceDate: formatDDMMMYYYY(mockDaysAgo(58)),
+    dueDate: formatDDMMMYYYY(mockDaysAgo(44)),
+    totalGbp: 267.25,
+    outstandingGbp: 0,
+    status: "voided",
+  },
+  {
+    id: "void-5",
+    number: "SI-2775",
+    customer: "Battersea Brunch House",
+    invoiceDate: formatDDMMMYYYY(mockDaysAgo(63)),
+    dueDate: formatDDMMMYYYY(mockDaysAgo(49)),
+    totalGbp: 155.0,
+    outstandingGbp: 0,
+    status: "voided",
+  },
+  {
+    id: "void-6",
+    number: "SI-2769",
+    customer: "Islington Ivy Café",
+    invoiceDate: formatDDMMMYYYY(mockDaysAgo(70)),
+    dueDate: formatDDMMMYYYY(mockDaysAgo(56)),
+    totalGbp: 498.8,
+    outstandingGbp: 0,
+    status: "voided",
+  },
 ];
 
-export function getInvoicesForTab(tabId: InvoiceTabId): InvoiceListItem[] {
-  return INVOICE_LIST.filter((invoice) => invoice.status === tabId);
+const LONDON_STREETS = [
+  "High Street",
+  "Mill Lane",
+  "Trafalgar Road",
+  "Borough High Street",
+  "Coldharbour Lane",
+  "King's Road",
+  "Upper Street",
+  "Mare Street",
+] as const;
+
+const PART_PAID_IDS = new Set(["out-4", "out-8", "out-15", "over-6", "over-11"]);
+const DISTINCT_SHIPPING_IDS = new Set(["draft-1", "out-1", "over-1"]);
+
+function roundGbp(amount: number) {
+  return Math.round(amount * 100) / 100;
 }
 
-export function getInvoiceTabCounts(): Record<InvoiceTabId, number> {
+function contactFor(name: string, index: number) {
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 22);
   return {
-    drafts: getInvoicesForTab("drafts").length,
-    outstanding: getInvoicesForTab("outstanding").length,
-    overdue: getInvoicesForTab("overdue").length,
-    paid: getInvoicesForTab("paid").length,
+    email: `accounts@${slug || "customer"}.co.uk`,
+    phone: `020 ${String(7000 + (index % 2999)).padStart(4, "0")} ${String(1000 + (index % 8999)).padStart(4, "0")}`,
+    addressLines: [
+      `${12 + (index % 90)} ${LONDON_STREETS[index % LONDON_STREETS.length]}`,
+      "London",
+      `SE${(index % 16) + 1} ${1 + (index % 9)}${["AA", "AB", "BA", "BB"][index % 4]}`,
+    ],
+  };
+}
+
+function lifecycleFor(item: InvoiceListSeed, index: number): InvoiceLifecycleStatus {
+  if (item.status === "drafts") return "draft";
+  if (item.status === "paid") return "paid";
+  if (item.status === "voided") return "voided";
+  if (PART_PAID_IDS.has(item.id)) return "part-paid";
+  if (item.status === "overdue") return "overdue";
+  return index % 2 === 0 ? "sent" : "viewed";
+}
+
+function enrichInvoice(item: InvoiceListSeed, index: number): InvoiceListItem {
+  const contact = contactFor(item.customer, index);
+  const isPartPaid = PART_PAID_IDS.has(item.id);
+  const outstandingGbp = isPartPaid
+    ? roundGbp(item.totalGbp * 0.4)
+    : item.outstandingGbp;
+  const shippingSameAsInvoice = !DISTINCT_SHIPPING_IDS.has(item.id);
+  const shippingAddressLines = shippingSameAsInvoice
+    ? contact.addressLines
+    : [
+        `${20 + (index % 40)} Delivery Yard`,
+        "London",
+        contact.addressLines[2] ?? "SE10 9UW",
+      ];
+  const digits = item.number.replace(/\D/g, "").slice(-4) || String(1000 + index);
+  const isGreenwichDraft = item.id === "draft-1";
+
+  return {
+    ...item,
+    outstandingGbp,
+    reference: `PO-${digits}`,
+    lifecycleStatus: lifecycleFor(item, index),
+    customerEmail: isGreenwichDraft ? "orders@greenwichdeli.co.uk" : contact.email,
+    customerPhone: isGreenwichDraft ? "020 8858 4410" : contact.phone,
+    addressLines: isGreenwichDraft
+      ? ["88 Trafalgar Road", "London", "SE10 9UW"]
+      : contact.addressLines,
+    shippingAddressLines: isGreenwichDraft
+      ? ["88 Trafalgar Road", "London", "SE10 9UW"]
+      : shippingAddressLines,
+    shippingSameAsInvoice: isGreenwichDraft ? true : shippingSameAsInvoice,
+    detailPath: `/invoices/${item.id}`,
+  };
+}
+
+export const INVOICE_LIST: InvoiceListItem[] = INVOICE_LIST_SEED.map(enrichInvoice);
+
+export function getInvoicesForTab(
+  tabId: InvoiceTabId,
+  invoices: readonly InvoiceListItem[] = INVOICE_LIST,
+): InvoiceListItem[] {
+  return invoices.filter((invoice) => invoice.status === tabId);
+}
+
+export function getInvoiceTabCounts(
+  invoices: readonly InvoiceListItem[] = INVOICE_LIST,
+): Record<InvoiceTabId, number> {
+  return {
+    drafts: getInvoicesForTab("drafts", invoices).length,
+    outstanding: getInvoicesForTab("outstanding", invoices).length,
+    overdue: getInvoicesForTab("overdue", invoices).length,
+    paid: getInvoicesForTab("paid", invoices).length,
+    voided: getInvoicesForTab("voided", invoices).length,
   };
 }
 
 export function getInvoiceListItemByNumber(invoiceNumber: string) {
   return INVOICE_LIST.find((invoice) => invoice.number === invoiceNumber);
+}
+
+export function resolveInvoiceListItem(
+  invoiceKey: string,
+  invoices: readonly InvoiceListItem[] = INVOICE_LIST,
+) {
+  return invoices.find(
+    (invoice) => invoice.id === invoiceKey || invoice.number === invoiceKey,
+  );
 }

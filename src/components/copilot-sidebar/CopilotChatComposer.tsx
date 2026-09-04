@@ -34,6 +34,7 @@ export function CopilotChatComposer({
   setQuestion,
   onSend,
   isWaitingForResponse,
+  variant = "default",
   isCanvasLoading = false,
   textareaId,
   ariaLabel,
@@ -41,6 +42,7 @@ export function CopilotChatComposer({
   defaultMultilineLayout = false,
   multilineActionsPlacement = "footer",
   composerSize = "default",
+  textareaMinHeightPx: textareaMinHeightPxOverride,
   placeholder = "Ask Copilot a question",
   showFileUpload = false,
   fileUploadPlacement = "start",
@@ -50,6 +52,8 @@ export function CopilotChatComposer({
   composerPillsLabel = "Invoice",
   composerPillsPlacement = "drawer",
   sendAlwaysEnabled = false,
+  showSendAction = true,
+  submitOnEnter = true,
   focusAtEndRequest = 0,
 }: CopilotChatComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -63,9 +67,11 @@ export function CopilotChatComposer({
   const defaultTextareaLines = isLarge
     ? AGENT_HUB_COMPOSER_TEXTAREA_LINES
     : DEFAULT_COMPOSER_TEXTAREA_LINES;
-  const textareaMinHeightPx = isLarge
-    ? AGENT_HUB_COMPOSER_TEXTAREA_MIN_HEIGHT_PX
-    : COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX;
+  const textareaMinHeightPx =
+    textareaMinHeightPxOverride ??
+    (isLarge
+      ? AGENT_HUB_COMPOSER_TEXTAREA_MIN_HEIGHT_PX
+      : COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX);
   const multilineSectionMaxPx = isLarge
     ? AGENT_HUB_COMPOSER_MULTILINE_SECTION_MAX_PX
     : COMPOSER_MULTILINE_SECTION_MAX_PX;
@@ -100,13 +106,14 @@ export function CopilotChatComposer({
     const pt = parseFloat(cs.paddingTop) || 0;
     const pb = parseFloat(cs.paddingBottom) || 0;
     const twoLinePx = pt + pb + lineHeight * defaultTextareaLines;
+    const multilineBaselinePx = textareaMinHeightPxOverride ?? twoLinePx;
     const maxScrollPx = pt + pb + lineHeight * MAX_TEXTAREA_LINES;
 
     setIsMultilineLayout(usesMultilineLayout);
 
     if (question.length === 0) {
       el.style.height = usesMultilineLayout
-        ? `${twoLinePx}px`
+        ? `${multilineBaselinePx}px`
         : `${lineHeight}px`;
       return;
     }
@@ -114,15 +121,16 @@ export function CopilotChatComposer({
     el.style.height = "auto";
     const scrollHeight = el.scrollHeight;
     const exceedsTwoLines = scrollHeight > twoLinePx + 1;
+    const exceedsMultilineBaseline = scrollHeight > multilineBaselinePx + 1;
 
     if (usesMultilineLayout) {
-      if (!exceedsTwoLines) {
-        el.style.height = `${twoLinePx}px`;
+      if (!exceedsMultilineBaseline) {
+        el.style.height = `${multilineBaselinePx}px`;
         return;
       }
       const sectionMax = multilineSectionMaxPx - 12;
       const next = Math.min(
-        Math.max(scrollHeight, twoLinePx),
+        Math.max(scrollHeight, multilineBaselinePx),
         Math.min(maxScrollPx, sectionMax)
       );
       el.style.height = `${next}px`;
@@ -148,6 +156,7 @@ export function CopilotChatComposer({
     usesMultilineLayout,
     defaultTextareaLines,
     multilineSectionMaxPx,
+    textareaMinHeightPxOverride,
     composerPills.length,
   ]);
 
@@ -286,7 +295,7 @@ export function CopilotChatComposer({
       }
     }
 
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (submitOnEnter && e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       if (canSend) {
         onSend();
@@ -376,17 +385,19 @@ export function CopilotChatComposer({
           <ShellIcon icon={IconMicrophone} size={16} />
         </ButtonNext>
       )}
-      <ButtonNext
-        className="sage-copilot-chat-composer__send"
-        variant="default"
-        variantType="primary"
-        size="small"
-        onClick={onSend}
-        disabled={sendAlwaysEnabled ? inputLocked : !canSend}
-        aria-label="Send message"
-      >
-        <ShellIcon icon={IconArrowUp} size={16} />
-      </ButtonNext>
+      {showSendAction ? (
+        <ButtonNext
+          className="sage-copilot-chat-composer__send"
+          variant="default"
+          variantType="primary"
+          size="small"
+          onClick={onSend}
+          disabled={sendAlwaysEnabled ? inputLocked : !canSend}
+          aria-label="Send message"
+        >
+          <ShellIcon icon={IconArrowUp} size={16} />
+        </ButtonNext>
+      ) : null}
     </div>
   );
 
@@ -422,7 +433,9 @@ export function CopilotChatComposer({
         <div
           className={`sage-copilot-chat-composer${
             inputLocked ? " sage-copilot-chat-composer--disabled" : ""
-          }${showMultilineLayout || isLarge ? " sage-copilot-chat-composer--multiline" : ""}${
+          }${variant === "feed-v3" ? " sage-copilot-chat-composer--feed-v3" : ""}${
+            showMultilineLayout || isLarge ? " sage-copilot-chat-composer--multiline" : ""
+          }${
             usesMultilineLayout ? " sage-copilot-chat-composer--landing" : ""
           }${isLarge ? " sage-copilot-chat-composer--large" : ""}${
             inlineMultilineActions ? " sage-copilot-chat-composer--multiline-inline-actions" : ""

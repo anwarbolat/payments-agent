@@ -66,6 +66,10 @@
   --segmented-page-tab-index: 3;
 }
 
+.segmented-page-tab-list--index-4 {
+  --segmented-page-tab-index: 4;
+}
+
 .segmented-page-tab-list [role="tab"] {
   position: relative;
   z-index: 1;

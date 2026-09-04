@@ -67,6 +67,15 @@
   margin-bottom: var(--spacing400);
 }
 
+.vat-overview-v3__priority-tile {
+  width: 100%;
+  margin-bottom: var(--spacing300);
+}
+
+.vat-overview-v3:not(.tax-detail-page) .vat-overview-v3__priority-tile .vat-review-pod {
+  background: transparent;
+}
+
 .vat-overview-v3__panel {
   width: 100%;
   min-width: 0;
