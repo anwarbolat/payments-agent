@@ -129,18 +129,22 @@ h3.business-snapshot-panel__section-title[data-component="typography"] {
 }
 
 .business-snapshot-panel__chart-tooltip--forecast {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing100);
   box-shadow: var(--boxShadow100);
+  width: max-content;
 }
 
-.business-snapshot-panel__chart-tooltip-marker {
-  flex: 0 0 auto;
-  width: var(--spacing100);
-  height: var(--spacing100);
-  border-radius: var(--borderRadius025);
-  background: var(--colorsUtilityYin090);
+.business-snapshot-panel__chart-tooltip-row {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--spacing100);
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.business-snapshot-panel__chart-tooltip-label {
+  color: var(--colorsUtilityYin055);
+  font-weight: var(--fontWeights500);
+  white-space: nowrap;
 }
 
 .business-snapshot-panel__driver-note {

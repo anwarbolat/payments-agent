@@ -3,6 +3,8 @@
 import {
   formatDDMMM,
   formatDDMMMYYYY,
+  mockAddDays,
+  mockNow,
   MOCK_VAT_DUE_DATE,
 } from "../utils/mockDates";
 import { ROSE_AND_RYE_BUSINESS_HEALTH } from "./businessHealthData";
@@ -76,15 +78,25 @@ const CASH_FORECAST_POINTS: BusinessSnapshotChartPoint[] = [
   { x: "+90d", y: 17_100 },
 ];
 
-const FORECAST_LOW_AMOUNT = Math.min(...CASH_FORECAST_POINTS.map(({ y }) => y));
+function forecastDaysFromLabel(label: string): number {
+  if (label === "Now") return 0;
+  const match = /^\+(\d+)d$/.exec(label);
+  return match ? Number(match[1]) : 0;
+}
+
+const FORECAST_LOW_POINT = CASH_FORECAST_POINTS.reduce((lowest, point) =>
+  point.y < lowest.y ? point : lowest,
+);
 
 export const BUSINESS_SNAPSHOT_CASH_FORECAST = {
   currentBalance: CASH_FORECAST_POINTS[0].y,
   outlookBalance: CASH_FORECAST_POINTS.at(-1)!.y,
   safetyBuffer: 10_000,
   lowPoint: {
-    amount: FORECAST_LOW_AMOUNT,
-    date: formatDDMMMYYYY(MOCK_VAT_DUE_DATE),
+    amount: FORECAST_LOW_POINT.y,
+    date: formatDDMMMYYYY(
+      mockAddDays(mockNow(), forecastDaysFromLabel(FORECAST_LOW_POINT.x)),
+    ),
   },
   drivers: [
     {

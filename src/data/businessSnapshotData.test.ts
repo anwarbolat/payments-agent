@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { formatDDMMMYYYY, mockAddDays, mockNow } from "../utils/mockDates";
 import { ROSE_AND_RYE_BUSINESS_HEALTH } from "./businessHealthData";
 import {
   BUSINESS_SNAPSHOT_CASH_FORECAST,
@@ -13,11 +14,17 @@ function parseGbp(value: string): number {
 describe("business snapshot mock data", () => {
   it("keeps the forecast summary aligned with the plotted balances", () => {
     const forecastPoints = BUSINESS_SNAPSHOT_CASH_FORECAST.series[0].data;
+    const lowPoint = forecastPoints.reduce((lowest, point) =>
+      point.y < lowest.y ? point : lowest,
+    );
+    const lowPointMatch = /^\+(\d+)d$/.exec(String(lowPoint.x));
+    const lowPointDays = lowPoint.x === "Now" ? 0 : Number(lowPointMatch?.[1] ?? 0);
 
     expect(BUSINESS_SNAPSHOT_CASH_FORECAST.currentBalance).toBe(forecastPoints[0].y);
     expect(BUSINESS_SNAPSHOT_CASH_FORECAST.outlookBalance).toBe(forecastPoints.at(-1)?.y);
-    expect(BUSINESS_SNAPSHOT_CASH_FORECAST.lowPoint.amount).toBe(
-      Math.min(...forecastPoints.map(({ y }) => y)),
+    expect(BUSINESS_SNAPSHOT_CASH_FORECAST.lowPoint.amount).toBe(lowPoint.y);
+    expect(BUSINESS_SNAPSHOT_CASH_FORECAST.lowPoint.date).toBe(
+      formatDDMMMYYYY(mockAddDays(mockNow(), lowPointDays)),
     );
   });
 

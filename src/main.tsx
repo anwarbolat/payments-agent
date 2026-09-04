@@ -8,7 +8,6 @@ import "./fonts.css";
 import "./index.css";
 import { UIFork } from "uifork";
 import App from "./App";
-import UIForkBusinessFeedRegistration from "./components/uifork/UIForkBusinessFeedRegistration";
 import { dismissSageSplash } from "./utils/dismissSageSplash";
 import { migrateUiforkLocalStorage } from "./utils/migrateUiforkLocalStorage";
 
@@ -38,12 +37,7 @@ createRoot(document.getElementById('root')!).render(
     <TokensWrapper>
       <BrowserRouter>
         <App />
-        {showUIFork ? (
-          <>
-            <UIForkBusinessFeedRegistration />
-            <UIFork />
-          </>
-        ) : null}
+        {showUIFork ? <UIFork /> : null}
       </BrowserRouter>
     </TokensWrapper>
   </CarbonProvider>

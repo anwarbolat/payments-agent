@@ -395,6 +395,21 @@ export const GLOBAL_NAVIGATION_V2_PANELS: Record<string, GlobalNavigationGroup[]
   hr: HR_GROUPS_V2,
 };
 
+/** First navigable destination for a V2 rail app (skips card-only items like Setup guide). */
+export function getAppLandingPath(appId: string): string | undefined {
+  const groups = GLOBAL_NAVIGATION_V2_PANELS[appId];
+  if (!groups) return undefined;
+
+  for (const group of groups) {
+    for (const item of group.items) {
+      if (item.presentation === "card") continue;
+      return item.path;
+    }
+  }
+
+  return undefined;
+}
+
 export function getGlobalNavigationItems(): GlobalNavigationItem[] {
   const v1Items = GLOBAL_NAVIGATION_GROUPS.flatMap((group) => group.items);
   const v2Items = Object.values(GLOBAL_NAVIGATION_V2_PANELS).flatMap((groups) =>

@@ -5,6 +5,7 @@ import {
   GLOBAL_NAVIGATION_GROUPS,
   GLOBAL_NAVIGATION_V2_APPS,
   GLOBAL_NAVIGATION_V2_PANELS,
+  getAppLandingPath,
 } from "./globalNavigation";
 import { getPageTitle } from "../utils/pageTitle";
 
@@ -71,6 +72,14 @@ describe("global navigation vision data", () => {
       "Pensions",
       "Compliance",
     ]);
+  });
+
+  it("resolves the first navigable page for each V2 rail app", () => {
+    expect(getAppLandingPath("home")).toBe("/");
+    expect(getAppLandingPath("accounting")).toBe("/invoices");
+    expect(getAppLandingPath("payroll")).toBe("/pay-runs");
+    expect(getAppLandingPath("hr")).toBe("/employees");
+    expect(getAppLandingPath("unknown")).toBeUndefined();
   });
 
   it("resolves titles for the new settings and banking vision routes", () => {

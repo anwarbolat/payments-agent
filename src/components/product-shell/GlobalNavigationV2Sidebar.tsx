@@ -5,6 +5,7 @@ import {
   GLOBAL_NAVIGATION_V2_APPS,
   GLOBAL_NAVIGATION_V2_PANELS,
   getAppIdForPath,
+  getAppLandingPath,
   itemMatchesPath,
   resolveActiveGlobalAppId,
   type GlobalNavigationApp,
@@ -144,10 +145,12 @@ export default function GlobalNavigationV2Sidebar({
   const selectApp = (app: GlobalNavigationApp) => {
     dismissChatIfOpen();
     setSelectedAppId(app.id);
-    if (app.landingPath) {
-      navigate(app.landingPath);
-      if (app.id === "home") returnToHub();
-    }
+
+    const landingPath = app.landingPath ?? getAppLandingPath(app.id);
+    if (!landingPath) return;
+
+    navigate(landingPath);
+    if (app.id === "home") returnToHub();
   };
 
   return (

@@ -31,7 +31,7 @@ const chartMargin = {
   top: Number.parseFloat(baseTokens.spacing250),
   right: Number.parseFloat(baseTokens.spacing500),
   bottom: Number.parseFloat(baseTokens.spacing500),
-  left: Number.parseFloat(baseTokens.spacing800),
+  left: Number.parseFloat(baseTokens.spacing500),
 };
 
 const chartLineWidth = Number.parseFloat(baseTokens.borderWidth200);
@@ -101,9 +101,6 @@ export default function CashForecastChart({
           tickPadding: Number.parseFloat(baseTokens.spacing100),
           tickValues: forecastYTickValues,
           format: (value) => formatCompactCurrency(Number(value)),
-          legend: "Projected balance",
-          legendOffset: -56,
-          legendPosition: "middle",
         }}
         markers={[
           {
@@ -152,14 +149,14 @@ export default function CashForecastChart({
         animate={false}
         tooltip={({ point }) => (
           <div className="business-snapshot-panel__chart-tooltip business-snapshot-panel__chart-tooltip--forecast">
-            <span
-              className="business-snapshot-panel__chart-tooltip-marker"
-              aria-hidden="true"
-            />
-            <span>
-              x: {String(point.data.xFormatted ?? point.data.x)}, y:{" "}
-              {formatCompactCurrencyPrecise(Number(point.data.y))}
-            </span>
+            <div className="business-snapshot-panel__chart-tooltip-row">
+              <span className="business-snapshot-panel__chart-tooltip-label">Period</span>
+              <span>{String(point.data.xFormatted ?? point.data.x)}</span>
+            </div>
+            <div className="business-snapshot-panel__chart-tooltip-row">
+              <span className="business-snapshot-panel__chart-tooltip-label">Projected balance</span>
+              <strong>{formatCompactCurrencyPrecise(Number(point.data.y))}</strong>
+            </div>
           </div>
         )}
         theme={{

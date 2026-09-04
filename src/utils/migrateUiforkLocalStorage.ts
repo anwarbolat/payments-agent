@@ -6,6 +6,9 @@
 export function migrateUiforkLocalStorage(): void {
   if (typeof window === "undefined") return;
 
+  // Design playground default — keep the widget anchored bottom-right.
+  window.localStorage.setItem("uifork-position", JSON.stringify("bottom-right"));
+
   for (let index = 0; index < window.localStorage.length; index += 1) {
     const key = window.localStorage.key(index);
     if (!key?.startsWith("uifork-")) continue;

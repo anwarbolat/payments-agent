@@ -1,7 +1,5 @@
 import { useEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { useLocalStorage } from "uifork";
-import { IconHome, IconSparkles } from "@tabler/icons-react";
 import {
   PRODUCT_SHELL_NAV_GROUPS,
   PRODUCT_SHELL_ROUTES,
@@ -25,16 +23,6 @@ type ProductSidebarProps = {
   navigationMode?: NavigationMode;
   showNavCollapse?: boolean;
   onToggleFocus?: () => void;
-};
-
-/** Matches ForkedComponent id in BusinessFeed.tsx — uifork stores the active version under this key. */
-const BUSINESS_FEED_UIFORK_STORAGE_KEY = "uifork-component-BusinessFeed";
-
-const V3_HOME_NAV_ITEM: ProductShellNavItem = {
-  id: "home-v3",
-  label: "Home",
-  path: PRODUCT_SHELL_ROUTES.v3Home,
-  icon: IconHome,
 };
 
 function SidebarNavItem({
@@ -96,12 +84,7 @@ export default function ProductSidebar({
 }: ProductSidebarProps) {
   const navRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
-  const { returnToHub, dismissChatIfOpen, businessFeedBadgeCount } = useAskSageCopilot();
-  const [businessFeedUiforkVersion] = useLocalStorage(BUSINESS_FEED_UIFORK_STORAGE_KEY, "v1", true);
-  const feedVersion = businessFeedUiforkVersion;
-  const showBusinessFeedNavBadge = feedVersion === "v1";
-  const useHomeNavigation = feedVersion === "v2" || feedVersion === "v3";
-  const useAskCopilotNavigation = feedVersion === "v3";
+  const { returnToHub, dismissChatIfOpen } = useAskSageCopilot();
   const isSettings = pathname.startsWith(PRODUCT_SHELL_ROUTES.accountSettings);
 
   useEffect(() => {
@@ -155,14 +138,7 @@ export default function ProductSidebar({
 
       <div className="product-shell-sidebar__nav">
         {PRODUCT_SHELL_NAV_GROUPS.map((group) => {
-          // V2/V3 feeds use one primary overview destination, so hide Insights and Pulse.
-          const overviewItems = useHomeNavigation
-            ? group.items.filter((item) => item.id !== "insights" && item.id !== "pulse")
-            : group.items;
-          const items =
-            feedVersion === "v3" && group.id === "overview"
-              ? [V3_HOME_NAV_ITEM, ...overviewItems]
-              : overviewItems;
+          const items = group.items;
 
           if (items.length === 0) return null;
 
@@ -181,40 +157,24 @@ export default function ProductSidebar({
                   ? { "aria-labelledby": headingId }
                   : { "aria-label": "Shortcuts" })}
               >
-                {items.map((item) => {
-                  const visibleItem =
-                    item.id === "business-feed" && useHomeNavigation
-                      ? {
-                          ...item,
-                          label: useAskCopilotNavigation ? "Ask Copilot" : "Home",
-                          icon: useAskCopilotNavigation ? IconSparkles : IconHome,
-                        }
-                      : item;
-
-                  return item.children ? (
+                {items.map((item) =>
+                  item.children ? (
                     <ProductNestedNavItem
                       key={item.id}
-                      item={{ ...visibleItem, children: item.children }}
+                      item={{ ...item, children: item.children }}
                       disabled={inert}
                     />
                   ) : item.opensSubmenu ? (
-                    <ProductBankAccountsNavItem key={item.id} item={visibleItem} disabled={inert} />
+                    <ProductBankAccountsNavItem key={item.id} item={item} disabled={inert} />
                   ) : (
                     <SidebarNavItem
                       key={item.id}
-                      item={visibleItem}
+                      item={item}
                       onNavNavigate={dismissChatIfOpen}
-                      badgeOverride={
-                        item.id === "business-feed"
-                          ? showBusinessFeedNavBadge
-                            ? businessFeedBadgeCount
-                            : 0
-                          : undefined
-                      }
                       onNavigate={item.id === "business-feed" ? returnToHub : undefined}
                     />
-                  );
-                })}
+                  ),
+                )}
               </ul>
             </div>
           );
