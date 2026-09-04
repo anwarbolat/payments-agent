@@ -183,7 +183,7 @@ export default function BusinessSnapshotPanel() {
 
             <dl className="business-snapshot-panel__summary">
               <div className="business-snapshot-panel__summary-metric">
-                <dt>Bills and scheduled payments due in 30 days</dt>
+                <dt>Bills due in 30 days</dt>
                 <dd>{formatCurrency(BUSINESS_SNAPSHOT_MONEY_OUT.dueIn30Days)}</dd>
                 <span>
                   Next: {formatCurrencyWhole(BUSINESS_SNAPSHOT_MONEY_OUT.nextLargeOutgoing.amount)}{" "}
