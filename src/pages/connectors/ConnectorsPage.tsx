@@ -13,6 +13,7 @@ import AnimatedBeam from "../../components/connectors/AnimatedBeam";
 import ConnectorCatalogue from "../../components/connectors/ConnectorCatalogue";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import ConstellationGrid from "../../components/ui/constellation-grid";
+import "../../components/agent-hub/agent-hub.css";
 import "./connectors.css";
 
 type ConnectorNodeProps = {
@@ -119,14 +120,24 @@ export default function ConnectorsPage() {
   }, []);
 
   return (
-    <div className="product-shell-page connectors-page">
-      <header className="connectors-page__header">
-        <Typography variant="h1" as="h1" mb={1}>
-          Connect your tools to Sage
-        </Typography>
-        <Typography variant="p" as="p" m={0}>
-          Explore how familiar services can feed information into one Sage workspace.
-        </Typography>
+    <div className="connectors-page" aria-label="Connectors">
+      <header className="connectors-page__header agent-hub-page__hero">
+        <div className="connectors-page__heading agent-hub-page__intro">
+          <div className="agent-hub-page__title-block">
+            <Typography variant="h1" as="h1" mb={0}>
+              Connect your tools to Sage
+            </Typography>
+            <Typography
+              className="connectors-page__subtitle"
+              variant="p"
+              as="p"
+              mb={0}
+              color="blackOpacity65"
+            >
+              Explore how familiar services can feed information into one Sage workspace.
+            </Typography>
+          </div>
+        </div>
       </header>
 
       <section ref={workspaceRef} className="connectors-page__workspace" aria-labelledby="connector-map-title">
@@ -139,7 +150,12 @@ export default function ConnectorsPage() {
           <Typography variant="h2" as="h2" id="connector-map-title" m={0}>
             Your connected workspace
           </Typography>
-          <Typography variant="p" as="p" m={0}>
+          <Typography
+            className="connectors-page__workspace-description"
+            variant="p"
+            as="p"
+            m={0}
+          >
             Bring documents, messages and automated workflows together around your business.
           </Typography>
         </div>

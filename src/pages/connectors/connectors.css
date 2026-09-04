@@ -12,24 +12,51 @@
 }
 
 .connectors-page {
+  --agent-hub-feed-v4-layout-max: 1440px;
+  --agent-hub-feed-v4-canvas: var(--colorsUtilityMajor010, #fafbfb);
+
   display: flex;
   height: 100%;
   min-height: 100%;
   flex-direction: column;
+  gap: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: min(var(--agent-hub-feed-v4-layout-max), 100%);
+  min-width: 0;
+  flex: 1;
+  margin-inline: auto;
+  padding: var(--spacing500) var(--spacing300) var(--spacing600);
   overflow-x: clip;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
   -webkit-overflow-scrolling: touch;
-  color: var(--product-shell-ink);
+  background: var(--agent-hub-feed-v4-canvas);
+  color: var(--colorsUtilityYin090);
+}
+
+@media (max-width: 900px) {
+  .connectors-page {
+    max-width: 100%;
+  }
+}
+
+.product-shell__panel:has(.connectors-page) {
+  background: var(--agent-hub-feed-v4-canvas, var(--colorsUtilityMajor010, #fafbfb));
 }
 
 .connectors-page__header {
-  display: flex;
-  max-width: calc(var(--spacing800) * 10);
-  flex-direction: column;
-  gap: var(--global-space-comp-xs, var(--spacing050));
-  margin-block-end: var(--global-space-layout-m, var(--spacing500));
+  flex-shrink: 0;
+  margin-bottom: var(--spacing400);
+}
+
+.connectors-page__heading {
+  min-width: 0;
+}
+
+.connectors-page__subtitle {
+  white-space: nowrap;
 }
 
 .connectors-page__workspace {
@@ -111,9 +138,13 @@
 
 .connectors-page__workspace-copy {
   display: flex;
-  max-width: calc(var(--spacing800) * 8);
   flex-direction: column;
   gap: var(--global-space-comp-xs, var(--spacing050));
+  min-width: 0;
+}
+
+.connectors-page__workspace-description {
+  white-space: nowrap;
 }
 
 .connectors-network {
@@ -214,8 +245,7 @@
   flex-direction: column;
   gap: var(--global-space-layout-m, var(--spacing500));
   margin-block-start: var(--spacing400);
-  padding-block-start: 0;
-  padding-block-end: var(--global-space-layout-m, var(--spacing500));
+  padding-block-end: 0;
 }
 
 .connector-catalogue h2 span,
@@ -258,6 +288,11 @@
   justify-content: center;
   width: var(--global-size-l, var(--spacing600));
   height: var(--global-size-l, var(--spacing600));
+}
+
+.connector-brand-icon {
+  display: block;
+  flex-shrink: 0;
 }
 
 .connector-catalogue-card__copy {
@@ -304,6 +339,11 @@
 }
 
 @media (max-width: 720px) {
+  .connectors-page__subtitle,
+  .connectors-page__workspace-description {
+    white-space: normal;
+  }
+
   .connectors-page__workspace {
     min-height: auto;
     grid-template-rows: auto minmax(calc(var(--spacing800) * 4), auto) auto;

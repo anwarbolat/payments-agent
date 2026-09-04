@@ -64,6 +64,9 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-09-04 — Business feed v4: started the **Business snapshot** with compact Nivo views for the 90-day cash forecast and four-week money movement, backed by reconciled mock data.
+- 2026-09-04 — Business feed v4: hid the recent activity timeline while retaining its right-rail heading, renamed **Business snapshot**.
+- 2026-09-04 — Business feed v4: expanded the page wrapper to the full product viewport and aligned its outer spacing with Banking.
 - 2026-08-28 — Outstanding VAT actions chip is now **Ask Priya** (the accountant in this prototype), and her reply is in first person instead of referring to Sam.
 - 2026-08-27 — Copilot VAT canvas now uses the same VAT return breakdown table as the VAT Returns page (labels, amounts, and row layout).
 - 2026-08-27 — Aligned the For You VAT return (priority pod, Copilot chat, and canvas) to the same Q2 quarter as the VAT Returns page: 1 Apr to 30 Jun 2026, due 7 Aug 2026, net VAT £15,470.00.

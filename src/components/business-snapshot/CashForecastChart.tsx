@@ -1,0 +1,178 @@
+import { ResponsiveLine } from "@nivo/line";
+import baseTokens from "@sage/design-tokens/js/base/es6";
+import type { BusinessSnapshotChartSeries } from "../../data/businessSnapshotData";
+import {
+  businessSnapshotChartTheme,
+  chartTickSize,
+  formatCompactCurrency,
+  formatCurrency,
+} from "./businessSnapshotChartShared";
+
+function buildForecastScale(
+  currentBalance: number,
+  lowPointAmount: number,
+  outlookBalance: number,
+  safetyBuffer: number,
+) {
+  const rawMax = Math.max(currentBalance, outlookBalance, safetyBuffer);
+  const rawMin = Math.min(lowPointAmount, currentBalance, outlookBalance);
+  const yMax = Math.ceil(rawMax / 5_000) * 5_000 + 5_000;
+  const yMin = Math.max(0, Math.floor(rawMin / 5_000) * 5_000 - 5_000);
+  const step = yMax <= 25_000 ? 5_000 : 10_000;
+  const forecastYTickValues = Array.from(
+    { length: Math.floor((yMax - yMin) / step) + 1 },
+    (_, index) => yMin + index * step,
+  );
+
+  return { yMin, yMax, forecastYTickValues };
+}
+
+const chartMargin = {
+  top: Number.parseFloat(baseTokens.spacing250),
+  right: Number.parseFloat(baseTokens.spacing500),
+  bottom: Number.parseFloat(baseTokens.spacing500),
+  left: Number.parseFloat(baseTokens.spacing800),
+};
+
+const chartLineWidth = Number.parseFloat(baseTokens.borderWidth200);
+const chartPointSize = Number.parseFloat(baseTokens.spacing100);
+const chartPointBorderWidth = Number.parseFloat(baseTokens.borderWidth100);
+
+function formatCompactCurrencyPrecise(amount: number) {
+  if (Math.abs(amount) >= 1000) {
+    const thousands = amount / 1000;
+    const formatted = Number.isInteger(thousands)
+      ? String(thousands)
+      : thousands.toFixed(1);
+    return `£${formatted}k`;
+  }
+
+  return formatCompactCurrency(amount);
+}
+
+type CashForecastChartProps = {
+  currentBalance: number;
+  lowPointAmount: number;
+  outlookBalance: number;
+  safetyBuffer: number;
+  series: BusinessSnapshotChartSeries[];
+};
+
+export default function CashForecastChart({
+  currentBalance,
+  lowPointAmount,
+  outlookBalance,
+  safetyBuffer,
+  series,
+}: CashForecastChartProps) {
+  const { yMin, yMax, forecastYTickValues } = buildForecastScale(
+    currentBalance,
+    lowPointAmount,
+    outlookBalance,
+    safetyBuffer,
+  );
+
+  return (
+    <div
+      className="business-snapshot-panel__chart business-snapshot-panel__chart--forecast"
+      role="img"
+      aria-label={`Projected cash balance over 90 days, from ${formatCurrency(currentBalance)} to ${formatCurrency(outlookBalance)}. The forecast low is ${formatCurrency(lowPointAmount)}.`}
+    >
+      <ResponsiveLine
+        data={series}
+        colors={["var(--colorsUtilityYin090)"]}
+        margin={chartMargin}
+        xScale={{ type: "point" }}
+        yScale={{
+          type: "linear",
+          min: yMin,
+          max: yMax,
+          stacked: false,
+        }}
+        axisTop={null}
+        axisRight={null}
+        axisBottom={{
+          tickSize: Number.parseFloat(baseTokens.spacing050),
+          tickPadding: Number.parseFloat(baseTokens.spacing100),
+          tickValues: ["Now", "+30d", "+60d", "+90d"],
+        }}
+        axisLeft={{
+          tickSize: 0,
+          tickPadding: Number.parseFloat(baseTokens.spacing100),
+          tickValues: forecastYTickValues,
+          format: (value) => formatCompactCurrency(Number(value)),
+          legend: "Projected balance",
+          legendOffset: -56,
+          legendPosition: "middle",
+        }}
+        markers={[
+          {
+            axis: "y",
+            value: safetyBuffer,
+            lineStyle: {
+              stroke: "var(--colorsSemanticNegative500)",
+              strokeWidth: Number.parseFloat(baseTokens.borderWidth100),
+              strokeDasharray: `${Number.parseFloat(baseTokens.spacing075)} ${Number.parseFloat(baseTokens.spacing075)}`,
+            },
+            legend: "Risk floor",
+            legendOrientation: "horizontal",
+            legendPosition: "right",
+            textStyle: {
+              fill: "var(--colorsSemanticNegative500)",
+              fontFamily: "var(--fontFamily)",
+              fontSize: chartTickSize,
+            },
+          },
+        ]}
+        defs={[
+          {
+            id: "forecastAreaFill",
+            type: "linearGradient",
+            colors: [
+              { offset: 0, color: "var(--colorsUtilityMajor025)" },
+              { offset: 100, color: "var(--colorsUtilityMajor050)" },
+            ],
+          },
+        ]}
+        fill={[{ match: "*", id: "forecastAreaFill" }]}
+        enableGridX={false}
+        gridYValues={forecastYTickValues}
+        enableArea
+        areaBaselineValue={yMin}
+        areaOpacity={1}
+        curve="monotoneX"
+        lineWidth={chartLineWidth}
+        pointSize={chartPointSize}
+        pointColor="var(--colorsUtilityYang100)"
+        pointBorderWidth={chartPointBorderWidth}
+        pointBorderColor="var(--colorsUtilityYin090)"
+        enableCrosshair
+        crosshairType="x"
+        useMesh
+        animate={false}
+        tooltip={({ point }) => (
+          <div className="business-snapshot-panel__chart-tooltip business-snapshot-panel__chart-tooltip--forecast">
+            <span
+              className="business-snapshot-panel__chart-tooltip-marker"
+              aria-hidden="true"
+            />
+            <span>
+              x: {String(point.data.xFormatted ?? point.data.x)}, y:{" "}
+              {formatCompactCurrencyPrecise(Number(point.data.y))}
+            </span>
+          </div>
+        )}
+        theme={{
+          ...businessSnapshotChartTheme,
+          crosshair: {
+            line: {
+              stroke: "var(--colorsUtilityMajor300)",
+              strokeWidth: Number.parseFloat(baseTokens.borderWidth100),
+              strokeDasharray: `${Number.parseFloat(baseTokens.spacing075)} ${Number.parseFloat(baseTokens.spacing075)}`,
+            },
+          },
+        }}
+      />
+    </div>
+  );
+}

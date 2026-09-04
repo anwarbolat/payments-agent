@@ -53,6 +53,8 @@ export type AskSageCopilotContextValue = {
   closeChat: () => void;
   /** Reset chat and stay on / return to the Business feed hub (clears any return path). */
   returnToHub: () => void;
+  /** Close an open Copilot chat when the user picks another nav destination. */
+  dismissChatIfOpen: () => void;
   clearSelection: () => void;
 };
 

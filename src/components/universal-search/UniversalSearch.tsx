@@ -8,8 +8,6 @@ import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import ShellIcon from "../product-shell/ShellIcon";
 import UniversalSearchPanel from "./UniversalSearchPanel";
 import useUniversalSearch from "./useUniversalSearch";
-import { useKeyboardShortcuts } from "../../hooks/useKeyboardShortcuts";
-import { SHORTCUT_COMMANDS, formatShortcut, getShortcut } from "../../utils/keyboardShortcuts";
 import {
   conversationFromTask,
   type UniversalSearchResult,
@@ -34,7 +32,6 @@ export default function UniversalSearch() {
   const navigate = useNavigate();
   const colorScheme = usePreferredColorScheme();
   const { openExistingChat, startAgentHubTask, taskSections } = useAskSageCopilot();
-  const { assignments } = useKeyboardShortcuts();
   const liveConversations = useMemo(
     () => taskSections.flatMap((section) => section.tasks.map(conversationFromTask)),
     [taskSections],
@@ -49,10 +46,6 @@ export default function UniversalSearch() {
   const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listboxId = useId();
-
-  const shortcutLabel = formatShortcut(
-    getShortcut(SHORTCUT_COMMANDS.find((command) => command.id === "open-search")!, assignments),
-  );
 
   const hasQuery = query.trim().length > 0;
   const navResults = useMemo(
@@ -197,11 +190,7 @@ export default function UniversalSearch() {
           onFocus={() => setOpen(true)}
           onKeyDown={handleKeyDown}
         />
-        {loading ? (
-          <Loader size="small" />
-        ) : (
-          <span className="product-shell-header__kbd">{shortcutLabel}</span>
-        )}
+        {loading ? <Loader size="small" /> : null}
       </div>
 
       {open && panelRect

@@ -1291,6 +1291,35 @@ html:has(.product-shell__main--ask-sage) body {
   background: var(--agent-hub-feed-v4-canvas);
 }
 
+/* v4 business feed — centred dashboard wrapper capped at 1440px */
+.ask-sage--feed-v4 .agent-hub-page--feed-v4 {
+  --agent-hub-feed-v4-layout-max: 1440px;
+  --agent-hub-page-max-width: var(--agent-hub-feed-v4-layout-max);
+  width: 100%;
+  max-width: min(var(--agent-hub-feed-v4-layout-max), 100%);
+  margin-inline: auto;
+  padding: var(--spacing500) var(--spacing300) var(--spacing600);
+}
+
+@media (max-width: 900px) {
+  .ask-sage--feed-v4 .agent-hub-page--feed-v4 {
+    max-width: 100%;
+  }
+}
+
+/* v4 — greeting→composer spacing (composer padding-top removed on v4) */
+.ask-sage--feed-v4 .agent-hub-page--feed-v4 .agent-hub-page__primary {
+  gap: var(--spacing400);
+}
+
+/* v4 — equal columns: Message Copilot + For you | Business snapshot */
+@media (min-width: 1025px) {
+  .ask-sage--feed-v4 .agent-hub-page--feed-v4 .agent-hub-page__columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--spacing500);
+  }
+}
+
 .product-shell__main--ask-sage .ask-sage--feed-v4,
 .product-shell__main--ask-sage .ask-sage--feed-v4 .ask-sage__workspace {
   background: var(--agent-hub-feed-v4-canvas);
@@ -1304,6 +1333,12 @@ html:has(.product-shell__main--ask-sage) body {
 .ask-sage--feed-v4 .agent-hub-feed-sticky-chrome {
   background-color: var(--agent-hub-feed-v4-canvas);
   background-image: none;
+}
+
+.ask-sage--feed-v4 .agent-hub-composer--scroll-with-page,
+.ask-sage--feed-v4 .agent-hub-composer {
+  margin-top: 0;
+  padding-top: 0;
 }
 
 .ask-sage--feed-v4 .agent-hub-composer--stuck {
@@ -1362,8 +1397,37 @@ html:has(.product-shell__main--ask-sage) body {
  * Priority pod titles — requested 19px; no Sage token at 19.
  * Using fontSizes300 (18px). Switch to fontSizes400 (20px) if this feels small.
  */
-.ask-sage--feed-v4 h3.agent-hub-priority-pod__title[data-component="typography"] {
+.ask-sage--feed-v4 h3.agent-hub-priority-pod__title[data-component="typography"],
+.ask-sage--feed-v4 h3.business-snapshot-panel__section-title[data-component="typography"] {
   margin: 0;
   font-size: var(--fontSizes300) !important;
   line-height: var(--lineHeights500);
+}
+
+/* Business snapshot — align rail heading and aside scroll with feed v4 */
+.ask-sage--feed-v4 h2.agent-hub-activity-panel__heading[data-component="typography"],
+.ask-sage--feed-v4 h2.business-snapshot-panel__title[data-component="typography"] {
+  font-size: var(--fontSizes500) !important;
+  font-weight: var(--agent-hub-weight-semibold) !important;
+  line-height: var(--lineHeights500) !important;
+  letter-spacing: normal;
+}
+
+@media (min-width: 1025px) {
+  .ask-sage--feed-v4 .agent-hub-page--feed-v4 .agent-hub-page__aside {
+    position: sticky;
+    top: var(--spacing200);
+    align-self: start;
+    max-height: calc(100vh - var(--spacing400));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@supports (height: 1cqh) {
+  @media (min-width: 1025px) {
+    .ask-sage--feed-v4 .agent-hub-page--feed-v4 .agent-hub-page__aside {
+      max-height: calc(100cqh - var(--spacing400));
+    }
+  }
 }

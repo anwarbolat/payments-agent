@@ -21,6 +21,7 @@ import {
   completeAgentHubTask,
   countAgentHubAttentionTasks,
   createAgentHubTaskFromPrompt,
+  markAgentHubActivityRead,
   markAgentHubTaskMentionRead,
   toggleAgentHubTaskPin as toggleTaskPinInSections,
   type AgentHubTask,
@@ -356,6 +357,10 @@ export function AskSageCopilotProvider({
         setTaskSections((previous) => markAgentHubTaskMentionRead(previous, task.id));
       }
 
+      if (task.activityUnread) {
+        setTaskSections((previous) => markAgentHubActivityRead(previous, task.id));
+      }
+
       clearChat();
       setSelectedId(null);
       setTaskName(task.title);
@@ -480,6 +485,11 @@ export function AskSageCopilotProvider({
     resetChatToHub();
   }, [resetChatToHub]);
 
+  const dismissChatIfOpen = useCallback(() => {
+    if (view !== "chat") return;
+    returnToHub();
+  }, [returnToHub, view]);
+
   const clearSelection = useCallback(() => setSelectedId(null), []);
 
   useEffect(() => {
@@ -596,6 +606,7 @@ export function AskSageCopilotProvider({
       toggleAgentHubTaskPin,
       closeChat,
       returnToHub,
+      dismissChatIfOpen,
       clearSelection,
     }),
     [
@@ -616,6 +627,7 @@ export function AskSageCopilotProvider({
       toggleAgentHubTaskPin,
       closeChat,
       returnToHub,
+      dismissChatIfOpen,
       clearSelection,
     ],
   );

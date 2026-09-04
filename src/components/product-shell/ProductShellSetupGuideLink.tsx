@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { IconCircleCheck } from "@tabler/icons-react";
 import { PRODUCT_SHELL_ROUTES, PRODUCT_SHELL_SETUP } from "../../data/productShellNav";
+import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import ShellIcon from "./ShellIcon";
 
 type ProductShellSetupGuideLinkProps = {
@@ -10,6 +11,8 @@ type ProductShellSetupGuideLinkProps = {
 export default function ProductShellSetupGuideLink({
   className,
 }: ProductShellSetupGuideLinkProps) {
+  const { dismissChatIfOpen } = useAskSageCopilot();
+
   return (
     <NavLink
       to={PRODUCT_SHELL_ROUTES.setupGuide}
@@ -19,6 +22,7 @@ export default function ProductShellSetupGuideLink({
           isActive ? " product-shell-sidebar__setup--active" : ""
         }${className ? ` ${className}` : ""}`
       }
+      onClick={() => dismissChatIfOpen()}
     >
       <span className="product-shell-sidebar__setup-label">
         <ShellIcon icon={IconCircleCheck} size={14} />

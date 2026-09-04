@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { IconLayoutSidebarLeftCollapse } from "@tabler/icons-react";
 import {
@@ -13,6 +13,7 @@ import {
 import { PRODUCT_SHELL_SAGE_LOGO_SRC } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
+import GlobalNavigationV2ChatsSection from "./GlobalNavigationV2ChatsSection";
 import GlobalNavigationV2Identity from "./GlobalNavigationV2Identity";
 import ProductShellSetupGuideLink from "./ProductShellSetupGuideLink";
 import ShellIcon from "./ShellIcon";
@@ -28,12 +29,16 @@ function GlobalNavigationV2PanelList({
   groups,
   ariaLabel,
   pathname,
+  onNavNavigate,
   onOpenHome,
+  footer,
 }: {
   groups: GlobalNavigationGroup[];
   ariaLabel: string;
   pathname: string;
+  onNavNavigate?: () => void;
   onOpenHome?: () => void;
+  footer?: ReactNode;
 }) {
   return (
     <div className="global-navigation-v2__nav">
@@ -68,7 +73,12 @@ function GlobalNavigationV2PanelList({
                             : ""
                         }`
                       }
-                      onClick={item.id === "business-feed" ? onOpenHome : undefined}
+                      onClick={() => {
+                        onNavNavigate?.();
+                        if (item.id === "business-feed") {
+                          onOpenHome?.();
+                        }
+                      }}
                     >
                       <span className="product-shell-sidebar__item-icon" aria-hidden>
                         <ShellIcon icon={item.icon} size={17} />
@@ -81,6 +91,7 @@ function GlobalNavigationV2PanelList({
           </div>
         );
       })}
+      {footer}
     </div>
   );
 }
@@ -94,7 +105,7 @@ export default function GlobalNavigationV2Sidebar({
 }: GlobalNavigationV2SidebarProps) {
   const navRef = useRef<HTMLElement>(null);
   const navigate = useNavigate();
-  const { returnToHub } = useAskSageCopilot();
+  const { dismissChatIfOpen, returnToHub } = useAskSageCopilot();
   const { pathname } = useLocation();
   const { audience, selectedAppId, setSelectedAppId } = useNavigationPreferences();
   const apps = GLOBAL_NAVIGATION_V2_APPS[audience];
@@ -131,6 +142,7 @@ export default function GlobalNavigationV2Sidebar({
   }, [inert]);
 
   const selectApp = (app: GlobalNavigationApp) => {
+    dismissChatIfOpen();
     setSelectedAppId(app.id);
     if (app.landingPath) {
       navigate(app.landingPath);
@@ -224,7 +236,13 @@ export default function GlobalNavigationV2Sidebar({
             groups={panelGroups}
             ariaLabel={activeApp.label}
             pathname={pathname}
+            onNavNavigate={dismissChatIfOpen}
             onOpenHome={returnToHub}
+            footer={
+              activeApp.id === "home" ? (
+                <GlobalNavigationV2ChatsSection disabled={inert} />
+              ) : null
+            }
           />
         )}
       </div>

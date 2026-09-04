@@ -40,10 +40,12 @@ const V3_HOME_NAV_ITEM: ProductShellNavItem = {
 function SidebarNavItem({
   item,
   onNavigate,
+  onNavNavigate,
   badgeOverride,
 }: {
   item: ProductShellNavItem;
   onNavigate?: () => void;
+  onNavNavigate?: () => void;
   /** When set, replaces the static badge from nav data (e.g. live To review count). */
   badgeOverride?: number;
 }) {
@@ -74,7 +76,10 @@ function SidebarNavItem({
         className={({ isActive }) =>
           `product-shell-sidebar__item${isActive ? " product-shell-sidebar__item--active" : ""}`
         }
-        onClick={() => onNavigate?.()}
+        onClick={() => {
+          onNavNavigate?.();
+          onNavigate?.();
+        }}
       >
         {label}
       </NavLink>
@@ -91,7 +96,7 @@ export default function ProductSidebar({
 }: ProductSidebarProps) {
   const navRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
-  const { returnToHub, businessFeedBadgeCount } = useAskSageCopilot();
+  const { returnToHub, dismissChatIfOpen, businessFeedBadgeCount } = useAskSageCopilot();
   const [businessFeedUiforkVersion] = useLocalStorage(BUSINESS_FEED_UIFORK_STORAGE_KEY, "v1", true);
   const feedVersion = businessFeedUiforkVersion;
   const showBusinessFeedNavBadge = feedVersion === "v1";
@@ -198,6 +203,7 @@ export default function ProductSidebar({
                     <SidebarNavItem
                       key={item.id}
                       item={visibleItem}
+                      onNavNavigate={dismissChatIfOpen}
                       badgeOverride={
                         item.id === "business-feed"
                           ? showBusinessFeedNavBadge

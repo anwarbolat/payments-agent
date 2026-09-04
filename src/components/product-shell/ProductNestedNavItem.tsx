@@ -1,6 +1,7 @@
 import { useId, useMemo } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import type { ProductShellNavItem } from "../../data/productShellNav";
+import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import ShellIcon from "./ShellIcon";
 
 type ProductNestedNavItemProps = {
@@ -18,6 +19,7 @@ export default function ProductNestedNavItem({
 }: ProductNestedNavItemProps) {
   const menuId = useId();
   const navigate = useNavigate();
+  const { dismissChatIfOpen } = useAskSageCopilot();
   const { pathname } = useLocation();
   const parentPath = item.path ?? item.children[0]?.path ?? "/";
   const activeChildId = useMemo(() => {
@@ -49,6 +51,7 @@ export default function ProductNestedNavItem({
         disabled={disabled}
         onClick={() => {
           if (disabled) return;
+          dismissChatIfOpen();
           // Match Bank Accounts: open the child list and show the section overview.
           navigate(parentPath);
         }}
@@ -80,6 +83,7 @@ export default function ProductNestedNavItem({
                     : ""
                 }`}
                 tabIndex={isOpen ? undefined : -1}
+                onClick={() => dismissChatIfOpen()}
               >
                 <span className="product-shell-sidebar__bank-menu-item-label">
                   {child.label}

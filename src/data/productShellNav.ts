@@ -382,6 +382,7 @@ export const PRODUCT_SHELL_ROUTES = {
   home: "/",
   v3Home: "/home",
   agents: "/agents",
+  activity: "/activity",
   goals: "/goals",
   setupGuide: "/setup-guide",
   businessFeed: "/",

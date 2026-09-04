@@ -182,6 +182,13 @@
 .product-shell--focus .product-shell-sidebar {
   transform: translateX(-100%);
   pointer-events: none;
+  overflow: hidden;
+}
+
+.product-shell--focus .global-navigation-v2__identity {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .product-shell--focus .product-shell__column {
@@ -474,18 +481,6 @@
   /* Matches carbon-react add-focus-styling / __next__ inputs */
   outline: transparent 3px solid;
   box-shadow: var(--focus-shadow-default);
-}
-
-.product-shell-header__kbd {
-  flex-shrink: 0;
-  padding: var(--spacing025) var(--spacing075);
-  border: var(--borderWidth100) solid var(--product-shell-header-kbd-border);
-  border-radius: var(--borderRadius050);
-  background: transparent;
-  font-size: var(--fontSizes025);
-  line-height: var(--lineHeights500);
-  color: var(--product-shell-header-ink-muted);
-  font-variant-numeric: tabular-nums;
 }
 
 .product-shell-header__search-input {
@@ -1810,10 +1805,6 @@
 
   .product-shell-header__search {
     max-width: none;
-  }
-
-  .product-shell-header__kbd {
-    display: none;
   }
 
   .product-shell__backdrop {

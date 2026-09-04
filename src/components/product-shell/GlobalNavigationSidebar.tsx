@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { NavLink } from "react-router-dom";
 import { GLOBAL_NAVIGATION_GROUPS } from "../../data/globalNavigation";
+import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import GlobalAppSwitcher from "./GlobalAppSwitcher";
 import ShellIcon from "./ShellIcon";
 
@@ -14,6 +15,7 @@ export default function GlobalNavigationSidebar({
   inert = false,
 }: GlobalNavigationSidebarProps) {
   const navRef = useRef<HTMLElement>(null);
+  const { dismissChatIfOpen } = useAskSageCopilot();
 
   useEffect(() => {
     const node = navRef.current;
@@ -68,6 +70,7 @@ export default function GlobalNavigationSidebar({
                           isActive ? " product-shell-sidebar__item--active" : ""
                         }`
                       }
+                      onClick={() => dismissChatIfOpen()}
                     >
                       <span className="product-shell-sidebar__item-icon" aria-hidden>
                         <ShellIcon icon={item.icon} size={17} />

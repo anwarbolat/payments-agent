@@ -252,6 +252,100 @@
   position: relative;
 }
 
+.global-navigation-v2__chats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing075);
+  margin-top: var(--spacing100);
+  padding-top: var(--spacing200);
+}
+
+.global-navigation-v2__chats-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing025);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.global-navigation-v2__chat-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing100);
+  width: 100%;
+  min-height: var(--spacing400);
+  padding: var(--spacing050) var(--spacing100);
+  border: none;
+  border-radius: var(--borderRadius100);
+  background: transparent;
+  color: var(--product-shell-sidebar-ink-muted);
+  font: inherit;
+  font-weight: var(--fontWeights400);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+
+.global-navigation-v2__chat-item::before {
+  content: "";
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor200);
+  border-radius: 50%;
+  transition: border-color 150ms ease-out;
+}
+
+.global-navigation-v2__chat-item:hover {
+  background: var(--product-shell-nav-hover);
+  color: var(--product-shell-sidebar-ink);
+}
+
+.global-navigation-v2__chat-item:hover::before {
+  border-color: var(--colorsUtilityMajor300);
+}
+
+.global-navigation-v2__chat-item--active {
+  background: var(--product-shell-nav-active);
+  color: var(--product-shell-sidebar-ink);
+  font-weight: var(--fontWeights500);
+}
+
+.global-navigation-v2__chat-item--active::before {
+  border-color: var(--colorsUtilityYin065);
+}
+
+.global-navigation-v2__chat-item:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--product-shell-focus),
+    0 0 0 var(--borderWidth600) var(--product-shell-focus-outer);
+}
+
+.global-navigation-v2__chat-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.global-navigation-v2__chat-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.global-navigation-v2__chat-title {
+  display: block;
+  overflow: hidden;
+  font-size: var(--fontSizes100);
+  font-weight: inherit;
+  line-height: var(--lineHeights500);
+  white-space: nowrap;
+  -webkit-mask-image: linear-gradient(to right, #000 68%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 68%, transparent 100%);
+}
+
 .global-navigation-v2__item .product-shell-sidebar__item-icon {
   display: none;
 }

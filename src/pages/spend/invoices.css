@@ -168,6 +168,15 @@
   gap: var(--spacing100);
 }
 
+.invoice-toolbar__filter-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+  font: var(--global-font-static-body-s);
+  color: var(--colorsUtilityYin090);
+  cursor: pointer;
+}
+
 .invoice-toolbar__filter-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -262,6 +262,12 @@ const HOME_GROUPS_V2: GlobalNavigationGroup[] = [
         end: true,
       },
       {
+        id: "activity",
+        label: "Activity",
+        path: "/activity",
+        icon: IconClock,
+      },
+      {
         id: "agents",
         label: "Agents",
         path: "/agents",
