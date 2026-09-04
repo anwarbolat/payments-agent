@@ -138,7 +138,7 @@ export default function ActivityPage() {
         </div>
       </header>
 
-      <div className="activity-page__sticky-controls invoices-page__sticky-controls">
+      <div className="activity-page__controls">
         <div className="list-page__tabs-bar">
           <ListPageStatusControl
             activeId={activeTab}
@@ -197,7 +197,7 @@ export default function ActivityPage() {
                     <ActivityTableRow
                       key={task.id}
                       task={task}
-                      isHighlighted={pageStart + index < ACTIVITY_PAGE.highlightedRowCount}
+                      isHighlighted={Boolean(task.activityUnread)}
                       onOpen={handleOpenTask}
                     />
                   ))}

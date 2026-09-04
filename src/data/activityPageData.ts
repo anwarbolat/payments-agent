@@ -15,7 +15,6 @@ export const ACTIVITY_PAGE = {
   title: "Activity",
   description:
     "An audit of work completed by you, your team, and Sage Copilot.",
-  highlightedRowCount: 4,
   pageSize: 10,
   searchAriaLabel: "Search activity",
   filterAriaLabel: "Filter activity",

@@ -16,7 +16,11 @@ export default function ActivityTableRow({
   onOpen,
 }: ActivityTableRowProps) {
   return (
-    <FlatTableRow highlighted={isHighlighted} id={task.id} data-role="activity-row">
+    <FlatTableRow
+      id={task.id}
+      data-role="activity-row"
+      {...(isHighlighted ? { "data-unread": "true" } : {})}
+    >
       <FlatTableCell align="left" data-role="activity-item-column">
         <button
           type="button"
