@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router-dom";
 import {
   FlatTable,
   FlatTableBody,
-  FlatTableCell,
   FlatTableHead,
   FlatTableHeader,
   FlatTableRow,
@@ -186,9 +185,9 @@ export default function ActivityPage() {
               <FlatTable caption="Activity audit" colorTheme="transparent-base" size="medium">
                 <FlatTableHead>
                   <FlatTableRow>
-                    <FlatTableHeader scope="col">Activity</FlatTableHeader>
-                    <FlatTableHeader scope="col">Actioned by</FlatTableHeader>
-                    <FlatTableHeader scope="col" align="right">
+                    <FlatTableHeader>Activity</FlatTableHeader>
+                    <FlatTableHeader>Actioned by</FlatTableHeader>
+                    <FlatTableHeader align="right">
                       When
                     </FlatTableHeader>
                   </FlatTableRow>
@@ -211,7 +210,7 @@ export default function ActivityPage() {
                   currentPage={page}
                   totalRecords={filteredTasks.length}
                   pageSize={pageSize}
-                  pageSizeSelectionOptions={[...ACTIVITY_PAGE_SIZE_OPTIONS]}
+                  pageSizeSelectionOptions={ACTIVITY_PAGE_SIZE_OPTIONS}
                   onPagination={(nextPage, nextPageSize) => {
                     setPage(nextPage);
                     setPageSize(nextPageSize);

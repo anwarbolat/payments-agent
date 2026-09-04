@@ -170,7 +170,7 @@
   color: var(--colorsUtilityYin065);
 }
 
-.activity-table-row--highlighted [data-role="activity-time-column"] {
+[data-role="activity-row"][data-highlighted="true"] [data-role="activity-time-column"] {
   color: var(--colorsUtilityYin090);
   font-weight: var(--fontWeights500, 500);
 }

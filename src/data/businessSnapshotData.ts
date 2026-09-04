@@ -3,8 +3,6 @@
 import {
   formatDDMMM,
   formatDDMMMYYYY,
-  mockAddDays,
-  mockNow,
   MOCK_VAT_DUE_DATE,
 } from "../utils/mockDates";
 import { ROSE_AND_RYE_BUSINESS_HEALTH } from "./businessHealthData";

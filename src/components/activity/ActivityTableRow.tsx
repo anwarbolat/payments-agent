@@ -16,12 +16,7 @@ export default function ActivityTableRow({
   onOpen,
 }: ActivityTableRowProps) {
   return (
-    <FlatTableRow
-      className={
-        isHighlighted ? "activity-table-row activity-table-row--highlighted" : "activity-table-row"
-      }
-      data-activity-id={task.id}
-    >
+    <FlatTableRow highlighted={isHighlighted} id={task.id} data-role="activity-row">
       <FlatTableCell align="left" data-role="activity-item-column">
         <button
           type="button"

@@ -21,11 +21,10 @@ export const ACTIVITY_PAGE = {
   filterAriaLabel: "Filter activity",
 } as const;
 
-export const ACTIVITY_PAGE_SIZE_OPTIONS = [
-  { id: "10", name: "10" },
-  { id: "25", name: "25" },
-  { id: "50", name: "50" },
-] as const;
+export const ACTIVITY_PAGE_SIZE_OPTIONS = [10, 25, 50].map((size) => ({
+  id: String(size),
+  name: size,
+}));
 
 export type ActivityTimeFilterId = "all" | "today" | "yesterday" | "last-7" | "last-30";
 
