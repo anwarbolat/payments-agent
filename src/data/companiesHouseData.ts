@@ -100,7 +100,7 @@ export const ROSE_AND_RYE_SUGGESTED_BANK_ACCOUNT: SuggestedBusinessBankAccount =
 
 export const WELCOME_COMPANY_CONFIRMATION_ACTIONS = [
   "Yes, this is my business",
-  "Not my company",
+  "Not my business",
 ] as const;
 
 export const WELCOME_BANK_CONNECTION_ACTIONS = [

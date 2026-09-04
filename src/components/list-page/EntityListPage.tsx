@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   ActionPopover,
@@ -26,12 +26,18 @@ type EntityListPageProps = {
 export default function EntityListPage({ config }: EntityListPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab");
+  const searchFromUrl = searchParams.get("q") ?? "";
   const activeTabId = config.tabs.some((tab) => tab.id === requestedTab)
     ? requestedTab!
     : config.defaultTabId;
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(ENTITY_LIST_PAGE_SIZE);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(searchFromUrl);
+
+  useEffect(() => {
+    setSearchQuery(searchFromUrl);
+    if (searchFromUrl) setPage(1);
+  }, [searchFromUrl]);
 
   const statusOptions = useMemo(
     () =>

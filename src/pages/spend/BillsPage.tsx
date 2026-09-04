@@ -6,7 +6,7 @@ import {
 import Button from "carbon-react/lib/components/button";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import MultiActionButton from "carbon-react/lib/components/multi-action-button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   IconDeviceMobile,
   IconMail,
@@ -38,19 +38,28 @@ type BillsActionId = (typeof BILLS_ALT_METHODS)[number]["actionId"] | "new-manua
 
 const SAMPLE_INVOICE_NAME = "Sample invoice — Northern Supplies Ltd.pdf";
 
+function isBillsTabId(value: string | null): value is BillsTabId {
+  return BILLS_TABS.some((tab) => tab.id === value);
+}
+
 /**
  * Bills workspace. Overview keeps the first-run upload experience while the
  * remaining tabs expose searchable, paginated accounts-payable lists.
  */
 export default function BillsPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const fileInputId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dragDepthRef = useRef(0);
   const copyResetRef = useRef<number | null>(null);
 
-  const [activeTab, setActiveTab] = useState<BillsTabId>("overview");
-  const [billSearchQuery, setBillSearchQuery] = useState("");
+  const tabFromUrl = searchParams.get("tab");
+  const searchFromUrl = searchParams.get("q") ?? "";
+  const [activeTab, setActiveTab] = useState<BillsTabId>(
+    isBillsTabId(tabFromUrl) ? tabFromUrl : "overview",
+  );
+  const [billSearchQuery, setBillSearchQuery] = useState(searchFromUrl);
   const [billPage, setBillPage] = useState(1);
   const [billPageSize, setBillPageSize] = useState(BILLS_LIST_PAGE_SIZE);
   const [dragging, setDragging] = useState(false);
@@ -64,6 +73,12 @@ export default function BillsPage() {
       if (copyResetRef.current != null) window.clearTimeout(copyResetRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (isBillsTabId(tabFromUrl)) setActiveTab(tabFromUrl);
+    setBillSearchQuery(searchFromUrl);
+    if (searchFromUrl) setBillPage(1);
+  }, [searchFromUrl, tabFromUrl]);
 
   const openFilePicker = useCallback(() => {
     fileInputRef.current?.click();

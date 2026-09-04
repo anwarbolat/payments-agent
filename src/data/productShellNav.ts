@@ -269,7 +269,7 @@ export const PRODUCT_SHELL_SETTINGS = {
  * Account & settings navigation. Grouped like the main product nav,
  * with a dedicated Sage Copilot area. Every item routes to /settings/:id.
  *
- * Bookkeeping mirrors the SMB hub IA (Banking → coding → Sales → Expenses):
+ * Accounting mirrors the SMB hub IA (Banking → coding → Sales → Expenses):
  * bank feeds, categories & chart, invoicing, bills, and payment methods.
  */
 export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
@@ -311,7 +311,7 @@ export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
   },
   {
     id: "bookkeeping",
-    label: "Bookkeeping",
+    label: "Accounting",
     items: [
       {
         id: "bank-accounts",

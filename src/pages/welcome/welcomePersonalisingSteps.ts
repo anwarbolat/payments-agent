@@ -1,7 +1,7 @@
 export const WELCOME_PERSONALISING_STEPS = [
   "Configuring Sage for you",
   "Customising your navigation",
-  "Putting together your getting started tasks",
+  "Putting together your personalised set-up plan",
 ] as const;
 
 /** Pause after welcome setup before the personalising overlay appears. */

@@ -89,7 +89,7 @@ export default function UniversalSearchPanel({
             <ShellIcon icon={IconSearchOff} size={28} />
             <p className="universal-search__state-title">No results for “{query.trim()}”</p>
             <p className="universal-search__state-body">
-              Try a customer, invoice number, supplier, or amount.
+              Try a page, customer, invoice, or Copilot conversation.
             </p>
           </div>
         ) : showLoading ? (

@@ -31,8 +31,14 @@ type UseUniversalSearch = {
  * Owns the query, debounced + simulated async search, and the flattened list
  * the dialog uses for keyboard navigation. Resets whenever `active` goes false
  * (i.e. the palette closes) so it always reopens clean.
+ *
+ * `extraResults` is for live Copilot conversations created this session so
+ * they appear alongside the static pages / data / history index.
  */
-export default function useUniversalSearch(active: boolean): UseUniversalSearch {
+export default function useUniversalSearch(
+  active: boolean,
+  extraResults: UniversalSearchResult[] = [],
+): UseUniversalSearch {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [groups, setGroups] = useState<UniversalSearchGroup[]>([]);
@@ -57,14 +63,14 @@ export default function useUniversalSearch(active: boolean): UseUniversalSearch 
 
     setLoading(true);
     debounceRef.current = window.setTimeout(() => {
-      setGroups(searchUniversalIndex(query));
+      setGroups(searchUniversalIndex(query, extraResults));
       setLoading(false);
     }, DEBOUNCE_MS + SEARCH_LATENCY_MS);
 
     return () => {
       if (debounceRef.current) window.clearTimeout(debounceRef.current);
     };
-  }, [query]);
+  }, [extraResults, query]);
 
   const flatResults = useMemo(
     () => groups.flatMap((group) => group.results),

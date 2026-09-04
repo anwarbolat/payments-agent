@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ActionPopover,
   ActionPopoverDivider,
@@ -86,9 +86,18 @@ function accountSubtitle(account: BankAccountDetail) {
  * Shared Bank Accounts chrome. Landing and account-detail routes both pass a
  * BankAccountDetail so tabs, summary, and transaction actions stay identical.
  */
+function isBankAccountTabId(value: string | null): value is BankAccountTabId {
+  return BANK_ACCOUNT_TABS.some((tab) => tab.id === value);
+}
+
 export default function BankAccountsScreen({ title, account }: BankAccountsScreenProps) {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<BankAccountTabId>("pending");
+  const [searchParams] = useSearchParams();
+  const tabFromUrl = searchParams.get("tab");
+  const searchFromUrl = searchParams.get("q") ?? "";
+  const [activeTab, setActiveTab] = useState<BankAccountTabId>(
+    isBankAccountTabId(tabFromUrl) ? tabFromUrl : "pending",
+  );
   const {
     transactions: sharedTransactions,
     postTransaction,
@@ -97,7 +106,7 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
     updateTransactions,
   } = useBankTransactions();
   const { showReconnectMessage, toggleReconnectMessage } = useReconnectMessageVisibility();
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(searchFromUrl);
   const [filters, setFilters] = useState(
     () => createEmptyBankTransactionFilters(),
   );
@@ -113,6 +122,11 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
     visibleTransactionIds: [] as string[],
   });
   const [bulkActionFeedback, setBulkActionFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isBankAccountTabId(tabFromUrl)) setActiveTab(tabFromUrl);
+    setSearchQuery(searchFromUrl);
+  }, [searchFromUrl, tabFromUrl]);
 
   const handleToggleReconnectMessage = useCallback(() => {
     toggleReconnectMessage();
