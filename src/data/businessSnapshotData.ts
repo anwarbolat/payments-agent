@@ -97,10 +97,14 @@ const CASH_FORECAST_POINTS: BusinessSnapshotChartPoint[] = [
   { x: "+90d", y: 17_100 },
 ];
 
-function forecastDaysFromLabel(label: string): number {
+export function forecastPeriodDays(label: string): number {
   if (label === "Now") return 0;
   const match = /^\+(\d+)d$/.exec(label);
   return match ? Number(match[1]) : 0;
+}
+
+function forecastDaysFromLabel(label: string): number {
+  return forecastPeriodDays(label);
 }
 
 const FORECAST_LOW_POINT = CASH_FORECAST_POINTS.reduce((lowest, point) =>

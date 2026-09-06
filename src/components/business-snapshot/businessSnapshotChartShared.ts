@@ -1,6 +1,9 @@
 import baseTokens from "@sage/design-tokens/js/base/es6";
+import { formatDDMMM, mockAddDays, mockNow } from "../../utils/mockDates";
+import { forecastPeriodDays } from "../../data/businessSnapshotData";
 
 export const chartTickSize = Number.parseFloat(baseTokens.fontSizes050);
+export const chartTickLineHeight = Number.parseFloat(baseTokens.fontSizes100);
 
 export const businessSnapshotChartTheme = {
   axis: {
@@ -43,4 +46,14 @@ export function formatCompactCurrency(amount: number) {
     notation: "compact",
     maximumFractionDigits: 0,
   }).format(amount);
+}
+
+export function formatForecastPeriodDate(label: string): string {
+  return formatDDMMM(mockAddDays(mockNow(), forecastPeriodDays(label)));
+}
+
+export function formatForecastPeriodDescription(label: string): string {
+  const dateLabel = formatForecastPeriodDate(label);
+  if (label === "Now") return `Today · ${dateLabel}`;
+  return `${label} · ${dateLabel}`;
 }

@@ -127,6 +127,7 @@ export default function GlobalNavigationV2Sidebar({
     audience,
   });
   const activeApp = apps.find((app) => app.id === activeAppId) ?? apps[0];
+  const homeApp = apps.find((app) => app.id === "home") ?? apps[0];
   const panelGroups = activeApp ? GLOBAL_NAVIGATION_V2_PANELS[activeApp.id] : undefined;
 
   useEffect(() => {
@@ -171,13 +172,19 @@ export default function GlobalNavigationV2Sidebar({
       aria-label="Global product navigation"
     >
       <div className="global-navigation-v2__rail">
-        <div className="global-navigation-v2__brand" aria-hidden>
+        <button
+          type="button"
+          className="global-navigation-v2__brand"
+          aria-label="Home"
+          disabled={inert}
+          onClick={() => selectApp(homeApp)}
+        >
           <img
             src={PRODUCT_SHELL_SAGE_LOGO_SRC}
             alt=""
             className="global-navigation-v2__sage"
           />
-        </div>
+        </button>
 
         <ul className="global-navigation-v2__apps" aria-label="Sage apps">
           {apps.map((app) => {

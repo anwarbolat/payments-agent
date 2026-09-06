@@ -1,11 +1,15 @@
 import { ResponsiveLine } from "@nivo/line";
+import type { AxisTickProps } from "@nivo/axes";
 import baseTokens from "@sage/design-tokens/js/base/es6";
 import type { BusinessSnapshotChartSeries } from "../../data/businessSnapshotData";
 import {
   businessSnapshotChartTheme,
+  chartTickLineHeight,
   chartTickSize,
   formatCompactCurrency,
   formatCurrency,
+  formatForecastPeriodDate,
+  formatForecastPeriodDescription,
 } from "./businessSnapshotChartShared";
 
 function buildForecastScale(
@@ -30,7 +34,7 @@ function buildForecastScale(
 const chartMargin = {
   top: Number.parseFloat(baseTokens.spacing250),
   right: Number.parseFloat(baseTokens.spacing500),
-  bottom: Number.parseFloat(baseTokens.spacing500),
+  bottom: Number.parseFloat(baseTokens.spacing600),
   left: Number.parseFloat(baseTokens.spacing500),
 };
 
@@ -48,6 +52,49 @@ function formatCompactCurrencyPrecise(amount: number) {
   }
 
   return formatCompactCurrency(amount);
+}
+
+function ForecastAxisBottomTick({
+  x,
+  y,
+  lineX,
+  lineY,
+  textX,
+  textY,
+  textBaseline,
+  textAnchor,
+  value,
+}: AxisTickProps<string | number>) {
+  const periodLabel = String(value);
+  const dateLabel = formatForecastPeriodDate(periodLabel);
+  const tickStroke = "var(--colorsUtilityMajor075)";
+  const tickStrokeWidth = Number.parseFloat(baseTokens.borderWidth100);
+
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <line
+        x1={0}
+        x2={lineX}
+        y1={0}
+        y2={lineY}
+        stroke={tickStroke}
+        strokeWidth={tickStrokeWidth}
+      />
+      <text
+        transform={`translate(${textX},${textY})`}
+        textAnchor={textAnchor}
+        dominantBaseline={textBaseline}
+        className="business-snapshot-panel__chart-axis-label"
+      >
+        <tspan x={0} dy={0}>
+          {periodLabel}
+        </tspan>
+        <tspan x={0} dy={chartTickLineHeight} className="business-snapshot-panel__chart-axis-date">
+          {dateLabel}
+        </tspan>
+      </text>
+    </g>
+  );
 }
 
 type CashForecastChartProps = {
@@ -95,6 +142,7 @@ export default function CashForecastChart({
           tickSize: Number.parseFloat(baseTokens.spacing050),
           tickPadding: Number.parseFloat(baseTokens.spacing100),
           tickValues: ["Now", "+30d", "+60d", "+90d"],
+          renderTick: ForecastAxisBottomTick,
         }}
         axisLeft={{
           tickSize: 0,
@@ -151,7 +199,7 @@ export default function CashForecastChart({
           <div className="business-snapshot-panel__chart-tooltip business-snapshot-panel__chart-tooltip--forecast">
             <div className="business-snapshot-panel__chart-tooltip-row">
               <span className="business-snapshot-panel__chart-tooltip-label">Period</span>
-              <span>{String(point.data.xFormatted ?? point.data.x)}</span>
+              <span>{formatForecastPeriodDescription(String(point.data.x))}</span>
             </div>
             <div className="business-snapshot-panel__chart-tooltip-row">
               <span className="business-snapshot-panel__chart-tooltip-label">Projected balance</span>

@@ -101,8 +101,19 @@ h3.business-snapshot-panel__section-title[data-component="typography"] {
 }
 
 .business-snapshot-panel__chart--forecast {
-  height: calc((var(--spacing800) * 3) + var(--spacing400));
+  height: calc((var(--spacing800) * 3) + var(--spacing500));
   overflow: visible;
+}
+
+.business-snapshot-panel__chart-axis-label {
+  fill: var(--colorsUtilityYin055);
+  font-family: var(--fontFamily);
+  font-size: var(--fontSizes050);
+}
+
+.business-snapshot-panel__chart-axis-date {
+  fill: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes025);
 }
 
 .business-snapshot-panel__chart--money-in,
@@ -368,7 +379,7 @@ p.business-snapshot-panel__footer-title[data-component="typography"] {
   }
 
   .business-snapshot-panel__chart--forecast {
-    height: calc((var(--spacing800) * 2) + var(--spacing600));
+    height: calc((var(--spacing800) * 2) + var(--spacing700));
   }
 
   .business-snapshot-panel__chart--money-in,

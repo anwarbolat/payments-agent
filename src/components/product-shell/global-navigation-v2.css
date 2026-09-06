@@ -38,6 +38,22 @@
   justify-content: center;
   width: 100%;
   height: var(--product-shell-header-height);
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.global-navigation-v2__brand:hover {
+  background: var(--product-shell-nav-hover);
+}
+
+.global-navigation-v2__brand:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--product-shell-focus),
+    0 0 0 var(--borderWidth600) var(--product-shell-focus-outer);
 }
 
 .global-navigation-v2__sage {
