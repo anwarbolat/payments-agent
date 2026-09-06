@@ -272,14 +272,6 @@ export default function App() {
               }
             />
             <Route
-              path="agents"
-              element={
-                <LazyPage>
-                  <SpendPlaceholderPage />
-                </LazyPage>
-              }
-            />
-            <Route
               path="goals"
               element={
                 <LazyPage>

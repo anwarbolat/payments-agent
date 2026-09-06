@@ -27,7 +27,6 @@ import {
   IconReceiptTax,
   IconRss,
   IconScan,
-  IconSparkles,
   IconStar,
   IconTarget,
   IconUserPlus,
@@ -266,12 +265,6 @@ const HOME_GROUPS_V2: GlobalNavigationGroup[] = [
         label: "Activity",
         path: "/activity",
         icon: IconClock,
-      },
-      {
-        id: "agents",
-        label: "Agents",
-        path: "/agents",
-        icon: IconSparkles,
       },
       {
         id: "goals",

@@ -20,6 +20,7 @@ import {
   cloneAgentHubTaskSections,
   completeAgentHubTask,
   countAgentHubAttentionTasks,
+  countAgentHubUnreadActivityTasks,
   createAgentHubTaskFromPrompt,
   markAgentHubActivityRead,
   markAgentHubTaskMentionRead,
@@ -130,6 +131,11 @@ export function AskSageCopilotProvider({
 
   const businessFeedBadgeCount = useMemo(
     () => countAgentHubAttentionTasks(taskSections),
+    [taskSections],
+  );
+
+  const activityUnreadBadgeCount = useMemo(
+    () => countAgentHubUnreadActivityTasks(taskSections),
     [taskSections],
   );
 
@@ -595,6 +601,7 @@ export function AskSageCopilotProvider({
       selectedId,
       taskSections: displayTaskSections,
       businessFeedBadgeCount,
+      activityUnreadBadgeCount,
       vatPriorityStage,
       applyPrompt,
       sendPrompt,
@@ -616,6 +623,7 @@ export function AskSageCopilotProvider({
       selectedId,
       displayTaskSections,
       businessFeedBadgeCount,
+      activityUnreadBadgeCount,
       vatPriorityStage,
       applyPrompt,
       sendPrompt,

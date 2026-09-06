@@ -1,12 +1,23 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Typography from "carbon-react/lib/components/typography";
 import {
+  BUSINESS_SNAPSHOT_ACCOUNTS_WATCHLIST,
   BUSINESS_SNAPSHOT_CASH_FORECAST,
   BUSINESS_SNAPSHOT_MONEY_IN,
   BUSINESS_SNAPSHOT_MONEY_OUT,
+  BUSINESS_SNAPSHOT_RECENT_PAYMENTS,
+  type BusinessSnapshotAccountWatch,
+  type BusinessSnapshotInvoicePayment,
 } from "../../data/businessSnapshotData";
 import BusinessSnapshotChartSkeleton from "./BusinessSnapshotChartSkeleton";
+import BusinessSnapshotCustomizeDialog from "./BusinessSnapshotCustomizeDialog";
+import BusinessSnapshotDashboardWidget, {
+  type BusinessSnapshotWidgetColumn,
+} from "./BusinessSnapshotDashboardWidget";
+import BusinessSnapshotSectionHeader from "./BusinessSnapshotSectionHeader";
+import { useBusinessSnapshotVisibility } from "../../hooks/useBusinessSnapshotVisibility";
 import "./business-snapshot.css";
 
 const CashForecastChart = lazy(() => import("./CashForecastChart"));
@@ -30,8 +41,82 @@ function formatCurrencyWhole(amount: number) {
   }).format(amount);
 }
 
+function formatTableAmount(amount: number) {
+  return new Intl.NumberFormat("en-GB", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
+
+const RECENT_PAYMENT_COLUMNS: BusinessSnapshotWidgetColumn<BusinessSnapshotInvoicePayment>[] = [
+  {
+    id: "number",
+    header: "Invoice #",
+    cell: (payment) => (
+      <Link to={payment.href} className="business-snapshot-panel__widget-link">
+        {payment.number}
+      </Link>
+    ),
+  },
+  {
+    id: "contact",
+    header: "Contact",
+    cell: (payment) => payment.contact,
+  },
+  {
+    id: "date-received",
+    header: "Date received",
+    align: "right",
+    cell: (payment) => payment.dateReceived,
+  },
+  {
+    id: "amount",
+    header: "Amount",
+    align: "right",
+    cell: (payment) => formatTableAmount(payment.amount),
+  },
+];
+
+const ACCOUNTS_WATCHLIST_COLUMNS: BusinessSnapshotWidgetColumn<BusinessSnapshotAccountWatch>[] = [
+  {
+    id: "code",
+    header: "Code",
+    cell: (account) => account.code,
+  },
+  {
+    id: "account",
+    header: "Account",
+    cell: (account) => account.account,
+  },
+  {
+    id: "this-month",
+    header: "This month",
+    align: "right",
+    cell: (account) => (
+      <Link to={account.href} className="business-snapshot-panel__widget-value-link">
+        {formatTableAmount(account.thisMonth)}
+      </Link>
+    ),
+  },
+  {
+    id: "ytd",
+    header: "YTD",
+    align: "right",
+    cell: (account) => (
+      <Link to={account.href} className="business-snapshot-panel__widget-value-link">
+        {formatTableAmount(account.ytd)}
+      </Link>
+    ),
+  },
+];
+
 export default function BusinessSnapshotPanel() {
   const [payrollDriver, supplierDriver] = BUSINESS_SNAPSHOT_CASH_FORECAST.drivers;
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+  const { visibility } = useBusinessSnapshotVisibility();
+  const showMoneyFlow = visibility["money-in"] || visibility["money-out"];
+  const showWidgets =
+    visibility["recent-payments"] || visibility["accounts-watchlist"];
 
   return (
     <section
@@ -49,19 +134,17 @@ export default function BusinessSnapshotPanel() {
       </Typography>
 
       <div className="business-snapshot-panel__content">
+        {visibility["cash-forecast"] ? (
         <section
           className="business-snapshot-panel__section"
           aria-labelledby="business-snapshot-cash-title"
         >
-          <Typography
+          <BusinessSnapshotSectionHeader
             id="business-snapshot-cash-title"
-            className="business-snapshot-panel__section-title"
-            variant="h3"
-            as="h3"
-            mb={0}
-          >
-            Cash now and forecast
-          </Typography>
+            title="Cash now and forecast"
+            menuActionLabel="See cash drivers and options"
+            menuActionHref={BUSINESS_SNAPSHOT_CASH_FORECAST.driversHref}
+          />
 
           <dl className="business-snapshot-panel__metrics">
             <div className="business-snapshot-panel__metric">
@@ -107,21 +190,30 @@ export default function BusinessSnapshotPanel() {
             </Link>
           </p>
         </section>
+        ) : null}
 
-        <div className="business-snapshot-panel__money-flow">
+        {showMoneyFlow ? (
+        <div
+          className={[
+            "business-snapshot-panel__money-flow",
+            visibility["money-in"] !== visibility["money-out"]
+              ? "business-snapshot-panel__money-flow--single"
+              : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          {visibility["money-in"] ? (
           <section
             className="business-snapshot-panel__section"
             aria-labelledby="business-snapshot-money-in-title"
           >
-            <Typography
+            <BusinessSnapshotSectionHeader
               id="business-snapshot-money-in-title"
-              className="business-snapshot-panel__section-title"
-              variant="h3"
-              as="h3"
-              mb={0}
-            >
-              Money in
-            </Typography>
+              title="Money in"
+              menuActionLabel="View receivables"
+              menuActionHref="/invoices"
+            />
 
             <dl className="business-snapshot-panel__summary">
               <div className="business-snapshot-panel__summary-metric">
@@ -166,20 +258,19 @@ export default function BusinessSnapshotPanel() {
               </ul>
             </div>
           </section>
+          ) : null}
 
+          {visibility["money-out"] ? (
           <section
             className="business-snapshot-panel__section"
             aria-labelledby="business-snapshot-money-out-title"
           >
-            <Typography
+            <BusinessSnapshotSectionHeader
               id="business-snapshot-money-out-title"
-              className="business-snapshot-panel__section-title"
-              variant="h3"
-              as="h3"
-              mb={0}
-            >
-              Money out
-            </Typography>
+              title="Money out"
+              menuActionLabel="Review and schedule payments"
+              menuActionHref={BUSINESS_SNAPSHOT_MONEY_OUT.reviewHref}
+            />
 
             <dl className="business-snapshot-panel__summary">
               <div className="business-snapshot-panel__summary-metric">
@@ -213,8 +304,50 @@ export default function BusinessSnapshotPanel() {
               </Link>
             </div>
           </section>
+          ) : null}
         </div>
+        ) : null}
+
+        {showWidgets ? (
+        <div className="business-snapshot-panel__widgets">
+          {visibility["recent-payments"] ? (
+          <BusinessSnapshotDashboardWidget
+            title="Recent invoice payments"
+            columns={RECENT_PAYMENT_COLUMNS}
+            rows={BUSINESS_SNAPSHOT_RECENT_PAYMENTS.payments}
+            rowKey={(payment) => payment.id}
+            menuActionLabel="View paid invoices"
+            menuActionHref={BUSINESS_SNAPSHOT_RECENT_PAYMENTS.viewAllHref}
+          />
+          ) : null}
+
+          {visibility["accounts-watchlist"] ? (
+          <BusinessSnapshotDashboardWidget
+            title="Chart of accounts watchlist"
+            columns={ACCOUNTS_WATCHLIST_COLUMNS}
+            rows={BUSINESS_SNAPSHOT_ACCOUNTS_WATCHLIST.accounts}
+            rowKey={(account) => account.id}
+            menuActionLabel="Go to full chart of accounts"
+            menuActionHref={BUSINESS_SNAPSHOT_ACCOUNTS_WATCHLIST.viewAllHref}
+          />
+          ) : null}
+        </div>
+        ) : null}
       </div>
+
+      <div className="business-snapshot-panel__customize">
+        <ButtonNext
+          variantType="subtle"
+          size="small"
+          onClick={() => setCustomizeOpen(true)}
+        >
+          Customise snapshot
+        </ButtonNext>
+      </div>
+
+      {customizeOpen ? (
+        <BusinessSnapshotCustomizeDialog onClose={() => setCustomizeOpen(false)} />
+      ) : null}
     </section>
   );
 }

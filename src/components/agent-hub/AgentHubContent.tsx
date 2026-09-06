@@ -11,7 +11,6 @@ import {
 } from "./AgentHubComposer";
 import { AgentHubComposerProvider } from "./agentHubComposerContext";
 import { AgentHubFeedStickyChrome } from "./AgentHubFeedStickyChrome";
-import { AgentHubFeedAccess } from "./AgentHubFeedAccess";
 import { AgentHubTaskTile } from "./AgentHubTaskTile";
 import "./agent-hub.css";
 
@@ -132,7 +131,6 @@ export function AgentHubContent({
           </Typography>
         </div>
       </Box>
-      <AgentHubFeedAccess />
     </Box>
   );
 

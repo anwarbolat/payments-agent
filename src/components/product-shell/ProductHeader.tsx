@@ -9,6 +9,8 @@ import {
 import type { NavigationMode } from "../../data/globalNavigation";
 import UniversalSearch from "../universal-search/UniversalSearch";
 import GlobalNavigationHeaderIdentity from "./GlobalNavigationHeaderIdentity";
+import ProductGlobalCreateMenu from "./ProductGlobalCreateMenu";
+import ProductHeaderAskCopilotButton from "./ProductHeaderAskCopilotButton";
 import ProductProfileMenu from "./ProductProfileMenu";
 import ShellIcon from "./ShellIcon";
 
@@ -70,6 +72,8 @@ export default function ProductHeader({
       <UniversalSearch />
 
       <div className="product-shell-header__actions">
+        <ProductGlobalCreateMenu />
+        <ProductHeaderAskCopilotButton />
         <button type="button" className="product-shell-header__icon-btn" aria-label="Help">
           <ShellIcon icon={IconHelpCircle} size={18} />
         </button>

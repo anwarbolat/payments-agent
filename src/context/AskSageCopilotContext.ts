@@ -17,6 +17,8 @@ export type AskSageCopilotContextValue = {
   taskSections: AgentHubTaskSection[];
   /** Count of To review tasks — used for the Business feed nav badge. */
   businessFeedBadgeCount: number;
+  /** Count of unread activity items — used for the Activity nav badge. */
+  activityUnreadBadgeCount: number;
   /** Current step in the focused VAT priority-card journey. */
   vatPriorityStage: VatPriorityStage;
   /** Fill the composer without sending. */

@@ -33,6 +33,7 @@ function GlobalNavigationV2PanelList({
   onNavNavigate,
   onOpenHome,
   footer,
+  activityUnreadBadgeCount,
 }: {
   groups: GlobalNavigationGroup[];
   ariaLabel: string;
@@ -40,6 +41,7 @@ function GlobalNavigationV2PanelList({
   onNavNavigate?: () => void;
   onOpenHome?: () => void;
   footer?: ReactNode;
+  activityUnreadBadgeCount: number;
 }) {
   return (
     <div className="global-navigation-v2__nav">
@@ -85,6 +87,14 @@ function GlobalNavigationV2PanelList({
                         <ShellIcon icon={item.icon} size={17} />
                       </span>
                       <span className="product-shell-sidebar__item-label">{item.label}</span>
+                      {item.id === "activity" && activityUnreadBadgeCount > 0 ? (
+                        <span
+                          className="product-shell-sidebar__badge"
+                          aria-label={`${activityUnreadBadgeCount} unread`}
+                        >
+                          {activityUnreadBadgeCount}
+                        </span>
+                      ) : null}
                     </NavLink>
                   </li>
                 ))}
@@ -106,7 +116,7 @@ export default function GlobalNavigationV2Sidebar({
 }: GlobalNavigationV2SidebarProps) {
   const navRef = useRef<HTMLElement>(null);
   const navigate = useNavigate();
-  const { dismissChatIfOpen, returnToHub } = useAskSageCopilot();
+  const { dismissChatIfOpen, returnToHub, activityUnreadBadgeCount } = useAskSageCopilot();
   const { pathname } = useLocation();
   const { audience, selectedAppId, setSelectedAppId } = useNavigationPreferences();
   const apps = GLOBAL_NAVIGATION_V2_APPS[audience];
@@ -241,6 +251,7 @@ export default function GlobalNavigationV2Sidebar({
             pathname={pathname}
             onNavNavigate={dismissChatIfOpen}
             onOpenHome={returnToHub}
+            activityUnreadBadgeCount={activityUnreadBadgeCount}
             footer={
               activeApp.id === "home" ? (
                 <GlobalNavigationV2ChatsSection disabled={inert} />

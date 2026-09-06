@@ -923,9 +923,11 @@ html:has(.product-shell__main--ask-sage) body {
   gap: calc(var(--spacing400) - var(--spacing300));
 }
 
-/* Latest activity rail — 10% wider than the prior 3fr/1fr split; wrapper grows below */
-.ask-sage--feed-v3 .agent-hub-page__columns {
-  grid-template-columns: minmax(0, 3fr) minmax(15.5rem, 1.2fr);
+/* Latest activity rail — 10% wider than the prior 3fr/1fr split; desktop only */
+@media (min-width: 1025px) {
+  .ask-sage--feed-v3 .agent-hub-page__columns {
+    grid-template-columns: minmax(0, 3fr) minmax(15.5rem, 1.2fr);
+  }
 }
 
 /* For you — 22px section label on v3 */
@@ -1429,5 +1431,65 @@ html:has(.product-shell__main--ask-sage) body {
     .ask-sage--feed-v4 .agent-hub-page--feed-v4 .agent-hub-page__aside {
       max-height: calc(100cqh - var(--spacing400));
     }
+  }
+}
+
+/* Business feed v4 — mobile and tablet: single column, tighter rhythm */
+@media (max-width: 1024px) {
+  .ask-sage--feed-v4 .agent-hub-page--feed-v4 .agent-hub-page__columns {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--spacing500);
+  }
+
+  .ask-sage--feed-v4 .agent-hub-page--feed-v4 .agent-hub-page__aside {
+    position: static;
+    top: auto;
+    max-height: none;
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .ask-sage--feed-v4 .agent-hub-page--feed-v4 {
+    padding: var(--spacing400) var(--spacing200) var(--spacing500);
+  }
+
+  .ask-sage--feed-v4 .agent-hub-page__hero {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing200);
+  }
+
+  .ask-sage--feed-v4 .agent-hub-page__title-block h1[data-component="typography"] {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .ask-sage--feed-v4 .agent-hub-feed-access {
+    align-self: flex-start;
+  }
+
+  .ask-sage--feed-v4 .agent-hub-page--feed-v4 .agent-hub-page__primary {
+    gap: var(--spacing300);
+  }
+
+  .ask-sage--feed-v4 .agent-hub-feed-section__header--with-actions {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .ask-sage--feed-v4 .agent-hub-priority-pod--snoozed .agent-hub-priority-pod__heading {
+    padding-inline-end: 0;
+  }
+
+  .ask-sage--feed-v4 .agent-hub-priority-pod__footer-actions {
+    flex-wrap: wrap;
+  }
+
+  .ask-sage--feed-v4 .agent-hub-composer-quick-actions--v4 {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-bottom: 0;
   }
 }

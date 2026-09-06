@@ -27,13 +27,16 @@ export default function ProductKeyboardShortcutHandler() {
       if (event.repeat || event.defaultPrevented) return;
       const chord = chordFromEvent(event);
       if (!chord) return;
+
       const command = SHORTCUT_COMMANDS.find((candidate) =>
         chordsMatch(getShortcut(candidate, assignments), chord),
       );
       if (!command) return;
 
       // Search and Copilot intentionally work while a user is typing; route changes do not.
-      if (isTypingTarget(event.target) && command.id !== "open-search" && command.id !== "open-copilot") return;
+      if (isTypingTarget(event.target) && command.id !== "open-search" && command.id !== "open-copilot") {
+        return;
+      }
 
       event.preventDefault();
       switch (command.id) {
@@ -44,14 +47,30 @@ export default function ProductKeyboardShortcutHandler() {
           openNewChat();
           navigate(PRODUCT_SHELL_ROUTES.businessFeed);
           break;
-        case "open-shortcuts": navigate("/settings/keyboard-shortcuts"); break;
-        case "go-settings": navigate("/settings/preferences"); break;
-        case "go-home": navigate(PRODUCT_SHELL_ROUTES.businessFeed); break;
-        case "go-invoices": navigate(PRODUCT_SHELL_ROUTES.invoices); break;
-        case "go-bills": navigate(PRODUCT_SHELL_ROUTES.bills); break;
-        case "go-bank": navigate(PRODUCT_SHELL_ROUTES.banking); break;
-        case "go-vat": navigate(PRODUCT_SHELL_ROUTES.vat); break;
-        case "go-reports": navigate(PRODUCT_SHELL_ROUTES.reports); break;
+        case "open-shortcuts":
+          navigate("/settings/keyboard-shortcuts");
+          break;
+        case "go-settings":
+          navigate("/settings/preferences");
+          break;
+        case "go-home":
+          navigate(PRODUCT_SHELL_ROUTES.businessFeed);
+          break;
+        case "go-invoices":
+          navigate(PRODUCT_SHELL_ROUTES.invoices);
+          break;
+        case "go-bills":
+          navigate(PRODUCT_SHELL_ROUTES.bills);
+          break;
+        case "go-bank":
+          navigate(PRODUCT_SHELL_ROUTES.banking);
+          break;
+        case "go-vat":
+          navigate(PRODUCT_SHELL_ROUTES.vat);
+          break;
+        case "go-reports":
+          navigate(PRODUCT_SHELL_ROUTES.reports);
+          break;
       }
     };
 

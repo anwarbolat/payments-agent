@@ -262,6 +262,15 @@ export function countAgentHubAttentionTasks(sections: AgentHubTaskSection[]): nu
   );
 }
 
+/** Count of unread activity items — drives the Activity nav badge */
+export function countAgentHubUnreadActivityTasks(sections: AgentHubTaskSection[]): number {
+  return sections.reduce(
+    (count, section) =>
+      count + section.tasks.filter((task) => task.activityUnread).length,
+    0,
+  );
+}
+
 /**
  * Clear the orange “new” indicator after a chat is opened and the user returns.
  * Keeps the item in the merged list; only flips status from attention → completed.
@@ -754,6 +763,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         daysAgo: 0,
         lastMessage: "Reminded for Monday — three quotes ready to review.",
         status: "completed",
+        activityUnread: true,
         workflowPrompt: "Help me compare van insurance quotes",
       },
       {

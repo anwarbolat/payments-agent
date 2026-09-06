@@ -8,6 +8,7 @@ import {
   MOCK_VAT_DUE_DATE,
 } from "../utils/mockDates";
 import { ROSE_AND_RYE_BUSINESS_HEALTH } from "./businessHealthData";
+import { INVOICE_LIST } from "./invoicesPageData";
 
 export type BusinessSnapshotChartPoint = {
   x: string;
@@ -37,6 +38,24 @@ export type BusinessSnapshotDebtor = {
   id: string;
   name: string;
   amount: number;
+  href: string;
+};
+
+export type BusinessSnapshotInvoicePayment = {
+  id: string;
+  number: string;
+  contact: string;
+  dateReceived: string;
+  amount: number;
+  href: string;
+};
+
+export type BusinessSnapshotAccountWatch = {
+  id: string;
+  code: string;
+  account: string;
+  thisMonth: number;
+  ytd: number;
   href: string;
 };
 
@@ -184,4 +203,58 @@ export const BUSINESS_SNAPSHOT_MONEY_OUT = {
   },
   dueBuckets: PAYMENTS_DUE,
   reviewHref: "/bills",
+};
+
+const RECENT_PAID_INVOICES = INVOICE_LIST.filter(
+  (invoice) => invoice.status === "paid" && invoice.paidDate,
+).slice(0, 4);
+
+export const BUSINESS_SNAPSHOT_RECENT_PAYMENTS = {
+  payments: RECENT_PAID_INVOICES.map((invoice) => ({
+    id: invoice.id,
+    number: invoice.number,
+    contact: invoice.customer,
+    dateReceived: invoice.paidDate!.replace(/ \d{4}$/, ""),
+    amount: invoice.totalGbp,
+    href: invoice.detailPath ?? `/invoices/${invoice.number}`,
+  })) satisfies BusinessSnapshotInvoicePayment[],
+  viewAllHref: "/invoices?tab=paid",
+};
+
+export const BUSINESS_SNAPSHOT_ACCOUNTS_WATCHLIST = {
+  accounts: [
+    {
+      id: "140",
+      code: "140",
+      account: "Inventory",
+      thisMonth: 0,
+      ytd: 0,
+      href: "/reporting",
+    },
+    {
+      id: "400",
+      code: "400",
+      account: "Sales",
+      thisMonth: 576.65,
+      ytd: 35_095.43,
+      href: "/reporting",
+    },
+    {
+      id: "600",
+      code: "600",
+      account: "Advertising",
+      thisMonth: 0,
+      ytd: 10_453.75,
+      href: "/reporting",
+    },
+    {
+      id: "620",
+      code: "620",
+      account: "Entertainment",
+      thisMonth: 0,
+      ytd: 53.6,
+      href: "/reporting",
+    },
+  ] satisfies BusinessSnapshotAccountWatch[],
+  viewAllHref: "/reporting",
 };

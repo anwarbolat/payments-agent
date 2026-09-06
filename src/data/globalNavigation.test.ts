@@ -63,7 +63,6 @@ describe("global navigation vision data", () => {
       "Setup guide",
       "Business feed",
       "Activity",
-      "Agents",
       "Goals",
       "Connectors",
     ]);
@@ -89,7 +88,6 @@ describe("global navigation vision data", () => {
     expect(getPageTitle("/bank-accounts")).toBe("Bank accounts");
     expect(getPageTitle("/transactions")).toBe("Transactions");
     expect(getPageTitle("/pay-runs")).toBe("Pay runs");
-    expect(getPageTitle("/agents")).toBe("Agents");
     expect(getPageTitle("/activity")).toBe("Activity");
   });
 });
