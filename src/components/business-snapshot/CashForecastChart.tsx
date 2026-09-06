@@ -1,5 +1,6 @@
 import { ResponsiveLine } from "@nivo/line";
 import type { AxisTickProps } from "@nivo/axes";
+import type { SVGAttributes } from "react";
 import baseTokens from "@sage/design-tokens/js/base/es6";
 import type { BusinessSnapshotChartSeries } from "../../data/businessSnapshotData";
 import {
@@ -82,8 +83,8 @@ function ForecastAxisBottomTick({
       />
       <text
         transform={`translate(${textX},${textY})`}
-        textAnchor={textAnchor}
-        dominantBaseline={textBaseline}
+        textAnchor={textAnchor as SVGAttributes<SVGTextElement>["textAnchor"]}
+        dominantBaseline={textBaseline as SVGAttributes<SVGTextElement>["dominantBaseline"]}
         className="business-snapshot-panel__chart-axis-label"
       >
         <tspan x={0} dy={0}>
