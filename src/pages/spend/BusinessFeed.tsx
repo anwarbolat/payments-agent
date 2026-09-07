@@ -451,7 +451,6 @@ export default function BusinessFeed() {
               snoozedFeedLead={snoozedFeedLead}
               snoozedTasks={snoozedFeedTasks}
               composerVariant="feed-v3"
-              showMySkillsQuickAction
               enableComposerContextPills
               composerPillsPlacement="cards"
               composerPlaceholder="Message Sage Copilot"
