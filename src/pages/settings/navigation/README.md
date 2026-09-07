@@ -36,7 +36,7 @@ Tyler Hammond with Codex — 26 Aug 2026
 - The external Sage apps are represented in the app chooser or rail, but their product content is outside this prototype.
 - Purchase invoices reuse the existing Bills experience.
 - Bank accounts and Transactions reuse the combined bank-account workflow with route-specific headings.
-- Agents, Goals, and the top-level Connectors destination are lightweight placeholders so the V2 Home panel can be clicked through.
+- Agents and the top-level Connectors destination are lightweight placeholders so the V2 Home panel can be clicked through. Goals is hidden from Business owner V2 Home.
 - Accountant V2 Clients includes a starred section, searchable all-clients list (search is visual only), in-panel starring, and a client drill-down with account actions plus **Accountant tools** (Close books, Batch transactions, Chart of Accounts, Reconcile, Accountant Reports, Year end). Selecting a client opens the combined navigation; **All clients** returns to the list. Tool destinations are placeholders. Client context does not yet switch workspace data.
 - In Global Navigation V2, Employees and Time off live under HR. AI Accounting Navigation still keeps them under Payroll.
 - The supplied Miro board could not be programmatically inspected in the development environment; the implementation follows the written brief.

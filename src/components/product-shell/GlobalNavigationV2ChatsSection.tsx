@@ -1,4 +1,5 @@
 import { ASK_SAGE_CHAT_HISTORY } from "../../data/askSageCopilotData";
+import { PRODUCT_SHELL_BUSINESS_FEED } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 
 const RECENT_CHATS_LIMIT = 10;
@@ -39,6 +40,13 @@ export default function GlobalNavigationV2ChatsSection({
           </li>
         ))}
       </ul>
+      <button
+        type="button"
+        className="global-navigation-v2__chats-view-all"
+        disabled={disabled}
+      >
+        {PRODUCT_SHELL_BUSINESS_FEED.viewAllChatsLabel}
+      </button>
     </section>
   );
 }

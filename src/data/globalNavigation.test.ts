@@ -67,7 +67,6 @@ describe("global navigation vision data", () => {
       "Business feed",
       "Activity",
       "Agents",
-      "Goals",
       "Connectors",
     ]);
     expect(GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE.accountant.accounting).toBe(
@@ -87,7 +86,6 @@ describe("global navigation vision data", () => {
       "Business feed",
       "Activity",
       "Agents",
-      "Goals",
       "Connectors",
     ]);
     expect(GLOBAL_NAVIGATION_V2_PANELS.payroll.map((group) => group.label)).toEqual([

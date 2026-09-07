@@ -343,6 +343,39 @@
   mask-image: linear-gradient(to right, #000 68%, transparent 100%);
 }
 
+.global-navigation-v2__chats-view-all {
+  align-self: flex-start;
+  margin: var(--spacing050) 0 0;
+  padding: var(--spacing025) var(--spacing100);
+  border: none;
+  background: transparent;
+  color: var(--product-shell-sidebar-ink-muted);
+  font: inherit;
+  font-size: var(--fontSizes100);
+  font-weight: var(--fontWeights400);
+  line-height: var(--lineHeights500);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.global-navigation-v2__chats-view-all:hover {
+  color: var(--product-shell-sidebar-ink);
+}
+
+.global-navigation-v2__chats-view-all:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--product-shell-focus),
+    0 0 0 var(--borderWidth600) var(--product-shell-focus-outer);
+}
+
+.global-navigation-v2__chats-view-all:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .global-navigation-v2__item .product-shell-sidebar__item-icon {
   display: none;
 }

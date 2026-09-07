@@ -101,6 +101,7 @@ export const PRODUCT_SHELL_USER = {
 export const PRODUCT_SHELL_BUSINESS_FEED = {
   label: "Business feed",
   recentTasksHeading: "Recent",
+  viewAllChatsLabel: "View all conversations",
   searchTasksPlaceholder: "Search",
   searchTasksAriaLabel: "Search recent",
   noMatchingTasks: "No matches",

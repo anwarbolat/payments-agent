@@ -29,7 +29,6 @@ import {
   IconScan,
   IconSparkles,
   IconStar,
-  IconTarget,
   IconUserPlus,
   IconUsers,
 } from "@tabler/icons-react";
@@ -271,12 +270,6 @@ const HOME_GROUPS_V2: GlobalNavigationGroup[] = [
         label: "Agents",
         path: "/agents",
         icon: IconSparkles,
-      },
-      {
-        id: "goals",
-        label: "Goals",
-        path: "/goals",
-        icon: IconTarget,
       },
       {
         id: "connectors",
