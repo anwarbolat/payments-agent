@@ -338,7 +338,7 @@ export default function BusinessSnapshotPanel() {
       <div className="business-snapshot-panel__customize">
         <ButtonNext
           variantType="subtle"
-          size="small"
+          size="medium"
           onClick={() => setCustomizeOpen(true)}
         >
           Customise snapshot
