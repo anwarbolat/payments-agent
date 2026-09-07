@@ -64,6 +64,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-09-07 — Business snapshot overflow menus can add any of the five widgets to the shared Copilot composer as removable context cards.
 - 2026-09-04 — Business feed v4: started the **Business snapshot** with compact Nivo views for the 90-day cash forecast and four-week money movement, backed by reconciled mock data.
 - 2026-09-04 — Business feed v4: hid the recent activity timeline while retaining its right-rail heading, renamed **Business snapshot**.
 - 2026-09-04 — Business feed v4: expanded the page wrapper to the full product viewport and aligned its outer spacing with Banking.

@@ -6,6 +6,7 @@ import {
 } from "carbon-react/lib/components/action-popover";
 import { IconDotsVertical } from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
+import { useAgentHubComposerContext } from "../agent-hub/agentHubComposerContext";
 
 type BusinessSnapshotWidgetMenuProps = {
   title: string;
@@ -21,6 +22,15 @@ export default function BusinessSnapshotWidgetMenu({
   const navigate = useNavigate();
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const composerContext = useAgentHubComposerContext();
+
+  const handleAddToCopilot = () => {
+    composerContext?.addContextPill({
+      id: `business-snapshot-${title}`,
+      label: title,
+      subtitle: "Business snapshot",
+    });
+  };
 
   return (
     <div className="business-snapshot-panel__widget-menu">
@@ -55,6 +65,9 @@ export default function BusinessSnapshotWidgetMenu({
           );
         }}
       >
+        {composerContext ? (
+          <ActionPopoverItem onClick={handleAddToCopilot}>Add to Copilot</ActionPopoverItem>
+        ) : null}
         <ActionPopoverItem onClick={() => navigate(menuActionHref)}>
           {menuActionLabel}
         </ActionPopoverItem>
