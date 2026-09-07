@@ -1,8 +1,9 @@
 import { useId, useLayoutEffect, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import { IconChevronDown, IconPlus, IconSettings } from "@tabler/icons-react";
-import { PRODUCT_SHELL_ORG, PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
+import { getWorkspaceDisplayName, PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useAnimatedMenu } from "../../hooks/useAnimatedMenu";
+import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import ShellIcon from "./ShellIcon";
 
 type GlobalNavigationV2IdentityProps = {
@@ -17,6 +18,8 @@ export default function GlobalNavigationV2Identity({
   disabled = false,
 }: GlobalNavigationV2IdentityProps) {
   const navigate = useNavigate();
+  const { audience } = useNavigationPreferences();
+  const workspaceName = getWorkspaceDisplayName(audience);
   const menuId = useId();
   const {
     closeMenu,
@@ -67,14 +70,14 @@ export default function GlobalNavigationV2Identity({
         className={`global-navigation-v2__business${
           isMenuOpen ? " global-navigation-v2__business--open" : ""
         }`}
-        aria-label={`Business menu. Current: ${PRODUCT_SHELL_ORG.name}`}
+        aria-label={`Business menu. Current: ${workspaceName}`}
         aria-haspopup="menu"
         aria-expanded={isMenuOpen}
         aria-controls={isMenuMounted ? menuId : undefined}
         disabled={disabled}
         onClick={toggleMenu}
       >
-        <span className="global-navigation-v2__business-name">{PRODUCT_SHELL_ORG.name}</span>
+        <span className="global-navigation-v2__business-name">{workspaceName}</span>
         <span className="global-navigation-v2__business-caret" aria-hidden>
           <ShellIcon icon={IconChevronDown} size={14} />
         </span>

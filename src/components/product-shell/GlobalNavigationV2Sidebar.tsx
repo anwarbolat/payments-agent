@@ -3,9 +3,9 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { IconLayoutSidebarLeftCollapse } from "@tabler/icons-react";
 import {
   GLOBAL_NAVIGATION_V2_APPS,
-  GLOBAL_NAVIGATION_V2_PANELS,
   getAppIdForPath,
   getAppLandingPath,
+  getGlobalNavigationV2Panels,
   itemMatchesPath,
   resolveActiveGlobalAppId,
   type GlobalNavigationApp,
@@ -15,6 +15,7 @@ import { PRODUCT_SHELL_SAGE_LOGO_SRC } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import GlobalNavigationV2ChatsSection from "./GlobalNavigationV2ChatsSection";
+import GlobalNavigationV2ClientsPanel from "./GlobalNavigationV2ClientsPanel";
 import GlobalNavigationV2Identity from "./GlobalNavigationV2Identity";
 import ProductShellSetupGuideLink from "./ProductShellSetupGuideLink";
 import ShellIcon from "./ShellIcon";
@@ -128,13 +129,15 @@ export default function GlobalNavigationV2Sidebar({
   });
   const activeApp = apps.find((app) => app.id === activeAppId) ?? apps[0];
   const homeApp = apps.find((app) => app.id === "home") ?? apps[0];
-  const panelGroups = activeApp ? GLOBAL_NAVIGATION_V2_PANELS[activeApp.id] : undefined;
+  const panelGroups = activeApp ? getGlobalNavigationV2Panels(audience, activeApp.id) : undefined;
+  const hasHomeSetup = activeApp?.id === "home" && (panelGroups?.length ?? 0) > 0;
+  const hasPanelItems = (panelGroups?.length ?? 0) > 0;
 
   useEffect(() => {
     if (previousPathnameRef.current === pathname) return;
     previousPathnameRef.current = pathname;
 
-    const routeAppId = getAppIdForPath(pathname);
+    const routeAppId = getAppIdForPath(pathname, audience);
     if (!routeAppId || !apps.some((app) => app.id === routeAppId)) return;
     if (routeAppId === selectedAppId) return;
     setSelectedAppId(routeAppId);
@@ -157,7 +160,7 @@ export default function GlobalNavigationV2Sidebar({
     dismissChatIfOpen();
     setSelectedAppId(app.id);
 
-    const landingPath = app.landingPath ?? getAppLandingPath(app.id);
+    const landingPath = app.landingPath ?? getAppLandingPath(app.id, audience);
     if (!landingPath) return;
 
     navigate(landingPath);
@@ -237,20 +240,22 @@ export default function GlobalNavigationV2Sidebar({
           <GlobalNavigationV2Identity disabled={inert} />
         </div>
 
-        {activeApp?.id === "home" && panelGroups ? (
+        {hasHomeSetup ? (
           <div className="global-navigation-v2__setup">
             <ProductShellSetupGuideLink />
           </div>
         ) : null}
 
-        {activeApp?.placeholderMessage || !panelGroups ? (
+        {activeApp?.placeholderMessage ? (
           <div key={activeApp?.id} className="global-navigation-v2__empty">
             <p className="global-navigation-v2__empty-title">{activeApp?.label}</p>
             <p className="global-navigation-v2__empty-copy">
-              {activeApp?.placeholderMessage ?? "This area will be defined later."}
+              {activeApp.placeholderMessage}
             </p>
           </div>
-        ) : (
+        ) : activeApp?.id === "client-management" ? (
+          <GlobalNavigationV2ClientsPanel disabled={inert} />
+        ) : hasPanelItems && panelGroups ? (
           <GlobalNavigationV2PanelList
             key={activeApp.id}
             groups={panelGroups}
@@ -265,7 +270,7 @@ export default function GlobalNavigationV2Sidebar({
               ) : null
             }
           />
-        )}
+        ) : null}
       </div>
     </nav>
   );

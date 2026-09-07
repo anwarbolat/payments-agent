@@ -31,6 +31,7 @@ import {
   IconUsers,
   IconWallet,
 } from "@tabler/icons-react";
+import type { NavigationAudience } from "./globalNavigation";
 import { BANK_ACCOUNTS } from "./bankAccountsData";
 
 export type ProductShellNavItem = {
@@ -69,6 +70,16 @@ export type ProductShellNavGroup = {
 export const PRODUCT_SHELL_ORG = {
   name: "Rose & Rye Bakery Ltd",
 } as const;
+
+/** Practice shown in Global Navigation V2 when the Accountant audience is selected. */
+export const PRODUCT_SHELL_PRACTICE = {
+  name: "Oak & Co. Accountants",
+} as const;
+
+/** Workspace name in the V2 identity control — practice for accountants, business otherwise. */
+export function getWorkspaceDisplayName(audience: NavigationAudience) {
+  return audience === "accountant" ? PRODUCT_SHELL_PRACTICE.name : PRODUCT_SHELL_ORG.name;
+}
 
 /** Sage mark shown in the workspace switcher trigger. */
 export const PRODUCT_SHELL_SAGE_LOGO_SRC = "/sage-icon.png";
@@ -375,6 +386,7 @@ export const PRODUCT_SHELL_ROUTES = {
   home: "/",
   v3Home: "/home",
   activity: "/activity",
+  agents: "/agents",
   goals: "/goals",
   setupGuide: "/setup-guide",
   businessFeed: "/",

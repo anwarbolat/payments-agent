@@ -27,6 +27,7 @@ import {
   IconReceiptTax,
   IconRss,
   IconScan,
+  IconSparkles,
   IconStar,
   IconTarget,
   IconUserPlus,
@@ -208,7 +209,6 @@ export const GLOBAL_NAVIGATION_V2_APPS: Record<NavigationAudience, GlobalNavigat
       label: "Client management",
       railLabel: "Clients",
       icon: IconBriefcase,
-      placeholderMessage: "Client management is outside this prototype.",
     },
     ACCOUNTING_APP_V2,
     PAYROLL_APP_V2,
@@ -267,6 +267,12 @@ const HOME_GROUPS_V2: GlobalNavigationGroup[] = [
         icon: IconClock,
       },
       {
+        id: "agents",
+        label: "Agents",
+        path: "/agents",
+        icon: IconSparkles,
+      },
+      {
         id: "goals",
         label: "Goals",
         path: "/goals",
@@ -281,6 +287,9 @@ const HOME_GROUPS_V2: GlobalNavigationGroup[] = [
     ],
   },
 ];
+
+/** Accountant V2 Home — intentionally empty while practice home IA is defined. */
+const HOME_GROUPS_V2_ACCOUNTANT: GlobalNavigationGroup[] = [];
 
 const ACCOUNTING_GROUPS_V2: GlobalNavigationGroup[] = [
   {
@@ -388,9 +397,42 @@ export const GLOBAL_NAVIGATION_V2_PANELS: Record<string, GlobalNavigationGroup[]
   hr: HR_GROUPS_V2,
 };
 
+export const GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE: Record<
+  NavigationAudience,
+  Record<string, GlobalNavigationGroup[]>
+> = {
+  "business-owner": GLOBAL_NAVIGATION_V2_PANELS,
+  accountant: {
+    home: HOME_GROUPS_V2_ACCOUNTANT,
+    accounting: ACCOUNTING_GROUPS_V2,
+    payroll: PAYROLL_GROUPS_V2,
+    hr: HR_GROUPS_V2,
+  },
+};
+
+export function isAccountantGlobalV2Home({
+  mode,
+  audience,
+}: {
+  mode: NavigationMode;
+  audience: NavigationAudience;
+}) {
+  return mode === "global-v2" && audience === "accountant";
+}
+
+export function getGlobalNavigationV2Panels(
+  audience: NavigationAudience,
+  appId: string,
+): GlobalNavigationGroup[] | undefined {
+  return GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE[audience][appId];
+}
+
 /** First navigable destination for a V2 rail app (skips card-only items like Setup guide). */
-export function getAppLandingPath(appId: string): string | undefined {
-  const groups = GLOBAL_NAVIGATION_V2_PANELS[appId];
+export function getAppLandingPath(
+  appId: string,
+  audience: NavigationAudience = DEFAULT_NAVIGATION_AUDIENCE,
+): string | undefined {
+  const groups = getGlobalNavigationV2Panels(audience, appId);
   if (!groups) return undefined;
 
   for (const group of groups) {
@@ -405,8 +447,8 @@ export function getAppLandingPath(appId: string): string | undefined {
 
 export function getGlobalNavigationItems(): GlobalNavigationItem[] {
   const v1Items = GLOBAL_NAVIGATION_GROUPS.flatMap((group) => group.items);
-  const v2Items = Object.values(GLOBAL_NAVIGATION_V2_PANELS).flatMap((groups) =>
-    groups.flatMap((group) => group.items),
+  const v2Items = Object.values(GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE).flatMap((panels) =>
+    Object.values(panels).flatMap((groups) => groups.flatMap((group) => group.items)),
   );
   const seen = new Set<string>();
   return [...v1Items, ...v2Items].filter((item) => {
@@ -426,10 +468,16 @@ export function itemMatchesPath(pathname: string, item: GlobalNavigationItem) {
   return Boolean(item.matchPrefixes?.some((prefix) => pathMatchesPrefix(pathname, prefix)));
 }
 
-export function getAppIdForPath(pathname: string): string | undefined {
+export function getAppIdForPath(
+  pathname: string,
+  audience: NavigationAudience = DEFAULT_NAVIGATION_AUDIENCE,
+): string | undefined {
+  if (pathname === "/" || pathname === "") return "home";
+
+  const panels = GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE[audience];
   const ranked: { appId: string; score: number }[] = [];
 
-  for (const [appId, groups] of Object.entries(GLOBAL_NAVIGATION_V2_PANELS)) {
+  for (const [appId, groups] of Object.entries(panels)) {
     for (const group of groups) {
       for (const item of group.items) {
         if (!itemMatchesPath(pathname, item)) continue;
@@ -456,7 +504,7 @@ export function resolveActiveGlobalAppId({
   const stored = apps.find((app) => app.id === selectedAppId);
   if (stored) return stored.id;
 
-  const routeAppId = getAppIdForPath(pathname);
+  const routeAppId = getAppIdForPath(pathname, audience);
   const routeApp = apps.find((app) => app.id === routeAppId);
   if (routeApp) return routeApp.id;
 

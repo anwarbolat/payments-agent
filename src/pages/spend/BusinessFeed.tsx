@@ -25,6 +25,8 @@ import {
   type AgentHubPriorityPod as AgentHubPriorityPodData,
 } from "../../data/agentHubPriorityPodData";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
+import { isAccountantGlobalV2Home } from "../../data/globalNavigation";
 import { PRODUCT_SHELL_USER } from "../../data/productShellNav";
 import { formatTimeOfDayBriefingPodTitle, formatTimeOfDayGreeting } from "../../utils/timeOfDayGreeting";
 import { formatClockTime } from "../../utils/mockDates";
@@ -50,6 +52,8 @@ const FEED_V2_DEFERRED_SECTIONS_MS = 450;
  * Uses the standard product shell sidebar and header like any other main nav page.
  */
 export default function BusinessFeed() {
+  const { mode, audience } = useNavigationPreferences();
+  const isAccountantHomePreview = isAccountantGlobalV2Home({ mode, audience });
   const { chat, view, taskName, taskSections, sendPrompt, runCopilotAction, startAgentHubTask, toggleAgentHubTaskPin, closeChat } =
     useAskSageCopilot();
   const [isDeferredSectionsLoading, setIsDeferredSectionsLoading] = useState(true);
@@ -404,6 +408,10 @@ export default function BusinessFeed() {
     !forYouLead && filteredForYouTaskSections.length === 0
       ? "No areas selected — use the filter to choose what to show."
       : undefined;
+
+  if (isAccountantHomePreview) {
+    return <div className="product-shell-page" aria-label="Home" />;
+  }
 
   return (
     <div

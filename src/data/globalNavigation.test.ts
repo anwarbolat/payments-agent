@@ -5,9 +5,12 @@ import {
   GLOBAL_NAVIGATION_GROUPS,
   GLOBAL_NAVIGATION_V2_APPS,
   GLOBAL_NAVIGATION_V2_PANELS,
+  GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE,
   getAppLandingPath,
+  getGlobalNavigationV2Panels,
 } from "./globalNavigation";
 import { getPageTitle } from "../utils/pageTitle";
+import { getWorkspaceDisplayName } from "./productShellNav";
 
 describe("global navigation vision data", () => {
   it("keeps AI Accounting Navigation as the default", () => {
@@ -52,6 +55,26 @@ describe("global navigation vision data", () => {
     ).toBe(true);
   });
 
+  it("uses the practice name only for the Accountant V2 identity", () => {
+    expect(getWorkspaceDisplayName("accountant")).toBe("Oak & Co. Accountants");
+    expect(getWorkspaceDisplayName("business-owner")).toBe("Rose & Rye Bakery Ltd");
+  });
+
+  it("clears Home panel items for the Accountant V2 preview only", () => {
+    expect(getGlobalNavigationV2Panels("accountant", "home")).toEqual([]);
+    expect(getGlobalNavigationV2Panels("business-owner", "home")?.[0]?.items.map((item) => item.label)).toEqual([
+      "Setup guide",
+      "Business feed",
+      "Activity",
+      "Agents",
+      "Goals",
+      "Connectors",
+    ]);
+    expect(GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE.accountant.accounting).toBe(
+      GLOBAL_NAVIGATION_V2_PANELS.accounting,
+    );
+  });
+
   it("gives Global Navigation V2 a Home-led rail and grouped area panels", () => {
     expect(GLOBAL_NAVIGATION_V2_APPS["business-owner"].map((app) => app.label)).toEqual([
       "Home",
@@ -63,6 +86,7 @@ describe("global navigation vision data", () => {
       "Setup guide",
       "Business feed",
       "Activity",
+      "Agents",
       "Goals",
       "Connectors",
     ]);
@@ -75,6 +99,7 @@ describe("global navigation vision data", () => {
 
   it("resolves the first navigable page for each V2 rail app", () => {
     expect(getAppLandingPath("home")).toBe("/");
+    expect(getAppLandingPath("home", "accountant")).toBeUndefined();
     expect(getAppLandingPath("accounting")).toBe("/invoices");
     expect(getAppLandingPath("payroll")).toBe("/pay-runs");
     expect(getAppLandingPath("hr")).toBe("/employees");
@@ -88,6 +113,7 @@ describe("global navigation vision data", () => {
     expect(getPageTitle("/bank-accounts")).toBe("Bank accounts");
     expect(getPageTitle("/transactions")).toBe("Transactions");
     expect(getPageTitle("/pay-runs")).toBe("Pay runs");
+    expect(getPageTitle("/agents")).toBe("Agents");
     expect(getPageTitle("/activity")).toBe("Activity");
   });
 });
