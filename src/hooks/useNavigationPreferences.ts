@@ -6,11 +6,14 @@ import {
   type NavigationAudience,
   type NavigationMode,
 } from "../data/globalNavigation";
+import { isAccountantClientId } from "../data/accountantClientsData";
 
 type NavigationPreferences = {
   mode: NavigationMode;
   audience: NavigationAudience;
   selectedAppId: string | null;
+  /** Accountant V2 — client whose account actions are open in the Clients panel. */
+  selectedClientId: string | null;
 };
 
 export const NAVIGATION_PREFERENCES_STORAGE_KEY = "sage-navigation-preferences-v1";
@@ -19,6 +22,7 @@ const DEFAULT_PREFERENCES: NavigationPreferences = {
   mode: DEFAULT_NAVIGATION_MODE,
   audience: DEFAULT_NAVIGATION_AUDIENCE,
   selectedAppId: null,
+  selectedClientId: null,
 };
 
 function isNavigationAudience(value: unknown): value is NavigationAudience {
@@ -43,6 +47,7 @@ function readPreferences(): NavigationPreferences {
         ? parsed.audience
         : DEFAULT_NAVIGATION_AUDIENCE,
       selectedAppId: isSelectedAppId(parsed.selectedAppId) ? parsed.selectedAppId : null,
+      selectedClientId: isAccountantClientId(parsed.selectedClientId) ? parsed.selectedClientId : null,
     };
   } catch {
     return DEFAULT_PREFERENCES;
@@ -104,11 +109,19 @@ export function useNavigationPreferences() {
   }, []);
 
   const setAudience = useCallback((audience: NavigationAudience) => {
-    updatePreferences({ audience, selectedAppId: null });
+    updatePreferences({ audience, selectedAppId: null, selectedClientId: null });
   }, []);
 
   const setSelectedAppId = useCallback((selectedAppId: string) => {
     updatePreferences({ selectedAppId });
+  }, []);
+
+  const setSelectedClientId = useCallback((selectedClientId: string | null) => {
+    updatePreferences({ selectedClientId });
+  }, []);
+
+  const clearSelectedClient = useCallback(() => {
+    updatePreferences({ selectedClientId: null });
   }, []);
 
   return {
@@ -116,5 +129,7 @@ export function useNavigationPreferences() {
     setMode,
     setAudience,
     setSelectedAppId,
+    setSelectedClientId,
+    clearSelectedClient,
   };
 }

@@ -1,3 +1,4 @@
+import { getAccountantClientToolLabel } from "../data/accountantClientToolsData";
 import { getBankAccountById } from "../data/bankAccountsData";
 import {
   PRODUCT_SHELL_BUSINESS_FEED,
@@ -74,6 +75,9 @@ export function getPageTitle(pathname: string): string {
   for (const item of getGlobalNavigationItems()) {
     if (item.path === pathname) return item.label;
   }
+
+  const accountantToolTitle = getAccountantClientToolLabel(pathname);
+  if (accountantToolTitle) return accountantToolTitle;
 
   if (pathname === "/settings") {
     return "Settings";

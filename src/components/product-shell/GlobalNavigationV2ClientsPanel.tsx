@@ -1,10 +1,17 @@
 import { useMemo, useState } from "react";
-import { IconSearch, IconStar, IconStarFilled } from "@tabler/icons-react";
+import { IconPlus, IconSearch, IconStar, IconStarFilled } from "@tabler/icons-react";
+import { useNavigate } from "react-router-dom";
+import { getAppLandingPath } from "../../data/globalNavigation";
 import {
   ACCOUNTANT_CLIENTS,
   ACCOUNTANT_CLIENTS_EMPTY_STARRED_COPY,
+  ACCOUNTANT_CLIENTS_ADD_LABEL,
+  findAccountantClient,
   type AccountantClient,
 } from "../../data/accountantClientsData";
+import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
+import GlobalNavigationV2ClientActionsPanel from "./GlobalNavigationV2ClientActionsPanel";
 import ShellIcon from "./ShellIcon";
 
 type GlobalNavigationV2ClientsPanelProps = {
@@ -66,8 +73,12 @@ function ClientRow({
 export default function GlobalNavigationV2ClientsPanel({
   disabled = false,
 }: GlobalNavigationV2ClientsPanelProps) {
-  const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const { dismissChatIfOpen } = useAskSageCopilot();
+  const { selectedClientId, setSelectedClientId, clearSelectedClient, setSelectedAppId } =
+    useNavigationPreferences();
   const [starredClientIds, setStarredClientIds] = useState<ReadonlySet<string>>(() => new Set());
+  const selectedClient = selectedClientId ? findAccountantClient(selectedClientId) : undefined;
 
   const starredClients = useMemo(
     () => ACCOUNTANT_CLIENTS.filter((client) => starredClientIds.has(client.id)),
@@ -91,6 +102,28 @@ export default function GlobalNavigationV2ClientsPanel({
     });
   };
 
+  const selectClient = (clientId: string) => {
+    dismissChatIfOpen();
+    setSelectedAppId("client-management");
+    setSelectedClientId(clientId);
+    const landingPath = getAppLandingPath("accounting", "accountant");
+    if (landingPath) navigate(landingPath);
+  };
+
+  const handleBackToClients = () => {
+    clearSelectedClient();
+  };
+
+  if (selectedClient) {
+    return (
+      <GlobalNavigationV2ClientActionsPanel
+        client={selectedClient}
+        disabled={disabled}
+        onBack={handleBackToClients}
+      />
+    );
+  }
+
   return (
     <div className="global-navigation-v2__nav global-navigation-v2__clients">
       <section
@@ -108,10 +141,10 @@ export default function GlobalNavigationV2ClientsPanel({
               <ClientRow
                 key={client.id}
                 client={client}
-                isActive={selectedClientId === client.id}
+                isActive={false}
                 isStarred
                 disabled={disabled}
-                onSelect={setSelectedClientId}
+                onSelect={selectClient}
                 onToggleStar={toggleStar}
               />
             ))}
@@ -127,24 +160,34 @@ export default function GlobalNavigationV2ClientsPanel({
           <p id="global-navigation-v2-all-clients-heading" className="global-navigation-v2__parent-label">
             All clients
           </p>
-          <button
-            type="button"
-            className="global-navigation-v2__clients-search"
-            aria-label="Search clients"
-            disabled={disabled}
-          >
-            <ShellIcon icon={IconSearch} size={16} />
-          </button>
+          <div className="global-navigation-v2__clients-heading-actions">
+            <button
+              type="button"
+              className="global-navigation-v2__clients-heading-action"
+              aria-label={ACCOUNTANT_CLIENTS_ADD_LABEL}
+              disabled={disabled}
+            >
+              <ShellIcon icon={IconPlus} size={16} />
+            </button>
+            <button
+              type="button"
+              className="global-navigation-v2__clients-heading-action"
+              aria-label="Search clients"
+              disabled={disabled}
+            >
+              <ShellIcon icon={IconSearch} size={16} />
+            </button>
+          </div>
         </div>
         <ul className="global-navigation-v2__clients-list">
           {allClients.map((client) => (
             <ClientRow
               key={client.id}
               client={client}
-              isActive={selectedClientId === client.id}
+              isActive={false}
               isStarred={false}
               disabled={disabled}
-              onSelect={setSelectedClientId}
+              onSelect={selectClient}
               onToggleStar={toggleStar}
             />
           ))}

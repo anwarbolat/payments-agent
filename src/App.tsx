@@ -70,6 +70,9 @@ const BankAccountsSettingsPage = lazy(() => import("./pages/settings/BankAccount
 const NavigationSettingsPage = lazy(() => import("./pages/settings/NavigationSettingsPage"));
 const InvoicingSettingsPage = lazy(() => import("./pages/settings/InvoicingSettingsPage"));
 const ConnectorsPage = lazy(() => import("./pages/connectors/ConnectorsPage"));
+const AccountantToolPlaceholderPage = lazy(
+  () => import("./pages/accountant/AccountantToolPlaceholderPage"),
+);
 const GetStartedPage = lazy(() => import("./pages/get-started/GetStartedPage"));
 const WelcomeWizardRoutes = lazy(() => import("./pages/welcome/WelcomeWizardRoutes"));
 const WelcomeWizardProviderLayout = lazy(
@@ -613,6 +616,56 @@ export default function App() {
               path="tax-compliance/cis"
               element={<Navigate to="/tax/cis" replace />}
             />
+            <Route path="accountant">
+              <Route
+                path="close-books"
+                element={
+                  <LazyPage>
+                    <AccountantToolPlaceholderPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="batch-transactions"
+                element={
+                  <LazyPage>
+                    <AccountantToolPlaceholderPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="chart-of-accounts"
+                element={
+                  <LazyPage>
+                    <AccountantToolPlaceholderPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="reconcile"
+                element={
+                  <LazyPage>
+                    <AccountantToolPlaceholderPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="reports"
+                element={
+                  <LazyPage>
+                    <AccountantToolPlaceholderPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="year-end"
+                element={
+                  <LazyPage>
+                    <AccountantToolPlaceholderPage />
+                  </LazyPage>
+                }
+              />
+            </Route>
             {/* Obsolete `/spend/*` URLs → current IA paths */}
             <Route path="spend/*" element={<SpendLegacyRedirect />} />
             <Route path="spend" element={<SpendLegacyRedirect />} />

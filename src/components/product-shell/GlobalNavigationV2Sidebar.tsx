@@ -1,15 +1,13 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { IconLayoutSidebarLeftCollapse } from "@tabler/icons-react";
 import {
   GLOBAL_NAVIGATION_V2_APPS,
   getAppIdForPath,
   getAppLandingPath,
   getGlobalNavigationV2Panels,
-  itemMatchesPath,
   resolveActiveGlobalAppId,
   type GlobalNavigationApp,
-  type GlobalNavigationGroup,
 } from "../../data/globalNavigation";
 import { PRODUCT_SHELL_SAGE_LOGO_SRC } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
@@ -17,6 +15,7 @@ import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import GlobalNavigationV2ChatsSection from "./GlobalNavigationV2ChatsSection";
 import GlobalNavigationV2ClientsPanel from "./GlobalNavigationV2ClientsPanel";
 import GlobalNavigationV2Identity from "./GlobalNavigationV2Identity";
+import GlobalNavigationV2PanelList from "./GlobalNavigationV2PanelList";
 import ProductShellSetupGuideLink from "./ProductShellSetupGuideLink";
 import ShellIcon from "./ShellIcon";
 
@@ -26,87 +25,6 @@ type GlobalNavigationV2SidebarProps = {
   showCollapse?: boolean;
   onToggleFocus?: () => void;
 };
-
-function GlobalNavigationV2PanelList({
-  groups,
-  ariaLabel,
-  pathname,
-  onNavNavigate,
-  onOpenHome,
-  footer,
-  activityUnreadBadgeCount,
-}: {
-  groups: GlobalNavigationGroup[];
-  ariaLabel: string;
-  pathname: string;
-  onNavNavigate?: () => void;
-  onOpenHome?: () => void;
-  footer?: ReactNode;
-  activityUnreadBadgeCount: number;
-}) {
-  return (
-    <div className="global-navigation-v2__nav">
-      {groups.map((group) => {
-        const headingId = group.label ? `global-navigation-v2-${group.id}` : undefined;
-
-        return (
-          <div key={group.id} className="global-navigation-v2__group-wrap">
-            {group.label ? (
-              <p id={headingId} className="global-navigation-v2__parent-label">
-                {group.label}
-              </p>
-            ) : null}
-            <ul
-              className="product-shell-sidebar__group global-navigation-v2__group"
-              {...(headingId
-                ? { "aria-labelledby": headingId }
-                : { "aria-label": ariaLabel })}
-            >
-              {group.items
-                .filter((item) => item.presentation !== "card")
-                .map((item) => (
-                  <li key={item.id}>
-                    <NavLink
-                      to={item.path}
-                      end={item.end}
-                      aria-label={item.label}
-                      className={() =>
-                        `product-shell-sidebar__item global-navigation-v2__item${
-                          itemMatchesPath(pathname, item)
-                            ? " product-shell-sidebar__item--active"
-                            : ""
-                        }`
-                      }
-                      onClick={() => {
-                        onNavNavigate?.();
-                        if (item.id === "business-feed") {
-                          onOpenHome?.();
-                        }
-                      }}
-                    >
-                      <span className="product-shell-sidebar__item-icon" aria-hidden>
-                        <ShellIcon icon={item.icon} size={17} />
-                      </span>
-                      <span className="product-shell-sidebar__item-label">{item.label}</span>
-                      {item.id === "activity" && activityUnreadBadgeCount > 0 ? (
-                        <span
-                          className="product-shell-sidebar__badge"
-                          aria-label={`${activityUnreadBadgeCount} unread`}
-                        >
-                          {activityUnreadBadgeCount}
-                        </span>
-                      ) : null}
-                    </NavLink>
-                  </li>
-                ))}
-            </ul>
-          </div>
-        );
-      })}
-      {footer}
-    </div>
-  );
-}
 
 /** Two-pane Sage rail from the ai-accounting-nav exploration. */
 export default function GlobalNavigationV2Sidebar({
@@ -119,14 +37,18 @@ export default function GlobalNavigationV2Sidebar({
   const navigate = useNavigate();
   const { dismissChatIfOpen, returnToHub, activityUnreadBadgeCount } = useAskSageCopilot();
   const { pathname } = useLocation();
-  const { audience, selectedAppId, setSelectedAppId } = useNavigationPreferences();
+  const { audience, selectedAppId, selectedClientId, setSelectedAppId, clearSelectedClient } =
+    useNavigationPreferences();
   const apps = GLOBAL_NAVIGATION_V2_APPS[audience];
   const previousPathnameRef = useRef(pathname);
-  const activeAppId = resolveActiveGlobalAppId({
-    pathname,
-    selectedAppId,
-    audience,
-  });
+  const activeAppId =
+    selectedClientId && audience === "accountant"
+      ? "client-management"
+      : resolveActiveGlobalAppId({
+          pathname,
+          selectedAppId,
+          audience,
+        });
   const activeApp = apps.find((app) => app.id === activeAppId) ?? apps[0];
   const homeApp = apps.find((app) => app.id === "home") ?? apps[0];
   const panelGroups = activeApp ? getGlobalNavigationV2Panels(audience, activeApp.id) : undefined;
@@ -137,11 +59,14 @@ export default function GlobalNavigationV2Sidebar({
     if (previousPathnameRef.current === pathname) return;
     previousPathnameRef.current = pathname;
 
+    // Keep the Clients panel active while drilling into a selected client's account actions.
+    if (selectedClientId && selectedAppId === "client-management") return;
+
     const routeAppId = getAppIdForPath(pathname, audience);
     if (!routeAppId || !apps.some((app) => app.id === routeAppId)) return;
     if (routeAppId === selectedAppId) return;
     setSelectedAppId(routeAppId);
-  }, [apps, pathname, selectedAppId, setSelectedAppId]);
+  }, [apps, audience, pathname, selectedAppId, selectedClientId, setSelectedAppId]);
 
   useEffect(() => {
     const node = navRef.current;
@@ -158,6 +83,9 @@ export default function GlobalNavigationV2Sidebar({
 
   const selectApp = (app: GlobalNavigationApp) => {
     dismissChatIfOpen();
+    if (app.id !== "client-management") {
+      clearSelectedClient();
+    }
     setSelectedAppId(app.id);
 
     const landingPath = app.landingPath ?? getAppLandingPath(app.id, audience);

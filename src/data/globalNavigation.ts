@@ -390,6 +390,9 @@ const HR_GROUPS_V2: GlobalNavigationGroup[] = [
   },
 ];
 
+/** Account actions shown when an Accountant V2 client is selected in Clients. */
+export const GLOBAL_NAVIGATION_V2_CLIENT_ACCOUNT_ACTIONS = ACCOUNTING_GROUPS_V2;
+
 export const GLOBAL_NAVIGATION_V2_PANELS: Record<string, GlobalNavigationGroup[]> = {
   home: HOME_GROUPS_V2,
   accounting: ACCOUNTING_GROUPS_V2,

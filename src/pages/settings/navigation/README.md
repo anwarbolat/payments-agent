@@ -37,12 +37,14 @@ Tyler Hammond with Codex — 26 Aug 2026
 - Purchase invoices reuse the existing Bills experience.
 - Bank accounts and Transactions reuse the combined bank-account workflow with route-specific headings.
 - Agents, Goals, and the top-level Connectors destination are lightweight placeholders so the V2 Home panel can be clicked through.
-- Accountant V2 Clients includes a starred section, searchable all-clients list (search is visual only), and in-panel starring. Client selection does not yet switch workspace context.
+- Accountant V2 Clients includes a starred section, searchable all-clients list (search is visual only), in-panel starring, and a client drill-down with account actions plus **Accountant tools** (Close books, Batch transactions, Chart of Accounts, Reconcile, Accountant Reports, Year end). Selecting a client opens the combined navigation; **All clients** returns to the list. Tool destinations are placeholders. Client context does not yet switch workspace data.
 - In Global Navigation V2, Employees and Time off live under HR. AI Accounting Navigation still keeps them under Payroll.
 - The supplied Miro board could not be programmatically inspected in the development environment; the implementation follows the written brief.
 
 ## Change log
 
+- 2026-09-07 — Added Accountant tools section to the selected-client view (Close books through Year end) with placeholder destinations.
+- 2026-09-07 — Selecting a client in Accountant V2 Clients drills into account actions with the client name, an All clients back link, and the standard accounting navigation groups.
 - 2026-09-07 — Added Accountant V2 Clients panel with starred empty state, all-clients list, hover star control, and decorative search icon.
 - 2026-09-07 — Accountant V2 preview clears the Home panel (no setup guide, nav items, or recent chats) and shows a blank Home page. Business owner V2 is unchanged.
 - 2026-09-07 — In Global Navigation V2 Accountant preview, the identity control shows Oak & Co. Accountants instead of Rose & Rye Bakery Ltd. Business owner V2 is unchanged.

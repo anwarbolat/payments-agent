@@ -1,0 +1,50 @@
+.accountant-home-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing500);
+  min-height: 100%;
+}
+
+.accountant-home-page__header {
+  max-width: 52ch;
+}
+
+.accountant-home-page__placeholder {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing100);
+  max-width: 40rem;
+  padding: var(--spacing500);
+  border: var(--borderWidth100) dashed var(--colorsUtilityMajor200);
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityYang100);
+}
+
+.accountant-home-page__placeholder-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing600);
+  height: var(--spacing600);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityMajor025);
+  color: var(--colorsUtilityMajor500);
+}
+
+.accountant-home-page__placeholder-title {
+  margin: 0;
+}
+
+.accountant-home-page__placeholder-description {
+  max-width: 42ch;
+}
+
+@media (max-width: 720px) {
+  .accountant-home-page {
+    gap: var(--spacing400);
+  }
+
+  .accountant-home-page__placeholder {
+    padding: var(--spacing400);
+  }
+}
