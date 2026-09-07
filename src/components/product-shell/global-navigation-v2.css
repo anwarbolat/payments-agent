@@ -305,14 +305,19 @@
 }
 
 .global-navigation-v2__chat-item:hover {
-  background: var(--product-shell-nav-hover);
-  color: var(--product-shell-sidebar-ink);
+  background: var(--product-shell-hover);
+  color: var(--product-shell-nav-ink-hover);
 }
 
 .global-navigation-v2__chat-item--active {
   background: var(--product-shell-nav-active);
-  color: var(--product-shell-sidebar-ink);
+  color: var(--product-shell-nav-ink-active);
   font-weight: var(--fontWeights500);
+}
+
+.global-navigation-v2__chat-item--active:hover {
+  background: var(--product-shell-hover);
+  color: var(--product-shell-nav-ink-hover);
 }
 
 .global-navigation-v2__chat-item:focus-visible {
@@ -339,8 +344,8 @@
   font-weight: inherit;
   line-height: var(--lineHeights500);
   white-space: nowrap;
-  -webkit-mask-image: linear-gradient(to right, #000 68%, transparent 100%);
-  mask-image: linear-gradient(to right, #000 68%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, var(--colorsUtilityYin100) 68%, transparent 100%);
+  mask-image: linear-gradient(to right, var(--colorsUtilityYin100) 68%, transparent 100%);
 }
 
 .global-navigation-v2__chats-view-all {
@@ -525,10 +530,10 @@
   white-space: nowrap;
   -webkit-mask-image: linear-gradient(
     to right,
-    #000 calc(100% - var(--spacing075)),
+    var(--colorsUtilityYin100) calc(100% - var(--spacing075)),
     transparent 100%
   );
-  mask-image: linear-gradient(to right, #000 calc(100% - var(--spacing075)), transparent 100%);
+  mask-image: linear-gradient(to right, var(--colorsUtilityYin100) calc(100% - var(--spacing075)), transparent 100%);
 }
 
 .global-navigation-v2__client-context-back {
@@ -656,22 +661,22 @@
   white-space: nowrap;
   -webkit-mask-image: linear-gradient(
     to right,
-    #000 calc(100% - var(--spacing075)),
+    var(--colorsUtilityYin100) calc(100% - var(--spacing075)),
     transparent 100%
   );
-  mask-image: linear-gradient(to right, #000 calc(100% - var(--spacing075)), transparent 100%);
+  mask-image: linear-gradient(to right, var(--colorsUtilityYin100) calc(100% - var(--spacing075)), transparent 100%);
 }
 
 .global-navigation-v2__client-row:hover .global-navigation-v2__client-name,
 .global-navigation-v2__client-row:has(.global-navigation-v2__client-star--starred) .global-navigation-v2__client-name {
   -webkit-mask-image: linear-gradient(
     to right,
-    #000 calc(100% - var(--spacing150)),
+    var(--colorsUtilityYin100) calc(100% - var(--spacing150)),
     transparent calc(100% - var(--spacing025))
   );
   mask-image: linear-gradient(
     to right,
-    #000 calc(100% - var(--spacing150)),
+    var(--colorsUtilityYin100) calc(100% - var(--spacing150)),
     transparent calc(100% - var(--spacing025))
   );
 }

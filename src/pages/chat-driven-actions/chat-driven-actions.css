@@ -15,15 +15,15 @@
 .chat-driven-actions__analogy {
   padding: var(--global-space-comp-l, 16px) var(--global-space-layout-xs, 24px);
   border-left: 4px solid var(--colorsActionMajor500);
-  background: var(--colorsUtilityMajor010, #f9f9f9);
+  background: var(--colorsUtilityMajor010);
   border-radius: 0 var(--global-radius-container-s, 8px) var(--global-radius-container-s, 8px) 0;
 }
 
 .chat-driven-actions__quote {
   padding: var(--global-space-layout-xs, 24px);
-  background: var(--colorsUtilityMajor010, #f9f9f9);
+  background: var(--colorsUtilityMajor010);
   border-radius: var(--global-radius-container-m, 12px);
-  border: 1px solid var(--colorsUtilityMajor100, #e8e8e8);
+  border: 1px solid var(--colorsUtilityMajor100);
 }
 
 .chat-driven-actions__quote-line {
@@ -66,7 +66,7 @@
 }
 
 .chat-driven-actions__flow-step:not(:last-child) {
-  border-bottom: 1px solid var(--colorsUtilityMajor100, #e8e8e8);
+  border-bottom: 1px solid var(--colorsUtilityMajor100);
 }
 
 .chat-driven-actions__flow-marker {
@@ -78,7 +78,7 @@
   justify-content: center;
   border-radius: 50%;
   background: var(--colorsActionMajor500);
-  color: #fff;
+  color: var(--colorsUtilityYang100);
   font: var(--global-font-static-comp-medium-s);
 }
 
@@ -92,9 +92,9 @@
 
 .chat-driven-actions__cta {
   padding: var(--global-space-layout-xs, 24px);
-  border: 1px solid var(--colorsUtilityMajor100, #e8e8e8);
+  border: 1px solid var(--colorsUtilityMajor100);
   border-radius: var(--global-radius-container-m, 12px);
-  background: #fff;
+  background: var(--colorsUtilityYang100);
 }
 
 .chat-driven-actions__table-wrap {

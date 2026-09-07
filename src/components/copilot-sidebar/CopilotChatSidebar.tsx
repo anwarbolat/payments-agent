@@ -198,26 +198,8 @@ export function CopilotChatSidebar({
       headerVariant="dark"
       headerPadding={{ py: 2, px: 3 }}
     >
-      <div
-        style={{
-          position: "relative",
-          flex: 1,
-          minHeight: 0,
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: chat.isFullScreen ? "#FFFFFF" : "#F4F5F6",
-          }}
-        />
+      <div className="sage-copilot-chat-shell">
+        <div className="sage-copilot-chat-backdrop" />
         <div
           data-copilot-chat-row
           style={{

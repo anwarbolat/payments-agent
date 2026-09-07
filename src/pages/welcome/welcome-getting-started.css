@@ -1,8 +1,8 @@
 /* The shell hands the route a fixed-height frame, so the page is the scroll container. */
 .welcome-getting-started-page {
-  --welcome-plan-canvas: var(--colorsUtilityMajor010, #fafbfb);
-  --welcome-plan-ai-green: #13a038;
-  --welcome-plan-ai-teal: #00b4aa;
+  --welcome-plan-canvas: var(--product-shell-page-canvas, var(--colorsUtilityMajor010));
+  --welcome-plan-ai-green: var(--sage-ai-stop-1);
+  --welcome-plan-ai-teal: var(--sage-ai-stop-2);
 
   display: block;
   width: 100%;
@@ -33,7 +33,7 @@
   flex-direction: column;
   gap: var(--global-space-layout-m, var(--spacing500));
   margin-inline: auto;
-  padding: var(--spacing800) var(--spacing500) var(--spacing800);
+  padding: var(--spacing800) var(--product-shell-canvas-padding-inline) var(--spacing800);
 }
 
 .welcome-plan > * {
@@ -138,7 +138,7 @@
   flex-shrink: 0;
   border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   border-radius: var(--global-radius-container-m, var(--borderRadius200));
-  background: #fafbfa;
+  background: var(--colorsUtilityMajor010);
 }
 
 .welcome-plan__featured-step-illustration img {
@@ -266,7 +266,7 @@
   justify-content: center;
   overflow: hidden;
   border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
-  background: var(--welcome-plan-canvas, #fafafa);
+  background: var(--welcome-plan-canvas, var(--colorsUtilityMajor010));
 }
 
 .welcome-plan-card__illustration img {
@@ -349,7 +349,7 @@
 @media (max-width: 720px) {
   .welcome-plan {
     gap: var(--global-space-layout-s, var(--spacing400));
-    padding: var(--spacing500) var(--spacing300) var(--spacing500);
+    padding: var(--spacing500) var(--product-shell-canvas-padding-inline) var(--spacing500);
   }
 
   .welcome-plan__header h1[data-component="typography"],

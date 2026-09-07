@@ -10,7 +10,7 @@
 .welcome-page--wizard {
   flex: 1;
   width: 100%;
-  padding: var(--spacing500) var(--spacing300);
+  padding: var(--spacing500) var(--product-shell-canvas-padding-inline);
 }
 
 .welcome-page--wizard .onboarding-shell__panel {
@@ -291,9 +291,9 @@
 }
 
 .welcome-page__canvas {
-  --welcome-ai-green: #13a038;
-  --welcome-ai-teal: #00b4aa;
-  --welcome-ai-violet: #6c41f2;
+  --welcome-ai-green: var(--sage-ai-stop-1);
+  --welcome-ai-teal: var(--sage-ai-stop-2);
+  --welcome-ai-violet: var(--sage-ai-stop-3);
 
   position: relative;
   display: flex;

@@ -1,0 +1,15 @@
+/*
+ * Copilot AI accent — aliases Fusion mode tokens injected by Carbon TokensWrapper.
+ * Resolves theme-aware green → teal → violet in light and dark mode.
+ */
+[data-component="tokens-wrapper"] {
+  --sage-ai-stop-1: var(--mode-color-ai-stop-1);
+  --sage-ai-stop-2: var(--mode-color-ai-stop-2);
+  --sage-ai-stop-3: var(--mode-color-ai-stop-3);
+  --sage-ai-gradient-vertical: linear-gradient(
+    180deg,
+    var(--sage-ai-stop-1) 0%,
+    var(--sage-ai-stop-2) 50%,
+    var(--sage-ai-stop-3) 100%
+  );
+}

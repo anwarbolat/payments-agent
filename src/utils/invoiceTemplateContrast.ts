@@ -1,8 +1,9 @@
 import type { InvoiceTemplateLayoutId } from "../data/invoiceTemplateThemes";
+import { SAGE_TOKEN_HEX } from "./sageTokenHex";
 
-const WHITE = "#FFFFFF";
-const NEAR_BLACK = "#1A1A1A";
-const LOGO_CREAM = "#F7F4ED";
+const WHITE = SAGE_TOKEN_HEX.white;
+const NEAR_BLACK = SAGE_TOKEN_HEX.nearBlack;
+const LOGO_CREAM = SAGE_TOKEN_HEX.logoCream;
 /** WCAG AA normal text */
 const AA_CONTRAST = 4.5;
 
@@ -123,7 +124,7 @@ export function resolveInvoiceAccessiblePalette(
   accentHex: string,
   layout: InvoiceTemplateLayoutId,
 ): InvoiceAccessiblePalette {
-  const accent = normaliseHex(accentHex) ?? "#DB7380";
+  const accent = normaliseHex(accentHex) ?? SAGE_TOKEN_HEX.semanticNegative350;
   const accentIsLight = relativeLuminance(accent) > 0.45;
 
   if (layout === "bold") {

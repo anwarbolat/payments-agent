@@ -16,8 +16,8 @@ import "../spend/bank-accounts.css";
 import "./bank-settings.css";
 import "./settings-page.css";
 
-const ACCOUNT_ACTION_TOOLTIP_BG = "var(--colorsUtilityYin100, #000000)";
-const ACCOUNT_ACTION_TOOLTIP_COLOR = "var(--colorsComponentsLeftnavWinterStandardContent, #ffffff)";
+const ACCOUNT_ACTION_TOOLTIP_BG = "var(--colorsUtilityYin100)";
+const ACCOUNT_ACTION_TOOLTIP_COLOR = "var(--colorsComponentsLeftnavWinterStandardContent)";
 
 type AccountIconActionProps = {
   label: string;

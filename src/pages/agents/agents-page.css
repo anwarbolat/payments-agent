@@ -1,14 +1,14 @@
 .agents-page {
   --agent-hub-feed-v4-layout-max: 1440px;
-  --agent-hub-feed-v4-canvas: var(--colorsUtilityMajor010, #fafbfb);
-  --agents-hero-green: var(--colorsActionMajor500, #007e45);
+  --agent-hub-feed-v4-canvas: var(--product-shell-page-canvas, var(--colorsUtilityMajor010));
+  --agents-hero-green: var(--colorsActionMajor500);
   --agents-hero-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --agents-surface-radius: var(--global-radius-container-xl, var(--borderRadius200));
   --agents-card-radius: var(--borderRadius200);
   --agents-control-radius: var(--borderRadius400);
   --agents-inset-radius: var(--borderRadius200);
-  --agents-hero-ai-green: #13a038;
-  --agents-hero-ai-teal: #00b4aa;
+  --agents-hero-ai-green: var(--sage-ai-stop-1);
+  --agents-hero-ai-teal: var(--sage-ai-stop-2);
   --agents-hero-preview-max: 32rem;
 
   display: flex;
@@ -20,7 +20,7 @@
   min-height: 0;
   flex: 1;
   margin-inline: auto;
-  padding: var(--spacing500) var(--spacing300) var(--spacing600);
+  padding: var(--spacing500) var(--product-shell-canvas-padding-inline) var(--spacing600);
   overflow-x: clip;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -46,7 +46,7 @@
 }
 
 .product-shell__panel:has(.agents-page) {
-  background: var(--agent-hub-feed-v4-canvas, var(--colorsUtilityMajor010, #fafbfb));
+  background: var(--agent-hub-feed-v4-canvas, var(--colorsUtilityMajor010));
 }
 
 .agents-page__header {
@@ -328,7 +328,7 @@
   padding: calc(var(--spacing800) + var(--spacing200)) var(--spacing400);
   border: var(--borderWidth100) dashed var(--colorsUtilityMajor200);
   border-radius: var(--agents-surface-radius);
-  background: var(--colorsUtilityYang100);
+  background: transparent;
   text-align: center;
 }
 

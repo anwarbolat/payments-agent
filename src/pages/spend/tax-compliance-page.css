@@ -18,14 +18,8 @@
   min-width: 0;
   margin-inline: auto;
   padding-block: var(--spacing500);
-  padding-inline: var(--spacing500);
+  padding-inline: var(--product-shell-canvas-padding-inline);
   box-sizing: border-box;
-}
-
-@media (max-width: 1100px) {
-  .tax-compliance-v3__wrapper {
-    padding-inline: var(--spacing300);
-  }
 }
 
 .tax-compliance-v3__header {

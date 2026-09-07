@@ -741,7 +741,7 @@
  * viewport and pinned to its top — matches the page behind pixel-for-pixel.
  */
 .agent-hub-composer--stuck {
-  background-color: var(--ask-sage-ai-wash-base, var(--colorsUtilityYang100, #ffffff));
+  background-color: var(--ask-sage-ai-wash-base, var(--colorsUtilityYang100));
   background-image: var(--ask-sage-ai-wash-layers, none);
   background-size: 100% 100dvh;
   background-position: 0 0;
@@ -1173,7 +1173,7 @@ h2.agent-hub-activity-panel__heading[data-component="typography"] {
   width: max-content;
   padding: 0 !important;
   box-shadow:
-    0 var(--spacing050) var(--spacing200) 0 rgb(0 0 0 / 8%),
+    0 var(--spacing050) var(--spacing200) 0 color-mix(in srgb, var(--colorsUtilityYin100) 8%, transparent),
     0 0 0 var(--borderWidth100) var(--colorsUtilityMajor050);
 }
 
@@ -1303,7 +1303,7 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
   width: var(--agent-hub-feed-layout-width);
   max-width: var(--agent-hub-feed-layout-width);
   margin-inline: 0;
-  background: var(--agent-hub-feed-v2-canvas, var(--colorsUtilityMajor010, #f9f9f9));
+  background: var(--agent-hub-feed-v2-canvas, var(--colorsUtilityMajor010));
   color: var(--product-shell-ink, var(--colorsUtilityYin090));
 }
 

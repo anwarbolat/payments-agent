@@ -58,15 +58,15 @@
 }
 
 .barclays-connect-mock__traffic span:nth-child(1) {
-  background: #ff5f57;
+  background: var(--colorsSemanticNegative500);
 }
 
 .barclays-connect-mock__traffic span:nth-child(2) {
-  background: #febc2e;
+  background: var(--colorsSemanticCaution500);
 }
 
 .barclays-connect-mock__traffic span:nth-child(3) {
-  background: #28c840;
+  background: var(--colorsSemanticPositive500);
 }
 
 .barclays-connect-mock__chrome-title {

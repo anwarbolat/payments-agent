@@ -3,7 +3,7 @@
 .bank-accounts-page {
   --product-tabs-background: var(--colorsUtilityMajor010);
   --bank-page-padding-top: var(--spacing500);
-  --bank-page-padding-inline: var(--spacing300);
+  --bank-page-padding-inline: var(--product-shell-canvas-padding-inline);
   --bank-page-padding-bottom: var(--spacing600);
 
   flex: 1 1 0;
@@ -494,9 +494,9 @@ button.bank-accounts-page__institution-logo {
 }
 
 .bank-copilot-summary {
-  --bank-copilot-ai-green: #13a038;
-  --bank-copilot-ai-teal: #00b4aa;
-  --bank-copilot-ai-violet: #6c41f2;
+  --bank-copilot-ai-green: var(--sage-ai-stop-1);
+  --bank-copilot-ai-teal: var(--sage-ai-stop-2);
+  --bank-copilot-ai-violet: var(--sage-ai-stop-3);
 
   display: grid;
   isolation: isolate;
@@ -3412,9 +3412,9 @@ html:has(.bank-match-workspace) body {
   color: var(--colorsUtilityYin090);
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, #13a038 12%, transparent) 0%,
-    color-mix(in srgb, #00b4aa 12%, transparent) 50%,
-    color-mix(in srgb, #6c41f2 12%, transparent) 100%
+    color-mix(in srgb, var(--sage-ai-stop-1) 12%, transparent) 0%,
+    color-mix(in srgb, var(--sage-ai-stop-2) 12%, transparent) 50%,
+    color-mix(in srgb, var(--sage-ai-stop-3) 12%, transparent) 100%
   );
 }
 

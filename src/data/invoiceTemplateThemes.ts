@@ -1,19 +1,20 @@
 // MOCK DATA — replace with onboarding invoice-template theme API responses.
+import { SAGE_TOKEN_HEX } from "../utils/sageTokenHex";
 
 export const INVOICE_TEMPLATE_THEME_OPTIONS = [
-  { id: "sage", label: "Sage green", displayValue: "#007E45" },
-  { id: "neutral", label: "Neutral grey", displayValue: "#668494" },
-  { id: "ink", label: "Ink", displayValue: "#00324C" },
-  { id: "lavender", label: "Lavender", displayValue: "#B3C2C9" },
-  { id: "blue", label: "Blue", displayValue: "#0060A7" },
-  { id: "light-green", label: "Light green", displayValue: "#33A14D" },
-  { id: "gold", label: "Gold", displayValue: "#EF6700" },
-  { id: "forest", label: "Forest green", displayValue: "#006819" },
-  { id: "brown", label: "Brown", displayValue: "#A74800" },
-  { id: "orange", label: "Orange", displayValue: "#F28533" },
-  { id: "red", label: "Red", displayValue: "#CB374A" },
-  { id: "plum", label: "Plum", displayValue: "#A22C3B" },
-  { id: "rose", label: "Rose", displayValue: "#DB7380" },
+  { id: "sage", label: "Sage green", displayValue: SAGE_TOKEN_HEX.actionMajor500 },
+  { id: "neutral", label: "Neutral grey", displayValue: SAGE_TOKEN_HEX.utilityMajor300 },
+  { id: "ink", label: "Ink", displayValue: SAGE_TOKEN_HEX.utilityMajor500 },
+  { id: "lavender", label: "Lavender", displayValue: SAGE_TOKEN_HEX.utilityMajor150 },
+  { id: "blue", label: "Blue", displayValue: SAGE_TOKEN_HEX.semanticInfo500 },
+  { id: "light-green", label: "Light green", displayValue: SAGE_TOKEN_HEX.semanticPositive400 },
+  { id: "gold", label: "Gold", displayValue: SAGE_TOKEN_HEX.semanticCaution500 },
+  { id: "forest", label: "Forest green", displayValue: SAGE_TOKEN_HEX.semanticPositive600 },
+  { id: "brown", label: "Brown", displayValue: SAGE_TOKEN_HEX.semanticCaution650 },
+  { id: "orange", label: "Orange", displayValue: SAGE_TOKEN_HEX.semanticCaution400 },
+  { id: "red", label: "Red", displayValue: SAGE_TOKEN_HEX.semanticNegative500 },
+  { id: "plum", label: "Plum", displayValue: SAGE_TOKEN_HEX.semanticNegative600 },
+  { id: "rose", label: "Rose", displayValue: SAGE_TOKEN_HEX.semanticNegative350 },
 ] as const;
 
 export type InvoiceTemplateThemeId =
@@ -24,7 +25,7 @@ export const DEFAULT_INVOICE_TEMPLATE_THEME: InvoiceTemplateThemeId = "rose";
 
 export const DEFAULT_INVOICE_TEMPLATE_ACCENT_HEX: string =
   INVOICE_TEMPLATE_THEME_OPTIONS.find((option) => option.id === "rose")
-    ?.displayValue ?? "#DB7380";
+    ?.displayValue ?? SAGE_TOKEN_HEX.semanticNegative350;
 
 /**
  * Suggested layout variants shown as Theme 1 / 2 / 3 tabs in chat.

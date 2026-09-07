@@ -21,14 +21,27 @@ type GridNode = {
   column: number;
 };
 
-const COPILOT_COLOURS = [
-  [19, 160, 56],
-  [0, 180, 170],
-  [108, 65, 242],
-] as const;
+type RgbTriplet = readonly [number, number, number];
 
-const colourForNode = (node: GridNode) =>
-  COPILOT_COLOURS[(node.row * 2 + node.column) % COPILOT_COLOURS.length];
+function hexChannelToRgb(hex: string): RgbTriplet | null {
+  const normalized = hex.trim().replace("#", "").slice(0, 6);
+  if (normalized.length !== 6) return null;
+
+  return [
+    Number.parseInt(normalized.slice(0, 2), 16),
+    Number.parseInt(normalized.slice(2, 4), 16),
+    Number.parseInt(normalized.slice(4, 6), 16),
+  ];
+}
+
+function readAiGradientRgb(root: HTMLElement): RgbTriplet[] {
+  const style = getComputedStyle(root);
+  const stops = [1, 2, 3]
+    .map((index) => hexChannelToRgb(style.getPropertyValue(`--mode-color-ai-stop-${index}`)))
+    .filter((value): value is RgbTriplet => value !== null);
+
+  return stops.length === 3 ? stops : [[19, 160, 56], [0, 180, 170], [108, 65, 242]];
+}
 
 export default function ConstellationGrid({
   className = "",
@@ -44,6 +57,10 @@ export default function ConstellationGrid({
 
     const context = canvas.getContext("2d", { alpha: true });
     if (!context) return;
+
+    const copilotColours = readAiGradientRgb(root);
+    const colourForNode = (node: GridNode) =>
+      copilotColours[(node.row * 2 + node.column) % copilotColours.length];
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mouse = {

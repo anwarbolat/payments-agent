@@ -5,7 +5,7 @@
 /* Override Carbon Sidebar background and padding for Sage Copilot */
 .sage-copilot-sidebar {
   --sage-copilot-sidebar-corner-radius: var(--global-radius-container-xl, 24px);
-  background: #F4F5F6 !important;
+  background: var(--container-standard-bg-alt, var(--colorsUtilityMajor025)) !important;
   border-top-left-radius: var(--sage-copilot-sidebar-corner-radius) !important;
   border-bottom-left-radius: var(--sage-copilot-sidebar-corner-radius) !important;
   border-top-right-radius: 0 !important;
@@ -121,14 +121,14 @@
 .sage-copilot-sidebar .sage-copilot-sidebar__header-menu-button,
 .sage-copilot-sidebar .sage-copilot-sidebar__header-menu-button:hover,
 .sage-copilot-sidebar .sage-copilot-sidebar__header-menu-button:focus {
-  color: #ffffff !important;
+  color: var(--colorsUtilityYang100) !important;
 }
 .sage-copilot-sidebar .sage-copilot-sidebar__header-menu-button svg,
 .sage-copilot-sidebar .sage-copilot-sidebar__header-menu-button span,
 .sage-copilot-sidebar .sage-copilot-sidebar__header-menu-button:hover svg,
 .sage-copilot-sidebar .sage-copilot-sidebar__header-menu-button:hover span {
-  color: #ffffff !important;
-  fill: #ffffff !important;
+  color: var(--colorsUtilityYang100) !important;
+  fill: var(--colorsUtilityYang100) !important;
 }
 
 /* Ensure Sidebar is visible and above NavigationBar */
@@ -149,11 +149,8 @@
 
 /* Canvas panel entrance animation */
 .sage-copilot-canvas {
-  --sage-copilot-canvas-ink: var(
-    --container-standard-txt-default,
-    rgba(0, 0, 0, 0.95)
-  );
-  --sage-copilot-canvas-muted: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
+  --sage-copilot-canvas-ink: var(--container-standard-txt-default, var(--colorsUtilityYin090));
+  --sage-copilot-canvas-muted: var(--colorsUtilityYin055);
   animation: sage-copilot-canvas-enter 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
   color: var(--sage-copilot-canvas-ink);
 }
@@ -407,7 +404,7 @@
 .sage-copilot-message--user {
   padding: var(--global-space-comp-l, 16px);
   max-width: 85%;
-  background: var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.04));
+  background: var(--colorsUtilityMajor025);
   border: none;
   border-radius: var(--global-radius-action-l, 16px);
   overflow-wrap: break-word;
@@ -423,7 +420,7 @@
   padding-bottom: var(--global-space-comp-xs, 4px);
   padding-inline: 0;
   width: 100%;
-  background: var(--colorsUtilityYang100, #ffffff);
+  background: var(--colorsUtilityYang100);
   border: none;
   border-radius: var(--global-radius-action-l, 16px);
   overflow-wrap: break-word;
@@ -784,36 +781,36 @@
 .sage-copilot-canvas__eyebrow,
 .sage-copilot-invoice-document__eyebrow {
   font: var(--global-font-static-comp-regular-s);
-  color: var(--container-standard-txt-alt, rgba(0, 0, 0, 0.65));
+  color: var(--container-standard-txt-alt, var(--colorsUtilityYin065));
 }
 
 .sage-copilot-invoice-document__eyebrow[data-component="typography"] {
   font: var(--global-font-static-comp-regular-s) !important;
-  color: var(--container-standard-txt-alt, rgba(0, 0, 0, 0.65)) !important;
+  color: var(--container-standard-txt-alt, var(--colorsUtilityYin065)) !important;
 }
 
 .sage-copilot-email-draft {
-  border: 1px solid var(--colorsUtilityMajor100, #e0e0e0);
+  border: 1px solid var(--colorsUtilityMajor100);
   border-radius: var(--borderRadius100, 8px);
-  background: var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.04));
-  color: var(--colorsUtilityYin090, rgba(0, 0, 0, 0.9));
+  background: var(--colorsUtilityMajor025);
+  color: var(--colorsUtilityYin090);
   overflow: hidden;
 }
 
 .sage-copilot-email-draft__meta {
   padding: var(--global-space-comp-s, 8px) var(--global-space-comp-l, 16px);
-  border-bottom: 1px solid var(--colorsUtilityMajor100, #e0e0e0);
-  background: var(--colorsUtilityYang100, #ffffff);
+  border-bottom: 1px solid var(--colorsUtilityMajor100);
+  background: var(--colorsUtilityYang100);
 }
 
 .sage-copilot-email-draft__meta-line {
-  color: var(--colorsUtilityYin090, rgba(0, 0, 0, 0.9));
+  color: var(--colorsUtilityYin090);
 }
 
 .sage-copilot-email-draft__meta-label {
   display: inline-block;
   min-width: 3.75rem;
-  color: var(--colorsUtilityYin065, rgba(0, 0, 0, 0.65));
+  color: var(--colorsUtilityYin065);
 }
 
 .sage-copilot-email-draft__subject {
@@ -821,14 +818,14 @@
   align-items: center;
   gap: var(--global-space-comp-s, 8px);
   padding: var(--global-space-comp-s, 8px) var(--global-space-comp-l, 16px);
-  border-bottom: 1px solid var(--colorsUtilityMajor100, #e0e0e0);
-  background: var(--colorsUtilityYang100, #ffffff);
+  border-bottom: 1px solid var(--colorsUtilityMajor100);
+  background: var(--colorsUtilityYang100);
 }
 
 .sage-copilot-email-draft__field-label {
   flex-shrink: 0;
   min-width: 3.75rem;
-  color: var(--colorsUtilityYin065, rgba(0, 0, 0, 0.65));
+  color: var(--colorsUtilityYin065);
   font-size: var(--fontSizes100, 14px);
   line-height: var(--lineHeights100, 1.5);
 }
@@ -840,7 +837,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--colorsUtilityYin090, rgba(0, 0, 0, 0.9));
+  color: var(--colorsUtilityYin090);
   font: inherit;
   font-size: var(--fontSizes100, 14px);
   line-height: var(--lineHeights100, 1.5);
@@ -857,12 +854,12 @@
 }
 
 .sage-copilot-email-draft__readonly-value {
-  color: var(--colorsUtilityYin090, rgba(0, 0, 0, 0.9));
+  color: var(--colorsUtilityYin090);
 }
 
 .sage-copilot-email-draft__body {
   padding: var(--global-space-comp-m, 12px) var(--global-space-comp-l, 16px);
-  background: var(--colorsUtilityYang100, #ffffff);
+  background: var(--colorsUtilityYang100);
 }
 
 .sage-copilot-email-draft__body-input {
@@ -873,7 +870,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--colorsUtilityYin090, rgba(0, 0, 0, 0.9));
+  color: var(--colorsUtilityYin090);
   font: inherit;
   font-size: var(--fontSizes100, 14px);
   line-height: var(--lineHeights200, 1.6);
@@ -891,7 +888,7 @@
 }
 
 .sage-copilot-email-draft__readonly-body {
-  color: var(--colorsUtilityYin090, rgba(0, 0, 0, 0.9));
+  color: var(--colorsUtilityYin090);
   white-space: pre-wrap;
   line-height: var(--lineHeights200, 1.6);
 }
@@ -899,8 +896,8 @@
 .sage-copilot-email-draft__footer {
   gap: var(--global-space-comp-m, 12px);
   padding: var(--global-space-comp-m, 12px) var(--global-space-comp-l, 16px);
-  border-top: 1px solid var(--colorsUtilityMajor100, #e0e0e0);
-  background: var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.04));
+  border-top: 1px solid var(--colorsUtilityMajor100);
+  background: var(--colorsUtilityMajor025);
 }
 
 .sage-copilot-email-draft__attachments {
@@ -964,7 +961,7 @@
 .sage-copilot-vat-canvas__intro,
 .sage-copilot-vat-canvas__intro[data-component="typography"] {
   margin: 0 !important;
-  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55)) !important;
+  color: var(--colorsUtilityYin055) !important;
   font: var(--global-font-static-comp-regular-m) !important;
 }
 
@@ -1021,7 +1018,7 @@
   flex-shrink: 0;
   gap: var(--global-space-comp-l, 16px);
   font: var(--global-font-static-comp-regular-m);
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090));
 }
 
 .sage-copilot-data-canvas__chart-legend-item {
@@ -1049,18 +1046,47 @@
   background: var(--colorsUtilityYang100);
   box-shadow: var(--global-depth-lvl1);
   font: var(--global-font-static-comp-regular-m);
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090));
 }
 
 .sage-copilot-data-canvas__chart-tooltip div + div {
   margin-top: var(--global-space-comp-xs, 4px);
 }
 
+/* Chat backdrop — gutter uses alt surface; fullscreen uses default (white) */
+.sage-copilot-chat-shell {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.sage-copilot-chat-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: var(--container-standard-bg-alt, var(--colorsUtilityMajor025));
+}
+
+.sage-copilot-sidebar--fullscreen .sage-copilot-chat-backdrop {
+  background-color: var(--container-standard-bg-default, var(--colorsUtilityYang100));
+}
+
+/* Insights sidebar body — same gutter as chat */
+.insight-sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 100%;
+  background: var(--container-standard-bg-alt, var(--colorsUtilityMajor025));
+}
+
 /* Insight cards in Copilot sidebar */
 .insight-card {
   position: relative;
-  background: #FFFFFF;
-  border: 1px solid #E8E8E8;
+  background: var(--container-standard-bg-default, var(--colorsUtilityYang100));
+  border: 1px solid var(--colorsUtilityMajor050);
   border-radius: 16px;
   overflow: hidden;
 }
@@ -1071,7 +1097,7 @@
   left: 0;
   bottom: 0;
   width: 6px;
-  background: linear-gradient(180deg, #13A038 0%, #00B4AA 50%, #6C41F2 100%);
+  background: var(--sage-ai-gradient-vertical);
   border-radius: 16px 0 0 16px;
 }
 
@@ -1101,18 +1127,20 @@
 }
 
 .insight-card__feedback-btn:hover {
-  background-color: rgba(0, 126, 69, 0.08);
+  background-color: color-mix(in srgb, var(--colorsActionMajor500) 8%, transparent);
 }
 
 .insight-card__feedback-btn--active {
-  background-color: rgba(0, 126, 69, 0.12);
+  background-color: color-mix(in srgb, var(--colorsActionMajor500) 12%, transparent);
 }
 
 /* Insight sidebar sticky footer */
 .insight-sidebar__footer {
   padding: 16px;
-  background: #F2F5F6;
-  box-shadow: 0px -1px 2px rgba(0, 0, 0, 0.1), 2px -2px 10px rgba(0, 0, 0, 0.2);
+  background: var(--colorsUtilityMajor025);
+  box-shadow:
+    0 var(--spacing025) var(--spacing050) color-mix(in srgb, var(--colorsUtilityYin100) 10%, transparent),
+    var(--spacing050) calc(var(--spacing050) * -1) var(--spacing250) color-mix(in srgb, var(--colorsUtilityYin100) 20%, transparent);
   flex-shrink: 0;
 }
 
@@ -1121,13 +1149,13 @@
    @sage/design-tokens-fusion/css/components/button.css (--button-typical-subtle-label-default). */
 :root {
   --button-typical-subtle-bg-default: transparent;
-  --button-typical-subtle-bg-hover: var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.05));
-  --button-typical-subtle-bg-active: var(--colorsUtilityMajor050, rgba(0, 0, 0, 0.1));
+  --button-typical-subtle-bg-hover: var(--colorsUtilityMajor025);
+  --button-typical-subtle-bg-active: var(--colorsUtilityMajor050);
   --button-typical-subtle-bg-disabled: transparent;
-  --button-typical-subtle-label-default: var(--colorsUtilityYin090, #000000e6);
-  --button-typical-subtle-label-hover: var(--colorsUtilityYin100, #000000ff);
-  --button-typical-subtle-label-active: var(--colorsUtilityYin100, #000000ff);
-  --button-typical-subtle-label-disabled: var(--colorsUtilityMajor300, rgba(0, 0, 0, 0.3));
+  --button-typical-subtle-label-default: var(--colorsUtilityYin090);
+  --button-typical-subtle-label-hover: var(--colorsUtilityYin100);
+  --button-typical-subtle-label-active: var(--colorsUtilityYin100);
+  --button-typical-subtle-label-disabled: var(--colorsUtilityMajor300);
 }
 
 /* Disclaimer under chat input */
@@ -1183,7 +1211,7 @@
 
 /* Subtle top edge when message list is scrolled (matches previous prototype spec) */
 .sage-copilot-chat-footer--scrolled {
-  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 calc(var(--spacing050) * -1) var(--spacing300) color-mix(in srgb, var(--colorsUtilityYin100) 6%, transparent);
 }
 
 /*
@@ -1218,8 +1246,8 @@
   max-width: none;
   /* Softer than global-depth-lvl1 — sits above chat without feeling heavy */
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 4px 12px rgba(0, 0, 0, 0.06);
+    0 var(--spacing025) var(--spacing050) color-mix(in srgb, var(--colorsUtilityYin100) 4%, transparent),
+    0 var(--spacing050) var(--spacing300) color-mix(in srgb, var(--colorsUtilityYin100) 6%, transparent);
 }
 
 /*
@@ -1242,7 +1270,7 @@
 
 /* Unified lift when the drawer is present — one card rising above the input */
 .sage-copilot-chat-composer-stack--has-drawer {
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.06));
+  filter: drop-shadow(0 var(--spacing050) var(--spacing200) color-mix(in srgb, var(--colorsUtilityYin100) 6%, transparent));
 }
 
 /* Composer drawer — tray tucked behind the input, rounded top matches composer radius */
@@ -1263,8 +1291,8 @@
   margin-bottom: calc(-1 * var(--composer-drawer-overlap));
   background-color: var(--colorsUtilityYang100);
   background-image: linear-gradient(
-    var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.04)),
-    var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.04))
+    var(--colorsUtilityMajor025),
+    var(--colorsUtilityMajor025)
   );
   border: none;
   border-bottom: none;
@@ -1320,7 +1348,7 @@
 
 /* Standalone Carbon Badge sits on the muted drawer — soften the white ring */
 .sage-copilot-composer-drawer__badge [data-component="badge"] {
-  border-color: var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.04));
+  border-color: var(--colorsUtilityMajor025);
 }
 
 .sage-copilot-composer-drawer__label {
@@ -1342,7 +1370,7 @@
   width: 28px;
   height: 3px;
   border-radius: 999px;
-  background-color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
+  background-color: var(--colorsUtilityYin055);
   opacity: 1;
   transition:
     background-color 160ms ease-out,
@@ -1442,7 +1470,7 @@
   box-sizing: border-box;
   isolation: isolate;
   background: var(--colorsUtilityYang100);
-  border: 1px solid var(--colorsUtilityMajor100, #e0e0e0);
+  border: 1px solid var(--colorsUtilityMajor100);
   border-radius: var(--global-radius-action-l, 16px);
   /* Pre-allocate Carbon focus ring (--focus-shadow-default: 2px + 4px) */
   outline: transparent 3px solid;
@@ -1481,8 +1509,8 @@
 }
 
 .sage-copilot-chat-composer--disabled {
-  background: var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.04));
-  border-color: var(--colorsUtilityMajor100, #e0e0e0);
+  background: var(--colorsUtilityMajor025);
+  border-color: var(--colorsUtilityMajor100);
   color: var(--colorsUtilityYin065);
 }
 
@@ -1847,7 +1875,7 @@
 }
 
 .sage-copilot-chat-composer textarea::placeholder {
-  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
+  color: var(--colorsUtilityYin055);
 }
 
 .sage-copilot-chat-composer textarea:focus,
@@ -1919,18 +1947,18 @@
 @keyframes sage-copilot-voice-pulse {
   from {
     opacity: 1;
-    box-shadow: 0 0 0 0 var(--colorsSemanticFocus500, #ffb500);
+    box-shadow: 0 0 0 0 var(--colorsSemanticFocus500);
   }
   to {
     opacity: 0.92;
-    box-shadow: 0 0 0 7px rgba(255, 181, 0, 0.2);
+    box-shadow: 0 0 0 var(--spacing175) color-mix(in srgb, var(--colorsSemanticFocus500) 20%, transparent);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sage-copilot-chat-composer__voice--listening {
     animation: none;
-    box-shadow: 0 0 0 5px var(--colorsSemanticFocus500, #ffb500);
+    box-shadow: 0 0 0 5px var(--colorsSemanticFocus500);
     opacity: 1;
   }
 }
@@ -1942,7 +1970,7 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  background-color: var(--container-standard-bg-alt, #f4f5f6);
+  background-color: var(--container-standard-bg-alt, var(--colorsUtilityMajor025));
   overflow: hidden;
   position: relative;
 }
@@ -2015,8 +2043,8 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-invoice-canvas__mobile-back {
   padding: var(--global-space-comp-l) var(--global-space-layout-xs, 24px);
-  background-color: var(--container-standard-bg-default, #ffffff);
-  border-bottom: 1px solid var(--container-standard-border-default, #a3adb5);
+  background-color: var(--container-standard-bg-default, var(--colorsUtilityYang100));
+  border-bottom: 1px solid var(--container-standard-border-default, var(--colorsUtilityMajor100));
   width: 100%;
 }
 
@@ -2025,8 +2053,8 @@ body.sage-copilot-canvas-resizing * {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background-color: var(--container-standard-bg-default, #ffffff);
-  border: 1px solid var(--container-standard-border-default, #a3adb5);
+  background-color: var(--container-standard-bg-default, var(--colorsUtilityYang100));
+  border: 1px solid var(--container-standard-border-default, var(--colorsUtilityMajor100));
   border-radius: var(--global-radius-container-m, 8px);
   overflow: hidden;
   container-type: inline-size;
@@ -2053,7 +2081,7 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-invoice-canvas__header {
   padding: var(--global-space-layout-xs, 24px);
-  border-bottom: var(--borderWidth100) solid var(--container-standard-border-default, #a3adb5);
+  border-bottom: var(--borderWidth100) solid var(--container-standard-border-default, var(--colorsUtilityMajor100));
   flex-shrink: 0;
 }
 
@@ -2065,9 +2093,9 @@ body.sage-copilot-canvas-resizing * {
   padding-right: var(--spacing050, 4px) !important;
   border-radius: var(--borderRadius050, 4px) !important;
   border-width: var(--borderWidth100) !important;
-  background-color: var(--container-standard-bg-alt, #f4f5f6) !important;
+  background-color: var(--container-standard-bg-alt, var(--colorsUtilityMajor025)) !important;
   border-color: var(--colorsUtilityMajor100) !important;
-  color: var(--colorsUtilityYin065, rgba(0, 0, 0, 0.65)) !important;
+  color: var(--colorsUtilityYin065) !important;
 }
 
 .sage-copilot-invoice-canvas__body {
@@ -2078,7 +2106,7 @@ body.sage-copilot-canvas-resizing * {
   padding: var(--global-space-layout-xs, 24px);
   overflow: auto;
   box-sizing: border-box;
-  background: var(--container-standard-bg-alt, #f4f5f6);
+  background: var(--container-standard-bg-alt, var(--colorsUtilityMajor025));
 }
 
 .sage-copilot-invoice-document {
@@ -2088,8 +2116,8 @@ body.sage-copilot-canvas-resizing * {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  background: var(--container-standard-bg-default, #ffffff);
-  border: 1px solid var(--container-standard-border-default, #a3adb5);
+  background: var(--container-standard-bg-default, var(--colorsUtilityYang100));
+  border: 1px solid var(--container-standard-border-default, var(--colorsUtilityMajor100));
   border-radius: var(--global-radius-container-l, 16px);
   box-shadow: var(--global-depth-lvl1);
   overflow: clip;
@@ -2135,7 +2163,7 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-invoice-document__company-name {
   font: var(--global-font-static-heading-l);
   font-weight: var(--fontWeights600, 600);
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090));
   margin: 0;
 }
 
@@ -2143,7 +2171,7 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-invoice-document__company-name[data-component="typography"] {
   font: var(--global-font-static-heading-l) !important;
   font-weight: var(--fontWeights600, 600) !important;
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090)) !important;
 }
 
 .sage-copilot-invoice-document__amount-due {
@@ -2160,30 +2188,30 @@ body.sage-copilot-canvas-resizing * {
   font: var(--global-font-static-heading-l);
   font-size: var(--fontSizes500);
   font-variant-numeric: tabular-nums;
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090));
 }
 
 .sage-copilot-invoice-document__amount[data-component="typography"] {
   font: var(--global-font-static-heading-l) !important;
   font-size: var(--fontSizes500) !important;
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090)) !important;
   margin: 0 !important;
   letter-spacing: normal;
   font-variant-numeric: tabular-nums;
 }
 
 .sage-copilot-invoice-document__muted {
-  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
+  color: var(--colorsUtilityYin055);
 }
 
 .sage-copilot-invoice-document__muted[data-component="typography"] {
-  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55)) !important;
+  color: var(--colorsUtilityYin055) !important;
 }
 
 .sage-copilot-invoice-document__label {
   margin-bottom: var(--global-space-comp-s, 8px);
   font: var(--global-font-static-comp-regular-s);
-  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
+  color: var(--colorsUtilityYin055);
 }
 
 .sage-copilot-invoice-document__amount-due .sage-copilot-invoice-document__label {
@@ -2192,7 +2220,7 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-invoice-document__label[data-component="typography"] {
   font: var(--global-font-static-comp-regular-s) !important;
-  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55)) !important;
+  color: var(--colorsUtilityYin055) !important;
 }
 
 .sage-copilot-invoice-document__info {
@@ -2238,13 +2266,13 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-invoice-document__info-pair dt {
   margin: 0;
   font: var(--global-font-static-comp-regular-s);
-  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
+  color: var(--colorsUtilityYin055);
 }
 
 .sage-copilot-invoice-document__info-pair dd {
   margin: 0;
   font: var(--global-font-static-comp-medium-s);
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090));
 }
 
 .sage-copilot-invoice-document__party-content {
@@ -2257,7 +2285,7 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-invoice-document__party-name {
   font: var(--global-font-static-section-heading-s);
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090));
   margin-bottom: var(--global-space-comp-xs, 4px);
 }
 
@@ -2471,7 +2499,7 @@ body.sage-copilot-canvas-resizing * {
   grid-column: 1;
   padding-right: var(--global-space-comp-l, 16px);
   font: var(--global-font-static-comp-regular-m);
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090));
   text-align: left;
 }
 
@@ -2483,7 +2511,7 @@ body.sage-copilot-canvas-resizing * {
   padding-inline: var(--global-space-comp-l, 16px);
   font: var(--global-font-static-comp-medium-m);
   font-variant-numeric: tabular-nums;
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090));
   text-align: right;
 }
 
@@ -2507,24 +2535,24 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-invoice-document__total-row {
   padding-top: var(--global-space-comp-m, 12px);
-  border-top: 1px solid var(--colorsUtilityMajor100, #e0e0e0);
+  border-top: 1px solid var(--colorsUtilityMajor100);
 }
 
 .sage-copilot-invoice-document__total-row dt,
 .sage-copilot-invoice-document__total-row dd {
   font: var(--global-font-static-section-heading-s);
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090));
 }
 
 /* Invoice canvas skeleton — softer Carbon Preview placeholders */
 .sage-copilot-invoice-canvas:has(.sage-copilot-invoice-document--skeleton) {
-  background-color: var(--container-standard-bg-default, #ffffff);
+  background-color: var(--container-standard-bg-default, var(--colorsUtilityYang100));
 }
 
 .sage-copilot-invoice-canvas__panel:has(.sage-copilot-invoice-document--skeleton),
 .sage-copilot-invoice-canvas__panel:has(.sage-copilot-invoice-document--skeleton) .sage-copilot-invoice-canvas__header,
 .sage-copilot-invoice-canvas__panel:has(.sage-copilot-invoice-document--skeleton) .sage-copilot-invoice-canvas__body {
-  background-color: var(--container-standard-bg-default, #ffffff);
+  background-color: var(--container-standard-bg-default, var(--colorsUtilityYang100));
 }
 
 .sage-copilot-invoice-document--skeleton {
@@ -2534,7 +2562,7 @@ body.sage-copilot-canvas-resizing * {
   border: none;
   box-shadow: none;
   border-radius: 0;
-  background-color: var(--container-standard-bg-default, #ffffff);
+  background-color: var(--container-standard-bg-default, var(--colorsUtilityYang100));
 }
 
 .sage-copilot-invoice-document--skeleton [data-role="preview-placeholder"] {
@@ -2716,7 +2744,7 @@ body.sage-copilot-canvas-resizing * {
   display: inline-block;
   padding: var(--spacing025) var(--spacing100);
   border-radius: var(--borderRadius150, 6px);
-  background: rgba(255, 255, 255, 0.6);
+  background: color-mix(in srgb, var(--colorsUtilityYang100) 60%, transparent);
   border: none;
   font-size: var(--fontSizes025, 12px);
 }
@@ -2740,8 +2768,8 @@ body.sage-copilot-canvas-resizing * {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  background-color: var(--colorsUtilityYin100, #000000) !important;
-  border-color: var(--colorsUtilityYin100, #000000) !important;
+  background-color: var(--colorsUtilityYin100) !important;
+  border-color: var(--colorsUtilityYin100) !important;
   color: var(--colorsUtilityYang100);
 }
 
@@ -2767,7 +2795,7 @@ body.sage-copilot-canvas-resizing * {
 /* Full-bleed document — fills the canvas body edge-to-edge (VAT return) */
 .sage-copilot-invoice-canvas__body--full-bleed {
   padding: 0;
-  background: var(--container-standard-bg-default, #ffffff);
+  background: var(--container-standard-bg-default, var(--colorsUtilityYang100));
 }
 
 .sage-copilot-invoice-canvas__body--full-bleed .sage-copilot-invoice-document {
@@ -3261,7 +3289,7 @@ body.sage-copilot-canvas-resizing * {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background-color: var(--container-standard-bg-alt, #f4f5f6);
+  background-color: var(--container-standard-bg-alt, var(--colorsUtilityMajor025));
   overflow: hidden;
   position: relative;
   z-index: 1;
@@ -3298,8 +3326,8 @@ body.sage-copilot-canvas-resizing * {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background-color: var(--colorsUtilityYang100, #ffffff);
-  border: 1px solid var(--container-standard-border-default, #a3adb5);
+  background-color: var(--colorsUtilityYang100);
+  border: 1px solid var(--container-standard-border-default, var(--colorsUtilityMajor100));
   border-radius: var(--global-radius-container-m, 8px);
   overflow: hidden;
 }
@@ -3330,7 +3358,7 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-getting-started-canvas__card {
   padding: var(--spacing250);
-  background-color: var(--colorsUtilityYang100, #ffffff);
+  background-color: var(--colorsUtilityYang100);
   border-radius: var(--global-radius-container-m, 8px);
   border: none;
   margin-bottom: var(--global-space-layout-xs, 24px);
@@ -3402,14 +3430,14 @@ body.sage-copilot-canvas-resizing * {
   box-sizing: border-box;
   /* Grow with content — the canvas body is the scroll container */
   overflow: visible;
-  background: var(--container-standard-bg-default, #ffffff);
+  background: var(--container-standard-bg-default, var(--colorsUtilityYang100));
   /* Match canvas header row — Ask Sage sets --invoice-canvas-pad-x to 32px */
   padding: var(--global-space-layout-xs, 24px)
     var(--invoice-canvas-pad-x, var(--global-space-layout-s, 32px));
 }
 
 .sage-copilot-bank-review__summary {
-  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
+  color: var(--colorsUtilityYin055);
   font: var(--global-font-static-comp-regular-m);
 }
 
@@ -3442,14 +3470,14 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-bank-review__hero-main .bank-merchant__name {
   margin: 0;
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090));
   font: var(--global-font-static-heading-l);
   font-weight: var(--fontWeights600);
 }
 
 .sage-copilot-bank-review__hero-main .bank-merchant__type {
   margin-top: var(--spacing050);
-  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
+  color: var(--colorsUtilityYin055);
   font: var(--global-font-static-comp-regular-s);
 }
 
@@ -3458,7 +3486,7 @@ body.sage-copilot-canvas-resizing * {
   margin: 0 !important;
   font: var(--global-font-static-heading-l) !important;
   font-weight: var(--fontWeights600, 600) !important;
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090)) !important;
 }
 
 .sage-copilot-bank-review__meta,
@@ -3466,7 +3494,7 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-bank-review__note,
 .sage-copilot-bank-review__note[data-component="typography"] {
   margin: 0 !important;
-  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55)) !important;
+  color: var(--colorsUtilityYin055) !important;
   font: var(--global-font-static-comp-regular-s);
 }
 
@@ -3554,13 +3582,13 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-bank-review__fact-label {
   margin: 0;
-  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
+  color: var(--colorsUtilityYin055);
   font: var(--global-font-static-comp-regular-s);
 }
 
 .sage-copilot-bank-review__fact-value {
   margin: 0;
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090));
   font: var(--global-font-static-comp-medium-s);
 }
 
@@ -3600,7 +3628,7 @@ body.sage-copilot-canvas-resizing * {
 
 /* Close the table with a clear bottom stroke */
 .sage-copilot-bank-review__table-block {
-  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor150, #ccd6db);
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor150);
 }
 
 .sage-copilot-bank-review__table-block [data-component="flat-table"] th,
@@ -3611,7 +3639,7 @@ body.sage-copilot-canvas-resizing * {
 /* Close the table with a bottom stroke so the last row doesn't float */
 .sage-copilot-bank-review__table-block [data-component="flat-table"] tbody tr:last-child td,
 .sage-copilot-bank-review__table-block [data-component="flat-table"] tbody tr:last-child th {
-  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100, #e0e0e0) !important;
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100) !important;
 }
 
 /* Dates, references and amounts stay on one line so figures line up for scanning */
@@ -3644,7 +3672,7 @@ body.sage-copilot-canvas-resizing * {
 }
 
 .sage-copilot-bank-review__match-balance {
-  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
+  color: var(--colorsUtilityYin055);
   font: var(--global-font-static-comp-regular-s);
   font-variant-numeric: tabular-nums;
 }
@@ -3658,16 +3686,16 @@ body.sage-copilot-canvas-resizing * {
 }
 
 .sage-copilot-vat-actions {
-  --sage-copilot-vat-actions-border: var(--colorsUtilityMajor100, #ccd6db);
+  --sage-copilot-vat-actions-border: var(--colorsUtilityMajor100);
   display: flex;
   flex-direction: column;
   gap: var(--global-space-layout-xs, 24px);
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95));
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090));
 }
 
 .sage-copilot-vat-actions__muted,
 .sage-copilot-vat-scheme-comparison__muted {
-  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55));
+  color: var(--colorsUtilityYin055);
 }
 
 .sage-copilot-vat-actions__hero {
@@ -3689,7 +3717,7 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-vat-scheme-comparison__title,
 .sage-copilot-vat-scheme-comparison__title[data-component="typography"] {
   margin: 0 !important;
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090)) !important;
   font: var(--global-font-static-heading-l) !important;
   font-weight: var(--fontWeights600) !important;
 }
@@ -3697,7 +3725,7 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-vat-actions__meta,
 .sage-copilot-vat-actions__meta[data-component="typography"] {
   margin: 0 !important;
-  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55)) !important;
+  color: var(--colorsUtilityYin055) !important;
   font: var(--global-font-static-comp-regular-s) !important;
 }
 
@@ -3710,7 +3738,7 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-vat-actions__fact-label,
 .sage-copilot-vat-actions__fact-label[data-component="typography"] {
   margin: 0 !important;
-  color: var(--colorsUtilityYin055, rgba(0, 0, 0, 0.55)) !important;
+  color: var(--colorsUtilityYin055) !important;
   font: var(--global-font-static-comp-regular-s) !important;
 }
 
@@ -3719,7 +3747,7 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-vat-actions__status,
 .sage-copilot-vat-actions__status[data-component="typography"] {
   margin: 0 !important;
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090)) !important;
   font: var(--global-font-static-comp-medium-s) !important;
 }
 
@@ -3737,7 +3765,7 @@ body.sage-copilot-canvas-resizing * {
 .sage-copilot-vat-scheme-comparison__section-title,
 .sage-copilot-vat-scheme-comparison__section-title[data-component="typography"] {
   margin: 0 !important;
-  color: var(--container-standard-txt-default, rgba(0, 0, 0, 0.95)) !important;
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090)) !important;
   font: var(--global-font-static-section-heading-s) !important;
 }
 
@@ -3759,7 +3787,7 @@ body.sage-copilot-canvas-resizing * {
   padding: var(--global-space-layout-xs, 24px);
   border: var(--borderWidth100, 1px) solid var(--sage-copilot-vat-actions-border);
   border-radius: var(--global-radius-container-m, 8px);
-  background: var(--container-standard-bg-default, #fff);
+  background: var(--container-standard-bg-default, var(--colorsUtilityYang100));
   box-sizing: border-box;
 }
 
@@ -3918,11 +3946,11 @@ body.sage-copilot-canvas-resizing * {
   flex: 0 0 220px;
   padding: var(--global-space-comp-l, 16px);
   border-radius: var(--global-radius-container-m, 8px);
-  background: var(--colorsUtilityMajor025, #f2f5f6);
+  background: var(--colorsUtilityMajor025);
 }
 
 .sage-copilot-vat-scheme-comparison__saving [data-component="typography"]:nth-child(2) {
-  color: var(--colorsSemanticPositive600, #008200);
+  color: var(--colorsSemanticPositive600);
 }
 
 .sage-copilot-vat-scheme-comparison__table-wrap {
@@ -3941,7 +3969,7 @@ body.sage-copilot-canvas-resizing * {
 
 .sage-copilot-vat-scheme-comparison__recommended-label,
 .sage-copilot-vat-scheme-comparison__recommended-value {
-  color: var(--colorsSemanticPositive600, #008200);
+  color: var(--colorsSemanticPositive600);
   font-weight: var(--fontWeights500, 500);
 }
 
@@ -3949,7 +3977,7 @@ body.sage-copilot-canvas-resizing * {
   margin-top: var(--global-space-comp-l, 16px);
   padding: var(--global-space-comp-m, 12px);
   border-radius: var(--global-radius-container-s, 4px);
-  background: var(--colorsUtilityMajor025, #f2f5f6);
+  background: var(--colorsUtilityMajor025);
 }
 
 .sage-copilot-vat-scheme-comparison__details {

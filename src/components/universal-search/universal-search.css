@@ -44,14 +44,14 @@
 }
 
 .universal-search__panel[data-theme="dark"] {
-  --us-surface: #262626;
+  --us-surface: var(--colorsComponentsLeftnavWinterStandardBackground);
   --us-ink: var(--colorsUtilityYang100);
   --us-ink-muted: var(--colorsUtilityYang080);
-  --us-border: #404040;
-  --us-hover: #333333;
-  --us-field-bg: #1f1f1f;
+  --us-border: var(--colorsGray750);
+  --us-hover: var(--colorsComponentsLeftnavWinterStandardBackgroundChild);
+  --us-field-bg: var(--colorsGray900);
   --us-mark: color-mix(in srgb, var(--colorsActionMajor500) 40%, transparent);
-  --us-shadow: color-mix(in srgb, #000000 55%, transparent);
+  --us-shadow: var(--colorsUtilityYin055);
 }
 
 /* ─── Results body ─────────────────────────────────────────── */

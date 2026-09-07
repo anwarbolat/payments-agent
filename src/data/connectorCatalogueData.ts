@@ -1,4 +1,5 @@
-// MOCK DATA — replace with real API responses
+// MOCK DATA — replace with real API responses.
+// brandColor values are third-party logo colours (not Sage design tokens).
 
 import type { Icon } from "@tabler/icons-react";
 import { IconBrandMonday } from "@tabler/icons-react";

@@ -22,13 +22,13 @@
 
 .keyboard-shortcuts__content,
 .keyboard-shortcuts__reference {
-  border: var(--borderWidth100) solid var(--product-shell-border);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   border-radius: var(--borderRadius100);
   background: var(--product-shell-surface);
 }
 
 .keyboard-shortcuts__section + .keyboard-shortcuts__section {
-  border-top: var(--borderWidth100) solid var(--product-shell-border);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
 }
 
 .keyboard-shortcuts__section {

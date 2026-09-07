@@ -14,7 +14,7 @@
   --product-shell-page-canvas: var(--colorsUtilityMajor010);
   --product-shell-page-padding-block-start: var(--spacing800);
   --product-shell-page-padding-block-end: var(--spacing800);
-  --product-shell-page-padding-inline: var(--spacing500);
+  --product-shell-page-padding-inline: var(--product-shell-canvas-padding-inline);
   --copilot-nav-ease: cubic-bezier(0.25, 1, 0.5, 1);
   --copilot-nav-dur: 280ms;
 
@@ -52,7 +52,7 @@
   --product-shell-sidebar-ink: var(--colorsComponentsLeftnavWinterStandardContent);
   --product-shell-sidebar-ink-muted: var(--colorsUtilityYang080);
   --product-shell-sidebar-icon: var(--colorsUtilityYang080);
-  --product-shell-progress-track: #ffffff1a;
+  --product-shell-progress-track: color-mix(in srgb, var(--colorsUtilityYang100) 10%, transparent);
   --product-shell-progress-fill: var(--colorsActionMajor500);
   --product-shell-badge: var(--colorsSemanticCaution500);
   --product-shell-badge-ink: var(--colorsUtilityYang100);
@@ -61,15 +61,16 @@
   --product-shell-header-bg: var(--colorsUtilityYin100);
   --product-shell-header-border: transparent;
   --product-shell-header-divider-left: transparent;
-  --product-shell-header-hover: #333333;
+  --product-shell-header-hover: var(--product-shell-hover);
   --product-shell-header-ink: var(--colorsUtilityYang100);
   --product-shell-header-ink-muted: var(--colorsUtilityYang080);
   --product-shell-header-icon: var(--colorsUtilityYang080);
-  --product-shell-header-search-bg: #1f1f1f;
-  --product-shell-header-search-bg-hover: #333333;
-  --product-shell-header-kbd-border: #404040;
+  --product-shell-header-search-bg: var(--colorsGray900);
+  --product-shell-header-search-bg-hover: var(--product-shell-hover);
+  --product-shell-header-kbd-border: var(--colorsGray750);
 
-  /* Content — white canvas */
+  /* Content canvas — slightly deeper grey than light mode (Major025 ≈ #f2f5f6) */
+  --product-shell-page-canvas: var(--colorsUtilityMajor025);
   --product-shell-surface: var(--colorsUtilityYang100);
   --product-shell-ink: var(--colorsUtilityYin090);
   --product-shell-ink-muted: var(--colorsUtilityYin065);
@@ -243,7 +244,7 @@
 }
 
 .product-shell__panel:has(.welcome-getting-started-page) {
-  background: var(--colorsUtilityMajor010, #fafbfb);
+  background: var(--colorsUtilityMajor010);
 }
 
 .product-shell__panel > * {
@@ -1588,7 +1589,7 @@
 }
 
 .product-shell-sidebar__chat-search:focus-within {
-  background: color-mix(in srgb, var(--product-shell-hover) 70%, #ffffff);
+  background: color-mix(in srgb, var(--product-shell-hover) 70%, var(--colorsUtilityYang100));
   color: var(--product-shell-sidebar-ink);
 }
 
@@ -1734,7 +1735,7 @@
   overflow-x: clip;
   background: transparent;
   --product-shell-list-page-padding-top: var(--spacing500);
-  --product-shell-list-page-padding-inline: var(--spacing300);
+  --product-shell-list-page-padding-inline: var(--product-shell-canvas-padding-inline);
   --product-shell-list-page-padding-bottom: var(--spacing600);
   padding: var(--product-shell-list-page-padding-top)
     var(--product-shell-list-page-padding-inline)
@@ -1887,7 +1888,6 @@
   .product-shell-page {
     --product-shell-page-padding-block-start: var(--spacing500);
     --product-shell-page-padding-block-end: var(--spacing500);
-    --product-shell-page-padding-inline: var(--spacing300);
   }
 }
 

@@ -25,8 +25,8 @@
 
 .invoice-template-editor-message__source-link [data-component="pill"] {
   max-width: 100%;
-  border-color: #999999 !important;
-  background-color: #999999 !important;
+  border-color: var(--colorsUtilityMajor300) !important;
+  background-color: var(--colorsUtilityMajor300) !important;
   color: var(--colorsUtilityYin100) !important;
   cursor: pointer;
 }
@@ -42,7 +42,7 @@
 }
 
 .invoice-template-editor-message__generation-summary button {
-  border-color: #ffffff !important;
+  border-color: var(--colorsUtilityYang100) !important;
 }
 
 .invoice-template-editor-message__generation-steps {
@@ -362,7 +362,7 @@
     var(--colorsUtilityYang100)
   );
   /* Matches the Rose & Rye logo cream ground for Theme 1 */
-  --invoice-template-logo-cream: #f7f4ed;
+  --invoice-template-logo-cream: var(--colorsUtilityMajor010);
   --invoice-template-surface: var(--colorsUtilityYang100);
   --invoice-template-ink: var(--colorsUtilityYin090);
   --invoice-template-muted-ink: var(--colorsUtilityYin065);

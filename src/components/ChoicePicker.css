@@ -151,12 +151,12 @@
 }
 
 .choicePicker__stepChevron:hover:not(:disabled) {
-  background: var(--colorsUtilityMajor020, #f4f5f6);
+  background: var(--container-standard-bg-alt, var(--colorsUtilityMajor025));
   border-radius: 0;
 }
 
 .choicePicker__stepChevron:disabled {
-  color: var(--colorsUtilityYin045, #75838f);
+  color: var(--colorsUtilityMajor300);
   cursor: default;
 }
 
@@ -209,12 +209,12 @@
 
 .choicePicker__row:hover:not(:disabled),
 .choicePicker__row[data-choice-demo-hover="true"]:not(:disabled) {
-  background: var(--colorsUtilityMajor020, #f4f5f6);
+  background: var(--container-standard-bg-alt, var(--colorsUtilityMajor025));
   border-radius: 0;
 }
 
 .choicePicker__row[data-choice-selected="true"] {
-  background: var(--colorsUtilityMajor020, #f4f5f6);
+  background: var(--container-standard-bg-alt, var(--colorsUtilityMajor025));
 }
 
 .choicePicker__row--threaded {
@@ -263,7 +263,7 @@
 .choicePicker__dividerLine {
   height: 1px;
   width: 100%;
-  background: var(--colorsUtilityMajor020, #f4f5f6);
+  background: var(--container-standard-bg-alt, var(--colorsUtilityMajor025));
   opacity: 1;
   transition: opacity 0.12s ease;
 }
@@ -300,8 +300,8 @@
   justify-content: center;
   padding: 0;
   border-radius: var(--core-dimension-100, 8px);
-  border: 1px solid var(--container-standard-border-default, #a3adb5);
-  background: var(--container-standard-bg-default, #fff);
+  border: 1px solid var(--container-standard-border-default, var(--colorsUtilityMajor100));
+  background: var(--container-standard-bg-default, var(--colorsUtilityYang100));
   color: var(--colorsUtilityYin090);
   font-size: 14px;
   font-weight: 500;
@@ -313,7 +313,7 @@
 }
 
 .choicePicker__row[data-choice-selected="true"][data-choice-something-else="false"] .choicePicker__rowIndex {
-  color: var(--colorsSemanticPositive500, #2a7a4a);
+  color: var(--colorsSemanticPositive500);
 }
 
 .choicePicker__rowLabel {
@@ -539,12 +539,12 @@
 }
 
 .choicePicker__rankItem[data-drag-over="true"] {
-  background: var(--colorsUtilityMajor020, #e6e6e6);
+  background: var(--colorsUtilityMajor050);
   border-radius: 0;
 }
 
 .choicePicker__rankItem:not([aria-disabled="true"]):hover {
-  background: var(--colorsUtilityMajor020, #f4f5f6);
+  background: var(--container-standard-bg-alt, var(--colorsUtilityMajor025));
   border-radius: 0;
 }
 

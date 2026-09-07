@@ -12,7 +12,7 @@ import {
   IconArrowUpRight,
   IconArrowsExchange,
   IconAdjustmentsHorizontal,
-  IconDots,
+  IconDotsVertical,
   IconEye,
   IconEyeOff,
   IconFileImport,
@@ -392,7 +392,7 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
                     aria-label="Bank account actions"
                     {...restAria}
                   >
-                    <ShellIcon icon={IconDots} size={20} />
+                    <ShellIcon icon={IconDotsVertical} size={20} />
                   </button>
                 );
               }}

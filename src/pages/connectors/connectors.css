@@ -13,7 +13,7 @@
 
 .connectors-page {
   --agent-hub-feed-v4-layout-max: 1440px;
-  --agent-hub-feed-v4-canvas: var(--colorsUtilityMajor010, #fafbfb);
+  --agent-hub-feed-v4-canvas: var(--product-shell-page-canvas, var(--colorsUtilityMajor010));
 
   display: flex;
   height: 100%;
@@ -26,7 +26,7 @@
   min-width: 0;
   flex: 1;
   margin-inline: auto;
-  padding: var(--spacing500) var(--spacing300) var(--spacing600);
+  padding: var(--spacing500) var(--product-shell-canvas-padding-inline) var(--spacing600);
   overflow-x: clip;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -43,7 +43,7 @@
 }
 
 .product-shell__panel:has(.connectors-page) {
-  background: var(--agent-hub-feed-v4-canvas, var(--colorsUtilityMajor010, #fafbfb));
+  background: var(--agent-hub-feed-v4-canvas, var(--colorsUtilityMajor010));
 }
 
 .connectors-page__header {
@@ -60,9 +60,9 @@
 }
 
 .connectors-page__workspace {
-  --agentic-copilot-ai-green: #13a038;
-  --agentic-copilot-ai-teal: #00b4aa;
-  --agentic-copilot-ai-violet: #6c41f2;
+  --agentic-copilot-ai-green: var(--sage-ai-stop-1);
+  --agentic-copilot-ai-teal: var(--sage-ai-stop-2);
+  --agentic-copilot-ai-violet: var(--sage-ai-stop-3);
 
   position: relative;
   display: grid;
@@ -228,7 +228,7 @@
   height: calc(var(--spacing800) + var(--spacing200));
   border-color: color-mix(in srgb, var(--colorsActionMajor500) 42%, var(--colorsUtilityMajor100));
   border-radius: var(--global-radius-container-circle, 50%);
-  background: var(--colorsUtilityYin100, #000000);
+  background: var(--colorsUtilityYin100);
   box-shadow: 0 var(--spacing100) var(--spacing500) color-mix(in srgb, var(--colorsActionMajor500) 18%, transparent);
 }
 

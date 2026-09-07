@@ -126,7 +126,7 @@ export const AGENTS_EMPTY_STATES: Record<AgentsTabId, AgentsEmptyState> = {
     title: "No recently used agents",
     description: "Create an agent or browse agents built by your team.",
     primaryAction: "Create agent",
-    secondaryAction: "Browse team directory",
+    secondaryAction: "Browse Sage agents",
   },
   "built-by-me": {
     title: "No agents built by you",

@@ -46,7 +46,7 @@ export function CopilotInsightsSidebar({ open, onClose }: CopilotInsightsSidebar
       headerVariant="dark"
       headerPadding={{ p: 3 }}
     >
-      <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: "100%", background: "#F4F5F6" }}>
+      <div className="insight-sidebar">
         <div style={{ flex: 1, overflow: "auto", padding: "24px 16px" }}>
           <Box
             display="flex"

@@ -26,12 +26,12 @@
 }
 
 .ask-sage {
-  --ask-sage-surface: var(--colorsUtilityYang100, #ffffff);
-  --ask-sage-ink: var(--colorsUtilityYin090, #00141e);
+  --ask-sage-surface: var(--colorsUtilityYang100);
+  --ask-sage-ink: var(--colorsUtilityYin090);
   /* Sage Copilot AI accent — green → teal → violet (matches insight-card border) */
-  --ask-sage-ai-green: #13a038;
-  --ask-sage-ai-teal: #00b4aa;
-  --ask-sage-ai-violet: #6c41f2;
+  --ask-sage-ai-green: var(--sage-ai-stop-1);
+  --ask-sage-ai-teal: var(--sage-ai-stop-2);
+  --ask-sage-ai-violet: var(--sage-ai-stop-3);
   --ask-sage-ai-wash-base: var(--product-shell-surface, var(--ask-sage-surface));
   --ask-sage-wash-a-x: 12%;
   --ask-sage-wash-a-y: 0%;
@@ -132,7 +132,7 @@
   height: var(--spacing500, 40px);
   border: none;
   border-radius: var(--borderRadius100, 8px);
-  background: var(--colorsUtilityMajor025, #f2f5f6);
+  background: var(--colorsUtilityMajor025);
   color: var(--ask-sage-ink);
   cursor: pointer;
 }
@@ -451,7 +451,7 @@
   overflow: hidden;
 }
 
-/* Canvas gutter — shared copilot components default to sidebar grey (#F4F5F6) */
+/* Canvas gutter — shared copilot components default to --container-standard-bg-alt */}
 .ask-sage__chat-row--with-canvas > div:not(.sage-copilot-chat-column) {
   background-color: var(--ask-sage-surface) !important;
 }
@@ -489,7 +489,7 @@
   .sage-copilot-invoice-canvas__panel:has(.sage-copilot-invoice-document--skeleton)
   .sage-copilot-invoice-canvas__body,
 .ask-sage .sage-copilot-invoice-document--skeleton {
-  background-color: var(--colorsUtilityYang100, #ffffff);
+  background-color: var(--colorsUtilityYang100);
 }
 
 .ask-sage .sage-copilot-invoice-document {
@@ -511,7 +511,7 @@
 }
 
 .ask-sage .sage-copilot-invoice-canvas__body {
-  background-color: var(--colorsUtilityYang100, #ffffff);
+  background-color: var(--colorsUtilityYang100);
   padding-top: 0;
   padding-right: 0;
   padding-bottom: 0;
@@ -567,7 +567,7 @@
 .ask-sage .sage-copilot-invoice-canvas__header {
   padding: var(--global-space-layout-xs, 24px) 0 0;
   border-bottom: 0;
-  background-color: var(--colorsUtilityYang100, #ffffff);
+  background-color: var(--colorsUtilityYang100);
 }
 
 .ask-sage .sage-copilot-canvas__header-row {
@@ -638,7 +638,7 @@
   width: 100%;
   height: 100%;
   max-height: 100%;
-  background: var(--colorsUtilityYang100, #ffffff);
+  background: var(--colorsUtilityYang100);
 }
 
 .ask-sage--fullscreen .ask-sage__workspace,
@@ -694,7 +694,7 @@ html:has(.product-shell__main--ask-sage) body {
 
 /* Business feed v2 — lightest grey app canvas (no Copilot gradient wash) */
 .ask-sage--feed-v2 {
-  --agent-hub-feed-v2-canvas: var(--colorsUtilityMajor010, #fafbfb);
+  --agent-hub-feed-v2-canvas: var(--colorsUtilityMajor010);
   animation: none;
   color-scheme: inherit;
   background: var(--agent-hub-feed-v2-canvas);
@@ -1286,8 +1286,8 @@ html:has(.product-shell__main--ask-sage) body {
 .ask-sage--feed-v4 {
   /* Softer strokes than legacy v3 (075) — pods, activity rail, tiles, composer */
   --agent-hub-feed-v3-stroke: var(--colorsUtilityMajor050);
-  /* Major010 (#fafbfb) — lightest Utility Major grey; cool soft-blue tint */
-  --agent-hub-feed-v4-canvas: var(--colorsUtilityMajor010, #fafbfb);
+  /* Major010 light / Major025 dark (via --product-shell-page-canvas) — soft blue-grey canvas */
+  --agent-hub-feed-v4-canvas: var(--product-shell-page-canvas, var(--colorsUtilityMajor010));
   animation: none;
   color-scheme: inherit;
   background: var(--agent-hub-feed-v4-canvas);
@@ -1300,7 +1300,7 @@ html:has(.product-shell__main--ask-sage) body {
   width: 100%;
   max-width: min(var(--agent-hub-feed-v4-layout-max), 100%);
   margin-inline: auto;
-  padding: var(--spacing500) var(--spacing300) var(--spacing600);
+  padding: var(--spacing500) var(--product-shell-canvas-padding-inline) var(--spacing600);
 }
 
 @media (max-width: 900px) {

@@ -23,8 +23,8 @@
   border-radius: var(--borderRadius200);
   background: var(--colorsUtilityYang100);
   box-shadow:
-    0 var(--spacing075) var(--spacing250) rgb(15 23 42 / 8%),
-    0 0 0 1px rgb(255 255 255 / 65%) inset;
+    0 var(--spacing075) var(--spacing250) color-mix(in srgb, var(--colorsUtilityYin100) 8%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--colorsUtilityYang100) 65%, transparent) inset;
 }
 
 .agents-illustration__rail {
@@ -33,7 +33,11 @@
   align-items: center;
   gap: var(--spacing125);
   padding: var(--spacing200) var(--spacing075);
-  background: linear-gradient(180deg, #102e24 0%, #164632 100%);
+  background: linear-gradient(
+    180deg,
+    var(--colorsActionMajor700) 0%,
+    var(--colorsActionMajor600) 100%
+  );
 }
 
 .agents-illustration__workspace-mark {
@@ -43,9 +47,13 @@
   width: var(--spacing300);
   height: var(--spacing300);
   border-radius: var(--borderRadius100);
-  background: linear-gradient(145deg, #34d399 0%, var(--colorsActionMajor500, #007e45) 100%);
+  background: linear-gradient(
+    145deg,
+    var(--colorsSemanticPositive400) 0%,
+    var(--colorsActionMajor500) 100%
+  );
   color: var(--colorsUtilityYang100);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 18%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--colorsUtilityYang100) 18%, transparent);
 }
 
 .agents-illustration__rail-icon {
@@ -55,11 +63,11 @@
   width: var(--spacing300);
   height: var(--spacing300);
   border-radius: var(--borderRadius100);
-  color: rgb(255 255 255 / 58%);
+  color: color-mix(in srgb, var(--colorsUtilityYang100) 58%, transparent);
 }
 
 .agents-illustration__rail-icon--active {
-  background: rgb(255 255 255 / 16%);
+  background: color-mix(in srgb, var(--colorsUtilityYang100) 16%, transparent);
   color: var(--colorsUtilityYang100);
 }
 
@@ -67,7 +75,7 @@
 .agents-illustration__rail-label {
   margin-top: auto;
   padding-inline: var(--spacing050);
-  color: rgb(255 255 255 / 62%);
+  color: color-mix(in srgb, var(--colorsUtilityYang100) 62%, transparent);
   font-size: var(--fontSizes010);
   font-weight: var(--fontWeights500);
   letter-spacing: 0.08em;
@@ -179,14 +187,22 @@
 }
 
 .agents-illustration__avatar--user {
-  background: linear-gradient(145deg, #dbe7f2 0%, #8aa4bc 100%);
-  color: #1e3345;
+  background: linear-gradient(
+    145deg,
+    var(--colorsUtilityMajor075) 0%,
+    var(--colorsUtilityMajor300) 100%
+  );
+  color: var(--colorsUtilityMajor500);
 }
 
 .agents-illustration__avatar--agent {
-  background: linear-gradient(145deg, #5fd4a0 0%, var(--colorsActionMajor500, #007e45) 100%);
+  background: linear-gradient(
+    145deg,
+    var(--colorsSemanticPositive400) 0%,
+    var(--colorsActionMajor500) 100%
+  );
   color: var(--colorsUtilityYang100);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorsUtilityYang100) 22%, transparent);
 }
 
 .agents-illustration__message-body {
@@ -220,8 +236,8 @@
   align-items: center;
   padding: var(--spacing025) var(--spacing075);
   border-radius: var(--borderRadius400);
-  background: color-mix(in srgb, var(--colorsActionMajor500, #007e45) 12%, var(--colorsUtilityYang100));
-  color: var(--colorsActionMajor500, #007e45);
+  background: color-mix(in srgb, var(--colorsActionMajor500) 12%, var(--colorsUtilityYang100));
+  color: var(--colorsActionMajor500);
   font-size: var(--fontSizes050);
   font-weight: var(--fontWeights500);
   line-height: 1;

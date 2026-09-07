@@ -9,8 +9,8 @@
 .route-fallback__spinner {
   width: var(--spacing300, 24px);
   height: var(--spacing300, 24px);
-  border: var(--borderWidth200, 2px) solid var(--colorsUtilityMajor100, #ccd6db);
-  border-top-color: var(--colorsActionMajor500, #007e45);
+  border: var(--borderWidth200, 2px) solid var(--colorsUtilityMajor100);
+  border-top-color: var(--colorsActionMajor500);
   border-radius: var(--borderRadiusCircle, 50%);
   animation: route-fallback-spin 700ms linear infinite;
 }
@@ -24,6 +24,6 @@
 @media (prefers-reduced-motion: reduce) {
   .route-fallback__spinner {
     animation: none;
-    border-top-color: var(--colorsUtilityMajor100, #ccd6db);
+    border-top-color: var(--colorsUtilityMajor100);
   }
 }

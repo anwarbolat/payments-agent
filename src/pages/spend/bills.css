@@ -14,7 +14,7 @@
   background: transparent;
   color: var(--colorsUtilityYin090);
   padding-block: var(--spacing500);
-  padding-inline: var(--spacing500);
+  padding-inline: var(--product-shell-canvas-padding-inline);
 }
 
 .bills-page__header {
@@ -327,7 +327,7 @@
 
 @media (max-width: 900px) {
   .bills-page {
-    padding: var(--spacing300) var(--spacing300) var(--spacing500);
+    padding-block: var(--spacing300) var(--spacing500);
   }
 
   .bills-page__header {

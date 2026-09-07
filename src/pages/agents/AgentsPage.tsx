@@ -79,11 +79,11 @@ export default function AgentsPage() {
               {emptyState.description}
             </Typography>
             <div className="agents-page__empty-actions">
-              <ButtonNext variantType="primary" size="small">
+              <ButtonNext variantType="primary" size="medium">
                 {emptyState.primaryAction}
               </ButtonNext>
               {emptyState.secondaryAction ? (
-                <ButtonNext variantType="secondary" size="small">
+                <ButtonNext variantType="secondary" size="medium">
                   {emptyState.secondaryAction}
                 </ButtonNext>
               ) : null}

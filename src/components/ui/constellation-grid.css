@@ -7,14 +7,14 @@
   -webkit-mask-image: radial-gradient(
     ellipse at 50% 48%,
     transparent 0%,
-    rgb(0 0 0 / 28%) 24%,
-    #000 70%
+    color-mix(in srgb, var(--colorsUtilityYin100) 28%, transparent) 24%,
+    var(--colorsUtilityYin100) 70%
   );
   mask-image: radial-gradient(
     ellipse at 50% 48%,
     transparent 0%,
-    rgb(0 0 0 / 28%) 24%,
-    #000 70%
+    color-mix(in srgb, var(--colorsUtilityYin100) 28%, transparent) 24%,
+    var(--colorsUtilityYin100) 70%
   );
 }
 

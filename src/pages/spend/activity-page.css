@@ -2,7 +2,7 @@
 
 .activity-page {
   --agent-hub-feed-v4-layout-max: 1440px;
-  --agent-hub-feed-v4-canvas: var(--colorsUtilityMajor010, #fafbfb);
+  --agent-hub-feed-v4-canvas: var(--product-shell-page-canvas, var(--colorsUtilityMajor010));
 
   display: flex;
   flex-direction: column;
@@ -14,7 +14,7 @@
   min-height: 0;
   flex: 1;
   margin-inline: auto;
-  padding: var(--spacing500) var(--spacing300) var(--spacing600);
+  padding: var(--spacing500) var(--product-shell-canvas-padding-inline) var(--spacing600);
   overflow-x: clip;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -30,7 +30,7 @@
 }
 
 .product-shell__panel:has(.activity-page) {
-  background: var(--agent-hub-feed-v4-canvas, var(--colorsUtilityMajor010, #fafbfb));
+  background: var(--agent-hub-feed-v4-canvas, var(--colorsUtilityMajor010));
 }
 
 .activity-page__header {

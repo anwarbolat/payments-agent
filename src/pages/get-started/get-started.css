@@ -1,6 +1,6 @@
 .get-started.onboarding-shell {
   min-height: 100vh;
-  padding: var(--spacing500) var(--spacing300);
+  padding: var(--spacing500) var(--product-shell-canvas-padding-inline);
   background: var(--colorsUtilityMajor010);
   color: var(--colorsUtilityYin090);
 }
