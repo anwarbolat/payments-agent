@@ -339,7 +339,7 @@ export function AgentHubPriorityPod({
           <div className="agent-hub-priority-pod__footer-actions">
             <ButtonNext
               variantType="secondary"
-              size="small"
+              size="medium"
               onClick={() => onContinue?.(pod.ctaPrompt)}
             >
               {pod.ctaLabel}
