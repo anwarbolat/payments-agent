@@ -10,7 +10,7 @@ import {
   getGlobalNavigationV2Panels,
 } from "./globalNavigation";
 import { getPageTitle } from "../utils/pageTitle";
-import { getWorkspaceDisplayName } from "./productShellNav";
+import { getProductShellUserAvatarSrc, getWorkspaceDisplayName } from "./productShellNav";
 
 describe("global navigation vision data", () => {
   it("keeps AI Accounting Navigation as the default", () => {
@@ -58,6 +58,11 @@ describe("global navigation vision data", () => {
   it("uses the practice name only for the Accountant V2 identity", () => {
     expect(getWorkspaceDisplayName("accountant")).toBe("Oak & Co. Accountants");
     expect(getWorkspaceDisplayName("business-owner")).toBe("Rose & Rye Bakery Ltd");
+  });
+
+  it("uses the accountant portrait only for the Accountant preview", () => {
+    expect(getProductShellUserAvatarSrc("accountant")).toBe("/avatars/accountant.png");
+    expect(getProductShellUserAvatarSrc("business-owner")).toBe("/avatars/kyle-mayne.png");
   });
 
   it("clears Home panel items for the Accountant V2 preview only", () => {

@@ -98,6 +98,16 @@ export const PRODUCT_SHELL_USER = {
   avatarSrc: "/avatars/kyle-mayne.png",
 } as const;
 
+/** Header portrait when the Accountant audience is selected in Navigation settings. */
+export const PRODUCT_SHELL_ACCOUNTANT_AVATAR_SRC = "/avatars/accountant.png";
+
+/** Signed-in user portrait — accountant photo in Accountant preview, business owner otherwise. */
+export function getProductShellUserAvatarSrc(audience: NavigationAudience) {
+  return audience === "accountant"
+    ? PRODUCT_SHELL_ACCOUNTANT_AVATAR_SRC
+    : PRODUCT_SHELL_USER.avatarSrc;
+}
+
 export const PRODUCT_SHELL_BUSINESS_FEED = {
   label: "Business feed",
   recentTasksHeading: "Recent",

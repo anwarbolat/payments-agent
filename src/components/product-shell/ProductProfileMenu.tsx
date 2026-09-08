@@ -1,14 +1,17 @@
 import { useId } from "react";
 import { IconLogout, IconSettings } from "@tabler/icons-react";
 import Portrait from "carbon-react/lib/components/portrait";
-import { PRODUCT_SHELL_USER } from "../../data/productShellNav";
+import { getProductShellUserAvatarSrc, PRODUCT_SHELL_USER } from "../../data/productShellNav";
 import { useAnimatedMenu } from "../../hooks/useAnimatedMenu";
+import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { useNavigate } from "react-router-dom";
 import { endDemoSession, GET_STARTED_ROUTE } from "../../utils/demoAuthSession";
 import ShellIcon from "./ShellIcon";
 
 export default function ProductProfileMenu() {
   const navigate = useNavigate();
+  const { audience } = useNavigationPreferences();
+  const avatarSrc = getProductShellUserAvatarSrc(audience);
   const menuId = useId();
   const {
     closeMenu,
@@ -43,7 +46,7 @@ export default function ProductProfileMenu() {
         onClick={toggleMenu}
       >
         <Portrait
-          src={PRODUCT_SHELL_USER.avatarSrc}
+          src={avatarSrc}
           initials={PRODUCT_SHELL_USER.initials}
           alt={PRODUCT_SHELL_USER.name}
           size="S"
