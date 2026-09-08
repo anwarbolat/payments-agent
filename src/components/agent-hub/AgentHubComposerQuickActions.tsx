@@ -15,7 +15,7 @@ type AgentHubComposerQuickActionsProps = {
   onActionClick: (action: AgentHubComposerQuickAction) => void;
 };
 
-/** v3 — subtle intent chips under the Copilot ask box (GitHub-style quick actions). */
+/** v3 — subtle Carbon buttons under the Copilot ask box. */
 function renderQuickActionButton(
   action: AgentHubComposerQuickAction,
   activeActionId: string | null | undefined,

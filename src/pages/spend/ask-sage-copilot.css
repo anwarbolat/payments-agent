@@ -1060,26 +1060,11 @@ html:has(.product-shell__main--ask-sage) body {
   display: none;
 }
 
-/* v3 — GitHub-style subtle action chips under the ask box */
+/* v3 — subtle Carbon buttons under the ask box (no chip border override) */
 .ask-sage--feed-v3 .agent-hub-composer-quick-actions {
   margin-top: 0;
   justify-content: flex-start;
   align-items: center;
-}
-
-.ask-sage--feed-v3 .agent-hub-composer-quick-actions__button[data-component="button"] {
-  border-radius: var(--borderRadius400);
-  border: var(--borderWidth100) solid var(--agent-hub-feed-v3-stroke);
-  background-color: var(--colorsUtilityYang100);
-}
-
-.ask-sage--feed-v3 .agent-hub-composer-quick-actions__button[data-component="button"]:hover {
-  background-color: var(--colorsUtilityMajor010);
-}
-
-.ask-sage--feed-v3 .agent-hub-composer-quick-actions__button[aria-pressed="true"][data-component="button"] {
-  background-color: var(--colorsUtilityMajor010);
-  border-color: var(--colorsUtilityMajor075);
 }
 
 /* Create flow — gap from ask box to portaled skills menu */

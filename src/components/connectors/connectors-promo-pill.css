@@ -1,0 +1,85 @@
+.connectors-promo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing150);
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: var(--spacing050) var(--spacing150);
+  background: var(--colorsUtilityYang100);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor050);
+  border-radius: calc(var(--spacing600) + var(--spacing200));
+  color: var(--colorsUtilityYin090);
+  text-decoration: none;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.connectors-promo-pill:hover {
+  border-color: var(--colorsUtilityMajor075);
+  background: var(--colorsUtilityMajor010);
+}
+
+.connectors-promo-pill:focus-visible {
+  outline: var(--borderWidth300) solid var(--colorsSemanticFocus500);
+  outline-offset: var(--spacing050);
+}
+
+.connectors-promo-pill__icons {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.connectors-promo-pill__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--spacing300);
+  height: var(--spacing300);
+  margin-inline-start: calc(-1 * var(--spacing100));
+  border: var(--borderWidth100) solid var(--colorsUtilityYang100);
+  border-radius: var(--global-radius-container-circle, 50%);
+  background: var(--colorsUtilityYang100);
+}
+
+.connectors-promo-pill__icon:first-child {
+  margin-inline-start: 0;
+}
+
+.connectors-promo-pill__icon:nth-child(1) {
+  z-index: 3;
+}
+
+.connectors-promo-pill__icon:nth-child(2) {
+  z-index: 2;
+}
+
+.connectors-promo-pill__icon:nth-child(3) {
+  z-index: 1;
+}
+
+.connectors-promo-pill__label[data-component="typography"] {
+  margin: 0;
+  white-space: nowrap;
+  font-weight: var(--fontWeights500);
+  color: var(--colorsUtilityYin090);
+}
+
+.connectors-promo-pill__arrow {
+  flex-shrink: 0;
+  color: var(--colorsUtilityYin090);
+}
+
+@media (max-width: 480px) {
+  .connectors-promo-pill {
+    gap: var(--spacing100);
+    padding-inline: var(--spacing125);
+  }
+
+  .connectors-promo-pill__label[data-component="typography"] {
+    white-space: normal;
+  }
+}

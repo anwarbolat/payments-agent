@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Typography from "carbon-react/lib/components/typography";
@@ -18,6 +18,10 @@ import BusinessSnapshotDashboardWidget, {
 } from "./BusinessSnapshotDashboardWidget";
 import BusinessSnapshotSectionHeader from "./BusinessSnapshotSectionHeader";
 import { useBusinessSnapshotVisibility } from "../../hooks/useBusinessSnapshotVisibility";
+import {
+  formatCurrencyForPrivacy,
+  formatTableAmountForPrivacy,
+} from "../../utils/feedPrivacyMode";
 import "./business-snapshot.css";
 
 const CashForecastChart = lazy(() => import("./CashForecastChart"));
@@ -48,7 +52,10 @@ function formatTableAmount(amount: number) {
   }).format(amount);
 }
 
-const RECENT_PAYMENT_COLUMNS: BusinessSnapshotWidgetColumn<BusinessSnapshotInvoicePayment>[] = [
+function buildRecentPaymentColumns(
+  hideMoneyValues: boolean,
+): BusinessSnapshotWidgetColumn<BusinessSnapshotInvoicePayment>[] {
+  return [
   {
     id: "number",
     header: "Invoice #",
@@ -73,11 +80,16 @@ const RECENT_PAYMENT_COLUMNS: BusinessSnapshotWidgetColumn<BusinessSnapshotInvoi
     id: "amount",
     header: "Amount",
     align: "right",
-    cell: (payment) => formatTableAmount(payment.amount),
+    cell: (payment) =>
+      formatTableAmountForPrivacy(payment.amount, hideMoneyValues, formatTableAmount),
   },
 ];
+}
 
-const ACCOUNTS_WATCHLIST_COLUMNS: BusinessSnapshotWidgetColumn<BusinessSnapshotAccountWatch>[] = [
+function buildAccountsWatchlistColumns(
+  hideMoneyValues: boolean,
+): BusinessSnapshotWidgetColumn<BusinessSnapshotAccountWatch>[] {
+  return [
   {
     id: "code",
     header: "Code",
@@ -94,7 +106,7 @@ const ACCOUNTS_WATCHLIST_COLUMNS: BusinessSnapshotWidgetColumn<BusinessSnapshotA
     align: "right",
     cell: (account) => (
       <Link to={account.href} className="business-snapshot-panel__widget-value-link">
-        {formatTableAmount(account.thisMonth)}
+        {formatTableAmountForPrivacy(account.thisMonth, hideMoneyValues, formatTableAmount)}
       </Link>
     ),
   },
@@ -104,13 +116,21 @@ const ACCOUNTS_WATCHLIST_COLUMNS: BusinessSnapshotWidgetColumn<BusinessSnapshotA
     align: "right",
     cell: (account) => (
       <Link to={account.href} className="business-snapshot-panel__widget-value-link">
-        {formatTableAmount(account.ytd)}
+        {formatTableAmountForPrivacy(account.ytd, hideMoneyValues, formatTableAmount)}
       </Link>
     ),
   },
 ];
+}
 
-export default function BusinessSnapshotPanel() {
+type BusinessSnapshotPanelProps = {
+  /** When true, monetary figures are replaced with neutral masks. */
+  hideMoneyValues?: boolean;
+};
+
+export default function BusinessSnapshotPanel({
+  hideMoneyValues = false,
+}: BusinessSnapshotPanelProps) {
   const [payrollDriver, supplierDriver] = BUSINESS_SNAPSHOT_CASH_FORECAST.drivers;
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const { visibility } = useBusinessSnapshotVisibility();
@@ -118,9 +138,35 @@ export default function BusinessSnapshotPanel() {
   const showWidgets =
     visibility["recent-payments"] || visibility["accounts-watchlist"];
 
+  const recentPaymentColumns = useMemo(
+    () => buildRecentPaymentColumns(hideMoneyValues),
+    [hideMoneyValues],
+  );
+
+  const accountsWatchlistColumns = useMemo(
+    () => buildAccountsWatchlistColumns(hideMoneyValues),
+    [hideMoneyValues],
+  );
+
+  const displayCurrency = (amount: number) =>
+    formatCurrencyForPrivacy(amount, hideMoneyValues, formatCurrency);
+
+  const displayCurrencyWhole = (amount: number) =>
+    formatCurrencyForPrivacy(amount, hideMoneyValues, formatCurrencyWhole);
+
+  const chartPrivacyClass = hideMoneyValues
+    ? " business-snapshot-panel__chart-wrap--privacy"
+    : "";
+
   return (
     <section
-      className="agent-hub-activity-panel business-snapshot-panel"
+      className={[
+        "agent-hub-activity-panel",
+        "business-snapshot-panel",
+        hideMoneyValues ? "business-snapshot-panel--privacy-on" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       aria-labelledby="business-snapshot-title"
     >
       <Typography
@@ -149,39 +195,43 @@ export default function BusinessSnapshotPanel() {
           <dl className="business-snapshot-panel__metrics">
             <div className="business-snapshot-panel__metric">
               <dt>Current balance</dt>
-              <dd>{formatCurrency(BUSINESS_SNAPSHOT_CASH_FORECAST.currentBalance)}</dd>
+              <dd>{displayCurrency(BUSINESS_SNAPSHOT_CASH_FORECAST.currentBalance)}</dd>
             </div>
             <div className="business-snapshot-panel__metric">
               <dt>90-day outlook</dt>
-              <dd>{formatCurrency(BUSINESS_SNAPSHOT_CASH_FORECAST.outlookBalance)}</dd>
+              <dd>{displayCurrency(BUSINESS_SNAPSHOT_CASH_FORECAST.outlookBalance)}</dd>
             </div>
             <div className="business-snapshot-panel__metric">
               <dt>Forecast low</dt>
-              <dd>{formatCurrency(BUSINESS_SNAPSHOT_CASH_FORECAST.lowPoint.amount)}</dd>
+              <dd>{displayCurrency(BUSINESS_SNAPSHOT_CASH_FORECAST.lowPoint.amount)}</dd>
               <span>{BUSINESS_SNAPSHOT_CASH_FORECAST.lowPoint.date}</span>
             </div>
           </dl>
 
-          <Suspense
-            fallback={(
-              <BusinessSnapshotChartSkeleton
-                chartName="cash forecast chart"
-                variant="forecast"
-              />
-            )}
+          <div
+            className={`business-snapshot-panel__chart-wrap business-snapshot-panel__chart-wrap--forecast${chartPrivacyClass}`}
           >
-            <CashForecastChart
-              currentBalance={BUSINESS_SNAPSHOT_CASH_FORECAST.currentBalance}
-              lowPointAmount={BUSINESS_SNAPSHOT_CASH_FORECAST.lowPoint.amount}
-              outlookBalance={BUSINESS_SNAPSHOT_CASH_FORECAST.outlookBalance}
-              safetyBuffer={BUSINESS_SNAPSHOT_CASH_FORECAST.safetyBuffer}
-              series={BUSINESS_SNAPSHOT_CASH_FORECAST.series}
-            />
-          </Suspense>
+            <Suspense
+              fallback={(
+                <BusinessSnapshotChartSkeleton
+                  chartName="cash forecast chart"
+                  variant="forecast"
+                />
+              )}
+            >
+              <CashForecastChart
+                currentBalance={BUSINESS_SNAPSHOT_CASH_FORECAST.currentBalance}
+                lowPointAmount={BUSINESS_SNAPSHOT_CASH_FORECAST.lowPoint.amount}
+                outlookBalance={BUSINESS_SNAPSHOT_CASH_FORECAST.outlookBalance}
+                safetyBuffer={BUSINESS_SNAPSHOT_CASH_FORECAST.safetyBuffer}
+                series={BUSINESS_SNAPSHOT_CASH_FORECAST.series}
+              />
+            </Suspense>
+          </div>
 
           <p className="business-snapshot-panel__driver-note">
-            Main drivers: {payrollDriver.label} {formatCurrency(payrollDriver.amount)} and{" "}
-            {supplierDriver.label} {formatCurrency(supplierDriver.amount)}.{" "}
+            Main drivers: {payrollDriver.label} {displayCurrency(payrollDriver.amount)} and{" "}
+            {supplierDriver.label} {displayCurrency(supplierDriver.amount)}.{" "}
             <Link
               to={BUSINESS_SNAPSHOT_CASH_FORECAST.driversHref}
               className="business-snapshot-panel__action-link"
@@ -218,24 +268,28 @@ export default function BusinessSnapshotPanel() {
             <dl className="business-snapshot-panel__summary">
               <div className="business-snapshot-panel__summary-metric">
                 <dt>Total receivables</dt>
-                <dd>{formatCurrency(BUSINESS_SNAPSHOT_MONEY_IN.totalReceivables)}</dd>
+                <dd>{displayCurrency(BUSINESS_SNAPSHOT_MONEY_IN.totalReceivables)}</dd>
                 <span>
-                  {formatCurrency(BUSINESS_SNAPSHOT_MONEY_IN.expectedNext30Days)} expected in the
+                  {displayCurrency(BUSINESS_SNAPSHOT_MONEY_IN.expectedNext30Days)} expected in the
                   next 30 days
                 </span>
               </div>
             </dl>
 
-            <Suspense
-              fallback={(
-                <BusinessSnapshotChartSkeleton
-                  chartName="money in chart"
-                  variant="money-in"
-                />
-              )}
+            <div
+              className={`business-snapshot-panel__chart-wrap business-snapshot-panel__chart-wrap--money-in${chartPrivacyClass}`}
             >
-              <MoneyInChart ageing={BUSINESS_SNAPSHOT_MONEY_IN.ageing} />
-            </Suspense>
+              <Suspense
+                fallback={(
+                  <BusinessSnapshotChartSkeleton
+                    chartName="money in chart"
+                    variant="money-in"
+                  />
+                )}
+              >
+                <MoneyInChart ageing={BUSINESS_SNAPSHOT_MONEY_IN.ageing} />
+              </Suspense>
+            </div>
 
             <div className="business-snapshot-panel__footer">
               <Typography
@@ -252,7 +306,7 @@ export default function BusinessSnapshotPanel() {
                     <Link to={debtor.href} className="business-snapshot-panel__debtor-link">
                       {debtor.name}
                     </Link>
-                    <span>{formatCurrency(debtor.amount)}</span>
+                    <span>{displayCurrency(debtor.amount)}</span>
                   </li>
                 ))}
               </ul>
@@ -275,25 +329,29 @@ export default function BusinessSnapshotPanel() {
             <dl className="business-snapshot-panel__summary">
               <div className="business-snapshot-panel__summary-metric">
                 <dt>Bills due in 30 days</dt>
-                <dd>{formatCurrency(BUSINESS_SNAPSHOT_MONEY_OUT.dueIn30Days)}</dd>
+                <dd>{displayCurrency(BUSINESS_SNAPSHOT_MONEY_OUT.dueIn30Days)}</dd>
                 <span>
-                  Next: {formatCurrencyWhole(BUSINESS_SNAPSHOT_MONEY_OUT.nextLargeOutgoing.amount)}{" "}
+                  Next: {displayCurrencyWhole(BUSINESS_SNAPSHOT_MONEY_OUT.nextLargeOutgoing.amount)}{" "}
                   {BUSINESS_SNAPSHOT_MONEY_OUT.nextLargeOutgoing.label} ·{" "}
                   {BUSINESS_SNAPSHOT_MONEY_OUT.nextLargeOutgoing.dateLabel}
                 </span>
               </div>
             </dl>
 
-            <Suspense
-              fallback={(
-                <BusinessSnapshotChartSkeleton
-                  chartName="money out chart"
-                  variant="money-out"
-                />
-              )}
+            <div
+              className={`business-snapshot-panel__chart-wrap business-snapshot-panel__chart-wrap--money-out${chartPrivacyClass}`}
             >
-              <MoneyOutChart dueBuckets={BUSINESS_SNAPSHOT_MONEY_OUT.dueBuckets} />
-            </Suspense>
+              <Suspense
+                fallback={(
+                  <BusinessSnapshotChartSkeleton
+                    chartName="money out chart"
+                    variant="money-out"
+                  />
+                )}
+              >
+                <MoneyOutChart dueBuckets={BUSINESS_SNAPSHOT_MONEY_OUT.dueBuckets} />
+              </Suspense>
+            </div>
 
             <div className="business-snapshot-panel__footer">
               <Link
@@ -313,7 +371,7 @@ export default function BusinessSnapshotPanel() {
           {visibility["recent-payments"] ? (
           <BusinessSnapshotDashboardWidget
             title="Recent invoice payments"
-            columns={RECENT_PAYMENT_COLUMNS}
+            columns={recentPaymentColumns}
             rows={BUSINESS_SNAPSHOT_RECENT_PAYMENTS.payments}
             rowKey={(payment) => payment.id}
             menuActionLabel="View paid invoices"
@@ -324,7 +382,7 @@ export default function BusinessSnapshotPanel() {
           {visibility["accounts-watchlist"] ? (
           <BusinessSnapshotDashboardWidget
             title="Chart of accounts watchlist"
-            columns={ACCOUNTS_WATCHLIST_COLUMNS}
+            columns={accountsWatchlistColumns}
             rows={BUSINESS_SNAPSHOT_ACCOUNTS_WATCHLIST.accounts}
             rowKey={(account) => account.id}
             menuActionLabel="Go to full chart of accounts"

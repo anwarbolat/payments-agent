@@ -1,6 +1,7 @@
 .business-snapshot-panel {
   min-width: 0;
   gap: var(--spacing400);
+  padding-bottom: var(--spacing800);
 }
 
 .business-snapshot-panel__content {
@@ -512,5 +513,12 @@ p.business-snapshot-panel__footer-title[data-component="typography"] {
   outline: transparent var(--borderWidth300) solid;
   border-radius: var(--borderRadius050);
   box-shadow: var(--focus-shadow-default);
+}
+
+/* Feed privacy mode — blur chart axes/tooltips while figures are masked in copy */
+.business-snapshot-panel__chart-wrap--privacy .business-snapshot-panel__chart {
+  filter: blur(var(--spacing100));
+  user-select: none;
+  pointer-events: none;
 }
 

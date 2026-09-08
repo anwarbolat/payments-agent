@@ -1,0 +1,411 @@
+/**
+ * Business feed v2 (UIFork) — layered grid system
+ *
+ * Layer 1 — 8px base grid (--bf-v2-unit = spacing100)
+ * Layer 2 — 24px surface inset + radius (spacing300 / borderRadius400)
+ * Layer 3 — Section rhythm (40px major / 24px group / 16px inline / 8px tight)
+ *
+ * Typography inherits from Carbon / agent-hub defaults — not overridden here.
+ */
+.ask-sage--feed-v2-rail {
+  /* —— Layer 1: base grid —— */
+  --bf-v2-unit: var(--spacing100);
+  --ask-sage-chat-max-width: 48rem;
+
+  /* —— Layer 2: surfaces —— */
+  --bf-v2-inset: var(--spacing300);
+  --bf-v2-radius: var(--borderRadius400);
+  --bf-v2-stroke: var(--borderWidth100) solid var(--colorsUtilityMajor050);
+
+  /* —— Layer 3: spacing rhythm —— */
+  --bf-v2-gap-page: calc(var(--bf-v2-unit) * 5);
+  --bf-v2-gap-section: calc(var(--bf-v2-unit) * 4);
+  --bf-v2-gap-group: calc(var(--bf-v2-unit) * 3);
+  --bf-v2-gap-inline: calc(var(--bf-v2-unit) * 2);
+  --bf-v2-gap-tight: var(--bf-v2-unit);
+
+  /* —— Card dimensions (multiples of 8px) —— */
+  --bf-v2-card-width: calc(var(--bf-v2-unit) * 40);
+  --bf-v2-card-min-height: calc(var(--bf-v2-unit) * 23);
+  --bf-v2-pod-span-2-width: calc(var(--bf-v2-card-width) * 2 + var(--bf-v2-gap-group));
+}
+
+/* —— Page canvas —— */
+.ask-sage--feed-v2-rail .ask-sage__hub {
+  max-width: none;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout.ai-orb-backdrop .ai-orb-backdrop__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-v2-gap-page);
+  width: 100%;
+  min-width: 0;
+  padding-top: calc(var(--bf-v2-gap-section) * 2);
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout.ai-orb-backdrop .ai-orb-backdrop__content {
+  position: relative;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__privacy-control {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+}
+
+/* Spread orbs across the full feed canvas — brighter wash for v2 */
+.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--green {
+  top: -12%;
+  width: 64%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ai-orb-green) 42%, transparent) 0%,
+    color-mix(in srgb, var(--ai-orb-green) 20%, transparent) 40%,
+    transparent 68%
+  );
+  filter: blur(var(--spacing150)) saturate(1.7);
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--violet {
+  top: 8%;
+  width: 58%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ai-orb-violet) 38%, transparent) 0%,
+    color-mix(in srgb, var(--ai-orb-violet) 16%, transparent) 44%,
+    transparent 69%
+  );
+  filter: blur(var(--spacing200)) saturate(1.8);
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--teal {
+  top: 52%;
+  bottom: auto;
+  width: 48%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ai-orb-teal) 32%, transparent) 0%,
+    color-mix(in srgb, var(--ai-orb-teal) 12%, transparent) 48%,
+    transparent 66%
+  );
+  filter: blur(var(--spacing150)) saturate(1.75);
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .constellation-grid {
+  opacity: 1;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__zone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-v2-gap-group);
+  min-width: 0;
+}
+
+/* Shared surface — inset padding + radius */
+.ask-sage--feed-v2-rail .business-feed-v2-layout__surface {
+  box-sizing: border-box;
+  padding: var(--bf-v2-inset);
+  background: var(--colorsUtilityYang100);
+  border: var(--bf-v2-stroke);
+  border-radius: var(--bf-v2-radius);
+}
+
+/* —— Copilot stack (connectors + greeting + composer) —— */
+.ask-sage--feed-v2-rail .business-feed-v2-layout__copilot-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-v2-gap-group);
+  width: 100%;
+  min-width: 0;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__zone--for-you {
+  margin-top: var(--bf-v2-gap-section);
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__connectors-cta {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* —— Hero —— */
+.ask-sage--feed-v2-rail .business-feed-v2-layout__zone--hero {
+  gap: var(--bf-v2-gap-tight);
+  align-items: center;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__zone--hero .agent-hub-page__hero {
+  gap: var(--bf-v2-gap-group);
+  width: 100%;
+  max-width: var(--ask-sage-chat-max-width, 48rem);
+  margin-inline: auto;
+  justify-content: center;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__zone--hero .agent-hub-page__intro,
+.ask-sage--feed-v2-rail .business-feed-v2-layout__zone--hero .agent-hub-page__title-block {
+  align-items: center;
+  text-align: center;
+  width: 100%;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__zone--hero h1[data-component="typography"] {
+  text-align: center;
+}
+
+/* —— Composer zone —— */
+.ask-sage--feed-v2-rail .business-feed-v2-layout__zone--composer {
+  gap: var(--bf-v2-gap-inline);
+  align-items: center;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__composer {
+  width: 100%;
+  max-width: var(--ask-sage-chat-max-width, 48rem);
+  margin-inline: auto;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__composer .agent-hub-composer {
+  gap: var(--bf-v2-gap-inline);
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__composer .sage-copilot-chat-composer {
+  border-radius: var(--bf-v2-radius);
+}
+
+.ask-sage--feed-v2-rail
+  .business-feed-v2-layout__composer
+  .sage-copilot-chat-composer--feed-v3.sage-copilot-chat-composer--multiline-inline-actions
+  .sage-copilot-chat-composer__input-section {
+  padding-block: calc(var(--spacing200) + var(--spacing100));
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__composer .agent-hub-composer-quick-actions {
+  gap: var(--bf-v2-gap-tight);
+  justify-content: center;
+}
+
+/* —— Section headers —— */
+/* Label → content is always --bf-v2-gap-group (24px) via zone flex gap — no stacked margins. */
+.ask-sage--feed-v2-rail .business-feed-v2-layout__zone > .agent-hub-feed-section__header,
+.ask-sage--feed-v2-rail .business-feed-v2-layout__zone > .business-feed-v2-layout__section-header {
+  margin-block: 0;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bf-v2-gap-inline) var(--bf-v2-gap-group);
+  min-width: 0;
+  padding-inline: var(--bf-v2-gap-tight);
+}
+
+/* —— For you horizontal rail —— */
+.ask-sage--feed-v2-rail .business-feed-v2-layout__rail {
+  display: flex;
+  gap: var(--bf-v2-gap-group);
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block-end: var(--bf-v2-gap-tight);
+  padding-inline: var(--bf-v2-gap-tight);
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--bf-v2-gap-tight);
+  -webkit-overflow-scrolling: touch;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__rail:focus-within {
+  outline: transparent;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-feed-v3-skeleton__for-you {
+  display: contents;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__rail > .agent-hub-priority-pod,
+.ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod.agent-hub-feed-v3-skeleton__pod {
+  flex: 0 0 min(100%, var(--bf-v2-card-width));
+  scroll-snap-align: start;
+  align-self: stretch;
+  min-height: var(--bf-v2-card-min-height);
+  margin-block: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--bf-v2-inset);
+  border-radius: var(--bf-v2-radius);
+  border: var(--bf-v2-stroke);
+  gap: var(--bf-v2-gap-inline);
+  background: color-mix(in srgb, var(--colorsUtilityYang100) 90%, transparent);
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__heading {
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: var(--bf-v2-gap-tight);
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__subtitle,
+.ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__subtitle-line-label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__steps,
+.ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__progress,
+.ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__estimate {
+  display: none;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__footer {
+  margin-top: auto;
+  width: 100%;
+  gap: var(--bf-v2-gap-tight);
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__footer-actions {
+  width: 100%;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__footer [data-component="button"] {
+  width: 100%;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__empty {
+  padding: var(--bf-v2-inset);
+  color: var(--colorsUtilityYin065);
+}
+
+/* —— Business snapshot zone —— */
+.ask-sage--feed-v2-rail .business-feed-v2-layout__zone--snapshot {
+  gap: var(--bf-v2-gap-group);
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel {
+  gap: var(--bf-v2-gap-group);
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__title {
+  margin-block: 0;
+  padding-inline: var(--bf-v2-gap-tight);
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__content {
+  display: grid;
+  /* Four columns — aligns with the For you pod rail (2 + 1 + 1 on row one). */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--bf-v2-gap-group);
+  min-width: 0;
+  padding-inline: var(--bf-v2-gap-tight);
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__money-flow,
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__widgets {
+  display: contents;
+}
+
+/* Default snapshot tile — one For you pod wide (one grid column) */
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__section,
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__widget {
+  grid-column: span 1;
+  width: auto;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--bf-v2-inset);
+  background: var(--colorsUtilityYang100);
+  border: var(--bf-v2-stroke);
+  border-radius: var(--bf-v2-radius);
+  gap: var(--bf-v2-gap-inline);
+}
+
+/* Wider tiles — span two For you pods (cash forecast + table widgets) */
+.ask-sage--feed-v2-rail
+  .business-feed-v2-layout__snapshot
+  .business-snapshot-panel__section[aria-labelledby="business-snapshot-cash-title"],
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__widget {
+  grid-column: span 2;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--bf-v2-gap-inline);
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__metric {
+  gap: var(--bf-v2-gap-tight);
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__driver-note,
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__footer {
+  display: none;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__chart--forecast {
+  min-height: calc(var(--bf-v2-unit) * 17);
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__chart--money-in,
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__chart--money-out {
+  min-height: calc(var(--bf-v2-unit) * 14);
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__widget-table-wrap {
+  max-height: calc(var(--bf-v2-unit) * 18);
+  overflow: auto;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__customize {
+  padding-top: var(--bf-v2-gap-inline);
+  padding-inline: var(--bf-v2-gap-tight);
+  justify-content: flex-start;
+}
+
+@media (max-width: 768px) {
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .ask-sage--feed-v2-rail {
+    --bf-v2-card-width: calc(var(--bf-v2-unit) * 33);
+    --bf-v2-gap-page: calc(var(--bf-v2-unit) * 4);
+  }
+
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__section,
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__widget {
+    grid-column: 1 / -1;
+  }
+
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__rail {
+    scroll-snap-type: none;
+  }
+}

@@ -198,6 +198,9 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 - 2026-07-27 — Business feed v2: simplified IA to To do + Activity; Pinned / Snoozed are filters inside To do. Activity is history-only (completed events).
 - 2026-07-27 — Business feed v2: added a “Today’s priorities” workflow pod (Morning admin) above the Recommended feed with step checklist, progress, and Continue workflow CTA.
 - 2026-07-27 — Business feed v2: tab bar (Recommended, Activity, Pinned, Snoozed) between Copilot composer and feed lists.
+- 2026-09-08 — UIFork v2 grid: 8px base (--spacing100), 24px inset/radius, layered spacing rhythm; typography stays on Carbon / agent-hub defaults.
+- 2026-09-08 — UIFork v2 layout: single-column flow with Copilot first, horizontal For you pod rail, and wrapping Business snapshot cards below.
+- 2026-09-08 — Re-enabled UIFork on Business feed: current experience is **v1**, **v2** is a fork for exploration (promoted in Sep 2026; versioning restored).
 - 2026-07-27 — Renamed page component `AskSageCopilotPage` to `BusinessFeed` (UIFork wrapper and v1/v2 version files).
 - 2026-07-23 — Dark mode nav chrome uses Sage black (`colorsUtilityYin100` / `#000000`) to match the S logo plate; splash, theme-color, and body background aligned.
 - 2026-07-27 — Enabled UIFork on Business feed (`BusinessFeed`) for comparing page-level UI variations (v1 baseline, v2 fork).
