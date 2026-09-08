@@ -5,7 +5,7 @@ import Switch from "carbon-react/lib/components/switch";
 import Typography from "carbon-react/lib/components/typography";
 import TokensWrapper from "carbon-react/lib/components/tokens-wrapper";
 import { BUSINESS_SNAPSHOT_SECTIONS } from "../../data/businessSnapshotSections";
-import { useBusinessSnapshotVisibility } from "../../hooks/useBusinessSnapshotVisibility";
+import { useBusinessSnapshotVisibility } from "../../hooks/useBusinessSnapshotLayout";
 import ShellIcon from "../product-shell/ShellIcon";
 
 type BusinessSnapshotCustomizeDialogProps = {

@@ -19,6 +19,7 @@ import { AgentHubComposerQuickActions } from "./AgentHubComposerQuickActions";
 import { AgentHubComposerSkills } from "./AgentHubComposerSkills";
 import { AgentHubComposerV4 } from "./composer-v4/AgentHubComposerV4";
 import { useAgentHubComposerContext } from "./agentHubComposerContext";
+import { useComposerTypewriterPlaceholder } from "../../hooks/useComposerTypewriterPlaceholder";
 
 const AGENT_HUB_COMPOSER_ARIA_LABEL = "Ask Sage Copilot a question or request a task";
 
@@ -74,6 +75,11 @@ type AgentHubComposerProps = {
   composerPillsPlacement?: "inline" | "cards";
   /** Ask-box placeholder — v2/v3 use a shorter prompt */
   placeholder?: string;
+  /**
+   * Business feed v2 — cycles “Ask Copilot to …” example suffixes in the placeholder
+   * while the field is idle.
+   */
+  typewriterPlaceholderExamples?: readonly string[];
   /** Business feed v2 — “My workflows” chip before Create / Report / … */
   showMySkillsQuickAction?: boolean;
   /** Show the Create / Report / Chase action row beneath feed-style composers. */
@@ -87,6 +93,7 @@ export function AgentHubComposer({
   variant = "default",
   composerPillsPlacement = "inline",
   placeholder = "Ask Copilot to create an invoice, chase a payment, or review your books",
+  typewriterPlaceholderExamples,
   showMySkillsQuickAction = false,
   showQuickActions = true,
 }: AgentHubComposerProps) {
@@ -104,6 +111,7 @@ export function AgentHubComposer({
   const skillsOverlayRef = useRef<HTMLDivElement>(null);
   const [focusAtEndRequest, setFocusAtEndRequest] = useState(0);
   const [skillsPanelRect, setSkillsPanelRect] = useState<SkillsPanelRect | null>(null);
+  const [composerFieldFocused, setComposerFieldFocused] = useState(false);
   const { setOpen, setSidebarMode, setChatScenario } = useContext(SidebarContext);
   const composerContext = useAgentHubComposerContext();
   const contextPills = useMemo(
@@ -111,8 +119,64 @@ export function AgentHubComposer({
     [composerContext?.contextPills],
   );
   const focusComposerRequest = composerContext?.focusComposerRequest ?? 0;
+  const isFeedV3Composer = variant === "feed-v3";
 
   const skillPickerOpen = openSkillPickerActionId !== null;
+
+  const typewriterEnabled =
+    Boolean(typewriterPlaceholderExamples?.length) && isFeedV3Composer;
+
+  const typewriterPaused =
+    taskPrompt.length > 0 ||
+    composerFieldFocused ||
+    skillPickerOpen ||
+    contextPills.length > 0 ||
+    isWaitingForResponse ||
+    isCanvasLoading;
+
+  const animatedPlaceholder = useComposerTypewriterPlaceholder({
+    examples: typewriterPlaceholderExamples ?? [],
+    enabled: typewriterEnabled,
+    paused: typewriterPaused,
+    staticPlaceholder: placeholder,
+  });
+
+  const effectivePlaceholder = typewriterEnabled ? animatedPlaceholder : placeholder;
+
+  useEffect(() => {
+    if (!typewriterEnabled) {
+      setComposerFieldFocused(false);
+      return;
+    }
+
+    let textarea: HTMLTextAreaElement | null = null;
+    let detach: (() => void) | null = null;
+
+    const attach = () => {
+      textarea = getComposerTextarea();
+      if (!textarea) return false;
+
+      const onFocus = () => setComposerFieldFocused(true);
+      const onBlur = () => setComposerFieldFocused(false);
+      textarea.addEventListener("focus", onFocus);
+      textarea.addEventListener("blur", onBlur);
+      detach = () => {
+        textarea?.removeEventListener("focus", onFocus);
+        textarea?.removeEventListener("blur", onBlur);
+      };
+      return true;
+    };
+
+    if (!attach()) {
+      const retryId = window.setTimeout(() => attach(), 120);
+      return () => {
+        window.clearTimeout(retryId);
+        detach?.();
+      };
+    }
+
+    return () => detach?.();
+  }, [typewriterEnabled, focusComposerRequest]);
 
   const activeSkillPickerSkills = useMemo(
     () =>
@@ -145,8 +209,6 @@ export function AgentHubComposer({
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, [variant]);
-
-  const isFeedV3Composer = variant === "feed-v3";
 
   const composerPrependQuickActions = useMemo(
     (): AgentHubComposerQuickAction[] | undefined =>
@@ -467,7 +529,7 @@ export function AgentHubComposer({
           isCanvasLoading={isCanvasLoading}
           textareaId={AGENT_HUB_COMPOSER_TEXTAREA_ID}
           ariaLabel={AGENT_HUB_COMPOSER_ARIA_LABEL}
-          placeholder={placeholder}
+          placeholder={effectivePlaceholder}
           showFileUpload
           onFileSelect={setAttachedFile}
           composerPills={composerPills}

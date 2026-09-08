@@ -2,7 +2,7 @@
  * Business feed v2 (UIFork) — layered grid system
  *
  * Layer 1 — 8px base grid (--bf-v2-unit = spacing100)
- * Layer 2 — 24px surface inset + radius (spacing300 / borderRadius400)
+ * Layer 2 — 24px surface inset + radius (spacing300)
  * Layer 3 — Section rhythm (40px major / 24px group / 16px inline / 8px tight)
  *
  * Typography inherits from Carbon / agent-hub defaults — not overridden here.
@@ -14,7 +14,7 @@
 
   /* —— Layer 2: surfaces —— */
   --bf-v2-inset: var(--spacing300);
-  --bf-v2-radius: var(--borderRadius400);
+  --bf-v2-radius: var(--spacing300);
   --bf-v2-stroke: var(--borderWidth100) solid var(--colorsUtilityMajor050);
 
   /* —— Layer 3: spacing rhythm —— */
@@ -54,11 +54,20 @@
   position: relative;
 }
 
-.ask-sage--feed-v2-rail .business-feed-v2-layout__privacy-control {
+.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas-controls {
   position: absolute;
   top: 0;
   right: 0;
   z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas-controls [data-component="button"] {
+  white-space: nowrap;
 }
 
 /* Spread orbs across the full feed canvas — brighter wash for v2 */
@@ -372,10 +381,196 @@
   overflow: auto;
 }
 
-.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__customize {
-  padding-top: var(--bf-v2-gap-inline);
-  padding-inline: var(--bf-v2-gap-tight);
-  justify-content: flex-start;
+/* —— On-screen customise (drag + remove) —— */
+.business-feed-v2-layout__canvas--customize .feed-customize-chrome__body {
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Snapshot tiles sit inside a feed section body — re-enable hits for nested chrome */
+.business-feed-v2-layout__canvas--customize
+  .feed-customize-chrome__body
+  .feed-customize-chrome {
+  pointer-events: auto;
+}
+
+.business-snapshot-panel--customize .feed-customize-chrome__body > * {
+  pointer-events: none;
+}
+
+.feed-customize-chrome {
+  min-width: 0;
+}
+
+.feed-customize-chrome__toolbar {
+  display: none;
+  align-items: center;
+  gap: var(--spacing100);
+  margin-block-end: var(--spacing100);
+  padding: var(--spacing050) var(--spacing100);
+  border: var(--borderWidth100) dashed var(--colorsUtilityMajor075);
+  border-radius: var(--bf-v2-radius, var(--spacing300));
+  background: color-mix(in srgb, var(--colorsUtilityYang100) 88%, transparent);
+}
+
+.business-feed-v2-layout__canvas--customize .feed-customize-chrome__toolbar,
+.business-snapshot-panel--customize .feed-customize-chrome__toolbar {
+  display: flex;
+}
+
+.feed-customize-chrome__label {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fontSizes100);
+  font-weight: var(--fontWeights500);
+  color: var(--colorsUtilityYin065);
+}
+
+.feed-customize-chrome__grip,
+.feed-customize-chrome__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: var(--spacing050);
+  border: none;
+  border-radius: var(--borderRadius100);
+  background: transparent;
+  color: var(--colorsUtilityYin065);
+  cursor: grab;
+  touch-action: none;
+}
+
+.feed-customize-chrome__grip:active {
+  cursor: grabbing;
+}
+
+.feed-customize-chrome__grip:hover,
+.feed-customize-chrome__remove:hover {
+  background: var(--colorsUtilityMajor010);
+  color: var(--colorsUtilityYin090);
+}
+
+.feed-customize-chrome__grip:focus-visible,
+.feed-customize-chrome__remove:focus-visible {
+  outline: var(--borderWidth300) solid var(--colorsSemanticFocus500);
+  outline-offset: var(--spacing050);
+}
+
+.feed-customize-chrome__remove:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.feed-customize-chrome--drag-over .feed-customize-chrome__toolbar {
+  border-color: var(--colorsActionMajor500);
+  background: color-mix(in srgb, var(--colorsActionMajor500) 8%, var(--colorsUtilityYang100));
+}
+
+.feed-customize-chrome--dragging {
+  opacity: 0.72;
+}
+
+.business-feed-v2-layout__customize-section {
+  width: 100%;
+  min-width: 0;
+}
+
+.business-snapshot-panel--customize .business-snapshot-panel__customize-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+  grid-column: span 1;
+  min-width: 0;
+}
+
+.business-snapshot-panel--customize .business-snapshot-panel__customize-tile--span-2 {
+  grid-column: span 2;
+}
+
+.business-snapshot-panel--customize .feed-customize-chrome__body {
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .business-snapshot-panel--customize .business-snapshot-panel__customize-tile--span-2 {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .business-snapshot-panel--customize .business-snapshot-panel__customize-tile,
+  .business-snapshot-panel--customize .business-snapshot-panel__customize-tile--span-2 {
+    grid-column: span 1;
+  }
+}
+
+.feed-customize-add-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+  box-sizing: border-box;
+  padding: var(--spacing050) var(--spacing150);
+  border: none;
+  border-radius: var(--borderRadius100);
+  background: transparent;
+  color: var(--colorsUtilityYin090);
+  font: inherit;
+  font-size: var(--fontSizes100);
+  font-weight: var(--fontWeights500);
+  cursor: pointer;
+}
+
+.feed-customize-add-menu__trigger:hover {
+  background: var(--colorsUtilityMajor010);
+}
+
+.feed-customize-add-menu__trigger:focus-visible {
+  outline: var(--borderWidth300) solid var(--colorsSemanticFocus500);
+  outline-offset: var(--spacing050);
+}
+
+.feed-customize-add-menu {
+  min-width: calc(var(--spacing600) * 4);
+  padding: var(--spacing150);
+}
+
+.feed-customize-add-menu__group + .feed-customize-add-menu__group {
+  margin-top: var(--spacing150);
+}
+
+.feed-customize-add-menu__group-label[data-component="typography"] {
+  margin-block-end: var(--spacing050);
+}
+
+.feed-customize-add-menu__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feed-customize-add-menu__option {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--spacing100) var(--spacing150);
+  border: none;
+  border-radius: var(--borderRadius100);
+  background: transparent;
+  color: var(--colorsUtilityYin090);
+  font: inherit;
+  font-size: var(--fontSizes100);
+  text-align: start;
+  cursor: pointer;
+}
+
+.feed-customize-add-menu__option:hover {
+  background: var(--colorsUtilityMajor010);
+}
+
+.feed-customize-add-menu__option:focus-visible {
+  outline: var(--borderWidth300) solid var(--colorsSemanticFocus500);
+  outline-offset: var(--spacing050);
 }
 
 @media (max-width: 768px) {

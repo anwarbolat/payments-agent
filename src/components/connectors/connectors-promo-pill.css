@@ -5,9 +5,9 @@
   box-sizing: border-box;
   max-width: 100%;
   padding: var(--spacing050) var(--spacing150);
-  background: var(--colorsUtilityYang100);
+  background: color-mix(in srgb, var(--colorsUtilityYang100) 90%, transparent);
   border: var(--borderWidth100) solid var(--colorsUtilityMajor050);
-  border-radius: calc(var(--spacing600) + var(--spacing200));
+  border-radius: var(--bf-v2-radius, var(--spacing300));
   color: var(--colorsUtilityYin090);
   text-decoration: none;
   transition:
@@ -18,7 +18,7 @@
 
 .connectors-promo-pill:hover {
   border-color: var(--colorsUtilityMajor075);
-  background: var(--colorsUtilityMajor010);
+  background: color-mix(in srgb, var(--colorsUtilityMajor010) 90%, transparent);
 }
 
 .connectors-promo-pill:focus-visible {
@@ -40,9 +40,10 @@
   width: var(--spacing300);
   height: var(--spacing300);
   margin-inline-start: calc(-1 * var(--spacing100));
-  border: var(--borderWidth100) solid var(--colorsUtilityYang100);
+  border: var(--borderWidth100) solid
+    color-mix(in srgb, var(--colorsUtilityYang100) 90%, transparent);
   border-radius: var(--global-radius-container-circle, 50%);
-  background: var(--colorsUtilityYang100);
+  background: color-mix(in srgb, var(--colorsUtilityYang100) 90%, transparent);
 }
 
 .connectors-promo-pill__icon:first-child {

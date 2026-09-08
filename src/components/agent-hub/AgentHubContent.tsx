@@ -57,6 +57,11 @@ type AgentHubContentProps = {
   composerPillsPlacement?: "inline" | "cards";
   /** Ask-box placeholder copy */
   composerPlaceholder?: string;
+  /**
+   * Cycles “Ask Copilot to …” example suffixes in the placeholder while idle.
+   * Same ticker used on Business feed v2.
+   */
+  typewriterPlaceholderExamples?: readonly string[];
   /** Business feed v2 — show “My workflows” before category quick actions */
   showMySkillsQuickAction?: boolean;
   /** Optional version-specific icon for the My workflows quick action. */
@@ -90,6 +95,7 @@ export function AgentHubContent({
   enableComposerContextPills = false,
   composerPillsPlacement = "inline",
   composerPlaceholder,
+  typewriterPlaceholderExamples,
   showMySkillsQuickAction = false,
   asideContent,
 }: AgentHubContentProps) {
@@ -143,6 +149,7 @@ export function AgentHubContent({
             variant={composerVariant}
             composerPillsPlacement={composerPillsPlacement}
             placeholder={composerPlaceholder}
+            typewriterPlaceholderExamples={typewriterPlaceholderExamples}
             showMySkillsQuickAction={showMySkillsQuickAction}
           />
           {feedTabBar}
@@ -153,6 +160,7 @@ export function AgentHubContent({
           variant={composerVariant}
           composerPillsPlacement={composerPillsPlacement}
           placeholder={composerPlaceholder}
+          typewriterPlaceholderExamples={typewriterPlaceholderExamples}
           showMySkillsQuickAction={showMySkillsQuickAction}
         />
       )}

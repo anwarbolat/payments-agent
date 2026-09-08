@@ -27,6 +27,7 @@ import {
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { isAccountantGlobalV2Home } from "../../data/globalNavigation";
+import { AGENT_HUB_COMPOSER_PLACEHOLDER_EXAMPLES_V2 } from "../../data/agentHubComposerPlaceholderExamples";
 import { PRODUCT_SHELL_USER } from "../../data/productShellNav";
 import { formatTimeOfDayBriefingPodTitle, formatTimeOfDayGreeting } from "../../utils/timeOfDayGreeting";
 import { formatClockTime } from "../../utils/mockDates";
@@ -454,6 +455,7 @@ export default function BusinessFeed() {
               enableComposerContextPills
               composerPillsPlacement="cards"
               composerPlaceholder="Message Sage Copilot"
+              typewriterPlaceholderExamples={AGENT_HUB_COMPOSER_PLACEHOLDER_EXAMPLES_V2}
               feedLead={forYouLead}
               asideContent={<BusinessSnapshotPanel />}
               onSendPrompt={sendComposerPrompt}
