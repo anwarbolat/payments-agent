@@ -413,7 +413,7 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
     <ButtonNext
       className="bank-accounts-page__review-with-copilot"
       type="button"
-      size="small"
+      size="medium"
       variant="default"
       variantType="secondary"
       onClick={reviewSelectedWithCopilot}
@@ -575,10 +575,9 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
               Manage bank rules
             </ButtonNext>
             <ButtonNext
-              className="bank-accounts-page__copilot-learning-action bank-account-summary__reconciliation-link"
+              className="bank-accounts-page__copilot-learning-action"
               size="medium"
-              variant="default"
-              variantType="tertiary"
+              variantType="subtle"
               aria-expanded={patternsExpanded}
               aria-controls="bank-copilot-learning-patterns"
               onClick={() => setPatternsExpanded((current) => !current)}

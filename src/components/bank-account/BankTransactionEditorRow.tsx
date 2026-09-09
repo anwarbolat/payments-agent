@@ -717,9 +717,9 @@ export default function BankTransactionEditorRow({
         <div className="bank-transaction-row__match-result">
           {displayedCopilotAssessment ? (
             <Pill
+              data-role="bank-transaction-copilot-pill"
               pillRole="status"
               size="S"
-              fill
               colorVariant="neutral"
             >
               {displayedCopilotAssessment}

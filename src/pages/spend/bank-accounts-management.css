@@ -305,49 +305,31 @@
   margin-top: 0 !important;
 }
 
-.bank-management-account__details-row {
-  position: relative;
-}
-
 .bank-management-account__sync {
   font-size: var(--fontSizes100) !important;
 }
 
-.bank-management-account__reauthentication {
-  position: absolute;
-  top: 0;
-  left: calc(100% + var(--spacing300));
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: var(--spacing200);
-  white-space: nowrap;
-}
-
-.bank-management-account__reauthentication-copy {
-  display: grid;
-  gap: var(--spacing025);
-}
-
-.bank-management-account__reauthentication-title {
+.bank-management-account__reauthentication-status {
   margin: 0;
-  color: var(--colorsUtilityYin090);
-  font: var(--global-font-static-comp-medium-s);
-}
-
-.bank-management-account__reauthentication-copy > span {
-  color: var(--colorsSemanticCaution600, #9f3700);
+  color: var(--colorsUtilityYin065);
   font: var(--global-font-static-body-s);
+  text-align: right;
+  white-space: nowrap;
 }
 
 .bank-management-account__actions {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: var(--spacing050);
+  gap: var(--spacing200);
   min-height: 0;
   padding-left: 0;
   border-left: 0;
+}
+
+.bank-management-account__actions > [data-component="button"] {
+  width: auto;
+  flex: 0 0 auto;
 }
 
 .bank-management-account__icon-action {

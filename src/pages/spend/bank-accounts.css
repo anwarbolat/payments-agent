@@ -257,10 +257,6 @@ button.bank-accounts-page__institution-logo {
   flex: 0 0 auto;
 }
 
-.bank-accounts-page__copilot-learning-action[aria-controls="bank-copilot-learning-patterns"] {
-  border-color: var(--colorsUtilityMajor075);
-}
-
 .bank-accounts-page__copilot-learning-automation {
   width: 100%;
   min-width: 0;
@@ -1436,7 +1432,7 @@ button.bank-accounts-page__institution-logo {
 .bank-account-summary--with-copilot {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
-  align-items: stretch;
+  align-items: center;
   column-gap: var(--spacing300);
   row-gap: 0;
   min-height: 0;
@@ -1457,11 +1453,10 @@ button.bank-accounts-page__institution-logo {
   grid-column: 2;
   grid-row: 1;
   align-items: flex-start;
+  align-self: center;
   justify-self: end;
   width: fit-content;
   max-width: 100%;
-  /* Stretch to the tile height and keep optional Copilot content anchored. */
-  min-height: 100%;
 }
 
 .bank-account-summary__metrics--balances-row {
@@ -1578,7 +1573,6 @@ button.bank-accounts-page__institution-logo {
 
 .bank-account-summary__reconciliation-link {
   align-self: flex-end;
-  border-color: var(--colorsUtilityMajor075);
 }
 
 .bank-account-summary__reconciliation-summary {
@@ -1587,15 +1581,7 @@ button.bank-accounts-page__institution-logo {
   width: 100%;
   min-width: 0;
   margin-top: var(--spacing200);
-  padding-top: var(--spacing200);
-  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   animation: bank-copilot-patterns-expand 180ms ease-out;
-}
-
-.bank-account-summary__reconciliation-updated {
-  margin: 0 0 var(--spacing200);
-  color: var(--colorsUtilityYin065);
-  font: var(--global-font-static-body-s);
 }
 
 .bank-account-summary__reconciliation-table-wrap {
@@ -1789,6 +1775,8 @@ button.bank-accounts-page__institution-logo {
   flex-direction: column;
   gap: var(--spacing100);
   align-items: flex-start;
+  align-self: center;
+  justify-content: center;
   min-width: 0;
   padding-right: var(--spacing200);
 }
@@ -2030,6 +2018,7 @@ button.bank-accounts-page__institution-logo {
 @media (max-width: 64rem) {
   .bank-account-summary--with-copilot {
     grid-template-columns: 1fr;
+    align-items: stretch;
     gap: var(--spacing300);
   }
 
@@ -2218,6 +2207,13 @@ button.bank-accounts-page__institution-logo {
   white-space: nowrap;
 }
 
+/* Outlined status pill — matches Business feed priority pod eyebrow treatment */
+[data-role="bank-transaction-copilot-pill"][data-component="pill"] {
+  border-width: var(--borderWidth100) !important;
+  border-color: var(--colorsUtilityMajor075) !important;
+  letter-spacing: 0.4px !important;
+}
+
 .bank-transaction-row__match-result-label {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2229,7 +2225,7 @@ button.bank-accounts-page__institution-logo {
   background: transparent;
   color: var(--colorsActionMajor500);
   font: inherit;
-  font-weight: var(--fontWeights500);
+  font-weight: var(--fontWeights400);
   text-decoration: underline;
   cursor: pointer;
 }

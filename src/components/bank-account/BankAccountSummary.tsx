@@ -453,8 +453,7 @@ function BankAccountSummaryWithCopilot({
                 type="button"
                 className="bank-account-summary__reconciliation-link"
                 size="medium"
-                variant="default"
-                variantType="tertiary"
+                variantType="subtle"
                 aria-expanded={reconciliationExpanded}
                 aria-controls="bank-account-reconciliation-summary"
                 onClick={() => setReconciliationExpanded((current) => !current)}
@@ -519,9 +518,6 @@ function BankAccountSummaryWithCopilot({
           aria-label={`Reconciliation summary for ${account.name}`}
           aria-live="polite"
         >
-          <p className="bank-account-summary__reconciliation-updated">
-            {conciseSyncLabel(account.lastSyncedAt)}
-          </p>
           <div className="bank-account-summary__reconciliation-table-wrap">
             <table className="bank-account-summary__reconciliation-table">
               <thead>

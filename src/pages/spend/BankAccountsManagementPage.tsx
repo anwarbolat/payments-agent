@@ -19,6 +19,14 @@ type AccountCardProps = {
   showReauthentication?: boolean;
 };
 
+/** PROTOTYPE: static expiry — replace with connection status from API. */
+const REAUTHENTICATION_DAYS_REMAINING = 8;
+
+function connectionExpiryLabel(daysRemaining: number) {
+  const dayLabel = daysRemaining === 1 ? "1 day" : `${daysRemaining} days`;
+  return `Connection expires in ${dayLabel}`;
+}
+
 function AccountCard({ account, onNotice, showReauthentication = false }: AccountCardProps) {
   return (
     <li className="bank-management-account">
@@ -30,29 +38,9 @@ function AccountCard({ account, onNotice, showReauthentication = false }: Accoun
         />
         <div className="bank-management-account__identity-copy">
           <h2>{account.name}</h2>
-          <div className="bank-management-account__details-row">
-            <p className="bank-management-account__details">
-              {account.accountType} · {formatBankConnectionDetail(account)}
-            </p>
-            {showReauthentication ? (
-              <div className="bank-management-account__reauthentication">
-                <div className="bank-management-account__reauthentication-copy">
-                  <p className="bank-management-account__reauthentication-title">
-                    Re-authentication needed
-                  </p>
-                  <span>8 days left</span>
-                </div>
-                <ButtonNext
-                  size="small"
-                  variant="default"
-                  variantType="secondary"
-                  onClick={() => onNotice(`Re-authentication opened for ${account.name}`)}
-                >
-                  Re-authenticate
-                </ButtonNext>
-              </div>
-            ) : null}
-          </div>
+          <p className="bank-management-account__details">
+            {account.accountType} · {formatBankConnectionDetail(account)}
+          </p>
           <p className="bank-management-account__sync">
             Last synced {account.lastSyncedAt}
           </p>
@@ -60,6 +48,21 @@ function AccountCard({ account, onNotice, showReauthentication = false }: Accoun
       </div>
 
       <div className="bank-management-account__actions">
+        {showReauthentication ? (
+          <p className="bank-management-account__reauthentication-status">
+            {connectionExpiryLabel(REAUTHENTICATION_DAYS_REMAINING)}
+          </p>
+        ) : null}
+        {showReauthentication ? (
+          <ButtonNext
+            size="medium"
+            variant="default"
+            variantType="secondary"
+            onClick={() => onNotice(`Reconnect flow opened for ${account.name}`)}
+          >
+            Reconnect
+          </ButtonNext>
+        ) : null}
         <button
           type="button"
           className="bank-management-account__icon-action"
@@ -132,7 +135,7 @@ export default function BankAccountsManagementPage() {
             <ShellIcon icon={IconRefresh} size={16} />
           </button>
           <ButtonNext
-            size="small"
+            size="medium"
             variant="default"
             variantType="secondary"
             onClick={() => setNotice("Create bank account flow opened")}

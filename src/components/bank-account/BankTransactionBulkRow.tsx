@@ -86,15 +86,10 @@ export default function BankTransactionBulkRow({
       >
         {copilotAssessment ? (
           <Pill
+            data-role="bank-transaction-copilot-pill"
             pillRole="status"
             size="S"
-            fill
-            borderColor={copilotAssessment === "Auto-categorised" ? "#6c41f2" : undefined}
-            colorVariant={copilotAssessment === "Matched"
-              ? "positive"
-              : copilotAssessment === "Auto-categorised"
-                ? "information"
-                : "neutral"}
+            colorVariant="neutral"
           >
             {copilotAssessment}
           </Pill>
