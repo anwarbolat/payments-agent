@@ -241,6 +241,7 @@
 }
 
 .vat-review-pod {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -256,9 +257,35 @@
 
 .vat-review-pod__heading {
   display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing200);
+  width: 100%;
+  min-width: 0;
+}
+
+.vat-review-pod__heading-main {
+  display: flex;
   flex-direction: column;
   gap: var(--spacing100);
   min-width: 0;
+}
+
+.vat-review-pod__status {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing100);
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+
+.vat-review-pod__status-label[data-component="typography"] {
+  color: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes100);
+  line-height: var(--lineHeights400);
+  white-space: nowrap;
 }
 
 .vat-review-pod__title[data-component="typography"] {

@@ -7,11 +7,21 @@ import ShellIcon from "../product-shell/ShellIcon";
 type MerchantIdentityProps = {
   transaction: BankAccountTransaction;
   message?: string;
+  /** Context-specific metadata used outside the transaction table. */
   secondaryLine?: string;
+  /** Account label shown under the merchant in transaction tables. */
+  accountName?: string;
   nameAs?: "span" | "h3";
 };
 
 const MERCHANT_LOGO_SIZE = 64;
+
+function compactAccountName(accountName: string) {
+  if (/american express/i.test(accountName)) return "Amex";
+  if (/barclays/i.test(accountName)) return "Barclays";
+  if (/starling/i.test(accountName)) return "Starling";
+  return accountName;
+}
 
 function MerchantFallbackIcon({ merchantIcon }: Pick<BankAccountTransaction, "merchantIcon">) {
   return (
@@ -26,6 +36,7 @@ export default function MerchantIdentity({
   transaction,
   message,
   secondaryLine,
+  accountName,
   nameAs = "span",
 }: MerchantIdentityProps) {
   const [logoFailed, setLogoFailed] = useState(false);
@@ -34,11 +45,8 @@ export default function MerchantIdentity({
     : null;
   const showLogo = Boolean(logoUrl) && !logoFailed;
 
-  // Secondary line mirrors bank remittance / narrative text from Open Banking.
-  const remittanceLine = transaction.sourceAccountName
-    ? `${transaction.description} · ${transaction.sourceAccountName}`
-    : transaction.description;
-  const merchantSecondaryLine = secondaryLine ?? remittanceLine;
+  const merchantSecondaryLine = secondaryLine
+    ?? compactAccountName(accountName ?? transaction.sourceAccountName ?? "");
   const MerchantName = nameAs;
 
   return (
@@ -61,14 +69,16 @@ export default function MerchantIdentity({
           <MerchantFallbackIcon merchantIcon={transaction.merchantIcon} />
         )}
       </span>
-      <div className="bank-merchant__details" title={merchantSecondaryLine}>
+      <div className="bank-merchant__details">
         <MerchantName
           className="bank-merchant__name"
           title={transaction.merchantName}
         >
           {transaction.merchantName}
         </MerchantName>
-        <span className="bank-merchant__type">{merchantSecondaryLine}</span>
+        {merchantSecondaryLine ? (
+          <span className="bank-merchant__type">{merchantSecondaryLine}</span>
+        ) : null}
         {message ? (
           <span className="bank-transaction-row__hint" role="status" aria-live="polite">
             {message}

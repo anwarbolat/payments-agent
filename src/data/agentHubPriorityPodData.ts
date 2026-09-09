@@ -42,8 +42,12 @@ export type AgentHubPriorityPod = {
   showEyebrow?: boolean;
   title: string;
   subtitle: string;
-  /** When set, renders icon rows instead of plain subtitle copy. */
+  /** When set, renders icon rows. Shown after the subtitle when both exist. */
   subtitleLines?: AgentHubPrioritySubtitleLine[];
+  /** Keep the intro sentence visible when subtitleLines are also set. */
+  showSubtitleWithLines?: boolean;
+  /** Disc list under the subtitle — used when the design is a bullet list, not a checklist. */
+  bulletItems?: string[];
   steps: AgentHubPriorityStep[];
   /** Plain-language estimate for the remaining steps */
   estimatedTimeLabel: string;

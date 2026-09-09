@@ -11,6 +11,11 @@ type ListPageStatusControlProps<TId extends string> = {
   ariaLabel: string;
   onChange: (id: TId) => void;
   options: readonly ListPageStatusOption<TId>[];
+  /**
+   * `equal` (default) — every segment uses the longest label width.
+   * `hug` — each segment sizes to its own label, like auto-layout hug in Figma.
+   */
+  layout?: "equal" | "hug";
 };
 
 function optionLabelsKey<TId extends string>(options: readonly ListPageStatusOption<TId>[]) {
@@ -19,23 +24,26 @@ function optionLabelsKey<TId extends string>(options: readonly ListPageStatusOpt
 
 /**
  * Segmented content switcher — same visual pattern as bank Pending / Posted / Excluded.
- * Segment width is measured from the longest label so columns stay equal without excess margin.
+ * Equal layout measures the longest label so columns stay even.
+ * Hug layout lets each label set its own width.
  */
 export default function ListPageStatusControl<TId extends string>({
   activeId,
   ariaLabel,
   onChange,
   options,
+  layout = "equal",
 }: ListPageStatusControlProps<TId>) {
   const rootRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const labelKey = optionLabelsKey(options);
+  const isHugLayout = layout === "hug";
   const activeIndex = Math.max(
     0,
     options.findIndex((option) => option.id === activeId),
   );
 
-  const syncTrackWidth = useCallback(() => {
+  const syncEqualTrackWidth = useCallback(() => {
     const measureLayer = measureRef.current;
     const root = rootRef.current;
     if (!measureLayer || !root) return;
@@ -59,40 +67,84 @@ export default function ListPageStatusControl<TId extends string>({
     }
   }, []);
 
-  useLayoutEffect(() => {
-    syncTrackWidth();
-  }, [labelKey, syncTrackWidth]);
+  const syncHugThumb = useCallback(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const activeButton = root.querySelector<HTMLButtonElement>(
+      'button[aria-pressed="true"]',
+    );
+    if (!activeButton) return;
+
+    root.style.setProperty(
+      "--list-page-status-thumb-width",
+      `${activeButton.offsetWidth}px`,
+    );
+    root.style.setProperty(
+      "--list-page-status-thumb-offset",
+      `${activeButton.offsetLeft}px`,
+    );
+  }, []);
 
   useLayoutEffect(() => {
-    const measureLayer = measureRef.current;
-    if (!measureLayer || typeof ResizeObserver === "undefined") return undefined;
+    if (isHugLayout) {
+      syncHugThumb();
+      return;
+    }
+    syncEqualTrackWidth();
+  }, [isHugLayout, labelKey, activeId, syncEqualTrackWidth, syncHugThumb]);
+
+  useLayoutEffect(() => {
+    if (typeof ResizeObserver === "undefined") return undefined;
+
+    const observed = isHugLayout ? rootRef.current : measureRef.current;
+    if (!observed) return undefined;
 
     const observer = new ResizeObserver(() => {
-      requestAnimationFrame(() => syncTrackWidth());
+      requestAnimationFrame(() => {
+        if (isHugLayout) {
+          syncHugThumb();
+          return;
+        }
+        syncEqualTrackWidth();
+      });
     });
-    observer.observe(measureLayer);
+    observer.observe(observed);
     return () => observer.disconnect();
-  }, [syncTrackWidth]);
+  }, [isHugLayout, syncEqualTrackWidth, syncHugThumb]);
 
   return (
     <div
       ref={rootRef}
-      className={`list-page-status-control list-page-status-control--index-${activeIndex}`}
-      style={{ "--list-page-status-count": options.length } as CSSProperties}
+      className={[
+        "list-page-status-control",
+        `list-page-status-control--index-${activeIndex}`,
+        isHugLayout ? "list-page-status-control--hug" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      style={
+        {
+          "--list-page-status-count": options.length,
+          "--list-page-status-index": activeIndex,
+        } as CSSProperties
+      }
       role="group"
       aria-label={ariaLabel}
     >
-      <div
-        ref={measureRef}
-        className="list-page-status-control__measure"
-        aria-hidden="true"
-      >
-        {options.map((option) => (
-          <span key={option.id} className="list-page-status-control__measure-item">
-            {option.label}
-          </span>
-        ))}
-      </div>
+      {isHugLayout ? null : (
+        <div
+          ref={measureRef}
+          className="list-page-status-control__measure"
+          aria-hidden="true"
+        >
+          {options.map((option) => (
+            <span key={option.id} className="list-page-status-control__measure-item">
+              {option.label}
+            </span>
+          ))}
+        </div>
+      )}
 
       {options.map((option) => (
         <button

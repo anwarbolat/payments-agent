@@ -120,7 +120,7 @@ describe("welcome onboarding chat", () => {
       expect.objectContaining({ id: "companies-house", name: "Companies House" }),
       expect.objectContaining({ id: "rose-and-rye-website", name: "roseryebakery.co.uk" }),
     ]);
-    expect(message?.content).toContain("Kyle");
+    expect(message?.content).toContain("Rose");
     expect(message?.content).toContain("roseryebakery.co.uk");
   });
 

@@ -7,7 +7,12 @@ import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/butto
 import { IconArrowBackUp } from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
 import sparkleIcon from "../../assets/sparkle-loading.png";
-import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_STEP_LABELS, DAILY_HEALTH_BRIEF_ACTION_MESSAGE_STEPS, REVIEW_PENDING_TRANSACTIONS_LABEL, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS, OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS, PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS, REVERSE_CHARGE_VAT_ACTION_FOLLOW_UP_ACTIONS, ACCOUNTANT_REPLY_REVERSE_CHARGE_FOLLOW_UP_ACTIONS, LOG_AS_NEW_INCOME_VAT_ACTION_LABEL, VAT_SCHEME_COMPARISON_FOLLOW_UP_ACTIONS, REVIEW_VAT_SCHEME_CHANGE_LABEL, KEEP_CURRENT_SCHEME_AND_FLAG_LABEL, CHASE_OVERDUE_FOLLOW_UP_ACTIONS, CHASE_PERSONALISED_FOLLOW_UP_ACTIONS } from "./constants";
+import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_STEP_LABELS, DAILY_HEALTH_BRIEF_ACTION_MESSAGE_STEPS, REVIEW_PENDING_TRANSACTIONS_LABEL, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS, OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS, PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS, REVERSE_CHARGE_VAT_ACTION_FOLLOW_UP_ACTIONS, ACCOUNTANT_REPLY_REVERSE_CHARGE_FOLLOW_UP_ACTIONS, LOG_AS_NEW_INCOME_VAT_ACTION_LABEL, VAT_SCHEME_COMPARISON_FOLLOW_UP_ACTIONS, REVIEW_VAT_SCHEME_CHANGE_LABEL, KEEP_CURRENT_SCHEME_AND_FLAG_LABEL, CHASE_OVERDUE_FOLLOW_UP_ACTIONS, CHASE_PERSONALISED_FOLLOW_UP_ACTIONS, ASK_PRIYA_AWAITING_FOLLOW_UP_ACTIONS, PRIYA_RECOMMEND_VAT_ACTION_FOLLOW_UP_ACTIONS } from "./constants";
+import { useLocation } from "react-router-dom";
+import { isViewingAsAccountant, PRODUCT_SHELL_USER } from "../../data/productShellNav";
+import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
+import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { hasVatAskPriyaResponse } from "../../data/vatAskPriyaHandoff";
 import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
 import { CopilotEmailDraftCard } from "./CopilotEmailDraftCard";
@@ -102,6 +107,22 @@ const COPILOT_SPEAKER: CopilotMessageSpeaker = (() => {
     role: member?.role ?? "AI Assistant",
   };
 })();
+
+const ROSE_SPEAKER: CopilotMessageSpeaker = {
+  id: "rose",
+  name: PRODUCT_SHELL_USER.name,
+  src: PRODUCT_SHELL_USER.avatarSrc,
+  initials: PRODUCT_SHELL_USER.initials,
+  role: "Business owner",
+};
+
+function isPriyaSpeakerMessage(msg: CopilotMessage) {
+  return msg.speaker?.id === "priya";
+}
+
+function isOutgoingChatMessage(msg: CopilotMessage, viewingAsAccountant: boolean) {
+  return viewingAsAccountant ? isPriyaSpeakerMessage(msg) : msg.role === "user";
+}
 
 function MessageSpeakerLabel({ speaker }: { speaker: CopilotMessageSpeaker }) {
   const isCopilot = speaker.id === "copilot";
@@ -216,6 +237,63 @@ function hasSubmittedVatInThread(messages: CopilotMessage[]): boolean {
   );
 }
 
+function AwaitingAccountantTile() {
+  return (
+    <div className="sage-copilot-canvas-preview sage-copilot-awaiting-accountant" role="status">
+      <div className="sage-copilot-canvas-preview__copy">
+        <Typography variant="b" display="block" marginBottom="4px">
+          Awaiting Priya&apos;s response
+        </Typography>
+        <Typography variant="small" color="var(--colorsUtilityYin065)">
+          Copilot will inform you when your accountant responds.
+        </Typography>
+      </div>
+    </div>
+  );
+}
+
+function MessageSupportingCard({
+  msg,
+  messageIndex,
+  isCanvasOpen,
+  latestOpenBtnRef,
+  isLastMessage,
+  onOpenCanvas,
+  viewingAsAccountant,
+  priyaHasReplied,
+}: {
+  msg: CopilotMessage;
+  messageIndex: number;
+  isCanvasOpen: boolean;
+  latestOpenBtnRef: RefObject<ButtonHandle>;
+  isLastMessage: boolean;
+  onOpenCanvas?: (messageIndex: number, canvasTitle?: string) => void;
+  viewingAsAccountant: boolean;
+  priyaHasReplied: boolean;
+}) {
+  if (msg.workflowStepId === "unassigned-payment-ask-priya") {
+    if (viewingAsAccountant || priyaHasReplied) {
+      return null;
+    }
+    return <AwaitingAccountantTile />;
+  }
+
+  if (msg.workflowStepId === "unassigned-payment-priya-reply" && priyaHasReplied) {
+    return null;
+  }
+
+  return (
+    <CanvasPreviewCard
+      msg={msg}
+      messageIndex={messageIndex}
+      isCanvasOpen={isCanvasOpen}
+      latestOpenBtnRef={latestOpenBtnRef}
+      isLastMessage={isLastMessage}
+      onOpenCanvas={onOpenCanvas}
+    />
+  );
+}
+
 function MessageFollowUpActions({
   msg,
   messages,
@@ -226,6 +304,8 @@ function MessageFollowUpActions({
   invoiceTemplateAccentHex,
   onInvoiceTemplateLayoutChange,
   onInvoiceTemplateAccentHexChange,
+  isWaitingForResponse,
+  viewingAsAccountant,
 }: {
   msg: CopilotMessage;
   messages: CopilotMessage[];
@@ -236,8 +316,10 @@ function MessageFollowUpActions({
   invoiceTemplateAccentHex: string;
   onInvoiceTemplateLayoutChange?: (layout: InvoiceTemplateLayoutId) => void;
   onInvoiceTemplateAccentHexChange?: (hex: string) => void;
+  isWaitingForResponse: boolean;
+  viewingAsAccountant: boolean;
 }) {
-  if (messages.slice(messageIndex + 1).some((m) => m.role === "user")) {
+  if (isWaitingForResponse || messageIndex !== messages.length - 1) {
     return null;
   }
 
@@ -413,8 +495,12 @@ function MessageFollowUpActions({
     msg.workflowStepId === "show-outstanding-vat-actions"
       ? OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS
       : msg.workflowStepId === "unassigned-payment-ask-priya"
-        ? PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS
-        : null;
+        ? viewingAsAccountant
+          ? PRIYA_RECOMMEND_VAT_ACTION_FOLLOW_UP_ACTIONS
+          : ASK_PRIYA_AWAITING_FOLLOW_UP_ACTIONS
+        : msg.workflowStepId === "unassigned-payment-priya-reply"
+          ? PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS
+          : null;
 
   if (unassignedVatActions) {
     return (
@@ -948,10 +1034,21 @@ export function CopilotChatMessageList({
     ? welcomeSuggestions
     : welcomeSuggestions.slice(0, 1);
   const hasMoreSuggestions = welcomeSuggestions.length > 1;
+  const { pathname } = useLocation();
+  const { mode, audience } = useNavigationPreferences();
+  const { vatAskPriyaStatus } = useAskSageCopilot();
+  const viewingAsAccountant = isViewingAsAccountant({ mode, audience, pathname });
+
+  const priyaHasReplied = messages.some(
+    (message) =>
+      isPriyaSpeakerMessage(message) ||
+      message.workflowStepId === "unassigned-payment-priya-reply",
+  );
+
   const isMultiPersonThread = messages.some(
     (m) =>
       m.role === "participant" ||
-      (m.speaker != null && m.speaker.id !== "copilot")
+      (m.speaker != null && m.speaker.id !== "copilot"),
   );
 
   // Business feed lazy-loads this list after seeded messages exist — scroll once the log mounts
@@ -1086,65 +1183,82 @@ export function CopilotChatMessageList({
               (openCanvasIndex === "getting-started" &&
                 msg.canvasTitle === GETTING_STARTED_CANVAS_TITLE);
 
-            if (msg.role === "user") {
-              const isLastUserMessage = i === lastUserMessageIndex;
+            if (isOutgoingChatMessage(msg, viewingAsAccountant)) {
+              const isLastUserMessage = msg.role === "user" && i === lastUserMessageIndex;
               return (
-                <div
+                <Box
                   key={i}
-                  className={`sage-copilot-message--user-wrap${
-                    isLastUserMessage && onUndoLastUserTurn
-                      ? " sage-copilot-message--user-wrap--undoable"
-                      : ""
-                  }`}
+                  display="flex"
+                  flexDirection="column"
+                  alignItems="flex-end"
+                  gap="8px"
+                  className="sage-copilot-message--outgoing"
                 >
-                  {isLastUserMessage && onUndoLastUserTurn ? (
-                    <button
-                      type="button"
-                      className="sage-copilot-message__undo-btn"
-                      aria-label="Undo last message"
-                      onClick={onUndoLastUserTurn}
-                    >
-                      <ShellIcon icon={IconArrowBackUp} size={18} />
-                    </button>
-                  ) : null}
-                  <div className="sage-copilot-message--user">
-                    {msg.content ? (
-                      <Typography variant="p" margin={0} className="sage-copilot-message__body">
-                        {msg.content}
-                      </Typography>
-                    ) : null}
-                    {msg.attachmentNames && msg.attachmentNames.length > 0 ? (
-                      <Box
-                        marginTop={msg.content ? "8px" : 0}
-                        display="flex"
-                        flexWrap="wrap"
-                        gap="6px"
-                        role="list"
-                        aria-label="Attachments"
+                  <div
+                    className={`sage-copilot-message--user-wrap${
+                      isLastUserMessage && onUndoLastUserTurn
+                        ? " sage-copilot-message--user-wrap--undoable"
+                        : ""
+                    }`}
+                  >
+                    {isLastUserMessage && onUndoLastUserTurn ? (
+                      <button
+                        type="button"
+                        className="sage-copilot-message__undo-btn"
+                        aria-label="Undo last message"
+                        onClick={onUndoLastUserTurn}
                       >
-                        {msg.attachmentNames.map((name, ai) => (
-                          <Box
-                            key={`${name}-${ai}`}
-                            role="listitem"
-                            className="sage-copilot-message-attachment-chip"
-                          >
-                            <Typography variant="small" color="var(--colorsUtilityYin065)" margin={0}>
-                              {name}
-                            </Typography>
-                          </Box>
-                        ))}
-                      </Box>
+                        <ShellIcon icon={IconArrowBackUp} size={18} />
+                      </button>
                     ) : null}
+                    <div className="sage-copilot-message--user">
+                      {msg.content ? (
+                        <Typography variant="p" margin={0} className="sage-copilot-message__body">
+                          {linkifyMessageContent(msg.content)}
+                        </Typography>
+                      ) : null}
+                      {msg.attachmentNames && msg.attachmentNames.length > 0 ? (
+                        <Box
+                          marginTop={msg.content ? "8px" : 0}
+                          display="flex"
+                          flexWrap="wrap"
+                          gap="6px"
+                          role="list"
+                          aria-label="Attachments"
+                        >
+                          {msg.attachmentNames.map((name, ai) => (
+                            <Box
+                              key={`${name}-${ai}`}
+                              role="listitem"
+                              className="sage-copilot-message-attachment-chip"
+                            >
+                              <Typography variant="small" color="var(--colorsUtilityYin065)" margin={0}>
+                                {name}
+                              </Typography>
+                            </Box>
+                          ))}
+                        </Box>
+                      ) : null}
+                    </div>
                   </div>
-                </div>
+                  <MessageFollowUpActions
+                    msg={msg}
+                    messages={messages}
+                    messageIndex={i}
+                    onSend={onSend}
+                    selectedVatTreatment={selectedVatTreatment}
+                    invoiceTemplateLayout={invoiceTemplateLayout}
+                    invoiceTemplateAccentHex={invoiceTemplateAccentHex}
+                    onInvoiceTemplateLayoutChange={onInvoiceTemplateLayoutChange}
+                    onInvoiceTemplateAccentHexChange={onInvoiceTemplateAccentHexChange}
+                    isWaitingForResponse={isWaitingForResponse}
+                    viewingAsAccountant={viewingAsAccountant}
+                  />
+                </Box>
               );
             }
 
-            // Priya (and other named participants) + attributed Copilot replies in multi-person threads
-            if (
-              msg.role === "participant" ||
-              (isMultiPersonThread && msg.role === "assistant" && msg.speaker)
-            ) {
+            if (msg.role === "user") {
               return (
                 <Box
                   key={i}
@@ -1154,9 +1268,51 @@ export function CopilotChatMessageList({
                   gap="8px"
                   className="sage-copilot-message--participant"
                 >
-                  {isMultiPersonThread && msg.speaker ? (
-                    <MessageSpeakerLabel speaker={msg.speaker} />
-                  ) : null}
+                  <MessageSpeakerLabel speaker={ROSE_SPEAKER} />
+                  <div className="sage-copilot-message--assistant-bubble">
+                    {msg.content ? (
+                      <Typography variant="p" margin={0} className="sage-copilot-message__body">
+                        {msg.content}
+                      </Typography>
+                    ) : null}
+                  </div>
+                </Box>
+              );
+            }
+
+            if (msg.role === "participant") {
+              return (
+                <Box
+                  key={i}
+                  display="flex"
+                  flexDirection="column"
+                  alignItems="flex-end"
+                  gap="8px"
+                  className="sage-copilot-message--outgoing"
+                >
+                  <div className="sage-copilot-message--user">
+                    {msg.content ? (
+                      <Typography variant="p" margin={0} className="sage-copilot-message__body">
+                        {linkifyMessageContent(msg.content)}
+                      </Typography>
+                    ) : null}
+                  </div>
+                </Box>
+              );
+            }
+
+            // Priya (and other named participants) + attributed Copilot replies in multi-person threads
+            if (isMultiPersonThread && msg.role === "assistant" && msg.speaker) {
+              return (
+                <Box
+                  key={i}
+                  display="flex"
+                  flexDirection="column"
+                  alignItems="flex-start"
+                  gap="8px"
+                  className="sage-copilot-message--participant"
+                >
+                  <MessageSpeakerLabel speaker={msg.speaker} />
                   <div className="sage-copilot-message--assistant-bubble">
                     {msg.content ? (
                       <Typography
@@ -1181,13 +1337,15 @@ export function CopilotChatMessageList({
                     !BANK_STATUS_CARD_STEPS.has(msg.workflowStepId ?? "") ? (
                       <CopilotSuggestedBankCard account={msg.suggestedBankConnection} />
                     ) : null}
-                    <CanvasPreviewCard
+                    <MessageSupportingCard
                       msg={msg}
                       messageIndex={i}
                       isCanvasOpen={isCanvasOpen}
                       latestOpenBtnRef={latestOpenBtnRef}
                       isLastMessage={i === messages.length - 1}
                       onOpenCanvas={onOpenCanvas}
+                      viewingAsAccountant={viewingAsAccountant}
+                      priyaHasReplied={priyaHasReplied}
                     />
                   </div>
                   {msg.messageSources?.length ? (
@@ -1203,6 +1361,8 @@ export function CopilotChatMessageList({
                     invoiceTemplateAccentHex={invoiceTemplateAccentHex}
                     onInvoiceTemplateLayoutChange={onInvoiceTemplateLayoutChange}
                     onInvoiceTemplateAccentHexChange={onInvoiceTemplateAccentHexChange}
+                    isWaitingForResponse={isWaitingForResponse}
+                    viewingAsAccountant={viewingAsAccountant}
                   />
                 </Box>
               );
@@ -1259,6 +1419,11 @@ export function CopilotChatMessageList({
                 {msg.messageSources?.length ? (
                   <CopilotMessageSources sources={msg.messageSources} />
                 ) : null}
+                {msg.showAwaitingAccountantTile &&
+                !viewingAsAccountant &&
+                !hasVatAskPriyaResponse(vatAskPriyaStatus) ? (
+                  <AwaitingAccountantTile />
+                ) : null}
                 <MessageFollowUpActions
                   msg={msg}
                   messages={messages}
@@ -1269,6 +1434,8 @@ export function CopilotChatMessageList({
                   invoiceTemplateAccentHex={invoiceTemplateAccentHex}
                   onInvoiceTemplateLayoutChange={onInvoiceTemplateLayoutChange}
                   onInvoiceTemplateAccentHexChange={onInvoiceTemplateAccentHexChange}
+                  isWaitingForResponse={isWaitingForResponse}
+                  viewingAsAccountant={viewingAsAccountant}
                 />
               </Box>
             );

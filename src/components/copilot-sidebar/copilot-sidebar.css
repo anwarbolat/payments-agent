@@ -348,6 +348,42 @@
   gap: var(--spacing100);
 }
 
+.sage-copilot-message--user-wrap--incoming {
+  justify-content: flex-start;
+}
+
+.sage-copilot-message--outgoing {
+  margin-inline-start: auto;
+}
+
+.sage-copilot-message--outgoing .sage-copilot-message--assistant-bubble,
+.sage-copilot-message--outgoing.sage-copilot-message--participant
+  > .sage-copilot-message--assistant-bubble {
+  padding: var(--global-space-comp-l, 16px);
+  background: var(--colorsUtilityMajor025);
+  border-radius: var(--global-radius-action-l, 16px);
+}
+
+.sage-copilot-awaiting-accountant {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing050);
+  width: 100%;
+  padding: var(--spacing200);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor050);
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityMajor010);
+  box-sizing: border-box;
+}
+
+.sage-copilot-awaiting-accountant p[data-component="typography"]:first-child {
+  color: var(--colorsUtilityYin090);
+}
+
+.sage-copilot-awaiting-accountant p[data-component="typography"]:last-child {
+  color: var(--colorsUtilityYin055);
+}
+
 .sage-copilot-message--user-wrap--undoable {
   /* Expand the hover target slightly so the undo control feels “near-hover”. */
   padding-block: var(--spacing150);

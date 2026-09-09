@@ -1305,6 +1305,12 @@ html:has(.product-shell__main--ask-sage) body {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: var(--spacing500);
   }
+
+  /* Accountant Home — For you takes priority; Summary sits in a narrow rail */
+  .ask-sage--feed-v4 .agent-hub-page--accountant-home .agent-hub-page__columns {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+    column-gap: var(--spacing400);
+  }
 }
 
 .product-shell__main--ask-sage .ask-sage--feed-v4,
@@ -1363,6 +1369,35 @@ html:has(.product-shell__main--ask-sage) body {
 .ask-sage--feed-v4 .agent-hub-activity-panel__item {
   /* Clear the centred dots (half of spacing150) plus a reading gap */
   padding-inline-start: calc(var(--spacing150) / 2 + var(--spacing200));
+}
+
+/*
+ * Accountant Home — keep the timeline dots fully visible.
+ * v4 flush-left placement plus the aside’s overflow-y: auto clips the left
+ * half of each circle; inset the rail by the dot radius plus its halo.
+ */
+.ask-sage--feed-v4 .agent-hub-page--accountant-home .agent-hub-activity-panel,
+.ask-sage--feed-v4 .agent-hub-page--accountant-home .agent-hub-activity-panel__timeline,
+.ask-sage--feed-v4 .agent-hub-page--accountant-home .agent-hub-activity-panel__list,
+.ask-sage--feed-v4 .agent-hub-page--accountant-home .agent-hub-activity-panel__item {
+  overflow: visible;
+}
+
+.ask-sage--feed-v4 .agent-hub-page--accountant-home .agent-hub-activity-panel__timeline {
+  --agent-hub-activity-rail-x: calc(var(--spacing150) / 2 + var(--spacing050));
+}
+
+.ask-sage--feed-v4 .agent-hub-page--accountant-home .agent-hub-activity-panel__timeline::before {
+  left: var(--agent-hub-activity-rail-x);
+  transform: translateX(-50%);
+}
+
+.ask-sage--feed-v4 .agent-hub-page--accountant-home .agent-hub-activity-panel__item::before {
+  left: var(--agent-hub-activity-rail-x);
+}
+
+.ask-sage--feed-v4 .agent-hub-page--accountant-home .agent-hub-activity-panel__item {
+  padding-inline-start: calc(var(--agent-hub-activity-rail-x) + var(--spacing200));
 }
 
 /* v4 pods omit progress trackers (including skeleton placeholders) */

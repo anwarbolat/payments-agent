@@ -119,7 +119,7 @@ export function buildWelcomeInvoiceTemplateMessage(): CopilotMessage {
   return {
     role: "assistant",
     content: [
-      "I've created an invoice template for Kyle based on information from Companies House and your website, roseryebakery.co.uk.",
+      "I've created an invoice template for Rose based on information from Companies House and your website, roseryebakery.co.uk.",
       "I've opened it on the canvas so we can refine the details together next. Try a suggested theme, or pick a different colour.",
     ].join("\n\n"),
     workflowStepId: "onboarding-invoice-template",

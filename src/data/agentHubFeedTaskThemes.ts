@@ -34,6 +34,7 @@ export const AGENT_HUB_FEED_ITEM_THEMES: Record<string, readonly AgentHubFeedTas
   "v2-bank-transaction-review": ["banking"],
   "v3-supplier-bank": ["purchases"],
   "v3-vat-registration-threshold": ["vat"],
+  "rose-priya-vat-reply": ["vat"],
   "task-1": ["sales", "purchases", "vat", "banking"],
 
   // Task tiles / activity counterparts that may appear in the feed

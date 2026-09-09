@@ -1,5 +1,5 @@
 import { getAccountantClientToolLabel } from "../data/accountantClientToolsData";
-import { getBankAccountById } from "../data/bankAccountsData";
+import { BANKING_PAGES, getBankAccountById } from "../data/bankAccountsData";
 import {
   PRODUCT_SHELL_BUSINESS_FEED,
   PRODUCT_SHELL_NAV_GROUPS,
@@ -39,13 +39,20 @@ export function getPageTitle(pathname: string): string {
     return PRODUCT_SHELL_BUSINESS_FEED.label;
   }
 
-  if (pathname === "/bank-accounts") {
-    return "Bank accounts";
+  if (pathname === "/bank/transactions") {
+    return BANKING_PAGES.transactionsTitle;
   }
 
-  const bankingMatch = pathname.match(/^\/bank\/([^/]+)$/);
-  if (bankingMatch) {
-    const account = getBankAccountById(bankingMatch[1]);
+  if (pathname.startsWith("/bank/transactions/")) {
+    const accountId = pathname.replace("/bank/transactions/", "").split("/")[0];
+    const account = getBankAccountById(accountId);
+    if (account) return account.name;
+    return BANKING_PAGES.transactionsTitle;
+  }
+
+  const legacyBankingMatch = pathname.match(/^\/bank\/([^/]+)$/);
+  if (legacyBankingMatch) {
+    const account = getBankAccountById(legacyBankingMatch[1]);
     if (account) return account.name;
   }
 

@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   AskSageCopilotContext,
   type AskSageCopilotContextValue,
@@ -31,9 +31,20 @@ import { ASK_SAGE_CHAT_HISTORY } from "../../data/askSageCopilotData";
 import { generateTaskNameFromPrompt } from "../../utils/generateTaskName";
 import { formatClockTime } from "../../utils/mockDates";
 import {
+  buildOutstandingVatHandoffSeededState,
   buildSeededChatForWorkflow,
+  inferActiveWorkflowFromMessages,
   shouldPostBankReviewTransaction,
 } from "../copilot-sidebar/workflows";
+import {
+  getOutstandingVatPriyaReplyCanvasIndex,
+  hasVatAskPriyaResponse,
+  OUTSTANDING_VAT_ASK_PRIYA_CHAT_TITLE,
+  OUTSTANDING_VAT_ASK_PRIYA_TASK_ID,
+  type VatAskPriyaStatus,
+} from "../../data/vatAskPriyaHandoff";
+import { isViewingAsAccountant } from "../../data/productShellNav";
+import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import type {
   CopilotChatScenario,
   CopilotChatSeededState,
@@ -62,6 +73,8 @@ export function AskSageCopilotProvider({
   children: ReactNode;
 }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { mode, audience } = useNavigationPreferences();
   const [view, setView] = useState<AskSageView>("hub");
   const prevActiveRef = useRef(false);
   const [taskName, setTaskName] = useState<string | null>(null);
@@ -69,6 +82,7 @@ export function AskSageCopilotProvider({
   const [vatPriorityStage, setVatPriorityStage] = useState<
     AskSageCopilotContextValue["vatPriorityStage"]
   >("outstanding");
+  const [vatAskPriyaStatus, setVatAskPriyaStatus] = useState<VatAskPriyaStatus>("idle");
   const { postTransaction } = useBankTransactions();
   const handleWorkflowStepResolved = useCallback(({
     workflowId,
@@ -76,6 +90,18 @@ export function AskSageCopilotProvider({
     resolvedWorkflowStepId,
     userText,
   }: CopilotWorkflowStepResolvedEvent) => {
+    if (
+      workflowId === "outstanding-vat-actions" &&
+      resolvedWorkflowStepId === "unassigned-payment-ask-priya"
+    ) {
+      setVatAskPriyaStatus("awaiting");
+    } else if (
+      workflowId === "outstanding-vat-actions" &&
+      resolvedWorkflowStepId === "unassigned-payment-priya-reply"
+    ) {
+      setVatAskPriyaStatus("replied");
+    }
+
     if (
       resolvedWorkflowStepId === "reverse-charge-apply-changes" ||
       resolvedWorkflowStepId === "reverse-charge-accountant-apply-changes"
@@ -182,13 +208,21 @@ export function AskSageCopilotProvider({
       return;
     }
 
+    const priyaReplyCanvasIndex =
+      taskId === OUTSTANDING_VAT_ASK_PRIYA_TASK_ID && hasVatAskPriyaResponse(vatAskPriyaStatus)
+        ? getOutstandingVatPriyaReplyCanvasIndex(chat.messages)
+        : undefined;
+    const canvasMessageIndex =
+      priyaReplyCanvasIndex ??
+      (typeof chat.openCanvasIndex === "number" ? chat.openCanvasIndex : undefined);
+
     taskChatSnapshotsRef.current.set(taskId, {
       messages: [...chat.messages],
-      ...(typeof chat.openCanvasIndex === "number"
-        ? { canvasMessageIndex: chat.openCanvasIndex }
-        : {}),
+      activeWorkflow:
+        chat.activeWorkflow ?? inferActiveWorkflowFromMessages(chat.messages) ?? undefined,
+      ...(typeof canvasMessageIndex === "number" ? { canvasMessageIndex } : {}),
     });
-  }, [chat.messages, chat.openCanvasIndex]);
+  }, [chat.activeWorkflow, chat.messages, chat.openCanvasIndex, vatAskPriyaStatus]);
 
   const toggleAgentHubTaskPin = useCallback((taskId: string) => {
     setTaskSections((previous) => toggleTaskPinInSections(previous, taskId));
@@ -465,8 +499,22 @@ export function AskSageCopilotProvider({
     [sendPrompt, startAgentHubTaskNow],
   );
 
+  const markVatAskPriyaSeenIfNeeded = useCallback(() => {
+    if (vatAskPriyaStatus !== "replied") {
+      return;
+    }
+    if (activeTaskIdRef.current !== OUTSTANDING_VAT_ASK_PRIYA_TASK_ID) {
+      return;
+    }
+    if (isViewingAsAccountant({ mode, audience, pathname })) {
+      return;
+    }
+    setVatAskPriyaStatus("seen");
+  }, [audience, mode, pathname, vatAskPriyaStatus]);
+
   const resetChatToHub = useCallback(() => {
     saveActiveTaskChatSnapshot();
+    markVatAskPriyaSeenIfNeeded();
     completePendingTask();
     clearChat();
     setChatScenario(null);
@@ -475,7 +523,79 @@ export function AskSageCopilotProvider({
     setActiveTaskId(null);
     setTaskName(null);
     setView("hub");
-  }, [clearChat, completePendingTask, saveActiveTaskChatSnapshot]);
+  }, [
+    clearChat,
+    completePendingTask,
+    markVatAskPriyaSeenIfNeeded,
+    saveActiveTaskChatSnapshot,
+  ]);
+
+  const openOutstandingVatActionsChatNow = useCallback(() => {
+    const savedChatState = taskChatSnapshotsRef.current.get(
+      OUTSTANDING_VAT_ASK_PRIYA_TASK_ID,
+    );
+    const seededState =
+      savedChatState ??
+      (vatAskPriyaStatus === "awaiting"
+        ? buildOutstandingVatHandoffSeededState("awaiting")
+        : hasVatAskPriyaResponse(vatAskPriyaStatus)
+          ? buildOutstandingVatHandoffSeededState("replied")
+          : buildSeededChatForWorkflow("outstanding-vat-actions"));
+
+    if (!seededState) {
+      return;
+    }
+
+    if (!seededState.activeWorkflow) {
+      seededState.activeWorkflow = inferActiveWorkflowFromMessages(seededState.messages);
+    }
+
+    if (hasVatAskPriyaResponse(vatAskPriyaStatus)) {
+      const priyaReplyCanvasIndex = getOutstandingVatPriyaReplyCanvasIndex(
+        seededState.messages,
+      );
+      if (priyaReplyCanvasIndex !== undefined) {
+        seededState.canvasMessageIndex = priyaReplyCanvasIndex;
+      }
+    }
+
+    pendingCompleteTaskIdRef.current = null;
+    returnPathAfterCloseRef.current = null;
+    activeTaskIdRef.current = OUTSTANDING_VAT_ASK_PRIYA_TASK_ID;
+    setActiveTaskId(OUTSTANDING_VAT_ASK_PRIYA_TASK_ID);
+    openTaskBaselineRef.current = seededState.messages.length;
+
+    clearChat();
+    setSelectedId(null);
+    setTaskName(OUTSTANDING_VAT_ASK_PRIYA_CHAT_TITLE);
+    setView("chat");
+    setChatScenario({
+      id: `vat-${OUTSTANDING_VAT_ASK_PRIYA_TASK_ID}-${Date.now()}`,
+      title: OUTSTANDING_VAT_ASK_PRIYA_CHAT_TITLE,
+      intro: "",
+      starterQuestion: "",
+      seededState,
+    });
+  }, [clearChat, vatAskPriyaStatus]);
+
+  const openOutstandingVatActionsChat = useCallback(() => {
+    if (active) {
+      openOutstandingVatActionsChatNow();
+      return;
+    }
+    pendingAgentHubTaskRef.current = {
+      task: {
+        id: OUTSTANDING_VAT_ASK_PRIYA_TASK_ID,
+        title: OUTSTANDING_VAT_ASK_PRIYA_CHAT_TITLE,
+        timestamp: "",
+        daysAgo: 0,
+        lastMessage: "",
+        status: "attention",
+        seededWorkflowId: "outstanding-vat-actions",
+        workflowPrompt: "Review the outstanding VAT actions",
+      },
+    };
+  }, [active, openOutstandingVatActionsChatNow]);
 
   const closeChat = useCallback(() => {
     const returnPath = returnPathAfterCloseRef.current;
@@ -603,6 +723,8 @@ export function AskSageCopilotProvider({
       businessFeedBadgeCount,
       activityUnreadBadgeCount,
       vatPriorityStage,
+      vatAskPriyaStatus,
+      openOutstandingVatActionsChat,
       applyPrompt,
       sendPrompt,
       runCopilotAction,
@@ -625,6 +747,8 @@ export function AskSageCopilotProvider({
       businessFeedBadgeCount,
       activityUnreadBadgeCount,
       vatPriorityStage,
+      vatAskPriyaStatus,
+      openOutstandingVatActionsChat,
       applyPrompt,
       sendPrompt,
       runCopilotAction,

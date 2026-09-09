@@ -229,7 +229,7 @@ export const EMPLOYEES_PAGE_CONFIG: EntityListPageConfig = {
     { id: "monthlyGross", label: "Monthly gross", align: "right" },
   ],
   rows: [
-    { id: "emp-01", tabIds: tabs("active"), cells: { employee: "Kyle Mayne", role: "Managing director", department: "Leadership", startDate: date(2280), payFrequency: "Monthly", monthlyGross: money(4200) } },
+    { id: "emp-01", tabIds: tabs("active"), cells: { employee: "Rose Hudson", role: "Managing director", department: "Leadership", startDate: date(2280), payFrequency: "Monthly", monthlyGross: money(4200) } },
     { id: "emp-02", tabIds: tabs("active"), cells: { employee: "Priya Patel", role: "Bakery manager", department: "Operations", startDate: date(1420), payFrequency: "Monthly", monthlyGross: money(3100) } },
     { id: "emp-03", tabIds: tabs("active", "leave"), cells: { employee: "Marcus Reid", role: "Head baker", department: "Production", startDate: date(1324), payFrequency: "Monthly", monthlyGross: money(2950) } },
     { id: "emp-04", tabIds: tabs("active"), cells: { employee: "Sophie Turner", role: "Pastry chef", department: "Production", startDate: date(884), payFrequency: "Monthly", monthlyGross: money(2640) } },

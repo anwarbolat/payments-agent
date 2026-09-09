@@ -1,10 +1,14 @@
-import { useState } from "react";
+import { useId, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { ResponsiveLine } from "@nivo/line";
 import baseTokens from "@sage/design-tokens/js/base/es6";
-import { Option, Select } from "carbon-react/lib/components/select";
 import Typography from "carbon-react/lib/components/typography";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
+import { IconBuildingBank, IconChevronDown } from "@tabler/icons-react";
+import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import {
   BANK_ACTIVITY_RANGES,
+  COMBINED_BANK_ACCOUNT_ID,
   formatBankBalance,
   getAccountReconnectWarning,
   getBankBalanceHistory,
@@ -14,9 +18,172 @@ import {
 } from "../../data/bankAccountsData";
 import BankCopilotSummaryBanner from "./BankCopilotSummaryBanner";
 import BankReconnectWarning from "./BankReconnectWarning";
+import { useConnectedBankAccounts } from "../../hooks/useConnectedBankAccounts";
+import { useAnimatedMenu } from "../../hooks/useAnimatedMenu";
+import { getLogoKitUrl } from "../../utils/logoKit";
+import ShellIcon from "../product-shell/ShellIcon";
 
 /** PROTOTYPE: hidden while we explore balance-first summary — restore when Copilot pod returns. */
 const SHOW_COPILOT_SUMMARY_POD = false;
+const BANK_ACCOUNT_SELECT_LOGO_SIZE = 32;
+
+function conciseSyncLabel(lastSyncedAt: string) {
+  const time = lastSyncedAt.split(",").at(-1)?.trim() ?? lastSyncedAt;
+  return `Synced today, ${time.replace(/\s*(am|pm)$/i, "")}`;
+}
+
+function BankAccountSelectLogo({ domain }: { domain: string }) {
+  const [logoFailed, setLogoFailed] = useState(false);
+  const logoUrl = getLogoKitUrl(domain, BANK_ACCOUNT_SELECT_LOGO_SIZE);
+
+  return (
+    <span className="bank-account-summary__account-logo">
+      {logoUrl && !logoFailed ? (
+        <img
+          src={logoUrl}
+          alt=""
+          width={BANK_ACCOUNT_SELECT_LOGO_SIZE}
+          height={BANK_ACCOUNT_SELECT_LOGO_SIZE}
+          onError={() => setLogoFailed(true)}
+        />
+      ) : (
+        <ShellIcon icon={IconBuildingBank} size={16} />
+      )}
+    </span>
+  );
+}
+
+function BankAccountSelectLogoStack({ domains }: { domains: string[] }) {
+  const visibleDomains = domains.filter(Boolean).slice(0, 3);
+
+  return (
+    <span className="bank-account-summary__account-logo-stack" aria-hidden="true">
+      {visibleDomains.length ? (
+        visibleDomains.map((domain) => (
+          <BankAccountSelectLogo key={domain} domain={domain} />
+        ))
+      ) : (
+        <span className="bank-account-summary__account-logo">
+          <ShellIcon icon={IconBuildingBank} size={16} />
+        </span>
+      )}
+    </span>
+  );
+}
+
+function BankAccountSwitcher({
+  account,
+  connectedAccounts,
+}: {
+  account: BankAccountDetail;
+  connectedAccounts: BankAccountDetail[];
+}) {
+  const navigate = useNavigate();
+  const menuId = useId();
+  const {
+    closeMenu,
+    isMenuMounted,
+    isMenuOpen,
+    menuMotion,
+    toggleMenu,
+    triggerRef,
+    wrapRef,
+  } = useAnimatedMenu();
+  const isCombinedAccount = account.id === COMBINED_BANK_ACCOUNT_ID;
+  const accountLabel = isCombinedAccount ? "All accounts" : account.name;
+  const selectedAccountDomains = isCombinedAccount
+    ? connectedAccounts.map(({ institutionDomain }) => institutionDomain)
+    : [account.institutionDomain];
+  const menuClassName = [
+    "bank-account-summary__account-menu",
+    menuMotion === "entering" ? "bank-account-summary__account-menu--entering" : "",
+    menuMotion === "open" ? "bank-account-summary__account-menu--open" : "",
+    menuMotion === "closing" ? "bank-account-summary__account-menu--closing" : "",
+  ].filter(Boolean).join(" ");
+
+  const selectAccount = (accountId: string) => {
+    closeMenu();
+    navigate(
+      accountId === "all"
+        ? PRODUCT_SHELL_ROUTES.bankTransactions
+        : PRODUCT_SHELL_ROUTES.bankTransactions + "/" + accountId,
+    );
+  };
+
+  return (
+    <div ref={wrapRef} className="bank-account-summary__account-selector">
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`bank-account-summary__account-trigger${isMenuOpen ? " bank-account-summary__account-trigger--open" : ""}`}
+        aria-haspopup="menu"
+        aria-expanded={isMenuOpen}
+        aria-controls={isMenuMounted ? menuId : undefined}
+        aria-label={`Choose bank account. Current: ${accountLabel}`}
+        onClick={toggleMenu}
+      >
+        <BankAccountSelectLogoStack domains={selectedAccountDomains} />
+        <span className="bank-account-summary__account-copy">
+          <span className="bank-account-summary__account-name-row">
+            <span className="bank-account-summary__account-name">{accountLabel}</span>
+            <span className="bank-account-summary__account-chevron" aria-hidden="true">
+              <ShellIcon icon={IconChevronDown} size={16} />
+            </span>
+          </span>
+          <span className="bank-account-summary__account-sync">
+            {conciseSyncLabel(account.lastSyncedAt)}
+          </span>
+        </span>
+      </button>
+
+      {isMenuMounted ? (
+        <div id={menuId} className={menuClassName} role="menu" aria-label="Bank accounts">
+          <button
+            type="button"
+            role="menuitem"
+            aria-current={isCombinedAccount ? "page" : undefined}
+            className={`bank-account-summary__account-menu-item${isCombinedAccount ? " bank-account-summary__account-menu-item--current" : ""}`}
+            onClick={() => selectAccount("all")}
+          >
+            <BankAccountSelectLogoStack
+              domains={connectedAccounts.map(({ institutionDomain }) => institutionDomain)}
+            />
+            <span className="bank-account-summary__account-menu-copy">
+              <span className="bank-account-summary__account-menu-name">All accounts</span>
+              <span className="bank-account-summary__account-menu-meta">
+                {connectedAccounts.length} connected accounts
+              </span>
+            </span>
+          </button>
+          {connectedAccounts.map((connectedAccount) => {
+            const isCurrent = connectedAccount.id === account.id;
+
+            return (
+              <button
+                key={connectedAccount.id}
+                type="button"
+                role="menuitem"
+                aria-current={isCurrent ? "page" : undefined}
+                className={`bank-account-summary__account-menu-item${isCurrent ? " bank-account-summary__account-menu-item--current" : ""}`}
+                onClick={() => selectAccount(connectedAccount.id)}
+              >
+                <BankAccountSelectLogoStack domains={[connectedAccount.institutionDomain]} />
+                <span className="bank-account-summary__account-menu-copy">
+                  <span className="bank-account-summary__account-menu-name">
+                    {connectedAccount.name}
+                  </span>
+                  <span className="bank-account-summary__account-menu-meta">
+                    Last synced {connectedAccount.lastSyncedAt}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 type BankAccountSummaryProps = {
   account: BankAccountDetail;
@@ -53,14 +220,29 @@ function compactCurrency(value: number) {
 }
 
 function summaryFigures(account: BankAccountDetail) {
-  const pendingTotal = account.transactions
-    .filter((transaction) => transaction.status === "unprocessed")
+  const pendingTransactions = account.transactions.filter(
+    (transaction) => transaction.status === "unprocessed",
+  );
+  const pendingTotal = pendingTransactions.reduce(
+    (total, transaction) => total + transaction.amount,
+    0,
+  );
+  const pendingMoneyIn = pendingTransactions
+    .filter((transaction) => transaction.amount > 0)
     .reduce((total, transaction) => total + transaction.amount, 0);
+  const pendingMoneyOut = Math.abs(pendingTransactions
+    .filter((transaction) => transaction.amount < 0)
+    .reduce((total, transaction) => total + transaction.amount, 0));
   const transactionBalance = account.balance + pendingTotal;
   const sevenDayChange = account.balanceHistory.at(-1)!.balance
     - account.balanceHistory[0].balance;
 
-  return { transactionBalance, sevenDayChange };
+  return {
+    pendingMoneyIn,
+    pendingMoneyOut,
+    transactionBalance,
+    sevenDayChange,
+  };
 }
 
 /** Snapshot of pending lines for the Copilot “since you’ve been gone” blurb. */
@@ -196,7 +378,7 @@ function BalanceHistoryChart({
   );
 }
 
-/** V3 — compact balances and Copilot summary beside the performance chart. */
+/** Compact reconciliation figures beside the account selector. */
 function BankAccountSummaryWithCopilot({
   account,
   copilotRemainingCount,
@@ -212,10 +394,14 @@ function BankAccountSummaryWithCopilot({
   showReconnectWarning?: boolean;
   copilotBannerInFigures?: boolean;
 }) {
-  const [activityRange, setActivityRange] = useState<BankActivityRangeId>("7-days");
-  const { transactionBalance } = summaryFigures(account);
-  const activityRangeLabel = BANK_ACTIVITY_RANGES.find((range) => range.id === activityRange)?.label
-    ?? BANK_ACTIVITY_RANGES[0].label;
+  const { accounts: connectedAccounts } = useConnectedBankAccounts();
+  const [reconciliationExpanded, setReconciliationExpanded] = useState(false);
+  const {
+    pendingMoneyIn,
+    pendingMoneyOut,
+    transactionBalance,
+  } = summaryFigures(account);
+  const balanceDifference = account.balance - transactionBalance;
   const reconnectWarning = getAccountReconnectWarning(account);
   const copilotPodContent = SHOW_COPILOT_SUMMARY_POD
     ? (() => {
@@ -255,19 +441,34 @@ function BankAccountSummaryWithCopilot({
               </Typography>
             </dd>
           </div>
+          <div className="bank-account-summary__metric bank-account-summary__metric--difference">
+            <dt>Difference</dt>
+            <dd>
+              <Typography variant="h2" as="span" margin={0}>
+                {formatBankBalance(balanceDifference)}
+              </Typography>
+            </dd>
+            <dd className="bank-account-summary__reconciliation-action">
+              <ButtonNext
+                type="button"
+                className="bank-account-summary__reconciliation-link"
+                size="medium"
+                variant="default"
+                variantType="tertiary"
+                aria-expanded={reconciliationExpanded}
+                aria-controls="bank-account-reconciliation-summary"
+                onClick={() => setReconciliationExpanded((current) => !current)}
+              >
+                {reconciliationExpanded
+                  ? "Hide reconciliation summary"
+                  : "View reconciliation summary"}
+                <ShellIcon icon={IconChevronDown} size={16} />
+              </ButtonNext>
+            </dd>
+          </div>
         </dl>
         {reconnectWarning && showReconnectWarning && !reconnectWarningAtPageTop ? (
           <BankReconnectWarning warning={reconnectWarning} />
-        ) : null}
-        {copilotBannerInFigures ? (
-          <div className="bank-account-summary__copilot-banner">
-            <BankCopilotSummaryBanner
-              remainingCount={copilotRemainingCount}
-              processedCount={copilotProcessedCount}
-              embedded
-              hideIllustration
-            />
-          </div>
         ) : null}
         {SHOW_COPILOT_SUMMARY_POD && copilotPodContent ? (
           <section
@@ -297,33 +498,66 @@ function BankAccountSummaryWithCopilot({
         ) : null}
       </div>
 
-      <div className="bank-account-summary__chart-panel">
-        <div className="bank-account-summary__chart-toolbar">
-          <h2 className="bank-account-summary__chart-title">Bank activity</h2>
-          <div className="bank-account-summary__range-select">
-            {/* Invisible sizer — drives width to the selected label + chevron. */}
-            <span className="bank-account-summary__range-select-sizer" aria-hidden="true">
-              {activityRangeLabel}
-            </span>
-            <Select
-              id="bank-activity-range"
-              name="bank-activity-range"
-              aria-label="Bank activity period"
-              value={activityRange}
-              size="small"
-              transparent
-              onChange={(event) => {
-                setActivityRange(event.target.value as BankActivityRangeId);
-              }}
-            >
-              {BANK_ACTIVITY_RANGES.map((range) => (
-                <Option key={range.id} text={range.label} value={range.id} />
-              ))}
-            </Select>
+      <div className="bank-account-summary__account-selector-panel">
+        <BankAccountSwitcher account={account} connectedAccounts={connectedAccounts} />
+        {copilotBannerInFigures ? (
+          <div className="bank-account-summary__copilot-banner">
+            <BankCopilotSummaryBanner
+              remainingCount={copilotRemainingCount}
+              processedCount={copilotProcessedCount}
+              embedded
+              hideIllustration
+            />
           </div>
-        </div>
-        <BalanceHistoryChart account={account} compact rangeId={activityRange} />
+        ) : null}
       </div>
+
+      {reconciliationExpanded ? (
+        <section
+          id="bank-account-reconciliation-summary"
+          className="bank-account-summary__reconciliation-summary"
+          aria-label={`Reconciliation summary for ${account.name}`}
+          aria-live="polite"
+        >
+          <p className="bank-account-summary__reconciliation-updated">
+            {conciseSyncLabel(account.lastSyncedAt)}
+          </p>
+          <div className="bank-account-summary__reconciliation-table-wrap">
+            <table className="bank-account-summary__reconciliation-table">
+              <thead>
+                <tr>
+                  <th scope="col">Item</th>
+                  <th scope="col">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="bank-account-summary__reconciliation-row--strong">
+                  <th scope="row">Current bank balance</th>
+                  <td>{formatBankBalance(account.balance)}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Money in awaiting reconciliation</th>
+                  <td>{formatBankBalance(pendingMoneyIn)}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Money out awaiting reconciliation</th>
+                  <td>{formatBankBalance(pendingMoneyOut)}</td>
+                </tr>
+                <tr className="bank-account-summary__reconciliation-row--group">
+                  <th scope="row">Balance in Sage</th>
+                  <td>{formatBankBalance(transactionBalance)}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Difference</th>
+                  <td className="bank-account-summary__reconciliation-difference">
+                    {formatBankBalance(balanceDifference)}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
     </section>
   );
 }

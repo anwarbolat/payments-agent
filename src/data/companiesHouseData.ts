@@ -25,7 +25,7 @@ export const ROSE_AND_RYE_COMPANIES_HOUSE_PROFILE: CompaniesHouseCompanyProfile 
   type: "Private limited company",
   incorporated: "14 March 2019",
   officers: [
-    { name: "Kyle Mayne", appointed: "14 March 2019" },
+    { name: "Rose Hudson", appointed: "14 March 2019" },
     { name: "Priya Sharma", appointed: "2 September 2021" },
   ],
   source: {

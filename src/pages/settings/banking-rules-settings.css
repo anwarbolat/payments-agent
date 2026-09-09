@@ -1,0 +1,169 @@
+.banking-rules-settings-page {
+  --settings-page-content-max-width: 64rem;
+}
+
+.banking-rules-settings__content {
+  width: 100%;
+  max-width: var(--settings-page-content-max-width);
+  box-sizing: border-box;
+}
+
+.banking-rules-settings__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing300);
+  margin-bottom: var(--spacing400);
+}
+
+.banking-rules-settings__header p:last-child {
+  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+}
+
+.banking-rules-settings__section {
+  margin-bottom: var(--spacing500);
+}
+
+.banking-rules-settings__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.banking-rules-settings__card {
+  display: flex;
+  min-height: 104px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing300);
+  padding: var(--spacing300);
+  border: var(--borderWidth100) solid var(--product-shell-border);
+  border-radius: var(--borderRadius100);
+  box-sizing: border-box;
+  background: var(--product-shell-surface);
+}
+
+.banking-rules-settings__card-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing050);
+}
+
+.banking-rules-settings__card-copy h3[data-component="typography"] {
+  color: var(--product-shell-ink, var(--colorsUtilityYin090));
+}
+
+.banking-rules-settings__card-copy p[data-component="typography"] {
+  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+}
+
+.banking-rules-settings__card-copy .banking-rules-settings__supporting-copy {
+  font-size: var(--fontSizes100);
+}
+
+.banking-rules-settings__card-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--spacing100);
+}
+
+.banking-rules-settings__rules-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing300);
+  margin-bottom: var(--spacing200);
+}
+
+.banking-rules-settings__filters {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--spacing200);
+}
+
+.banking-rules-settings__status-filter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--spacing400);
+  width: var(--spacing400);
+  height: var(--spacing400);
+}
+
+.banking-rules-settings__status-filter-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing400);
+  height: var(--spacing400);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--borderRadius050);
+  background: transparent;
+  color: var(--colorsUtilityYin090);
+  cursor: pointer;
+  line-height: 0;
+}
+
+.banking-rules-settings__status-filter-button:hover,
+.banking-rules-settings__status-filter--active .banking-rules-settings__status-filter-button {
+  color: var(--colorsUtilityYin100);
+}
+
+.banking-rules-settings__status-filter-button:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500),
+    0 0 0 var(--borderWidth600) var(--colorsUtilityYin090);
+}
+
+.banking-rules-settings__card--rule > [data-component="button"] {
+  flex: 0 0 auto;
+}
+
+.banking-rules-settings__empty {
+  padding: var(--spacing300);
+  margin: 0;
+  border: var(--borderWidth100) solid var(--product-shell-border);
+  border-radius: var(--borderRadius100);
+  background: var(--product-shell-surface);
+  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+  font: var(--global-font-static-body-m);
+}
+
+.banking-rules-settings__notice {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+}
+
+@media (max-width: 760px) {
+  .banking-rules-settings__rules-toolbar,
+  .banking-rules-settings__filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+}
+
+@media (max-width: 640px) {
+  .banking-rules-settings__header,
+  .banking-rules-settings__card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .banking-rules-settings__card-actions {
+    justify-content: flex-end;
+  }
+}

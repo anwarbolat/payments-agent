@@ -1,25 +1,27 @@
-import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
 import {
   ActionPopover,
   ActionPopoverDivider,
   ActionPopoverItem,
 } from "carbon-react/lib/components/action-popover";
+import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   FlatTableCell,
   FlatTableCheckbox,
   FlatTableRow,
 } from "carbon-react/lib/components/flat-table";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
+import Pill from "carbon-react/lib/components/pill";
+import TokensWrapper from "carbon-react/lib/components/tokens-wrapper";
 import Button from "carbon-react/lib/components/button";
 import { FilterableSelect, Option } from "carbon-react/lib/components/select";
-import Tooltip from "carbon-react/lib/components/tooltip";
 import {
   IconArrowsSplit,
-  IconChevronDown,
   IconCornerDownLeft,
-  IconEye,
+  IconChevronDown,
   IconEyeOff,
+  IconFileInvoice,
   IconMessage,
   IconPaperclip,
   IconSparkles,
@@ -35,9 +37,10 @@ import {
   CATEGORY_SUGGESTION_PROMPT,
   CATEGORY_SUGGESTION_SUBMIT_LABEL,
   SUGGEST_CATEGORY_OPTION_LABEL,
+  bankTransactionCopilotAssessment,
   formatBankAmount,
-  getBankCategoryConfidence,
   getBankInvoiceReference,
+  getBankTransactionDisplayDescription,
   getRememberedCategoryForMerchant,
   rememberBankCategorySuggestion,
   suggestCategoryFromDescription,
@@ -47,17 +50,21 @@ import {
   type BankTransactionVatRate,
 } from "../../data/bankAccountsData";
 import { buildBankTransactionAskCopilotSeed } from "../../data/bankTransactionAskCopilot";
+import {
+  getBankRecommendedProcessingMode,
+  getBankSuggestedMatchCount,
+} from "../../data/bankTransactionMatchesData";
+import type { InvoiceDocument } from "../copilot-sidebar/types";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { formatClockTime } from "../../utils/mockDates";
 import ShellIcon from "../product-shell/ShellIcon";
 import { useBankSettings } from "../../hooks/useBankSettings";
-import BankCategoryConfidenceIcon, {
-  CopilotGradientSparkles,
-} from "./BankCategoryConfidenceIcon";
+import { CopilotGradientSparkles } from "./BankCategoryConfidenceIcon";
 import MerchantIdentity from "./MerchantIdentity";
+import InvoiceDocumentView from "../invoice-document/InvoiceDocumentView";
 import BankTransactionMatchWorkspace from "./BankTransactionMatchWorkspace";
-import BankTransactionMatchResult from "./BankTransactionMatchResult";
+import type { BankTransactionMatchPost } from "./BankTransactionMatchWorkspace";
 import type { BankTransactionSplitPost } from "./BankTransactionSplitWorkspace";
 import {
   EMPTY_HIDDEN_BANK_TRANSACTION_COLUMNS,
@@ -84,12 +91,13 @@ const CATEGORY_COMMENT_PLACEHOLDER =
 const CATEGORY_COMMENT_ACKNOWLEDGEMENT =
   "Thank you for the response. We'll take this into account the next time this transaction lands in your bank.";
 const PROCESSING_MODE_OPTIONS: { id: BankTransactionProcessingMode; label: string }[] = [
-  { id: "create", label: "Create" },
   { id: "match", label: "Match" },
+  { id: "create", label: "Create" },
 ];
 
 type BankTransactionEditorRowProps = {
   transaction: BankAccountTransaction;
+  accountName: string;
   selected: boolean;
   onSelectedChange: (selected: boolean) => void;
   onExcluded: () => void;
@@ -116,8 +124,199 @@ function menuItemLabel(icon: TablerIcon, label: string, destructive = false) {
   ) as unknown as string;
 }
 
+export type BankTransactionDocumentPreviewProps = {
+  transaction: BankAccountTransaction;
+  invoiceReference: string;
+  onClose: () => void;
+  onFindAnother: () => void;
+};
+
+const PREVIEW_CURRENCY_FORMATTER = new Intl.NumberFormat("en-GB", {
+  style: "currency",
+  currency: "GBP",
+});
+
+function formatPreviewCurrency(value: number) {
+  return PREVIEW_CURRENCY_FORMATTER.format(value);
+}
+
+function previewDueDate(issueDate: string) {
+  const parsedDate = new Date(issueDate);
+  if (Number.isNaN(parsedDate.getTime())) return issueDate;
+
+  parsedDate.setDate(parsedDate.getDate() + 14);
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(parsedDate);
+}
+
+function buildBankPreviewInvoice(
+  transaction: BankAccountTransaction,
+  invoiceReference: string,
+): InvoiceDocument {
+  const totalValue = Math.abs(transaction.amount);
+  const netValue = Math.round((totalValue / 1.2) * 100) / 100;
+  const vatValue = Math.round((totalValue - netValue) * 100) / 100;
+  const isSalesInvoice = transaction.amount >= 0;
+  const businessParty = {
+    name: "Rose & Rye Bakery Ltd",
+    addressLines: ["14 Mill Lane", "Leeds", "LS1 4DY"],
+    email: "accounts@roseandrye.co.uk",
+  };
+  const transactionParty = {
+    name: transaction.merchantName,
+    addressLines: [],
+  };
+
+  return {
+    invoiceNumber: invoiceReference,
+    issueDate: transaction.date,
+    dueDate: previewDueDate(transaction.date),
+    status: "Paid",
+    sentStatus: "Sent",
+    paymentTermsLabel: "Net 14",
+    paymentMethodLabel: "Bank transfer",
+    from: isSalesInvoice ? businessParty : transactionParty,
+    billTo: isSalesInvoice ? transactionParty : businessParty,
+    lineItems: [
+      {
+        description: isSalesInvoice ? "Customer invoice" : transaction.merchantType,
+        quantity: 1,
+        unitPrice: formatPreviewCurrency(netValue),
+        amount: formatPreviewCurrency(netValue),
+        vatRate: "20%",
+        vatAmount: formatPreviewCurrency(vatValue),
+      },
+    ],
+    subtotal: formatPreviewCurrency(netValue),
+    vatRate: "20%",
+    vatAmount: formatPreviewCurrency(vatValue),
+    total: formatPreviewCurrency(totalValue),
+  };
+}
+
+export function BankTransactionDocumentPreview({
+  transaction,
+  invoiceReference,
+  onClose,
+  onFindAnother,
+}: BankTransactionDocumentPreviewProps) {
+  const titleId = useId();
+  const subtitleId = useId();
+  const panelRef = useRef<HTMLElement>(null);
+  const recordType = transaction.amount >= 0 ? "Sales invoice" : "Purchase invoice";
+  const invoice = useMemo(
+    () => buildBankPreviewInvoice(transaction, invoiceReference),
+    [invoiceReference, transaction],
+  );
+
+  useEffect(() => {
+    panelRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      onClose();
+    };
+
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [onClose]);
+
+  return createPortal(
+    <TokensWrapper>
+      <div
+        className="bank-document-preview__overlay"
+        onMouseDown={(event) => {
+          if (event.target === event.currentTarget) onClose();
+        }}
+      >
+        <aside
+          ref={panelRef}
+          className="bank-document-preview"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          aria-describedby={subtitleId}
+          tabIndex={-1}
+        >
+          <header className="bank-document-preview__header">
+            <div className="bank-document-preview__heading">
+              <h2 id={titleId}>Preview record</h2>
+              <p id={subtitleId}>{invoiceReference} · {recordType}</p>
+            </div>
+            <button
+              type="button"
+              className="bank-document-preview__close"
+              aria-label="Close preview"
+              onClick={onClose}
+            >
+              <ShellIcon icon={IconX} size={24} />
+            </button>
+          </header>
+
+          <section className="bank-document-preview__transaction" aria-label="Matched bank transaction">
+            <span className="bank-document-preview__transaction-icon" aria-hidden="true">
+              <ShellIcon icon={IconFileInvoice} size={18} />
+            </span>
+            <div className="bank-document-preview__transaction-copy">
+              <strong>{transaction.merchantName}</strong>
+              <span>
+                {getBankTransactionDisplayDescription(transaction)} · {transaction.sourceAccountName ?? "Barclays Business Current"}
+              </span>
+            </div>
+            <div className="bank-document-preview__transaction-amount">
+              <strong>{formatBankAmount(transaction.amount)}</strong>
+              <span>{transaction.amount >= 0 ? "Received" : "Paid"} on {transaction.date}</span>
+            </div>
+          </section>
+
+          <div className="bank-document-preview__body">
+            <InvoiceDocumentView invoice={invoice} />
+          </div>
+
+          <footer className="bank-document-preview__footer">
+            <ButtonNext
+              type="button"
+              variant="default"
+              variantType="subtle"
+              size="medium"
+              onClick={onFindAnother}
+            >
+              Find another record
+            </ButtonNext>
+            <ButtonNext
+              type="button"
+              variantType="secondary"
+              size="medium"
+              onClick={onClose}
+            >
+              Close preview
+            </ButtonNext>
+          </footer>
+        </aside>
+      </div>
+    </TokensWrapper>,
+    document.body,
+  );
+}
+
 export default function BankTransactionEditorRow({
   transaction,
+  accountName,
   selected,
   onSelectedChange,
   onExcluded,
@@ -136,13 +335,17 @@ export default function BankTransactionEditorRow({
   } = useBankSettings();
   const categoryChangeFeedbackActive =
     categoryChangeFeedbackEnabled && copilotAutomationLevel !== 0;
+  const copilotAssessment = bankTransactionCopilotAssessment(transaction);
   const [mode, setMode] = useState<BankTransactionProcessingMode>(
-    transaction.defaultProcessingMode
-      ?? (transaction.matchingStatus === "Full match" ? "match" : "create"),
+    getBankRecommendedProcessingMode(transaction),
   );
-  const [contact, setContact] = useState(transaction.contact ?? "");
+  const [contact, setContact] = useState(
+    copilotAssessment ? transaction.contact ?? "" : "",
+  );
   const [category, setCategory] = useState(
-    () => getRememberedCategoryForMerchant(transaction.merchantName) ?? transaction.category ?? "",
+    () => copilotAssessment
+      ? getRememberedCategoryForMerchant(transaction.merchantName) ?? transaction.category ?? ""
+      : "",
   );
   /** Distinguishes a manual override from a Copilot suggestion for the row icon. */
   const [categorySource, setCategorySource] = useState<"copilot" | "user">("copilot");
@@ -160,7 +363,7 @@ export default function BankTransactionEditorRow({
     fromMemory: boolean;
   } | null>(null);
   const [vatRate, setVatRate] = useState<BankTransactionVatRate | "">(
-    transaction.vatRate ?? "",
+    copilotAssessment ? transaction.vatRate ?? "" : "",
   );
   const [, setAttachmentCount] = useState(transaction.attachmentCount ?? 0);
   const [, setSaved] = useState(false);
@@ -169,6 +372,7 @@ export default function BankTransactionEditorRow({
     transaction.matchingStatus === "Full match" ? [getBankInvoiceReference(transaction)] : [],
   );
   const [activeWorkspace, setActiveWorkspace] = useState<BankTransactionWorkspace | null>(null);
+  const [previewInvoiceReference, setPreviewInvoiceReference] = useState<string | null>(null);
   const workspaceTriggerRef = useRef<HTMLElement | null>(null);
 
   const contactOptions = useMemo(
@@ -179,21 +383,24 @@ export default function BankTransactionEditorRow({
     () => uniqueOptions(category, BANK_CATEGORY_OPTIONS),
     [category],
   );
-  const categoryConfidence = useMemo(
-    () => getBankCategoryConfidence(transaction),
-    [transaction],
-  );
-  const categoryConfidenceId = `bank-category-confidence-${transaction.id}`;
   const hasMatchedInvoice = mode === "match" && matchedInvoiceReferences.length > 0;
+  const displayedCopilotAssessment = copilotAssessment === "Matched"
+    ? hasMatchedInvoice ? copilotAssessment : null
+    : mode === "match" && (copilotAssessment === "Auto-categorised"
+      || copilotAssessment === "Rule applied")
+      ? null
+      : copilotAssessment;
   const isDescribeFollowUpOpen = categoryDescribeStatus !== "idle";
   const isCategoryFollowUpClosing = categoryFeedbackStatus === "closing"
     || categoryDescribeStatus === "closing";
   const visibleMatchDetailColumnCount = (["contact", "category", "vatRate"] as const)
     .filter((columnId) => !hiddenColumns.has(columnId)).length;
-  const pendingTableColumnCount = 3 + ([
+  const pendingTableColumnCount = 4 + ([
     "amount",
     "date",
+    "pendingStatus",
     "matchOrCreate",
+    "details",
     "contact",
     "category",
     "vatRate",
@@ -332,15 +539,38 @@ export default function BankTransactionEditorRow({
   };
   const changeMode = (nextMode: BankTransactionProcessingMode) => {
     if (nextMode === "match" && mode !== "match") {
-      setMatchedInvoiceReferences([]);
+      if (copilotAssessment === "Matched") {
+        setMatchedInvoiceReferences([getBankInvoiceReference(transaction)]);
+        setContact(transaction.contact ?? "");
+        setCategory(
+          getRememberedCategoryForMerchant(transaction.merchantName) ?? transaction.category ?? "",
+        );
+        setVatRate(transaction.vatRate ?? "");
+        setCategorySource("copilot");
+      } else {
+        setMatchedInvoiceReferences([]);
+      }
+    }
+
+    if (nextMode === "create" && mode === "match" && copilotAssessment === "Matched") {
+      setContact("");
+      setCategory("");
+      setVatRate("");
+      setCategorySource("copilot");
+      setCategoryChange(null);
+      setCategoryCommentOpen(false);
+      setCategoryFeedbackStatus("idle");
     }
 
     setMode(nextMode);
     markChanged();
   };
+  const hasRequiredUnassessedFields = Boolean(contact && category && vatRate);
+  const showRowActions = displayedCopilotAssessment !== null || hasRequiredUnassessedFields;
+  const showFindMatchAction = mode === "match" && !hasMatchedInvoice;
   const canSave = mode === "match"
     ? matchedInvoiceReferences.length > 0
-    : Boolean(category && vatRate);
+    : Boolean(category && vatRate && (displayedCopilotAssessment !== null || contact));
   const openWorkspace = (workspace: BankTransactionWorkspace) => {
     workspaceTriggerRef.current = document.activeElement instanceof HTMLElement
       ? document.activeElement
@@ -351,13 +581,20 @@ export default function BankTransactionEditorRow({
     setActiveWorkspace(null);
     window.requestAnimationFrame(() => workspaceTriggerRef.current?.focus());
   };
-  const confirmMatch = (invoiceReferences: string[]) => {
-    setMatchedInvoiceReferences(invoiceReferences);
+  const postMatch = ({ references, contact: matchedContact, resolution }: BankTransactionMatchPost) => {
+    setMatchedInvoiceReferences(references);
     setActiveWorkspace(null);
-    setSaved(false);
-    setRowMessage(invoiceReferences.length === 1
-      ? `Matched to ${invoiceReferences[0]}`
-      : `Matched to ${invoiceReferences.length} records`);
+    setSaved(true);
+    setRowMessage("Transaction posted");
+    onPosted({
+      defaultProcessingMode: "match",
+      contact: matchedContact || contact || transaction.contact,
+      category: transaction.category,
+      vatRate: transaction.vatRate,
+      matchedInvoiceReference: references[0],
+      matchedRecordReferences: references,
+      matchResolution: resolution,
+    });
   };
   const postSplit = ({ contact: splitContact, lines }: BankTransactionSplitPost) => {
     const primaryLine = lines[0];
@@ -381,7 +618,7 @@ export default function BankTransactionEditorRow({
   const viewMatch = () => {
     const firstInvoiceReference = matchedInvoiceReferences[0];
     if (!firstInvoiceReference) return;
-    navigate(`${PRODUCT_SHELL_ROUTES.invoices}/${firstInvoiceReference}`);
+    setPreviewInvoiceReference(firstInvoiceReference);
   };
   const askCopilot = () => {
     const amount = formatBankAmount(transaction.amount);
@@ -434,7 +671,23 @@ export default function BankTransactionEditorRow({
         <FlatTableCell data-role="bank-transaction-selection-column" aria-hidden="true" />
       )}
       <FlatTableCell id={`bank-transaction-${transaction.id}-label`}>
-        <MerchantIdentity transaction={transaction} message={rowMessage} />
+        <MerchantIdentity
+          transaction={transaction}
+          accountName={accountName}
+          message={rowMessage}
+        />
+      </FlatTableCell>
+      <FlatTableCell
+        data-role={hiddenColumns.has("description")
+          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+          : undefined}
+      >
+        <span
+          className="bank-transaction-row__description"
+          title={getBankTransactionDisplayDescription(transaction)}
+        >
+          {getBankTransactionDisplayDescription(transaction)}
+        </span>
       </FlatTableCell>
       <FlatTableCell
         align="right"
@@ -455,6 +708,36 @@ export default function BankTransactionEditorRow({
           : undefined}
       >
         <span className="bank-transaction-row__date">{transaction.date}</span>
+      </FlatTableCell>
+      <FlatTableCell
+        data-role={hiddenColumns.has("pendingStatus")
+          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+          : undefined}
+      >
+        <div className="bank-transaction-row__match-result">
+          {displayedCopilotAssessment ? (
+            <Pill
+              pillRole="status"
+              size="S"
+              fill
+              colorVariant="neutral"
+            >
+              {displayedCopilotAssessment}
+            </Pill>
+          ) : (
+            <span className="bank-transaction-row__readonly-value">—</span>
+          )}
+          {displayedCopilotAssessment === "Matched"
+            && matchedInvoiceReferences[0] ? (
+              <button
+                type="button"
+                className="bank-transaction-row__match-result-link"
+                onClick={viewMatch}
+              >
+                {matchedInvoiceReferences[0]}
+              </button>
+            ) : null}
+        </div>
       </FlatTableCell>
       <FlatTableCell
         data-role={hiddenColumns.has("matchOrCreate")
@@ -478,14 +761,41 @@ export default function BankTransactionEditorRow({
           ))}
         </div>
       </FlatTableCell>
+      <FlatTableCell
+        data-role={hiddenColumns.has("details")
+          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+          : undefined}
+      >
+        <span className="bank-transaction-row__readonly-value">
+          {mode === "match"
+            ? transaction.unresolvedDetail ?? "Match not found"
+            : "—"}
+        </span>
+      </FlatTableCell>
       {mode === "match" ? (
-        visibleMatchDetailColumnCount > 0 ? (
-          <FlatTableCell colspan={visibleMatchDetailColumnCount}>
-            <BankTransactionMatchResult
-              invoiceReferences={matchedInvoiceReferences}
-              onFindMatch={() => openWorkspace("match")}
+        copilotAssessment === "Matched" ? (
+          <>
+            <FlatTableCell
+              data-role={hiddenColumns.has("contact")
+                ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+                : undefined}
+              aria-hidden="true"
             />
-          </FlatTableCell>
+            <FlatTableCell
+              data-role={hiddenColumns.has("category")
+                ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+                : undefined}
+              aria-hidden="true"
+            />
+            <FlatTableCell
+              data-role={hiddenColumns.has("vatRate")
+                ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+                : undefined}
+              aria-hidden="true"
+            />
+          </>
+        ) : visibleMatchDetailColumnCount > 0 ? (
+          <FlatTableCell colspan={visibleMatchDetailColumnCount} aria-hidden="true" />
         ) : null
       ) : (
         <>
@@ -497,6 +807,7 @@ export default function BankTransactionEditorRow({
             <FilterableSelect
               aria-label={`Contact for ${transaction.description}`}
               size="small"
+              placeholder="Select contact"
               value={contact}
               onChange={(event) => {
                 setContact(event.target.value);
@@ -513,7 +824,11 @@ export default function BankTransactionEditorRow({
               ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
               : undefined}
           >
-            <div className="bank-transaction-row__ai-select">
+            <div
+              className={categorySource === "user"
+                ? "bank-transaction-row__ai-select"
+                : "bank-transaction-row__ai-select bank-transaction-row__ai-select--without-icon"}
+            >
               {categorySource === "user" ? (
                 <span
                   key="user"
@@ -522,41 +837,11 @@ export default function BankTransactionEditorRow({
                 >
                   <ShellIcon icon={IconUser} size={16} />
                 </span>
-              ) : (
-                <Tooltip
-                  id={categoryConfidenceId}
-                  position="left"
-                  bgColor="var(--colorsUtilityYang100)"
-                  fontColor="var(--colorsUtilityYin090)"
-                  message={(
-                    <div className="bank-transaction-row__confidence-card">
-                      <div className="bank-transaction-row__confidence-heading">
-                        <span
-                          className="bank-transaction-row__confidence-badge"
-                          data-confidence={categoryConfidence.level.toLowerCase()}
-                        >
-                          <BankCategoryConfidenceIcon level={categoryConfidence.level} />
-                          {categoryConfidence.level} confidence
-                        </span>
-                      </div>
-                      <p>{categoryConfidence.explanation}</p>
-                    </div>
-                  )}
-                >
-                  <button
-                    type="button"
-                    className="bank-transaction-row__ai-select-icon bank-transaction-row__confidence-trigger"
-                    data-confidence={categoryConfidence.level.toLowerCase()}
-                    aria-describedby={categoryConfidenceId}
-                    aria-label={`Why Copilot suggested ${category || "this category"}: ${categoryConfidence.level} confidence`}
-                  >
-                    <BankCategoryConfidenceIcon level={categoryConfidence.level} />
-                  </button>
-                </Tooltip>
-              )}
+              ) : null}
               <FilterableSelect
                 aria-label={`${categorySource === "user" ? "User-selected" : "AI-suggested"} category for ${transaction.description}`}
                 size="small"
+                placeholder="Select category"
                 value={category}
                 listActionButton={suggestCategoryEnabled ? (
                   <Button
@@ -575,17 +860,20 @@ export default function BankTransactionEditorRow({
                     ?? transaction.category
                     ?? "";
                   const matchesSuggestion = nextCategory === suggestedCategory;
+                  const changesExistingCategory = Boolean(
+                    category && nextCategory && category !== nextCategory,
+                  );
                   setCategory(nextCategory);
                   setCategorySource(matchesSuggestion ? "copilot" : "user");
                   setCategoryDescribeStatus("idle");
                   setCategoryDescribeText("");
                   setCategoryDescribeResult(null);
                   setCategoryChange(
-                    !categoryChangeFeedbackActive || matchesSuggestion
+                    !categoryChangeFeedbackActive || !changesExistingCategory
                       ? null
                       : {
-                          from: suggestedCategory || "Uncategorised",
-                          to: nextCategory || "Uncategorised",
+                          from: category,
+                          to: nextCategory,
                         },
                   );
                   setCategoryCommentOpen(false);
@@ -609,6 +897,7 @@ export default function BankTransactionEditorRow({
             <FilterableSelect
               aria-label={`VAT rate for ${transaction.description}`}
               size="small"
+              placeholder="Select VAT rate"
               value={vatRate}
               onChange={(event) => {
                 setVatRate(event.target.value as BankTransactionVatRate);
@@ -627,6 +916,20 @@ export default function BankTransactionEditorRow({
           align="right"
           data-role="bank-transaction-action-column"
         >
+        {showFindMatchAction ? (
+          <ButtonNext
+            type="button"
+            className="bank-transaction-row__undo-button"
+            size="small"
+            variant="default"
+            variantType="subtle"
+            onClick={() => openWorkspace("match")}
+          >
+            {getBankSuggestedMatchCount(transaction) > 0
+              ? "Review"
+              : "Find a match"}
+          </ButtonNext>
+        ) : showRowActions ? (
         <div className="bank-transaction-row__actions">
           <ButtonNext
             type="button"
@@ -640,7 +943,7 @@ export default function BankTransactionEditorRow({
             Post
           </ButtonNext>
           <ActionPopover
-            aria-label={`More actions for ${transaction.description}`}
+            aria-label={"More actions for " + transaction.description}
             rightAlignMenu
             renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
               const {
@@ -664,14 +967,6 @@ export default function BankTransactionEditorRow({
               );
             }}
           >
-            {hasMatchedInvoice ? (
-              <ActionPopoverItem onClick={viewMatch}>
-                {menuItemLabel(
-                  IconEye,
-                  matchedInvoiceReferences.length > 1 ? "View first match" : "View match",
-                )}
-              </ActionPopoverItem>
-            ) : null}
             {hasMatchedInvoice ? (
               <ActionPopoverItem onClick={undoMatch}>
                 {menuItemLabel(IconUnlink, "Undo match")}
@@ -704,6 +999,7 @@ export default function BankTransactionEditorRow({
             </ActionPopoverItem>
           </ActionPopover>
         </div>
+        ) : null}
         </FlatTableCell>
       ) : (
         <FlatTableCell
@@ -893,12 +1189,23 @@ export default function BankTransactionEditorRow({
           </FlatTableCell>
         </FlatTableRow>
       ) : null}
+      {previewInvoiceReference ? (
+        <BankTransactionDocumentPreview
+          transaction={transaction}
+          invoiceReference={previewInvoiceReference}
+          onClose={() => setPreviewInvoiceReference(null)}
+          onFindAnother={() => {
+            setPreviewInvoiceReference(null);
+            openWorkspace("match");
+          }}
+        />
+      ) : null}
       {activeWorkspace ? (
         <BankTransactionMatchWorkspace
           transaction={transaction}
           variant={activeWorkspace}
           onCancel={closeWorkspace}
-          onMatch={confirmMatch}
+          onPostMatch={postMatch}
           onSplitPost={postSplit}
         />
       ) : null}

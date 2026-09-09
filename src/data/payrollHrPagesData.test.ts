@@ -47,12 +47,12 @@ describe("payroll and HR listing page data", () => {
   });
 
   it("keeps pension contributions at 5% employee and 3% employer except opt-outs", () => {
-    const kyle = PENSIONS_PAGE_CONFIG.rows.find((row) => row.cells.employee === "Kyle Mayne");
+    const rose = PENSIONS_PAGE_CONFIG.rows.find((row) => row.cells.employee === "Rose Hudson");
     const tom = PENSIONS_PAGE_CONFIG.rows.find((row) => row.cells.employee === "Tom Williams");
-    const kyleFigures = payFigures(4200);
+    const roseFigures = payFigures(4200);
 
-    expect(kyle?.cells.employeeContribution).toBe(formatGbp(kyleFigures.employeePension));
-    expect(kyle?.cells.employerContribution).toBe(formatGbp(kyleFigures.employerPension));
+    expect(rose?.cells.employeeContribution).toBe(formatGbp(roseFigures.employeePension));
+    expect(rose?.cells.employerContribution).toBe(formatGbp(roseFigures.employerPension));
     expect(tom?.cells.employeeContribution).toBe(formatGbp(0));
     expect(tom?.cells.employerContribution).toBe(formatGbp(0));
   });

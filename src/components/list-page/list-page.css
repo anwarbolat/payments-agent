@@ -122,8 +122,35 @@
   outline-offset: calc(var(--borderWidth300) * -1);
 }
 
+.list-page-status-control--hug {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  max-width: 100%;
+}
+
+.list-page-status-control--hug::before {
+  left: 0;
+  width: var(--list-page-status-thumb-width, 0);
+  transform: translateX(var(--list-page-status-thumb-offset, 0));
+  transition:
+    transform 280ms var(--list-page-status-ease),
+    width 280ms var(--list-page-status-ease);
+}
+
+.list-page-status-control--hug button {
+  width: auto;
+  flex: 0 0 auto;
+  min-width: var(--spacing1000);
+  padding: var(--spacing125) var(--spacing200);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .list-page-status-control::before {
+    transition: none;
+  }
+
+  .list-page-status-control--hug::before {
     transition: none;
   }
 }

@@ -77,7 +77,7 @@ export const AGENTS_HERO_SLIDES: AgentsHeroSlide[] = [
     domainLabel: "Payroll",
     messages: [
       {
-        author: "Kyle Mayne",
+        author: "Rose Hudson",
         text: "Why is my tax code different this month?",
         variant: "user",
       },

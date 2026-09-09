@@ -83,7 +83,7 @@ describe("BusinessSnapshotWidgetMenu", () => {
           <BusinessSnapshotWidgetMenu
             title="Cash now and forecast"
             menuActionLabel="See cash drivers and options"
-            menuActionHref="/bank"
+            menuActionHref="/bank/transactions"
           />
           <ComposerContextProbe />
         </AgentHubComposerProvider>,

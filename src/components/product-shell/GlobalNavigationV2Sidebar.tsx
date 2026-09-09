@@ -52,7 +52,10 @@ export default function GlobalNavigationV2Sidebar({
   const activeApp = apps.find((app) => app.id === activeAppId) ?? apps[0];
   const homeApp = apps.find((app) => app.id === "home") ?? apps[0];
   const panelGroups = activeApp ? getGlobalNavigationV2Panels(audience, activeApp.id) : undefined;
-  const hasHomeSetup = activeApp?.id === "home" && (panelGroups?.length ?? 0) > 0;
+  const hasHomeSetup =
+    audience !== "accountant" &&
+    activeApp?.id === "home" &&
+    (panelGroups?.length ?? 0) > 0;
   const hasPanelItems = (panelGroups?.length ?? 0) > 0;
 
   useEffect(() => {

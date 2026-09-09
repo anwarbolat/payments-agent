@@ -21,6 +21,7 @@ type AgentHubActivityPanelProps = {
   onStartTask?: (task: AgentHubTask) => void;
   /** PROTOTYPE: no full activity page yet — defaults to a placeholder link */
   viewAllPath?: string;
+  viewAllLabel?: string;
 };
 
 /**
@@ -32,6 +33,7 @@ export function AgentHubActivityPanel({
   maxItems = DEFAULT_MAX_ITEMS,
   onStartTask,
   viewAllPath = PRODUCT_SHELL_ROUTES.activity,
+  viewAllLabel = "View activity",
 }: AgentHubActivityPanelProps) {
   const visibleTasks = tasks.slice(0, maxItems);
 
@@ -89,9 +91,19 @@ export function AgentHubActivityPanel({
                     >
                       {task.title}
                     </Typography>
-                    <span className="agent-hub-activity-panel__preview">
-                      {task.lastMessage}
-                    </span>
+                    {task.activityLinks?.length ? (
+                      <span className="agent-hub-activity-panel__preview agent-hub-activity-panel__preview--links">
+                        {task.activityLinks.map((link) => (
+                          <span key={link} className="agent-hub-activity-panel__preview-link">
+                            {link}
+                          </span>
+                        ))}
+                      </span>
+                    ) : (
+                      <span className="agent-hub-activity-panel__preview">
+                        {task.lastMessage}
+                      </span>
+                    )}
                   </button>
                 </li>
               );
@@ -100,7 +112,7 @@ export function AgentHubActivityPanel({
         )}
 
         <Link to={viewAllPath} className="agent-hub-activity-panel__view-all">
-          View activity
+          {viewAllLabel}
           <ShellIcon icon={IconArrowRight} size={16} />
         </Link>
       </div>

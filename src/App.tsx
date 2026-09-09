@@ -43,7 +43,7 @@ const ActivityPage = lazy(() => import("./pages/spend/ActivityPage"));
 const AgentsPage = lazy(() => import("./pages/agents/AgentsPage"));
 const PulsePage = lazy(() => import("./pages/spend/PulsePage"));
 const HomePage = lazy(() => import("./pages/spend/home/HomePage"));
-import BusinessFeed from "./pages/spend/BusinessFeed";
+import ProductHome from "./pages/spend/ProductHome";
 const BillsPage = lazy(() => import("./pages/spend/BillsPage"));
 const InvoicesPage = lazy(() => import("./pages/spend/InvoicesPage"));
 const CustomersPage = lazy(() => import("./pages/spend/CustomersPage"));
@@ -64,9 +64,13 @@ const InvoiceDetailPage = lazy(() => import("./pages/spend/InvoiceDetailPage"));
 const RecurringInvoicesPage = lazy(() => import("./pages/spend/RecurringInvoicesPage"));
 const BankAccountPage = lazy(() => import("./pages/spend/BankAccountPage"));
 const BankAccountsPage = lazy(() => import("./pages/spend/BankAccountsPage"));
+const BankAccountsManagementPage = lazy(
+  () => import("./pages/spend/BankAccountsManagementPage"),
+);
 const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
 const KeyboardShortcutsPage = lazy(() => import("./pages/settings/KeyboardShortcutsPage"));
 const BankAccountsSettingsPage = lazy(() => import("./pages/settings/BankAccountsSettingsPage"));
+const BankingRulesSettingsPage = lazy(() => import("./pages/settings/BankingRulesSettingsPage"));
 const NavigationSettingsPage = lazy(() => import("./pages/settings/NavigationSettingsPage"));
 const InvoicingSettingsPage = lazy(() => import("./pages/settings/InvoicingSettingsPage"));
 const ConnectorsPage = lazy(() => import("./pages/connectors/ConnectorsPage"));
@@ -210,7 +214,7 @@ export default function App() {
               </WelcomeWizardProvider>
             }
           >
-            <Route index element={<BusinessFeed />} />
+            <Route index element={<ProductHome />} />
             <Route
               element={
                 <LazyPage>
@@ -348,6 +352,14 @@ export default function App() {
                 }
               />
               <Route
+                path="banking-rules"
+                element={
+                  <LazyPage>
+                    <BankingRulesSettingsPage />
+                  </LazyPage>
+                }
+              />
+              <Route
                 path="invoicing"
                 element={
                   <LazyPage>
@@ -374,6 +386,18 @@ export default function App() {
             </Route>
             <Route
               path="bank"
+              element={<Navigate to={PRODUCT_SHELL_ROUTES.bankTransactions} replace />}
+            />
+            <Route
+              path="bank/accounts"
+              element={
+                <LazyPage>
+                  <BankAccountsManagementPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="bank/transactions"
               element={
                 <LazyPage>
                   <BankAccountsPage />
@@ -381,20 +405,20 @@ export default function App() {
               }
             />
             <Route
-              path="bank-accounts"
+              path="bank/transactions/:accountId"
               element={
                 <LazyPage>
-                  <BankAccountsPage title="Bank accounts" />
+                  <BankAccountPage />
                 </LazyPage>
               }
             />
             <Route
+              path="bank-accounts"
+              element={<Navigate to={PRODUCT_SHELL_ROUTES.bankAccounts} replace />}
+            />
+            <Route
               path="transactions"
-              element={
-                <LazyPage>
-                  <BankAccountsPage title="Transactions" />
-                </LazyPage>
-              }
+              element={<Navigate to={PRODUCT_SHELL_ROUTES.bankTransactions} replace />}
             />
             <Route
               path="bank/:accountId"

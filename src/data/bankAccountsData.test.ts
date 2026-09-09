@@ -279,10 +279,15 @@ describe("getCombinedBankAccount", () => {
 });
 
 describe("bank transaction processing defaults", () => {
-  it("starts the first two Barclays transactions in Create mode", () => {
-    expect(BANK_ACCOUNTS[0].transactions.slice(0, 2).map((transaction) => (
-      transaction.defaultProcessingMode
-    ))).toEqual(["create", "create"]);
+  it("shows Canny Cakes third and keeps M&S and Octopus in Create mode", () => {
+    const transactions = BANK_ACCOUNTS[0].transactions;
+
+    expect(transactions.slice(0, 3).map((transaction) => transaction.id))
+      .toEqual(["bar-1", "bar-2", "bar-3"]);
+    expect(transactions
+      .filter((transaction) => ["bar-1", "bar-2"].includes(transaction.id))
+      .map((transaction) => transaction.defaultProcessingMode))
+      .toEqual(["create", "create"]);
   });
 
   it("matches Canny Cakes and creates IKEA with an equipment suggestion", () => {

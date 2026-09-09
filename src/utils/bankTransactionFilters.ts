@@ -35,6 +35,12 @@ export const BANK_TRANSACTION_STATUS_OPTIONS: Record<
     { id: "categorised", label: "Categorised" },
   ],
   posted: [{ id: "posted", label: "Posted" }],
+  "to-review": [
+    { id: "ready-to-post", label: "Ready to post" },
+    { id: "uncategorised", label: "Uncategorised" },
+    { id: "matched", label: "Matched" },
+    { id: "categorised", label: "Categorised" },
+  ],
   excluded: [{ id: "excluded", label: "Excluded" }],
 };
 

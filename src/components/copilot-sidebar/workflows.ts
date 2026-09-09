@@ -48,6 +48,7 @@ import {
   KEEP_CURRENT_SCHEME_AND_FLAG_LABEL,
   LOG_AS_NEW_INCOME_VAT_ACTION_LABEL,
   NOT_BUSINESS_RELATED_VAT_ACTION_LABEL,
+  RECOMMEND_LOGGING_AS_INCOME_VAT_ACTION_LABEL,
   REVIEW_VAT_SCHEME_CHANGE_LABEL,
 } from "./constants";
 import {
@@ -1040,6 +1041,46 @@ function matchesAskPriyaVatAction(text: string) {
   return matchesExactAction(text, ASK_PRIYA_VAT_ACTION_LABEL);
 }
 
+function matchesRecommendLoggingVatAction(text: string) {
+  return matchesExactAction(text, RECOMMEND_LOGGING_AS_INCOME_VAT_ACTION_LABEL);
+}
+
+function buildPriyaUnassignedPaymentRecommendation(): Omit<CopilotMessage, "role"> {
+  return {
+    content: [
+      "I've reviewed the payment and the supporting quote.",
+      "",
+      `It appears to be business income from ${UNASSIGNED_PAYMENT_DETAILS.businessName}. I recommend logging it at ${STANDARD_RATE_VAT_TREATMENT.label.toLowerCase()}, which gives a VAT amount of ${UNASSIGNED_PAYMENT_DETAILS.vatAmount}.`,
+    ].join("\n"),
+    speaker: PRIYA_SPEAKER,
+    cardTitle: "Unassigned payment reviewed",
+    cardTimestamp: formatTodayTime(9, 48),
+    canvasTitle: "Outstanding VAT actions",
+    outstandingVatActions: OUTSTANDING_VAT_ACTIONS_PRIYA_REPLY,
+    suggestedVatTreatment: STANDARD_RATE_VAT_TREATMENT,
+    workflowId: "outstanding-vat-actions",
+    workflowStepId: "unassigned-payment-priya-reply",
+  };
+}
+
+/** Copilot follow-up after Priya types her own reply in the outstanding VAT thread. */
+export function buildCustomPriyaVatReplyFollowUp(): Omit<CopilotMessage, "role"> {
+  return {
+    content: [
+      `${PRIYA_SPEAKER.name} has replied.`,
+      "",
+      "You can log this as new income or mark it as not business related.",
+    ].join("\n"),
+    speaker: COPILOT_SPEAKER,
+    cardTitle: "2 outstanding VAT actions",
+    cardTimestamp: formatTodayTime(9, 48),
+    canvasTitle: "Outstanding VAT actions",
+    outstandingVatActions: OUTSTANDING_VAT_ACTIONS_PRIYA_REPLY,
+    workflowId: "outstanding-vat-actions",
+    workflowStepId: "unassigned-payment-priya-reply",
+  };
+}
+
 function matchesLogVatIncome(text: string) {
   return matchesExactAction(text, LOG_AS_NEW_INCOME_VAT_ACTION_LABEL);
 }
@@ -1177,6 +1218,46 @@ function buildBankReviewPendingSteps(): CopilotWorkflowStep[] {
   };
 
   return [...transactionSteps, completionStep];
+}
+
+/** Build a bank-review thread that opens directly on a transaction needing review. */
+export function buildSeededBankReviewForTransaction(
+  transactionId: string,
+): CopilotChatSeededState | null {
+  const itemIndex = BANK_REVIEW_PENDING_ITEMS.findIndex(
+    (item) => item.transactionId === transactionId,
+  );
+  if (itemIndex < 0) return null;
+
+  const item = BANK_REVIEW_PENDING_ITEMS[itemIndex];
+  const reviewTitle = item.merchantName + " - " + item.categorySuggestion;
+  const message: CopilotMessage = {
+    role: "assistant",
+    content: [
+      itemIndex + 1 + " of " + BANK_REVIEW_PENDING_COUNT + ": " + item.merchantName + ", " + item.amount + ".",
+      "",
+      "Suggested category: " + item.categorySuggestion,
+      item.rationale,
+      "",
+      "Post this suggestion, or keep the transaction open to choose another category in Banking.",
+    ].join("\n"),
+    speaker: COPILOT_SPEAKER,
+    cardTitle: reviewTitle,
+    cardTimestamp: formatTodayTime(7, 41 + itemIndex),
+    canvasTitle: reviewTitle,
+    bankReview: item.canvas,
+    workflowId: "bank-transactions-review",
+    workflowStepId: item.stepId,
+  };
+
+  return {
+    messages: [message],
+    activeWorkflow: {
+      workflowId: "bank-transactions-review",
+      stepIndex: itemIndex + 1,
+    },
+    canvasMessageIndex: 0,
+  };
 }
 
 /** Ordered workflow definitions — add steps to each array as the flows grow */
@@ -1347,22 +1428,24 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
       {
         id: "unassigned-payment-ask-priya",
         matchUserMessage: matchesAskPriyaVatAction,
-        opensCanvas: true,
+        opensCanvas: false,
         buildAssistantMessage: () => ({
           content: [
-            "I've reviewed the payment and the supporting quote.",
+            "I've sent your question to Priya Sharma, your accountant at Oak & Co. Accountants.",
             "",
-            `It appears to be business income from ${UNASSIGNED_PAYMENT_DETAILS.businessName}. I recommend logging it at ${STANDARD_RATE_VAT_TREATMENT.label.toLowerCase()}, which gives a VAT amount of ${UNASSIGNED_PAYMENT_DETAILS.vatAmount}.`,
+            "She'll review the unassigned payment and recommend how it should be treated on this VAT return. Copilot will let you know when she responds.",
           ].join("\n"),
-          speaker: PRIYA_SPEAKER,
-          cardTitle: "Unassigned payment reviewed",
-          cardTimestamp: formatTodayTime(9, 48),
-          canvasTitle: "Outstanding VAT actions",
-          outstandingVatActions: OUTSTANDING_VAT_ACTIONS_PRIYA_REPLY,
-          suggestedVatTreatment: STANDARD_RATE_VAT_TREATMENT,
+          speaker: COPILOT_SPEAKER,
+          showAwaitingAccountantTile: true,
           workflowId: "outstanding-vat-actions",
           workflowStepId: "unassigned-payment-ask-priya",
         }),
+      },
+      {
+        id: "unassigned-payment-priya-reply",
+        matchUserMessage: matchesRecommendLoggingVatAction,
+        opensCanvas: false,
+        buildAssistantMessage: () => buildPriyaUnassignedPaymentRecommendation(),
       },
       {
         id: "unassigned-payment-log-income",
@@ -2347,6 +2430,23 @@ function buildMorningAdminSeededState(): CopilotChatSeededState {
   };
 }
 
+/** Infer workflow position from the latest message carrying workflow metadata. */
+export function inferActiveWorkflowFromMessages(
+  messages: CopilotMessage[],
+): ActiveWorkflowState | null {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index];
+    if (!message.workflowId || !message.workflowStepId) {
+      continue;
+    }
+    const stepIndex = getWorkflowStepIndex(message.workflowId, message.workflowStepId);
+    if (stepIndex >= 0) {
+      return { workflowId: message.workflowId, stepIndex };
+    }
+  }
+  return null;
+}
+
 /** PROTOTYPE: resume a workflow mid-thread — used when Agent Hub tasks open Copilot */
 export function buildSeededChatForWorkflow(
   workflowId: CopilotWorkflowId
@@ -2418,7 +2518,7 @@ export function buildSeededChatForWorkflow(
         workflowStepId: "request-vat-approval",
         content: [
           "I've reviewed Copilot's work against the sales and purchase ledgers. Everything looks consistent. Boxes 1 to 5 add up and boxes 8 and 9 are correctly nil for this period.",
-          `@kyle are you happy for me to submit the ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong} VAT return to HMRC and do you approve? Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}.`,
+          `@rose are you happy for me to submit the ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong} VAT return to HMRC and do you approve? Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}.`,
         ].join(" "),
       },
     ];
@@ -2534,4 +2634,48 @@ export function buildSeededChatForWorkflow(
   }
 
   return null;
+}
+
+export type OutstandingVatHandoffStage = "awaiting" | "replied";
+
+/** Resume Rose ↔ Priya VAT thread when no live chat snapshot exists yet. */
+export function buildOutstandingVatHandoffSeededState(
+  stage: OutstandingVatHandoffStage,
+): CopilotChatSeededState | null {
+  const base = buildSeededChatForWorkflow("outstanding-vat-actions");
+  if (!base?.activeWorkflow) {
+    return null;
+  }
+
+  const askPriya = resolveWorkflowStep(base.activeWorkflow, ASK_PRIYA_VAT_ACTION_LABEL);
+  if (!askPriya?.assistantMessage || !askPriya.nextWorkflowState) {
+    return base;
+  }
+
+  const messages: CopilotMessage[] = [
+    ...base.messages,
+    { role: "assistant", ...askPriya.assistantMessage },
+  ];
+  let activeWorkflow = askPriya.nextWorkflowState;
+
+  if (stage === "awaiting") {
+    return { messages, activeWorkflow };
+  }
+
+  const priyaReply = resolveWorkflowStep(
+    activeWorkflow,
+    RECOMMEND_LOGGING_AS_INCOME_VAT_ACTION_LABEL,
+  );
+  if (!priyaReply?.assistantMessage || !priyaReply.nextWorkflowState) {
+    return { messages, activeWorkflow };
+  }
+
+  messages.push({ role: "assistant", ...priyaReply.assistantMessage });
+  activeWorkflow = priyaReply.nextWorkflowState;
+
+  return {
+    messages,
+    activeWorkflow,
+    canvasMessageIndex: messages.length - 1,
+  };
 }

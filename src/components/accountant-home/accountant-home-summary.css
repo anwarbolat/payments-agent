@@ -1,0 +1,90 @@
+.accountant-home-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+  min-width: 0;
+  padding-block-start: var(--spacing025);
+}
+
+.accountant-home-rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing400);
+  min-width: 0;
+}
+
+.accountant-home-rail .agent-hub-activity-panel {
+  padding: 0;
+  overflow: visible;
+}
+
+.accountant-home-summary__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+}
+
+.accountant-home-summary h2[data-component="typography"] {
+  font-size: var(--fontSizes500);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights500);
+  color: var(--colorsUtilityYin090);
+}
+
+.accountant-home-summary__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing100);
+}
+
+.accountant-home-summary__pill {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--spacing025) var(--spacing100);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--product-shell-radius-pill, var(--borderRadius400));
+  background: var(--colorsUtilityYang100);
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-body-s);
+  font-weight: var(--fontWeights500, 500);
+  line-height: var(--lineHeights400);
+  white-space: nowrap;
+}
+
+.accountant-home-summary__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+  padding-block: var(--spacing200);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor150);
+}
+
+.accountant-home-summary__section:last-child {
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor150);
+}
+
+.accountant-home-summary h3[data-component="typography"] {
+  font-size: var(--fontSizes100);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights400);
+  color: var(--colorsUtilityYin090);
+}
+
+.accountant-home-summary__links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing050);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accountant-home-summary__link {
+  display: inline-flex;
+}
+
+.accountant-home-summary__link--negative a,
+.accountant-home-summary__link--negative button {
+  color: var(--colorsSemanticNegative500);
+}

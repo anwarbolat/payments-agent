@@ -6,8 +6,8 @@ import ShellIcon from "../product-shell/ShellIcon";
 import { getLogoKitUrl } from "../../utils/logoKit";
 
 const BANK_LOGO_SIZE = 48;
-const TOOLTIP_BG = "var(--colorsUtilityYin100)";
-const TOOLTIP_FONT = "var(--colorsComponentsLeftnavWinterStandardContent)";
+const TOOLTIP_BG = "var(--colorsUtilityYin100, #000000)";
+const TOOLTIP_FONT = "var(--colorsComponentsLeftnavWinterStandardContent, #ffffff)";
 
 type BankInstitutionLogoProps = {
   /** One or more institution domains — multiple domains render as a stacked set. */

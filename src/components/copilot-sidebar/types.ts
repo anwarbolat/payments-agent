@@ -105,8 +105,8 @@ export type InvoiceDocument = {
   dueDate: string;
   status: string;
   sentStatus?: string;
-  /** Defaults to invoice — quote reuses the same canvas with quote wording */
-  documentType?: "invoice" | "quote";
+  /** Defaults to invoice — quote, receipt, and credit-note reuse the same canvas */
+  documentType?: "invoice" | "quote" | "credit-note" | "receipt";
   from: {
     name: string;
     addressLines: string[];
@@ -131,6 +131,8 @@ export type InvoiceDocument = {
   /** Formatted negative amount, e.g. "-£52.31" */
   discountAmount?: string;
   total: string;
+  /** Outstanding balance when it differs from the original document total. */
+  amountDue?: string;
   notes?: string;
   /** Override the payment-terms fact row (quotes use validity) */
   paymentTermsLabel?: string;
@@ -153,7 +155,7 @@ import type {
   SuggestedBusinessBankAccount,
 } from "../../data/companiesHouseData";
 
-/** Attribution for multi-person threads (e.g. Kyle / Priya on a VAT review) */
+/** Attribution for multi-person threads (e.g. Rose / Priya on a VAT review) */
 export type CopilotMessageSpeaker = {
   id: string;
   name: string;
@@ -199,11 +201,17 @@ export type CopilotMessage = {
   suggestedBankConnection?: SuggestedBusinessBankAccount;
   /** External providers shown under an inline record (e.g. Companies House, Experian). */
   messageSources?: CompanyVerificationSource[];
+  /** Rose-side confirmation after Ask Priya — shows the awaiting-accountant tile. */
+  showAwaitingAccountantTile?: boolean;
 };
 
 /** Optional payload when sending from inline chat actions (e.g. edited email draft) */
 export type CopilotSendOptions = {
   emailDraft?: InvoiceEmailDraft;
+  /** Omit the user bubble — used when a chip action should not appear as Rose typing. */
+  skipUserMessage?: boolean;
+  /** Post the turn as a named participant (e.g. Priya replying on Accountant Home). */
+  asParticipant?: CopilotMessageSpeaker;
 };
 
 /** Pre-built chat thread when resuming a workflow from Agent Hub or similar entry points */

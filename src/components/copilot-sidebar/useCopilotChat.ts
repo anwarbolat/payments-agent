@@ -627,10 +627,25 @@ export function useCopilotChat(
           ? applyEmailDraftEdits(prev, sendOptions.emailDraft)
           : prev;
 
+      if (sendOptions?.skipUserMessage) {
+        return withDraft;
+      }
+
+      if (sendOptions?.asParticipant) {
+        return [
+          ...withDraft,
+          {
+            role: "participant" as const,
+            speaker: sendOptions.asParticipant,
+            content,
+          },
+        ];
+      }
+
       return [
         ...withDraft,
         {
-          role: "user",
+          role: "user" as const,
           content,
           ...(attachment ? { attachmentNames: [attachment.name] } : {}),
         },
@@ -721,6 +736,7 @@ export function useCopilotChat(
 
     window.setTimeout(() => {
       if (sendGeneration !== sendGenerationRef.current) return;
+
       const matchedWorkflow = findWorkflowForMessage(content);
       const workflowResult =
         workflowAtSend &&
@@ -792,9 +808,13 @@ export function useCopilotChat(
                 })
               : prev;
 
+            const assistantPayload = enrichAssistantPayload(
+              withSentStatus,
+              workflowResult.assistantMessage!,
+            );
             const newMessage: CopilotMessage = {
               role: "assistant",
-              ...enrichAssistantPayload(withSentStatus, workflowResult.assistantMessage!),
+              ...assistantPayload,
             };
             const next = [...withSentStatus, newMessage];
 
@@ -828,6 +848,35 @@ export function useCopilotChat(
         if (workflowResult.opensQuickPick) {
           setActiveQuickPick(workflowResult.opensQuickPick);
           setQuickPickOpen(true);
+        }
+        setIsWaitingForResponse(false);
+        return;
+      }
+
+      const isPriyaCustomVatReply =
+        Boolean(sendOptions?.asParticipant) &&
+        workflowAtSend?.workflowId === "outstanding-vat-actions" &&
+        getWorkflowById(workflowAtSend.workflowId)?.steps[workflowAtSend.stepIndex]?.id ===
+          "unassigned-payment-ask-priya";
+
+      if (isPriyaCustomVatReply && workflowAtSend) {
+        const priyaReplyIndex = getWorkflowStepIndex(
+          "outstanding-vat-actions",
+          "unassigned-payment-priya-reply",
+        );
+        onWorkflowStepResolved?.({
+          workflowId: workflowAtSend.workflowId,
+          workflowStepId:
+            getWorkflowById(workflowAtSend.workflowId)?.steps[workflowAtSend.stepIndex]?.id ??
+            "unassigned-payment-ask-priya",
+          resolvedWorkflowStepId: "unassigned-payment-priya-reply",
+          userText: content,
+        });
+        if (priyaReplyIndex >= 0) {
+          setActiveWorkflow({
+            workflowId: "outstanding-vat-actions",
+            stepIndex: priyaReplyIndex,
+          });
         }
         setIsWaitingForResponse(false);
         return;
@@ -1028,7 +1077,10 @@ export function useCopilotChat(
     setActiveQuickPick(null);
     setSelectedInvoiceIds(new Set());
     setSelectedBankTransactionIds(new Set());
-    setSelectedVatTreatment("");
+    const suggestedTreatment = [...seeded.messages]
+      .reverse()
+      .find((message) => message.suggestedVatTreatment)?.suggestedVatTreatment;
+    setSelectedVatTreatment(suggestedTreatment?.label ?? "");
     pendingWorkflowCanvasTransitionRef.current = false;
 
     if (typeof seeded.canvasMessageIndex === "number") {
@@ -1152,6 +1204,7 @@ export function useCopilotChat(
     openGettingStarted,
     closeChatSidebar,
     handleSend,
+    activeWorkflow,
     openCanvasForMessage,
     chatScenario,
     quickPickOpen,

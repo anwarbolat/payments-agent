@@ -24,6 +24,10 @@ import {
   formatBankReviewChatTitle,
   type AgentHubPriorityPod as AgentHubPriorityPodData,
 } from "../../data/agentHubPriorityPodData";
+import {
+  ROSE_HOME_POD_PRIYA_VAT_REPLY,
+  shouldShowRosePriyaReplyHomeCard,
+} from "../../data/vatAskPriyaHandoff";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { isAccountantGlobalV2Home } from "../../data/globalNavigation";
@@ -55,8 +59,19 @@ const FEED_V2_DEFERRED_SECTIONS_MS = 450;
 export default function BusinessFeed() {
   const { mode, audience } = useNavigationPreferences();
   const isAccountantHomePreview = isAccountantGlobalV2Home({ mode, audience });
-  const { chat, view, taskName, taskSections, sendPrompt, runCopilotAction, startAgentHubTask, toggleAgentHubTaskPin, closeChat } =
-    useAskSageCopilot();
+  const {
+    chat,
+    view,
+    taskName,
+    taskSections,
+    sendPrompt,
+    runCopilotAction,
+    startAgentHubTask,
+    toggleAgentHubTaskPin,
+    closeChat,
+    openOutstandingVatActionsChat,
+    vatAskPriyaStatus,
+  } = useAskSageCopilot();
   const [isDeferredSectionsLoading, setIsDeferredSectionsLoading] = useState(true);
   const [pinnedPodIds, setPinnedPodIds] = useState<ReadonlySet<string>>(() => new Set());
   const [snoozedPodReturnTimes, setSnoozedPodReturnTimes] = useState<ReadonlyMap<string, Date>>(
@@ -298,6 +313,14 @@ export default function BusinessFeed() {
 
   const priorityPods = useMemo(
     () => [
+      ...(shouldShowRosePriyaReplyHomeCard(vatAskPriyaStatus)
+        ? [
+            {
+              pod: ROSE_HOME_POD_PRIYA_VAT_REPLY,
+              onContinue: openOutstandingVatActionsChat,
+            },
+          ]
+        : []),
       {
         pod: dailyBriefingPod,
         onContinue: startDailyBriefingWorkflow,
@@ -323,9 +346,11 @@ export default function BusinessFeed() {
     ],
     [
       dailyBriefingPod,
+      openOutstandingVatActionsChat,
       payingSuppliersTask,
       sendPrompt,
       startAgentHubTask,
+      vatAskPriyaStatus,
       vatReturnTask,
     ],
   );
@@ -422,7 +447,7 @@ export default function BusinessFeed() {
     >
       <section
         className="ask-sage__workspace"
-        aria-label={showChatView ? "Ask Sage Copilot chat" : "Business feed"}
+        aria-label={showChatView ? "Ask Sage Copilot chat" : "Feed"}
       >
         {showChatView ? (
           <Suspense fallback={<RouteFallback />}>

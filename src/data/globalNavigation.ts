@@ -5,6 +5,7 @@ import {
   IconBook,
   IconBriefcase,
   IconBuilding,
+  IconBuildingBank,
   IconBuildingStore,
   IconCalculator,
   IconCalendarEvent,
@@ -115,7 +116,7 @@ export const GLOBAL_NAVIGATION_GROUPS: GlobalNavigationGroup[] = [
     items: [
       {
         id: "business-feed",
-        label: "Business feed",
+        label: "Feed",
         path: "/",
         icon: IconRss,
         end: true,
@@ -148,9 +149,15 @@ export const GLOBAL_NAVIGATION_GROUPS: GlobalNavigationGroup[] = [
     label: "Banking",
     items: [
       {
+        id: "accounts",
+        label: "Accounts",
+        path: "/bank/accounts",
+        icon: IconBuildingBank,
+      },
+      {
         id: "transactions",
         label: "Transactions",
-        path: "/transactions",
+        path: "/bank/transactions",
         icon: IconArrowsLeftRight,
       },
     ],
@@ -254,7 +261,7 @@ const HOME_GROUPS_V2: GlobalNavigationGroup[] = [
       },
       {
         id: "business-feed",
-        label: "Business feed",
+        label: "Feed",
         path: "/",
         icon: IconRss,
         end: true,
@@ -281,8 +288,39 @@ const HOME_GROUPS_V2: GlobalNavigationGroup[] = [
   },
 ];
 
-/** Accountant V2 Home — intentionally empty while practice home IA is defined. */
-const HOME_GROUPS_V2_ACCOUNTANT: GlobalNavigationGroup[] = [];
+/** Accountant V2 Home — same destinations as client Home except Setup guide. */
+const HOME_GROUPS_V2_ACCOUNTANT: GlobalNavigationGroup[] = [
+  {
+    id: "home",
+    items: [
+      {
+        id: "business-feed",
+        label: "Feed",
+        path: "/",
+        icon: IconRss,
+        end: true,
+      },
+      {
+        id: "activity",
+        label: "Activity",
+        path: "/activity",
+        icon: IconClock,
+      },
+      {
+        id: "agents",
+        label: "Agents",
+        path: "/agents",
+        icon: IconSparkles,
+      },
+      {
+        id: "connectors",
+        label: "Connectors",
+        path: "/connectors",
+        icon: IconPlugConnected,
+      },
+    ],
+  },
+];
 
 const ACCOUNTING_GROUPS_V2: GlobalNavigationGroup[] = [
   {
@@ -307,9 +345,15 @@ const ACCOUNTING_GROUPS_V2: GlobalNavigationGroup[] = [
     label: "Banking",
     items: [
       {
+        id: "accounts",
+        label: "Accounts",
+        path: "/bank/accounts",
+        icon: IconBuildingBank,
+      },
+      {
         id: "transactions",
         label: "Transactions",
-        path: "/transactions",
+        path: "/bank/transactions",
         icon: IconArrowsLeftRight,
       },
     ],

@@ -26,7 +26,7 @@
 
 .bank-settings__section {
   padding: var(--spacing300);
-  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border: var(--borderWidth100) solid var(--product-shell-border);
   border-radius: var(--borderRadius100);
   background: var(--product-shell-surface);
 }

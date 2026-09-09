@@ -41,6 +41,10 @@ type AgentHubContentProps = {
   feedSectionTitle?: string;
   /** Trailing control in the For you header row (e.g. task filter) */
   feedSectionActions?: ReactNode;
+  /** Content switcher under the For you heading (e.g. accountant practice tabs) */
+  feedSectionTabs?: ReactNode;
+  /** Panel id for feedSectionTabs aria-controls */
+  feedSectionPanelId?: string;
   /** v2/v3: optional Pinned block above feedSectionTitle — omitted when nothing is pinned */
   feedPinnedSectionTitle?: string;
   pinnedFeedLead?: ReactNode;
@@ -85,6 +89,8 @@ export function AgentHubContent({
   feedLead,
   feedSectionTitle,
   feedSectionActions,
+  feedSectionTabs,
+  feedSectionPanelId,
   feedPinnedSectionTitle,
   pinnedFeedLead,
   pinnedTasks = [],
@@ -226,13 +232,17 @@ export function AgentHubContent({
             ) : null}
           </header>
         ) : null}
-        {feedLead}
-        <div
-          className="agent-hub-tasks"
-          {...(showFeedSectionHeader
-            ? { role: "group", "aria-labelledby": "agent-hub-feed-section-title" }
-            : {})}
-        >
+        {feedSectionTabs ? (
+          <div className="agent-hub-feed-section__tabs">{feedSectionTabs}</div>
+        ) : null}
+        <div id={feedSectionPanelId} className="agent-hub-feed-section__panel">
+          {feedLead}
+          <div
+            className="agent-hub-tasks"
+            {...(showFeedSectionHeader
+              ? { role: "group", "aria-labelledby": "agent-hub-feed-section-title" }
+              : {})}
+          >
           {taskSections.length === 0 && feedEmptyMessage ? (
             <Typography
               variant="p"
@@ -287,6 +297,7 @@ export function AgentHubContent({
               </div>
             </section>
           ))}
+          </div>
         </div>
         {showSnoozedSection ? (
           <>

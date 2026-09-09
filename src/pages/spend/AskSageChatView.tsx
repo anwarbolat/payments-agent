@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   IconBuildingBank,
   IconFileInvoice,
@@ -10,7 +11,18 @@ import {
   AgentHubComposer,
   type AgentHubComposerSendMetadata,
 } from "../../components/agent-hub/AgentHubComposer";
-import type { CopilotComposerPill } from "../../components/copilot-sidebar/types";
+import type { CopilotComposerPill, CopilotSendOptions } from "../../components/copilot-sidebar/types";
+import {
+  ASK_PRIYA_VAT_ACTION_LABEL,
+  CLOSE_AND_RETURN_TO_VAT_LABEL,
+  RECOMMEND_LOGGING_AS_INCOME_VAT_ACTION_LABEL,
+} from "../../components/copilot-sidebar/constants";
+import {
+  getPriyaFeedMember,
+  OUTSTANDING_VAT_ASK_PRIYA_CHAT_TITLE,
+} from "../../data/vatAskPriyaHandoff";
+import { isViewingAsAccountant } from "../../data/productShellNav";
+import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { WELCOME_ONBOARDING_RESPONSE_PRESET } from "../../components/copilot-sidebar/welcomeOnboardingChat";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { hasPendingEmailDraft } from "../../components/copilot-sidebar/invoiceEmailDraft";
@@ -78,7 +90,10 @@ export default function AskSageChatView({
   onCloseChat,
   onUndoLastUserTurn,
 }: AskSageChatViewProps) {
-  const { runCopilotAction } = useAskSageCopilot();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { mode, audience } = useNavigationPreferences();
+  const { runCopilotAction, vatAskPriyaStatus } = useAskSageCopilot();
   const useHomepageComposer = taskTitle === "New chat";
   const dataMessage =
     typeof chat.openCanvasIndex === "number" ? chat.messages[chat.openCanvasIndex] : undefined;
@@ -166,6 +181,60 @@ export default function AskSageChatView({
   const showChatColumn =
     (!(chat.canvasOpen && chat.isMobile) && !chat.isFullScreen) || keepChatVisibleForEmailDraft;
 
+  const isOutstandingVatThread = useMemo(() => {
+    if (taskTitle === OUTSTANDING_VAT_ASK_PRIYA_CHAT_TITLE) {
+      return true;
+    }
+    return (
+      chat.chatScenario?.seededState?.activeWorkflow?.workflowId ===
+        "outstanding-vat-actions" ||
+      chat.messages.some((message) => message.workflowId === "outstanding-vat-actions")
+    );
+  }, [chat.chatScenario?.seededState?.activeWorkflow?.workflowId, chat.messages, taskTitle]);
+
+  const handleChatSend = useCallback(
+    (messageOverride?: string, sendOptions?: CopilotSendOptions) => {
+      const text = (typeof messageOverride === "string" ? messageOverride : chat.question).trim();
+      const normalized = text.toLowerCase();
+
+      if (normalized === CLOSE_AND_RETURN_TO_VAT_LABEL.toLowerCase()) {
+        onCloseChat();
+        navigate("/vat");
+        return;
+      }
+
+      let options = sendOptions ?? {};
+
+      if (normalized === ASK_PRIYA_VAT_ACTION_LABEL.toLowerCase()) {
+        options = { ...options, skipUserMessage: true };
+      }
+
+      if (
+        vatAskPriyaStatus === "awaiting" &&
+        isViewingAsAccountant({ mode, audience, pathname }) &&
+        isOutstandingVatThread
+      ) {
+        if (normalized === RECOMMEND_LOGGING_AS_INCOME_VAT_ACTION_LABEL.toLowerCase()) {
+          options = { ...options, skipUserMessage: true };
+        } else if (text) {
+          options = { ...options, asParticipant: getPriyaFeedMember() };
+        }
+      }
+
+      chat.handleSend(messageOverride, options);
+    },
+    [
+      audience,
+      chat,
+      isOutstandingVatThread,
+      mode,
+      navigate,
+      onCloseChat,
+      pathname,
+      vatAskPriyaStatus,
+    ],
+  );
+
   const handleHomepageComposerSend = (
     prompt: string,
     metadata?: AgentHubComposerSendMetadata,
@@ -174,7 +243,7 @@ export default function AskSageChatView({
       runCopilotAction(metadata.actionId, prompt);
       return;
     }
-    chat.handleSend(prompt);
+    handleChatSend(prompt);
   };
 
   const canvasInstanceKey =
@@ -254,7 +323,7 @@ export default function AskSageChatView({
               featuredWorkflowPrompts={chat.featuredWorkflowPrompts}
               latestOpenBtnRef={chat.latestOpenBtnRef}
               chatScrollRef={chat.chatScrollRef}
-              onSend={chat.handleSend}
+              onSend={handleChatSend}
               onChatScroll={chat.handleChatScroll}
               onOpenCanvas={chat.openCanvasForMessage}
               chatScenario={chat.chatScenario}
@@ -305,7 +374,7 @@ export default function AskSageChatView({
               onMinimise={() => chat.setIsCanvasExpanded(false)}
               onExpand={() => chat.setIsCanvasExpanded(true)}
               onHide={() => chat.setOpenCanvasIndex(null)}
-              onSendPrompt={chat.handleSend}
+              onSendPrompt={handleChatSend}
             />
           </Suspense>
         ) : null}
@@ -394,7 +463,7 @@ export default function AskSageChatView({
                 chat.setIsCanvasExpanded(false);
                 chat.setOpenCanvasIndex(null);
               }}
-              onSendPrompt={chat.handleSend}
+              onSendPrompt={handleChatSend}
               selectedTransactionIds={chat.selectedBankTransactionIds}
               onTransactionSelectionChange={chat.toggleBankTransactionSelection}
               onVisibleTransactionSelectionChange={chat.toggleVisibleBankTransactionSelection}

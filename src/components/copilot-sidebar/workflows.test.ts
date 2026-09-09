@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildOutstandingVatHandoffSeededState,
   buildSeededChatForWorkflow,
   findWorkflowForMessage,
   resolveWorkflowStep,
@@ -11,6 +12,7 @@ import {
   ASK_PRIYA_VAT_ACTION_LABEL,
   KEEP_CURRENT_SCHEME_AND_FLAG_LABEL,
   LOG_AS_NEW_INCOME_VAT_ACTION_LABEL,
+  RECOMMEND_LOGGING_AS_INCOME_VAT_ACTION_LABEL,
   REVIEW_VAT_SCHEME_CHANGE_LABEL,
   ASK_ACCOUNTANT_VAT_SCHEME_LABEL,
 } from "./constants";
@@ -85,6 +87,15 @@ describe("guided create invoice workflow", () => {
 });
 
 describe("focused VAT priority journey", () => {
+  it("seeds Priya reply with canvas already open for Rose", () => {
+    const seeded = buildOutstandingVatHandoffSeededState("replied");
+
+    expect(seeded?.messages).toHaveLength(3);
+    expect(seeded?.messages[2]?.workflowStepId).toBe("unassigned-payment-priya-reply");
+    expect(seeded?.canvasMessageIndex).toBe(2);
+    expect(seeded?.messages[2]?.suggestedVatTreatment?.label).toBe("Standard rate (20%)");
+  });
+
   it("resolves the two outstanding actions in sequence", () => {
     const seeded = buildSeededChatForWorkflow("outstanding-vat-actions");
 
@@ -99,16 +110,43 @@ describe("focused VAT priority journey", () => {
       ],
     });
 
-    const priyaReply = seeded?.activeWorkflow
+    const askPriya = seeded?.activeWorkflow
       ? resolveWorkflowStep(seeded.activeWorkflow, ASK_PRIYA_VAT_ACTION_LABEL)
       : null;
-    expect(priyaReply).toMatchObject({
+    expect(askPriya).toMatchObject({
+      opensCanvas: false,
       assistantMessage: {
         workflowStepId: "unassigned-payment-ask-priya",
+        showAwaitingAccountantTile: true,
+      },
+    });
+    expect(askPriya?.assistantMessage?.cardTitle).toBeUndefined();
+    expect(askPriya?.assistantMessage?.content).toContain("sent your question to Priya");
+
+    const priyaReply = askPriya?.nextWorkflowState
+      ? resolveWorkflowStep(
+          askPriya.nextWorkflowState,
+          RECOMMEND_LOGGING_AS_INCOME_VAT_ACTION_LABEL,
+        )
+      : null;
+    expect(priyaReply).toMatchObject({
+      opensCanvas: false,
+      assistantMessage: {
+        workflowStepId: "unassigned-payment-priya-reply",
         suggestedVatTreatment: { label: "Standard rate (20%)" },
       },
     });
-    expect(priyaReply?.assistantMessage?.content).toContain("I recommend logging it");
+    expect(priyaReply?.assistantMessage?.content).toContain("I recommend logging it at");
+
+    const logIncomeWithoutAsk = seeded?.activeWorkflow
+      ? resolveWorkflowStep(
+          seeded.activeWorkflow,
+          `${LOG_AS_NEW_INCOME_VAT_ACTION_LABEL}: Standard rate (20%)`,
+        )
+      : null;
+    expect(logIncomeWithoutAsk?.assistantMessage?.workflowStepId).toBe(
+      "unassigned-payment-log-income",
+    );
 
     const reverseCharge = priyaReply?.nextWorkflowState
       ? resolveWorkflowStep(

@@ -120,7 +120,7 @@ const BILL_SUPPLIERS = [
   { name: "Borough Linen Hire", amount: 164.2 },
 ] as const;
 
-const APPROVERS = ["Kyle Mayne", "Priya Patel", "Ellie Brown"] as const;
+const APPROVERS = ["Rose Hudson", "Priya Patel", "Ellie Brown"] as const;
 
 const draftBills: BillListItem[] = BILL_SUPPLIERS.slice(0, 13).map(
   (supplier, index) => ({

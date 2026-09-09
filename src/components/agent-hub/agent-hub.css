@@ -965,6 +965,21 @@ h2.agent-hub-activity-panel__heading[data-component="typography"] {
   white-space: nowrap;
 }
 
+.agent-hub-activity-panel__preview--links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing050);
+  overflow: visible;
+  text-overflow: unset;
+  white-space: normal;
+}
+
+.agent-hub-activity-panel__preview-link {
+  text-decoration: underline;
+  text-underline-offset: var(--spacing025);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .agent-hub-activity-panel__title {
     transition: none;
@@ -1023,6 +1038,26 @@ h2.agent-hub-activity-panel__heading[data-component="typography"] {
   margin-top: var(--spacing200);
   margin-bottom: var(--spacing100);
   justify-content: flex-end;
+}
+
+.agent-hub-feed-section__header:has(+ .agent-hub-feed-section__tabs) {
+  margin-bottom: var(--spacing100);
+}
+
+.agent-hub-feed-section__tabs {
+  padding-inline: var(--spacing150);
+  margin-bottom: var(--spacing200);
+  min-width: 0;
+}
+
+.agent-hub-feed-section__tabs .list-page-status-control {
+  margin-bottom: 0;
+}
+
+.agent-hub-feed-section__panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .agent-hub-feed-section__actions {
@@ -1597,6 +1632,19 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
 
 .agent-hub-priority-pod__subtitle-line-label {
   min-width: 0;
+}
+
+.agent-hub-priority-pod__bullets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding-inline-start: var(--spacing400);
+  color: var(--colorsUtilityYin065);
+  font-size: var(--agent-hub-type-body-size);
+  line-height: var(--agent-hub-type-body-leading);
 }
 
 .agent-hub-priority-pod__steps {

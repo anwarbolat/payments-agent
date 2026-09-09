@@ -10,7 +10,11 @@ import {
   getGlobalNavigationV2Panels,
 } from "./globalNavigation";
 import { getPageTitle } from "../utils/pageTitle";
-import { getProductShellUserAvatarSrc, getWorkspaceDisplayName } from "./productShellNav";
+import {
+  getProductShellUser,
+  getProductShellUserAvatarSrc,
+  getWorkspaceDisplayName,
+} from "./productShellNav";
 
 describe("global navigation vision data", () => {
   it("keeps AI Accounting Navigation as the default", () => {
@@ -48,6 +52,7 @@ describe("global navigation vision data", () => {
       "Taxes",
     ]);
     expect(labelledGroups.find((group) => group.id === "banking")?.items.map((item) => item.label)).toEqual([
+      "Accounts",
       "Transactions",
     ]);
     expect(
@@ -60,16 +65,44 @@ describe("global navigation vision data", () => {
     expect(getWorkspaceDisplayName("business-owner")).toBe("Rose & Rye Bakery Ltd");
   });
 
-  it("uses the accountant portrait only for the Accountant preview", () => {
-    expect(getProductShellUserAvatarSrc("accountant")).toBe("/avatars/accountant.png");
-    expect(getProductShellUserAvatarSrc("business-owner")).toBe("/avatars/kyle-mayne.png");
+  it("keeps Priya as the signed-in accountant across Home, All clients, and client books", () => {
+    expect(
+      getProductShellUserAvatarSrc("accountant", {
+        mode: "global-v2",
+        pathname: "/",
+      }),
+    ).toBe("/avatars/priya.png");
+    expect(
+      getProductShellUserAvatarSrc("accountant", {
+        mode: "global-v2",
+        pathname: "/clients",
+      }),
+    ).toBe("/avatars/priya.png");
+    expect(
+      getProductShellUserAvatarSrc("accountant", {
+        mode: "global-v2",
+        pathname: "/invoices",
+      }),
+    ).toBe("/avatars/priya.png");
+    expect(getProductShellUserAvatarSrc("business-owner")).toBe("/avatars/rose-hudson.png");
+    expect(
+      getProductShellUser({ audience: "accountant", mode: "global-v2", pathname: "/" }).name,
+    ).toBe("Priya Sharma");
+    expect(
+      getProductShellUser({ audience: "accountant", mode: "global-v2", pathname: "/invoices" }).name,
+    ).toBe("Priya Sharma");
   });
 
-  it("clears Home panel items for the Accountant V2 preview only", () => {
-    expect(getGlobalNavigationV2Panels("accountant", "home")).toEqual([]);
+  it("restores Accountant Home destinations without Setup guide", () => {
+    expect(getGlobalNavigationV2Panels("accountant", "home")?.[0]?.items.map((item) => item.label)).toEqual([
+      "Feed",
+      "Activity",
+      "Agents",
+      "Connectors",
+    ]);
     expect(getGlobalNavigationV2Panels("business-owner", "home")?.[0]?.items.map((item) => item.label)).toEqual([
       "Setup guide",
-      "Business feed",
+      "Feed",
       "Activity",
       "Agents",
       "Connectors",
@@ -88,7 +121,7 @@ describe("global navigation vision data", () => {
     ]);
     expect(GLOBAL_NAVIGATION_V2_PANELS.home[0]?.items.map((item) => item.label)).toEqual([
       "Setup guide",
-      "Business feed",
+      "Feed",
       "Activity",
       "Agents",
       "Connectors",
@@ -102,7 +135,7 @@ describe("global navigation vision data", () => {
 
   it("resolves the first navigable page for each V2 rail app", () => {
     expect(getAppLandingPath("home")).toBe("/");
-    expect(getAppLandingPath("home", "accountant")).toBeUndefined();
+    expect(getAppLandingPath("home", "accountant")).toBe("/");
     expect(getAppLandingPath("accounting")).toBe("/invoices");
     expect(getAppLandingPath("payroll")).toBe("/pay-runs");
     expect(getAppLandingPath("hr")).toBe("/employees");
@@ -113,8 +146,8 @@ describe("global navigation vision data", () => {
     expect(getPageTitle("/settings/navigation")).toBe("Navigation");
     expect(getPageTitle("/connectors")).toBe("Connectors");
     expect(getPageTitle("/settings/invoicing")).toBe("Invoicing");
-    expect(getPageTitle("/bank-accounts")).toBe("Bank accounts");
-    expect(getPageTitle("/transactions")).toBe("Transactions");
+    expect(getPageTitle("/bank/accounts")).toBe("Accounts");
+    expect(getPageTitle("/bank/transactions")).toBe("Incoming transactions");
     expect(getPageTitle("/pay-runs")).toBe("Pay runs");
     expect(getPageTitle("/agents")).toBe("Agents");
     expect(getPageTitle("/activity")).toBe("Activity");

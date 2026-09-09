@@ -16,6 +16,7 @@ import {
   IconFileText,
   IconHierarchy2,
   IconKeyboard,
+  IconListCheck,
   IconNavigation,
   IconPercentage,
   IconPigMoney,
@@ -31,7 +32,10 @@ import {
   IconUsers,
   IconWallet,
 } from "@tabler/icons-react";
-import type { NavigationAudience } from "./globalNavigation";
+import {
+  type NavigationAudience,
+  type NavigationMode,
+} from "./globalNavigation";
 import { BANK_ACCOUNTS } from "./bankAccountsData";
 
 export type ProductShellNavItem = {
@@ -92,24 +96,68 @@ export const PRODUCT_SHELL_SETUP = {
 } as const;
 
 export const PRODUCT_SHELL_USER = {
-  initials: "KM",
-  name: "Kyle Mayne",
+  initials: "RH",
+  name: "Rose Hudson",
   /** Business owner avatar shown in the product header. */
-  avatarSrc: "/avatars/kyle-mayne.png",
+  avatarSrc: "/avatars/rose-hudson.png",
+} as const;
+
+/** Signed-in user when viewing as the accountant. */
+export const PRODUCT_SHELL_ACCOUNTANT_USER = {
+  initials: "PS",
+  name: "Priya Sharma",
+  avatarSrc: "/avatars/priya.png",
 } as const;
 
 /** Header portrait when the Accountant audience is selected in Navigation settings. */
 export const PRODUCT_SHELL_ACCOUNTANT_AVATAR_SRC = "/avatars/accountant.png";
 
-/** Signed-in user portrait — accountant photo in Accountant preview, business owner otherwise. */
-export function getProductShellUserAvatarSrc(audience: NavigationAudience) {
-  return audience === "accountant"
-    ? PRODUCT_SHELL_ACCOUNTANT_AVATAR_SRC
-    : PRODUCT_SHELL_USER.avatarSrc;
+export function isViewingAsAccountant({
+  mode,
+  audience,
+}: {
+  mode: NavigationMode;
+  audience: NavigationAudience;
+  pathname?: string;
+}) {
+  return mode === "global-v2" && audience === "accountant";
+}
+
+export function getProductShellUser({
+  audience,
+  mode,
+  pathname,
+}: {
+  audience: NavigationAudience;
+  mode: NavigationMode;
+  pathname?: string;
+}) {
+  if (isViewingAsAccountant({ mode, audience, pathname })) {
+    return PRODUCT_SHELL_ACCOUNTANT_USER;
+  }
+  return PRODUCT_SHELL_USER;
+}
+
+/** Signed-in user portrait — Priya in the accountant preview, Rose otherwise. */
+export function getProductShellUserAvatarSrc(
+  audience: NavigationAudience,
+  options?: { mode?: NavigationMode; pathname?: string },
+) {
+  if (
+    options?.mode != null &&
+    isViewingAsAccountant({
+      mode: options.mode,
+      audience,
+      pathname: options.pathname,
+    })
+  ) {
+    return PRODUCT_SHELL_ACCOUNTANT_USER.avatarSrc;
+  }
+  return PRODUCT_SHELL_USER.avatarSrc;
 }
 
 export const PRODUCT_SHELL_BUSINESS_FEED = {
-  label: "Business feed",
+  label: "Feed",
   recentTasksHeading: "Recent",
   viewAllChatsLabel: "View all conversations",
   searchTasksPlaceholder: "Search",
@@ -204,10 +252,15 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
     items: [
       {
         id: "accounts",
-        label: "Bank transactions",
-        path: "/bank",
+        label: "Accounts",
+        path: "/bank/accounts",
+        icon: IconBuildingBank,
+      },
+      {
+        id: "transactions",
+        label: "Transactions",
+        path: "/bank/transactions",
         icon: IconArrowsLeftRight,
-        opensSubmenu: true,
       },
     ],
   },
@@ -341,6 +394,12 @@ export const PRODUCT_SHELL_SETTINGS_GROUPS: ProductShellNavGroup[] = [
         icon: IconBuildingBank,
       },
       {
+        id: "banking-rules",
+        label: "Banking rules",
+        path: "/settings/banking-rules",
+        icon: IconListCheck,
+      },
+      {
         id: "categories",
         label: "Categories",
         path: "/settings/categories",
@@ -403,7 +462,10 @@ export const PRODUCT_SHELL_ROUTES = {
   businessFeed: "/",
   insights: "/insights",
   pulse: "/pulse",
-  banking: "/bank",
+  banking: "/bank/transactions",
+  bankAccounts: "/bank/accounts",
+  bankTransactions: "/bank/transactions",
+  bankingRules: "/settings/banking-rules",
   customers: "/customers",
   invoices: "/invoices",
   recurringInvoices: "/invoices/recurring",

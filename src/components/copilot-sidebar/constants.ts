@@ -115,8 +115,17 @@ export const SUBMIT_VAT_LABEL = "Submit VAT";
 
 /** Focused VAT priority workflow actions. */
 export const ASK_PRIYA_VAT_ACTION_LABEL = "Ask Priya";
+export const CLOSE_AND_RETURN_TO_VAT_LABEL = "Close and return to VAT";
+export const RECOMMEND_LOGGING_AS_INCOME_VAT_ACTION_LABEL =
+  "Recommend income at 20% standard rate";
 export const LOG_AS_NEW_INCOME_VAT_ACTION_LABEL = "Log as new income";
 export const NOT_BUSINESS_RELATED_VAT_ACTION_LABEL = "It's not business related";
+export const ASK_PRIYA_AWAITING_FOLLOW_UP_ACTIONS = [
+  CLOSE_AND_RETURN_TO_VAT_LABEL,
+] as const;
+export const PRIYA_RECOMMEND_VAT_ACTION_FOLLOW_UP_ACTIONS = [
+  RECOMMEND_LOGGING_AS_INCOME_VAT_ACTION_LABEL,
+] as const;
 export const APPLY_REVERSE_CHARGE_CHANGES_LABEL = "Apply changes";
 export const ASK_ACCOUNTANT_REVERSE_CHARGE_LABEL = "Ask accountant";
 export const OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS = [

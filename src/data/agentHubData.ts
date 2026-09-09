@@ -60,10 +60,10 @@ export type AgentHubFeedAccessMember = {
  */
 export const AGENT_HUB_FEED_ACCESS: AgentHubFeedAccessMember[] = [
   {
-    id: "kyle-mayne",
-    name: "Kyle Mayne",
-    initials: "KM",
-    src: "/avatars/kyle-mayne.png",
+    id: "rose-hudson",
+    name: "Rose Hudson",
+    initials: "RH",
+    src: "/avatars/rose-hudson.png",
     role: "Business Owner",
   },
   {
@@ -101,10 +101,10 @@ export type AgentHubFeedConnector = {
 const AGENT_HUB_FEED_GMAIL: AgentHubFeedConnector = {
   id: "gmail",
   label: "Gmail",
-  tooltip: "kyle.roseandrye@gmail.com",
+  tooltip: "rose.roseandrye@gmail.com",
   src: "/connectors/gmail.png",
   category: "Email",
-  detail: "kyle.roseandrye@gmail.com",
+  detail: "rose.roseandrye@gmail.com",
 };
 
 const AGENT_HUB_FEED_HMRC: AgentHubFeedConnector = {
@@ -154,7 +154,7 @@ export const AGENT_HUB_CONNECTORS: AgentHubConnector[] = [
   {
     id: "gmail",
     label: "Gmail",
-    detail: "kyle.roseandrye@gmail.com",
+    detail: "rose.roseandrye@gmail.com",
     icon: "mail",
   },
   {
@@ -219,6 +219,8 @@ export type AgentHubTask = {
    * until the audit row is opened.
    */
   activityUnread?: boolean;
+  /** Optional underlined follow-up lines in Recent activity (instead of lastMessage). */
+  activityLinks?: string[];
 };
 
 export type AgentHubTaskSection = {
@@ -740,7 +742,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         timestamp: formatDDMMM(mockDaysAgo(1)),
         daysAgo: 1,
         lastMessage:
-          "@kyle are you happy for me to submit this VAT return to HMRC and do you approve?",
+          "@rose are you happy for me to submit this VAT return to HMRC and do you approve?",
         status: "attention",
         mentionIndicator: "unread",
         workflowPrompt: `Help me review the VAT return for ${MOCK_VAT_PERIOD_LABEL}`,

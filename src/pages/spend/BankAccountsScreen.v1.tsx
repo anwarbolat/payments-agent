@@ -1,39 +1,45 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useCallback, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   ActionPopover,
   ActionPopoverDivider,
   ActionPopoverItem,
 } from "carbon-react/lib/components/action-popover";
 import Message from "carbon-react/lib/components/message";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
 import {
   IconArrowBackUp,
   IconArrowDownLeft,
   IconArrowUpRight,
   IconArrowsExchange,
   IconAdjustmentsHorizontal,
-  IconDotsVertical,
+  IconChevronDown,
+  IconDots,
   IconEye,
   IconEyeOff,
   IconFileImport,
   IconRefresh,
   IconSettings,
+  IconSparkles,
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import {
-  BANK_ACCOUNT_TABS,
   BANK_CATEGORY_OPTIONS,
   BANK_CONTACT_OPTIONS,
+  BANK_ACCOUNT_TABS,
   BANK_VAT_RATE_OPTIONS,
+  BANKING_PAGES,
+  bankTransactionCopilotAssessment,
   type BankAccountTabId,
   type BankAccountDetail,
   type BankTransactionVatRate,
   getAccountReconnectWarning,
 } from "../../data/bankAccountsData";
 import BankAccountSummary from "../../components/bank-account/BankAccountSummary";
+import { buildSeededBankReviewForTransaction } from "../../components/copilot-sidebar/workflows";
+import BankCopilotSummaryBanner from "../../components/bank-account/BankCopilotSummaryBanner";
 import BankReconnectWarning from "../../components/bank-account/BankReconnectWarning";
-import BankInstitutionLogo from "../../components/bank-account/BankInstitutionLogo";
 import BankTransactionTable from "../../components/bank-account/BankTransactionTable";
 import BankTransactionToolbar from "../../components/bank-account/BankTransactionToolbar";
 import type { BankTransactionColumnId } from "../../components/bank-account/bankTransactionColumns";
@@ -44,8 +50,28 @@ import BulkActionsBar, {
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import { useBankTransactions } from "../../context/BankTransactionsContext";
 import { useReconnectMessageVisibility } from "../../hooks/useReconnectMessageVisibility";
+import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { formatClockTime } from "../../utils/mockDates";
 import { createEmptyBankTransactionFilters } from "../../utils/bankTransactionFilters";
 import "./bank-accounts.css";
+
+const COPILOT_RECONCILIATION_PATTERNS = [
+  {
+    id: "marks-staff-welfare",
+    title: "M&S is usually Staff welfare · Standard 20% VAT",
+    evidence: "Based on 6 similar transactions",
+  },
+  {
+    id: "barclays-bank-charges",
+    title: "Barclays monthly account fees are usually Bank charges · No VAT",
+    evidence: "Based on 6 monthly charges",
+  },
+  {
+    id: "starling-transfers",
+    title: "Transfers to Starling Business are usually internal transfers",
+    evidence: "Based on 8 previous transfers",
+  },
+] as const;
 
 type BankAccountsScreenProps = {
   /** Page heading — “Bank Accounts” or a specific account name. */
@@ -68,35 +94,18 @@ function bankActionLabel(icon: TablerIcon, label: string) {
   ) as unknown as string;
 }
 
-function accountSubtitle(account: BankAccountDetail) {
-  if (account.connectedAccountCount && account.connectedAccountCount > 1) {
-    return `${account.connectedAccountCount} connected accounts · Last synced ${account.lastSyncedAt}`;
-  }
-
-  return [
-    account.accountNumber ? `Account ${account.accountNumber}` : null,
-    account.sortCode ? `Sort code ${account.sortCode}` : null,
-    `Last synced ${account.lastSyncedAt}`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
-
 /**
  * Shared Bank Accounts chrome. Landing and account-detail routes both pass a
  * BankAccountDetail so tabs, summary, and transaction actions stay identical.
  */
-function isBankAccountTabId(value: string | null): value is BankAccountTabId {
-  return BANK_ACCOUNT_TABS.some((tab) => tab.id === value);
-}
-
 export default function BankAccountsScreen({ title, account }: BankAccountsScreenProps) {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const tabFromUrl = searchParams.get("tab");
-  const searchFromUrl = searchParams.get("q") ?? "";
-  const [activeTab, setActiveTab] = useState<BankAccountTabId>(
-    isBankAccountTabId(tabFromUrl) ? tabFromUrl : "pending",
+  const location = useLocation();
+  const { startAgentHubTask } = useAskSageCopilot();
+  const [activeTab, setActiveTab] = useState<BankAccountTabId>("pending");
+  const [patternsExpanded, setPatternsExpanded] = useState(false);
+  const [approvedPatternIds, setApprovedPatternIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
   );
   const {
     transactions: sharedTransactions,
@@ -106,7 +115,7 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
     updateTransactions,
   } = useBankTransactions();
   const { showReconnectMessage, toggleReconnectMessage } = useReconnectMessageVisibility();
-  const [searchQuery, setSearchQuery] = useState(searchFromUrl);
+  const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState(
     () => createEmptyBankTransactionFilters(),
   );
@@ -122,11 +131,11 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
     visibleTransactionIds: [] as string[],
   });
   const [bulkActionFeedback, setBulkActionFeedback] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (isBankAccountTabId(tabFromUrl)) setActiveTab(tabFromUrl);
-    setSearchQuery(searchFromUrl);
-  }, [searchFromUrl, tabFromUrl]);
+  const [bulkEditDraft, setBulkEditDraft] = useState({
+    contact: "",
+    category: "",
+    vatRate: "" as BankTransactionVatRate | "",
+  });
 
   const handleToggleReconnectMessage = useCallback(() => {
     toggleReconnectMessage();
@@ -158,6 +167,12 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
   const pendingTransactionCount = transactions.filter(
     (transaction) => transaction.status === "unprocessed",
   ).length;
+  const readyToPostTransactionCount = transactions.filter(
+    (transaction) => transaction.status === "unprocessed"
+      && bankTransactionCopilotAssessment(transaction) != null,
+  ).length;
+  const unresolvedTransactionCount = pendingTransactionCount
+    - readyToPostTransactionCount;
   const postedTransactionCount = transactions.filter(
     (transaction) => transaction.status === "matched",
   ).length;
@@ -165,18 +180,13 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
   const activeSection = BANK_ACCOUNT_TABS.find((tab) => tab.id === activeTab)
     ?? BANK_ACCOUNT_TABS[0];
 
-  const institutionDomains = account?.institutionDomains?.length
-    ? account.institutionDomains
-    : account?.institutionDomain
-      ? [account.institutionDomain]
-      : [];
-
   const handleActiveTabChange = useCallback((nextTab: BankAccountTabId) => {
     setActiveTab(nextTab);
     setSearchQuery("");
     setFilters(createEmptyBankTransactionFilters());
     setSelectedTransactionIds(new Set());
     setBulkActionFeedback(null);
+    setBulkEditDraft({ contact: "", category: "", vatRate: "" });
   }, []);
 
   const updateSelectionContext = useCallback((nextContext: {
@@ -194,10 +204,6 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
     });
   }, []);
 
-  const setTransactionsSelected = useCallback((transactionIds: readonly string[]) => {
-    setSelectedTransactionIds(new Set(transactionIds));
-  }, []);
-
   const focusSelectionControl = useCallback((controlId: string) => {
     window.requestAnimationFrame(() => document.getElementById(controlId)?.focus());
   }, []);
@@ -205,6 +211,7 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
   const clearBulkSelection = useCallback(() => {
     setSelectedTransactionIds(new Set());
     setBulkActionFeedback(null);
+    setBulkEditDraft({ contact: "", category: "", vatRate: "" });
     if (account) focusSelectionControl(`bank-select-all-${account.id}`);
   }, [account, focusSelectionControl]);
 
@@ -213,45 +220,91 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
     [selectedTransactionIds],
   );
   const bulkActionsActive = selectedTransactionIds.size > 0;
-  const bulkEditValues = useMemo(() => {
-    const selectedTransactions = transactions.filter(({ id }) => (
-      selectedTransactionIds.has(id)
-    ));
-    const sharedValue = (values: Array<string | undefined>) => {
-      const firstValue = values[0] ?? "";
-      return values.length > 0 && values.every((value) => (value ?? "") === firstValue)
-        ? firstValue
-        : "";
-    };
-
-    return {
-      contact: sharedValue(selectedTransactions.map(({ contact }) => contact)),
-      category: sharedValue(selectedTransactions.map(({ category }) => category)),
-      vatRate: sharedValue(selectedTransactions.map(({ vatRate }) => vatRate)),
-    };
-  }, [selectedTransactionIds, transactions]);
-  const allItemsSelected = selectionContext.allTransactionIds.length > 0
-    && selectionContext.allTransactionIds.every((id) => selectedTransactionIds.has(id));
-  const allPageItemsSelected = selectionContext.visibleTransactionIds.length > 0
-    && selectionContext.visibleTransactionIds.every((id) => selectedTransactionIds.has(id));
-  const hasPagination = selectionContext.visibleTransactionIds.length
-    < selectionContext.allTransactionIds.length;
-
+  const selectedTransactions = useMemo(
+    () => transactions.filter(({ id }) => selectedTransactionIds.has(id)),
+    [selectedTransactionIds, transactions],
+  );
+  const bulkEditableTransactions = useMemo(
+    () => selectedTransactions.filter((transaction) => (
+      transaction.status === "unprocessed"
+      && bankTransactionCopilotAssessment(transaction) !== "Matched"
+      && !transaction.matchedRecordReferences?.length
+    )),
+    [selectedTransactions],
+  );
+  const bulkIneligibleCount = selectedTransactions.length - bulkEditableTransactions.length;
+  const hasBulkEditDraft = Boolean(
+    bulkEditDraft.contact || bulkEditDraft.category || bulkEditDraft.vatRate,
+  );
   const finishBulkAction = useCallback((message: string) => {
     setSelectedTransactionIds(new Set());
     setBulkActionFeedback(message);
+    setBulkEditDraft({ contact: "", category: "", vatRate: "" });
     if (account) focusSelectionControl(`bank-select-all-${account.id}`);
   }, [account, focusSelectionControl]);
 
+  const reviewSelectedWithCopilot = useCallback(() => {
+    const now = new Date();
+    const firstTransactionId = selectionContext.allTransactionIds.find(
+      (transactionId) => selectedTransactionIds.has(transactionId),
+    ) ?? selectedIds[0] ?? selectionContext.allTransactionIds[0];
+    if (!firstTransactionId) {
+      setBulkActionFeedback("There are no transactions to review.");
+      return;
+    }
+    const reviewCount = selectedIds.length || 1;
+    const seededState = firstTransactionId
+      ? buildSeededBankReviewForTransaction(firstTransactionId) ?? undefined
+      : undefined;
+    startAgentHubTask(
+      {
+        id: "bank-copilot-bulk-review-" + now.getTime(),
+        title: reviewCount === 1
+          ? "1 bank transaction to review"
+          : reviewCount + " selected bank transactions to review",
+        timestamp: formatClockTime(now.getHours(), now.getMinutes()),
+        lastMessage: "Ready to review with Copilot.",
+        status: "attention",
+        workflowPrompt: reviewCount === 1
+          ? "Review this bank transaction with me"
+          : "Review these " + reviewCount + " selected bank transactions with me",
+        seededWorkflowId: "bank-transactions-review",
+        seededState,
+      },
+      { returnPath: location.pathname + location.search },
+    );
+    navigate(PRODUCT_SHELL_ROUTES.businessFeed);
+  }, [
+    location.pathname,
+    location.search,
+    navigate,
+    selectedIds,
+    selectedTransactionIds,
+    selectionContext.allTransactionIds,
+    startAgentHubTask,
+  ]);
+
   const bulkActions = useMemo<BulkAction[]>(() => {
-    if (activeTab === "pending") {
+    if (activeTab === "pending" || activeTab === "to-review") {
+      const excludeAction: BulkAction = {
+        id: "exclude",
+        label: "Exclude",
+        variantType: "secondary",
+        onClick: () => {
+          setTransactionsStatus(selectedIds, "excluded");
+          finishBulkAction(selectedIds.length + " transactions excluded successfully.");
+        },
+      };
+
+      if (activeTab === "to-review") return [excludeAction];
+
       return [
+        excludeAction,
         {
           id: "post",
           label: "Post",
           variantType: "primary",
           onClick: () => {
-            // PROTOTYPE: the bulk endpoint would validate every row server-side.
             selectedIds.forEach((transactionId) => {
               const transaction = transactions.find((item) => item.id === transactionId);
               if (!transaction) return;
@@ -262,16 +315,7 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
                 vatRate: transaction.vatRate,
               });
             });
-            finishBulkAction(`${selectedIds.length} transactions posted successfully.`);
-          },
-        },
-        {
-          id: "exclude",
-          label: "Exclude",
-          variantType: "secondary",
-          onClick: () => {
-            setTransactionsStatus(selectedIds, "excluded");
-            finishBulkAction(`${selectedIds.length} transactions excluded successfully.`);
+            finishBulkAction(selectedIds.length + " transactions posted successfully.");
           },
         },
       ];
@@ -286,8 +330,8 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
         setTransactionsStatus(selectedIds, "unprocessed");
         finishBulkAction(
           activeTab === "posted"
-            ? `${selectedIds.length} posted transactions returned to Pending.`
-            : `${selectedIds.length} excluded transactions restored to Pending.`,
+            ? selectedIds.length + " posted transactions returned to Pending."
+            : selectedIds.length + " excluded transactions restored to Pending.",
         );
       },
     }];
@@ -300,40 +344,86 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
     transactions,
   ]);
 
-  const bulkEditFields = useMemo<BulkEditField[]>(() => (
-    activeTab === "pending"
-      ? [
-          {
-            id: "contact",
-            label: "Contact",
-            value: bulkEditValues.contact,
-            options: BANK_CONTACT_OPTIONS,
-            onChange: (value: string) => updateTransactions(selectedIds, { contact: value }),
-          },
-          {
-            id: "category",
-            label: "Category",
-            value: bulkEditValues.category,
-            options: BANK_CATEGORY_OPTIONS,
-            onChange: (value: string) => updateTransactions(selectedIds, { category: value }),
-          },
-          {
-            id: "vat-rate",
-            label: "VAT rate",
-            value: bulkEditValues.vatRate,
-            options: BANK_VAT_RATE_OPTIONS,
-            onChange: (value: string) => updateTransactions(selectedIds, {
-              vatRate: value as BankTransactionVatRate,
-            }),
-          },
-        ]
-      : []
-  ), [
+  const bulkEditFields = useMemo<BulkEditField[]>(() => {
+    const isReviewQueue = activeTab === "pending" || activeTab === "to-review";
+    if (!isReviewQueue || bulkEditableTransactions.length === 0) return [];
+
+    return [
+      {
+        id: "contact",
+        label: "Contact",
+        value: bulkEditDraft.contact,
+        options: BANK_CONTACT_OPTIONS,
+        onChange: (value: string) => setBulkEditDraft((current) => ({
+          ...current,
+          contact: value,
+        })),
+      },
+      {
+        id: "category",
+        label: "Category",
+        value: bulkEditDraft.category,
+        options: BANK_CATEGORY_OPTIONS,
+        onChange: (value: string) => setBulkEditDraft((current) => ({
+          ...current,
+          category: value,
+        })),
+      },
+      {
+        id: "vat-rate",
+        label: "VAT rate",
+        value: bulkEditDraft.vatRate,
+        options: BANK_VAT_RATE_OPTIONS,
+        onChange: (value: string) => setBulkEditDraft((current) => ({
+          ...current,
+          vatRate: value as BankTransactionVatRate,
+        })),
+      },
+    ];
+  }, [
     activeTab,
-    bulkEditValues,
-    selectedIds,
-    updateTransactions,
+    bulkEditableTransactions,
+    bulkEditDraft,
   ]);
+
+  const bulkEditDescription = bulkIneligibleCount > 0
+    ? `${bulkIneligibleCount} matched ${bulkIneligibleCount === 1 ? "transaction won’t" : "transactions won’t"} be changed.`
+    : undefined;
+
+  const applyBulkEdits = useCallback(() => {
+    if (!hasBulkEditDraft || bulkEditableTransactions.length === 0) return;
+    const editableIds = bulkEditableTransactions.map(({ id }) => id);
+    updateTransactions(editableIds, {
+      defaultProcessingMode: "create",
+      ...(bulkEditDraft.contact ? { contact: bulkEditDraft.contact } : {}),
+      ...(bulkEditDraft.category ? { category: bulkEditDraft.category } : {}),
+      ...(bulkEditDraft.vatRate ? { vatRate: bulkEditDraft.vatRate } : {}),
+    });
+    setBulkEditDraft({ contact: "", category: "", vatRate: "" });
+    setBulkActionFeedback(
+      `Changes applied to ${editableIds.length} ${editableIds.length === 1 ? "transaction" : "transactions"}.`,
+    );
+  }, [bulkEditDraft, bulkEditableTransactions, hasBulkEditDraft, updateTransactions]);
+
+  const reviewWithCopilotButton = (
+    !bulkActionsActive
+    && currentAccount
+    && (activeTab === "pending" || activeTab === "to-review")
+  ) ? (
+    <ButtonNext
+      className="bank-accounts-page__review-with-copilot"
+      type="button"
+      size="small"
+      variant="default"
+      variantType="secondary"
+      onClick={reviewSelectedWithCopilot}
+    >
+      <span className="bank-accounts-page__review-with-copilot-label">
+        <ShellIcon icon={IconSparkles} size={16} />
+        Review with Copilot
+      </span>
+    </ButtonNext>
+  ) : null;
 
   const reconnectWarning = currentAccount
     ? getAccountReconnectWarning(currentAccount)
@@ -351,16 +441,12 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
 
       <header className="bank-accounts-page__header">
         <div className="bank-accounts-page__heading">
-          {institutionDomains.length ? (
-            <BankInstitutionLogo institutionDomains={institutionDomains} />
-          ) : null}
           <div className="bank-accounts-page__header-copy">
+            <p className="product-shell-page__eyebrow">{BANKING_PAGES.sectionLabel}</p>
             <h1 className="bank-accounts-page__title">{title}</h1>
-            {account ? (
-              <p className="bank-accounts-page__subtitle">
-                {accountSubtitle(account)}
-              </p>
-            ) : null}
+            <p className="bank-accounts-page__subtitle">
+              Review, match and manage transactions from your connected bank accounts.
+            </p>
           </div>
         </div>
         {account ? (
@@ -392,7 +478,7 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
                     aria-label="Bank account actions"
                     {...restAria}
                   >
-                    <ShellIcon icon={IconDotsVertical} size={20} />
+                    <ShellIcon icon={IconDots} size={20} />
                   </button>
                 );
               }}
@@ -429,7 +515,7 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
               <ActionPopoverItem
                 onClick={() => {
                   setIsHeaderActionsOpen(false);
-                  navigate(`${PRODUCT_SHELL_ROUTES.connections}#copilot-control`);
+                  navigate("/settings/copilot-automations#copilot-control");
                 }}
               >
                 {bankActionLabel(IconAdjustmentsHorizontal, "Set Copilot Control")}
@@ -455,8 +541,116 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
           copilotProcessedCount={postedTransactionCount}
           reconnectWarningAtPageTop={showReconnectBanner}
           showReconnectWarning={showReconnectMessage}
-          copilotBannerInFigures={showCopilotBannerInFigures}
         />
+      ) : null}
+
+      {currentAccount ? (
+        <section
+          className={patternsExpanded
+            ? "bank-accounts-page__copilot-learning-tile bank-accounts-page__copilot-learning-tile--expanded"
+            : "bank-accounts-page__copilot-learning-tile"}
+          aria-labelledby="bank-copilot-learning-title"
+        >
+          <div className="bank-accounts-page__copilot-learning-copy">
+            <h2 id="bank-copilot-learning-title">
+              Copilot is learning from your banking history
+            </h2>
+            <p className="bank-accounts-page__copilot-learning-summary">
+              <span>Last 30 days: 93% accuracy, up from 85%</span>
+              <span
+                className="bank-accounts-page__copilot-learning-separator"
+                aria-hidden="true"
+              />
+              <span>79 of 85 suggestions posted unchanged</span>
+            </p>
+          </div>
+
+          <div className="bank-accounts-page__copilot-learning-actions">
+            <ButtonNext
+              className="bank-accounts-page__copilot-learning-action"
+              variantType="subtle"
+              size="medium"
+              onClick={() => navigate(PRODUCT_SHELL_ROUTES.bankingRules)}
+            >
+              Manage bank rules
+            </ButtonNext>
+            <ButtonNext
+              className="bank-accounts-page__copilot-learning-action bank-account-summary__reconciliation-link"
+              size="medium"
+              variant="default"
+              variantType="tertiary"
+              aria-expanded={patternsExpanded}
+              aria-controls="bank-copilot-learning-patterns"
+              onClick={() => setPatternsExpanded((current) => !current)}
+            >
+              <span className="bank-accounts-page__copilot-pattern-toggle-label">
+                <span>{patternsExpanded ? "Hide patterns" : "Review 3 patterns"}</span>
+                <span
+                  className="bank-accounts-page__copilot-pattern-toggle-sizer"
+                  aria-hidden="true"
+                >
+                  Review 3 patterns
+                </span>
+              </span>
+              <ShellIcon icon={IconChevronDown} size={16} />
+            </ButtonNext>
+          </div>
+
+          {showCopilotBannerInFigures ? (
+            <div className="bank-accounts-page__copilot-learning-automation" hidden>
+              <BankCopilotSummaryBanner
+                remainingCount={pendingTransactionCount}
+                processedCount={postedTransactionCount}
+                embedded
+                hideIllustration
+              />
+            </div>
+          ) : null}
+
+          {patternsExpanded ? (
+            <div
+              id="bank-copilot-learning-patterns"
+              className="bank-accounts-page__copilot-patterns"
+            >
+              <p className="bank-accounts-page__copilot-patterns-intro">
+                Automate recurring transactions by approving these rules.
+              </p>
+
+              <div className="bank-accounts-page__copilot-pattern-list">
+                {COPILOT_RECONCILIATION_PATTERNS.map((pattern) => {
+                  const approved = approvedPatternIds.has(pattern.id);
+                  return (
+                    <article
+                      key={pattern.id}
+                      className="bank-accounts-page__copilot-pattern"
+                    >
+                      <div className="bank-accounts-page__copilot-pattern-copy">
+                        <h3>{pattern.title}</h3>
+                        <p>{pattern.evidence}</p>
+                      </div>
+                      <ButtonNext
+                        className="bank-accounts-page__copilot-pattern-approve"
+                        variantType="secondary"
+                        size="medium"
+                        aria-pressed={approved}
+                        onClick={() => {
+                          setApprovedPatternIds((current) => {
+                            const next = new Set(current);
+                            if (approved) next.delete(pattern.id);
+                            else next.add(pattern.id);
+                            return next;
+                          });
+                        }}
+                      >
+                        {approved ? "Approved" : "Approve"}
+                      </ButtonNext>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+        </section>
       ) : null}
 
       <div className="bank-accounts-page__tabs">
@@ -465,20 +659,13 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
             <BulkActionsBar
               actions={bulkActions}
               editFields={bulkEditFields}
-              allItemsSelected={allItemsSelected}
-              allPageItemsSelected={allPageItemsSelected}
-              hasPagination={hasPagination}
-              pageItemCount={selectionContext.visibleTransactionIds.length}
+              editDescription={bulkEditDescription}
+              editActionLabel="Apply changes"
+              editActionDisabled={!hasBulkEditDraft}
+              onApplyEdits={applyBulkEdits}
               selectedCount={selectedTransactionIds.size}
               totalCount={selectionContext.allTransactionIds.length}
-              onClearSelection={clearBulkSelection}
               onClose={clearBulkSelection}
-              onSelectAllItems={() => setTransactionsSelected(
-                selectionContext.allTransactionIds,
-              )}
-              onSelectPageItems={() => setTransactionsSelected(
-                selectionContext.visibleTransactionIds,
-              )}
             />
           ) : (
             <>
@@ -488,9 +675,14 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
                 aria-label="Bank account sections"
               >
                 {BANK_ACCOUNT_TABS.map((tab) => {
-                  const tabLabel = tab.id === "pending"
-                    ? `${tab.label} (${pendingTransactionCount})`
-                    : tab.label;
+                  const tabCount = tab.id === "to-review"
+                    ? unresolvedTransactionCount
+                    : tab.id === "pending"
+                      ? readyToPostTransactionCount
+                      : null;
+                  const tabLabel = tabCount == null
+                    ? tab.label
+                    : `${tab.label} (${tabCount.toLocaleString("en-GB")})`;
 
                   return (
                     <button
@@ -519,6 +711,7 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
               ) : null}
             </>
           )}
+          {reviewWithCopilotButton}
         </div>
 
         {bulkActionFeedback ? (

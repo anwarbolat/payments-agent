@@ -28,7 +28,7 @@ Tyler Hammond with Codex — 26 Aug 2026
   - **V2** — two-pane Sage rail (icon rail + area panel) from the `ai-accounting-nav` exploration.
 - The three navigation styles are listed vertically on this settings page.
 - Business-owner and accountant app portfolios can be previewed from the same settings page.
-- The header profile picture follows Preview audience: Kyle Mayne for Business owner, and the accountant portrait for Accountant.
+- The header profile picture follows Preview audience: Rose Hudson for Business owner, and the accountant portrait for Accountant.
 - V1 responsive behaviour has three states: full rail, icon rail with focus/hover labels, and a mobile drawer.
 - V2 keeps the two-pane frame until the mobile drawer breakpoint.
 
@@ -44,7 +44,7 @@ Tyler Hammond with Codex — 26 Aug 2026
 
 ## Change log
 
-- 2026-09-08 — Switching Preview audience to Accountant updates the header profile picture to the accountant portrait. Business owner still uses Kyle Mayne.
+- 2026-09-08 — Switching Preview audience to Accountant updates the header profile picture to the accountant portrait. Business owner still uses Rose Hudson.
 - 2026-09-07 — Added Accountant tools section to the selected-client view (Close books through Year end) with placeholder destinations.
 - 2026-09-07 — Selecting a client in Accountant V2 Clients drills into account actions with the client name, an All clients back link, and the standard accounting navigation groups.
 - 2026-09-07 — Added Accountant V2 Clients panel with starred empty state, all-clients list, hover star control, and decorative search icon.

@@ -3,7 +3,7 @@ import { useId, type ChangeEvent, type CSSProperties } from "react";
 export type CopilotAutomationLevel = 0 | 1 | 2;
 
 /** Full automation: Copilot categorises and posts when confident. */
-export const DEFAULT_COPILOT_AUTOMATION_LEVEL: CopilotAutomationLevel = 2;
+export const DEFAULT_COPILOT_AUTOMATION_LEVEL: CopilotAutomationLevel = 1;
 
 export const COPILOT_AUTOMATION_LEVELS = [
   {
@@ -21,8 +21,8 @@ export const COPILOT_AUTOMATION_LEVELS = [
   {
     value: 1 as CopilotAutomationLevel,
     shortLabel: "Suggest",
-    bannerSummary: "Copilot suggests, you post",
-    title: "Copilot suggests, you post",
+    bannerSummary: "Copilot can post automatically",
+    title: "Copilot can post automatically",
     description:
       "Copilot suggests a category and any matches in Sage. You review and post when you are ready.",
     highlights: [
@@ -33,8 +33,8 @@ export const COPILOT_AUTOMATION_LEVELS = [
   {
     value: 2 as CopilotAutomationLevel,
     shortLabel: "Auto",
-    bannerSummary: "Copilot posts automatically when it's sure",
-    title: "Copilot posts automatically when it's sure",
+    bannerSummary: "Copilot can post automatically",
+    title: "Copilot can post automatically",
     description:
       "Copilot automatically codes and posts confident incoming transactions; anything uncertain stays in Pending.",
     highlights: [

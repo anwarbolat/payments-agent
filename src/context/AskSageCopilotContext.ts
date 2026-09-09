@@ -2,6 +2,7 @@ import { createContext } from "react";
 import type { useCopilotChat } from "../components/copilot-sidebar/useCopilotChat";
 import type { AgentHubTask, AgentHubTaskSection } from "../data/agentHubData";
 import type { CopilotChatScenario } from "../components/copilot-sidebar/types";
+import type { VatAskPriyaStatus } from "../data/vatAskPriyaHandoff";
 
 type AskSageCopilotChat = ReturnType<typeof useCopilotChat>;
 
@@ -21,6 +22,10 @@ export type AskSageCopilotContextValue = {
   activityUnreadBadgeCount: number;
   /** Current step in the focused VAT priority-card journey. */
   vatPriorityStage: VatPriorityStage;
+  /** Rose ↔ Priya handoff on the outstanding VAT actions thread (resets on refresh). */
+  vatAskPriyaStatus: VatAskPriyaStatus;
+  /** Reopen the outstanding VAT actions chat from its saved snapshot. */
+  openOutstandingVatActionsChat: () => void;
   /** Fill the composer without sending. */
   applyPrompt: (prompt: string, id?: string) => void;
   /** Send a prompt through the embedded Copilot chat. */

@@ -1,17 +1,23 @@
 import { useId } from "react";
-import { IconLogout, IconSettings } from "@tabler/icons-react";
+import { IconArrowsLeftRight, IconLogout, IconSettings } from "@tabler/icons-react";
 import Portrait from "carbon-react/lib/components/portrait";
-import { getProductShellUserAvatarSrc, PRODUCT_SHELL_USER } from "../../data/productShellNav";
+import { getProductShellUser, getProductShellUserAvatarSrc } from "../../data/productShellNav";
 import { useAnimatedMenu } from "../../hooks/useAnimatedMenu";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { endDemoSession, GET_STARTED_ROUTE } from "../../utils/demoAuthSession";
 import ShellIcon from "./ShellIcon";
 
 export default function ProductProfileMenu() {
   const navigate = useNavigate();
-  const { audience } = useNavigationPreferences();
-  const avatarSrc = getProductShellUserAvatarSrc(audience);
+  const { pathname } = useLocation();
+  const { audience, mode, setAudience } = useNavigationPreferences();
+  const shellUser = getProductShellUser({ audience, mode, pathname });
+  const avatarSrc = getProductShellUserAvatarSrc(audience, { mode, pathname });
+  const isAccountantView = audience === "accountant";
+  const switchAudienceLabel = isAccountantView
+    ? "Switch to Business owner"
+    : "Switch to Accountant";
   const menuId = useId();
   const {
     closeMenu,
@@ -39,7 +45,7 @@ export default function ProductProfileMenu() {
         ref={triggerRef}
         type="button"
         className={`product-shell-header__avatar-btn${isMenuOpen ? " product-shell-header__avatar-btn--open" : ""}`}
-        aria-label={`${PRODUCT_SHELL_USER.name} profile`}
+        aria-label={`${shellUser.name} profile`}
         aria-haspopup="menu"
         aria-expanded={isMenuOpen}
         aria-controls={isMenuMounted ? menuId : undefined}
@@ -47,8 +53,8 @@ export default function ProductProfileMenu() {
       >
         <Portrait
           src={avatarSrc}
-          initials={PRODUCT_SHELL_USER.initials}
-          alt={PRODUCT_SHELL_USER.name}
+          initials={shellUser.initials}
+          alt={shellUser.name}
           size="S"
           shape="circle"
           variant="black"
@@ -58,6 +64,23 @@ export default function ProductProfileMenu() {
       {isMenuMounted ? (
         <div id={menuId} className={menuClassName} role="menu" aria-label="Profile options">
           <ul className="product-shell-sidebar__org-menu-list" role="none">
+            <li role="none">
+              <button
+                type="button"
+                role="menuitem"
+                className="product-shell-sidebar__org-menu-item product-shell-sidebar__org-menu-item--action"
+                onClick={() => {
+                  closeMenu();
+                  setAudience(isAccountantView ? "business-owner" : "accountant");
+                  navigate("/");
+                }}
+              >
+                <span className="product-shell-sidebar__org-menu-icon" aria-hidden>
+                  <ShellIcon icon={IconArrowsLeftRight} size={16} />
+                </span>
+                <span className="product-shell-sidebar__org-menu-label">{switchAudienceLabel}</span>
+              </button>
+            </li>
             <li role="none">
               <button
                 type="button"

@@ -16,6 +16,10 @@ import VatAttentionCard from "./VatAttentionCard";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { buildSeededChatForWorkflow } from "../../components/copilot-sidebar/workflows";
 import { VAT_SCHEME_RECOMMENDATION } from "../../data/vatSchemeData";
+import {
+  getPriyaFeedMember,
+  hasVatAskPriyaResponse,
+} from "../../data/vatAskPriyaHandoff";
 import "./vat-overview-page.css";
 
 type VatOverviewTab = "current-return" | "schedule" | "scheme" | "payments";
@@ -223,7 +227,9 @@ function VatObligationCard({
 
 export default function VatOverviewPageV3() {
   const [activeTab, setActiveTab] = useState<VatOverviewTab>("current-return");
-  const { openChatScenario, vatPriorityStage } = useAskSageCopilot();
+  const { openChatScenario, openOutstandingVatActionsChat, vatAskPriyaStatus, vatPriorityStage } =
+    useAskSageCopilot();
+  const priyaMember = getPriyaFeedMember();
 
   const openVatWorkflow = (
     workflowId: "outstanding-vat-actions" | "vat-scheme-comparison",
@@ -264,15 +270,34 @@ export default function VatOverviewPageV3() {
               <VatAttentionCard
                 title="2 outstanding VAT actions before submitting"
                 subtitle="Copilot found two items that need a decision before this return can be submitted."
-                estimate="Estimated time to complete: 5 minutes"
-                actionLabel="Review"
-                highlightOnArrival
-                onAction={() =>
-                  openVatWorkflow(
-                    "outstanding-vat-actions",
-                    "2 outstanding VAT actions",
-                  )
+                estimate={
+                  vatAskPriyaStatus === "awaiting" ||
+                  hasVatAskPriyaResponse(vatAskPriyaStatus)
+                    ? null
+                    : "Estimated time to complete: 5 minutes"
                 }
+                actionLabel={
+                  hasVatAskPriyaResponse(vatAskPriyaStatus) ? "Continue" : "Review"
+                }
+                status={
+                  vatAskPriyaStatus === "awaiting"
+                    ? {
+                        label: "Awaiting response from Priya",
+                        portraitSrc: priyaMember.src ?? "",
+                        portraitAlt: priyaMember.name,
+                        initials: priyaMember.initials ?? "PS",
+                      }
+                    : hasVatAskPriyaResponse(vatAskPriyaStatus)
+                      ? {
+                          label: "Response from Priya",
+                          portraitSrc: priyaMember.src ?? "",
+                          portraitAlt: priyaMember.name,
+                          initials: priyaMember.initials ?? "PS",
+                        }
+                      : null
+                }
+                highlightOnArrival
+                onAction={() => openOutstandingVatActionsChat()}
               />
             ) : (
               <VatAttentionCard

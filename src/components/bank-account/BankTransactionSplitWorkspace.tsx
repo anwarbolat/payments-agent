@@ -129,7 +129,7 @@ export default function BankTransactionSplitWorkspace({
             <FlatTable
               caption="Split transaction lines"
               colorTheme="transparent-base"
-              size="medium"
+              size="small"
             >
               <FlatTableHead>
                 <FlatTableRow>

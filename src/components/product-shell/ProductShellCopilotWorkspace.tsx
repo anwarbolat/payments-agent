@@ -2,8 +2,6 @@ import { lazy, Suspense } from "react";
 import { useLocation } from "react-router-dom";
 import RouteFallback from "../RouteFallback";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
-import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
-import { isAccountantGlobalV2Home } from "../../data/globalNavigation";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { isWelcomeFocusRoute } from "../../pages/welcome/welcomeRoutes";
 import "../../pages/spend/ask-sage-copilot.css";
@@ -23,12 +21,9 @@ function isBusinessFeedRoute(pathname: string) {
  */
 export default function ProductShellCopilotWorkspace() {
   const { pathname } = useLocation();
-  const { mode, audience } = useNavigationPreferences();
   const { chat, view, taskName, closeChat } = useAskSageCopilot();
 
-  const businessFeedHandlesChat =
-    isBusinessFeedRoute(pathname) &&
-    !isAccountantGlobalV2Home({ mode, audience });
+  const businessFeedHandlesChat = isBusinessFeedRoute(pathname);
 
   if (isWelcomeFocusRoute(pathname) || view !== "chat" || businessFeedHandlesChat) {
     return null;

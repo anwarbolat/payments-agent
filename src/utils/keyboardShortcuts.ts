@@ -51,8 +51,8 @@ export const SHORTCUT_COMMANDS: ShortcutCommand[] = [
   },
   {
     id: "go-home",
-    label: "Business feed",
-    description: "Open your business feed.",
+    label: "Feed",
+    description: "Open your feed.",
     group: "Navigate",
     defaultShortcut: { key: "H", modifiers: ["mod", "alt"] },
   },

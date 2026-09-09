@@ -265,32 +265,42 @@ export function AgentHubPriorityPod({
           </Typography>
         </div>
         {showWorkflowDetails ? (
-          pod.subtitleLines?.length ? (
-            <ul className="agent-hub-priority-pod__subtitle-lines">
-              {pod.subtitleLines.map((line) => (
-                <li
-                  key={line.text}
-                  className={`agent-hub-priority-pod__subtitle-line${
-                    line.completed ? " agent-hub-priority-pod__subtitle-line--complete" : ""
-                  }`}
-                >
-                  <ShellIcon
-                    icon={line.completed ? IconCircleCheckFilled : IconCircleDotted}
-                    size={18}
-                    className="agent-hub-priority-pod__subtitle-line-icon"
-                  />
-                  <span className="agent-hub-priority-pod__subtitle-line-label">{line.text}</span>
-                  <span className="agent-hub-priority-pod__sr-only">
-                    {line.completed ? "Completed" : "To do"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Typography className="agent-hub-priority-pod__subtitle" variant="small" as="p" mb={0}>
-              {pod.subtitle}
-            </Typography>
-          )
+          <>
+            {pod.subtitle && (!pod.subtitleLines?.length || pod.showSubtitleWithLines) ? (
+              <Typography className="agent-hub-priority-pod__subtitle" variant="small" as="p" mb={0}>
+                {pod.subtitle}
+              </Typography>
+            ) : null}
+            {pod.subtitleLines?.length ? (
+              <ul className="agent-hub-priority-pod__subtitle-lines">
+                {pod.subtitleLines.map((line) => (
+                  <li
+                    key={line.text}
+                    className={`agent-hub-priority-pod__subtitle-line${
+                      line.completed ? " agent-hub-priority-pod__subtitle-line--complete" : ""
+                    }`}
+                  >
+                    <ShellIcon
+                      icon={line.completed ? IconCircleCheckFilled : IconCircleDotted}
+                      size={18}
+                      className="agent-hub-priority-pod__subtitle-line-icon"
+                    />
+                    <span className="agent-hub-priority-pod__subtitle-line-label">{line.text}</span>
+                    <span className="agent-hub-priority-pod__sr-only">
+                      {line.completed ? "Completed" : "To do"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {pod.bulletItems?.length ? (
+              <ul className="agent-hub-priority-pod__bullets">
+                {pod.bulletItems.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            ) : null}
+          </>
         ) : null}
       </div>
 
