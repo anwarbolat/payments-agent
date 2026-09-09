@@ -34,12 +34,17 @@ export type CopilotWorkflowId =
   | "paying-suppliers"
   | "vat-registration-threshold"
   | "belmont-quote-follow-up"
-  | "draft-invoice-si-2851";
+  | "draft-invoice-si-2851"
+  | "chase-overdue-invoices";
 
 export type ActiveWorkflowState = {
   workflowId: CopilotWorkflowId;
   /** Index of the last completed workflow step */
   stepIndex: number;
+  /** Overdue chase — invoice IDs selected on the canvas; omit to chase all listed */
+  chaseInvoiceIds?: readonly string[];
+  /** Overdue chase — index into the filtered customer list for personalised emails */
+  personalisedChaseIndex?: number;
 };
 
 export type CopilotWorkflowStep = {
@@ -50,7 +55,16 @@ export type CopilotWorkflowStep = {
   /** When set, the user's message must match before this step runs */
   matchUserMessage?: (text: string) => boolean;
   /** Omit when the step only opens a quick pick — no assistant bubble needed */
-  buildAssistantMessage?: (userText: string) => Omit<CopilotMessage, "role">;
+  buildAssistantMessage?: (
+    userText: string,
+    workflowState?: ActiveWorkflowState,
+  ) => Omit<CopilotMessage, "role">;
+  /** Override default step-index progression (e.g. personalised chase loops) */
+  resolveNextWorkflowState?: (
+    activeWorkflow: ActiveWorkflowState,
+    userText: string,
+    stepIndex: number,
+  ) => ActiveWorkflowState;
   /** Switch active workflow after this step (e.g. daily brief → bank review) */
   handoffWorkflowState?: ActiveWorkflowState;
 };

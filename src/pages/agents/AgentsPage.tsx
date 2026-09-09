@@ -9,6 +9,7 @@ import {
   AGENTS_TABS,
   type AgentsTabId,
 } from "../../data/agentsPageData";
+import SageBuiltAgentsCatalogue from "../../components/agents/SageBuiltAgentsCatalogue";
 import AgentsHeroCarousel from "./AgentsHeroCarousel";
 import "../../components/agent-hub/agent-hub.css";
 import "../../components/list-page/list-page.css";
@@ -71,24 +72,32 @@ export default function AgentsPage() {
           aria-labelledby={`agents-tab-${activeTab}`}
           className="agents-page__panel"
         >
-          <div className="agents-page__empty">
-            <Typography variant="h3" as="h2" mb={1}>
-              {emptyState.title}
-            </Typography>
-            <Typography variant="p" as="p" m={0} className="agents-page__empty-description">
-              {emptyState.description}
-            </Typography>
-            <div className="agents-page__empty-actions">
-              <ButtonNext variantType="primary" size="medium">
-                {emptyState.primaryAction}
-              </ButtonNext>
-              {emptyState.secondaryAction ? (
-                <ButtonNext variantType="secondary" size="medium">
-                  {emptyState.secondaryAction}
+          {activeTab === "sage-built" ? (
+            <SageBuiltAgentsCatalogue searchQuery={searchQuery} />
+          ) : (
+            <div className="agents-page__empty">
+              <Typography variant="h3" as="h2" mb={1}>
+                {emptyState.title}
+              </Typography>
+              <Typography variant="p" as="p" m={0} className="agents-page__empty-description">
+                {emptyState.description}
+              </Typography>
+              <div className="agents-page__empty-actions">
+                <ButtonNext variantType="primary" size="medium">
+                  {emptyState.primaryAction}
                 </ButtonNext>
-              ) : null}
+                {emptyState.secondaryAction ? (
+                  <ButtonNext
+                    variantType="secondary"
+                    size="medium"
+                    onClick={() => setActiveTab("sage-built")}
+                  >
+                    {emptyState.secondaryAction}
+                  </ButtonNext>
+                ) : null}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

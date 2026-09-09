@@ -18,6 +18,7 @@ import {
 } from "../../data/quickPickUiPatterns";
 import type { CopilotChatScenario, CopilotQuickPickConfig } from "./types";
 import { InvoiceDiscountQuickPick } from "./InvoiceDiscountQuickPick";
+import { ChaseOverdueQuickPick } from "./ChaseOverdueQuickPick";
 
 export const QUICK_PICK_SCENARIO_IDS = new Set([
   "single-pick",
@@ -84,6 +85,10 @@ export function CopilotQuickPickOverlay({
 
   if (quickPickConfig?.id === "invoice-discount") {
     return <InvoiceDiscountQuickPick onExchange={onExchange} />;
+  }
+
+  if (quickPickConfig?.id === "chase-overdue-questions") {
+    return <ChaseOverdueQuickPick onExchange={onExchange} />;
   }
 
   if (quickPickConfig?.prompt && quickPickConfig.options) {

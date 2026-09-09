@@ -2,6 +2,11 @@
 
 import type { CopilotMessage, InvoiceDocument } from "./types";
 import { CANNY_CAKES_EMAIL } from "./constants";
+import {
+  OVERDUE_CHASE_CUSTOMERS,
+  type OverdueChaseCustomer,
+  formatChaseTotal,
+} from "../../data/overdueInvoicesChaseData";
 
 export type InvoiceEmailDraft = {
   subject: string;
@@ -191,5 +196,85 @@ export function buildInvoiceReminderEmailDraft(
     attachmentName: attachmentNames[0],
     attachmentNames,
     recipientEmail,
+  };
+}
+
+function appendExtraNote(body: string, extraNote?: string): string {
+  if (!extraNote) {
+    return body;
+  }
+
+  const lines = body.split("\n");
+  const closingIndex = lines.findIndex((line) => line.startsWith("Kind regards,"));
+  if (closingIndex === -1) {
+    return `${body}\n\n${extraNote}`;
+  }
+
+  return [...lines.slice(0, closingIndex), "", extraNote, "", ...lines.slice(closingIndex)].join(
+    "\n",
+  );
+}
+
+/** One friendly reminder listing every overdue invoice — sent to each customer separately. */
+export function buildGenericOverdueChaseEmailDraft(
+  customers: readonly OverdueChaseCustomer[] = OVERDUE_CHASE_CUSTOMERS,
+  extraNote?: string,
+): InvoiceEmailDraft {
+  const invoiceLines = customers.map(
+    (customer) =>
+      `${customer.invoiceId} for ${customer.customer} (${customer.outstanding}, ${customer.daysOverdue} days overdue)`,
+  );
+
+  const totalOutstanding = formatChaseTotal(customers);
+
+  const baseBody = [
+    "Hi there,",
+    "",
+    "I hope you are well. I am writing from Rose & Rye Bakery Ltd about the overdue sales invoices below:",
+    "",
+    ...invoiceLines.map((line) => `• ${line}`),
+    "",
+    `Together these total ${totalOutstanding}. Could you please confirm when payment will be made, or let us know if anything is preventing settlement?`,
+    "",
+    "If payment has already been sent, please share the payment reference so we can reconcile our records.",
+    "",
+    "Kind regards,",
+    REMINDER_SENDER_NAME,
+  ].join("\n");
+
+  const body = appendExtraNote(baseBody, extraNote);
+
+  return {
+    subject: `Friendly reminder: overdue invoices totalling ${totalOutstanding}`,
+    body,
+    attachmentName: `${customers[0]?.invoiceId ?? "invoice"}.pdf`,
+    attachmentNames: customers.map((customer) => `${customer.invoiceId}.pdf`),
+    recipientEmail: customers.map((customer) => customer.email).join("; "),
+  };
+}
+
+/** Personalised chase email for one customer — used largest balance first in the workflow. */
+export function buildPersonalisedOverdueChaseEmailDraft(
+  customer: OverdueChaseCustomer,
+  extraNote?: string,
+): InvoiceEmailDraft {
+  const baseBody = [
+    `Hi ${customer.contactName.split(" ")[0]},`,
+    "",
+    `I hope you are well. I am following up on sales invoice ${customer.invoiceId} for ${customer.outstanding}, which is now ${customer.daysOverdue} days overdue.`,
+    "",
+    "Could you please confirm when payment will be made, or let us know if anything is preventing settlement? If payment has already been sent, please share the payment reference so we can reconcile our records.",
+    "",
+    "Kind regards,",
+    REMINDER_SENDER_NAME,
+  ].join("\n");
+
+  const body = appendExtraNote(baseBody, extraNote);
+
+  return {
+    subject: `Friendly reminder: invoice ${customer.invoiceId} from ${REMINDER_SENDER_NAME}`,
+    body,
+    attachmentName: `${customer.invoiceId}.pdf`,
+    recipientEmail: customer.email,
   };
 }

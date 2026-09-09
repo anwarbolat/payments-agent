@@ -26,6 +26,8 @@ import {
   UNBLOCK_SUPPLIER_PAYMENT_LABEL,
   USE_CANNY_CAKES_EMAIL_LABEL,
   CHASE_OVERDUE_INVOICES_LABEL,
+  CONTINUE_NEXT_CHASE_LABEL,
+  DRAFT_CHASE_EMAILS_LABEL,
   PAY_BILLS_LABEL,
   REVIEW_PENDING_TRANSACTIONS_LABEL,
   REVIEW_VAT_RETURN_LABEL,
@@ -56,7 +58,11 @@ import {
   BANK_REVIEW_PENDING_ITEMS,
   BANK_REVIEW_PENDING_TRANSACTIONS,
 } from "../../data/bankReviewWorkflowData";
-import { buildInvoiceReminderEmailDraft } from "./invoiceEmailDraft";
+import {
+  buildGenericOverdueChaseEmailDraft,
+  buildInvoiceReminderEmailDraft,
+  buildPersonalisedOverdueChaseEmailDraft,
+} from "./invoiceEmailDraft";
 import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
 import {
   BUSINESS_HEALTH_BRIEFING_TITLE,
@@ -71,6 +77,15 @@ import {
   MORNING_ADMIN_PURCHASE_RECEIPTS,
   MORNING_ADMIN_UNMATCHED_BANK_LINES,
 } from "../../data/morningAdminWorkflowData";
+import {
+  buildOverdueChaseInvoiceRows,
+  getChaseCustomers,
+  OVERDUE_CHASE_CUSTOMERS,
+  OVERDUE_CHASE_TOTAL,
+  parseChaseInvoiceIdsFromMessage,
+  parseChaseQuickPickAnswers,
+  resolveChaseInvoiceIds,
+} from "../../data/overdueInvoicesChaseData";
 import { ROSE_AND_RYE_VAT_RETURN } from "../../data/vatReturnData";
 import {
   OUTSTANDING_VAT_ACTIONS_FIRST,
@@ -722,6 +737,183 @@ function matchesChaseOverdueInvoices(text: string) {
     (normalized.includes("chase") &&
       (normalized.includes("overdue") || normalized.includes("invoice")))
   );
+}
+
+export const CHASE_OVERDUE_WORKFLOW_PROMPT =
+  "List all overdue sales invoices. Sort by amount and days late, then draft a friendly chase email for the largest balance first";
+
+function matchesChaseOverdueInvoicesWorkflow(text: string) {
+  const normalized = normalizeMessage(text);
+  return (
+    matchesChaseOverdueInvoices(text) ||
+    normalized.includes("list all overdue sales invoices") ||
+    (normalized.includes("overdue") &&
+      normalized.includes("invoice") &&
+      (normalized.includes("draft") ||
+        normalized.includes("prioriti") ||
+        normalized.includes("reminder") ||
+        normalized.includes("payment")))
+  );
+}
+
+function matchesDraftChaseEmails(text: string) {
+  return normalizeMessage(text) === normalizeMessage(DRAFT_CHASE_EMAILS_LABEL);
+}
+
+function matchesBeginChaseDraft(text: string) {
+  return (
+    matchesDraftChaseEmails(text) || parseChaseInvoiceIdsFromMessage(text) !== null
+  );
+}
+
+function matchesGenericChaseChoice(text: string) {
+  const { style } = parseChaseQuickPickAnswers(text);
+  return style === "generic";
+}
+
+function matchesPersonalisedChaseChoice(text: string) {
+  const { style } = parseChaseQuickPickAnswers(text);
+  return style === "personalised";
+}
+
+function matchesContinueNextChaseReminder(text: string) {
+  const normalized = normalizeMessage(text);
+  return (
+    normalized === normalizeMessage(CONTINUE_NEXT_CHASE_LABEL) ||
+    normalized.includes("next reminder")
+  );
+}
+
+function buildChaseWorkflowState(
+  stepIndex: number,
+  activeWorkflow: ActiveWorkflowState,
+  chaseInvoiceIds?: readonly string[],
+): ActiveWorkflowState {
+  return {
+    workflowId: "chase-overdue-invoices",
+    stepIndex,
+    chaseInvoiceIds: chaseInvoiceIds ?? activeWorkflow.chaseInvoiceIds,
+    personalisedChaseIndex: activeWorkflow.personalisedChaseIndex ?? 0,
+  };
+}
+
+function buildChaseSelectionAcknowledgement(
+  customers: readonly (typeof OVERDUE_CHASE_CUSTOMERS)[number][],
+): string {
+  if (customers.length === OVERDUE_CHASE_CUSTOMERS.length) {
+    return "";
+  }
+
+  const customerLines = customers.map(
+    (customer) =>
+      `• ${customer.customer} — ${customer.invoiceId} (${customer.outstanding}, ${customer.daysOverdue} days overdue)`,
+  );
+
+  return [
+    `I'll prepare reminders for the ${customers.length} invoices you selected:`,
+    "",
+    ...customerLines,
+    "",
+  ].join("\n");
+}
+
+/** Opens the chase style + tone quick pick after Draft chase emails */
+export const CHASE_OVERDUE_QUICK_PICK: CopilotQuickPickConfig = {
+  id: "chase-overdue-questions",
+};
+
+function buildChaseOverdueInvoicesMessage(): Omit<CopilotMessage, "role"> {
+  const sortedLines = OVERDUE_CHASE_CUSTOMERS.map(
+    (row) =>
+      `• ${row.customer} — ${row.invoiceId} (${row.outstanding}, ${row.daysOverdue} days overdue)`,
+  );
+
+  return {
+    content: [
+      `I've listed ${OVERDUE_CHASE_CUSTOMERS.length} overdue sales invoices totalling ${OVERDUE_CHASE_TOTAL}, sorted by amount and days late.`,
+      "",
+      "Largest balances first:",
+      ...sortedLines,
+      "",
+      "Draft a chase email to send to everyone, or select which invoices you'd like to chase.",
+    ].join("\n"),
+    speaker: COPILOT_SPEAKER,
+    cardTitle: "Overdue sales invoices",
+    cardTimestamp: formatTodayTime(8, 20),
+    canvasTitle: "Overdue sales invoices",
+    invoices: buildOverdueChaseInvoiceRows(),
+    totalRecords: OVERDUE_CHASE_CUSTOMERS.length,
+    workflowId: "chase-overdue-invoices",
+    workflowStepId: "show-overdue-invoices",
+  };
+}
+
+function buildPersonalisedChaseDraftMessage(
+  customer: (typeof OVERDUE_CHASE_CUSTOMERS)[number],
+  userText: string,
+  customers: readonly (typeof OVERDUE_CHASE_CUSTOMERS)[number][],
+): Omit<CopilotMessage, "role"> {
+  const { extraNote } = parseChaseQuickPickAnswers(userText);
+  const customerIndex = customers.findIndex(
+    (entry) => entry.invoiceId === customer.invoiceId,
+  );
+  const ordinal =
+    customerIndex === 0
+      ? customers.length === 1
+        ? "your selected invoice"
+        : "largest selected balance first"
+      : `next customer (${customer.customer})`;
+
+  return {
+    content: [
+      `I've drafted a friendly reminder for ${customer.customer} (${ordinal}). Review it below, edit if needed, then send.`,
+      "",
+      `${customer.invoiceId} is ${customer.outstanding} and ${customer.daysOverdue} days overdue.`,
+    ].join("\n"),
+    speaker: COPILOT_SPEAKER,
+    workflowId: "chase-overdue-invoices",
+    workflowStepId: "email-invoice-draft",
+    emailDraft: buildPersonalisedOverdueChaseEmailDraft(customer, extraNote),
+  };
+}
+
+function buildPersonalisedChaseSendMessage(
+  workflowState?: ActiveWorkflowState,
+): Omit<CopilotMessage, "role"> {
+  const customers = getChaseCustomers(workflowState?.chaseInvoiceIds);
+  const index = workflowState?.personalisedChaseIndex ?? 0;
+  const current = customers[index];
+  const next = customers[index + 1];
+
+  if (next) {
+    return {
+      content: [
+        `Reminder sent to ${current.customer} (${current.email}).`,
+        "",
+        `${next.customer} is next — ${next.invoiceId} for ${next.outstanding}, ${next.daysOverdue} days overdue.`,
+      ].join("\n"),
+      speaker: COPILOT_SPEAKER,
+      workflowId: "chase-overdue-invoices",
+      workflowStepId: "chase-personalised-sent-pending",
+    };
+  }
+
+  const total = customers.reduce((sum, customer) => sum + customer.outstandingValue, 0);
+  const totalLabel = new Intl.NumberFormat("en-GB", {
+    style: "currency",
+    currency: "GBP",
+  }).format(total);
+
+  return {
+    content: [
+      `Reminder sent to ${current.customer} (${current.email}).`,
+      "",
+      `All ${customers.length} selected invoice${customers.length === 1 ? "" : "s"} (${totalLabel}) have been chased. I'll update statuses when payments arrive.`,
+    ].join("\n"),
+    speaker: COPILOT_SPEAKER,
+    workflowId: "chase-overdue-invoices",
+    workflowStepId: "chase-complete",
+  };
 }
 
 function matchesPayBills(text: string) {
@@ -1479,6 +1671,128 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
     ],
   },
   {
+    id: "chase-overdue-invoices",
+    label: CHASE_OVERDUE_WORKFLOW_PROMPT,
+    matchUserMessage: matchesChaseOverdueInvoicesWorkflow,
+    steps: [
+      {
+        id: "show-overdue-invoices",
+        opensCanvas: true,
+        buildAssistantMessage: () => buildChaseOverdueInvoicesMessage(),
+      },
+      {
+        id: "choose-chase-style",
+        matchUserMessage: matchesBeginChaseDraft,
+        opensQuickPick: CHASE_OVERDUE_QUICK_PICK,
+      },
+      {
+        id: "chase-generic-draft",
+        matchUserMessage: matchesGenericChaseChoice,
+        buildAssistantMessage: (userText, workflowState) => {
+          const { extraNote } = parseChaseQuickPickAnswers(userText);
+          const customers = getChaseCustomers(workflowState?.chaseInvoiceIds);
+          const selectionAcknowledgement = buildChaseSelectionAcknowledgement(customers);
+
+          return {
+            content: [
+              selectionAcknowledgement,
+              customers.length === 1
+                ? "I've drafted one friendly reminder for the selected invoice."
+                : "I've drafted one friendly reminder covering the selected overdue invoices. The same wording will go to each customer separately.",
+              "",
+              "Review it below, edit if needed, then send.",
+            ]
+              .filter(Boolean)
+              .join("\n"),
+            speaker: COPILOT_SPEAKER,
+            workflowId: "chase-overdue-invoices",
+            workflowStepId: "email-invoice-draft",
+            emailDraft: buildGenericOverdueChaseEmailDraft([...customers], extraNote),
+          };
+        },
+      },
+      {
+        id: "chase-generic-send",
+        matchUserMessage: matchesSendInvoiceEmail,
+        buildAssistantMessage: (_userText, workflowState) => {
+          const customers = getChaseCustomers(workflowState?.chaseInvoiceIds);
+
+          return {
+            content: [
+              `Payment reminders are on their way to ${customers.map((customer) => customer.customer).join(", ")}.`,
+              "",
+              "I'll surface any replies in your inbox and update each invoice when customers pay.",
+            ].join("\n"),
+            speaker: COPILOT_SPEAKER,
+            workflowId: "chase-overdue-invoices",
+            workflowStepId: "chase-complete",
+          };
+        },
+      },
+      {
+        id: "chase-personalised-draft",
+        matchUserMessage: matchesPersonalisedChaseChoice,
+        buildAssistantMessage: (userText, workflowState) => {
+          const customers = getChaseCustomers(workflowState?.chaseInvoiceIds);
+          const index = workflowState?.personalisedChaseIndex ?? 0;
+          const selectionAcknowledgement = buildChaseSelectionAcknowledgement(customers);
+          const draft = buildPersonalisedChaseDraftMessage(
+            customers[index],
+            userText,
+            customers,
+          );
+
+          if (!selectionAcknowledgement) {
+            return draft;
+          }
+
+          return {
+            ...draft,
+            content: `${selectionAcknowledgement}${draft.content}`,
+          };
+        },
+      },
+      {
+        id: "chase-personalised-send",
+        matchUserMessage: matchesSendInvoiceEmail,
+        buildAssistantMessage: (_userText, workflowState) =>
+          buildPersonalisedChaseSendMessage(workflowState),
+        resolveNextWorkflowState: (activeWorkflow, _userText, stepIndex) => {
+          const customers = getChaseCustomers(activeWorkflow.chaseInvoiceIds);
+          const index = activeWorkflow.personalisedChaseIndex ?? 0;
+          const nextIndex = index + 1;
+
+          return {
+            workflowId: "chase-overdue-invoices",
+            stepIndex,
+            chaseInvoiceIds: activeWorkflow.chaseInvoiceIds,
+            personalisedChaseIndex:
+              nextIndex < customers.length ? nextIndex : index,
+          };
+        },
+      },
+      {
+        id: "chase-personalised-continue",
+        matchUserMessage: matchesContinueNextChaseReminder,
+        buildAssistantMessage: (_userText, workflowState) => {
+          const customers = getChaseCustomers(workflowState?.chaseInvoiceIds);
+          const index = workflowState?.personalisedChaseIndex ?? 0;
+
+          return buildPersonalisedChaseDraftMessage(
+            customers[index],
+            "",
+            customers,
+          );
+        },
+        resolveNextWorkflowState: (activeWorkflow, _userText, _stepIndex) =>
+          buildChaseWorkflowState(
+            getWorkflowStepIndex("chase-overdue-invoices", "chase-personalised-draft"),
+            activeWorkflow,
+          ),
+      },
+    ],
+  },
+  {
     id: "daily-health-brief",
     label: `Show me the daily business brief for ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDateShort}`,
     matchUserMessage: (text) => {
@@ -1528,23 +1842,11 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
       {
         id: "chase-overdue-invoices",
         matchUserMessage: matchesChaseOverdueInvoices,
-        buildAssistantMessage: () => {
-          const { customersToChase, totalOverdue } = ROSE_AND_RYE_BUSINESS_HEALTH;
-          const chaseLines = customersToChase.map(
-            (row) =>
-              `• ${row.customer} ${row.invoiceId} (${row.outstanding} ${row.daysOverdue} days overdue)`,
-          );
-
-          return {
-            content: [
-              `Payment reminders have been sent for the ${customersToChase.length} overdue invoices (${totalOverdue}):`,
-              "",
-              ...chaseLines,
-            ].join("\n"),
-            speaker: COPILOT_SPEAKER,
-            workflowId: "daily-health-brief",
-            workflowStepId: "chase-overdue-invoices",
-          };
+        opensCanvas: true,
+        buildAssistantMessage: () => buildChaseOverdueInvoicesMessage(),
+        handoffWorkflowState: {
+          workflowId: "chase-overdue-invoices",
+          stepIndex: 0,
         },
       },
       {
@@ -1823,10 +2125,15 @@ type WorkflowStepResult = {
   nextWorkflowState: ActiveWorkflowState | null;
 };
 
+type WorkflowResolveOptions = {
+  selectedInvoiceIds?: readonly string[];
+};
+
 /** Resolve the assistant reply for the current workflow turn */
 export function resolveWorkflowStep(
   activeWorkflow: ActiveWorkflowState,
-  userText: string
+  userText: string,
+  options: WorkflowResolveOptions = {},
 ): WorkflowStepResult | null {
   const workflow = getWorkflowById(activeWorkflow.workflowId);
   if (!workflow) {
@@ -1853,14 +2160,29 @@ export function resolveWorkflowStep(
     }
 
     return {
-      assistantMessage: step.buildAssistantMessage?.(userText),
+      assistantMessage: step.buildAssistantMessage?.(userText, activeWorkflow),
       opensCanvas: step.opensCanvas ?? false,
       opensQuickPick: step.opensQuickPick,
-      nextWorkflowState: step.handoffWorkflowState ?? {
-        workflowId: workflow.id,
-        // Keep the brief as the anchor so other suggested actions stay available
-        stepIndex: workflow.id === "daily-health-brief" ? 0 : stepIndex,
-      },
+      nextWorkflowState:
+        step.resolveNextWorkflowState?.(activeWorkflow, userText, stepIndex) ??
+        step.handoffWorkflowState ??
+        {
+          workflowId: workflow.id,
+          // Keep the brief as the anchor so other suggested actions stay available
+          stepIndex: workflow.id === "daily-health-brief" ? 0 : stepIndex,
+          ...(workflow.id === "chase-overdue-invoices"
+            ? {
+                chaseInvoiceIds:
+                  step.id === "choose-chase-style"
+                    ? resolveChaseInvoiceIds(userText, options.selectedInvoiceIds)
+                    : activeWorkflow.chaseInvoiceIds,
+                personalisedChaseIndex:
+                  step.id === "choose-chase-style"
+                    ? 0
+                    : activeWorkflow.personalisedChaseIndex,
+              }
+            : {}),
+        },
     };
   }
 

@@ -595,6 +595,7 @@ export default function BusinessFeed() {
                   .filter(Boolean)
                   .join(" ")}
               >
+                <div className="business-feed-v2-layout__content">
                 <div className="business-feed-v2-layout__canvas-controls">
                   <ButtonNext
                     variantType="subtle"
@@ -657,6 +658,7 @@ export default function BusinessFeed() {
                     {feedSectionContent[sectionId]()}
                   </FeedCustomizeChrome>
                 ))}
+                </div>
               </AiOrbBackdrop>
             </AgentHubComposerProvider>
           </div>

@@ -146,7 +146,7 @@ export const COPILOT_ACTION_CATALOG: CopilotAction[] = [
     name: "Chase overdue",
     description: "Prioritise overdue invoices and draft polite chasers.",
     starterPrompt:
-      "Review my overdue invoices, prioritise the most important customers, and draft polite payment reminders.",
+      "List all overdue sales invoices. Sort by amount and days late, then draft a friendly chase email for the largest balance first.",
   },
   {
     id: "chase-customer",

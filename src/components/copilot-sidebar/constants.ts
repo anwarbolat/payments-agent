@@ -98,6 +98,16 @@ export const PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS = [
 /** Daily business brief — chase overdue invoices from the summary reply */
 export const REVIEW_PENDING_TRANSACTIONS_LABEL = "Review pending transactions";
 export const CHASE_OVERDUE_INVOICES_LABEL = "Chase overdue invoices";
+
+/** Overdue chase workflow — canvas review and email drafting */
+export const DRAFT_CHASE_EMAILS_LABEL = "Draft chase emails";
+export const CONTINUE_NEXT_CHASE_LABEL = "Review next reminder";
+
+export const CHASE_OVERDUE_FOLLOW_UP_ACTIONS = [DRAFT_CHASE_EMAILS_LABEL] as const;
+
+export const CHASE_PERSONALISED_FOLLOW_UP_ACTIONS: Record<string, readonly string[]> = {
+  "chase-personalised-sent-pending": [CONTINUE_NEXT_CHASE_LABEL],
+};
 export const PAY_BILLS_LABEL = "Pay bills";
 export const REVIEW_VAT_RETURN_LABEL = "Review VAT return";
 /** Canvas / chat action after the VAT return is open for review */

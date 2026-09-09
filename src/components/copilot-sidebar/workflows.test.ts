@@ -177,3 +177,71 @@ describe("focused VAT priority journey", () => {
     );
   });
 });
+
+describe("chase overdue invoices workflow", () => {
+  it("opens a sorted overdue invoice canvas", () => {
+    const workflow = findWorkflowForMessage(
+      "List all overdue sales invoices. Sort by amount and days late, then draft a friendly chase email for the largest balance first",
+    );
+
+    expect(workflow?.id).toBe("chase-overdue-invoices");
+
+    const opening = workflow
+      ? startWorkflow(
+          workflow,
+          "List all overdue sales invoices. Sort by amount and days late, then draft a friendly chase email for the largest balance first",
+        )
+      : null;
+
+    expect(opening).toMatchObject({
+      opensCanvas: true,
+      assistantMessage: {
+        workflowStepId: "show-overdue-invoices",
+        totalRecords: 3,
+      },
+    });
+    expect(opening?.assistantMessage?.invoices?.[0]?.customer).toBe("Savory Sweets");
+  });
+
+  it("drafts a generic reminder after the chase quick pick", () => {
+    const workflow = findWorkflowForMessage("Chase overdue invoices");
+    const opening = workflow ? startWorkflow(workflow, "Chase overdue invoices") : null;
+    const afterSelection = opening?.nextWorkflowState
+      ? resolveWorkflowStep(opening.nextWorkflowState, "Chase invoices SI-521, SI-482")
+      : null;
+
+    expect(afterSelection?.opensQuickPick?.id).toBe("chase-overdue-questions");
+    expect(afterSelection?.nextWorkflowState?.chaseInvoiceIds).toEqual([
+      "SI-521",
+      "SI-482",
+    ]);
+
+    const afterQuickPick = afterSelection?.nextWorkflowState
+      ? resolveWorkflowStep(
+          afterSelection.nextWorkflowState,
+          "Q: How would you like to chase these customers?\nA: One email covering all overdue invoices\n\nQ: Should I mention anything else in the reminder?\nA: No — keep it standard",
+        )
+      : null;
+
+    expect(afterQuickPick?.assistantMessage?.workflowStepId).toBe("email-invoice-draft");
+    expect(afterQuickPick?.assistantMessage?.emailDraft?.recipientEmail).toBe(
+      "accounts@savorysweets.co.uk; ellie.turner@whiskandwhip.co.uk",
+    );
+    expect(afterQuickPick?.assistantMessage?.content).toMatch(/2 invoices you selected/i);
+  });
+
+  it("hands the daily brief chase chip into the overdue chase workflow", () => {
+    const seeded = buildSeededChatForWorkflow("daily-health-brief");
+
+    const chaseStep = seeded?.activeWorkflow
+      ? resolveWorkflowStep(seeded.activeWorkflow, "Chase overdue invoices")
+      : null;
+
+    expect(chaseStep?.opensCanvas).toBe(true);
+    expect(chaseStep?.nextWorkflowState).toEqual({
+      workflowId: "chase-overdue-invoices",
+      stepIndex: 0,
+    });
+    expect(chaseStep?.assistantMessage?.workflowStepId).toBe("show-overdue-invoices");
+  });
+});

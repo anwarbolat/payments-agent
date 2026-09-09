@@ -64,6 +64,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-09-09 — Business feed v1 and v2: **Chase overdue invoices** now runs a full Copilot workflow — sorted overdue canvas, threaded quick pick (generic vs personalised), inline email drafts, and send confirmations. Daily briefing and `/chase-overdue` composer action open the same flow.
 - 2026-09-08 — Business feed v1 now uses the same idle Copilot placeholder ticker as v2 (“Ask Copilot to …” cycling examples).
 - 2026-09-07 — Business snapshot overflow menus can add any of the five widgets to the shared Copilot composer as removable context cards.
 - 2026-09-04 — Business feed v4: started the **Business snapshot** with compact Nivo views for the 90-day cash forecast and four-week money movement, backed by reconciled mock data.

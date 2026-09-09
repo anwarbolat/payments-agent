@@ -45,7 +45,6 @@ export default function ProductKeyboardShortcutHandler() {
           break;
         case "open-copilot":
           openNewChat();
-          navigate(PRODUCT_SHELL_ROUTES.businessFeed);
           break;
         case "open-shortcuts":
           navigate("/settings/keyboard-shortcuts");

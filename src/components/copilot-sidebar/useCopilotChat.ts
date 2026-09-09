@@ -725,7 +725,9 @@ export function useCopilotChat(
       const workflowResult =
         workflowAtSend &&
         workflowHasMoreSteps(workflowAtSend.workflowId, workflowAtSend.stepIndex)
-          ? resolveWorkflowStep(workflowAtSend, content)
+          ? resolveWorkflowStep(workflowAtSend, content, {
+              selectedInvoiceIds: selectedIds,
+            })
           : matchedWorkflow
           ? startWorkflow(matchedWorkflow, content)
           : null;
@@ -882,6 +884,40 @@ export function useCopilotChat(
 
   const handleQuickPickExchange = (userBlock: string, defaultAssistantReply: string) => {
     const isInvoiceDiscount = activeQuickPick?.id === "invoice-discount";
+    const isChaseOverdueQuestions = activeQuickPick?.id === "chase-overdue-questions";
+
+    if (isChaseOverdueQuestions && activeWorkflow) {
+      const workflowResult = resolveWorkflowStep(activeWorkflow, userBlock, {
+        selectedInvoiceIds: [...selectedInvoiceIds],
+      });
+
+      setMessages((prev) => {
+        const nextMessages: CopilotMessage[] = [
+          ...prev,
+          { role: "user", content: userBlock },
+        ];
+
+        if (workflowResult?.assistantMessage) {
+          nextMessages.push({
+            role: "assistant",
+            ...enrichAssistantPayload(nextMessages, workflowResult.assistantMessage),
+          });
+        }
+
+        return nextMessages;
+      });
+
+      if (workflowResult) {
+        setActiveWorkflow(workflowResult.nextWorkflowState);
+      }
+
+      setQuickPickOpen(false);
+      setActiveQuickPick(null);
+      setQuestion("");
+      window.setTimeout(focusCopilotTextarea, 0);
+      return;
+    }
+
     const invoiceMessage = messages.find(
       (message) =>
         message.role === "assistant" &&

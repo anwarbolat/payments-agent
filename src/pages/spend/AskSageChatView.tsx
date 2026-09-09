@@ -264,9 +264,7 @@ export default function AskSageChatView({
               onQuickPickExchange={chat.handleQuickPickExchange}
               composerPills={composerPills}
               onRemoveComposerPill={chat.removeComposerPill}
-              composerPillsPlacement={chat.selectedBankTransactionContexts.length > 0
-                ? "cards"
-                : "drawer"}
+              composerPillsPlacement="cards"
               onFileSelect={chat.handleComposerFileSelect}
               chatColumnWidthPx={chat.chatColumnWidthPx}
               selectedVatTreatment={chat.selectedVatTreatment}

@@ -121,6 +121,7 @@ export default function ConnectorsPage() {
 
   return (
     <div className="connectors-page" aria-label="Connectors">
+      <div className="connectors-page__content">
       <header className="connectors-page__header agent-hub-page__hero">
         <div className="connectors-page__heading agent-hub-page__intro">
           <div className="agent-hub-page__title-block">
@@ -188,6 +189,7 @@ export default function ConnectorsPage() {
       </section>
 
       <ConnectorCatalogue />
+      </div>
     </div>
   );
 }

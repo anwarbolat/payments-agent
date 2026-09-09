@@ -88,22 +88,6 @@ export default function AgentsHeroCarousel({ className }: AgentsHeroCarouselProp
               );
             })}
           </div>
-
-          <div className="agents-page__hero-dots" role="tablist" aria-label="Agent examples">
-            {AGENTS_HERO_SLIDES.map((slide, index) => (
-              <button
-                key={slide.id}
-                type="button"
-                role="tab"
-                id={`${carouselId}-tab-${slide.id}`}
-                aria-selected={activeIndex === index}
-                aria-controls={`${carouselId}-panel`}
-                aria-label={slide.shortLabel}
-                className={`agents-page__hero-dot${activeIndex === index ? " agents-page__hero-dot--active" : ""}`}
-                onClick={() => goToSlide(index)}
-              />
-            ))}
-          </div>
         </div>
 
         <div
@@ -121,6 +105,22 @@ export default function AgentsHeroCarousel({ className }: AgentsHeroCarouselProp
               />
             ))}
           </div>
+        </div>
+
+        <div className="agents-page__hero-dots" role="tablist" aria-label="Agent examples">
+          {AGENTS_HERO_SLIDES.map((slide, index) => (
+            <button
+              key={slide.id}
+              type="button"
+              role="tab"
+              id={`${carouselId}-tab-${slide.id}`}
+              aria-selected={activeIndex === index}
+              aria-controls={`${carouselId}-panel`}
+              aria-label={slide.shortLabel}
+              className={`agents-page__hero-dot${activeIndex === index ? " agents-page__hero-dot--active" : ""}`}
+              onClick={() => goToSlide(index)}
+            />
+          ))}
         </div>
       </div>
     </section>

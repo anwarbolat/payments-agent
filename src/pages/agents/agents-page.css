@@ -15,12 +15,13 @@
   flex-direction: column;
   box-sizing: border-box;
   width: 100%;
-  max-width: min(var(--agent-hub-feed-v4-layout-max), 100%);
+  max-width: none;
   min-width: 0;
   min-height: 0;
   flex: 1;
-  margin-inline: auto;
-  padding: var(--spacing500) var(--product-shell-canvas-padding-inline) var(--spacing600);
+  margin-inline: 0;
+  padding-block: var(--spacing500) var(--spacing600);
+  padding-inline: 0;
   overflow-x: clip;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -29,20 +30,22 @@
   color: var(--colorsUtilityYin090);
 }
 
-@media (max-width: 900px) {
-  .agents-page {
-    max-width: 100%;
-  }
-}
-
 .agents-page__wrapper {
   display: flex;
   flex-direction: column;
   gap: 0;
+  box-sizing: border-box;
   width: 100%;
-  max-width: 1220px;
+  max-width: min(var(--agent-hub-feed-v4-layout-max), 100%);
   min-width: 0;
   margin-inline: auto;
+  padding-inline: var(--product-shell-canvas-padding-inline);
+}
+
+@media (max-width: 900px) {
+  .agents-page__wrapper {
+    max-width: 100%;
+  }
 }
 
 .product-shell__panel:has(.agents-page) {
@@ -79,7 +82,7 @@
 .agents-page__hero {
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: flex-start;
   margin-bottom: var(--spacing400);
   padding: var(--spacing500);
@@ -98,10 +101,20 @@
 .agents-page__hero-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(18rem, var(--agents-hero-preview-max));
-  gap: var(--spacing500);
-  align-items: center;
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: var(--spacing500);
+  row-gap: 0;
+  align-items: end;
   width: 100%;
   min-width: 0;
+}
+
+.agents-page__hero-copy {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  min-width: 0;
+  color: var(--colorsUtilityYin090);
 }
 
 .agents-page__hero-wash {
@@ -130,11 +143,25 @@
 
   .agents-page__hero-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--spacing300);
+    grid-template-rows: auto auto auto;
+    row-gap: var(--spacing300);
+  }
+
+  .agents-page__hero-copy {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: auto;
   }
 
   .agents-page__hero-preview {
+    grid-column: 1;
+    grid-row: 2;
     justify-self: stretch;
+  }
+
+  .agents-page__hero-dots {
+    grid-column: 1;
+    grid-row: 3;
   }
 
   .agents-page__hero-title[data-component="typography"] {
@@ -144,14 +171,6 @@
   .agents-page__hero-description {
     max-width: none;
   }
-}
-
-.agents-page__hero-copy {
-  display: grid;
-  grid-template-rows: auto auto;
-  gap: var(--spacing300);
-  min-width: 0;
-  color: var(--colorsUtilityYin090);
 }
 
 .agents-page__hero-copy-stage {
@@ -201,13 +220,16 @@
   --agents-hero-dot-size: var(--spacing075);
   --agents-hero-dot-target: var(--spacing300);
 
+  grid-column: 1;
+  grid-row: 2;
   display: flex;
   justify-content: flex-start;
   align-items: center;
   gap: 0;
+  align-self: end;
   /* Pull the row back so the first dot's visual edge sits on the copy's left edge
      (half the target overhang, less the button's own negative inline margin) */
-  margin: 0 0 0 calc((var(--agents-hero-dot-size) - var(--agents-hero-dot-target)) / 2 + var(--spacing050));
+  margin-inline: 0 0 0 calc((var(--agents-hero-dot-size) - var(--agents-hero-dot-target)) / 2 + var(--spacing050));
 }
 
 /* 6px visual dot inside a 24px hit target — pitch tightened to 16px via negative inline margin */
@@ -251,10 +273,13 @@
 }
 
 .agents-page__hero-preview {
+  grid-column: 2;
+  grid-row: 1 / -1;
   width: 100%;
   max-width: var(--agents-hero-preview-max);
   min-width: 0;
   justify-self: end;
+  align-self: stretch;
   perspective: 900px;
 }
 
@@ -319,6 +344,100 @@
 
 .agents-page__panel {
   min-width: 0;
+}
+
+/* Sage-built catalogue — flat pod grid like Connectors catalogue */
+.agents-catalogue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+  min-width: 0;
+}
+
+.agents-catalogue__grid {
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, calc(var(--spacing800) * 4 + var(--spacing400))), 1fr)
+  );
+  list-style: none;
+}
+
+.agents-catalogue-card {
+  min-width: 0;
+}
+
+.agents-catalogue-card > [data-component="tile"] {
+  height: 100%;
+}
+
+.agents-catalogue-card__layout {
+  min-height: calc(var(--spacing800) + var(--spacing600));
+  grid-template-columns: var(--global-size-l, var(--spacing600)) minmax(0, 1fr);
+}
+
+.agents-catalogue-card__layout > button {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.agents-catalogue-card__image-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--global-size-l, var(--spacing600));
+  height: var(--global-size-l, var(--spacing600));
+  border-radius: var(--borderRadius200);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor050);
+  background: var(--colorsUtilityMajor010);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.agents-catalogue-card__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.agents-catalogue-card__copy {
+  min-width: 0;
+}
+
+.agents-catalogue-card__copy h3 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agents-catalogue-card__copy p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.agents-catalogue-card__setting-up {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--global-space-comp-xs, var(--spacing050));
+}
+
+.agents-catalogue-card__setting-up > span {
+  margin: 0;
+}
+
+.agents-catalogue__status {
+  min-height: var(--lineHeights400);
+  color: var(--colorsUtilityYin065);
+}
+
+@media (max-width: 720px) {
+  .agents-catalogue-card__layout {
+    grid-template-columns: var(--global-size-l, var(--spacing600)) minmax(0, 1fr);
+  }
 }
 
 .agents-page__empty {
