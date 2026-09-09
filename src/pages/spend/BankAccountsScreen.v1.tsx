@@ -515,7 +515,7 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
               <ActionPopoverItem
                 onClick={() => {
                   setIsHeaderActionsOpen(false);
-                  navigate("/settings/copilot-automations#copilot-control");
+                  navigate(`${PRODUCT_SHELL_ROUTES.copilotAutomations}#copilot-control`);
                 }}
               >
                 {bankActionLabel(IconAdjustmentsHorizontal, "Set Copilot Control")}

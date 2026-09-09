@@ -1,4 +1,5 @@
 import { useId, type ChangeEvent, type CSSProperties } from "react";
+import "./copilot-automation-slider.css";
 
 export type CopilotAutomationLevel = 0 | 1 | 2;
 

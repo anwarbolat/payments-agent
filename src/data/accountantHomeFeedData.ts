@@ -1,7 +1,10 @@
 // MOCK DATA — replace with real practice feed responses.
 
 import type { AgentHubPriorityPod } from "./agentHubPriorityPodData";
+import { countPracticeClientsByKind } from "./accountantPracticeClientsData";
 import { formatDDMMMYYYY, mockDaysAgo } from "../utils/mockDates";
+
+const PRACTICE_CLIENT_COUNT = countPracticeClientsByKind("client");
 
 const MTD_APPROVAL_REQUEST_DATE = formatDDMMMYYYY(mockDaysAgo(4));
 
@@ -29,7 +32,7 @@ export const ACCOUNTANT_HOME_POD_WEEKLY_TRANSACTIONS: AgentHubPriorityPod = {
   subtitle: "",
   subtitleLines: [
     {
-      text: "363 transactions automatically matched to HMRC categories this week across 37 clients.",
+      text: `363 transactions automatically matched to HMRC categories this week across ${PRACTICE_CLIENT_COUNT} clients.`,
       completed: true,
     },
     {

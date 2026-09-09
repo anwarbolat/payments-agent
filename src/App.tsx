@@ -70,6 +70,9 @@ const BankAccountsManagementPage = lazy(
 const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
 const KeyboardShortcutsPage = lazy(() => import("./pages/settings/KeyboardShortcutsPage"));
 const BankAccountsSettingsPage = lazy(() => import("./pages/settings/BankAccountsSettingsPage"));
+const CopilotAutomationsSettingsPage = lazy(
+  () => import("./pages/settings/CopilotAutomationsSettingsPage"),
+);
 const BankingRulesSettingsPage = lazy(() => import("./pages/settings/BankingRulesSettingsPage"));
 const NavigationSettingsPage = lazy(() => import("./pages/settings/NavigationSettingsPage"));
 const InvoicingSettingsPage = lazy(() => import("./pages/settings/InvoicingSettingsPage"));
@@ -348,6 +351,14 @@ export default function App() {
                 element={
                   <LazyPage>
                     <BankAccountsSettingsPage />
+                  </LazyPage>
+                }
+              />
+              <Route
+                path="copilot-automations"
+                element={
+                  <LazyPage>
+                    <CopilotAutomationsSettingsPage />
                   </LazyPage>
                 }
               />

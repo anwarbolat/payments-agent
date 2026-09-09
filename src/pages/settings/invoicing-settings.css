@@ -37,7 +37,7 @@
   flex-direction: column;
   gap: var(--spacing300);
   padding: var(--spacing300);
-  border: var(--borderWidth100) solid var(--product-shell-border);
+  border: var(--borderWidth100) solid var(--settings-page-border);
   border-radius: var(--borderRadius100);
   background: var(--product-shell-surface);
 }
@@ -91,7 +91,7 @@
   top: 0;
   min-width: 0;
   padding: var(--spacing300);
-  border: var(--borderWidth100) solid var(--product-shell-border);
+  border: var(--borderWidth100) solid var(--settings-page-border);
   border-radius: var(--borderRadius100);
   background: var(--product-shell-page-canvas, var(--colorsUtilityMajor010));
 }

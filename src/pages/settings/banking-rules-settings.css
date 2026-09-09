@@ -40,7 +40,7 @@
   justify-content: space-between;
   gap: var(--spacing300);
   padding: var(--spacing300);
-  border: var(--borderWidth100) solid var(--product-shell-border);
+  border: var(--borderWidth100) solid var(--settings-page-border);
   border-radius: var(--borderRadius100);
   box-sizing: border-box;
   background: var(--product-shell-surface);
@@ -131,7 +131,7 @@
 .banking-rules-settings__empty {
   padding: var(--spacing300);
   margin: 0;
-  border: var(--borderWidth100) solid var(--product-shell-border);
+  border: var(--borderWidth100) solid var(--settings-page-border);
   border-radius: var(--borderRadius100);
   background: var(--product-shell-surface);
   color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));

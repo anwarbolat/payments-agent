@@ -1,0 +1,253 @@
+/* Copilot automation level slider — shared by banking and Automations settings. */
+.bank-copilot-automation-slider {
+  --automation-level: 2;
+  display: grid;
+  gap: var(--spacing150);
+  padding: var(--spacing200);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityMajor010);
+  box-shadow: 0 var(--spacing025) var(--spacing150)
+    color-mix(in srgb, var(--colorsUtilityYin100) 6%, transparent);
+}
+
+.bank-copilot-automation-slider--plain {
+  --automation-track-height: var(--spacing150);
+  gap: var(--spacing300);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.bank-copilot-automation-slider--plain .bank-copilot-automation-slider__track-wrap {
+  width: 80%;
+  margin-inline: auto;
+  padding-inline: var(--spacing200);
+}
+
+.bank-copilot-automation-slider--plain .bank-copilot-automation-slider__track-area {
+  display: flex;
+  align-items: center;
+  min-height: var(--spacing600);
+  padding-block: var(--spacing100);
+}
+
+.bank-copilot-automation-slider--plain .bank-copilot-automation-slider__track {
+  width: 100%;
+  height: var(--automation-track-height);
+}
+
+.bank-copilot-automation-slider--plain .bank-copilot-automation-slider__thumb {
+  width: var(--spacing250);
+  height: var(--spacing250);
+  border-width: var(--borderWidth200);
+}
+
+.bank-copilot-automation-slider--plain .bank-copilot-automation-slider__dot {
+  width: var(--automation-track-height);
+  height: var(--automation-track-height);
+}
+
+.bank-copilot-automation-slider--plain .bank-copilot-automation-slider__steps {
+  height: var(--spacing250);
+  margin-top: var(--spacing100);
+}
+
+.bank-copilot-automation-slider--plain .bank-copilot-automation-slider__summary {
+  gap: var(--spacing100);
+}
+
+.bank-copilot-automation-slider--plain .bank-copilot-automation-slider__highlights {
+  gap: var(--spacing075);
+  margin-top: var(--spacing100);
+}
+
+.bank-copilot-automation-slider--plain .bank-copilot-automation-slider__step-label:first-child,
+.bank-copilot-automation-slider--plain .bank-copilot-automation-slider__step-label:last-child {
+  left: calc(var(--step-index) * 50%);
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.bank-copilot-automation-slider__track-wrap {
+  padding-inline: var(--spacing250);
+}
+
+.bank-copilot-automation-slider__track-area {
+  position: relative;
+  padding-top: var(--spacing200);
+}
+
+.bank-copilot-automation-slider__steps {
+  position: relative;
+  height: var(--spacing300);
+  margin-top: var(--spacing100);
+}
+
+.bank-copilot-automation-slider__step-label {
+  position: absolute;
+  top: 0;
+  left: calc(var(--step-index) * 50%);
+  color: var(--colorsUtilityYin055);
+  font: var(--global-font-static-comp-regular-s);
+  white-space: nowrap;
+  text-align: center;
+  transform: translateX(-50%);
+  transition: color 180ms ease;
+}
+
+.bank-copilot-automation-slider__step-label:first-child {
+  left: 0;
+  transform: none;
+  text-align: start;
+}
+
+.bank-copilot-automation-slider__step-label:last-child {
+  left: 100%;
+  transform: translateX(-100%);
+  text-align: end;
+}
+
+.bank-copilot-automation-slider__track {
+  position: relative;
+  height: var(--spacing050);
+  border-radius: var(--borderRadius400);
+  background: var(--colorsUtilityMajor100);
+}
+
+.bank-copilot-automation-slider__fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(var(--automation-level) * 50%);
+  border-radius: inherit;
+  background: var(--colorsActionMajor500);
+  transition: width 180ms ease;
+}
+
+.bank-copilot-automation-slider__thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--automation-level) * 50%);
+  width: var(--spacing200);
+  height: var(--spacing200);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadiusCircle);
+  background: var(--colorsUtilityYang100);
+  box-shadow: 0 var(--spacing025) var(--spacing050)
+    color-mix(in srgb, var(--colorsUtilityYin100) 12%, transparent);
+  transform: translate(-50%, -50%);
+  transition:
+    left 180ms ease,
+    box-shadow 180ms ease;
+  pointer-events: none;
+}
+
+.bank-copilot-automation-slider__dots {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 0;
+  pointer-events: none;
+}
+
+.bank-copilot-automation-slider__dot {
+  width: var(--spacing050);
+  height: var(--spacing050);
+  border-radius: var(--borderRadiusCircle);
+  background: var(--colorsUtilityMajor300);
+  transition: background-color 180ms ease;
+}
+
+.bank-copilot-automation-slider__dot--active {
+  background: color-mix(in srgb, var(--colorsUtilityYang100) 72%, transparent);
+}
+
+.bank-copilot-automation-slider__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.bank-copilot-automation-slider__input:active {
+  cursor: grabbing;
+}
+
+.bank-copilot-automation-slider__track-area:focus-within .bank-copilot-automation-slider__thumb {
+  box-shadow:
+    var(--focus-shadow-default),
+    0 var(--spacing025) var(--spacing100)
+      color-mix(in srgb, var(--colorsUtilityYin100) 16%, transparent);
+}
+
+.bank-copilot-automation-slider__input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--spacing600);
+  height: var(--spacing600);
+  cursor: grab;
+}
+
+.bank-copilot-automation-slider__input::-moz-range-thumb {
+  width: var(--spacing600);
+  height: var(--spacing600);
+  border: none;
+  background: transparent;
+  cursor: grab;
+}
+
+.bank-copilot-automation-slider__step-label--active {
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-comp-medium-s);
+}
+
+.bank-copilot-automation-slider__summary {
+  display: grid;
+  gap: var(--spacing050);
+}
+
+.bank-copilot-automation-slider__title {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-comp-medium-m);
+}
+
+.bank-copilot-automation-slider__description {
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+}
+
+.bank-copilot-automation-slider__highlights {
+  display: grid;
+  gap: var(--spacing050);
+  margin: var(--spacing050) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bank-copilot-automation-slider__highlights li {
+  position: relative;
+  padding-left: var(--spacing200);
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+}
+
+.bank-copilot-automation-slider__highlights li::before {
+  content: "";
+  position: absolute;
+  top: 0.55em;
+  left: var(--spacing050);
+  width: var(--spacing025);
+  height: var(--spacing025);
+  border-radius: var(--borderRadiusCircle);
+  background: var(--colorsActionMajor500);
+}

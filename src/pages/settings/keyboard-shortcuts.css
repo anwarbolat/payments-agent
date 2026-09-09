@@ -22,13 +22,13 @@
 
 .keyboard-shortcuts__content,
 .keyboard-shortcuts__reference {
-  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border: var(--borderWidth100) solid var(--settings-page-border);
   border-radius: var(--borderRadius100);
   background: var(--product-shell-surface);
 }
 
 .keyboard-shortcuts__section + .keyboard-shortcuts__section {
-  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-top: var(--borderWidth100) solid var(--settings-page-border);
 }
 
 .keyboard-shortcuts__section {
@@ -51,7 +51,7 @@
 }
 
 .keyboard-shortcuts__row + .keyboard-shortcuts__row {
-  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-top: var(--borderWidth100) solid var(--settings-page-border);
 }
 
 .keyboard-shortcuts__copy p:last-child,
@@ -94,7 +94,7 @@
   width: 100%;
   max-width: 27rem;
   box-sizing: border-box;
-  border: var(--borderWidth100) solid var(--product-shell-border, var(--colorsUtilityMajor075));
+  border: var(--borderWidth100) solid var(--settings-page-border, var(--colorsUtilityMajor075));
   border-radius: var(--borderRadius200);
   background: var(--colorsUtilityYang100);
   box-shadow: 0 var(--spacing025) var(--spacing100)
@@ -194,7 +194,7 @@
   display: inline-block;
   padding: var(--spacing075) var(--spacing150);
   color: var(--product-shell-ink, var(--colorsUtilityYin090));
-  border: var(--borderWidth100) solid var(--product-shell-border, var(--colorsUtilityMajor075));
+  border: var(--borderWidth100) solid var(--settings-page-border);
   border-radius: var(--borderRadius100);
   background: var(--colorsUtilityMajor010);
 }

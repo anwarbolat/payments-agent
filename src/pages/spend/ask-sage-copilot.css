@@ -1288,6 +1288,11 @@ html:has(.product-shell__main--ask-sage) body {
   padding: var(--spacing500) var(--product-shell-canvas-padding-inline) var(--spacing600);
 }
 
+/* Accountant home — narrower reading column than the SMB business feed */
+.ask-sage--feed-v4 .agent-hub-page--accountant-home {
+  --agent-hub-feed-v4-layout-max: 1152px;
+}
+
 @media (max-width: 900px) {
   .ask-sage--feed-v4 .agent-hub-page--feed-v4 {
     max-width: 100%;

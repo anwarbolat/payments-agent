@@ -2,6 +2,8 @@
 .settings-page {
   --settings-page-max-width: var(--product-shell-page-max-width);
   --settings-page-content-max-width: 44rem;
+  /* Card strokes on the grey canvas — utility grey in every theme (not shell nav divider). */
+  --settings-page-border: var(--colorsUtilityMajor075);
   display: flex;
   flex-direction: column;
   align-items: center;

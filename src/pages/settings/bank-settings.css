@@ -26,7 +26,7 @@
 
 .bank-settings__section {
   padding: var(--spacing300);
-  border: var(--borderWidth100) solid var(--product-shell-border);
+  border: var(--borderWidth100) solid var(--settings-page-border);
   border-radius: var(--borderRadius100);
   background: var(--product-shell-surface);
 }
@@ -78,7 +78,7 @@
 }
 
 .bank-settings__account + .bank-settings__account {
-  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-top: var(--borderWidth100) solid var(--settings-page-border);
 }
 
 .bank-settings__account-identity {
@@ -98,7 +98,7 @@
   justify-content: center;
   padding: 0;
   overflow: hidden;
-  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border: var(--borderWidth100) solid var(--settings-page-border);
   border-radius: var(--borderRadiusCircle);
   background: var(--colorsUtilityYang100);
   color: var(--colorsUtilityYin055);
@@ -198,7 +198,7 @@ button.bank-settings__account-logo {
 }
 
 .bank-settings__row + .bank-settings__row {
-  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-top: var(--borderWidth100) solid var(--settings-page-border);
 }
 
 .bank-settings__copy p:last-child {

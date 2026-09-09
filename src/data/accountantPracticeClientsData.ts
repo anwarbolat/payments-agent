@@ -50,38 +50,6 @@ export type AccountantClientSummarySection = {
   links: AccountantClientSummaryLink[];
 };
 
-const ADDITIONAL_CLIENT_NAMES = [
-  "Canny Cakes Ltd",
-  "Flat Cap Coffee Co",
-  "Horizon Design Ltd",
-  "Luigi's Tyre Shop",
-  "Belmont Kitchens Ltd",
-  "Southbank Joinery Ltd",
-  "Peckham Provisions Ltd",
-  "Quayside Catering Ltd",
-  "Willow & Fern Interiors Ltd",
-  "Northgate Plumbing Ltd",
-  "Amberly Bookkeeping Ltd",
-  "Riverside Bistro Ltd",
-  "Hampstead Cycle Works Ltd",
-  "Oakridge Veterinary Practice Ltd",
-  "Brighton Road Dental Ltd",
-  "Canal Side Brewing Ltd",
-  "Maple Court Solicitors LLP",
-  "Ashford Garden Rooms Ltd",
-  "Kite Hill Architects Ltd",
-  "Borough Market Flowers Ltd",
-  "Tindle Electrical Ltd",
-  "Wren & Co. Tailors Ltd",
-  "Silvermere Leisure Ltd",
-  "Dockland Print Co Ltd",
-  "Fairfield Nursery Ltd",
-  "St. Ives Surf School Ltd",
-  "Copperfield Antiques Ltd",
-  "Nene Valley Farm Shop Ltd",
-  "Larkspur Wellness Ltd",
-] as const;
-
 const PROSPECT_NAMES = [
   "Oakwell Advisory Ltd",
   "Harrow Lane Dental Practice",
@@ -195,17 +163,13 @@ function buildPracticeClients(): AccountantPracticeClient[] {
   const namedClients = ACCOUNTANT_CLIENTS.map((client, index) =>
     buildClient(client.id, client.name, index),
   );
-  const extraClients = ADDITIONAL_CLIENT_NAMES.map((name, offset) => {
-    const index = ACCOUNTANT_CLIENTS.length + offset;
-    return buildClient(slugFromName(name), name, index);
-  });
   const prospects = PROSPECT_NAMES.map((name) => ({
     id: slugFromName(name),
     name,
     kind: "prospect" as const,
   }));
 
-  return [...namedClients, ...extraClients, ...prospects];
+  return [...namedClients, ...prospects];
 }
 
 /** Full practice list for Accountant Home Summary and the Clients page. */

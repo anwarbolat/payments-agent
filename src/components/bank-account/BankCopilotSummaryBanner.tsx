@@ -91,7 +91,7 @@ export default function BankCopilotSummaryBanner({
       return;
     }
 
-    navigate(PRODUCT_SHELL_ROUTES.connections);
+    navigate(`${PRODUCT_SHELL_ROUTES.copilotAutomations}#copilot-control`);
   };
 
   const className = [
