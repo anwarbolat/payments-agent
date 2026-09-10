@@ -158,6 +158,166 @@ button.bank-accounts-page__institution-logo {
   letter-spacing: normal;
 }
 
+.bank-accounts-page__header--merged {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing200);
+}
+
+.bank-accounts-page__header-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing400);
+  width: 100%;
+}
+
+.bank-accounts-page__header-identity {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--spacing050);
+}
+
+.bank-accounts-page__header-title-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--spacing150);
+}
+
+.bank-accounts-page__header-title-row .bank-account-summary__account-logo-stack {
+  flex: 0 0 auto;
+}
+
+.bank-accounts-page__header-title-row .bank-accounts-page__title {
+  min-width: 0;
+}
+
+.bank-account-summary__account-selector--header {
+  width: auto;
+  max-width: 100%;
+}
+
+.bank-accounts-page__header-account-trigger {
+  display: inline-flex;
+  width: auto;
+  max-width: 100%;
+  align-items: center;
+  gap: var(--spacing100);
+  margin: 0;
+  padding: var(--spacing050) var(--spacing100);
+  border: 0;
+  border-radius: var(--borderRadius100);
+  background: transparent;
+  color: var(--colorsUtilityYin055);
+  font: var(--global-font-static-body-s);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.bank-accounts-page__header-account-trigger:hover,
+.bank-accounts-page__header-account-trigger--open {
+  background: var(--colorsUtilityMajor025);
+}
+
+.bank-accounts-page__header-account-trigger:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: var(--focus-shadow-default);
+}
+
+.bank-accounts-page__header-account-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing050);
+  color: var(--colorsUtilityYin065);
+}
+
+.bank-accounts-page__header-account-chevron {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--colorsUtilityYin065);
+  transition: transform 160ms ease;
+}
+
+.bank-accounts-page__header-account-trigger--open .bank-accounts-page__header-account-chevron {
+  transform: rotate(180deg);
+}
+
+.bank-accounts-page__header-account-divider {
+  color: var(--colorsUtilityYin030);
+}
+
+.bank-accounts-page__header-account-sync {
+  color: var(--colorsUtilityYin055);
+  white-space: nowrap;
+}
+
+.bank-accounts-page__header-financials {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  gap: var(--spacing600);
+}
+
+.bank-accounts-page__header-financial-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  align-self: center;
+  gap: var(--spacing100);
+}
+
+.bank-accounts-page__header--merged .bank-account-summary__metrics--balances-stacked {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.bank-accounts-page__header--merged .bank-account-summary__metric dt {
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights300);
+}
+
+.bank-accounts-page__header--merged .bank-account-summary__metric dd {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: var(--lineHeights300);
+}
+
+.bank-accounts-page__header--merged
+  .bank-account-summary__metric
+  dd
+  [data-component="typography"] {
+  display: block;
+  font-size: var(--fontSizes300);
+  font-weight: var(--fontWeights700);
+  line-height: var(--lineHeights500);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.bank-accounts-page__header--merged .bank-account-summary__metric--difference-only {
+  display: grid;
+  gap: var(--spacing050);
+  justify-items: end;
+  text-align: right;
+}
+
+.bank-accounts-page__header--merged .bank-account-summary__reconciliation-summary {
+  width: 100%;
+}
+
+.bank-accounts-page__header--merged .bank-accounts-page__header-actions {
+  align-self: center;
+  margin-left: 0;
+}
+
 .bank-accounts-page__copilot-automation-message {
   margin: calc(var(--spacing100) * -1) 0 var(--spacing300);
   padding-inline: var(--spacing300);
@@ -196,7 +356,7 @@ button.bank-accounts-page__institution-logo {
   overflow: hidden;
   border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   border-radius: var(--borderRadius200);
-  background: var(--colorsUtilityYang100);
+  background: transparent;
 }
 
 .bank-accounts-page__copilot-learning-tile::before {
@@ -206,9 +366,9 @@ button.bank-accounts-page__institution-logo {
   width: var(--borderWidth300);
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, #13a038 36%, var(--colorsUtilityYang100)) 0%,
-    color-mix(in srgb, #00b4aa 30%, var(--colorsUtilityYang100)) 50%,
-    color-mix(in srgb, #6c41f2 32%, var(--colorsUtilityYang100)) 100%
+    color-mix(in srgb, #13a038 36%, var(--colorsUtilityMajor010)) 0%,
+    color-mix(in srgb, #00b4aa 30%, var(--colorsUtilityMajor010)) 50%,
+    color-mix(in srgb, #6c41f2 32%, var(--colorsUtilityMajor010)) 100%
   );
   content: "";
 }
@@ -4434,6 +4594,25 @@ html:has(.bank-match-workspace) body {
 
 }
 
+@media (max-width: 64rem) {
+  .bank-accounts-page__header-main {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing300);
+  }
+
+  .bank-accounts-page__header-financials {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--spacing300);
+  }
+
+  .bank-accounts-page__header--merged .bank-account-summary__metrics--balances-stacked {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
 @media (max-width: 48rem) {
   .bank-accounts-page__header {
     flex-wrap: wrap;
@@ -4442,6 +4621,34 @@ html:has(.bank-match-workspace) body {
   .bank-accounts-page__heading {
     width: 100%;
     flex-wrap: wrap;
+  }
+
+  .bank-accounts-page__header-financials {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bank-accounts-page__header--merged .bank-account-summary__metrics--balances-stacked {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing200);
+  }
+
+  .bank-accounts-page__header--merged
+    .bank-account-summary__metrics--balances-stacked
+    .bank-account-summary__metric {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .bank-accounts-page__header--merged .bank-account-summary__metric--difference-only {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .bank-accounts-page__header-financial-actions {
+    align-self: stretch;
+    justify-content: space-between;
   }
 
   .bank-accounts-page__tabs-bar {

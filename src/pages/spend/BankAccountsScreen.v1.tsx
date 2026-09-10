@@ -432,6 +432,88 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
   const showCopilotBannerInFigures = Boolean(
     currentAccount && pendingTransactionCount > 0,
   );
+  const headerActions = account ? (
+    <div
+      className={`bank-accounts-page__header-actions${
+        isHeaderActionsOpen ? " bank-accounts-page__header-actions--open" : ""
+      }`}
+    >
+      <ActionPopover
+        aria-label="Bank account actions"
+        rightAlignMenu
+        onOpen={() => setIsHeaderActionsOpen(true)}
+        onClose={() => setIsHeaderActionsOpen(false)}
+        renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
+          const {
+            "aria-expanded": ariaExpanded,
+            "aria-haspopup": ariaHasPopup,
+            ...restAria
+          } = ariaAttributes;
+
+          return (
+            <button
+              type="button"
+              className="bank-accounts-page__header-actions-button"
+              tabIndex={tabIndex}
+              data-element={dataElement}
+              aria-haspopup={ariaHasPopup as "true"}
+              aria-expanded={ariaExpanded === "true"}
+              aria-label="Bank account actions"
+              {...restAria}
+            >
+              <ShellIcon icon={IconDots} size={20} />
+            </button>
+          );
+        }}
+      >
+        {/* PROTOTYPE: wire these menu items to their product flows. */}
+        <ActionPopoverItem onClick={() => undefined}>
+          {bankActionLabel(IconRefresh, "Refresh feed")}
+        </ActionPopoverItem>
+        {reconnectWarning ? (
+          <ActionPopoverItem onClick={handleToggleReconnectMessage}>
+            {bankActionLabel(
+              showReconnectMessage ? IconEyeOff : IconEye,
+              showReconnectMessage
+                ? "Hide reconnect message"
+                : "Show reconnect message",
+            )}
+          </ActionPopoverItem>
+        ) : null}
+        <ActionPopoverDivider />
+        <ActionPopoverItem onClick={() => undefined}>
+          {bankActionLabel(IconArrowDownLeft, "New money in")}
+        </ActionPopoverItem>
+        <ActionPopoverItem onClick={() => undefined}>
+          {bankActionLabel(IconArrowUpRight, "New money out")}
+        </ActionPopoverItem>
+        <ActionPopoverItem onClick={() => undefined}>
+          {bankActionLabel(IconArrowsExchange, "New transfer")}
+        </ActionPopoverItem>
+        <ActionPopoverDivider />
+        <ActionPopoverItem onClick={() => undefined}>
+          {bankActionLabel(IconFileImport, "Import bank statement")}
+        </ActionPopoverItem>
+        <ActionPopoverDivider />
+        <ActionPopoverItem
+          onClick={() => {
+            setIsHeaderActionsOpen(false);
+            navigate(`${PRODUCT_SHELL_ROUTES.copilotAutomations}#copilot-control`);
+          }}
+        >
+          {bankActionLabel(IconAdjustmentsHorizontal, "Set Copilot Control")}
+        </ActionPopoverItem>
+        <ActionPopoverItem
+          onClick={() => {
+            setIsHeaderActionsOpen(false);
+            navigate(PRODUCT_SHELL_ROUTES.connections);
+          }}
+        >
+          {bankActionLabel(IconSettings, "Banking settings")}
+        </ActionPopoverItem>
+      </ActionPopover>
+    </div>
+  ) : null;
 
   return (
     <div className="bank-accounts-page bank-accounts-page--v1" aria-label={title}>
@@ -439,109 +521,30 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
         <BankReconnectWarning warning={reconnectWarning!} variant="banner" />
       ) : null}
 
-      <header className="bank-accounts-page__header">
-        <div className="bank-accounts-page__heading">
-          <div className="bank-accounts-page__header-copy">
-            <h1 className="bank-accounts-page__title">{title}</h1>
-            <p className="product-shell-page__subtitle">
-              {BANKING_PAGES.transactionsSubtitle}
-            </p>
+      <header className="bank-accounts-page__header bank-accounts-page__header--merged">
+        {currentAccount ? (
+          <BankAccountSummary
+            account={currentAccount}
+            variant="balances"
+            layout="merged-header"
+            pageTitle={title}
+            headerActions={headerActions}
+            copilotRemainingCount={pendingTransactionCount}
+            copilotProcessedCount={postedTransactionCount}
+            reconnectWarningAtPageTop={showReconnectBanner}
+            showReconnectWarning={showReconnectMessage}
+          />
+        ) : (
+          <div className="bank-accounts-page__heading">
+            <div className="bank-accounts-page__header-copy">
+              <h1 className="bank-accounts-page__title">{title}</h1>
+              <p className="product-shell-page__subtitle">
+                {BANKING_PAGES.transactionsSubtitle}
+              </p>
+            </div>
           </div>
-        </div>
-        {account ? (
-          <div
-            className={`bank-accounts-page__header-actions${
-              isHeaderActionsOpen ? " bank-accounts-page__header-actions--open" : ""
-            }`}
-          >
-            <ActionPopover
-              aria-label="Bank account actions"
-              rightAlignMenu
-              onOpen={() => setIsHeaderActionsOpen(true)}
-              onClose={() => setIsHeaderActionsOpen(false)}
-              renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
-                const {
-                  "aria-expanded": ariaExpanded,
-                  "aria-haspopup": ariaHasPopup,
-                  ...restAria
-                } = ariaAttributes;
-
-                return (
-                  <button
-                    type="button"
-                    className="bank-accounts-page__header-actions-button"
-                    tabIndex={tabIndex}
-                    data-element={dataElement}
-                    aria-haspopup={ariaHasPopup as "true"}
-                    aria-expanded={ariaExpanded === "true"}
-                    aria-label="Bank account actions"
-                    {...restAria}
-                  >
-                    <ShellIcon icon={IconDots} size={20} />
-                  </button>
-                );
-              }}
-            >
-              {/* PROTOTYPE: wire these menu items to their product flows. */}
-              <ActionPopoverItem onClick={() => undefined}>
-                {bankActionLabel(IconRefresh, "Refresh feed")}
-              </ActionPopoverItem>
-              {reconnectWarning ? (
-                <ActionPopoverItem onClick={handleToggleReconnectMessage}>
-                  {bankActionLabel(
-                    showReconnectMessage ? IconEyeOff : IconEye,
-                    showReconnectMessage
-                      ? "Hide reconnect message"
-                      : "Show reconnect message",
-                  )}
-                </ActionPopoverItem>
-              ) : null}
-              <ActionPopoverDivider />
-              <ActionPopoverItem onClick={() => undefined}>
-                {bankActionLabel(IconArrowDownLeft, "New money in")}
-              </ActionPopoverItem>
-              <ActionPopoverItem onClick={() => undefined}>
-                {bankActionLabel(IconArrowUpRight, "New money out")}
-              </ActionPopoverItem>
-              <ActionPopoverItem onClick={() => undefined}>
-                {bankActionLabel(IconArrowsExchange, "New transfer")}
-              </ActionPopoverItem>
-              <ActionPopoverDivider />
-              <ActionPopoverItem onClick={() => undefined}>
-                {bankActionLabel(IconFileImport, "Import bank statement")}
-              </ActionPopoverItem>
-              <ActionPopoverDivider />
-              <ActionPopoverItem
-                onClick={() => {
-                  setIsHeaderActionsOpen(false);
-                  navigate(`${PRODUCT_SHELL_ROUTES.copilotAutomations}#copilot-control`);
-                }}
-              >
-                {bankActionLabel(IconAdjustmentsHorizontal, "Set Copilot Control")}
-              </ActionPopoverItem>
-              <ActionPopoverItem
-                onClick={() => {
-                  setIsHeaderActionsOpen(false);
-                  navigate(PRODUCT_SHELL_ROUTES.connections);
-                }}
-              >
-                {bankActionLabel(IconSettings, "Banking settings")}
-              </ActionPopoverItem>
-            </ActionPopover>
-          </div>
-        ) : null}
+        )}
       </header>
-
-      {currentAccount ? (
-        <BankAccountSummary
-          account={currentAccount}
-          variant="balances"
-          copilotRemainingCount={pendingTransactionCount}
-          copilotProcessedCount={postedTransactionCount}
-          reconnectWarningAtPageTop={showReconnectBanner}
-          showReconnectWarning={showReconnectMessage}
-        />
-      ) : null}
 
       {currentAccount ? (
         <section

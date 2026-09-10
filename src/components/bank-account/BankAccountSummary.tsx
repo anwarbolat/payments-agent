@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { ResponsiveLine } from "@nivo/line";
 import baseTokens from "@sage/design-tokens/js/base/es6";
@@ -26,10 +26,18 @@ import ShellIcon from "../product-shell/ShellIcon";
 /** PROTOTYPE: hidden while we explore balance-first summary — restore when Copilot pod returns. */
 const SHOW_COPILOT_SUMMARY_POD = false;
 const BANK_ACCOUNT_SELECT_LOGO_SIZE = 32;
+const RECONCILIATION_BREAKDOWN_SHOW_LABEL = "Show summary";
+const RECONCILIATION_BREAKDOWN_HIDE_LABEL = "Hide summary";
 
 function conciseSyncLabel(lastSyncedAt: string) {
   const time = lastSyncedAt.split(",").at(-1)?.trim() ?? lastSyncedAt;
   return `Synced today, ${time.replace(/\s*(am|pm)$/i, "")}`;
+}
+
+function headerSyncLabel(lastSyncedAt: string) {
+  const [datePart, timePart] = lastSyncedAt.split(",").map((part) => part.trim());
+  const time = timePart?.replace(/\s*(am|pm)$/i, "") ?? "";
+  return time && datePart ? `Synced ${datePart}, ${time}` : `Synced ${lastSyncedAt}`;
 }
 
 function BankAccountSelectLogo({ domain }: { domain: string }) {
@@ -74,9 +82,13 @@ function BankAccountSelectLogoStack({ domains }: { domains: string[] }) {
 function BankAccountSwitcher({
   account,
   connectedAccounts,
+  variant = "panel",
+  pageTitle,
 }: {
   account: BankAccountDetail;
   connectedAccounts: BankAccountDetail[];
+  variant?: "panel" | "header";
+  pageTitle?: string;
 }) {
   const navigate = useNavigate();
   const menuId = useId();
@@ -110,33 +122,7 @@ function BankAccountSwitcher({
     );
   };
 
-  return (
-    <div ref={wrapRef} className="bank-account-summary__account-selector">
-      <button
-        ref={triggerRef}
-        type="button"
-        className={`bank-account-summary__account-trigger${isMenuOpen ? " bank-account-summary__account-trigger--open" : ""}`}
-        aria-haspopup="menu"
-        aria-expanded={isMenuOpen}
-        aria-controls={isMenuMounted ? menuId : undefined}
-        aria-label={`Choose bank account. Current: ${accountLabel}`}
-        onClick={toggleMenu}
-      >
-        <BankAccountSelectLogoStack domains={selectedAccountDomains} />
-        <span className="bank-account-summary__account-copy">
-          <span className="bank-account-summary__account-name-row">
-            <span className="bank-account-summary__account-name">{accountLabel}</span>
-            <span className="bank-account-summary__account-chevron" aria-hidden="true">
-              <ShellIcon icon={IconChevronDown} size={16} />
-            </span>
-          </span>
-          <span className="bank-account-summary__account-sync">
-            {conciseSyncLabel(account.lastSyncedAt)}
-          </span>
-        </span>
-      </button>
-
-      {isMenuMounted ? (
+  const accountMenu = isMenuMounted ? (
         <div id={menuId} className={menuClassName} role="menu" aria-label="Bank accounts">
           <button
             type="button"
@@ -180,7 +166,82 @@ function BankAccountSwitcher({
             );
           })}
         </div>
-      ) : null}
+  ) : null;
+
+  if (variant === "header") {
+    const switchLabel = isCombinedAccount
+      ? `${connectedAccounts.length} connected accounts`
+      : account.name;
+
+    return (
+      <div
+        ref={wrapRef}
+        className="bank-account-summary__account-selector bank-account-summary__account-selector--header"
+      >
+        <div className="bank-accounts-page__header-identity">
+          <div className="bank-accounts-page__header-title-row">
+            <BankAccountSelectLogoStack domains={selectedAccountDomains} />
+            {pageTitle ? (
+              <h1 className="bank-accounts-page__title">{pageTitle}</h1>
+            ) : null}
+          </div>
+          <button
+            ref={triggerRef}
+            type="button"
+            className={`bank-accounts-page__header-account-trigger${
+              isMenuOpen ? " bank-accounts-page__header-account-trigger--open" : ""
+            }`}
+            aria-haspopup="menu"
+            aria-expanded={isMenuOpen}
+            aria-controls={isMenuMounted ? menuId : undefined}
+            aria-label={`Choose bank account. Current: ${accountLabel}`}
+            onClick={toggleMenu}
+          >
+            <span className="bank-accounts-page__header-account-switch">
+              <span>{switchLabel}</span>
+              <span className="bank-accounts-page__header-account-chevron" aria-hidden="true">
+                <ShellIcon icon={IconChevronDown} size={16} />
+              </span>
+            </span>
+            <span className="bank-accounts-page__header-account-divider" aria-hidden="true">
+              ·
+            </span>
+            <span className="bank-accounts-page__header-account-sync">
+              {headerSyncLabel(account.lastSyncedAt)}
+            </span>
+          </button>
+        </div>
+        {accountMenu}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={wrapRef} className="bank-account-summary__account-selector">
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`bank-account-summary__account-trigger${isMenuOpen ? " bank-account-summary__account-trigger--open" : ""}`}
+        aria-haspopup="menu"
+        aria-expanded={isMenuOpen}
+        aria-controls={isMenuMounted ? menuId : undefined}
+        aria-label={`Choose bank account. Current: ${accountLabel}`}
+        onClick={toggleMenu}
+      >
+        <BankAccountSelectLogoStack domains={selectedAccountDomains} />
+        <span className="bank-account-summary__account-copy">
+          <span className="bank-account-summary__account-name-row">
+            <span className="bank-account-summary__account-name">{accountLabel}</span>
+            <span className="bank-account-summary__account-chevron" aria-hidden="true">
+              <ShellIcon icon={IconChevronDown} size={16} />
+            </span>
+          </span>
+          <span className="bank-account-summary__account-sync">
+            {conciseSyncLabel(account.lastSyncedAt)}
+          </span>
+        </span>
+      </button>
+      {accountMenu}
     </div>
   );
 }
@@ -208,6 +269,12 @@ type BankAccountSummaryProps = {
   showReconnectWarning?: boolean;
   /** Copilot banner sits in figures when reconnect uses the top strip. */
   copilotBannerInFigures?: boolean;
+  /** Merges account switcher, balances, and page actions into the page header. */
+  layout?: "default" | "merged-header";
+  /** Page title when `layout` is `merged-header`. */
+  pageTitle?: string;
+  /** More-actions menu rendered beside reconciliation in the merged header. */
+  headerActions?: ReactNode;
 };
 
 function compactCurrency(value: number) {
@@ -386,6 +453,9 @@ function BankAccountSummaryWithCopilot({
   reconnectWarningAtPageTop = false,
   showReconnectWarning = true,
   copilotBannerInFigures = false,
+  layout = "default",
+  pageTitle,
+  headerActions,
 }: {
   account: BankAccountDetail;
   copilotRemainingCount: number;
@@ -393,6 +463,9 @@ function BankAccountSummaryWithCopilot({
   reconnectWarningAtPageTop?: boolean;
   showReconnectWarning?: boolean;
   copilotBannerInFigures?: boolean;
+  layout?: "default" | "merged-header";
+  pageTitle?: string;
+  headerActions?: ReactNode;
 }) {
   const { accounts: connectedAccounts } = useConnectedBankAccounts();
   const [reconciliationExpanded, setReconciliationExpanded] = useState(false);
@@ -418,54 +491,152 @@ function BankAccountSummaryWithCopilot({
     })()
     : null;
 
+  const balanceMetrics = (
+    <dl className="bank-account-summary__metrics bank-account-summary__metrics--balances-stacked">
+      <div className="bank-account-summary__metric bank-account-summary__metric--primary">
+        <dt>{layout === "merged-header" ? "Bank balance" : "Current balance"}</dt>
+        <dd>
+          <Typography variant="h2" as="span" margin={0}>
+            {formatBankBalance(account.balance)}
+          </Typography>
+        </dd>
+      </div>
+      <div className="bank-account-summary__metric bank-account-summary__metric--secondary">
+        <dt>{layout === "merged-header" ? "Sage balance" : "Balance in Sage"}</dt>
+        <dd>
+          <Typography variant="h2" as="span" margin={0}>
+            {formatBankBalance(transactionBalance)}
+          </Typography>
+        </dd>
+      </div>
+      <div className={
+        layout === "merged-header"
+          ? "bank-account-summary__metric bank-account-summary__metric--difference bank-account-summary__metric--difference-only"
+          : "bank-account-summary__metric bank-account-summary__metric--difference"
+      }
+      >
+        <dt>Difference</dt>
+        <dd>
+          <Typography variant="h2" as="span" margin={0}>
+            {formatBankBalance(balanceDifference)}
+          </Typography>
+        </dd>
+        {layout === "default" ? (
+          <dd className="bank-account-summary__reconciliation-action">
+            <ButtonNext
+              type="button"
+              className="bank-account-summary__reconciliation-link"
+              size="medium"
+              variantType="subtle"
+              aria-expanded={reconciliationExpanded}
+              aria-controls="bank-account-reconciliation-summary"
+              onClick={() => setReconciliationExpanded((current) => !current)}
+            >
+              {reconciliationExpanded
+                ? RECONCILIATION_BREAKDOWN_HIDE_LABEL
+                : RECONCILIATION_BREAKDOWN_SHOW_LABEL}
+              <ShellIcon icon={IconChevronDown} size={16} />
+            </ButtonNext>
+          </dd>
+        ) : null}
+      </div>
+    </dl>
+  );
+
+  const reconciliationButton = (
+    <ButtonNext
+      type="button"
+      className="bank-account-summary__reconciliation-link"
+      size="medium"
+      variantType="subtle"
+      aria-expanded={reconciliationExpanded}
+      aria-controls="bank-account-reconciliation-summary"
+      onClick={() => setReconciliationExpanded((current) => !current)}
+    >
+      {reconciliationExpanded
+        ? RECONCILIATION_BREAKDOWN_HIDE_LABEL
+        : RECONCILIATION_BREAKDOWN_SHOW_LABEL}
+      <ShellIcon icon={IconChevronDown} size={16} />
+    </ButtonNext>
+  );
+
+  const reconciliationSummary = reconciliationExpanded ? (
+    <section
+      id="bank-account-reconciliation-summary"
+      className="bank-account-summary__reconciliation-summary"
+      aria-label={`Reconciliation summary for ${account.name}`}
+      aria-live="polite"
+    >
+      <div className="bank-account-summary__reconciliation-table-wrap">
+        <table className="bank-account-summary__reconciliation-table">
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="bank-account-summary__reconciliation-row--strong">
+              <th scope="row">Current bank balance</th>
+              <td>{formatBankBalance(account.balance)}</td>
+            </tr>
+            <tr>
+              <th scope="row">Money in awaiting reconciliation</th>
+              <td>{formatBankBalance(pendingMoneyIn)}</td>
+            </tr>
+            <tr>
+              <th scope="row">Money out awaiting reconciliation</th>
+              <td>{formatBankBalance(pendingMoneyOut)}</td>
+            </tr>
+            <tr className="bank-account-summary__reconciliation-row--strong">
+              <th scope="row">Balance in Sage</th>
+              <td>{formatBankBalance(transactionBalance)}</td>
+            </tr>
+            <tr>
+              <th scope="row">Difference</th>
+              <td className="bank-account-summary__reconciliation-difference">
+                {formatBankBalance(balanceDifference)}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ) : null;
+
+  if (layout === "merged-header") {
+    return (
+      <>
+        <div className="bank-accounts-page__header-main">
+          <BankAccountSwitcher
+            account={account}
+            connectedAccounts={connectedAccounts}
+            variant="header"
+            pageTitle={pageTitle}
+          />
+          <div className="bank-accounts-page__header-financials">
+            {balanceMetrics}
+            <div className="bank-accounts-page__header-financial-actions">
+              {reconciliationButton}
+              {headerActions}
+            </div>
+          </div>
+        </div>
+        {reconnectWarning && showReconnectWarning && !reconnectWarningAtPageTop ? (
+          <BankReconnectWarning warning={reconnectWarning} />
+        ) : null}
+        {reconciliationSummary}
+      </>
+    );
+  }
+
   return (
     <section
       className="bank-account-summary bank-account-summary--balances bank-account-summary--with-copilot"
       aria-label="Account summary"
     >
       <div className="bank-account-summary__figures">
-        <dl className="bank-account-summary__metrics bank-account-summary__metrics--balances-stacked">
-          <div className="bank-account-summary__metric bank-account-summary__metric--primary">
-            <dt>Current balance</dt>
-            <dd>
-              <Typography variant="h2" as="span" margin={0}>
-                {formatBankBalance(account.balance)}
-              </Typography>
-            </dd>
-          </div>
-          <div className="bank-account-summary__metric bank-account-summary__metric--secondary">
-            <dt>Balance in Sage</dt>
-            <dd>
-              <Typography variant="h2" as="span" margin={0}>
-                {formatBankBalance(transactionBalance)}
-              </Typography>
-            </dd>
-          </div>
-          <div className="bank-account-summary__metric bank-account-summary__metric--difference">
-            <dt>Difference</dt>
-            <dd>
-              <Typography variant="h2" as="span" margin={0}>
-                {formatBankBalance(balanceDifference)}
-              </Typography>
-            </dd>
-            <dd className="bank-account-summary__reconciliation-action">
-              <ButtonNext
-                type="button"
-                className="bank-account-summary__reconciliation-link"
-                size="medium"
-                variantType="subtle"
-                aria-expanded={reconciliationExpanded}
-                aria-controls="bank-account-reconciliation-summary"
-                onClick={() => setReconciliationExpanded((current) => !current)}
-              >
-                {reconciliationExpanded
-                  ? "Hide reconciliation summary"
-                  : "View reconciliation summary"}
-                <ShellIcon icon={IconChevronDown} size={16} />
-              </ButtonNext>
-            </dd>
-          </div>
-        </dl>
+        {balanceMetrics}
         {reconnectWarning && showReconnectWarning && !reconnectWarningAtPageTop ? (
           <BankReconnectWarning warning={reconnectWarning} />
         ) : null}
@@ -511,49 +682,7 @@ function BankAccountSummaryWithCopilot({
         ) : null}
       </div>
 
-      {reconciliationExpanded ? (
-        <section
-          id="bank-account-reconciliation-summary"
-          className="bank-account-summary__reconciliation-summary"
-          aria-label={`Reconciliation summary for ${account.name}`}
-          aria-live="polite"
-        >
-          <div className="bank-account-summary__reconciliation-table-wrap">
-            <table className="bank-account-summary__reconciliation-table">
-              <thead>
-                <tr>
-                  <th scope="col">Item</th>
-                  <th scope="col">Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="bank-account-summary__reconciliation-row--strong">
-                  <th scope="row">Current bank balance</th>
-                  <td>{formatBankBalance(account.balance)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">Money in awaiting reconciliation</th>
-                  <td>{formatBankBalance(pendingMoneyIn)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">Money out awaiting reconciliation</th>
-                  <td>{formatBankBalance(pendingMoneyOut)}</td>
-                </tr>
-                <tr className="bank-account-summary__reconciliation-row--group">
-                  <th scope="row">Balance in Sage</th>
-                  <td>{formatBankBalance(transactionBalance)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">Difference</th>
-                  <td className="bank-account-summary__reconciliation-difference">
-                    {formatBankBalance(balanceDifference)}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      ) : null}
+      {reconciliationSummary}
     </section>
   );
 }
@@ -566,6 +695,9 @@ function BankAccountSummaryBalances({
   reconnectWarningAtPageTop,
   showReconnectWarning,
   copilotBannerInFigures,
+  layout,
+  pageTitle,
+  headerActions,
 }: {
   account: BankAccountDetail;
   copilotRemainingCount?: number;
@@ -573,6 +705,9 @@ function BankAccountSummaryBalances({
   reconnectWarningAtPageTop?: boolean;
   showReconnectWarning?: boolean;
   copilotBannerInFigures?: boolean;
+  layout?: "default" | "merged-header";
+  pageTitle?: string;
+  headerActions?: ReactNode;
 }) {
   const { transactionBalance, sevenDayChange } = summaryFigures(account);
   const trendPositive = sevenDayChange >= 0;
@@ -587,6 +722,9 @@ function BankAccountSummaryBalances({
         reconnectWarningAtPageTop={reconnectWarningAtPageTop}
         showReconnectWarning={showReconnectWarning}
         copilotBannerInFigures={copilotBannerInFigures}
+        layout={layout}
+        pageTitle={pageTitle}
+        headerActions={headerActions}
       />
     );
   }
@@ -632,6 +770,9 @@ export default function BankAccountSummary({
   reconnectWarningAtPageTop,
   showReconnectWarning,
   copilotBannerInFigures,
+  layout,
+  pageTitle,
+  headerActions,
 }: BankAccountSummaryProps) {
   if (variant === "balances") {
     return (
@@ -642,6 +783,9 @@ export default function BankAccountSummary({
         reconnectWarningAtPageTop={reconnectWarningAtPageTop}
         showReconnectWarning={showReconnectWarning}
         copilotBannerInFigures={copilotBannerInFigures}
+        layout={layout}
+        pageTitle={pageTitle}
+        headerActions={headerActions}
       />
     );
   }

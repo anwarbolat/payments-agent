@@ -6,7 +6,7 @@ import { BANK_POSTED_SEED_BY_ACCOUNT } from "./bankAccountsPostedSeed";
 /** Shared page chrome for Banking area screens — matches Sales list-page eyebrows. */
 export const BANKING_PAGES = {
   sectionLabel: "Banking",
-  transactionsTitle: "Incoming transactions",
+  transactionsTitle: "Bank transactions",
   transactionsSubtitle:
     "Review, match and manage transactions from your connected bank accounts.",
   accountsTitle: "Accounts",

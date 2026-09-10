@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import Switch from "carbon-react/lib/components/switch";
 import Typography from "carbon-react/lib/components/typography";
 import CopilotAutomationLevelSlider from "../../components/bank-account/CopilotAutomationLevelSlider";
+import { BANKING_PAGES } from "../../data/bankAccountsData";
 import { useBankSettings } from "../../hooks/useBankSettings";
 import "./bank-settings.css";
 import "./settings-page.css";
@@ -51,7 +52,7 @@ export default function CopilotAutomationsSettingsPage() {
           aria-labelledby="bank-settings-copilot-heading"
         >
           <Typography id="bank-settings-copilot-heading" variant="h3" as="h2" mb={1}>
-            Incoming transactions
+            {BANKING_PAGES.transactionsTitle}
           </Typography>
           <Typography variant="p" as="p" m={0} className="bank-settings__section-intro">
             Choose what happens when new transactions arrive from your connected banks: code

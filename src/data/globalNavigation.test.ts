@@ -147,7 +147,7 @@ describe("global navigation vision data", () => {
     expect(getPageTitle("/connectors")).toBe("Connectors");
     expect(getPageTitle("/settings/invoicing")).toBe("Invoicing");
     expect(getPageTitle("/bank/accounts")).toBe("Accounts");
-    expect(getPageTitle("/bank/transactions")).toBe("Incoming transactions");
+    expect(getPageTitle("/bank/transactions")).toBe("Bank transactions");
     expect(getPageTitle("/pay-runs")).toBe("Pay runs");
     expect(getPageTitle("/agents")).toBe("Agents");
     expect(getPageTitle("/activity")).toBe("Activity");
