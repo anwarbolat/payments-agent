@@ -3351,6 +3351,8 @@ html:has(.bank-match-workspace) body {
 }
 
 .bank-transactions__table {
+  --bank-description-column-width: 11rem;
+
   width: 100%;
   box-sizing: border-box;
   overflow-x: auto;
@@ -3429,7 +3431,7 @@ html:has(.bank-match-workspace) body {
 }
 
 .bank-transactions__table--workflow.bank-transactions__table--posted {
-  --bank-workflow-merchant-min-width: 22%;
+  --bank-workflow-merchant-min-width: 15%;
   --bank-workflow-amount-width: 11%;
   --bank-workflow-date-width: 11%;
   --bank-workflow-mode-width: 21%;
@@ -3467,7 +3469,7 @@ html:has(.bank-match-workspace) body {
 
 .bank-transactions__table--workflow.bank-transactions__table--posted.bank-transactions__table--posted-selectable {
   --bank-workflow-selection-width: 5%;
-  --bank-workflow-merchant-min-width: 30%;
+  --bank-workflow-merchant-min-width: 16%;
 }
 
 .bank-transactions__table--workflow.bank-transactions__table--selectable {
@@ -3705,47 +3707,6 @@ html:has(.bank-match-workspace) body {
   max-width: none;
 }
 
-.bank-transactions__description-header {
-  position: relative;
-  display: flex;
-  width: 100%;
-  align-items: center;
-}
-
-.bank-transactions__description-resize-handle {
-  position: absolute;
-  top: 50%;
-  right: calc(var(--spacing250) * -1);
-  width: var(--spacing150);
-  height: var(--spacing500);
-  border-radius: var(--borderRadius025);
-  cursor: col-resize;
-  touch-action: none;
-  transform: translate(50%, -50%);
-}
-
-.bank-transactions__description-resize-handle::after {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--borderWidth100);
-  height: var(--spacing300);
-  background: var(--colorsUtilityMajor100);
-  content: "";
-  transform: translate(-50%, -50%);
-}
-
-.bank-transactions__description-resize-handle:hover::after,
-.bank-transactions__description-resize-handle:focus-visible::after {
-  width: var(--borderWidth300);
-  background: var(--colorsActionMajor500);
-}
-
-.bank-transactions__description-resize-handle:focus-visible {
-  outline: var(--borderWidth300) solid var(--colorsSemanticFocus500);
-  outline-offset: var(--spacing050);
-}
-
 .bank-transaction-row__description {
   display: block;
   width: 100%;
@@ -3945,7 +3906,7 @@ html:has(.bank-match-workspace) body {
 .bank-transactions__table--posted-selectable,
 .bank-transactions__table--posted.bank-transactions__table--selectable {
   --bank-workflow-selection-width: 4%;
-  --bank-workflow-merchant-min-width: 20%;
+  --bank-workflow-merchant-min-width: 16%;
   --bank-workflow-unlabelled-width: 0;
   --bank-workflow-action-width: 10%;
 }

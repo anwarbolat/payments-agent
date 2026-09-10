@@ -1,7 +1,4 @@
 import {
-  type CSSProperties,
-  type KeyboardEvent,
-  type PointerEvent,
   useEffect,
   useMemo,
   useRef,
@@ -53,9 +50,6 @@ import {
 } from "./bankTransactionColumns";
 
 const DEFAULT_PAGE_SIZE = 10;
-const DESCRIPTION_COLUMN_DEFAULT_WIDTH = 176;
-const DESCRIPTION_COLUMN_MIN_WIDTH = 160;
-const DESCRIPTION_COLUMN_MAX_WIDTH = 400;
 const PAGE_SIZE_OPTIONS = [5, 10, 25, 50, 100].map((size) => ({
   id: String(size),
   name: size,
@@ -298,10 +292,6 @@ export default function BankTransactionTable({
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [sortColumn, setSortColumn] = useState<SortColumn | null>(null);
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
-  const [descriptionColumnWidth, setDescriptionColumnWidth] = useState(
-    DESCRIPTION_COLUMN_DEFAULT_WIDTH,
-  );
-  const descriptionResizeRef = useRef<{ startX: number; startWidth: number } | null>(null);
   const pagerRef = useRef<HTMLDivElement>(null);
 
   const tabTransactions = useMemo(
@@ -398,46 +388,6 @@ export default function BankTransactionTable({
     setSortDirection("asc");
   };
 
-  const resizeDescriptionColumn = (nextWidth: number) => {
-    setDescriptionColumnWidth(Math.min(
-      DESCRIPTION_COLUMN_MAX_WIDTH,
-      Math.max(DESCRIPTION_COLUMN_MIN_WIDTH, nextWidth),
-    ));
-  };
-
-  const startDescriptionResize = (event: PointerEvent<HTMLSpanElement>) => {
-    descriptionResizeRef.current = {
-      startX: event.clientX,
-      startWidth: descriptionColumnWidth,
-    };
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-
-  const continueDescriptionResize = (event: PointerEvent<HTMLSpanElement>) => {
-    const resizeStart = descriptionResizeRef.current;
-    if (!resizeStart || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
-    resizeDescriptionColumn(resizeStart.startWidth + event.clientX - resizeStart.startX);
-  };
-
-  const stopDescriptionResize = (event: PointerEvent<HTMLSpanElement>) => {
-    descriptionResizeRef.current = null;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-  };
-
-  const resizeDescriptionWithKeyboard = (event: KeyboardEvent<HTMLSpanElement>) => {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-    event.preventDefault();
-    resizeDescriptionColumn(
-      descriptionColumnWidth + (event.key === "ArrowRight" ? 24 : -24),
-    );
-  };
-
-  const tableStyle = {
-    "--bank-description-column-width": `${descriptionColumnWidth}px`,
-  } as CSSProperties;
-
   const emptyTitle = hasActiveFilters
     ? "No matching transactions"
     : activeTab === "to-review"
@@ -465,7 +415,6 @@ export default function BankTransactionTable({
             : `bank-transactions__table bank-transactions__table--excluded${rowSelectionEnabled
               ? " bank-transactions__table--selectable"
               : ""}`}
-            style={tableStyle}
           >
             <FlatTable caption={activeTab + " transactions"} colorTheme="transparent-base" size="small">
               <FlatTableHead>
@@ -497,27 +446,7 @@ export default function BankTransactionTable({
                       ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
                       : undefined}
                   >
-                    <span className="bank-transactions__description-header">
-                      <span>Description</span>
-                      <span
-                        className="bank-transactions__description-resize-handle"
-                        role="separator"
-                        aria-label="Resize Description column"
-                        aria-orientation="vertical"
-                        aria-valuemin={DESCRIPTION_COLUMN_MIN_WIDTH}
-                        aria-valuemax={DESCRIPTION_COLUMN_MAX_WIDTH}
-                        aria-valuenow={descriptionColumnWidth}
-                        tabIndex={0}
-                        onDoubleClick={() => resizeDescriptionColumn(
-                          DESCRIPTION_COLUMN_DEFAULT_WIDTH,
-                        )}
-                        onPointerDown={startDescriptionResize}
-                        onPointerMove={continueDescriptionResize}
-                        onPointerUp={stopDescriptionResize}
-                        onPointerCancel={stopDescriptionResize}
-                        onKeyDown={resizeDescriptionWithKeyboard}
-                      />
-                    </span>
+                    Description
                   </FlatTableHeader>
                   <SortableHeader
                     label="Amount"

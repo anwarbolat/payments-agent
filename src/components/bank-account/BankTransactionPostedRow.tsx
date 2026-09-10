@@ -117,7 +117,12 @@ export default function BankTransactionPostedRow({
           : undefined}
       >
         <span className="bank-transaction-row__reconciliation">
-          <Pill pillRole="status" size="S" fill colorVariant="neutral">
+          <Pill
+            data-role="bank-transaction-copilot-pill"
+            pillRole="status"
+            size="S"
+            colorVariant="neutral"
+          >
             {reconciliation.outcome}
           </Pill>
           <span className="bank-transaction-row__reconciliation-actor">
