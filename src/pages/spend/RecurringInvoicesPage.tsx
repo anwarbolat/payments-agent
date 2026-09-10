@@ -29,7 +29,6 @@ export default function RecurringInvoicesPage() {
       </Link>
       <header className="invoices-page__header">
         <div className="invoices-page__heading">
-          <p className="product-shell-page__eyebrow">{RECURRING_INVOICES_PAGE.sectionLabel}</p>
           <h1 className="invoices-page__title">{RECURRING_INVOICES_PAGE.title}</h1>
         </div>
         <ButtonNext variantType="primary" size="medium">

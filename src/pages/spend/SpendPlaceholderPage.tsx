@@ -1,6 +1,7 @@
 import { IconArrowLeft } from "@tabler/icons-react";
 import { Link, useLocation } from "react-router-dom";
 import ShellIcon from "../../components/product-shell/ShellIcon";
+import { getAccountingNavPageSubtitle } from "../../data/accountingNavPagesData";
 import { getPageTitle } from "../../utils/pageTitle";
 
 type SpendPlaceholderPageProps = {
@@ -15,6 +16,7 @@ type SpendPlaceholderPageProps = {
 export default function SpendPlaceholderPage({ backLink, className }: SpendPlaceholderPageProps) {
   const { pathname } = useLocation();
   const title = getPageTitle(pathname);
+  const subtitle = getAccountingNavPageSubtitle(pathname);
 
   return (
     <div
@@ -27,6 +29,12 @@ export default function SpendPlaceholderPage({ backLink, className }: SpendPlace
           {backLink.label}
         </Link>
       ) : null}
+      <header className="product-shell-page__placeholder-header">
+        <h1 className="product-shell-page__placeholder-title">{title}</h1>
+        {subtitle ? (
+          <p className="product-shell-page__subtitle">{subtitle}</p>
+        ) : null}
+      </header>
     </div>
   );
 }

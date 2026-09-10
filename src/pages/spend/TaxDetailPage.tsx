@@ -281,6 +281,7 @@ export default function TaxDetailPage({ config }: TaxDetailPageProps) {
         <header className="vat-overview-v3__header">
           <div className="vat-overview-v3__heading">
             <h1 className="vat-overview-v3__title">{config.title}</h1>
+            <p className="product-shell-page__subtitle">{config.pageSubtitle}</p>
           </div>
         </header>
 

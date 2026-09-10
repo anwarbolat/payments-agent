@@ -1,5 +1,6 @@
 // MOCK DATA — replace with real API responses
 
+import { ACCOUNTING_NAV_PAGE_SUBTITLES } from "./accountingNavPagesData";
 import { formatDDMMMYYYY, mockDaysAgo } from "../utils/mockDates";
 
 /** Tabs on the Bills overview — mirrors a typical AP bills funnel. */
@@ -42,8 +43,10 @@ export const BILLS_LIST_PAGE_SIZE_OPTIONS = [10, 25, 50, 100].map((size) => ({
 }));
 
 export const BILLS_PAGE = {
+  sectionLabel: "Expenses",
   title: "Bills",
-  createLabel: "Create your first bill",
+  subtitle: ACCOUNTING_NAV_PAGE_SUBTITLES["/bills"],
+  createLabel: "Create bill",
   recurringLabel: "Recurring bills",
   upload: {
     title: "Upload invoices from your computer",

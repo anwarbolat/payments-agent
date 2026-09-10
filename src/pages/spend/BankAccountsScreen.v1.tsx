@@ -442,10 +442,9 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
       <header className="bank-accounts-page__header">
         <div className="bank-accounts-page__heading">
           <div className="bank-accounts-page__header-copy">
-            <p className="product-shell-page__eyebrow">{BANKING_PAGES.sectionLabel}</p>
             <h1 className="bank-accounts-page__title">{title}</h1>
-            <p className="bank-accounts-page__subtitle">
-              Review, match and manage transactions from your connected bank accounts.
+            <p className="product-shell-page__subtitle">
+              {BANKING_PAGES.transactionsSubtitle}
             </p>
           </div>
         </div>

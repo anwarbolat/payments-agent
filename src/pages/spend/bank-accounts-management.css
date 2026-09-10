@@ -23,7 +23,7 @@
 
 .bank-management-page__header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--spacing300);
   margin-bottom: var(--spacing300);
@@ -46,6 +46,8 @@
 
 .bank-management-page__header-actions {
   display: inline-flex;
+  flex: 0 0 auto;
+  align-self: center;
   align-items: center;
   gap: var(--spacing200);
 }

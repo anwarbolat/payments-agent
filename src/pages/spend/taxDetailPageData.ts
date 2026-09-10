@@ -1,5 +1,7 @@
 // MOCK DATA — replace with HMRC obligations and accounting API responses.
 
+import { ACCOUNTING_NAV_PAGE_SUBTITLES } from "../../data/accountingNavPagesData";
+
 export type TaxDetailSummary = {
   title: string;
   value: string;
@@ -45,6 +47,7 @@ export type TaxDetailObligation = {
 export type TaxDetailPageConfig = {
   kind: "income-tax" | "cis";
   title: string;
+  pageSubtitle: string;
   tabAriaLabel: string;
   attention: {
     title: string;
@@ -70,6 +73,7 @@ export type TaxDetailPageConfig = {
 export const INCOME_TAX_PAGE: TaxDetailPageConfig = {
   kind: "income-tax",
   title: "Income Tax",
+  pageSubtitle: ACCOUNTING_NAV_PAGE_SUBTITLES["/tax/income-tax"],
   tabAriaLabel: "Income Tax sections",
   attention: {
     title: "3 items to review before your quarterly update",
@@ -261,6 +265,7 @@ export const INCOME_TAX_PAGE: TaxDetailPageConfig = {
 export const CIS_PAGE: TaxDetailPageConfig = {
   kind: "cis",
   title: "Construction Industry Scheme",
+  pageSubtitle: ACCOUNTING_NAV_PAGE_SUBTITLES["/tax/cis"],
   tabAriaLabel: "Construction Industry Scheme sections",
   attention: {
     title: "2 CIS items to review before submitting",

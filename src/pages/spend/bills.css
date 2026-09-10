@@ -19,13 +19,17 @@
 
 .bills-page__header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--spacing300);
-  margin-bottom: var(--spacing200);
+  margin-bottom: var(--spacing600);
 }
 
 .bills-page__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing025);
   min-width: 0;
 }
 
@@ -45,6 +49,7 @@
   justify-content: flex-end;
   gap: var(--spacing150);
   flex-shrink: 0;
+  align-self: center;
 }
 
 .bills-page__menu-host {

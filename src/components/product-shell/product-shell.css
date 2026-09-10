@@ -1753,17 +1753,27 @@
   margin-block-start: 0;
 }
 
-/* Nav-area eyebrow — matches Ask Copilot .agent-hub-page__business-name */
-.product-shell-page__eyebrow {
-  margin: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--fontSizes050);
-  line-height: var(--lineHeights200);
-  font-weight: var(--fontWeights500, 500);
+.product-shell-page__subtitle {
+  margin: var(--spacing050) 0 0;
+  max-width: 36rem;
   color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-m);
+}
+
+.product-shell-page__placeholder-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing025);
+  max-width: 56rem;
+  margin-inline: auto;
+}
+
+.product-shell-page__placeholder-title {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-heading-l);
+  letter-spacing: normal;
 }
 
 .product-shell__panel:has(.product-shell-page--tax-area) {

@@ -17,7 +17,7 @@
 
 .invoices-page__header {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--spacing300);
   flex-shrink: 0;
@@ -38,6 +38,7 @@
   flex-wrap: wrap;
   gap: var(--spacing200);
   flex-shrink: 0;
+  align-self: center;
 }
 
 .invoices-page__menu-host {

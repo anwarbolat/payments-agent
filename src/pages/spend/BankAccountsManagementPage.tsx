@@ -121,8 +121,8 @@ export default function BankAccountsManagementPage() {
     <div className="product-shell-page bank-management-page">
       <header className="bank-management-page__header">
         <div className="bank-management-page__heading">
-          <p className="product-shell-page__eyebrow">{BANKING_PAGES.sectionLabel}</p>
           <h1 className="bank-management-page__title">{BANKING_PAGES.accountsTitle}</h1>
+          <p className="product-shell-page__subtitle">{BANKING_PAGES.accountsSubtitle}</p>
         </div>
         <div className="bank-management-page__header-actions">
           <button

@@ -7,7 +7,7 @@
 
 .entity-list-page__header {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--spacing300);
   margin-bottom: var(--spacing600);
@@ -27,6 +27,7 @@
   flex-wrap: wrap;
   gap: var(--spacing200);
   flex-shrink: 0;
+  align-self: center;
 }
 
 .entity-list-page__menu-host {

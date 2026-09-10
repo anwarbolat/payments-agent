@@ -1,5 +1,6 @@
 // MOCK DATA — replace with real API responses
 
+import { ACCOUNTING_NAV_PAGE_SUBTITLES } from "./accountingNavPagesData";
 import { formatDDMMMYYYY, mockDaysAgo } from "../utils/mockDates";
 
 /** Sales invoice list tabs — mirrors a typical AR funnel. */
@@ -66,6 +67,7 @@ export const INVOICE_PAGE_SIZE_OPTIONS = [10, 25, 50, 100].map((size) => ({
 export const INVOICES_PAGE = {
   sectionLabel: "Sales",
   title: "Invoices",
+  subtitle: ACCOUNTING_NAV_PAGE_SUBTITLES["/invoices"],
   createLabel: "New invoice",
   recurringLabel: "Recurring invoices",
   pageSize: 10,

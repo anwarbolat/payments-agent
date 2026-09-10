@@ -4863,23 +4863,6 @@ html:has(.bank-match-workspace) body {
   background: var(--colorsUtilityYang100);
 }
 
-.bank-match-workspace .ask-sage__task-header::before {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: var(--borderWidth300);
-  border-radius: var(--borderRadius100) var(--borderRadius100) 0 0;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, #13a038 36%, var(--colorsUtilityYang100)) 0%,
-    color-mix(in srgb, #00b4aa 30%, var(--colorsUtilityYang100)) 50%,
-    color-mix(in srgb, #6c41f2 32%, var(--colorsUtilityYang100)) 100%
-  );
-  content: "";
-  pointer-events: none;
-}
-
 .bank-match-workspace .ask-sage__workspace,
 .bank-match-workspace .ask-sage__chat-panel {
   border: 0;

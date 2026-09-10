@@ -203,8 +203,8 @@ export default function InvoicesPage() {
 
       <header className="invoices-page__header">
         <div className="invoices-page__heading">
-          <p className="product-shell-page__eyebrow">{INVOICES_PAGE.sectionLabel}</p>
           <h1 className="invoices-page__title">{INVOICES_PAGE.title}</h1>
+          <p className="product-shell-page__subtitle">{INVOICES_PAGE.subtitle}</p>
         </div>
         <div className="invoices-page__actions">
           <span className="invoices-page__menu-host">

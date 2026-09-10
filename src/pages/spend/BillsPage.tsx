@@ -3,9 +3,7 @@ import {
   ActionPopover,
   ActionPopoverItem,
 } from "carbon-react/lib/components/action-popover";
-import Button from "carbon-react/lib/components/button";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
-import MultiActionButton from "carbon-react/lib/components/multi-action-button";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   IconDeviceMobile,
@@ -157,6 +155,7 @@ export default function BillsPage() {
       <header className="bills-page__header">
         <div className="bills-page__heading">
           <h1 className="bills-page__title">{BILLS_PAGE.title}</h1>
+          <p className="product-shell-page__subtitle">{BILLS_PAGE.subtitle}</p>
         </div>
 
         <div className="bills-page__actions">
@@ -173,11 +172,13 @@ export default function BillsPage() {
             {BILLS_PAGE.recurringLabel}
           </ButtonNext>
 
-          <MultiActionButton text={BILLS_PAGE.createLabel} buttonType="primary" size="medium">
-            <Button onClick={openFilePicker}>Upload invoice</Button>
-            <Button onClick={() => onAltAction("new-manual")}>Create without invoice</Button>
-            <Button onClick={openFilePicker}>Import from spreadsheet</Button>
-          </MultiActionButton>
+          <ButtonNext
+            variantType="primary"
+            size="medium"
+            onClick={openFilePicker}
+          >
+            {BILLS_PAGE.createLabel}
+          </ButtonNext>
         </div>
       </header>
 

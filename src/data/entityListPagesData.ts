@@ -1,5 +1,6 @@
 // MOCK DATA — replace with real API responses
 
+import { ACCOUNTING_NAV_PAGE_SUBTITLES } from "./accountingNavPagesData";
 import { formatDDMMMYYYY, mockDaysAgo } from "../utils/mockDates";
 
 export type EntityListTab = {
@@ -24,6 +25,7 @@ export type EntityListPageConfig = {
   ariaLabel: string;
   sectionLabel: string;
   title: string;
+  subtitle?: string;
   defaultTabId: string;
   tabs: EntityListTab[];
   columns: EntityListColumn[];
@@ -69,6 +71,7 @@ export const CUSTOMERS_PAGE_CONFIG: EntityListPageConfig = {
   ariaLabel: "Customers",
   sectionLabel: "Sales",
   title: "Customers",
+  subtitle: ACCOUNTING_NAV_PAGE_SUBTITLES["/customers"],
   defaultTabId: "all",
   tabs: [
     { id: "all", label: "All", panelId: "customers-panel-all" },
@@ -117,6 +120,7 @@ export const EXPENSES_PAGE_CONFIG: EntityListPageConfig = {
   ariaLabel: "Expenses",
   sectionLabel: "Expenses",
   title: "Expenses",
+  subtitle: ACCOUNTING_NAV_PAGE_SUBTITLES["/expenses"],
   defaultTabId: "review",
   tabs: [
     { id: "all", label: "All", panelId: "expenses-panel-all" },
@@ -165,6 +169,7 @@ export const SUPPLIERS_PAGE_CONFIG: EntityListPageConfig = {
   ariaLabel: "Suppliers",
   sectionLabel: "Expenses",
   title: "Suppliers",
+  subtitle: ACCOUNTING_NAV_PAGE_SUBTITLES["/suppliers"],
   defaultTabId: "all",
   tabs: [
     { id: "all", label: "All", panelId: "suppliers-panel-all" },

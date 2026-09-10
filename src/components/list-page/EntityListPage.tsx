@@ -67,8 +67,10 @@ export default function EntityListPage({ config }: EntityListPageProps) {
     >
       <header className="entity-list-page__header">
         <div className="entity-list-page__heading">
-          <p className="product-shell-page__eyebrow">{config.sectionLabel}</p>
           <h1 className="entity-list-page__title">{config.title}</h1>
+          {config.subtitle ? (
+            <p className="product-shell-page__subtitle">{config.subtitle}</p>
+          ) : null}
         </div>
 
         <div className="entity-list-page__actions">

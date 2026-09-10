@@ -76,6 +76,10 @@
 }
 
 .vat-overview-v3__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing025);
   min-width: 0;
 }
 

@@ -15,6 +15,7 @@ import VatSummaryCards from "./VatSummaryCards";
 import VatAttentionCard from "./VatAttentionCard";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { buildSeededChatForWorkflow } from "../../components/copilot-sidebar/workflows";
+import { ACCOUNTING_NAV_PAGE_SUBTITLES } from "../../data/accountingNavPagesData";
 import { VAT_SCHEME_RECOMMENDATION } from "../../data/vatSchemeData";
 import {
   getPriyaFeedMember,
@@ -261,6 +262,9 @@ export default function VatOverviewPageV3() {
         <header className="vat-overview-v3__header">
           <div className="vat-overview-v3__heading">
             <h1 className="vat-overview-v3__title">VAT Returns</h1>
+            <p className="product-shell-page__subtitle">
+              {ACCOUNTING_NAV_PAGE_SUBTITLES["/vat"]}
+            </p>
           </div>
         </header>
 

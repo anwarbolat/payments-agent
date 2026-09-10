@@ -7,7 +7,11 @@ import { BANK_POSTED_SEED_BY_ACCOUNT } from "./bankAccountsPostedSeed";
 export const BANKING_PAGES = {
   sectionLabel: "Banking",
   transactionsTitle: "Incoming transactions",
+  transactionsSubtitle:
+    "Review, match and manage transactions from your connected bank accounts.",
   accountsTitle: "Accounts",
+  accountsSubtitle:
+    "Connect, manage and reconnect the bank accounts linked to Sage.",
 } as const;
 
 /** Tabs on Bank Accounts — transaction review workflow. */
