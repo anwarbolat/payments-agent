@@ -53,8 +53,6 @@ import {
 } from "./bankTransactionColumns";
 
 const DEFAULT_PAGE_SIZE = 10;
-const POSTED_PAGE_SIZE = 5;
-const READY_TO_POST_PAGE_SIZE = 5;
 const DESCRIPTION_COLUMN_DEFAULT_WIDTH = 176;
 const DESCRIPTION_COLUMN_MIN_WIDTH = 160;
 const DESCRIPTION_COLUMN_MAX_WIDTH = 400;
@@ -295,13 +293,8 @@ export default function BankTransactionTable({
   selectionAlwaysVisible = false,
   onSelectionContextChange,
 }: BankTransactionTableProps) {
-  const defaultPageSize = activeTab === "posted"
-    ? POSTED_PAGE_SIZE
-    : activeTab === "pending"
-      ? READY_TO_POST_PAGE_SIZE
-      : DEFAULT_PAGE_SIZE;
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(defaultPageSize);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [sortColumn, setSortColumn] = useState<SortColumn | null>(null);
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
@@ -550,6 +543,7 @@ export default function BankTransactionTable({
                       <FlatTableHeader
                         align="left"
                         data-role={activeTab === "to-review"
+                          || activeTab === "posted"
                           || hiddenColumns.has("pendingStatus")
                           ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
                           : undefined}
@@ -825,7 +819,7 @@ export default function BankTransactionTable({
             </FlatTable>
           </div>
 
-          {transactions.length > defaultPageSize ? (
+          {transactions.length > DEFAULT_PAGE_SIZE ? (
             <div ref={pagerRef} className="bank-transactions__pager">
               <Pager
                 currentPage={currentPage}

@@ -555,12 +555,7 @@ export default function BankAccountsScreen({ title, account }: BankAccountsScree
               Copilot is learning from your banking history
             </h2>
             <p className="bank-accounts-page__copilot-learning-summary">
-              <span>Last 30 days: 93% accuracy, up from 85%</span>
-              <span
-                className="bank-accounts-page__copilot-learning-separator"
-                aria-hidden="true"
-              />
-              <span>79 of 85 suggestions posted unchanged</span>
+              Last 30 days: 79 of 85 suggestions posted unchanged • 93% accuracy, up from 85%
             </p>
           </div>
 

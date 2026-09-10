@@ -3269,10 +3269,10 @@ html:has(.bank-match-workspace) body {
 }
 
 .bank-transactions__table--workflow.bank-transactions__table--posted {
-  --bank-workflow-merchant-min-width: 35%;
-  --bank-workflow-amount-width: 12%;
-  --bank-workflow-date-width: 12%;
-  --bank-workflow-mode-width: 26%;
+  --bank-workflow-merchant-min-width: 22%;
+  --bank-workflow-amount-width: 11%;
+  --bank-workflow-date-width: 11%;
+  --bank-workflow-mode-width: 21%;
   --bank-workflow-details-width: 0;
   --bank-workflow-unlabelled-width: 0;
   --bank-workflow-contact-width: 0;
@@ -3280,7 +3280,7 @@ html:has(.bank-match-workspace) body {
   --bank-workflow-vat-width: 0;
   --bank-workflow-posted-by-width: 0;
   --bank-workflow-reviewed-by-width: 0;
-  --bank-workflow-action-width: 15%;
+  --bank-workflow-action-width: 10%;
 }
 
 .bank-transactions__table--excluded {
@@ -3331,10 +3331,15 @@ html:has(.bank-match-workspace) body {
   display: none;
 }
 
-.bank-transactions__table--workflow table {
+.bank-transactions__table--workflow:not(.bank-transactions__table--posted) table {
   width: max-content;
   min-width: 100%;
   table-layout: auto;
+}
+
+.bank-transactions__table--workflow.bank-transactions__table--posted table {
+  width: 100%;
+  table-layout: fixed;
 }
 
 .bank-accounts-page .bank-transactions__table thead th {
@@ -3498,10 +3503,10 @@ html:has(.bank-match-workspace) body {
 /* The combined banking feed is content-led: preserve the complete values and
    let the table scroll instead of compressing or wrapping bank-provided text. */
 .bank-accounts-page
-  .bank-transactions__table:not(.bank-split-workspace__table)
+  .bank-transactions__table:not(.bank-split-workspace__table):not(.bank-transactions__table--posted)
   th,
 .bank-accounts-page
-  .bank-transactions__table:not(.bank-split-workspace__table)
+  .bank-transactions__table:not(.bank-split-workspace__table):not(.bank-transactions__table--posted)
   td {
   width: auto;
   min-width: 0;
@@ -3525,6 +3530,19 @@ html:has(.bank-match-workspace) body {
   max-width: var(--bank-description-column-width);
   overflow: hidden;
   box-sizing: border-box;
+}
+
+/* Posted rows use fixed table layout; let Description absorb remaining width. */
+.bank-accounts-page
+  .bank-transactions__table--posted:not(.bank-split-workspace__table)
+  :is(th, td):nth-child(3),
+.bank-accounts-page
+  .bank-transactions__table--posted:not(.bank-split-workspace__table)
+  :is(th, td):nth-child(3)
+  > [data-role="flat-table-cell-content"] {
+  width: auto;
+  min-width: var(--bank-description-column-width);
+  max-width: none;
 }
 
 .bank-transactions__description-header {
@@ -3767,9 +3785,9 @@ html:has(.bank-match-workspace) body {
 .bank-transactions__table--posted-selectable,
 .bank-transactions__table--posted.bank-transactions__table--selectable {
   --bank-workflow-selection-width: 4%;
-  --bank-workflow-merchant-min-width: 23%;
-  --bank-workflow-unlabelled-width: 6%;
-  --bank-workflow-action-width: 11%;
+  --bank-workflow-merchant-min-width: 20%;
+  --bank-workflow-unlabelled-width: 0;
+  --bank-workflow-action-width: 10%;
 }
 
 .bank-transaction-row__readonly-value {
