@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { BankAccountTransaction } from "./bankAccountsData";
 import { SUGGEST_CATEGORY_OPTION_LABEL } from "./bankAccountsData";
 import {
-  CREATE_TRANSACTION_FOR_DIFFERENCE_LABEL,
   FIND_MATCHES_DEFAULT_COUNT,
   FIND_MATCHES_LABEL,
   SPLIT_TRANSACTION_LABEL,
