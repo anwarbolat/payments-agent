@@ -79,6 +79,7 @@ import AccountantStepTable, {
 } from "../../components/bank-account/AccountantStepTable";
 import AccountantStepTableToolbar from "../../components/bank-account/AccountantStepTableToolbar";
 import AccountantStepToolbar from "../../components/bank-account/AccountantStepToolbar";
+import ReviewWithCopilotButton from "../../components/bank-account/ReviewWithCopilotButton";
 import BankAccountSummary from "../../components/bank-account/BankAccountSummary";
 import BankReconnectWarning from "../../components/bank-account/BankReconnectWarning";
 import GenericBankMark from "../../components/bank-account/GenericBankMark";
@@ -1951,15 +1952,21 @@ export default function BankAccountsScreen({
               <div className="bank-accounts-page__tabs-bar">
                 {stepTabsToggle}
 
-                <AccountantStepTableToolbar
-                  searchQuery={stepSearchQuery}
-                  onSearchChange={setStepSearchQuery}
-                  onOpenFilters={() => setStepFiltersOpen(true)}
-                  activeFilterCount={stepActiveFilterCount}
-                  columnOptions={stepColumnOptions}
-                  hiddenColumns={stepHiddenColumns}
-                  onHiddenColumnsChange={setStepHiddenColumns}
-                />
+                <div className="bank-accounts-page__tabs-bar-actions">
+                  <AccountantStepTableToolbar
+                    searchQuery={stepSearchQuery}
+                    onSearchChange={setStepSearchQuery}
+                    onOpenFilters={() => setStepFiltersOpen(true)}
+                    activeFilterCount={stepActiveFilterCount}
+                    columnOptions={stepColumnOptions}
+                    hiddenColumns={stepHiddenColumns}
+                    onHiddenColumnsChange={setStepHiddenColumns}
+                  />
+                  <ReviewWithCopilotButton
+                    remainingCount={pendingTransactionCount}
+                    processedCount={postedTransactionCount}
+                  />
+                </div>
               </div>
             ) : null
           ) : null}
@@ -2105,18 +2112,26 @@ export default function BankAccountsScreen({
             <>
               {stepTabsToggle}
 
-              {currentAccount ? (
-                <BankTransactionToolbar
-                  activeTab={activeTab}
-                  searchQuery={searchQuery}
-                  onSearchChange={setSearchQuery}
-                  filters={filters}
-                  onFiltersChange={setFilters}
-                  hiddenColumns={hiddenColumns}
-                  onHiddenColumnsChange={setHiddenColumns}
-                  bankAccountOptions={bankAccountFilterOptions}
-                />
-              ) : null}
+              <div className="bank-accounts-page__tabs-bar-actions">
+                {currentAccount ? (
+                  <BankTransactionToolbar
+                    activeTab={activeTab}
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    filters={filters}
+                    onFiltersChange={setFilters}
+                    hiddenColumns={hiddenColumns}
+                    onHiddenColumnsChange={setHiddenColumns}
+                    bankAccountOptions={bankAccountFilterOptions}
+                  />
+                ) : null}
+                {view === "client" ? (
+                  <ReviewWithCopilotButton
+                    remainingCount={pendingTransactionCount}
+                    processedCount={postedTransactionCount}
+                  />
+                ) : null}
+              </div>
             </>
           )}
         </div>

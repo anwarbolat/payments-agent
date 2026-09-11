@@ -43,6 +43,10 @@ export function getPageTitle(pathname: string): string {
     return "Bank accounts";
   }
 
+  if (pathname === "/bank/accounts") {
+    return "Accounts";
+  }
+
   const bankingMatch = pathname.match(/^\/bank\/([^/]+)$/);
   if (bankingMatch) {
     const account = getBankAccountById(bankingMatch[1]);

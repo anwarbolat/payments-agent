@@ -210,6 +210,12 @@ export const GLOBAL_NAVIGATION_GROUPS: GlobalNavigationGroup[] = [
     label: "Banking",
     items: [
       {
+        id: "accounts",
+        label: "Accounts",
+        path: "/bank/accounts",
+        icon: IconBuildingBank,
+      },
+      {
         id: "transactions",
         label: "Transactions",
         path: "/bank/transactions",
@@ -381,6 +387,12 @@ const ACCOUNTING_GROUPS_V2: GlobalNavigationGroup[] = [
     id: "banking",
     label: "Banking",
     items: [
+      {
+        id: "accounts",
+        label: "Accounts",
+        path: "/bank/accounts",
+        icon: IconBuildingBank,
+      },
       {
         id: "transactions",
         label: "Transactions",

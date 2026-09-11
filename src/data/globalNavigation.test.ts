@@ -49,6 +49,7 @@ describe("global navigation vision data", () => {
       "Taxes",
     ]);
     expect(labelledGroups.find((group) => group.id === "banking")?.items.map((item) => item.label)).toEqual([
+      "Accounts",
       "Transactions",
     ]);
     expect(
@@ -129,6 +130,7 @@ describe("global navigation vision data", () => {
     expect(getPageTitle("/connectors")).toBe("Connectors");
     expect(getPageTitle("/settings/invoicing")).toBe("Invoicing");
     expect(getPageTitle("/bank-accounts")).toBe("Bank accounts");
+    expect(getPageTitle("/bank/accounts")).toBe("Accounts");
     expect(getPageTitle("/bank/transactions")).toBe("Transactions");
     expect(getPageTitle("/pay-runs")).toBe("Pay runs");
     expect(getPageTitle("/agents")).toBe("Agents");

@@ -248,12 +248,32 @@ button.bank-accounts-page__institution-logo {
   box-sizing: border-box;
 }
 
-.bank-transactions-toolbar {
+.bank-accounts-page__tabs-bar-actions {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing200);
   margin-left: auto;
   min-width: 0;
+}
+
+.bank-transactions-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing200);
+  min-width: 0;
+}
+
+.bank-accounts-page__tabs-bar-actions .bank-transactions-toolbar {
+  margin-left: 0;
+}
+
+.bank-review-with-copilot-button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.bank-review-with-copilot-button svg {
+  color: currentColor;
 }
 
 .bank-transactions-toolbar__filter {
@@ -5359,6 +5379,7 @@ html:has(.bank-match-workspace) body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .bank-accounts-page__tabs-bar-actions,
   .bank-transactions-toolbar {
     width: 100%;
     margin-left: 0;

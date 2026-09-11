@@ -4,7 +4,7 @@ import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { IconArrowRight, IconCheck, IconX } from "@tabler/icons-react";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
-import { formatClockTime } from "../../utils/mockDates";
+import { createBankCopilotReviewWalkthroughTask } from "../../utils/bankCopilotReviewWalkthrough";
 import { getLogoKitUrl } from "../../utils/logoKit";
 import { CopilotGradientSparkles } from "./BankCategoryConfidenceIcon";
 import ShellIcon from "../product-shell/ShellIcon";
@@ -63,23 +63,13 @@ export default function BankCopilotSummaryBanner({
   const location = useLocation();
   const { startAgentHubTask } = useAskSageCopilot();
 
-  const processedLabel = processedCount.toLocaleString("en-GB");
   const remainingLabel = remainingCount.toLocaleString("en-GB");
   const hideVisual = compact || linkOnly || hideIllustration;
   const hideCopy = linkOnly;
 
   const walkThroughWithCopilot = () => {
-    const now = new Date();
     startAgentHubTask(
-      {
-        id: "bank-copilot-walkthrough",
-        title: `${processedLabel} bank transactions coded automatically`,
-        timestamp: formatClockTime(now.getHours(), now.getMinutes()),
-        lastMessage: `${remainingLabel} left for you to review.`,
-        status: "attention",
-        workflowPrompt: "Show me the bank transactions you processed automatically this month",
-        seededWorkflowId: "bank-transactions-review",
-      },
+      createBankCopilotReviewWalkthroughTask(remainingCount, processedCount),
       { returnPath: `${location.pathname}${location.search}` },
     );
     navigate(PRODUCT_SHELL_ROUTES.businessFeed);
