@@ -69,6 +69,7 @@ import {
 } from "../../data/journalLedgerData";
 import MerchantIdentity from "./MerchantIdentity";
 import SageAiSparkle from "../SageAiSparkle";
+import { bankTransactionRowActionIcon } from "./bankTransactionRowActionIcon";
 import BankTransactionMatchWorkspace from "./BankTransactionMatchWorkspace";
 import BankTransactionDocumentPreview from "./BankTransactionDocumentPreview";
 import BankTransactionMatchResult from "./BankTransactionMatchResult";
@@ -799,7 +800,7 @@ export default function BankTransactionEditorRow({
                 key={action.id}
                 onClick={() => action.onClick(transaction.id)}
               >
-                {menuItemLabel(IconPencil, action.label)}
+                {menuItemLabel(bankTransactionRowActionIcon(action.id), action.label)}
               </ActionPopoverItem>
             ))}
             {/* PROTOTYPE: wire View details to the transaction detail flow. */}

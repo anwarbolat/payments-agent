@@ -963,24 +963,10 @@ export default function BankAccountsScreen({
     selectedClientId,
     bulkBarContext,
   );
-  const showMatchInvoiceBulkFields =
-    clientTableFormat === "match-invoices"
-    && !hideBulkContactAndVat;
 
   const fieldActions = [
     // PROTOTYPE: flagging has no home on a transaction yet.
     { id: "flag", label: "Flag", onClick: () => undefined },
-    ...(showMatchInvoiceBulkFields
-      ? [{ id: "contact", label: "Add/edit contact", onClick: () => openBulkEdit("contact") }]
-      : []),
-    {
-      id: "category",
-      label: usesLedgerAccounts ? "Add/edit ledger account" : "Add/edit category",
-      onClick: () => openBulkEdit("category"),
-    },
-    ...(showMatchInvoiceBulkFields
-      ? [{ id: "vatRate", label: "Add/edit VAT rate", onClick: () => openBulkEdit("vatRate") }]
-      : []),
   ];
 
   const finishStepBulkAction = useCallback((message: string) => {
@@ -1965,6 +1951,7 @@ export default function BankAccountsScreen({
                   <ReviewWithCopilotButton
                     remainingCount={pendingTransactionCount}
                     processedCount={postedTransactionCount}
+                    prototypeOnly
                   />
                 </div>
               </div>

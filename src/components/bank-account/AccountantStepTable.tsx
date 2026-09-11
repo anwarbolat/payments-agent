@@ -1,6 +1,13 @@
+import { useLocation, useNavigate } from "react-router-dom";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { Checkbox } from "carbon-react/lib/components/checkbox";
-import { IconChevronDown } from "@tabler/icons-react";
+import {
+  IconChevronDown,
+  IconFileDescription,
+  IconPaperclip,
+  IconSparkles,
+  type Icon as TablerIcon,
+} from "@tabler/icons-react";
 import { Option, Select } from "carbon-react/lib/components/select";
 import {
   FlatTable,
@@ -12,6 +19,7 @@ import {
 } from "carbon-react/lib/components/flat-table";
 import {
   ActionPopover,
+  ActionPopoverDivider,
   ActionPopoverItem,
 } from "carbon-react/lib/components/action-popover";
 import {
@@ -39,9 +47,24 @@ import type {
   BankTransactionColumnId,
   BankTransactionColumnOption,
 } from "./bankTransactionColumns";
+import { buildBankTransactionAskCopilotSeed } from "../../data/bankTransactionAskCopilot";
+import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
+import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { formatClockTime } from "../../utils/mockDates";
+import { bankTransactionRowActionIcon } from "./bankTransactionRowActionIcon";
 import BankTransactionAttachments from "./BankTransactionAttachments";
 import MerchantIdentity from "./MerchantIdentity";
 import ShellIcon from "../product-shell/ShellIcon";
+
+/** Carbon types the label as a string; runtime supports the established icon + label pattern. */
+function menuItemLabel(icon: TablerIcon, label: string) {
+  return (
+    <span className="bank-transaction-row__menu-item">
+      <ShellIcon icon={icon} size={16} />
+      {label}
+    </span>
+  );
+}
 
 type AccountantStepTableProps = {
   step: AccountantModeStep;
@@ -173,8 +196,29 @@ export default function AccountantStepTable({
   requireCategoryForCompletion = false,
   hiddenColumns,
 }: AccountantStepTableProps) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { startAgentHubTask } = useAskSageCopilot();
+
   /** No line action and no row menu means the column has nothing to show. */
   const showRowActions = Boolean(onMarkRowReviewed || rowActions?.length);
+
+  const askCopilotForTransaction = (transaction: BankAccountTransaction) => {
+    const amount = formatBankAmount(transaction.amount);
+    startAgentHubTask(
+      {
+        id: `bank-transaction-${transaction.id}`,
+        title: `${transaction.merchantName} — ${amount}`,
+        timestamp: formatClockTime(new Date().getHours(), new Date().getMinutes()),
+        lastMessage: `Bank transaction on ${transaction.date}.`,
+        status: "completed",
+        workflowPrompt: `Help me with this bank transaction: ${transaction.description}`,
+        seededState: buildBankTransactionAskCopilotSeed(transaction),
+      },
+      { returnPath: `${location.pathname}${location.search}` },
+    );
+    navigate(PRODUCT_SHELL_ROUTES.businessFeed);
+  };
   const columns = resolveAccountantStepColumns(step, {
     showBankAccountColumn,
     transactions,
@@ -442,15 +486,19 @@ export default function AccountantStepTable({
                                 key={action.id}
                                 onClick={() => action.onClick(transaction.id)}
                               >
-                                {action.label}
+                                {menuItemLabel(bankTransactionRowActionIcon(action.id), action.label)}
                               </ActionPopoverItem>
                             ))}
                             {/* PROTOTYPE: wire these to their product flows. */}
                             <ActionPopoverItem onClick={() => undefined}>
-                              View details
+                              {menuItemLabel(IconFileDescription, "View details")}
                             </ActionPopoverItem>
                             <ActionPopoverItem onClick={() => undefined}>
-                              Add attachment
+                              {menuItemLabel(IconPaperclip, "Add attachment")}
+                            </ActionPopoverItem>
+                            <ActionPopoverDivider />
+                            <ActionPopoverItem onClick={() => askCopilotForTransaction(transaction)}>
+                              {menuItemLabel(IconSparkles, "Ask Copilot")}
                             </ActionPopoverItem>
                           </ActionPopover>
                           </div>

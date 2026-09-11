@@ -11,18 +11,23 @@ type ReviewWithCopilotButtonProps = {
   remainingCount: number;
   /** Lines currently in Posted for this account view. */
   processedCount: number;
+  /** PROTOTYPE: show the action without launching Copilot (e.g. Period review). */
+  prototypeOnly?: boolean;
 };
 
 /** Secondary action that opens the seeded bank-review Copilot walkthrough. */
 export default function ReviewWithCopilotButton({
   remainingCount,
   processedCount,
+  prototypeOnly = false,
 }: ReviewWithCopilotButtonProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { startAgentHubTask } = useAskSageCopilot();
 
   const handleClick = () => {
+    if (prototypeOnly) return;
+
     startAgentHubTask(
       createBankCopilotReviewWalkthroughTask(remainingCount, processedCount),
       { returnPath: `${location.pathname}${location.search}` },
@@ -37,6 +42,7 @@ export default function ReviewWithCopilotButton({
       variant="default"
       variantType="secondary"
       onClick={handleClick}
+      type="button"
     >
       <ShellIcon icon={IconSparkles} size={16} />
       Review with Copilot
