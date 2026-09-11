@@ -100,6 +100,94 @@ export function getBankTransactionMatchCandidates(
  * documents. Production should ask the matching service the same question the
  * other way round.
  */
+/**
+ * PROTOTYPE: Copilot Find matches — suggestions aligned to the bank line's merchant.
+ * Never uses unrelated supplier names; Copilot-only, not written to Banking.
+ */
+export function getCopilotFindMatchCandidates(
+  transaction: BankAccountTransaction,
+): BankTransactionMatchCandidate[] {
+  const merchant = transaction.contact?.trim() || transaction.merchantName;
+  const amount = Math.abs(transaction.amount);
+  const account = transaction.sourceAccountName ?? "Bank account";
+
+  if (transaction.amount < 0) {
+    return [
+      {
+        id: `${transaction.id}-copilot-txn-exact`,
+        reference: merchant,
+        contact: account,
+        recordType: "Bank transaction",
+        date: transaction.date,
+        totalGbp: amount,
+        outstandingGbp: amount,
+        reason: "Same merchant, amount and transaction date",
+        suggested: true,
+      },
+      {
+        id: `${transaction.id}-copilot-txn-near`,
+        reference: merchant,
+        contact: account,
+        recordType: "Bank transaction",
+        date: formatDDMMMYY(mockDaysAgo(4)),
+        totalGbp: Math.round(amount * 1.04 * 100) / 100,
+        outstandingGbp: Math.round(amount * 1.04 * 100) / 100,
+        reason: "Same merchant with a similar amount on a nearby date",
+        suggested: true,
+      },
+      {
+        id: `${transaction.id}-copilot-invoice`,
+        reference: referenceWithOffset(transaction, 3, "Purchase invoice"),
+        contact: merchant,
+        recordType: "Purchase invoice",
+        date: formatDDMMMYY(mockDaysAgo(7)),
+        totalGbp: Math.max(Math.round(amount * 0.92 * 100) / 100, 1),
+        outstandingGbp: Math.max(Math.round(amount * 0.92 * 100) / 100, 1),
+        reason: "Same merchant with a similar amount within the selected period",
+        suggested: false,
+      },
+    ];
+  }
+
+  const invoiceType: BankMatchRecordType = "Sales invoice";
+
+  return [
+    {
+      id: `${transaction.id}-copilot-txn-exact`,
+      reference: merchant,
+      contact: account,
+      recordType: "Bank transaction",
+      date: transaction.date,
+      totalGbp: amount,
+      outstandingGbp: amount,
+      reason: "Same merchant, amount and transaction date",
+      suggested: true,
+    },
+    {
+      id: `${transaction.id}-copilot-invoice-exact`,
+      reference: referenceWithOffset(transaction, 0, invoiceType),
+      contact: merchant,
+      recordType: invoiceType,
+      date: transaction.date,
+      totalGbp: amount,
+      outstandingGbp: amount,
+      reason: "Same merchant, amount and transaction date",
+      suggested: true,
+    },
+    {
+      id: `${transaction.id}-copilot-invoice-near`,
+      reference: referenceWithOffset(transaction, 4, invoiceType),
+      contact: merchant,
+      recordType: invoiceType,
+      date: formatDDMMMYY(mockDaysAgo(5)),
+      totalGbp: Math.round(amount * 1.06 * 100) / 100,
+      outstandingGbp: amount,
+      reason: "Same merchant with an outstanding balance that covers this transaction",
+      suggested: false,
+    },
+  ];
+}
+
 export function getInvoiceMatchTransactionCandidates(
   transaction: BankAccountTransaction,
 ): BankTransactionMatchCandidate[] {

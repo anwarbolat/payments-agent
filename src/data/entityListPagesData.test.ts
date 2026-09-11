@@ -5,6 +5,9 @@ import {
   ENTITY_LIST_PAGE_SIZE,
   EXPENSES_PAGE_CONFIG,
   SUPPLIERS_PAGE_CONFIG,
+  getEntityListLockedColumnIds,
+  getToggleableEntityListColumns,
+  getVisibleEntityListColumns,
 } from "./entityListPagesData";
 
 const configs = [
@@ -45,5 +48,24 @@ describe("entity listing page data", () => {
       const ids = config.rows.map((row) => row.id);
       expect(new Set(ids).size).toBe(ids.length);
     });
+  });
+
+  it("keeps the identity column visible when other columns are hidden", () => {
+    const locked = getEntityListLockedColumnIds(CUSTOMERS_PAGE_CONFIG);
+    expect(locked).toEqual(["customer"]);
+    const visible = getVisibleEntityListColumns(
+      CUSTOMERS_PAGE_CONFIG.columns,
+      new Set(["contact", "outstanding"]),
+      locked,
+    );
+    expect(visible.map((column) => column.id)).toEqual([
+      "customer",
+      "lastInvoice",
+      "openInvoices",
+      "totalSales",
+    ]);
+    expect(getToggleableEntityListColumns(CUSTOMERS_PAGE_CONFIG.columns, locked).map((column) => column.id)).not.toContain(
+      "customer",
+    );
   });
 });

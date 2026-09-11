@@ -3,6 +3,7 @@ import Pager from "carbon-react/lib/components/pager";
 import Typography from "carbon-react/lib/components/typography";
 import {
   ENTITY_LIST_PAGE_SIZE_OPTIONS,
+  type EntityListColumn,
   type EntityListPageConfig,
 } from "../../data/entityListPagesData";
 import usePagerTablerIcons from "../../hooks/usePagerTablerIcons";
@@ -11,36 +12,39 @@ import EntityListTable from "./EntityListTable";
 type EntityListPanelProps = {
   activeTabId: string;
   config: EntityListPageConfig;
+  columns?: readonly EntityListColumn[];
   page: number;
   pageSize: number;
   searchQuery: string;
   onPageChange: (page: number) => void;
   onPageSizeChange: (pageSize: number) => void;
+  onRowClick?: (row: EntityListPageConfig["rows"][number]) => void;
 };
 
-function matchesSearch(cells: Record<string, string>, query: string): boolean {
+function matchesSearch(row: EntityListPageConfig["rows"][number], query: string): boolean {
   const normalizedQuery = query.trim().toLowerCase();
   if (!normalizedQuery) return true;
 
-  return Object.values(cells).some((value) =>
-    value.toLowerCase().includes(normalizedQuery),
-  );
+  const values = [...Object.values(row.cells), ...Object.values(row.secondaryCells ?? {})];
+  return values.some((value) => value.toLowerCase().includes(normalizedQuery));
 }
 
 export default function EntityListPanel({
   activeTabId,
   config,
+  columns,
   page,
   pageSize,
   searchQuery,
   onPageChange,
   onPageSizeChange,
+  onRowClick,
 }: EntityListPanelProps) {
   const filteredRows = useMemo(
     () =>
       config.rows.filter(
         (row) =>
-          row.tabIds.includes(activeTabId) && matchesSearch(row.cells, searchQuery),
+          row.tabIds.includes(activeTabId) && matchesSearch(row, searchQuery),
       ),
     [activeTabId, config.rows, searchQuery],
   );
@@ -73,8 +77,9 @@ export default function EntityListPanel({
     <div className="entity-list-page__table-block">
       <EntityListTable
         caption={`${tabLabel} ${config.title.toLowerCase()} list`}
-        columns={config.columns}
+        columns={columns ?? config.columns}
         rows={visibleRows}
+        onRowClick={onRowClick}
       />
 
       {filteredRows.length > pageSize ? (

@@ -6,6 +6,8 @@ import ShellIcon from "../product-shell/ShellIcon";
 
 type BankReviewFocusCardProps = {
   focus: BankReviewFocus;
+  /** When false, only the merchant + amount header is shown (e.g. Find matches canvas). */
+  showDetails?: boolean;
 };
 
 /**
@@ -13,7 +15,7 @@ type BankReviewFocusCardProps = {
  * merchant identity and metadata on the left, direction and amount on the right,
  * then label/value pairs.
  */
-export function BankReviewFocusCard({ focus }: BankReviewFocusCardProps) {
+export function BankReviewFocusCard({ focus, showDetails = true }: BankReviewFocusCardProps) {
   const isSpent = focus.transaction ? focus.transaction.amount < 0 : focus.amount.startsWith("-");
 
   return (
@@ -59,27 +61,29 @@ export function BankReviewFocusCard({ focus }: BankReviewFocusCardProps) {
         </div>
       </header>
 
-      <section className="sage-copilot-bank-review__info" aria-label="Transaction details">
-        <dl className="sage-copilot-bank-review__facts">
-          {focus.facts.map((fact) => (
-            <div key={fact.label} className="sage-copilot-bank-review__fact">
-              <dt className="sage-copilot-bank-review__fact-label">{fact.label}</dt>
-              <dd className="sage-copilot-bank-review__fact-value">{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
+      {showDetails ? (
+        <section className="sage-copilot-bank-review__info" aria-label="Transaction details">
+          <dl className="sage-copilot-bank-review__facts">
+            {focus.facts.map((fact) => (
+              <div key={fact.label} className="sage-copilot-bank-review__fact">
+                <dt className="sage-copilot-bank-review__fact-label">{fact.label}</dt>
+                <dd className="sage-copilot-bank-review__fact-value">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
 
-        {focus.note ? (
-          <Typography
-            className="sage-copilot-bank-review__note"
-            variant="small"
-            as="p"
-            mb={0}
-          >
-            {focus.note}
-          </Typography>
-        ) : null}
-      </section>
+          {focus.note ? (
+            <Typography
+              className="sage-copilot-bank-review__note"
+              variant="small"
+              as="p"
+              mb={0}
+            >
+              {focus.note}
+            </Typography>
+          ) : null}
+        </section>
+      ) : null}
     </>
   );
 }

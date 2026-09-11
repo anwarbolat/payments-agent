@@ -29,6 +29,7 @@ import {
   type BankTransactionMatchCandidate,
 } from "../../data/bankTransactionMatchesData";
 import ShellIcon from "../product-shell/ShellIcon";
+import { BankMatchCandidateLabel } from "./BankMatchCandidateLabel";
 import MerchantIdentity from "./MerchantIdentity";
 import BankTransactionSplitWorkspace from "./BankTransactionSplitWorkspace";
 import type { BankTransactionSplitPost } from "./BankTransactionSplitWorkspace";
@@ -78,26 +79,6 @@ function formatMatchAmount(amount: number) {
     style: "currency",
     currency: "GBP",
   }).format(amount);
-}
-
-function MatchCandidateLabel({ candidate }: { candidate: BankTransactionMatchCandidate }) {
-  return (
-    <span className="bank-match-dialog__record-label">
-      <span className="bank-match-dialog__record-copy">
-        <span className="bank-match-dialog__record-heading">
-          <strong>{candidate.reference}</strong>
-        </span>
-        <span className="bank-match-dialog__record-contact">
-          {candidate.contact} · {candidate.recordType}
-        </span>
-        <span className="bank-match-dialog__record-reason">{candidate.reason}</span>
-      </span>
-      <span className="bank-match-dialog__record-values">
-        <strong>{formatMatchAmount(candidate.outstandingGbp)}</strong>
-        <span>{candidate.date}</span>
-      </span>
-    </span>
-  );
 }
 
 export default function BankTransactionMatchWorkspace({
@@ -350,7 +331,7 @@ export default function BankTransactionMatchWorkspace({
                                 labelWidth={100}
                                 checked={selectedIds.includes(candidate.id)}
                                 onChange={() => toggleCandidate(candidate.id)}
-                                label={<MatchCandidateLabel candidate={candidate} />}
+                                label={<BankMatchCandidateLabel candidate={candidate} />}
                               />
                             </div>
                           ))}

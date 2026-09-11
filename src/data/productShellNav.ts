@@ -496,6 +496,7 @@ export const PRODUCT_SHELL_ROUTES = {
   accountSettings: "/settings",
   /** Copilot connectors catalogue — Home nav in Global Navigation V2. */
   connectors: "/connectors",
+  clients: "/clients",
   /** Banking settings (legacy `/settings/connections` redirects here). */
   connections: "/settings/bank-accounts",
   /** @deprecated Use settings. */

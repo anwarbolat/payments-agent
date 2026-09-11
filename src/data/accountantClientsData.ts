@@ -21,11 +21,24 @@ export type AccountantClient = {
 };
 
 export const ACCOUNTANT_CLIENTS_EMPTY_STARRED_COPY =
-  "Star a client below to keep them here.";
+  "Star a client in a folder to keep them here.";
 
 export const ACCOUNTANT_CLIENTS_BACK_LABEL = "All clients";
 
-export const ACCOUNTANT_CLIENTS_ADD_LABEL = "Add client";
+export const ACCOUNTANT_CLIENT_FOLDERS_HEADING = "Folders";
+
+export const ACCOUNTANT_CLIENTS_ADD_LABEL = "Add folder";
+
+export const ACCOUNTANT_CLIENT_FOLDER_EMPTY_COPY = "No clients in this folder yet.";
+
+export const ACCOUNTANT_CLIENT_FOLDER_NAME_LABEL = "Folder name";
+
+export const ACCOUNTANT_CLIENT_FOLDER_RENAME_LABEL = "Rename";
+
+export const ACCOUNTANT_CLIENT_FOLDER_DELETE_LABEL = "Delete";
+
+/** Shown in the All clients Folder column when a client is not in any folder. */
+export const ACCOUNTANT_CLIENT_ADD_TO_FOLDER_LABEL = "Add to folder...";
 
 /** Client the Sage for Accountants prototype persona opens with. */
 export const DEFAULT_ACCOUNTANT_CLIENT_ID = "rose-rye-bakery";
@@ -54,6 +67,98 @@ export const ACCOUNTANT_CLIENTS: AccountantClient[] = [
   { id: "finchley-motors", name: "Finchley Motor Services Ltd" },
   { id: "brightwave-digital", name: "Brightwave Digital Ltd" },
 ];
+
+export type AccountantClientFolder = {
+  id: string;
+  name: string;
+  clientIds: readonly string[];
+};
+
+/**
+ * Seed folders in the Clients panel.
+ * PROTOTYPE: membership is mocked. Creating, renaming, and deleting folders
+ * are wired in the panel. Moving clients between folders is not.
+ */
+export const ACCOUNTANT_CLIENT_FOLDERS: AccountantClientFolder[] = [
+  {
+    id: "vat-clients",
+    name: "VAT Clients",
+    clientIds: ["rose-rye-bakery", "harbor-view", "finchley-motors"],
+  },
+  {
+    id: "personal-tax",
+    name: "Personal Tax",
+    clientIds: ["northbridge-design", "calder-shaw", "brightwave-digital"],
+  },
+  {
+    id: "no-client-portal",
+    name: "No Client Portal",
+    clientIds: ["meridian-property"],
+  },
+];
+
+export function getAccountantClientsInFolder(
+  folder: AccountantClientFolder,
+): AccountantClient[] {
+  return folder.clientIds
+    .map((clientId) => findAccountantClient(clientId))
+    .filter((client): client is AccountantClient => Boolean(client));
+}
+
+/** First seed folder that contains this client, if any. */
+export function findAccountantClientFolder(
+  clientId: string,
+  folders: readonly AccountantClientFolder[] = ACCOUNTANT_CLIENT_FOLDERS,
+): AccountantClientFolder | undefined {
+  return folders.find((folder) => folder.clientIds.includes(clientId));
+}
+
+/** Clients not placed in any seed folder. Hidden in the Clients panel. */
+export function getUngroupedAccountantClients(
+  folders: readonly AccountantClientFolder[] = ACCOUNTANT_CLIENT_FOLDERS,
+): AccountantClient[] {
+  const assignedClientIds = new Set(folders.flatMap((folder) => folder.clientIds));
+
+  return ACCOUNTANT_CLIENTS.filter((client) => !assignedClientIds.has(client.id));
+}
+
+export function createNamedAccountantClientFolder(
+  id: string,
+  name: string,
+): AccountantClientFolder | null {
+  const trimmed = name.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  return {
+    id,
+    name: trimmed,
+    clientIds: [],
+  };
+}
+
+export function renameAccountantClientFolder(
+  folders: readonly AccountantClientFolder[],
+  folderId: string,
+  name: string,
+): AccountantClientFolder[] | null {
+  const trimmed = name.trim();
+  if (!trimmed || !folders.some((folder) => folder.id === folderId)) {
+    return null;
+  }
+
+  return folders.map((folder) =>
+    folder.id === folderId ? { ...folder, name: trimmed } : folder,
+  );
+}
+
+export function removeAccountantClientFolder(
+  folders: readonly AccountantClientFolder[],
+  folderId: string,
+): AccountantClientFolder[] {
+  return folders.filter((folder) => folder.id !== folderId);
+}
 
 /**
  * A client's monogram, for the avatar. Taken from the person the practice deals

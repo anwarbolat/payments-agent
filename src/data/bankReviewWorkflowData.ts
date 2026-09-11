@@ -11,6 +11,7 @@ import {
   mockDaysOverdue,
   MOCK_MONTH,
 } from "../utils/mockDates";
+import type { BankTransactionMatchCandidate } from "./bankTransactionMatchesData";
 
 /**
  * Business feed v2 — bank feed review in For you.
@@ -94,7 +95,16 @@ export type BankReviewCanvasData = {
   usePendingTransactions?: boolean;
   /** Exact bank-feed rows to show through the existing Posted table pattern. */
   reviewedTransactions?: BankAccountTransaction[];
+  /** Selectable pending-style rows for picking a match against the focus transaction. */
+  matchCandidates?: BankAccountTransaction[];
+  /**
+   * Copilot-only suggested records for Find matches (same shape as Banking match).
+   * Never synced to Banking — selection adds composer context only.
+   */
+  matchContextItems?: readonly BankTransactionMatchCandidate[];
   invoiceMatch?: BankReviewInvoiceMatch;
+  /** Accountant banking view labels categories as ledger accounts in follow-up actions. */
+  usesLedgerAccounts?: boolean;
 };
 
 export type BankReviewPendingItem = {

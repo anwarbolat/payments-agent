@@ -8,6 +8,8 @@
   --product-shell-nav-item-height: var(--spacing400);
   --product-shell-radius-pill: var(--borderRadius400);
   --product-shell-org-menu-min-width: calc(var(--spacing800) * 3 + var(--spacing600));
+  /* Header chrome sits above the inset page canvas and Copilot split views */
+  --product-shell-header-z-index: 50;
   --product-shell-copilot-page-max-width: calc(1280px * 0.9 * 1.1 * 0.88 * 1.1);
   /* Page canvas — same reading width as Business feed v2/v3 (.agent-hub-page) */
   --product-shell-page-max-width: var(--product-shell-copilot-page-max-width);
@@ -200,6 +202,8 @@
 }
 
 .product-shell__main {
+  position: relative;
+  z-index: 0;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -440,7 +444,7 @@
 .product-shell-header {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: var(--product-shell-header-z-index);
   display: flex;
   align-items: center;
   gap: var(--spacing200);
@@ -452,6 +456,7 @@
   border-bottom: none;
   box-sizing: border-box;
   color: var(--product-shell-header-ink);
+  overflow: visible;
 }
 
 .product-shell-header__search {
@@ -516,6 +521,7 @@
   gap: var(--spacing050);
   flex-shrink: 0;
   margin-left: auto;
+  overflow: visible;
 }
 
 .product-shell-header__icon-btn {
@@ -594,6 +600,7 @@
   position: relative;
   display: inline-flex;
   flex-shrink: 0;
+  overflow: visible;
 }
 
 .product-shell-header__avatar-btn {
@@ -643,6 +650,7 @@
   right: 0;
   left: auto;
   transform-origin: top right;
+  z-index: calc(var(--product-shell-header-z-index) + 50);
 }
 
 /* ─── Sidebar ────────────────────────────────────────────── */
@@ -1491,7 +1499,7 @@
   top: 0;
   left: 0;
   right: 0;
-  z-index: 3;
+  z-index: var(--product-shell-header-z-index);
 }
 
 .product-shell--to-copilot .product-shell-header {
@@ -1849,6 +1857,10 @@
 
   .product-shell--focus:not(:has(.ask-sage--fullscreen)) .product-shell__column {
     padding-inline: 0;
+  }
+
+  .product-shell {
+    --product-shell-header-z-index: 2;
   }
 
   .product-shell-header {

@@ -1,4 +1,4 @@
-/* Shared Invoices-style page frame for Customers, Expenses, Suppliers, and Employees. */
+/* Shared Invoices-style page frame for Customers, Expenses, Suppliers, Employees, and Clients. */
 
 .entity-list-page {
   min-width: 0;
@@ -40,6 +40,11 @@
   color: var(--colorsUtilityYin090);
   font: var(--global-font-static-heading-l);
   letter-spacing: normal;
+}
+
+.entity-list-page__heading .product-shell-page__subtitle {
+  max-width: none;
+  white-space: nowrap;
 }
 
 .entity-list-page__controls,

@@ -1,4 +1,5 @@
 import { IconFilter2, IconSettings } from "@tabler/icons-react";
+import type { ReactNode } from "react";
 import ExpandableToolbarSearch from "../toolbar/ExpandableToolbarSearch";
 import ShellIcon from "../product-shell/ShellIcon";
 
@@ -8,13 +9,14 @@ type ListPageToolbarProps = {
   searchAriaLabel?: string;
   /** PROTOTYPE: filter panel not wired on this page yet */
   filterAriaLabel?: string;
-  /** PROTOTYPE: column settings not wired on this page yet */
   settingsAriaLabel?: string;
+  /** When set, replaces the inert settings button (e.g. column hide/show). */
+  settings?: ReactNode;
 };
 
 /**
  * Search + icon actions row — matches bank transaction toolbar layout.
- * Filter and settings render as inert icon buttons when not wired to panels.
+ * Filter renders as an inert icon button until a panel is wired.
  */
 export default function ListPageToolbar({
   searchQuery,
@@ -22,6 +24,7 @@ export default function ListPageToolbar({
   searchAriaLabel = "Search list",
   filterAriaLabel = "Filter list",
   settingsAriaLabel = "List settings",
+  settings,
 }: ListPageToolbarProps) {
   return (
     <div className="list-page-toolbar" role="toolbar" aria-label="List controls">
@@ -43,17 +46,19 @@ export default function ListPageToolbar({
         </button>
       </div>
 
-      <div className="list-page-toolbar__icon-action">
-        <button
-          type="button"
-          className="list-page-toolbar__icon-button"
-          aria-label={settingsAriaLabel}
-          // PROTOTYPE: table settings not implemented on this page
-          onClick={() => undefined}
-        >
-          <ShellIcon icon={IconSettings} size={16} />
-        </button>
-      </div>
+      {settings ?? (
+        <div className="list-page-toolbar__icon-action">
+          <button
+            type="button"
+            className="list-page-toolbar__icon-button"
+            aria-label={settingsAriaLabel}
+            // PROTOTYPE: table settings not implemented on this page
+            onClick={() => undefined}
+          >
+            <ShellIcon icon={IconSettings} size={16} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -7,9 +7,14 @@ import {
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import {
   ENTITY_LIST_PAGE_SIZE,
+  getEntityListLockedColumnIds,
+  getToggleableEntityListColumns,
+  getVisibleEntityListColumns,
   type EntityListPageConfig,
+  type EntityListRow,
 } from "../../data/entityListPagesData";
 import EntityListPanel from "./EntityListPanel";
+import ListPageColumnSettings from "./ListPageColumnSettings";
 import ListPageStatusControl from "./ListPageStatusControl";
 import ListPageToolbar from "./ListPageToolbar";
 import "./list-page.css";
@@ -17,13 +22,14 @@ import "./entity-list-page.css";
 
 type EntityListPageProps = {
   config: EntityListPageConfig;
+  onRowClick?: (row: EntityListRow) => void;
 };
 
 /**
  * Reusable Invoices-style listing frame.
  * Page wrappers provide content like a configured component instance in Figma.
  */
-export default function EntityListPage({ config }: EntityListPageProps) {
+export default function EntityListPage({ config, onRowClick }: EntityListPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab");
   const searchFromUrl = searchParams.get("q") ?? "";
@@ -33,6 +39,26 @@ export default function EntityListPage({ config }: EntityListPageProps) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(ENTITY_LIST_PAGE_SIZE);
   const [searchQuery, setSearchQuery] = useState(searchFromUrl);
+  const [hiddenColumnIds, setHiddenColumnIds] = useState<ReadonlySet<string>>(
+    () => new Set(config.defaultHiddenColumnIds ?? []),
+  );
+
+  const lockedColumnIds = useMemo(() => getEntityListLockedColumnIds(config), [config]);
+  const toggleableColumns = useMemo(
+    () => getToggleableEntityListColumns(config.columns, lockedColumnIds),
+    [config.columns, lockedColumnIds],
+  );
+  const visibleColumns = useMemo(
+    () => getVisibleEntityListColumns(config.columns, hiddenColumnIds, lockedColumnIds),
+    [config.columns, hiddenColumnIds, lockedColumnIds],
+  );
+  const lockedColumnLabels = useMemo(
+    () =>
+      config.columns
+        .filter((column) => lockedColumnIds.includes(column.id))
+        .map((column) => column.label),
+    [config.columns, lockedColumnIds],
+  );
 
   useEffect(() => {
     setSearchQuery(searchFromUrl);
@@ -111,6 +137,15 @@ export default function EntityListPage({ config }: EntityListPageProps) {
             searchAriaLabel={config.searchAriaLabel}
             filterAriaLabel={config.filterAriaLabel}
             settingsAriaLabel={config.settingsAriaLabel}
+            settings={
+              <ListPageColumnSettings
+                columns={toggleableColumns}
+                hiddenColumnIds={hiddenColumnIds}
+                onHiddenColumnIdsChange={setHiddenColumnIds}
+                settingsAriaLabel={config.settingsAriaLabel}
+                lockedColumnLabels={lockedColumnLabels}
+              />
+            }
           />
         </div>
 
@@ -118,11 +153,13 @@ export default function EntityListPage({ config }: EntityListPageProps) {
           <EntityListPanel
             activeTabId={activeTabId}
             config={config}
+            columns={visibleColumns}
             page={page}
             pageSize={pageSize}
             searchQuery={searchQuery}
             onPageChange={setPage}
             onPageSizeChange={setPageSize}
+            onRowClick={onRowClick}
           />
         </div>
       </div>

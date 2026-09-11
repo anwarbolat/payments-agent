@@ -206,6 +206,48 @@
   box-shadow: var(--focus-shadow-default);
 }
 
+.list-page-toolbar__columns {
+  position: relative;
+}
+
+.list-page-toolbar__columns--open .list-page-toolbar__icon-button {
+  color: var(--colorsUtilityYin100);
+}
+
+.list-page-toolbar__columns-close-slot {
+  display: none;
+}
+
+.list-page-toolbar__columns-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(calc(var(--spacing800) * 5), 90vw);
+  max-height: min(70vh, calc(var(--spacing800) * 8));
+}
+
+.list-page-toolbar__columns-header,
+.list-page-toolbar__columns-content {
+  padding: var(--spacing200);
+}
+
+.list-page-toolbar__columns-content {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.list-page-toolbar__columns-help {
+  margin: 0 0 var(--spacing200);
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+}
+
+.list-page-toolbar__columns-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+}
+
 /* Table shell — aligned with bank-transactions__table */
 .list-page-table {
   width: 100%;
@@ -239,6 +281,43 @@
 .list-page-table tbody tr,
 .list-page-table tbody td {
   height: var(--spacing800);
+}
+
+.list-page-table__stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--spacing025);
+  padding-top: var(--spacing100);
+  padding-bottom: var(--spacing100);
+}
+
+.list-page-table__link {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.list-page-table__link a {
+  color: var(--colorsUtilityYin065) !important;
+  text-decoration: none !important;
+}
+
+.list-page-table tbody tr:hover .list-page-table__link a {
+  text-decoration: underline !important;
+  text-underline-offset: 0.14em;
+}
+
+.list-page-table__link a:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--colorsSemanticFocus500),
+    0 0 0 var(--borderWidth600) var(--colorsUtilityYin090);
+}
+
+.list-page-table__secondary {
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
 }
 
 .list-page-table tbody tr:hover td {

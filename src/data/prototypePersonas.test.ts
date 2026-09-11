@@ -7,7 +7,7 @@ import {
   getGlobalNavigationV2Panels,
   isPrototypePersona,
 } from "./globalNavigation";
-import { ACCOUNTANT_CLIENTS, DEFAULT_ACCOUNTANT_CLIENT_ID } from "./accountantClientsData";
+import { ACCOUNTANT_CLIENTS } from "./accountantClientsData";
 import { getPageTitle } from "../utils/pageTitle";
 
 /** Labels shown in the Accounting panel for a persona. */
@@ -25,21 +25,22 @@ describe("prototype persona toggle", () => {
     ]);
   });
 
-  it("opens every persona on Transactions with Global Navigation V2", () => {
+  it("opens every persona with Global Navigation V2", () => {
     for (const option of PROTOTYPE_PERSONA_OPTIONS) {
       expect(option.mode).toBe("global-v2");
-      expect(option.landingPath).toBe("/bank/transactions");
     }
+    expect(PROTOTYPE_PERSONA_PRESETS["sage-for-accountants"].landingPath).toBe("/clients");
+    expect(PROTOTYPE_PERSONA_PRESETS["sole-trader"].landingPath).toBe("/bank/transactions");
+    expect(PROTOTYPE_PERSONA_PRESETS["new-product"].landingPath).toBe("/bank/transactions");
   });
 
-  it("starts Sage for Accountants on the Rose & Rye Bakery client", () => {
+  it("starts Sage for Accountants on the practice client list", () => {
     const preset = PROTOTYPE_PERSONA_PRESETS["sage-for-accountants"];
     expect(preset.audience).toBe("accountant");
     expect(preset.selectedAppId).toBe("client-management");
-    expect(preset.selectedClientId).toBe(DEFAULT_ACCOUNTANT_CLIENT_ID);
-
-    const client = ACCOUNTANT_CLIENTS.find(({ id }) => id === preset.selectedClientId);
-    expect(client?.name).toBe("Rose & Rye Bakery Ltd");
+    expect(preset.selectedClientId).toBeNull();
+    expect(getAppIdForPath(preset.landingPath, preset.audience, preset.id)).toBe("client-management");
+    expect(ACCOUNTANT_CLIENTS.some(({ name }) => name === "Rose & Rye Bakery Ltd")).toBe(true);
   });
 
   it("previews both other personas as a business owner", () => {
@@ -89,10 +90,11 @@ describe("prototype persona toggle", () => {
     ]);
   });
 
-  it("keeps the landing page inside the Accounting rail app for every persona", () => {
-    for (const option of PROTOTYPE_PERSONA_OPTIONS) {
-      const audience = option.audience;
-      expect(getAppIdForPath(option.landingPath, audience, option.id)).toBe("accounting");
+  it("keeps each persona landing page inside the expected rail app", () => {
+    expect(getAppIdForPath("/clients", "accountant", "sage-for-accountants")).toBe("client-management");
+    for (const persona of ["sole-trader", "new-product"] as const) {
+      const option = PROTOTYPE_PERSONA_PRESETS[persona];
+      expect(getAppIdForPath(option.landingPath, option.audience, option.id)).toBe("accounting");
     }
   });
 

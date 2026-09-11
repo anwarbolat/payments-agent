@@ -3697,6 +3697,18 @@ body.sage-copilot-canvas-resizing * {
   font-variant-numeric: tabular-nums;
 }
 
+.sage-copilot-bank-review__match-context.bank-match-dialog__results {
+  margin-top: 0;
+}
+
+.sage-copilot-bank-review__match-context.bank-match-dialog__results fieldset {
+  margin-bottom: var(--global-space-comp-l, 16px);
+}
+
+.sage-copilot-bank-review__match-summary {
+  margin-top: calc(var(--global-space-comp-s, 8px) + var(--global-space-comp-l, 16px));
+}
+
 .sage-copilot-bank-review__match-footer {
   display: flex;
   align-items: center;

@@ -33,8 +33,6 @@ import {
   IconUserPlus,
   IconUsers,
 } from "@tabler/icons-react";
-import { DEFAULT_ACCOUNTANT_CLIENT_ID } from "./accountantClientsData";
-
 export const NAVIGATION_MODES = ["ai-accounting", "global", "global-v2"] as const;
 export type NavigationMode = (typeof NAVIGATION_MODES)[number];
 export type NavigationAudience = "business-owner" | "accountant";
@@ -117,8 +115,8 @@ export const PROTOTYPE_PERSONA_PRESETS: Record<PrototypePersona, PrototypePerson
     mode: "global-v2",
     audience: "accountant",
     selectedAppId: "client-management",
-    selectedClientId: DEFAULT_ACCOUNTANT_CLIENT_ID,
-    landingPath: "/bank/transactions",
+    selectedClientId: null,
+    landingPath: "/clients",
   },
   "sole-trader": {
     id: "sole-trader",
@@ -276,6 +274,7 @@ export const GLOBAL_NAVIGATION_V2_APPS: Record<NavigationAudience, GlobalNavigat
       label: "Client management",
       railLabel: "Clients",
       icon: IconBriefcase,
+      landingPath: "/clients",
     },
     ACCOUNTING_APP_V2,
     PAYROLL_APP_V2,
@@ -622,6 +621,10 @@ export function getAppLandingPath(
   audience: NavigationAudience = DEFAULT_NAVIGATION_AUDIENCE,
   persona: PrototypePersona = DEFAULT_PROTOTYPE_PERSONA,
 ): string | undefined {
+  const apps = getGlobalNavigationV2Apps(audience, persona);
+  const app = apps.find((entry) => entry.id === appId);
+  if (app?.landingPath) return app.landingPath;
+
   const groups = getGlobalNavigationV2Panels(audience, appId, persona);
   if (!groups) return undefined;
 
@@ -668,6 +671,9 @@ export function getAppIdForPath(
   persona: PrototypePersona = DEFAULT_PROTOTYPE_PERSONA,
 ): string | undefined {
   if (pathname === "/" || pathname === "") return "home";
+  if (audience === "accountant" && pathMatchesPrefix(pathname, "/clients")) {
+    return "client-management";
+  }
 
   const panels = GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE[audience];
   const ranked: { appId: string; score: number }[] = [];

@@ -32,6 +32,8 @@ type BankReviewTransactionTableProps = {
    * Banking → Pending.
    */
   usePendingTransactions?: boolean;
+  /** Selectable rows for picking a match — shown on Pending with checkboxes. */
+  matchCandidates?: BankAccountTransaction[];
   selectedTransactionIds: ReadonlySet<string>;
   onTransactionSelectionChange: (transactionId: string, selected: boolean) => void;
   onVisibleTransactionSelectionChange: (transactionIds: string[], selected: boolean) => void;
@@ -74,6 +76,7 @@ export function BankReviewTransactionTable({
   reviewedTransactions = [],
   usePostedTransactions = false,
   usePendingTransactions = false,
+  matchCandidates = [],
   selectedTransactionIds,
   onTransactionSelectionChange,
   onVisibleTransactionSelectionChange,
@@ -97,29 +100,41 @@ export function BankReviewTransactionTable({
     const liveById = new Map(
       liveTransactions.map((transaction) => [transaction.id, transaction]),
     );
-    const rows = usePostedTransactions
-      ? liveTransactions.filter((transaction) => transaction.status === "matched")
-      : usePendingTransactions
-        ? liveTransactions.filter((transaction) => transaction.status === "unprocessed")
-      : reviewedTransactions.length > 0
-        ? reviewedTransactions
-            .map((transaction) => liveById.get(transaction.id) ?? transaction)
-            .filter((transaction) => transaction.status === "matched")
-            .map(toReviewedRowShape)
-        : transactions.map(toPostedRowShape);
+    const rows = matchCandidates.length > 0
+      ? matchCandidates.map((transaction) => liveById.get(transaction.id) ?? transaction)
+      : usePostedTransactions
+        ? liveTransactions.filter((transaction) => transaction.status === "matched")
+        : usePendingTransactions
+          ? liveTransactions.filter((transaction) => transaction.status === "unprocessed")
+        : reviewedTransactions.length > 0
+          ? reviewedTransactions
+              .map((transaction) => liveById.get(transaction.id) ?? transaction)
+              .filter((transaction) => transaction.status === "matched")
+              .map(toReviewedRowShape)
+          : transactions.map(toPostedRowShape);
 
     return {
       ...base,
-      id: usePostedTransactions
-        ? "bank-review-posted-feed"
-        : usePendingTransactions
-          ? "bank-review-pending-feed"
-        : reviewedTransactions.length > 0
-          ? "bank-review-reviewed-feed"
-          : `bank-review-history-${caption}`,
+      id: matchCandidates.length > 0
+        ? "bank-review-match-candidates"
+        : usePostedTransactions
+          ? "bank-review-posted-feed"
+          : usePendingTransactions
+            ? "bank-review-pending-feed"
+          : reviewedTransactions.length > 0
+            ? "bank-review-reviewed-feed"
+            : `bank-review-history-${caption}`,
       transactions: rows,
     };
-  }, [caption, reviewedTransactions, sharedTransactions, transactions, usePendingTransactions, usePostedTransactions]);
+  }, [
+    caption,
+    matchCandidates,
+    reviewedTransactions,
+    sharedTransactions,
+    transactions,
+    usePendingTransactions,
+    usePostedTransactions,
+  ]);
 
   if (!account.transactions.length) return null;
 
@@ -130,11 +145,12 @@ export function BankReviewTransactionTable({
     >
       <BankTransactionTable
         account={account}
-        activeTab={usePendingTransactions ? "pending" : "posted"}
+        activeTab={matchCandidates.length > 0 || usePendingTransactions ? "pending" : "posted"}
         isVisible
         onTransactionPosted={postTransaction}
         onTransactionUndone={undoTransaction}
         filters={EMPTY_FILTERS}
+        selectionAlwaysVisible={matchCandidates.length > 0}
         selectedTransactionIds={selectedTransactionIds}
         onTransactionSelectionChange={(transaction, selected) =>
           onTransactionSelectionChange(transaction.id, selected)}

@@ -4,6 +4,7 @@ import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import type { CopilotMessage } from "./types";
 import { BankReviewFocusCard } from "./BankReviewFocusCard";
 import { BankReviewInvoiceMatch } from "./BankReviewInvoiceMatch";
+import { BankReviewMatchContextGrid } from "./BankReviewMatchContextGrid";
 import { BankReviewTransactionTable } from "./BankReviewTransactionTable";
 import { CanvasResizeHandle } from "./CanvasResizeHandle";
 import { CanvasPanelHeader } from "./CanvasPanelHeader";
@@ -156,17 +157,40 @@ export function CopilotBankReviewCanvas({
                   </Typography>
                 ) : null}
 
-                {bankReview.focus ? <BankReviewFocusCard focus={bankReview.focus} /> : null}
+                {bankReview.focus ? (
+                  <BankReviewFocusCard
+                    focus={bankReview.focus}
+                    showDetails={message.workflowStepId !== "bank-review-find-matches"}
+                  />
+                ) : null}
 
-                {bankReview.usePostedTransactions
-                  || bankReview.usePendingTransactions
-                  || (bankReview.reviewedTransactions
-                    && bankReview.reviewedTransactions.length > 0)
-                  || (bankReview.transactions && bankReview.transactions.length > 0) ? (
+                {bankReview.matchContextItems && bankReview.matchContextItems.length > 0 ? (
+                  <BankReviewMatchContextGrid
+                    items={bankReview.matchContextItems}
+                    selectedIds={selectedTransactionIds}
+                    onSelectionChange={onTransactionSelectionChange}
+                    bankTransactionAmount={Math.abs(
+                      bankReview.focus?.transaction?.amount
+                        ?? Number.parseFloat(
+                          (bankReview.focus?.amount ?? "0").replace(/[^0-9.-]/g, ""),
+                        ),
+                    )}
+                  />
+                ) : null}
+
+                {!bankReview.matchContextItems?.length
+                  && (bankReview.usePostedTransactions
+                    || bankReview.usePendingTransactions
+                    || (bankReview.matchCandidates
+                      && bankReview.matchCandidates.length > 0)
+                    || (bankReview.reviewedTransactions
+                      && bankReview.reviewedTransactions.length > 0)
+                    || (bankReview.transactions && bankReview.transactions.length > 0)) ? (
                   <BankReviewTransactionTable
                     caption={bankReview.transactionsCaption ?? "Transactions"}
                     transactions={bankReview.transactions}
                     reviewedTransactions={bankReview.reviewedTransactions}
+                    matchCandidates={bankReview.matchCandidates}
                     usePostedTransactions={bankReview.usePostedTransactions}
                     usePendingTransactions={bankReview.usePendingTransactions}
                     selectedTransactionIds={selectedTransactionIds}

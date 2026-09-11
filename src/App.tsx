@@ -80,6 +80,7 @@ const ConnectorsPage = lazy(() => import("./pages/connectors/ConnectorsPage"));
 const AccountantToolPlaceholderPage = lazy(
   () => import("./pages/accountant/AccountantToolPlaceholderPage"),
 );
+const ClientsPage = lazy(() => import("./pages/accountant/ClientsPage"));
 const GetStartedPage = lazy(() => import("./pages/get-started/GetStartedPage"));
 const WelcomeWizardRoutes = lazy(() => import("./pages/welcome/WelcomeWizardRoutes"));
 const WelcomeWizardProviderLayout = lazy(
@@ -462,6 +463,14 @@ export default function App() {
               element={
                 <LazyPage>
                   <CustomersPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="clients"
+              element={
+                <LazyPage>
+                  <ClientsPage />
                 </LazyPage>
               }
             />

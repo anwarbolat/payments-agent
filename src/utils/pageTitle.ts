@@ -35,6 +35,10 @@ export function getPageTitle(pathname: string): string {
     return "Home";
   }
 
+  if (pathname === "/clients") {
+    return "All clients";
+  }
+
   if (pathname.endsWith("/ask-sage")) {
     return PRODUCT_SHELL_BUSINESS_FEED.label;
   }

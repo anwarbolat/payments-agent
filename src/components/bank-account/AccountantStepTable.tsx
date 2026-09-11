@@ -213,7 +213,9 @@ export default function AccountantStepTable({
         lastMessage: `Bank transaction on ${transaction.date}.`,
         status: "completed",
         workflowPrompt: `Help me with this bank transaction: ${transaction.description}`,
-        seededState: buildBankTransactionAskCopilotSeed(transaction),
+        seededState: buildBankTransactionAskCopilotSeed(transaction, {
+          usesLedgerAccounts: true,
+        }),
       },
       { returnPath: `${location.pathname}${location.search}` },
     );

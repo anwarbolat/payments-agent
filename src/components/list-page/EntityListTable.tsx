@@ -6,6 +6,7 @@ import {
   FlatTableHeader,
   FlatTableRow,
 } from "carbon-react/lib/components/flat-table";
+import Link from "carbon-react/lib/components/link";
 import type {
   EntityListColumn,
   EntityListRow,
@@ -13,15 +14,64 @@ import type {
 
 type EntityListTableProps = {
   caption: string;
-  columns: EntityListColumn[];
+  columns: readonly EntityListColumn[];
   rows: EntityListRow[];
+  onRowClick?: (row: EntityListRow) => void;
 };
 
-/** Carbon FlatTable mapping shared by the four entity listing pages. */
+function CellContent({
+  column,
+  row,
+}: {
+  column: EntityListColumn;
+  row: EntityListRow;
+}) {
+  const secondary = row.secondaryCells?.[column.id];
+  const primary = row.cells[column.id];
+  const linkAriaLabel = row.linkCells?.[column.id];
+
+  if (column.align === "right") {
+    return <span className="list-page-table__amount">{primary}</span>;
+  }
+
+  if (linkAriaLabel) {
+    return (
+      <span className="list-page-table__link">
+        {/* PROTOTYPE: subtle link affordance only — folder picker not wired yet. */}
+        <Link
+          href="#"
+          underline="never"
+          variant="subtle"
+          ariaLabel={linkAriaLabel}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+        >
+          {primary}
+        </Link>
+      </span>
+    );
+  }
+
+  if (secondary) {
+    return (
+      <span className="list-page-table__stacked">
+        <span className="list-page-table__primary">{primary}</span>
+        <span className="list-page-table__secondary">{secondary}</span>
+      </span>
+    );
+  }
+
+  return primary;
+}
+
+/** Carbon FlatTable mapping shared by the entity listing pages. */
 export default function EntityListTable({
   caption,
   columns,
   rows,
+  onRowClick,
 }: EntityListTableProps) {
   return (
     <div className="list-page-table">
@@ -36,21 +86,22 @@ export default function EntityListTable({
           </FlatTableRow>
         </FlatTableHead>
         <FlatTableBody>
-          {rows.map((row) => (
-            <FlatTableRow key={row.id} data-element="list-page-row">
-              {columns.map((column) => (
-                <FlatTableCell key={column.id} align={column.align}>
-                  {column.align === "right" ? (
-                    <span className="list-page-table__amount">
-                      {row.cells[column.id]}
-                    </span>
-                  ) : (
-                    row.cells[column.id]
-                  )}
-                </FlatTableCell>
-              ))}
-            </FlatTableRow>
-          ))}
+          {rows.map((row) => {
+            const isClickable = Boolean(onRowClick && row.clickable);
+            return (
+              <FlatTableRow
+                key={row.id}
+                data-element={isClickable ? "list-page-row-clickable" : "list-page-row"}
+                onClick={isClickable ? () => onRowClick?.(row) : undefined}
+              >
+                {columns.map((column) => (
+                  <FlatTableCell key={column.id} align={column.align}>
+                    <CellContent column={column} row={row} />
+                  </FlatTableCell>
+                ))}
+              </FlatTableRow>
+            );
+          })}
         </FlatTableBody>
       </FlatTable>
     </div>

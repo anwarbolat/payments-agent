@@ -6,6 +6,7 @@ import {
   GLOBAL_NAVIGATION_V2_APPS,
   GLOBAL_NAVIGATION_V2_PANELS,
   GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE,
+  getAppIdForPath,
   getAppLandingPath,
   getClientAccountActions,
   getGlobalNavigationV2Panels,
@@ -110,6 +111,9 @@ describe("global navigation vision data", () => {
   it("resolves the first navigable page for each V2 rail app", () => {
     expect(getAppLandingPath("home", "business-owner")).toBe("/");
     expect(getAppLandingPath("home", "accountant")).toBe("/");
+    expect(getAppLandingPath("client-management", "accountant")).toBe("/clients");
+    expect(getAppIdForPath("/clients", "accountant")).toBe("client-management");
+    expect(getAppIdForPath("/clients", "business-owner")).toBeUndefined();
     expect(getAppLandingPath("accounting", "business-owner")).toBe("/invoices");
     expect(getAppLandingPath("payroll", "business-owner")).toBe("/pay-runs");
     expect(getAppLandingPath("hr", "business-owner")).toBe("/employees");
@@ -126,6 +130,7 @@ describe("global navigation vision data", () => {
   });
 
   it("resolves titles for the new settings and banking vision routes", () => {
+    expect(getPageTitle("/clients")).toBe("All clients");
     expect(getPageTitle("/settings/navigation")).toBe("Navigation");
     expect(getPageTitle("/connectors")).toBe("Connectors");
     expect(getPageTitle("/settings/invoicing")).toBe("Invoicing");

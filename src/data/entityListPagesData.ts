@@ -19,6 +19,16 @@ export type EntityListRow = {
   id: string;
   tabIds: string[];
   cells: Record<string, string>;
+  /** Optional second line under a cell — used for reference under client name. */
+  secondaryCells?: Record<string, string>;
+  /**
+   * Columns rendered as a subtle text link instead of plain text.
+   * Value is the accessible name; the visible label comes from `cells`.
+   * PROTOTYPE: links stop row click; destinations are optional.
+   */
+  linkCells?: Record<string, string>;
+  /** When true, the row can open a detail destination like an invoice row. */
+  clickable?: boolean;
 };
 
 export type EntityListPageConfig = {
@@ -29,6 +39,13 @@ export type EntityListPageConfig = {
   defaultTabId: string;
   tabs: EntityListTab[];
   columns: EntityListColumn[];
+  /**
+   * Columns that cannot be hidden in table settings.
+   * Defaults to the first column (usually the row identity).
+   */
+  lockedColumnIds?: string[];
+  /** Columns hidden when the list first loads — still available in table settings. */
+  defaultHiddenColumnIds?: string[];
   rows: EntityListRow[];
   primaryActionLabel: string;
   secondaryActionLabel: string;
@@ -40,6 +57,34 @@ export type EntityListPageConfig = {
   emptyTitle: string;
   emptyBody: string;
 };
+
+export function getEntityListLockedColumnIds(
+  config: Pick<EntityListPageConfig, "columns" | "lockedColumnIds">,
+): string[] {
+  if (config.lockedColumnIds && config.lockedColumnIds.length > 0) {
+    return config.lockedColumnIds;
+  }
+
+  const firstColumnId = config.columns[0]?.id;
+  return firstColumnId ? [firstColumnId] : [];
+}
+
+export function getToggleableEntityListColumns(
+  columns: readonly EntityListColumn[],
+  lockedColumnIds: readonly string[],
+): EntityListColumn[] {
+  const locked = new Set(lockedColumnIds);
+  return columns.filter((column) => !locked.has(column.id));
+}
+
+export function getVisibleEntityListColumns(
+  columns: readonly EntityListColumn[],
+  hiddenColumnIds: ReadonlySet<string>,
+  lockedColumnIds: readonly string[],
+): EntityListColumn[] {
+  const locked = new Set(lockedColumnIds);
+  return columns.filter((column) => locked.has(column.id) || !hiddenColumnIds.has(column.id));
+}
 
 export const ENTITY_LIST_PAGE_SIZE = 10;
 

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { BankAccountTransaction } from "./bankAccountsData";
-import { getBankTransactionMatchCandidates } from "./bankTransactionMatchesData";
+import {
+  getBankTransactionMatchCandidates,
+  getCopilotFindMatchCandidates,
+} from "./bankTransactionMatchesData";
 
 function transaction(amount: number): BankAccountTransaction {
   return {
@@ -36,5 +39,22 @@ describe("getBankTransactionMatchCandidates", () => {
     expect(firstPass[0].recordType).toBe("Purchase invoice");
     expect(firstPass[0].reference).toMatch(/^PI-\d{4}$/);
     expect(secondPass).toEqual(firstPass);
+  });
+});
+
+describe("getCopilotFindMatchCandidates", () => {
+  it("uses the bank line merchant instead of an unrelated supplier", () => {
+    const bankTransaction = transaction(-86.42);
+    bankTransaction.id = "bar-1";
+    bankTransaction.merchantName = "M&S";
+    bankTransaction.contact = "M&S";
+    bankTransaction.sourceAccountName = "Barclays Business Current";
+
+    const candidates = getCopilotFindMatchCandidates(bankTransaction);
+
+    expect(candidates).toHaveLength(3);
+    expect(candidates.every((candidate) =>
+      candidate.reference === "M&S" || candidate.contact === "M&S")).toBe(true);
+    expect(candidates.filter((candidate) => candidate.recordType === "Bank transaction")).toHaveLength(2);
   });
 });

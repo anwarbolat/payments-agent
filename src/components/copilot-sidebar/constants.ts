@@ -1,3 +1,4 @@
+
 /** Composer textarea: auto-height up to this many lines, then scrolls */
 export const MAX_TEXTAREA_LINES = 7;
 

@@ -92,9 +92,7 @@ export default function GlobalNavigationV2Sidebar({
 
   const selectApp = (app: GlobalNavigationApp) => {
     dismissChatIfOpen();
-    if (app.id !== "client-management") {
-      clearSelectedClient();
-    }
+    clearSelectedClient();
     setSelectedAppId(app.id);
 
     const landingPath = app.landingPath ?? getAppLandingPath(app.id, audience, persona);

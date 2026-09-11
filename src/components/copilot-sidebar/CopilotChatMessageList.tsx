@@ -7,6 +7,7 @@ import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/butto
 import { IconArrowBackUp } from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
 import sparkleIcon from "../../assets/sparkle-loading.png";
+import { getAskBankTransactionFollowUpActions } from "../../data/bankTransactionAskCopilot";
 import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_STEP_LABELS, DAILY_HEALTH_BRIEF_ACTION_MESSAGE_STEPS, REVIEW_PENDING_TRANSACTIONS_LABEL, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS, OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS, PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS, REVERSE_CHARGE_VAT_ACTION_FOLLOW_UP_ACTIONS, ACCOUNTANT_REPLY_REVERSE_CHARGE_FOLLOW_UP_ACTIONS, LOG_AS_NEW_INCOME_VAT_ACTION_LABEL, VAT_SCHEME_COMPARISON_FOLLOW_UP_ACTIONS, REVIEW_VAT_SCHEME_CHANGE_LABEL, KEEP_CURRENT_SCHEME_AND_FLAG_LABEL, CHASE_OVERDUE_FOLLOW_UP_ACTIONS, CHASE_PERSONALISED_FOLLOW_UP_ACTIONS, ASK_PRIYA_AWAITING_FOLLOW_UP_ACTIONS, PRIYA_RECOMMEND_VAT_ACTION_FOLLOW_UP_ACTIONS } from "./constants";
 import { useLocation } from "react-router-dom";
 import { isViewingAsAccountant, PRODUCT_SHELL_USER } from "../../data/productShellNav";
@@ -120,7 +121,16 @@ function isPriyaSpeakerMessage(msg: CopilotMessage) {
   return msg.speaker?.id === "priya";
 }
 
-function isOutgoingChatMessage(msg: CopilotMessage, viewingAsAccountant: boolean) {
+function isOutgoingChatMessage(
+  msg: CopilotMessage,
+  viewingAsAccountant: boolean,
+  isMultiPersonThread: boolean,
+) {
+  // Participant avatars (Rose ↔ Priya ↔ Copilot) only apply in multi-person threads such as VAT.
+  // In single-party Copilot chats (e.g. bank transactions), user turns always align right.
+  if (!isMultiPersonThread) {
+    return msg.role === "user" || msg.role === "participant";
+  }
   return viewingAsAccountant ? isPriyaSpeakerMessage(msg) : msg.role === "user";
 }
 
@@ -461,9 +471,14 @@ function MessageFollowUpActions({
     );
   }
 
-  const bankReviewActions = msg.workflowStepId
-    ? BANK_REVIEW_FOLLOW_UP_ACTIONS[msg.workflowStepId]
-    : undefined;
+  const bankReviewActions = msg.workflowStepId === "ask-bank-transaction"
+    ? getAskBankTransactionFollowUpActions(
+        msg.bankReview?.focus?.transaction,
+        msg.bankReview?.usesLedgerAccounts ?? viewingAsAccountant,
+      )
+    : msg.workflowStepId
+      ? BANK_REVIEW_FOLLOW_UP_ACTIONS[msg.workflowStepId]
+      : undefined;
 
   if (bankReviewActions) {
     return (
@@ -1183,7 +1198,7 @@ export function CopilotChatMessageList({
               (openCanvasIndex === "getting-started" &&
                 msg.canvasTitle === GETTING_STARTED_CANVAS_TITLE);
 
-            if (isOutgoingChatMessage(msg, viewingAsAccountant)) {
+            if (isOutgoingChatMessage(msg, viewingAsAccountant, isMultiPersonThread)) {
               const isLastUserMessage = msg.role === "user" && i === lastUserMessageIndex;
               return (
                 <Box
@@ -1258,7 +1273,7 @@ export function CopilotChatMessageList({
               );
             }
 
-            if (msg.role === "user") {
+            if (msg.role === "user" && isMultiPersonThread && viewingAsAccountant) {
               return (
                 <Box
                   key={i}
