@@ -59,7 +59,6 @@
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__content {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--bf-v2-gap-page);
@@ -68,7 +67,6 @@
   max-width: min(var(--agent-hub-feed-v4-layout-max), 100%);
   min-width: 0;
   margin-inline: auto;
-  padding-top: calc(var(--bf-v2-gap-section) * 2);
   padding-inline: var(--product-shell-canvas-padding-inline);
 }
 
@@ -85,15 +83,16 @@
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas-controls {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 2;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--spacing100);
   flex-wrap: wrap;
   justify-content: flex-end;
+  width: 100%;
+  min-height: calc(var(--bf-v2-gap-section) * 2);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  z-index: 2;
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas-controls [data-component="button"] {

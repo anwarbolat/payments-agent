@@ -1,17 +1,18 @@
-import Pill from "carbon-react/lib/components/pill";
 import {
   FlatTableCell,
   FlatTableCheckbox,
   FlatTableRow,
 } from "carbon-react/lib/components/flat-table";
 import {
-  bankTransactionCopilotAssessment,
   formatBankAmount,
   getBankTransactionDisplayCategory,
-  getBankTransactionDisplayDescription,
   type BankAccountTransaction,
 } from "../../data/bankAccountsData";
-import { getBankRecommendedProcessingMode } from "../../data/bankTransactionMatchesData";
+import BankTransactionAttachments from "./BankTransactionAttachments";
+import {
+  getMatchInvoiceCustomer,
+  getMatchInvoiceNumber,
+} from "../../data/journalLedgerData";
 import MerchantIdentity from "./MerchantIdentity";
 import {
   HIDDEN_BANK_TRANSACTION_COLUMN_ROLE,
@@ -20,7 +21,6 @@ import {
 
 type BankTransactionBulkRowProps = {
   transaction: BankAccountTransaction;
-  accountName: string;
   selected: boolean;
   hiddenColumns: ReadonlySet<BankTransactionColumnId>;
   onSelectedChange: (selected: boolean) => void;
@@ -32,13 +32,10 @@ type BankTransactionBulkRowProps = {
  */
 export default function BankTransactionBulkRow({
   transaction,
-  accountName,
   selected,
   hiddenColumns,
   onSelectedChange,
 }: BankTransactionBulkRowProps) {
-  const copilotAssessment = bankTransactionCopilotAssessment(transaction);
-
   return (
     <FlatTableRow selected={selected}>
       <FlatTableCheckbox
@@ -47,94 +44,99 @@ export default function BankTransactionBulkRow({
         ariaLabelledBy={`bank-transaction-${transaction.id}-label`}
         id={`bank-transaction-${transaction.id}-checkbox`}
       />
-      <FlatTableCell id={`bank-transaction-${transaction.id}-label`}>
-        <MerchantIdentity transaction={transaction} accountName={accountName} />
-      </FlatTableCell>
       <FlatTableCell
-        data-role={hiddenColumns.has("description")
-          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
-          : undefined}
-      >
-        <span
-          className="bank-transaction-row__description"
-          title={getBankTransactionDisplayDescription(transaction)}
-        >
-          {getBankTransactionDisplayDescription(transaction)}
-        </span>
-      </FlatTableCell>
-      <FlatTableCell
-        align="right"
-        data-role={hiddenColumns.has("amount")
-          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
-          : undefined}
-      >
-        <span className="bank-transaction-row__amount">
-          {formatBankAmount(transaction.amount)}
-        </span>
-      </FlatTableCell>
-      <FlatTableCell
+        data-column="date"
         data-role={hiddenColumns.has("date")
           ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
           : undefined}
       >
         <span className="bank-transaction-row__date">{transaction.date}</span>
       </FlatTableCell>
+      {hiddenColumns.has("merchant") ? null : (
+        <FlatTableCell
+          data-column="merchant"
+          id={`bank-transaction-${transaction.id}-label`}>
+          <MerchantIdentity
+            transaction={transaction}
+            hideSourceAccount
+          />
+        </FlatTableCell>
+      )}
+      {hiddenColumns.has("invoiceNumber") ? null : (
+        <FlatTableCell data-column="invoiceNumber">
+          <span className="bank-transaction-row__readonly-value">
+            {getMatchInvoiceNumber(transaction)}
+          </span>
+        </FlatTableCell>
+      )}
+      {hiddenColumns.has("customer") ? null : (
+        <FlatTableCell data-column="customer">
+          <span className="bank-transaction-row__readonly-value">
+            {getMatchInvoiceCustomer(transaction)}
+          </span>
+        </FlatTableCell>
+      )}
+      {hiddenColumns.has("total") ? null : (
+        <FlatTableCell data-column="total" align="right">
+          <span className="bank-transaction-row__amount">
+            {formatBankAmount(Math.abs(transaction.amount))}
+          </span>
+        </FlatTableCell>
+      )}
+      {hiddenColumns.has("bankAccount") ? null : (
+        <FlatTableCell>
+          <span className="bank-transaction-row__readonly-value">
+            {transaction.sourceAccountName ?? "—"}
+          </span>
+        </FlatTableCell>
+      )}
       <FlatTableCell
-        data-role={hiddenColumns.has("pendingStatus")
+        align="right"
+        data-column="amount"
+        data-role={hiddenColumns.has("amount")
           ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
           : undefined}
       >
-        {copilotAssessment ? (
-          <Pill
-            data-role="bank-transaction-copilot-pill"
-            pillRole="status"
-            size="S"
-            colorVariant="neutral"
-          >
-            {copilotAssessment}
-          </Pill>
-        ) : (
-          <span className="bank-transaction-row__readonly-value">—</span>
-        )}
+        <span className="bank-transaction-row__amount">
+          {formatBankAmount(transaction.amount, { signed: true })}
+        </span>
       </FlatTableCell>
+      {hiddenColumns.has("attachments") ? null : (
+        <FlatTableCell data-column="attachments">
+          <BankTransactionAttachments transaction={transaction} />
+        </FlatTableCell>
+      )}
       <FlatTableCell
+        data-column="matchOrCreate"
         data-role={hiddenColumns.has("matchOrCreate")
           ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
           : undefined}
       >
-        {getBankRecommendedProcessingMode(transaction) === "match" ? "Match" : "Create"}
+        {transaction.defaultProcessingMode === "match" ? "Match" : "Create"}
       </FlatTableCell>
       <FlatTableCell
-        data-role={hiddenColumns.has("details")
-          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
-          : undefined}
-      >
-        <span className="bank-transaction-row__readonly-value">
-          {transaction.unresolvedDetail ?? "Match not found"}
-        </span>
-      </FlatTableCell>
-      <FlatTableCell
+        data-column="contact"
         data-role={hiddenColumns.has("contact")
           ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
           : undefined}
       >
-        {copilotAssessment === "Matched" ? null : transaction.contact || "—"}
+        {transaction.contact || "—"}
       </FlatTableCell>
       <FlatTableCell
+        data-column="category"
         data-role={hiddenColumns.has("category")
           ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
           : undefined}
       >
-        {copilotAssessment === "Matched"
-          ? null
-          : getBankTransactionDisplayCategory(transaction)}
+        {getBankTransactionDisplayCategory(transaction)}
       </FlatTableCell>
       <FlatTableCell
+        data-column="vatRate"
         data-role={hiddenColumns.has("vatRate")
           ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
           : undefined}
       >
-        {copilotAssessment === "Matched" ? null : transaction.vatRate || "—"}
+        {transaction.vatRate || "—"}
       </FlatTableCell>
       <FlatTableCell
         data-role="bank-transaction-action-column-placeholder"

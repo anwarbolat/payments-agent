@@ -241,7 +241,9 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--spacing200);
+  /* Unlabelled groups are only a grouping of the same list, so items stay
+     evenly spaced whether a client's IA has one group or four. */
+  gap: var(--spacing025);
   min-height: 0;
   margin-top: 0;
   padding: var(--spacing200) var(--spacing150) var(--spacing200);
@@ -252,6 +254,15 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing050);
+}
+
+/* A heading earns its own space — Accountant tools sits well clear of the IA. */
+.global-navigation-v2__group-wrap:has(.global-navigation-v2__parent-label) {
+  margin-top: var(--spacing300);
+}
+
+.global-navigation-v2__group-wrap:first-child:has(.global-navigation-v2__parent-label) {
+  margin-top: 0;
 }
 
 .global-navigation-v2__parent-label {

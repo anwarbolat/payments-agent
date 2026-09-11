@@ -306,6 +306,7 @@ export default function AccountantFeed() {
               enableComposerContextPills
               composerPillsPlacement="cards"
               composerPlaceholder="Message Sage Copilot"
+              showMySkillsQuickAction
               feedLead={forYouLead}
               asideContent={<AccountantHomeRail onStartTask={startAgentHubTask} />}
               onSendPrompt={sendComposerPrompt}

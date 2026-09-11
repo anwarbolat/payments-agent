@@ -14,20 +14,18 @@ describe("accountant client tools data", () => {
 
     expect(groups.at(-1)?.label).toBe("Accountant tools");
     expect(labels).toEqual([
-      "Invoices",
-      "Customers",
-      "Expenses",
-      "Bills",
-      "Suppliers",
-      "Transactions",
+      // A selected client's books use the New Product IA.
+      "Sales",
+      "Purchases",
+      "Contacts",
+      "Products & services",
+      "Banking",
       "Reporting",
-      "VAT",
-      "Income tax",
-      "CIS",
+      "Taxes",
       "Close books",
       "Batch transactions",
       "Chart of Accounts",
-      "Reconcile",
+      "Period review",
       "Accountant Reports",
       "Year end",
     ]);

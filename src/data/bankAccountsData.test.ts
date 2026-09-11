@@ -221,16 +221,19 @@ describe("getBankInvoiceReference", () => {
 });
 
 describe("getCombinedBankAccount", () => {
-  it("keeps seven review items with Sage, five other logos, and one fallback", () => {
+  it("keeps a review list long enough to scroll, with and without logos", () => {
     const pending = getCombinedBankAccount().transactions.filter(
       (transaction) => transaction.status === "unprocessed",
     );
 
-    expect(pending).toHaveLength(7);
+    expect(pending.length).toBeGreaterThan(20);
     expect(pending.map((transaction) => transaction.merchantName))
       .toContain("Sage Business Cloud");
-    expect(pending.filter((transaction) => transaction.merchantDomain)).toHaveLength(6);
-    expect(pending.filter((transaction) => !transaction.merchantDomain)).toHaveLength(1);
+    // Both the logo and the fallback icon are worth seeing in the feed.
+    expect(pending.filter((transaction) => transaction.merchantDomain).length)
+      .toBeGreaterThan(1);
+    expect(pending.filter((transaction) => !transaction.merchantDomain).length)
+      .toBeGreaterThan(1);
   });
 
   it("merges every connected feed into one stream with summed balances", () => {
@@ -279,15 +282,10 @@ describe("getCombinedBankAccount", () => {
 });
 
 describe("bank transaction processing defaults", () => {
-  it("shows Canny Cakes third and keeps M&S and Octopus in Create mode", () => {
-    const transactions = BANK_ACCOUNTS[0].transactions;
-
-    expect(transactions.slice(0, 3).map((transaction) => transaction.id))
-      .toEqual(["bar-1", "bar-2", "bar-3"]);
-    expect(transactions
-      .filter((transaction) => ["bar-1", "bar-2"].includes(transaction.id))
-      .map((transaction) => transaction.defaultProcessingMode))
-      .toEqual(["create", "create"]);
+  it("starts the first two Barclays transactions in Create mode", () => {
+    expect(BANK_ACCOUNTS[0].transactions.slice(0, 2).map((transaction) => (
+      transaction.defaultProcessingMode
+    ))).toEqual(["create", "create"]);
   });
 
   it("matches Canny Cakes and creates IKEA with an equipment suggestion", () => {

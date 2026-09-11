@@ -1,9 +1,12 @@
 import {
   bankTransactionDateValue,
+  getBankAccountById,
   getBankTransactionDisplayCategory,
   type BankAccountTabId,
   type BankAccountTransaction,
 } from "../data/bankAccountsData";
+
+export const ALL_BANK_ACCOUNTS_FILTER_VALUE = "all-accounts";
 
 export type BankTransactionDirectionFilter = "all" | "in" | "out";
 
@@ -22,6 +25,7 @@ export type BankTransactionFilters = {
   amountMin: string;
   amountMax: string;
   statuses: ReadonlySet<BankTransactionStatusFilter>;
+  bankAccountId: string;
 };
 
 export const BANK_TRANSACTION_STATUS_OPTIONS: Record<
@@ -35,12 +39,6 @@ export const BANK_TRANSACTION_STATUS_OPTIONS: Record<
     { id: "categorised", label: "Categorised" },
   ],
   posted: [{ id: "posted", label: "Posted" }],
-  "to-review": [
-    { id: "ready-to-post", label: "Ready to post" },
-    { id: "uncategorised", label: "Uncategorised" },
-    { id: "matched", label: "Matched" },
-    { id: "categorised", label: "Categorised" },
-  ],
   excluded: [{ id: "excluded", label: "Excluded" }],
 };
 
@@ -52,6 +50,7 @@ export function createEmptyBankTransactionFilters(): BankTransactionFilters {
     amountMin: "",
     amountMax: "",
     statuses: new Set(),
+    bankAccountId: ALL_BANK_ACCOUNTS_FILTER_VALUE,
   };
 }
 
@@ -71,6 +70,7 @@ export function countActiveBankTransactionFilters(filters: BankTransactionFilter
     filters.direction !== "all",
     Boolean(filters.amountMin || filters.amountMax),
     filters.statuses.size > 0,
+    filters.bankAccountId !== ALL_BANK_ACCOUNTS_FILTER_VALUE,
   ].filter(Boolean).length;
 }
 
@@ -123,8 +123,7 @@ function matchesStatus(
   transaction: BankAccountTransaction,
   status: BankTransactionStatusFilter,
 ) {
-  const category = getBankTransactionDisplayCategory(transaction);
-  const categorised = category !== "Uncategorised";
+  const categorised = Boolean(getBankTransactionDisplayCategory(transaction));
   const readyToPost = transaction.matchingStatus === "Full match"
     || (
       categorised
@@ -153,6 +152,11 @@ export function transactionMatchesBankFilters(
   transaction: BankAccountTransaction,
   filters: BankTransactionFilters,
 ) {
+  if (filters.bankAccountId !== ALL_BANK_ACCOUNTS_FILTER_VALUE) {
+    const account = getBankAccountById(filters.bankAccountId);
+    if (account && transaction.sourceAccountName !== account.name) return false;
+  }
+
   if (filters.direction === "in" && transaction.amount <= 0) return false;
   if (filters.direction === "out" && transaction.amount >= 0) return false;
 

@@ -22,10 +22,10 @@ export default function ProductShellSetupGuideLink({
       }
       onClick={() => dismissChatIfOpen()}
     >
+      <p className="product-shell-sidebar__setup-next">{PRODUCT_SHELL_SETUP.nextStep}</p>
       <span className="product-shell-sidebar__setup-label">
         {PRODUCT_SHELL_SETUP.label}
       </span>
-      <p className="product-shell-sidebar__setup-next">{PRODUCT_SHELL_SETUP.nextStep}</p>
       <span
         className="product-shell-sidebar__progress"
         role="progressbar"

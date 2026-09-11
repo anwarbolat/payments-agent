@@ -2,9 +2,13 @@ import { useCallback, useSyncExternalStore } from "react";
 import {
   DEFAULT_NAVIGATION_AUDIENCE,
   DEFAULT_NAVIGATION_MODE,
+  DEFAULT_PROTOTYPE_PERSONA,
   isNavigationMode,
+  isPrototypePersona,
+  PROTOTYPE_PERSONA_PRESETS,
   type NavigationAudience,
   type NavigationMode,
+  type PrototypePersona,
 } from "../data/globalNavigation";
 import { isAccountantClientId } from "../data/accountantClientsData";
 
@@ -14,15 +18,20 @@ type NavigationPreferences = {
   selectedAppId: string | null;
   /** Accountant V2 — client whose account actions are open in the Clients panel. */
   selectedClientId: string | null;
+  /** PROTOTYPE ONLY — product experience chosen from the persona toggle. */
+  persona: PrototypePersona;
 };
 
-export const NAVIGATION_PREFERENCES_STORAGE_KEY = "sage-navigation-preferences-v1";
+// Bumped to v2 so browsers holding an older saved choice pick up the new
+// defaults (Global Navigation V2 + Accountant) on their next visit.
+export const NAVIGATION_PREFERENCES_STORAGE_KEY = "sage-navigation-preferences-v2";
 
 const DEFAULT_PREFERENCES: NavigationPreferences = {
   mode: DEFAULT_NAVIGATION_MODE,
   audience: DEFAULT_NAVIGATION_AUDIENCE,
   selectedAppId: null,
   selectedClientId: null,
+  persona: DEFAULT_PROTOTYPE_PERSONA,
 };
 
 function isNavigationAudience(value: unknown): value is NavigationAudience {
@@ -48,6 +57,7 @@ function readPreferences(): NavigationPreferences {
         : DEFAULT_NAVIGATION_AUDIENCE,
       selectedAppId: isSelectedAppId(parsed.selectedAppId) ? parsed.selectedAppId : null,
       selectedClientId: isAccountantClientId(parsed.selectedClientId) ? parsed.selectedClientId : null,
+      persona: isPrototypePersona(parsed.persona) ? parsed.persona : DEFAULT_PROTOTYPE_PERSONA,
     };
   } catch {
     return DEFAULT_PREFERENCES;
@@ -124,6 +134,21 @@ export function useNavigationPreferences() {
     updatePreferences({ selectedClientId: null });
   }, []);
 
+  /**
+   * PROTOTYPE ONLY — apply a whole persona in one write, so the nav style,
+   * audience, rail app and selected client all change together.
+   */
+  const applyPersona = useCallback((persona: PrototypePersona) => {
+    const preset = PROTOTYPE_PERSONA_PRESETS[persona];
+    updatePreferences({
+      persona,
+      mode: preset.mode,
+      audience: preset.audience,
+      selectedAppId: preset.selectedAppId,
+      selectedClientId: preset.selectedClientId,
+    });
+  }, []);
+
   return {
     ...preferences,
     setMode,
@@ -131,5 +156,6 @@ export function useNavigationPreferences() {
     setSelectedAppId,
     setSelectedClientId,
     clearSelectedClient,
+    applyPersona,
   };
 }

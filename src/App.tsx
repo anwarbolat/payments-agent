@@ -431,6 +431,23 @@ export default function App() {
               path="transactions"
               element={<Navigate to={PRODUCT_SHELL_ROUTES.bankTransactions} replace />}
             />
+            {/* Destinations for prototype persona nav items with no page of their own. */}
+            <Route
+              path="payment-links"
+              element={
+                <LazyPage>
+                  <SpendPlaceholderPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="products-and-services"
+              element={
+                <LazyPage>
+                  <SpendPlaceholderPage />
+                </LazyPage>
+              }
+            />
             <Route
               path="bank/:accountId"
               element={
@@ -680,7 +697,7 @@ export default function App() {
                 path="reconcile"
                 element={
                   <LazyPage>
-                    <AccountantToolPlaceholderPage />
+                    <BankAccountsPage title="Period review" view="accountant" />
                   </LazyPage>
                 }
               />

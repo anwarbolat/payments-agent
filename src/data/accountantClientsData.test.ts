@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ACCOUNTANT_CLIENTS,
   ACCOUNTANT_CLIENTS_EMPTY_STARRED_COPY,
+  getAccountantClientNavigation,
 } from "./accountantClientsData";
 
 describe("accountant clients data", () => {
@@ -13,5 +14,10 @@ describe("accountant clients data", () => {
 
   it("describes the starred clients empty state", () => {
     expect(ACCOUNTANT_CLIENTS_EMPTY_STARRED_COPY).toMatch(/star/i);
+  });
+
+  it("uses sole-trader navigation for Northbridge Design", () => {
+    expect(getAccountantClientNavigation("northbridge-design")).toBe("sole-trader");
+    expect(getAccountantClientNavigation("rose-rye-bakery")).toBe("new-product");
   });
 });

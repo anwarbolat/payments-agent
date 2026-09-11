@@ -16,9 +16,14 @@ export const BANKING_PAGES = {
 
 /** Tabs on Bank Accounts — transaction review workflow. */
 export const BANK_ACCOUNT_TABS = [
-  { id: "to-review", label: "Unresolved", panelId: "bank-panel-to-review" },
-  { id: "pending", label: "Ready to post", panelId: "bank-panel-pending" },
+  { id: "pending", label: "Pending", panelId: "bank-panel-pending" },
   { id: "posted", label: "Posted", panelId: "bank-panel-posted" },
+  { id: "excluded", label: "Excluded", panelId: "bank-panel-excluded" },
+] as const;
+
+/** Period review Complete transactions — posted work leaves the feed. */
+export const BANK_ACCOUNT_PERIOD_REVIEW_TABS = [
+  { id: "pending", label: "Pending", panelId: "bank-panel-pending" },
   { id: "excluded", label: "Excluded", panelId: "bank-panel-excluded" },
 ] as const;
 
@@ -26,7 +31,7 @@ export type BankAccountTabId = (typeof BANK_ACCOUNT_TABS)[number]["id"];
 
 export type BankAccountTransactionStatus = "unprocessed" | "matched" | "excluded";
 export type BankTransactionProcessingMode = "match" | "create";
-export type BankTransactionPostedBy = "Rose Hudson" | "Copilot";
+export type BankTransactionPostedBy = "Kyle Mayne" | "Copilot";
 export type BankCategoryConfidenceLevel = "High" | "Medium" | "Low";
 
 export type BankCategoryConfidence = {
@@ -49,8 +54,6 @@ export type BankAccountTransaction = {
   id: string;
   date: string;
   description: string;
-  /** Concise bank narrative for the resizable Description table column. */
-  displayDescription?: string;
   merchantName: string;
   merchantType: string;
   /** Domain key for a local logo in public/logos/{domain}.png. */
@@ -60,28 +63,14 @@ export type BankAccountTransaction = {
   amount: number;
   status: BankAccountTransactionStatus;
   postedBy?: BankTransactionPostedBy;
-  /** Optional prototype copy override for the Posted table's By column. */
-  postedByDisplay?: string;
-  excludedOn?: string;
-  excludedBy?: BankTransactionPostedBy;
   /** Initial bookkeeping path presented in the interactive prototype. */
   defaultProcessingMode?: BankTransactionProcessingMode;
   category?: string;
   /** Optional classifier result when confidence is independent of invoice matching. */
   categoryConfidence?: BankCategoryConfidence;
   matchingStatus?: "Full match" | "Partial match" | "No match";
-  /** Prototype override used to demonstrate realistic suggestion-set sizes. */
-  suggestedMatchCount?: 0 | 1 | 2 | 3;
-  /** Outcome shown in the Details column for unresolved transactions. */
-  unresolvedDetail?: "Match not found" | "1 suggestion" | "2 suggestions" | "3 suggestions";
   /** Seeded document reference shown when this transaction opens in Match. */
   matchedInvoiceReference?: string;
-  /** Optional prototype copy override for the Posted table's Action taken column. */
-  postedActionTaken?: string;
-  /** References committed through the bank matching workspace. */
-  matchedRecordReferences?: string[];
-  /** How an amount difference was handled when the match was posted. */
-  matchResolution?: "part-payment" | "payment-on-account" | "adjustment";
   contact?: string;
   vatRate?: BankTransactionVatRate;
   attachmentCount?: number;
@@ -92,35 +81,14 @@ export type BankAccountTransaction = {
   sourceAccountName?: string;
 };
 
-export type BankTransactionCopilotAssessment =
-  | "Matched"
-  | "Auto-categorised"
-  | "Rule applied";
-
-export function bankTransactionCopilotAssessment(
-  transaction: BankAccountTransaction,
-): BankTransactionCopilotAssessment | null {
-  if (transaction.matchingStatus === "Full match") {
-    return transaction.defaultProcessingMode === "create" ? "Auto-categorised" : "Matched";
-  }
-  if (transaction.matchingStatus === "Partial match") return "Rule applied";
-  return null;
-}
-
 export type BankTransactionPostUpdates = Pick<
   BankAccountTransaction,
-  | "defaultProcessingMode"
-  | "contact"
-  | "category"
-  | "vatRate"
-  | "matchedInvoiceReference"
-  | "matchedRecordReferences"
-  | "matchResolution"
+  "defaultProcessingMode" | "contact" | "category" | "vatRate"
 >;
 
 export type BankTransactionBulkUpdates = Pick<
   BankAccountTransaction,
-  "defaultProcessingMode" | "contact" | "category" | "vatRate"
+  "contact" | "category" | "vatRate"
 >;
 
 export type BankTransactionVatRate = "Standard 20%" | "Reduced 5%" | "Zero 0%" | "No VAT";
@@ -474,31 +442,15 @@ export function bankTransactionDateValue(dateLabel: string) {
   return new Date(year, month, Number(dayLabel)).getTime();
 }
 
-/** Category shown in the table row — remembered override wins over the seeded value. */
+/**
+ * Category shown in the table row — remembered override wins over the seeded
+ * value. A row is either categorised or it is not: there is no "Uncategorised"
+ * category to fall back on, so an unset category reads as empty.
+ */
 export function getBankTransactionDisplayCategory(transaction: BankAccountTransaction) {
   return getRememberedCategoryForMerchant(transaction.merchantName)
     ?? transaction.category
-    ?? "Uncategorised";
-}
-
-const GENERIC_BANK_TRANSACTION_DESCRIPTIONS = new Set([
-  "bank transfer",
-  "card payment",
-  "direct debit",
-  "faster payment",
-  "interest credit",
-  "salary transfer",
-  "standing order",
-]);
-
-/** Keep generic payment rails out of the compact Description column. */
-export function getBankTransactionDisplayDescription(
-  transaction: BankAccountTransaction,
-) {
-  if (transaction.displayDescription) return transaction.displayDescription;
-  return GENERIC_BANK_TRANSACTION_DESCRIPTIONS.has(transaction.description.trim().toLowerCase())
-    ? "—"
-    : transaction.description;
+    ?? "";
 }
 
 function gbp(amount: number) {
@@ -514,26 +466,39 @@ function withPostedSeed(account: BankAccountDetail): BankAccountDetail {
   };
 }
 
-/** Representative items kept in the prototype's review queues. */
+/**
+ * Seven representative items for the prototype review queue: Sage, five
+ * additional branded merchants, and one local merchant without a logo.
+ */
 const BANK_PENDING_REVIEW_TRANSACTION_IDS = new Set([
   "bar-1",
+  "bar-2",
   "bar-3",
   "bar-4",
-  "bar-5",
-  "bar-6",
-  "bar-7",
-  "bar-8",
   "bar-9",
-  "bar-10",
-  "bar-11",
-  "bar-12",
-  "bar-13",
-  "bar-14",
+  "bar-15",
+  "bar-16",
+  "bar-17",
+  "bar-18",
+  "bar-19",
+  "bar-20",
+  "bar-21",
+  "bar-22",
+  "bar-23",
+  "bar-24",
+  "bar-25",
+  "bar-26",
   "star-1",
-  "star-2",
-  "star-3",
-  "star-4",
+  "star-5",
+  "star-6",
+  "star-7",
+  "star-8",
+  "star-9",
   "amex-1",
+  "amex-3",
+  "amex-4",
+  "amex-5",
+  "amex-6",
 ]);
 
 function withCuratedPendingReview(account: BankAccountDetail): BankAccountDetail {
@@ -543,6 +508,7 @@ function withCuratedPendingReview(account: BankAccountDetail): BankAccountDetail
       ? {
           ...transaction,
           status: "matched" as const,
+          matchingStatus: "Full match" as const,
         }
       : transaction
   ));
@@ -553,6 +519,38 @@ function withCuratedPendingReview(account: BankAccountDetail): BankAccountDetail
       (transaction) => transaction.status === "unprocessed",
     ).length,
     transactions,
+  };
+}
+
+/**
+ * Most transactions arrive with their data complete; a minority are missing
+ * something for the client to fill in. Posted history is always complete — it
+ * has already been through the books.
+ *
+ * Keyed by id rather than position so the curated demos keep the fields they
+ * exist to show. Two rows lose their category as well, so review-list clients
+ * (who only set a category) have an Incomplete list of their own.
+ */
+const CLIENT_DATA_GAPS: Record<string, readonly ("contact" | "category" | "vatRate")[]> = {
+  "bar-1": ["vatRate", "category"],
+  "bar-3": ["contact"],
+  "bar-9": ["contact", "vatRate"],
+  "star-1": ["contact", "vatRate", "category"],
+};
+
+function withClientDataGaps(account: BankAccountDetail): BankAccountDetail {
+  return {
+    ...account,
+    transactions: account.transactions.map((transaction) => {
+      const gaps = CLIENT_DATA_GAPS[transaction.id];
+      if (transaction.status !== "unprocessed" || !gaps) return transaction;
+
+      const next = { ...transaction };
+      gaps.forEach((field) => {
+        delete next[field];
+      });
+      return next;
+    }),
   };
 }
 
@@ -579,13 +577,12 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
       { date: formatDDMMMYY(mockDaysAgo(1)), balance: gbp(18295.2) },
       { date: formatDDMMMYY(mockDaysAgo(0)), balance: gbp(18420.6) },
     ],
-    path: "/bank/transactions/barclays-current",
+    path: "/bank/barclays-current",
     transactions: [
       {
         id: "bar-1",
         date: formatDDMMMYY(mockDaysAgo(0)),
-        description: "CARD PAYMENT M&S FOODHALL LEEDS 0074 07SEP26",
-        displayDescription: "Foodhall, Leeds",
+        description: "Card payment",
         merchantName: "M&S",
         merchantType: "Groceries",
         merchantDomain: "marksandspencer.com",
@@ -601,8 +598,7 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
       {
         id: "bar-2",
         date: formatDDMMMYY(mockDaysAgo(0)),
-        description: "DIRECT DEBIT OCTOPUS ENERGY A-839201 08SEP26",
-        displayDescription: "Monthly energy payment",
+        description: "Direct debit",
         merchantName: "Octopus Energy",
         merchantType: "Utilities",
         merchantDomain: "octopus.energy",
@@ -610,17 +606,14 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
         status: "unprocessed",
         defaultProcessingMode: "create",
         category: "Utilities",
-        matchingStatus: "Partial match",
-        postedActionTaken: "-",
-        postedByDisplay: "-",
+        matchingStatus: "Full match",
         contact: "Octopus Energy",
         vatRate: "Standard 20%",
       },
       {
         id: "bar-3",
         date: formatDDMMMYY(mockDaysAgo(1)),
-        description: "FASTER PAYMENT CANNY CAKES SI-2806 CUSTOMER RECEIPT",
-        displayDescription: "Invoice SI-2806",
+        description: "Faster payment",
         merchantName: "Canny Cakes Ltd",
         merchantType: "Customer payment",
         merchantIcon: "store",
@@ -637,21 +630,19 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
       {
         id: "bar-4",
         date: formatDDMMMYY(mockDaysAgo(1)),
-        description: "CARD PAYMENT IKEA BUSINESS EDMONTON 458923 07SEP26",
-        displayDescription: "Display supplies",
+        description: "Card payment",
         merchantName: "IKEA Business",
         merchantType: "Bakery display supplies",
         merchantDomain: "ikea.com",
         amount: -412.9,
         status: "unprocessed",
-        defaultProcessingMode: "match",
+        defaultProcessingMode: "create",
         category: "Office equipment",
         categoryConfidence: {
           level: "High",
           explanation: "I’m confident Office equipment is the right category. IKEA Business is recorded as bakery display supplies, and similar equipment purchases have been categorised this way before.",
         },
         matchingStatus: "No match",
-        unresolvedDetail: "2 suggestions",
         contact: "IKEA Business",
         vatRate: "Standard 20%",
         attachmentCount: 1,
@@ -659,44 +650,34 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
       {
         id: "bar-5",
         date: formatDDMMMYY(mockDaysAgo(2)),
-        description: "STANDING ORDER BATTERSEA WORKSPACE UNIT 14 SEPT RENT",
-        displayDescription: "September workspace rent",
+        description: "Standing order",
         merchantName: "Battersea Workspace",
         merchantType: "Rent and property",
         merchantIcon: "workspace",
         amount: -2850.0,
         status: "unprocessed",
-        defaultProcessingMode: "match",
         category: "Rent",
         matchingStatus: "No match",
-        unresolvedDetail: "Match not found",
-        matchedInvoiceReference: "SI-2798",
         vatRate: "No VAT",
       },
       {
         id: "bar-6",
         date: formatDDMMMYY(mockDaysAgo(2)),
-        description: "CARD PAYMENT SHELL LEEDS ROAD 4471 06SEP26",
-        displayDescription: "Fuel purchase",
+        description: "Card payment",
         merchantName: "Shell Fuel",
         merchantType: "Fuel",
         merchantDomain: "shell.com",
         amount: -68.2,
         status: "unprocessed",
         category: "Travel",
-        defaultProcessingMode: "match",
-        matchingStatus: "No match",
-        suggestedMatchCount: 1,
-        unresolvedDetail: "1 suggestion",
-        contact: "Shell Fuel",
+        matchingStatus: "Partial match",
         vatRate: "Standard 20%",
         attachmentCount: 1,
       },
       {
         id: "bar-7",
         date: formatDDMMMYY(mockDaysAgo(3)),
-        description: "FASTER PAYMENT BOOKER WHOLESALE PI-2800 BAKERY SUPPLIES",
-        displayDescription: "Invoice PI-2800",
+        description: "Faster payment",
         merchantName: "Booker Wholesale",
         merchantType: "Wholesale supplies",
         merchantDomain: "booker.co.uk",
@@ -704,9 +685,6 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
         status: "unprocessed",
         category: "Raw materials",
         matchingStatus: "Full match",
-        matchedInvoiceReference: "SI-2800",
-        postedActionTaken: "posted",
-        postedBy: "Rose Hudson",
         contact: "Booker Wholesale",
         vatRate: "Standard 20%",
         attachmentCount: 2,
@@ -714,31 +692,25 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
       {
         id: "bar-8",
         date: formatDDMMMYY(mockDaysAgo(3)),
-        description: "CARD PAYMENT JUST EAT 5491 TEAM LUNCH 05SEP26",
-        displayDescription: "Team lunch",
+        description: "Card payment",
         merchantName: "Just Eat",
         merchantType: "Restaurants",
         merchantDomain: "just-eat.co.uk",
         amount: -12.45,
         status: "unprocessed",
-        defaultProcessingMode: "match",
         category: "Staff welfare",
         matchingStatus: "No match",
-        unresolvedDetail: "2 suggestions",
-        matchedInvoiceReference: "SI-2801",
         vatRate: "Standard 20%",
       },
       {
         id: "bar-9",
         date: formatDDMMMYY(mockDaysAgo(4)),
-        description: "DIRECT DEBIT SAGE BUSINESS CLOUD SUBSCRIPTION 04SEP26",
-        displayDescription: "Monthly software subscription",
+        description: "Direct debit",
         merchantName: "Sage Business Cloud",
         merchantType: "SaaS / Software",
         merchantDomain: "sage.com",
         amount: -79.0,
         status: "unprocessed",
-        defaultProcessingMode: "create",
         category: "Software",
         matchingStatus: "Full match",
         contact: "Sage Business Cloud",
@@ -748,19 +720,14 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
       {
         id: "bar-10",
         date: formatDDMMMYY(mockDaysAgo(4)),
-        description: "CARD PAYMENT AMAZON BUSINESS UK 113-4829107-1183402",
-        displayDescription: "Amazon Marketplace",
+        description: "Card payment",
         merchantName: "Amazon Business",
         merchantType: "Office supplies",
         merchantDomain: "amazon.co.uk",
         amount: -156.33,
         status: "unprocessed",
         category: "Office supplies",
-        defaultProcessingMode: "match",
-        matchingStatus: "No match",
-        suggestedMatchCount: 3,
-        unresolvedDetail: "3 suggestions",
-        matchedInvoiceReference: "SI-2803",
+        matchingStatus: "Partial match",
         contact: "Amazon Business",
         vatRate: "Standard 20%",
         attachmentCount: 1,
@@ -768,8 +735,7 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
       {
         id: "bar-11",
         date: formatDDMMMYY(mockDaysAgo(5)),
-        description: "FASTER PAYMENT HARVEST KITCHEN ORDER HK-4832",
-        displayDescription: "Order HK-4832",
+        description: "Faster payment",
         merchantName: "Harvest Kitchen",
         merchantType: "Customer payment",
         amount: 890.0,
@@ -782,18 +748,14 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
       {
         id: "bar-12",
         date: formatDDMMMYY(mockDaysAgo(5)),
-        description: "CARD PAYMENT COSTA COFFEE LEEDS STATION 03SEP26",
-        displayDescription: "Coffee, Leeds station",
+        description: "Card payment",
         merchantName: "Costa Coffee",
         merchantType: "Restaurants",
         merchantDomain: "costa.co.uk",
         amount: -8.6,
         status: "unprocessed",
-        defaultProcessingMode: "match",
         category: "Staff welfare",
         matchingStatus: "No match",
-        unresolvedDetail: "Match not found",
-        matchedInvoiceReference: "SI-2805",
         vatRate: "Standard 20%",
       },
       {
@@ -803,10 +765,183 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
         merchantName: "Harper Stone",
         merchantType: "Payroll",
         amount: -3200.0,
-        status: "unprocessed",
+        status: "matched",
         category: "Wages and salaries",
         matchingStatus: "Full match",
         vatRate: "No VAT",
+      },
+      {
+        id: "bar-15",
+        date: formatDDMMMYY(mockDaysAgo(2)),
+        description: "Card payment",
+        merchantName: "Booker Wholesale",
+        merchantType: "Wholesale supplies",
+        merchantDomain: "booker.co.uk",
+        amount: -642.18,
+        status: "unprocessed",
+        defaultProcessingMode: "create",
+        category: "Raw materials",
+        matchingStatus: "No match",
+        contact: "Booker Wholesale",
+        vatRate: "Standard 20%",
+        attachmentCount: 1,
+      },
+      {
+        id: "bar-16",
+        date: formatDDMMMYY(mockDaysAgo(3)),
+        description: "Faster payment",
+        merchantName: "Harvest Kitchen",
+        merchantType: "Customer payment",
+        amount: 1875.0,
+        status: "unprocessed",
+        defaultProcessingMode: "match",
+        category: "Sales income",
+        matchingStatus: "Full match",
+        contact: "Harvest Kitchen",
+        vatRate: "Standard 20%",
+      },
+      {
+        id: "bar-17",
+        date: formatDDMMMYY(mockDaysAgo(4)),
+        description: "Direct debit",
+        merchantName: "Thames Water",
+        merchantType: "Utilities",
+        merchantDomain: "thameswater.co.uk",
+        amount: -96.42,
+        status: "unprocessed",
+        defaultProcessingMode: "create",
+        category: "Utilities",
+        matchingStatus: "No match",
+        contact: "Thames Water",
+        vatRate: "Zero 0%",
+      },
+      {
+        id: "bar-18",
+        date: formatDDMMMYY(mockDaysAgo(5)),
+        description: "Card payment",
+        merchantName: "Nisbets",
+        merchantType: "Catering equipment",
+        merchantDomain: "nisbets.co.uk",
+        amount: -318.75,
+        status: "unprocessed",
+        defaultProcessingMode: "create",
+        matchingStatus: "No match",
+        attachmentCount: 2,
+      },
+      {
+        id: "bar-19",
+        date: formatDDMMMYY(mockDaysAgo(6)),
+        description: "Faster payment",
+        merchantName: "Bramfield Deli",
+        merchantType: "Customer payment",
+        amount: 486.3,
+        status: "unprocessed",
+        defaultProcessingMode: "match",
+        category: "Sales income",
+        matchingStatus: "Partial match",
+        vatRate: "Standard 20%",
+        attachmentCount: 1,
+      },
+      {
+        id: "bar-20",
+        date: formatDDMMMYY(mockDaysAgo(8)),
+        description: "Card payment",
+        merchantName: "Royal Mail",
+        merchantType: "Postage",
+        merchantDomain: "royalmail.com",
+        amount: -58.4,
+        status: "unprocessed",
+        defaultProcessingMode: "create",
+        category: "Office supplies",
+        matchingStatus: "No match",
+        contact: "Royal Mail",
+        vatRate: "Zero 0%",
+      },
+      {
+        id: "bar-21",
+        date: formatDDMMMYY(mockDaysAgo(10)),
+        description: "Direct debit",
+        merchantName: "Hiscox",
+        merchantType: "Insurance",
+        merchantDomain: "hiscox.co.uk",
+        amount: -142.9,
+        status: "unprocessed",
+        defaultProcessingMode: "create",
+        category: "Insurance",
+        matchingStatus: "No match",
+        contact: "Hiscox",
+        vatRate: "No VAT",
+        attachmentCount: 1,
+      },
+      {
+        id: "bar-22",
+        date: formatDDMMMYY(mockDaysAgo(12)),
+        description: "Faster payment",
+        merchantName: "Copper Lane Cafe",
+        merchantType: "Customer payment",
+        amount: 928.65,
+        status: "unprocessed",
+        defaultProcessingMode: "match",
+        category: "Sales income",
+        matchingStatus: "Full match",
+        contact: "Copper Lane Cafe",
+        vatRate: "Standard 20%",
+      },
+      {
+        id: "bar-23",
+        date: formatDDMMMYY(mockDaysAgo(14)),
+        description: "Card payment",
+        merchantName: "Screwfix",
+        merchantType: "Property and equipment repairs",
+        merchantDomain: "screwfix.com",
+        amount: -87.24,
+        status: "unprocessed",
+        defaultProcessingMode: "create",
+        matchingStatus: "No match",
+      },
+      {
+        id: "bar-24",
+        date: formatDDMMMYY(mockDaysAgo(16)),
+        description: "Standing order",
+        merchantName: "Battersea Workspace",
+        merchantType: "Rent and property",
+        amount: -2850.0,
+        status: "unprocessed",
+        defaultProcessingMode: "create",
+        category: "Rent",
+        matchingStatus: "No match",
+        contact: "Battersea Workspace",
+        vatRate: "Standard 20%",
+      },
+      {
+        id: "bar-25",
+        date: formatDDMMMYY(mockDaysAgo(18)),
+        description: "Faster payment",
+        merchantName: "Northgate Hotel Group",
+        merchantType: "Customer payment",
+        amount: 3240.0,
+        status: "unprocessed",
+        defaultProcessingMode: "match",
+        category: "Sales income",
+        matchingStatus: "Full match",
+        contact: "Northgate Hotel Group",
+        vatRate: "Standard 20%",
+        attachmentCount: 1,
+      },
+      {
+        id: "bar-26",
+        date: formatDDMMMYY(mockDaysAgo(20)),
+        description: "Card payment",
+        merchantName: "Bakery Bits",
+        merchantType: "Wholesale supplies",
+        merchantDomain: "bakerybits.co.uk",
+        amount: -214.6,
+        status: "unprocessed",
+        defaultProcessingMode: "create",
+        category: "Raw materials",
+        matchingStatus: "No match",
+        contact: "Bakery Bits",
+        vatRate: "Standard 20%",
       },
       {
         id: "bar-14",
@@ -815,58 +950,10 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
         merchantName: "Borough Market Stall",
         merchantType: "Customer payment",
         amount: 1240.5,
-        status: "unprocessed",
+        status: "matched",
         category: "Sales income",
         matchingStatus: "Full match",
-        matchedInvoiceReference: "SI-2809",
         vatRate: "Standard 20%",
-      },
-      {
-        id: "bar-15",
-        date: formatDDMMMYY(mockDaysAgo(1)),
-        description: "Bank transfer",
-        merchantName: "Starling Business",
-        merchantType: "Transfer between own accounts",
-        merchantDomain: "starlingbank.com",
-        amount: -750.0,
-        status: "excluded",
-        excludedOn: formatDDMMMYY(mockDaysAgo(0)),
-        excludedBy: "Rose Hudson",
-        category: "Bank transfer",
-        matchingStatus: "No match",
-        vatRate: "No VAT",
-      },
-      {
-        id: "bar-16",
-        date: formatDDMMMYY(mockDaysAgo(3)),
-        description: "CARD PAYMENT UBER EATS HELP.UBER.COM 08SEP26",
-        displayDescription: "Team meal",
-        merchantName: "Uber Eats",
-        merchantType: "Personal purchase",
-        merchantDomain: "ubereats.com",
-        amount: -42.65,
-        status: "excluded",
-        excludedOn: formatDDMMMYY(mockDaysAgo(2)),
-        excludedBy: "Rose Hudson",
-        category: "Staff welfare",
-        matchingStatus: "No match",
-        vatRate: "No VAT",
-      },
-      {
-        id: "bar-17",
-        date: formatDDMMMYY(mockDaysAgo(4)),
-        description: "Duplicate card payment",
-        merchantName: "Amazon Business",
-        merchantType: "Duplicate bank feed entry",
-        merchantDomain: "amazon.co.uk",
-        amount: -156.33,
-        status: "excluded",
-        excludedOn: formatDDMMMYY(mockDaysAgo(3)),
-        excludedBy: "Copilot",
-        category: "Office supplies",
-        matchingStatus: "No match",
-        vatRate: "Standard 20%",
-        attachmentCount: 1,
       },
     ],
   },
@@ -891,7 +978,7 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
       { date: formatDDMMMYY(mockDaysAgo(1)), balance: gbp(3302.22) },
       { date: formatDDMMMYY(mockDaysAgo(0)), balance: gbp(3264.18) },
     ],
-    path: "/bank/transactions/starling-current",
+    path: "/bank/starling-current",
     transactions: [
       {
         id: "star-1",
@@ -902,17 +989,14 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
         merchantDomain: "ubereats.com",
         amount: -24.9,
         status: "unprocessed",
-        defaultProcessingMode: "match",
         category: "Staff welfare",
         matchingStatus: "No match",
-        unresolvedDetail: "2 suggestions",
         vatRate: "Standard 20%",
       },
       {
         id: "star-2",
         date: formatDDMMMYY(mockDaysAgo(1)),
-        description: "FASTER PAYMENT PACKAGING HUB LTD PI-7728",
-        displayDescription: "Invoice PI-7728",
+        description: "Faster payment",
         merchantName: "Packaging Hub Ltd",
         merchantType: "Packaging supplies",
         amount: -188.4,
@@ -924,34 +1008,100 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
         attachmentCount: 1,
       },
       {
+        id: "star-5",
+        date: formatDDMMMYY(mockDaysAgo(2)),
+        description: "Card payment",
+        merchantName: "Toolstation",
+        merchantType: "Property and equipment repairs",
+        merchantDomain: "toolstation.com",
+        amount: -64.85,
+        status: "unprocessed",
+        defaultProcessingMode: "create",
+        matchingStatus: "No match",
+      },
+      {
+        id: "star-6",
+        date: formatDDMMMYY(mockDaysAgo(4)),
+        description: "Direct debit",
+        merchantName: "BT Business",
+        merchantType: "Phone and internet",
+        merchantDomain: "bt.com",
+        amount: -78.0,
+        status: "unprocessed",
+        defaultProcessingMode: "create",
+        category: "Utilities",
+        matchingStatus: "No match",
+        contact: "BT Business",
+        vatRate: "Standard 20%",
+        attachmentCount: 1,
+      },
+      {
+        id: "star-7",
+        date: formatDDMMMYY(mockDaysAgo(6)),
+        description: "Faster payment",
+        merchantName: "Ashcroft Farm Shop",
+        merchantType: "Customer payment",
+        amount: 412.75,
+        status: "unprocessed",
+        defaultProcessingMode: "match",
+        category: "Sales income",
+        matchingStatus: "Full match",
+        contact: "Ashcroft Farm Shop",
+        vatRate: "Standard 20%",
+      },
+      {
+        id: "star-8",
+        date: formatDDMMMYY(mockDaysAgo(9)),
+        description: "Card payment",
+        merchantName: "Viking",
+        merchantType: "Office supplies",
+        merchantDomain: "viking-direct.co.uk",
+        amount: -126.3,
+        status: "unprocessed",
+        defaultProcessingMode: "create",
+        category: "Office supplies",
+        matchingStatus: "No match",
+        contact: "Viking",
+        vatRate: "Standard 20%",
+      },
+      {
+        id: "star-9",
+        date: formatDDMMMYY(mockDaysAgo(13)),
+        description: "Card payment",
+        merchantName: "Shell Fuel",
+        merchantType: "Fuel",
+        merchantDomain: "shell.co.uk",
+        amount: -72.18,
+        status: "unprocessed",
+        defaultProcessingMode: "create",
+        category: "Fuel",
+        matchingStatus: "No match",
+        vatRate: "Standard 20%",
+      },
+      {
         id: "star-3",
         date: formatDDMMMYY(mockDaysAgo(2)),
-        description: "INTEREST CREDIT STARLING BUSINESS CURRENT SEPTEMBER",
-        displayDescription: "September interest",
+        description: "Interest credit",
         merchantName: "Starling Bank",
         merchantType: "Banking",
         merchantDomain: "starlingbank.com",
         amount: 4.12,
         status: "unprocessed",
-        defaultProcessingMode: "create",
         category: "Sales income",
         matchingStatus: "Full match",
-        postedBy: "Rose Hudson",
         contact: "Starling Bank",
         vatRate: "No VAT",
       },
       {
         id: "star-4",
         date: formatDDMMMYY(mockDaysAgo(3)),
-        description: "CARD PAYMENT APPLE.COM/BILL GB 224908 05SEP26",
-        displayDescription: "App subscription",
+        description: "Card payment",
         merchantName: "Apple App Store",
         merchantType: "SaaS / Software",
         merchantDomain: "apple.com",
         amount: -9.99,
         status: "unprocessed",
         category: "Software",
-        defaultProcessingMode: "create",
         matchingStatus: "Partial match",
         vatRate: "Standard 20%",
         attachmentCount: 1,
@@ -991,7 +1141,7 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
       { date: formatDDMMMYY(mockDaysAgo(1)), balance: gbp(-1062.72) },
       { date: formatDDMMMYY(mockDaysAgo(0)), balance: gbp(-1248.72) },
     ],
-    path: "/bank/transactions/amex-card",
+    path: "/bank/amex-card",
     reconnectWarning: {
       institutionName: "American Express",
       daysRemaining: 10,
@@ -1000,18 +1150,76 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
       {
         id: "amex-1",
         date: formatDDMMMYY(mockDaysAgo(1)),
-        description: "CARD PAYMENT BOOKING.COM 883104920 AMSTERDAM",
-        displayDescription: "Hotel booking",
+        description: "Card payment",
         merchantName: "Booking.com",
         merchantType: "Travel",
         merchantDomain: "booking.com",
         amount: -186.0,
         status: "unprocessed",
         category: "Travel and subsistence",
-        matchingStatus: "No match",
+        matchingStatus: "Partial match",
         contact: "American Express",
         vatRate: "Standard 20%",
         attachmentCount: 1,
+      },
+      {
+        id: "amex-3",
+        date: formatDDMMMYY(mockDaysAgo(3)),
+        description: "Card payment",
+        merchantName: "Amazon Business",
+        merchantType: "Office supplies",
+        merchantDomain: "amazon.co.uk",
+        amount: -238.94,
+        status: "unprocessed",
+        defaultProcessingMode: "create",
+        category: "Office supplies",
+        matchingStatus: "No match",
+        contact: "Amazon Business",
+        vatRate: "Standard 20%",
+        attachmentCount: 1,
+      },
+      {
+        id: "amex-4",
+        date: formatDDMMMYY(mockDaysAgo(5)),
+        description: "Card payment",
+        merchantName: "Sage Business Cloud",
+        merchantType: "SaaS / Software",
+        merchantDomain: "sage.com",
+        amount: -84.0,
+        status: "unprocessed",
+        defaultProcessingMode: "create",
+        category: "Software",
+        matchingStatus: "Full match",
+        contact: "Sage Business Cloud",
+        vatRate: "Standard 20%",
+      },
+      {
+        id: "amex-5",
+        date: formatDDMMMYY(mockDaysAgo(7)),
+        description: "Card payment",
+        merchantName: "EE Business",
+        merchantType: "Phone and internet",
+        merchantDomain: "ee.co.uk",
+        amount: -46.5,
+        status: "unprocessed",
+        defaultProcessingMode: "create",
+        matchingStatus: "No match",
+      },
+      {
+        id: "amex-6",
+        date: formatDDMMMYY(mockDaysAgo(11)),
+        description: "Card payment",
+        merchantName: "Brakes",
+        merchantType: "Wholesale supplies",
+        merchantDomain: "brake.co.uk",
+        amount: -496.82,
+        status: "unprocessed",
+        defaultProcessingMode: "create",
+        category: "Raw materials",
+        matchingStatus: "Partial match",
+        contact: "Brakes",
+        vatRate: "Standard 20%",
+        attachmentCount: 2,
       },
       {
         id: "amex-2",
@@ -1034,6 +1242,7 @@ const BANK_ACCOUNTS_BASE: BankAccountDetail[] = [
 
 export const BANK_ACCOUNTS: BankAccountDetail[] = BANK_ACCOUNTS_BASE
   .map(withCuratedPendingReview)
+  .map(withClientDataGaps)
   .map(withPostedSeed);
 
 export function getBankAccountById(id: string | undefined) {
@@ -1104,7 +1313,7 @@ export function getCombinedBankAccount(
     currency: "GBP",
     transactionCount: unprocessedCount,
     balanceHistory,
-    path: "/bank/transactions",
+    path: "/bank",
     transactions,
     connectedAccountCount: accounts.length,
   };
@@ -1138,7 +1347,7 @@ export function postBankTransaction(
           ...transaction,
           ...updates,
           status: "matched" as const,
-          postedBy: "Rose Hudson" as const,
+          postedBy: "Kyle Mayne" as const,
           matchingStatus: "Full match" as const,
         }
       : transaction
@@ -1151,13 +1360,7 @@ export function undoPostedBankTransaction(
 ) {
   return transactions.map((transaction) => (
     transaction.id === transactionId
-      ? {
-          ...transaction,
-          status: "unprocessed" as const,
-          ...(transaction.matchingStatus === "Partial match"
-            ? { matchingStatus: "No match" as const }
-            : {}),
-        }
+      ? { ...transaction, status: "unprocessed" as const }
       : transaction
   ));
 }
@@ -1173,18 +1376,7 @@ export function setBankTransactionStatus(
 ) {
   const selectedIds = new Set(transactionIds);
   return transactions.map((transaction) => (
-    selectedIds.has(transaction.id)
-      ? {
-          ...transaction,
-          status,
-          ...(status === "excluded"
-            ? {
-                excludedOn: formatDDMMMYY(mockDaysAgo(0)),
-                excludedBy: "Rose Hudson" as const,
-              }
-            : {}),
-        }
-      : transaction
+    selectedIds.has(transaction.id) ? { ...transaction, status } : transaction
   ));
 }
 
@@ -1207,15 +1399,18 @@ export function formatBankBalance(amount: number) {
   }).format(amount);
 }
 
-export function formatBankAmount(amount: number) {
-  const formatted = new Intl.NumberFormat("en-GB", {
+/** Money in and money out read from the column and the colour, not a sign. */
+/**
+ * Money in a table cell. `signed` marks the direction with + or -; leave it off
+ * where the row already says which way the money went, or where the sign is
+ * noise — a journal line, or an invoice being matched.
+ */
+export function formatBankAmount(amount: number, { signed = false } = {}) {
+  return new Intl.NumberFormat("en-GB", {
     style: "currency",
     currency: "GBP",
-  }).format(Math.abs(amount));
-
-  if (amount < 0) return `−${formatted}`;
-  if (amount > 0) return `+${formatted}`;
-  return formatted;
+    ...(signed ? { signDisplay: "exceptZero" as const } : {}),
+  }).format(signed ? amount : Math.abs(amount));
 }
 
 export function bankTransactionStatusLabel(status: BankAccountTransactionStatus) {

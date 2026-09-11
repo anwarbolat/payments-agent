@@ -48,7 +48,7 @@ export const ACCOUNTANT_CLIENT_TOOLS_GROUPS: GlobalNavigationGroup[] = [
       },
       {
         id: "client-reconcile",
-        label: "Reconcile",
+        label: "Period review",
         path: ACCOUNTANT_CLIENT_TOOL_ROUTES.reconcile,
         icon: IconArrowsLeftRight,
       },

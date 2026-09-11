@@ -14,7 +14,7 @@ import {
 } from "../../data/bankAccountsData";
 import ShellIcon from "../product-shell/ShellIcon";
 import { useBankSettings } from "../../hooks/useBankSettings";
-import { CopilotGradientSparkles } from "./BankCategoryConfidenceIcon";
+import SageAiSparkle from "../SageAiSparkle";
 
 type DescribeStatus = "idle" | "open" | "suggesting" | "acknowledging" | "closing";
 
@@ -124,7 +124,7 @@ export default function BankTransactionSplitCategoryField({
         value={value}
         leftChildren={(
           <span className="bank-transaction-row__ai-select-icon" aria-hidden="true">
-            <CopilotGradientSparkles variant="filled" size={16} />
+            <SageAiSparkle size={16} />
           </span>
         )}
         listActionButton={suggestCategoryEnabled ? (
@@ -165,7 +165,7 @@ export default function BankTransactionSplitCategoryField({
               ? "bank-transaction-row__category-follow-up bank-transaction-row__category-follow-up--closing"
               : "bank-transaction-row__category-follow-up"}
             >
-              <CopilotGradientSparkles variant="filled" size={16} />
+              <SageAiSparkle size={16} />
               <div className="bank-transaction-row__category-follow-up-body">
                 {describeStatus === "suggesting" ? (
                   <span

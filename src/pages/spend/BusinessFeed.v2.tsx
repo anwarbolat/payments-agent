@@ -80,7 +80,7 @@ const FEED_SECTION_DRAG_GROUP = "feed-section";
  * Business feed — Agent Hub landing with task board; drills into Copilot chat on demand.
  * Uses the standard product shell sidebar and header like any other main nav page.
  */
-export default function BusinessFeed() {
+export default function BusinessFeedV2() {
   const { mode, audience } = useNavigationPreferences();
   const isAccountantHomePreview = isAccountantGlobalV2Home({ mode, audience });
   const {
@@ -513,6 +513,7 @@ export default function BusinessFeed() {
               customizeMode ? undefined : AGENT_HUB_COMPOSER_PLACEHOLDER_EXAMPLES_V2
             }
             showQuickActions
+            showMySkillsQuickAction
           />
         </div>
       </div>
@@ -590,6 +591,7 @@ export default function BusinessFeed() {
 
   return (
     <div
+      data-uifork-version="v2"
       className={`ask-sage ask-sage--feed-v2 ask-sage--feed-v3 ask-sage--feed-v4 ask-sage--feed-v2-rail${
         showChatView && chat.canvasOpen ? " ask-sage--canvas-open" : ""
       }${showChatView && chat.isFullScreen ? " ask-sage--fullscreen" : ""}`}

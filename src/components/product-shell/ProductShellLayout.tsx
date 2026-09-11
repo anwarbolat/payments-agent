@@ -13,6 +13,7 @@ import ProductKeyboardShortcutHandler from "./ProductKeyboardShortcutHandler";
 import ProductHeader from "./ProductHeader";
 import ProductSidebar from "./ProductSidebar";
 import ProductShellCopilotWorkspace from "./ProductShellCopilotWorkspace";
+import { isAccountantGlobalV2Home } from "../../data/globalNavigation";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import "./product-shell.css";
 import "./global-navigation.css";
@@ -40,9 +41,13 @@ export default function ProductShellLayout() {
   const { pathname } = location;
   const navId = useId();
   const colorScheme = usePreferredColorScheme();
-  const { mode: navigationMode } = useNavigationPreferences();
+  const { mode: navigationMode, audience } = useNavigationPreferences();
   const isBusinessFeedRouteMatch = isBusinessFeedRoute(pathname);
-  const isBusinessFeed = isBusinessFeedRouteMatch;
+  const isAccountantHomePreview = isAccountantGlobalV2Home({
+    mode: navigationMode,
+    audience,
+  });
+  const isBusinessFeed = isBusinessFeedRouteMatch && !isAccountantHomePreview;
   const isSettings = pathname.startsWith(PRODUCT_SHELL_ROUTES.settings);
   const isWelcomeFocusRouteActive = isWelcomeFocusRoute(pathname);
   const isGlobalV1 = navigationMode === "global";
@@ -212,6 +217,9 @@ export default function ProductShellLayout() {
             </div>
           </main>
         </div>
+
+        {/* PROTOTYPE ONLY — persona switcher removed from view. Render
+            <PrototypePersonaSwitcher /> here to bring it back. */}
       </div>
       </KeyboardShortcutsProvider>
     </AskSageCopilotProvider>

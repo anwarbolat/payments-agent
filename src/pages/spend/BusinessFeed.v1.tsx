@@ -56,7 +56,7 @@ const FEED_V2_DEFERRED_SECTIONS_MS = 450;
  * Business feed — Agent Hub landing with task board; drills into Copilot chat on demand.
  * Uses the standard product shell sidebar and header like any other main nav page.
  */
-export default function BusinessFeed() {
+export default function BusinessFeedV1() {
   const { mode, audience } = useNavigationPreferences();
   const isAccountantHomePreview = isAccountantGlobalV2Home({ mode, audience });
   const {
@@ -441,7 +441,8 @@ export default function BusinessFeed() {
 
   return (
     <div
-      className={`ask-sage ask-sage--feed-v2 ask-sage--feed-v3 ask-sage--feed-v4${
+      data-uifork-version="v1"
+      className={`ask-sage ask-sage--feed-v1 ask-sage--feed-v3 ask-sage--feed-v4${
         showChatView && chat.canvasOpen ? " ask-sage--canvas-open" : ""
       }${showChatView && chat.isFullScreen ? " ask-sage--fullscreen" : ""}`}
     >
@@ -481,6 +482,7 @@ export default function BusinessFeed() {
               composerPillsPlacement="cards"
               composerPlaceholder="Message Sage Copilot"
               typewriterPlaceholderExamples={AGENT_HUB_COMPOSER_PLACEHOLDER_EXAMPLES_V2}
+              showMySkillsQuickAction
               feedLead={forYouLead}
               asideContent={<BusinessSnapshotPanel />}
               onSendPrompt={sendComposerPrompt}

@@ -1,5 +1,4 @@
 import ButtonNext from "carbon-react/lib/components/button/__next__";
-import Pill from "carbon-react/lib/components/pill";
 import {
   FlatTableCell,
   FlatTableCheckbox,
@@ -7,9 +6,14 @@ import {
 } from "carbon-react/lib/components/flat-table";
 import {
   formatBankAmount,
-  getBankTransactionDisplayDescription,
   type BankAccountTransaction,
+  type BankTransactionProcessingMode,
 } from "../../data/bankAccountsData";
+import BankTransactionAttachments from "./BankTransactionAttachments";
+import {
+  getMatchInvoiceCustomer,
+  getMatchInvoiceNumber,
+} from "../../data/journalLedgerData";
 import MerchantIdentity from "./MerchantIdentity";
 import { CopilotGradientSparkles } from "./BankCategoryConfidenceIcon";
 import {
@@ -20,7 +24,6 @@ import {
 
 type BankTransactionPostedRowProps = {
   transaction: BankAccountTransaction;
-  accountName: string;
   onUndo?: () => void;
   /** When false, hides the Undo control (e.g. Copilot canvas). */
   showAction?: boolean;
@@ -31,30 +34,14 @@ type BankTransactionPostedRowProps = {
   hiddenColumns?: ReadonlySet<BankTransactionColumnId>;
 };
 
-function postedReconciliation(transaction: BankAccountTransaction) {
-  const isTransfer = transaction.category === "Bank transfer"
-    || transaction.merchantType.toLowerCase().includes("transfer");
-  const outcome = isTransfer
-    ? "Transfer"
-    : transaction.defaultProcessingMode === "match"
-      || transaction.matchedInvoiceReference
-      ? "Matched"
-      : "New transaction";
-  const actor = transaction.postedBy === "Rose Hudson"
-    ? "You"
-    : transaction.postedBy === "Copilot"
-      ? "Copilot"
-      : transaction.matchingStatus === "Partial match"
-        ? "Rule"
-        : "Copilot";
-
-  return { actor, outcome };
-}
+const PROCESSING_MODE_LABELS: Record<BankTransactionProcessingMode, string> = {
+  match: "Match",
+  create: "Create",
+};
 
 /** Read-only counterpart to the Pending transaction editor row. */
 export default function BankTransactionPostedRow({
   transaction,
-  accountName,
   onUndo,
   showAction = true,
   selected = false,
@@ -62,9 +49,10 @@ export default function BankTransactionPostedRow({
   showSelection = Boolean(onSelectedChange),
   hiddenColumns = EMPTY_HIDDEN_BANK_TRANSACTION_COLUMNS,
 }: BankTransactionPostedRowProps) {
-  const reconciliation = postedReconciliation(transaction);
+  const processingMode = transaction.defaultProcessingMode
+    ?? (transaction.matchingStatus === "Full match" ? "match" : "create");
+
   return (
-    <>
     <FlatTableRow selected={showSelection ? selected : undefined}>
       {showSelection && onSelectedChange ? (
         <FlatTableCheckbox
@@ -76,23 +64,55 @@ export default function BankTransactionPostedRow({
       ) : (
         <FlatTableCell data-role="bank-transaction-selection-column" aria-hidden="true" />
       )}
-      <FlatTableCell id={`bank-transaction-${transaction.id}-label`}>
-        <MerchantIdentity transaction={transaction} accountName={accountName} />
-      </FlatTableCell>
       <FlatTableCell
-        data-role={hiddenColumns.has("description")
+        data-column="date"
+        data-role={hiddenColumns.has("date")
           ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
           : undefined}
       >
-        <span
-          className="bank-transaction-row__description"
-          title={getBankTransactionDisplayDescription(transaction)}
-        >
-          {getBankTransactionDisplayDescription(transaction)}
-        </span>
+        <span className="bank-transaction-row__date">{transaction.date}</span>
       </FlatTableCell>
+      {hiddenColumns.has("merchant") ? null : (
+        <FlatTableCell
+          data-column="merchant"
+          id={`bank-transaction-${transaction.id}-label`}>
+          <MerchantIdentity
+            transaction={transaction}
+            hideSourceAccount
+          />
+        </FlatTableCell>
+      )}
+      {hiddenColumns.has("invoiceNumber") ? null : (
+        <FlatTableCell data-column="invoiceNumber">
+          <span className="bank-transaction-row__readonly-value">
+            {getMatchInvoiceNumber(transaction)}
+          </span>
+        </FlatTableCell>
+      )}
+      {hiddenColumns.has("customer") ? null : (
+        <FlatTableCell data-column="customer">
+          <span className="bank-transaction-row__readonly-value">
+            {getMatchInvoiceCustomer(transaction)}
+          </span>
+        </FlatTableCell>
+      )}
+      {hiddenColumns.has("total") ? null : (
+        <FlatTableCell data-column="total" align="right">
+          <span className="bank-transaction-row__amount">
+            {formatBankAmount(Math.abs(transaction.amount))}
+          </span>
+        </FlatTableCell>
+      )}
+      {hiddenColumns.has("bankAccount") ? null : (
+        <FlatTableCell>
+          <span className="bank-transaction-row__readonly-value">
+            {transaction.sourceAccountName ?? "—"}
+          </span>
+        </FlatTableCell>
+      )}
       <FlatTableCell
         align="right"
+        data-column="amount"
         data-role={hiddenColumns.has("amount")
           ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
           : undefined}
@@ -101,36 +121,65 @@ export default function BankTransactionPostedRow({
           ? "bank-transaction-row__amount bank-transaction-row__amount--credit"
           : "bank-transaction-row__amount"}
         >
-          {formatBankAmount(transaction.amount)}
+          {formatBankAmount(transaction.amount, { signed: true })}
         </span>
       </FlatTableCell>
+      {hiddenColumns.has("attachments") ? null : (
+        <FlatTableCell data-column="attachments">
+          <BankTransactionAttachments transaction={transaction} />
+        </FlatTableCell>
+      )}
       <FlatTableCell
-        data-role={hiddenColumns.has("date")
-          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
-          : undefined}
-      >
-        <span className="bank-transaction-row__date">{transaction.date}</span>
-      </FlatTableCell>
-      <FlatTableCell
+        data-column="matchOrCreate"
         data-role={hiddenColumns.has("matchOrCreate")
           ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
           : undefined}
       >
-        <span className="bank-transaction-row__reconciliation">
-          <Pill
-            data-role="bank-transaction-copilot-pill"
-            pillRole="status"
-            size="S"
-            colorVariant="neutral"
-          >
-            {reconciliation.outcome}
-          </Pill>
-          <span className="bank-transaction-row__reconciliation-actor">
-            {reconciliation.actor === "Copilot" ? (
-              <CopilotGradientSparkles size={16} />
-            ) : null}
-            {reconciliation.actor}
-          </span>
+        <span className="bank-transaction-row__readonly-value">
+          {PROCESSING_MODE_LABELS[processingMode]}
+        </span>
+      </FlatTableCell>
+      <FlatTableCell
+        data-column="contact"
+        data-role={hiddenColumns.has("contact")
+          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+          : undefined}
+      >
+        <span className="bank-transaction-row__readonly-value">
+          {transaction.contact ?? "Not assigned"}
+        </span>
+      </FlatTableCell>
+      <FlatTableCell
+        data-column="category"
+        data-role={hiddenColumns.has("category")
+          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+          : undefined}
+      >
+        <span className="bank-transaction-row__readonly-value">
+          {transaction.category ?? ""}
+        </span>
+      </FlatTableCell>
+      <FlatTableCell
+        data-column="vatRate"
+        data-role={hiddenColumns.has("vatRate")
+          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+          : undefined}
+      >
+        <span className="bank-transaction-row__readonly-value">
+          {transaction.vatRate ?? "Not set"}
+        </span>
+      </FlatTableCell>
+      <FlatTableCell
+        data-column="postedBy"
+        data-role={hiddenColumns.has("postedBy")
+          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+          : undefined}
+      >
+        <span className="bank-transaction-row__posted-by">
+          {(transaction.postedBy ?? "Copilot") === "Copilot" ? (
+            <CopilotGradientSparkles variant="single" size={14} />
+          ) : null}
+          {transaction.postedBy ?? "Copilot"}
         </span>
       </FlatTableCell>
       {showAction ? (
@@ -138,18 +187,16 @@ export default function BankTransactionPostedRow({
           align="right"
           data-role="bank-transaction-action-column"
         >
-          <div className="bank-transaction-row__actions">
-            <ButtonNext
-              className="bank-transaction-row__save-button"
-              size="small"
-              type="button"
-              variant="default"
-              variantType="subtle"
-              onClick={() => onUndo?.()}
-            >
-              Undo
-            </ButtonNext>
-          </div>
+          <ButtonNext
+            className="bank-transaction-row__undo-button"
+            size="small"
+            type="button"
+            variant="default"
+            variantType="subtle"
+            onClick={() => onUndo?.()}
+          >
+            Undo
+          </ButtonNext>
         </FlatTableCell>
       ) : (
         <FlatTableCell
@@ -158,6 +205,5 @@ export default function BankTransactionPostedRow({
         />
       )}
     </FlatTableRow>
-    </>
   );
 }

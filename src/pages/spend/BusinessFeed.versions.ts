@@ -9,10 +9,10 @@ import BusinessFeedV2 from "./BusinessFeed.v2"
 export const VERSIONS = {
   "v1": {
     render: BusinessFeedV1,
-    label: "",
+    label: "Two-column feed",
   },
   "v2": {
     render: BusinessFeedV2,
-    label: "",
+    label: "Customisable canvas",
   },
 }

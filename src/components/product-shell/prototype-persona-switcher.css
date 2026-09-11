@@ -1,0 +1,74 @@
+/*
+ * PROTOTYPE ONLY — demo scaffolding, not product UI.
+ * Deliberately styled as a floating tool: dashed edge, muted, small.
+ * Sits above the uifork version pill in the bottom-right corner.
+ */
+
+.prototype-persona-switcher {
+  position: fixed;
+  right: var(--spacing200);
+  bottom: var(--spacing700);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing050);
+  padding: var(--spacing100);
+  border: var(--borderWidth100) dashed var(--product-shell-border-strong);
+  border-radius: var(--borderRadius100);
+  background: var(--product-shell-surface);
+  box-shadow: 0 var(--spacing050) var(--spacing200)
+    color-mix(in srgb, var(--colorsUtilityYin090) 14%, transparent);
+}
+
+.prototype-persona-switcher__caption {
+  margin: 0 0 0 var(--spacing050);
+  color: var(--product-shell-ink-muted);
+  font-size: var(--fontSizes050);
+  font-weight: var(--fontWeights500);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.prototype-persona-switcher__options {
+  display: flex;
+  gap: var(--spacing025);
+}
+
+.prototype-persona-switcher__option {
+  padding: var(--spacing050) var(--spacing150);
+  border: none;
+  border-radius: var(--borderRadius050);
+  background: transparent;
+  color: var(--product-shell-ink-muted);
+  font-family: inherit;
+  font-size: var(--fontSizes050);
+  line-height: var(--lineHeights300);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.prototype-persona-switcher__option:hover {
+  background: var(--colorsUtilityMajor025);
+  color: var(--product-shell-ink);
+}
+
+.prototype-persona-switcher__option:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--product-shell-focus),
+    0 0 0 var(--borderWidth600) var(--product-shell-focus-outer);
+}
+
+.prototype-persona-switcher__option--active,
+.prototype-persona-switcher__option--active:hover {
+  background: var(--colorsUtilityYin090);
+  color: var(--colorsUtilityYang100);
+  font-weight: var(--fontWeights500);
+}
+
+/* Stack the options on narrow screens so the control stays inside the viewport. */
+@media (max-width: 700px) {
+  .prototype-persona-switcher__options {
+    flex-direction: column;
+  }
+}

@@ -1,9 +1,10 @@
 import { IconArrowLeft } from "@tabler/icons-react";
 import { useLocation } from "react-router-dom";
-import { GLOBAL_NAVIGATION_V2_CLIENT_ACCOUNT_ACTIONS } from "../../data/globalNavigation";
+import { getClientAccountActions } from "../../data/globalNavigation";
 import { getAccountantClientPanelGroups } from "../../data/accountantClientToolsData";
 import {
   ACCOUNTANT_CLIENTS_BACK_LABEL,
+  getAccountantClientNavigation,
   type AccountantClient,
 } from "../../data/accountantClientsData";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
@@ -46,7 +47,9 @@ export default function GlobalNavigationV2ClientActionsPanel({
       </header>
 
       <GlobalNavigationV2PanelList
-        groups={getAccountantClientPanelGroups(GLOBAL_NAVIGATION_V2_CLIENT_ACCOUNT_ACTIONS)}
+        groups={getAccountantClientPanelGroups(
+          getClientAccountActions(getAccountantClientNavigation(client.id)),
+        )}
         ariaLabel={`Account actions for ${client.name}`}
         pathname={pathname}
         onNavNavigate={dismissChatIfOpen}

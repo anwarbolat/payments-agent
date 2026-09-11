@@ -2,9 +2,9 @@ import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { IconLayoutSidebarLeftCollapse } from "@tabler/icons-react";
 import {
-  GLOBAL_NAVIGATION_V2_APPS,
   getAppIdForPath,
   getAppLandingPath,
+  getGlobalNavigationV2Apps,
   getGlobalNavigationV2Panels,
   resolveActiveGlobalAppId,
   type GlobalNavigationApp,
@@ -37,9 +37,15 @@ export default function GlobalNavigationV2Sidebar({
   const navigate = useNavigate();
   const { dismissChatIfOpen, returnToHub, activityUnreadBadgeCount } = useAskSageCopilot();
   const { pathname } = useLocation();
-  const { audience, selectedAppId, selectedClientId, setSelectedAppId, clearSelectedClient } =
-    useNavigationPreferences();
-  const apps = GLOBAL_NAVIGATION_V2_APPS[audience];
+  const {
+    audience,
+    persona,
+    selectedAppId,
+    selectedClientId,
+    setSelectedAppId,
+    clearSelectedClient,
+  } = useNavigationPreferences();
+  const apps = getGlobalNavigationV2Apps(audience, persona);
   const previousPathnameRef = useRef(pathname);
   const activeAppId =
     selectedClientId && audience === "accountant"
@@ -48,14 +54,14 @@ export default function GlobalNavigationV2Sidebar({
           pathname,
           selectedAppId,
           audience,
+          persona,
         });
   const activeApp = apps.find((app) => app.id === activeAppId) ?? apps[0];
   const homeApp = apps.find((app) => app.id === "home") ?? apps[0];
-  const panelGroups = activeApp ? getGlobalNavigationV2Panels(audience, activeApp.id) : undefined;
-  const hasHomeSetup =
-    audience !== "accountant" &&
-    activeApp?.id === "home" &&
-    (panelGroups?.length ?? 0) > 0;
+  const panelGroups = activeApp
+    ? getGlobalNavigationV2Panels(audience, activeApp.id, persona)
+    : undefined;
+  const hasHomeSetup = activeApp?.id === "home" && (panelGroups?.length ?? 0) > 0;
   const hasPanelItems = (panelGroups?.length ?? 0) > 0;
 
   useEffect(() => {
@@ -65,11 +71,11 @@ export default function GlobalNavigationV2Sidebar({
     // Keep the Clients panel active while drilling into a selected client's account actions.
     if (selectedClientId && selectedAppId === "client-management") return;
 
-    const routeAppId = getAppIdForPath(pathname, audience);
+    const routeAppId = getAppIdForPath(pathname, audience, persona);
     if (!routeAppId || !apps.some((app) => app.id === routeAppId)) return;
     if (routeAppId === selectedAppId) return;
     setSelectedAppId(routeAppId);
-  }, [apps, audience, pathname, selectedAppId, selectedClientId, setSelectedAppId]);
+  }, [apps, audience, persona, pathname, selectedAppId, selectedClientId, setSelectedAppId]);
 
   useEffect(() => {
     const node = navRef.current;
@@ -91,7 +97,7 @@ export default function GlobalNavigationV2Sidebar({
     }
     setSelectedAppId(app.id);
 
-    const landingPath = app.landingPath ?? getAppLandingPath(app.id, audience);
+    const landingPath = app.landingPath ?? getAppLandingPath(app.id, audience, persona);
     if (!landingPath) return;
 
     navigate(landingPath);

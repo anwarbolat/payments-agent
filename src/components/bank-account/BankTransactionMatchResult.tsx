@@ -3,6 +3,7 @@ import ButtonNext from "carbon-react/lib/components/button/__next__";
 type BankTransactionMatchResultProps = {
   invoiceReferences: string[];
   onFindMatch: () => void;
+  /** Opens the matched record itself, from its reference. */
   onOpenDocument: () => void;
 };
 
@@ -25,13 +26,17 @@ export default function BankTransactionMatchResult({
     >
       <span className="bank-transaction-row__match-result-label">
         {matched ? (
-          <button
-            type="button"
-            className="bank-transaction-row__match-result-link"
-            onClick={onOpenDocument}
-          >
-            {invoiceReferences[0]}
-          </button>
+          <>
+            Matched to{" "}
+            <button
+              type="button"
+              className="bank-transaction-row__match-result-link"
+              onClick={onOpenDocument}
+            >
+              {invoiceReferences[0]}
+            </button>
+            {invoiceReferences.length > 1 ? ` and ${invoiceReferences.length - 1} more` : null}
+          </>
         ) : (
           "Unable to find a match"
         )}

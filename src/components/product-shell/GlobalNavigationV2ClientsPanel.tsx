@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { IconPlus, IconSearch, IconStar, IconStarFilled } from "@tabler/icons-react";
 import { useNavigate } from "react-router-dom";
-import { getAppLandingPath } from "../../data/globalNavigation";
 import {
   ACCOUNTANT_CLIENTS,
   ACCOUNTANT_CLIENTS_EMPTY_STARRED_COPY,
@@ -9,6 +8,7 @@ import {
   findAccountantClient,
   type AccountantClient,
 } from "../../data/accountantClientsData";
+import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import GlobalNavigationV2ClientActionsPanel from "./GlobalNavigationV2ClientActionsPanel";
@@ -106,8 +106,8 @@ export default function GlobalNavigationV2ClientsPanel({
     dismissChatIfOpen();
     setSelectedAppId("client-management");
     setSelectedClientId(clientId);
-    const landingPath = getAppLandingPath("accounting", "accountant");
-    if (landingPath) navigate(landingPath);
+    // A client opens on their transactions — Banking or Transactions, same route.
+    navigate(PRODUCT_SHELL_ROUTES.bankTransactions);
   };
 
   const handleBackToClients = () => {

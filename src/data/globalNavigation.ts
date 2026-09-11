@@ -11,28 +11,29 @@ import {
   IconCalendarEvent,
   IconCashBanknote,
   IconChartBar,
-  IconChartLine,
   IconCircleCheck,
   IconClipboardList,
   IconClock,
   IconCoinPound,
-  IconFileInvoice,
   IconFileText,
   IconFolder,
   IconHome2,
   IconIdBadge2,
   IconLeaf,
+  IconLink,
+  IconPackage,
   IconPigMoney,
   IconPlugConnected,
   IconReceipt,
   IconReceiptTax,
   IconRss,
-  IconScan,
+  IconSettings2,
   IconSparkles,
   IconStar,
   IconUserPlus,
   IconUsers,
 } from "@tabler/icons-react";
+import { DEFAULT_ACCOUNTANT_CLIENT_ID } from "./accountantClientsData";
 
 export const NAVIGATION_MODES = ["ai-accounting", "global", "global-v2"] as const;
 export type NavigationMode = (typeof NAVIGATION_MODES)[number];
@@ -80,7 +81,67 @@ export type GlobalNavigationGroup = {
 };
 
 export const DEFAULT_NAVIGATION_MODE: NavigationMode = "global-v2";
-export const DEFAULT_NAVIGATION_AUDIENCE: NavigationAudience = "business-owner";
+export const DEFAULT_NAVIGATION_AUDIENCE: NavigationAudience = "accountant";
+
+/**
+ * PROTOTYPE ONLY — the product experiences this playground can be switched
+ * between from the persona toggle. Not part of the product UI.
+ */
+export const PROTOTYPE_PERSONAS = ["sage-for-accountants", "sole-trader", "new-product"] as const;
+export type PrototypePersona = (typeof PROTOTYPE_PERSONAS)[number];
+
+export const DEFAULT_PROTOTYPE_PERSONA: PrototypePersona = "sage-for-accountants";
+
+export function isPrototypePersona(value: unknown): value is PrototypePersona {
+  return PROTOTYPE_PERSONAS.includes(value as PrototypePersona);
+}
+
+/** Everything a persona sets when it is chosen from the toggle. */
+export type PrototypePersonaPreset = {
+  id: PrototypePersona;
+  label: string;
+  mode: NavigationMode;
+  audience: NavigationAudience;
+  /** V2 rail app the persona opens in. */
+  selectedAppId: string;
+  /** Accountant personas open straight into a client. */
+  selectedClientId: string | null;
+  /** Page the persona lands on. */
+  landingPath: string;
+};
+
+export const PROTOTYPE_PERSONA_PRESETS: Record<PrototypePersona, PrototypePersonaPreset> = {
+  "sage-for-accountants": {
+    id: "sage-for-accountants",
+    label: "Accountant - Sage for Accountants",
+    mode: "global-v2",
+    audience: "accountant",
+    selectedAppId: "client-management",
+    selectedClientId: DEFAULT_ACCOUNTANT_CLIENT_ID,
+    landingPath: "/bank/transactions",
+  },
+  "sole-trader": {
+    id: "sole-trader",
+    label: "Biz owner - Sole Trader",
+    mode: "global-v2",
+    audience: "business-owner",
+    selectedAppId: "accounting",
+    selectedClientId: null,
+    landingPath: "/bank/transactions",
+  },
+  "new-product": {
+    id: "new-product",
+    label: "Biz owner - Accounting Transformation",
+    mode: "global-v2",
+    audience: "business-owner",
+    selectedAppId: "accounting",
+    selectedClientId: null,
+    landingPath: "/bank/transactions",
+  },
+};
+
+export const PROTOTYPE_PERSONA_OPTIONS: PrototypePersonaPreset[] =
+  PROTOTYPE_PERSONAS.map((persona) => PROTOTYPE_PERSONA_PRESETS[persona]);
 
 export const GLOBAL_NAVIGATION_CURRENT_APP = {
   id: "accounting",
@@ -116,7 +177,7 @@ export const GLOBAL_NAVIGATION_GROUPS: GlobalNavigationGroup[] = [
     items: [
       {
         id: "business-feed",
-        label: "Feed",
+        label: "Business feed",
         path: "/",
         icon: IconRss,
         end: true,
@@ -148,12 +209,6 @@ export const GLOBAL_NAVIGATION_GROUPS: GlobalNavigationGroup[] = [
     id: "banking",
     label: "Banking",
     items: [
-      {
-        id: "accounts",
-        label: "Accounts",
-        path: "/bank/accounts",
-        icon: IconBuildingBank,
-      },
       {
         id: "transactions",
         label: "Transactions",
@@ -220,29 +275,11 @@ export const GLOBAL_NAVIGATION_V2_APPS: Record<NavigationAudience, GlobalNavigat
     PAYROLL_APP_V2,
     HR_APP_V2,
     {
-      id: "autoentry",
-      label: "AutoEntry",
-      icon: IconScan,
-      placeholderMessage: "AutoEntry is outside this prototype.",
-    },
-    {
-      id: "goproposal",
-      label: "GoProposal",
-      icon: IconFileInvoice,
-      placeholderMessage: "GoProposal is outside this prototype.",
-    },
-    {
       id: "carbon-accounting",
       label: "Carbon Accounting",
       railLabel: "Carbon",
       icon: IconLeaf,
       placeholderMessage: "Carbon Accounting is outside this prototype.",
-    },
-    {
-      id: "futrli",
-      label: "Futrli",
-      icon: IconChartLine,
-      placeholderMessage: "Futrli is outside this prototype.",
     },
   ],
 };
@@ -261,7 +298,7 @@ const HOME_GROUPS_V2: GlobalNavigationGroup[] = [
       },
       {
         id: "business-feed",
-        label: "Feed",
+        label: "Business feed",
         path: "/",
         icon: IconRss,
         end: true,
@@ -345,12 +382,6 @@ const ACCOUNTING_GROUPS_V2: GlobalNavigationGroup[] = [
     label: "Banking",
     items: [
       {
-        id: "accounts",
-        label: "Accounts",
-        path: "/bank/accounts",
-        icon: IconBuildingBank,
-      },
-      {
         id: "transactions",
         label: "Transactions",
         path: "/bank/transactions",
@@ -427,8 +458,108 @@ const HR_GROUPS_V2: GlobalNavigationGroup[] = [
   },
 ];
 
-/** Account actions shown when an Accountant V2 client is selected in Clients. */
-export const GLOBAL_NAVIGATION_V2_CLIENT_ACCOUNT_ACTIONS = ACCOUNTING_GROUPS_V2;
+/**
+ * Sole Trader persona IA — the navigation from the `sole-trader-updates`
+ * branch, rebuilt as V2 panel groups (that branch grouped it with dividers,
+ * which is what an unlabelled group renders as here).
+ */
+const SOLE_TRADER_GROUPS_V2: GlobalNavigationGroup[] = [
+  {
+    id: "sole-trader-main",
+    items: [
+      {
+        id: "transactions",
+        label: "Transactions",
+        path: "/bank/transactions",
+        icon: IconArrowsLeftRight,
+      },
+    ],
+  },
+  {
+    id: "sole-trader-sales",
+    items: [
+      { id: "payment-links", label: "Payment links", path: "/payment-links", icon: IconLink },
+      { id: "sales-invoices", label: "Invoices", path: "/invoices", icon: IconFileText },
+      { id: "sales-customers", label: "Customers", path: "/customers", icon: IconUsers },
+    ],
+  },
+  {
+    id: "sole-trader-reporting",
+    items: [
+      { id: "reporting", label: "Reports", path: "/reports", icon: IconChartBar },
+      { id: "income-tax", label: "Income tax", path: "/tax/income-tax", icon: IconReceiptTax },
+    ],
+  },
+  {
+    id: "sole-trader-account",
+    items: [{ id: "settings", label: "Settings", path: "/settings", icon: IconSettings2 }],
+  },
+];
+
+/**
+ * New Product persona IA — a flat top-level structure. Each item points at the
+ * closest existing prototype page, so Banking opens Transactions.
+ */
+const NEW_PRODUCT_GROUPS_V2: GlobalNavigationGroup[] = [
+  {
+    id: "new-product",
+    items: [
+      { id: "sales", label: "Sales", path: "/invoices", icon: IconFileText },
+      { id: "purchases", label: "Purchases", path: "/bills", icon: IconReceipt },
+      { id: "contacts", label: "Contacts", path: "/customers", icon: IconAddressBook },
+      {
+        id: "products-and-services",
+        label: "Products & services",
+        path: "/products-and-services",
+        icon: IconPackage,
+      },
+      { id: "banking", label: "Banking", path: "/bank/transactions", icon: IconBuildingBank },
+      { id: "reporting", label: "Reporting", path: "/reports", icon: IconChartBar },
+      { id: "taxes", label: "Taxes", path: "/tax", icon: IconReceiptTax },
+    ],
+  },
+];
+
+/**
+ * Panels a persona swaps in for the Accounting rail app. Sage for Accountants
+ * is absent because it uses the standard accounting IA.
+ */
+const PROTOTYPE_PERSONA_PANELS: Partial<Record<PrototypePersona, GlobalNavigationGroup[]>> = {
+  "sole-trader": SOLE_TRADER_GROUPS_V2,
+  "new-product": NEW_PRODUCT_GROUPS_V2,
+};
+
+/** Rail apps a persona replaces — a sole trader has no Payroll or HR. */
+const PROTOTYPE_PERSONA_APPS: Partial<Record<PrototypePersona, GlobalNavigationApp[]>> = {
+  "sole-trader": [HOME_APP, ACCOUNTING_APP_V2],
+};
+
+/** V2 rail apps for an audience, narrowed by the prototype persona. */
+export function getGlobalNavigationV2Apps(
+  audience: NavigationAudience,
+  persona: PrototypePersona = DEFAULT_PROTOTYPE_PERSONA,
+): GlobalNavigationApp[] {
+  return PROTOTYPE_PERSONA_APPS[persona] ?? GLOBAL_NAVIGATION_V2_APPS[audience];
+}
+
+/**
+ * Account actions shown when an Accountant V2 client is selected in Clients.
+ * Most clients' books use the New Product IA; some use the sole trader one.
+ */
+export const GLOBAL_NAVIGATION_V2_CLIENT_ACCOUNT_ACTIONS = NEW_PRODUCT_GROUPS_V2;
+
+export function getClientAccountActions(
+  navigation: "new-product" | "sole-trader",
+): GlobalNavigationGroup[] {
+  const groups = navigation === "sole-trader" ? SOLE_TRADER_GROUPS_V2 : NEW_PRODUCT_GROUPS_V2;
+  // Settings lives in the org menu — not in a client's account-actions panel.
+  return groups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => item.id !== "settings"),
+    }))
+    .filter((group) => group.items.length > 0);
+}
 
 export const GLOBAL_NAVIGATION_V2_PANELS: Record<string, GlobalNavigationGroup[]> = {
   home: HOME_GROUPS_V2,
@@ -463,7 +594,13 @@ export function isAccountantGlobalV2Home({
 export function getGlobalNavigationV2Panels(
   audience: NavigationAudience,
   appId: string,
+  persona: PrototypePersona = DEFAULT_PROTOTYPE_PERSONA,
 ): GlobalNavigationGroup[] | undefined {
+  if (appId === "accounting") {
+    const personaGroups = PROTOTYPE_PERSONA_PANELS[persona];
+    if (personaGroups) return personaGroups;
+  }
+
   return GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE[audience][appId];
 }
 
@@ -471,8 +608,9 @@ export function getGlobalNavigationV2Panels(
 export function getAppLandingPath(
   appId: string,
   audience: NavigationAudience = DEFAULT_NAVIGATION_AUDIENCE,
+  persona: PrototypePersona = DEFAULT_PROTOTYPE_PERSONA,
 ): string | undefined {
-  const groups = getGlobalNavigationV2Panels(audience, appId);
+  const groups = getGlobalNavigationV2Panels(audience, appId, persona);
   if (!groups) return undefined;
 
   for (const group of groups) {
@@ -490,8 +628,12 @@ export function getGlobalNavigationItems(): GlobalNavigationItem[] {
   const v2Items = Object.values(GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE).flatMap((panels) =>
     Object.values(panels).flatMap((groups) => groups.flatMap((group) => group.items)),
   );
+  // Persona items go last so they only name pages the standard IA does not cover.
+  const personaItems = Object.values(PROTOTYPE_PERSONA_PANELS).flatMap((groups) =>
+    (groups ?? []).flatMap((group) => group.items),
+  );
   const seen = new Set<string>();
-  return [...v1Items, ...v2Items].filter((item) => {
+  return [...v1Items, ...v2Items, ...personaItems].filter((item) => {
     if (seen.has(item.path)) return false;
     seen.add(item.path);
     return true;
@@ -511,13 +653,15 @@ export function itemMatchesPath(pathname: string, item: GlobalNavigationItem) {
 export function getAppIdForPath(
   pathname: string,
   audience: NavigationAudience = DEFAULT_NAVIGATION_AUDIENCE,
+  persona: PrototypePersona = DEFAULT_PROTOTYPE_PERSONA,
 ): string | undefined {
   if (pathname === "/" || pathname === "") return "home";
 
   const panels = GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE[audience];
   const ranked: { appId: string; score: number }[] = [];
 
-  for (const [appId, groups] of Object.entries(panels)) {
+  for (const appId of Object.keys(panels)) {
+    const groups = getGlobalNavigationV2Panels(audience, appId, persona) ?? [];
     for (const group of groups) {
       for (const item of group.items) {
         if (!itemMatchesPath(pathname, item)) continue;
@@ -535,16 +679,18 @@ export function resolveActiveGlobalAppId({
   pathname,
   selectedAppId,
   audience,
+  persona = DEFAULT_PROTOTYPE_PERSONA,
 }: {
   pathname: string;
   selectedAppId?: string | null;
   audience: NavigationAudience;
+  persona?: PrototypePersona;
 }): string {
-  const apps = GLOBAL_NAVIGATION_V2_APPS[audience];
+  const apps = getGlobalNavigationV2Apps(audience, persona);
   const stored = apps.find((app) => app.id === selectedAppId);
   if (stored) return stored.id;
 
-  const routeAppId = getAppIdForPath(pathname, audience);
+  const routeAppId = getAppIdForPath(pathname, audience, persona);
   const routeApp = apps.find((app) => app.id === routeAppId);
   if (routeApp) return routeApp.id;
 

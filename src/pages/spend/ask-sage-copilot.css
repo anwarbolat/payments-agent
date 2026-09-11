@@ -692,7 +692,8 @@ html:has(.product-shell__main--ask-sage) body {
   border-top-color: var(--colorsUtilityMajor050);
 }
 
-/* Business feed v2 — lightest grey app canvas (no Copilot gradient wash) */
+/* Business feed v1/v2 — lightest grey app canvas (no Copilot gradient wash) */
+.ask-sage--feed-v1,
 .ask-sage--feed-v2 {
   --agent-hub-feed-v2-canvas: var(--colorsUtilityMajor010);
   animation: none;
@@ -701,21 +702,26 @@ html:has(.product-shell__main--ask-sage) body {
   color: var(--product-shell-ink, var(--ask-sage-ink));
 }
 
+.product-shell__main--ask-sage .ask-sage--feed-v1,
+.product-shell__main--ask-sage .ask-sage--feed-v1 .ask-sage__workspace,
 .product-shell__main--ask-sage .ask-sage--feed-v2,
 .product-shell__main--ask-sage .ask-sage--feed-v2 .ask-sage__workspace {
   background: var(--agent-hub-feed-v2-canvas);
 }
 
+.ask-sage--feed-v1 .ask-sage__hub,
 .ask-sage--feed-v2 .ask-sage__hub {
   background-color: var(--agent-hub-feed-v2-canvas);
   background-image: none;
 }
 
+.ask-sage--feed-v1 .agent-hub-feed-sticky-chrome,
 .ask-sage--feed-v2 .agent-hub-feed-sticky-chrome {
   background-color: var(--agent-hub-feed-v2-canvas);
 }
 
-/* v2: no gradient wash when stuck — match flat canvas (composer wrapper only when --stuck) */
+/* v1/v2: no gradient wash when stuck — match flat canvas (composer wrapper only when --stuck) */
+.ask-sage--feed-v1 .agent-hub-composer--stuck,
 .ask-sage--feed-v2 .agent-hub-composer--stuck {
   background-color: var(--agent-hub-feed-v2-canvas);
   background-image: none;
@@ -723,10 +729,12 @@ html:has(.product-shell__main--ask-sage) body {
 }
 
 /* Feed list + priority pod — same soft dividers as copilot chat / canvas (Major050) */
+.ask-sage--feed-v1 .agent-hub-page,
 .ask-sage--feed-v2 .agent-hub-page {
   --agent-hub-surface-border: var(--borderWidth100) solid var(--colorsUtilityMajor050);
 }
 
+.ask-sage--feed-v1 .agent-hub-priority-pod,
 .ask-sage--feed-v2 .agent-hub-priority-pod {
   border-color: var(--colorsUtilityMajor050);
 }

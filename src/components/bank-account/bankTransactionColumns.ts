@@ -1,18 +1,25 @@
 import type { BankAccountTabId } from "../../data/bankAccountsData";
 
 export type BankTransactionColumnId =
-  | "description"
   | "amount"
   | "date"
-  | "pendingStatus"
   | "matchOrCreate"
-  | "details"
   | "contact"
   | "category"
   | "vatRate"
   | "postedBy"
-  | "excludedOn"
-  | "excludedBy";
+  // Accountant mode step columns.
+  | "description"
+  | "reference"
+  | "user"
+  | "merchant"
+  | "bankAccount"
+  | "invoiceNumber"
+  | "customer"
+  | "total"
+  | "attachments"
+  | "reconcile"
+  | "actions";
 
 export type BankTransactionColumnOption = {
   id: BankTransactionColumnId;
@@ -20,41 +27,23 @@ export type BankTransactionColumnOption = {
 };
 
 const WORKFLOW_COLUMN_OPTIONS: readonly BankTransactionColumnOption[] = [
-  { id: "description", label: "Description" },
   { id: "amount", label: "Amount" },
   { id: "date", label: "Date" },
-  { id: "pendingStatus", label: "Copilot assessment" },
-  { id: "matchOrCreate", label: "Match or Create" },
-  { id: "contact", label: "Contact" },
-  { id: "category", label: "Category" },
-  { id: "vatRate", label: "VAT rate" },
-];
-
-const TO_REVIEW_COLUMN_OPTIONS: readonly BankTransactionColumnOption[] = [
-  { id: "description", label: "Description" },
-  { id: "amount", label: "Amount" },
-  { id: "date", label: "Date" },
-  { id: "matchOrCreate", label: "Match or Create" },
-  { id: "details", label: "Details" },
+  { id: "matchOrCreate", label: "Create or Match" },
   { id: "contact", label: "Contact" },
   { id: "category", label: "Category" },
   { id: "vatRate", label: "VAT rate" },
 ];
 
 const STATUS_COLUMN_OPTIONS: readonly BankTransactionColumnOption[] = [
-  { id: "description", label: "Description" },
   { id: "amount", label: "Amount" },
   { id: "date", label: "Date" },
   { id: "category", label: "Category" },
-  { id: "excludedOn", label: "Excluded on" },
-  { id: "excludedBy", label: "Excluded by" },
 ];
 
 const POSTED_COLUMN_OPTIONS: readonly BankTransactionColumnOption[] = [
-  { id: "description", label: "Description" },
-  { id: "amount", label: "Amount" },
-  { id: "date", label: "Date" },
-  { id: "matchOrCreate", label: "Reconciled" },
+  ...WORKFLOW_COLUMN_OPTIONS,
+  { id: "postedBy", label: "Posted by" },
 ];
 
 export const EMPTY_HIDDEN_BANK_TRANSACTION_COLUMNS: ReadonlySet<BankTransactionColumnId> =
@@ -67,6 +56,5 @@ export function bankTransactionColumnOptions(
 ): readonly BankTransactionColumnOption[] {
   if (activeTab === "excluded") return STATUS_COLUMN_OPTIONS;
   if (activeTab === "posted") return POSTED_COLUMN_OPTIONS;
-  if (activeTab === "to-review") return TO_REVIEW_COLUMN_OPTIONS;
   return WORKFLOW_COLUMN_OPTIONS;
 }

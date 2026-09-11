@@ -5,6 +5,7 @@ import { IconCalendar, IconFilter2 } from "@tabler/icons-react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { Checkbox } from "carbon-react/lib/components/checkbox";
 import DateInput from "carbon-react/lib/components/date";
+import { Option, Select } from "carbon-react/lib/components/select";
 import Textbox from "carbon-react/lib/components/textbox";
 import PopoverContainer from "carbon-react/lib/components/popover-container";
 import Typography from "carbon-react/lib/components/typography";
@@ -27,6 +28,11 @@ import type { BankTransactionColumnId } from "./bankTransactionColumns";
 
 export type { BankTransactionDirectionFilter, BankTransactionFilters };
 
+export type BankAccountFilterOption = {
+  id: string;
+  label: string;
+};
+
 export type BankTransactionToolbarProps = {
   activeTab: BankAccountTabId;
   searchQuery: string;
@@ -35,6 +41,8 @@ export type BankTransactionToolbarProps = {
   onFiltersChange: (filters: BankTransactionFilters) => void;
   hiddenColumns: ReadonlySet<BankTransactionColumnId>;
   onHiddenColumnsChange: (hiddenColumns: ReadonlySet<BankTransactionColumnId>) => void;
+  /** When set, the filter panel includes a bank account picker. */
+  bankAccountOptions?: readonly BankAccountFilterOption[];
 };
 
 function assignPopoverButtonRef(
@@ -112,6 +120,7 @@ export default function BankTransactionToolbar({
   onFiltersChange,
   hiddenColumns,
   onHiddenColumnsChange,
+  bankAccountOptions,
 }: BankTransactionToolbarProps) {
   const filterHeadingId = useId();
   const checkboxIdPrefix = useId();
@@ -238,6 +247,26 @@ export default function BankTransactionToolbar({
             </header>
 
             <div className="bank-transactions-toolbar__filter-content">
+              {bankAccountOptions?.length ? (
+                <section className="bank-transactions-toolbar__filter-section">
+                  <Select
+                    id={`${filterHeadingId}-bank-account`}
+                    name={`${filterHeadingId}-bank-account`}
+                    label="Bank account"
+                    size="small"
+                    value={draftFilters.bankAccountId}
+                    onChange={(event) => setDraftFilters((current) => ({
+                      ...current,
+                      bankAccountId: event.target.value,
+                    }))}
+                  >
+                    {bankAccountOptions.map((option) => (
+                      <Option key={option.id} text={option.label} value={option.id} />
+                    ))}
+                  </Select>
+                </section>
+              ) : null}
+
               <section className="bank-transactions-toolbar__filter-section">
                 <div
                   className="bank-transactions-toolbar__date-range"

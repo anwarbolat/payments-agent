@@ -23,6 +23,22 @@ const transaction: BankAccountTransaction = {
 };
 
 describe("bank transaction filters", () => {
+  it("filters by bank account when one is selected", () => {
+    const filters = {
+      ...createEmptyBankTransactionFilters(),
+      bankAccountId: "barclays-current",
+    };
+
+    expect(transactionMatchesBankFilters({
+      ...transaction,
+      sourceAccountName: "Barclays Business Current",
+    }, filters)).toBe(true);
+    expect(transactionMatchesBankFilters({
+      ...transaction,
+      sourceAccountName: "Starling Business",
+    }, filters)).toBe(false);
+  });
+
   it("combines date, direction, absolute amount, and status sections", () => {
     const filters = {
       ...createEmptyBankTransactionFilters(),
@@ -69,6 +85,10 @@ describe("bank transaction filters", () => {
     const clone = cloneBankTransactionFilters(filters);
 
     expect(countActiveBankTransactionFilters(filters)).toBe(3);
+    expect(countActiveBankTransactionFilters({
+      ...createEmptyBankTransactionFilters(),
+      bankAccountId: "barclays-current",
+    })).toBe(1);
     expect(clone.statuses).not.toBe(filters.statuses);
     expect(clone.statuses).toEqual(filters.statuses);
   });

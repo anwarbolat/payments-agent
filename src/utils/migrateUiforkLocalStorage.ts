@@ -3,6 +3,21 @@
  * store plain strings (e.g. v3), which makes ForkedComponent throw on parse
  * and leaves the app on a blank screen after the splash.
  */
+const BUSINESS_FEED_UIFORK_STORAGE_KEY = "uifork-component-BusinessFeed";
+const BUSINESS_FEED_UIFORK_VERSIONS = ["v1", "v2"] as const;
+
+function readUiforkStoredValue(key: string): string | null {
+  const raw = window.localStorage.getItem(key);
+  if (!raw) return null;
+
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return typeof parsed === "string" ? parsed : null;
+  } catch {
+    return raw;
+  }
+}
+
 export function migrateUiforkLocalStorage(): void {
   if (typeof window === "undefined") return;
 
@@ -21,5 +36,15 @@ export function migrateUiforkLocalStorage(): void {
     } catch {
       window.localStorage.setItem(key, JSON.stringify(raw));
     }
+  }
+
+  const businessFeedVersion = readUiforkStoredValue(BUSINESS_FEED_UIFORK_STORAGE_KEY);
+  if (
+    businessFeedVersion &&
+    !BUSINESS_FEED_UIFORK_VERSIONS.includes(
+      businessFeedVersion as (typeof BUSINESS_FEED_UIFORK_VERSIONS)[number],
+    )
+  ) {
+    window.localStorage.setItem(BUSINESS_FEED_UIFORK_STORAGE_KEY, JSON.stringify("v1"));
   }
 }

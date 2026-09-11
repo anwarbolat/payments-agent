@@ -1,9 +1,4 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   FlatTable,
   FlatTableBody,
@@ -21,12 +16,11 @@ import {
   IconSelector,
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
+import { getLedgerAccountLabel } from "../../data/ledgerAccountsData";
 import {
-  bankTransactionCopilotAssessment,
   bankTransactionDateValue,
   formatBankAmount,
   getBankTransactionDisplayCategory,
-  getBankTransactionDisplayDescription,
   type BankAccountDetail,
   type BankAccountTabId,
   type BankAccountTransaction,
@@ -49,8 +43,8 @@ import {
   type BankTransactionColumnId,
 } from "./bankTransactionColumns";
 
-const DEFAULT_PAGE_SIZE = 10;
-const PAGE_SIZE_OPTIONS = [5, 10, 25, 50, 100].map((size) => ({
+const PAGE_SIZE = 10;
+const PAGE_SIZE_OPTIONS = [10, 25, 50, 100].map((size) => ({
   id: String(size),
   name: size,
 }));
@@ -74,6 +68,30 @@ type BankTransactionTableProps = {
   filters: BankTransactionFilters;
   /** Optional data columns hidden by the table settings control. */
   hiddenColumns?: ReadonlySet<BankTransactionColumnId>;
+  /** Attachments is opt-in — only the Transactions page chrome asks for it. */
+  showAttachments?: boolean;
+  /** Client's Incomplete list starts each category empty. */
+  blankCategory?: boolean;
+  /** Business owners complete a transaction; accountants review it. */
+  completionLabel?: string;
+  /** Transactions page: plain, wide category picker with no Copilot extras. */
+  simplifiedCategory?: boolean;
+  /** Accountants post to a nominal code; owners pick a plain category. */
+  ledgerAccounts?: boolean;
+  /** Extra row-menu items — the step's batch actions, for one row. */
+  rowActions?: readonly {
+    id: string;
+    label: string;
+    onClick: (transactionId: string) => void;
+  }[];
+  /** Steps with no line action hide the row's button and menu entirely. */
+  showRowActions?: boolean;
+  /** Match invoices: the row's action is finding the match. */
+  matchAction?: boolean;
+  /** Whether a match has to add up to the bank line, or just name documents. */
+  matchRequiresAmount?: boolean;
+  /** Match invoices: show the invoice being matched instead of the bank line. */
+  showInvoiceColumns?: boolean;
   /** Optional controlled selection for Posted rows, used by contextual canvases. */
   selectedTransactionIds?: ReadonlySet<string>;
   onTransactionSelectionChange?: (
@@ -96,6 +114,7 @@ type BankTransactionTableProps = {
 
 type SortableHeaderProps = {
   label: string;
+  /** Also the CSS column key, so widths stop depending on cell position. */
   column: SortColumn;
   activeColumn: SortColumn | null;
   direction: SortDirection;
@@ -207,6 +226,7 @@ function SortableHeader({
   return (
     <FlatTableHeader
       align={align}
+      data-column={column}
       data-role={hidden ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE : undefined}
     >
       <button
@@ -235,15 +255,11 @@ function SortableHeader({
 }
 
 function transactionsForTab(account: BankAccountDetail, activeTab: BankAccountTabId) {
-  if (activeTab === "pending" || activeTab === "to-review") {
-    return account.transactions.filter((transaction) => {
-      if (transaction.status !== "unprocessed") return false;
-      const hasAssessment = bankTransactionCopilotAssessment(transaction) != null;
-      return activeTab === "pending" ? hasAssessment : !hasAssessment;
-    });
-  }
-
-  const status = activeTab === "posted" ? "matched" : "excluded";
+  const status = activeTab === "pending"
+    ? "unprocessed"
+    : activeTab === "posted"
+      ? "matched"
+      : "excluded";
   return account.transactions.filter((transaction) => transaction.status === status);
 }
 
@@ -279,7 +295,17 @@ export default function BankTransactionTable({
   onTransactionUndone,
   searchQuery = "",
   filters,
-  hiddenColumns = EMPTY_HIDDEN_BANK_TRANSACTION_COLUMNS,
+  hiddenColumns: hiddenColumnsProp = EMPTY_HIDDEN_BANK_TRANSACTION_COLUMNS,
+  showAttachments = false,
+  blankCategory = false,
+  completionLabel,
+  simplifiedCategory = false,
+  ledgerAccounts = false,
+  rowActions,
+  showRowActions = true,
+  matchAction = false,
+  matchRequiresAmount = true,
+  showInvoiceColumns = false,
   selectedTransactionIds,
   onTransactionSelectionChange,
   onVisibleTransactionSelectionChange,
@@ -288,9 +314,9 @@ export default function BankTransactionTable({
   onSelectionContextChange,
 }: BankTransactionTableProps) {
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
-  const [sortColumn, setSortColumn] = useState<SortColumn | null>(null);
+  const [sortColumn, setSortColumn] = useState<SortColumn | null>("date");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   const pagerRef = useRef<HTMLDivElement>(null);
 
@@ -298,6 +324,21 @@ export default function BankTransactionTable({
     () => transactionsForTab(account, activeTab),
     [account, activeTab],
   );
+
+  const hiddenColumns = useMemo(() => {
+    const next = new Set(hiddenColumnsProp);
+    // Attachments belongs to the Transactions page chrome; the rows read
+    // without their bank account, so that column never comes back.
+    if (!showAttachments) next.add("attachments");
+    next.add("bankAccount");
+    // Invoice columns belong to the matching step only.
+    if (!showInvoiceColumns) {
+      next.add("invoiceNumber");
+      next.add("customer");
+      next.add("total");
+    }
+    return next as ReadonlySet<BankTransactionColumnId>;
+  }, [hiddenColumnsProp, showAttachments, showInvoiceColumns]);
 
   const hasActiveFilters = Boolean(searchQuery.trim())
     || countActiveBankTransactionFilters(filters) > 0;
@@ -343,14 +384,7 @@ export default function BankTransactionTable({
 
   if (!isVisible) return null;
 
-  const usesWorkflowColumns = activeTab === "pending"
-    || activeTab === "to-review"
-    || activeTab === "posted";
-  const rowHiddenColumns: ReadonlySet<BankTransactionColumnId> = activeTab === "to-review"
-    ? new Set([...hiddenColumns, "pendingStatus"])
-    : activeTab === "pending"
-      ? new Set([...hiddenColumns, "details"])
-      : hiddenColumns;
+  const usesWorkflowColumns = activeTab === "pending" || activeTab === "posted";
   const controlledSelectionEnabled = selectedTransactionIds != null
     && onTransactionSelectionChange != null;
   const postedSelectionEnabled = activeTab === "posted" && controlledSelectionEnabled;
@@ -390,9 +424,7 @@ export default function BankTransactionTable({
 
   const emptyTitle = hasActiveFilters
     ? "No matching transactions"
-    : activeTab === "to-review"
-      ? "No unresolved transactions"
-      : `No ${activeTab} transactions`;
+    : `No ${activeTab} transactions`;
   const emptyCopy = hasActiveFilters
     ? "Try a different search or clear your filters."
     : "Check back again soon.";
@@ -404,7 +436,9 @@ export default function BankTransactionTable({
           <div className="bank-transactions__selection-labels">
             <span id={`bank-select-all-${account.id}-label`}>Select all visible transactions</span>
           </div>
-          <div className={usesWorkflowColumns
+          <div className={`${showAttachments
+            ? "bank-transactions__table--with-attachments "
+            : ""}${showInvoiceColumns ? "bank-transactions__table--invoices " : ""}${usesWorkflowColumns
             ? `bank-transactions__table bank-transactions__table--workflow${activeTab === "posted"
               ? ` bank-transactions__table--posted${postedSelectionEnabled
                 ? " bank-transactions__table--posted-selectable"
@@ -414,9 +448,13 @@ export default function BankTransactionTable({
                 : ""}`
             : `bank-transactions__table bank-transactions__table--excluded${rowSelectionEnabled
               ? " bank-transactions__table--selectable"
-              : ""}`}
+              : ""}`}`}
           >
-            <FlatTable caption={activeTab + " transactions"} colorTheme="transparent-base" size="small">
+            <FlatTable
+              caption={`${activeTab} transactions`}
+              colorTheme="transparent-base"
+              size="medium"
+            >
               <FlatTableHead>
                 <FlatTableRow>
                   {rowSelectionEnabled ? (
@@ -434,20 +472,43 @@ export default function BankTransactionTable({
                     />
                   )}
                   <SortableHeader
-                    label="Merchant"
-                    column="merchant"
+                    label="Date"
+                    column="date"
                     activeColumn={sortColumn}
                     direction={sortDirection}
+                    sortKind="numbers"
+                    hidden={hiddenColumns.has("date")}
                     onSort={handleSort}
                   />
-                  <FlatTableHeader
-                    align="left"
-                    data-role={hiddenColumns.has("description")
-                      ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
-                      : undefined}
-                  >
-                    Description
-                  </FlatTableHeader>
+                  {hiddenColumns.has("merchant") ? null : (
+                    <SortableHeader
+                      label="Description"
+                      column="merchant"
+                      activeColumn={sortColumn}
+                      direction={sortDirection}
+                      onSort={handleSort}
+                    />
+                  )}
+                  {hiddenColumns.has("invoiceNumber") ? null : (
+                    <FlatTableHeader align="left" data-column="invoiceNumber">
+                      Invoice number
+                    </FlatTableHeader>
+                  )}
+                  {hiddenColumns.has("customer") ? null : (
+                    <FlatTableHeader align="left" data-column="customer">
+                      Customer
+                    </FlatTableHeader>
+                  )}
+                  {hiddenColumns.has("total") ? null : (
+                    <FlatTableHeader align="right" data-column="total">
+                      Total
+                    </FlatTableHeader>
+                  )}
+                  {hiddenColumns.has("bankAccount") ? null : (
+                    <FlatTableHeader align="left" data-column="bankAccount">
+                      Bank account
+                    </FlatTableHeader>
+                  )}
                   <SortableHeader
                     label="Amount"
                     column="amount"
@@ -458,78 +519,64 @@ export default function BankTransactionTable({
                     hidden={hiddenColumns.has("amount")}
                     onSort={handleSort}
                   />
-                  <SortableHeader
-                    label="Date"
-                    column="date"
-                    activeColumn={sortColumn}
-                    direction={sortDirection}
-                    sortKind="numbers"
-                    hidden={hiddenColumns.has("date")}
-                    onSort={handleSort}
-                  />
+                  {hiddenColumns.has("attachments") ? null : (
+                    <FlatTableHeader align="left" data-column="attachments">
+                      Attachments
+                    </FlatTableHeader>
+                  )}
                   {usesWorkflowColumns ? (
                     <>
                       <FlatTableHeader
                         align="left"
-                        data-role={activeTab === "to-review"
-                          || activeTab === "posted"
-                          || hiddenColumns.has("pendingStatus")
-                          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
-                          : undefined}
-                      >
-                        Copilot assessment
-                      </FlatTableHeader>
-                      <FlatTableHeader
-                        align="left"
+                        data-column="matchOrCreate"
                         data-role={hiddenColumns.has("matchOrCreate")
                           ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
                           : undefined}
                       >
-                        {activeTab === "posted" ? "Reconciled" : "Match or Create"}
+                        Create or Match
                       </FlatTableHeader>
-                      {activeTab !== "posted" ? (
-                        <>
-                          <FlatTableHeader
-                            align="left"
-                            data-role={activeTab === "pending"
-                              || hiddenColumns.has("details")
-                              ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
-                              : undefined}
-                          >
-                            Details
-                          </FlatTableHeader>
-                          <SortableHeader
-                            label="Contact"
-                            column="contact"
-                            activeColumn={sortColumn}
-                            direction={sortDirection}
-                            hidden={hiddenColumns.has("contact")}
-                            onSort={handleSort}
-                          />
-                          <SortableHeader
-                            label="Category"
-                            column="category"
-                            activeColumn={sortColumn}
-                            direction={sortDirection}
-                            hidden={hiddenColumns.has("category")}
-                            onSort={handleSort}
-                          />
-                          <FlatTableHeader
-                            align="left"
-                            data-role={hiddenColumns.has("vatRate")
-                              ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
-                              : undefined}
-                          >
-                            VAT rate
-                          </FlatTableHeader>
-                        </>
+                      <SortableHeader
+                        label="Contact"
+                        column="contact"
+                        activeColumn={sortColumn}
+                        direction={sortDirection}
+                        hidden={hiddenColumns.has("contact")}
+                        onSort={handleSort}
+                      />
+                      <SortableHeader
+                        label={ledgerAccounts ? "Ledger account" : "Category"}
+                        column="category"
+                        activeColumn={sortColumn}
+                        direction={sortDirection}
+                        hidden={hiddenColumns.has("category")}
+                        onSort={handleSort}
+                      />
+                      <FlatTableHeader
+                        align="left"
+                        data-column="vatRate"
+                        data-role={hiddenColumns.has("vatRate")
+                          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+                          : undefined}
+                      >
+                        VAT rate
+                      </FlatTableHeader>
+                      {activeTab === "posted" ? (
+                        <FlatTableHeader
+                          align="left"
+                          data-column="postedBy"
+                          data-role={hiddenColumns.has("postedBy")
+                            ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
+                            : undefined}
+                        >
+                          Posted by
+                        </FlatTableHeader>
                       ) : null}
                       {!selectionModeActive ? (
                         <FlatTableHeader
                           align="right"
                           data-role="bank-transaction-action-column-header"
                         >
-                          {activeTab === "posted" ? "Undo post" : "Actions"}
+                          Action
                         </FlatTableHeader>
                       ) : (
                         <FlatTableHeader
@@ -541,33 +588,19 @@ export default function BankTransactionTable({
                   ) : (
                     <>
                       <SortableHeader
-                        label="Category"
+                        label={ledgerAccounts ? "Ledger account" : "Category"}
                         column="category"
                         activeColumn={sortColumn}
                         direction={sortDirection}
                         hidden={hiddenColumns.has("category")}
                         onSort={handleSort}
                       />
-                      <FlatTableHeader
-                        data-role={hiddenColumns.has("excludedOn")
-                          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
-                          : undefined}
-                      >
-                        Excluded on
-                      </FlatTableHeader>
-                      <FlatTableHeader
-                        data-role={hiddenColumns.has("excludedBy")
-                          ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
-                          : undefined}
-                      >
-                        Excluded by
-                      </FlatTableHeader>
                       {!selectionModeActive ? (
                         <FlatTableHeader
                           align="right"
                           data-role="bank-transaction-action-column-header"
                         >
-                          Undo exclude
+                          Action
                         </FlatTableHeader>
                       ) : (
                         <FlatTableHeader
@@ -581,28 +614,27 @@ export default function BankTransactionTable({
               </FlatTableHead>
               <FlatTableBody>
                 {visibleTransactions.map((transaction) => (
-                  activeTab !== "posted" && activeTab !== "excluded" && selectionModeActive ? (
+                  activeTab === "pending" && selectionModeActive ? (
                     <BankTransactionBulkRow
                       key={transaction.id}
                       transaction={transaction}
-                      accountName={transaction.sourceAccountName ?? account.name}
                       selected={activeSelectedIds.has(transaction.id)}
-                      hiddenColumns={rowHiddenColumns}
+                      hiddenColumns={hiddenColumns}
                       onSelectedChange={(selected) => (
                         onTransactionSelectionChange?.(transaction, selected)
                       )}
                     />
-                  ) : activeTab !== "posted" && activeTab !== "excluded" ? (
+                  ) : activeTab === "pending" ? (
                   <BankTransactionEditorRow
-                    key={[
-                      transaction.id,
-                      transaction.defaultProcessingMode,
-                      transaction.contact,
-                      transaction.category,
-                      transaction.vatRate,
-                    ].join(":")}
+                    blankCategory={blankCategory}
+                    completionLabel={completionLabel}
+                    simplifiedCategory={simplifiedCategory}
+                    rowActions={rowActions}
+                    matchAction={matchAction}
+                    matchRequiresAmount={matchRequiresAmount}
+                    ledgerAccounts={ledgerAccounts}
+                    key={transaction.id}
                     transaction={transaction}
-                    accountName={transaction.sourceAccountName ?? account.name}
                     selected={activeSelectedIds.has(transaction.id)}
                     onSelectedChange={(selected) => {
                       if (selectedTransactionIds && onTransactionSelectionChange) {
@@ -618,23 +650,22 @@ export default function BankTransactionTable({
                     }}
                     onExcluded={() => onTransactionExcluded?.(transaction.id)}
                     onPosted={(updates) => onTransactionPosted(transaction.id, updates)}
-                    showAction={!selectionModeActive}
+                    showAction={showRowActions && !selectionModeActive}
                     showSelection={rowSelectionEnabled}
-                    hiddenColumns={rowHiddenColumns}
+                    hiddenColumns={hiddenColumns}
                   />
                   ) : activeTab === "posted" ? (
                   <BankTransactionPostedRow
                     key={transaction.id}
                     transaction={transaction}
-                    accountName={transaction.sourceAccountName ?? account.name}
                     onUndo={() => onTransactionUndone(transaction.id)}
                     selected={selectedTransactionIds?.has(transaction.id)}
-                    showAction={!selectionModeActive}
+                    showAction={showRowActions && !selectionModeActive}
                     showSelection={rowSelectionEnabled}
                     onSelectedChange={postedSelectionEnabled
                       ? (selected) => onTransactionSelectionChange(transaction, selected)
                       : undefined}
-                    hiddenColumns={rowHiddenColumns}
+                    hiddenColumns={hiddenColumns}
                   />
                   ) : (
                   <FlatTableRow
@@ -660,22 +691,7 @@ export default function BankTransactionTable({
                       />
                     )}
                     <FlatTableCell id={`bank-transaction-${transaction.id}-label`}>
-                      <MerchantIdentity
-                        transaction={transaction}
-                        accountName={transaction.sourceAccountName ?? account.name}
-                      />
-                    </FlatTableCell>
-                    <FlatTableCell
-                      data-role={hiddenColumns.has("description")
-                        ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
-                        : undefined}
-                    >
-                      <span
-                        className="bank-transaction-row__description"
-                        title={getBankTransactionDisplayDescription(transaction)}
-                      >
-                        {getBankTransactionDisplayDescription(transaction)}
-                      </span>
+                      <MerchantIdentity transaction={transaction} />
                     </FlatTableCell>
                     <FlatTableCell
                       align="right"
@@ -684,7 +700,7 @@ export default function BankTransactionTable({
                         : undefined}
                     >
                       <span className="bank-transaction-row__amount">
-                        {formatBankAmount(transaction.amount)}
+                        {formatBankAmount(transaction.amount, { signed: true })}
                       </span>
                     </FlatTableCell>
                     <FlatTableCell
@@ -699,25 +715,9 @@ export default function BankTransactionTable({
                         ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
                         : undefined}
                     >
-                      {getBankTransactionDisplayCategory(transaction)}
-                    </FlatTableCell>
-                    <FlatTableCell
-                      data-role={hiddenColumns.has("excludedOn")
-                        ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
-                        : undefined}
-                    >
-                      <span className="bank-transaction-row__date">
-                        {transaction.excludedOn ?? "—"}
-                      </span>
-                    </FlatTableCell>
-                    <FlatTableCell
-                      data-role={hiddenColumns.has("excludedBy")
-                        ? HIDDEN_BANK_TRANSACTION_COLUMN_ROLE
-                        : undefined}
-                    >
-                      <span className="bank-transaction-row__readonly-value">
-                        {transaction.excludedBy ?? "Rose Hudson"}
-                      </span>
+                      {ledgerAccounts
+                        ? getLedgerAccountLabel(getBankTransactionDisplayCategory(transaction))
+                        : getBankTransactionDisplayCategory(transaction)}
                     </FlatTableCell>
                     {!selectionModeActive ? (
                       <FlatTableCell
@@ -748,7 +748,7 @@ export default function BankTransactionTable({
             </FlatTable>
           </div>
 
-          {transactions.length > DEFAULT_PAGE_SIZE ? (
+          {transactions.length > PAGE_SIZE ? (
             <div ref={pagerRef} className="bank-transactions__pager">
               <Pager
                 currentPage={currentPage}
