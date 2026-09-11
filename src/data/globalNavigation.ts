@@ -175,7 +175,7 @@ export const GLOBAL_NAVIGATION_GROUPS: GlobalNavigationGroup[] = [
     items: [
       {
         id: "business-feed",
-        label: "Business feed",
+        label: "Feed",
         path: "/",
         icon: IconRss,
         end: true,
@@ -303,7 +303,7 @@ const HOME_GROUPS_V2: GlobalNavigationGroup[] = [
       },
       {
         id: "business-feed",
-        label: "Business feed",
+        label: "Feed",
         path: "/",
         icon: IconRss,
         end: true,

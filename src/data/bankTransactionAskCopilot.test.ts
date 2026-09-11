@@ -2,12 +2,16 @@ import { describe, expect, it } from "vitest";
 import type { BankAccountTransaction } from "./bankAccountsData";
 import { SUGGEST_CATEGORY_OPTION_LABEL } from "./bankAccountsData";
 import {
+  CREATE_TRANSACTION_FOR_DIFFERENCE_LABEL,
   FIND_MATCHES_DEFAULT_COUNT,
   FIND_MATCHES_LABEL,
   SPLIT_TRANSACTION_LABEL,
   SUGGEST_A_LEDGER_ACCOUNT_LABEL,
   buildCopilotMatchContextItems,
+  buildCreateDifferenceTransactionAssistantMessage,
   buildFindMatchesAssistantMessage,
+  buildMatchConfirmationAssistantMessage,
+  calculateCopilotMatchTotals,
   getAskBankTransactionFollowUpActions,
 } from "./bankTransactionAskCopilot";
 import { getPendingBankTransactions } from "./bankAccountsData";
@@ -73,6 +77,111 @@ describe("buildFindMatchesAssistantMessage", () => {
     expect(message.workflowStepId).toBe("bank-review-find-matches");
     expect(message.content).toContain("3 possible matches");
     expect(message.content).toContain("bank transaction");
+  });
+});
+
+describe("calculateCopilotMatchTotals", () => {
+  it("returns zero difference when selected records equal the bank line", () => {
+    const source = makeTransaction({
+      id: "bar-1",
+      merchantName: "M&S",
+      amount: -86.42,
+    });
+    const [exactMatch] = buildCopilotMatchContextItems(source);
+    const totals = calculateCopilotMatchTotals(source, [exactMatch]);
+
+    expect(totals.bankAmountGbp).toBe(86.42);
+    expect(totals.selectedTotalGbp).toBe(86.42);
+    expect(totals.differenceGbp).toBe(0);
+  });
+
+  it("returns a positive difference when selected records under-cover the bank line", () => {
+    const source = makeTransaction({
+      id: "bar-1",
+      merchantName: "M&S",
+      amount: -86.42,
+    });
+    const items = buildCopilotMatchContextItems(source);
+    const invoiceMatch = items.find((item) => item.recordType === "Purchase invoice");
+    if (!invoiceMatch) throw new Error("Expected purchase invoice candidate");
+
+    const totals = calculateCopilotMatchTotals(source, [invoiceMatch]);
+
+    expect(totals.differenceGbp).toBeGreaterThan(0);
+  });
+});
+
+describe("buildMatchConfirmationAssistantMessage", () => {
+  it("confirms a full match when amounts balance", () => {
+    const source = makeTransaction({
+      id: "bar-1",
+      merchantName: "M&S",
+      amount: -86.42,
+    });
+    const [exactMatch] = buildCopilotMatchContextItems(source);
+    const message = buildMatchConfirmationAssistantMessage(source, [exactMatch]);
+
+    expect(message.workflowStepId).toBe("bank-review-match-confirmed");
+    expect(message.content).toContain("full match");
+    expect(message.content).toContain("moved to Posted");
+    expect(message.cardTitle).toBe("Matched · M&S");
+    expect(message.canvasTitle).toBe("Match · M&S");
+    expect(message.bankReview?.focus?.status).toBe("Matched");
+    expect(message.bankReview?.focus?.facts?.some(
+      (fact) => fact.label === "Matched to",
+    )).toBe(true);
+    expect(message.bankReview?.matchContextItems).toHaveLength(1);
+    expect(message.content).toContain("M&S");
+  });
+
+  it("explains a remainder and asks about covering the difference", () => {
+    const source = makeTransaction({
+      id: "bar-1",
+      merchantName: "M&S",
+      amount: -86.42,
+    });
+    const items = buildCopilotMatchContextItems(source);
+    const invoiceMatch = items.find((item) => item.recordType === "Purchase invoice");
+    if (!invoiceMatch) throw new Error("Expected purchase invoice candidate");
+    const message = buildMatchConfirmationAssistantMessage(source, [invoiceMatch]);
+
+    expect(message.workflowStepId).toBe("bank-review-match-difference");
+    expect(message.content).toContain("remains unmatched");
+    expect(message.content).toContain("create a transaction to cover the difference");
+  });
+
+  it("explains when selected records exceed the bank line without opening a canvas", () => {
+    const source = makeTransaction({
+      id: "bar-1",
+      merchantName: "M&S",
+      amount: -86.42,
+    });
+    const items = buildCopilotMatchContextItems(source);
+    const message = buildMatchConfirmationAssistantMessage(source, items);
+
+    expect(message.workflowStepId).toBe("bank-review-match-over");
+    expect(message.content).toContain("more than the bank line");
+    expect(message.content).toContain(
+      "create a transaction with the amount left over",
+    );
+    expect(message.cardTitle).toBeUndefined();
+    expect(message.canvasTitle).toBeUndefined();
+    expect(message.bankReview?.focus?.transaction?.id).toBe("bar-1");
+  });
+});
+
+describe("buildCreateDifferenceTransactionAssistantMessage", () => {
+  it("offers to create a transaction for the unmatched remainder", () => {
+    const source = makeTransaction({
+      id: "bar-1",
+      merchantName: "M&S",
+      amount: -86.42,
+    });
+    const message = buildCreateDifferenceTransactionAssistantMessage(source, 6.91);
+
+    expect(message.workflowStepId).toBe("bank-review-create-difference-transaction");
+    expect(message.content).toContain("£6.91");
+    expect(message.content).toContain("cover the remaining amount");
   });
 });
 

@@ -229,6 +229,12 @@ export const CHOOSE_ANOTHER_BANK_CATEGORY_LABEL = "Choose another category";
  */
 export const BANK_REVIEW_FOLLOW_UP_ACTIONS: Record<string, readonly string[]> = {
   "bank-review-summary": [START_BANK_REVIEW_LABEL],
+  "bank-review-match-difference": [
+    "Create a transaction for the difference",
+  ],
+  "bank-review-match-over": [
+    "Create a transaction for the difference",
+  ],
   ...Object.fromEntries(
     ["bar-1", "bar-2", "star-1", "amex-1", "bar-3", "bar-4", "bar-9"].map(
       (transactionId) => [

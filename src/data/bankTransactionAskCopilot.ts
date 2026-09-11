@@ -30,6 +30,8 @@ export const FIND_MATCHES_DEFAULT_COUNT = 3;
 
 export const SPLIT_TRANSACTION_LABEL = "Split transaction";
 export const SUGGEST_A_LEDGER_ACCOUNT_LABEL = "Suggest a ledger account";
+export const CREATE_TRANSACTION_FOR_DIFFERENCE_LABEL =
+  "Create a transaction for the difference";
 
 export { SUGGEST_CATEGORY_OPTION_LABEL };
 
@@ -144,6 +146,55 @@ function pluraliseRecordType(recordType: BankMatchRecordType, count: number) {
   }
 }
 
+export type CopilotMatchTotals = {
+  bankAmountGbp: number;
+  selectedTotalGbp: number;
+  /** Positive when the bank line exceeds selected records; negative when selected exceeds the bank line */
+  differenceGbp: number;
+};
+
+export function calculateCopilotMatchTotals(
+  source: BankAccountTransaction,
+  selectedMatches: readonly BankTransactionMatchCandidate[],
+): CopilotMatchTotals {
+  const bankAmountGbp = Math.abs(source.amount);
+  const selectedTotalGbp = selectedMatches.reduce((total, candidate) => {
+    const value = candidate.outstandingGbp;
+    return total + (candidate.recordType === "Credit note" ? -value : value);
+  }, 0);
+
+  return {
+    bankAmountGbp,
+    selectedTotalGbp,
+    differenceGbp: bankAmountGbp - selectedTotalGbp,
+  };
+}
+
+function describeSelectedMatchRecord(match: BankTransactionMatchCandidate) {
+  return `${match.reference} · ${formatBankAmount(match.outstandingGbp)} · ${match.date} (${match.recordType})`;
+}
+
+function buildMatchedFocus(
+  source: BankAccountTransaction,
+  selectedMatches: readonly BankTransactionMatchCandidate[],
+  options?: { usesLedgerAccounts?: boolean },
+): NonNullable<BankReviewCanvasData["focus"]> {
+  const base = buildBankTransactionAskCanvas(source, options).focus!;
+  const matchedToDetail = selectedMatches.map(describeSelectedMatchRecord).join("; ");
+
+  return {
+    ...base,
+    status: "Matched",
+    statusTone: "positive",
+    facts: [
+      { label: "Match status", value: "Matched" },
+      { label: "Matched to", value: matchedToDetail },
+      ...base.facts.filter((fact) => fact.label !== "Match status"),
+    ],
+    note: "This transaction has moved to Posted in Banking.",
+  };
+}
+
 function describeMatchRecordBreakdown(
   matches: readonly BankTransactionMatchCandidate[],
 ) {
@@ -171,6 +222,147 @@ export function buildCopilotMatchContextItems(
   source: BankAccountTransaction,
 ): BankTransactionMatchCandidate[] {
   return getCopilotFindMatchCandidates(source);
+}
+
+type MatchConfirmationOutcome = "full" | "under" | "over";
+
+function matchConfirmationOutcome(totals: CopilotMatchTotals): MatchConfirmationOutcome {
+  if (Math.abs(totals.differenceGbp) < 0.005) {
+    return "full";
+  }
+  return totals.differenceGbp > 0 ? "under" : "over";
+}
+
+/** Copilot turn after the user submits selected match records from Find matches. */
+export function buildMatchConfirmationAssistantMessage(
+  source: BankAccountTransaction,
+  selectedMatches: readonly BankTransactionMatchCandidate[],
+  options?: { usesLedgerAccounts?: boolean },
+): Omit<CopilotMessage, "role"> {
+  const amount = formatBankAmount(source.amount);
+  const focusCanvas = buildBankTransactionAskCanvas(source, options);
+  const now = new Date();
+  const cardTimestamp = formatClockTime(now.getHours(), now.getMinutes());
+  const totals = calculateCopilotMatchTotals(source, selectedMatches);
+  const outcome = matchConfirmationOutcome(totals);
+  const selectedLines = selectedMatches.map(
+    (match) => `• ${describeSelectedMatchRecord(match)}`,
+  );
+  const remainingAmount = formatBankAmount(Math.abs(totals.differenceGbp));
+  const selectedTotal = formatBankAmount(totals.selectedTotalGbp);
+
+  const contentByOutcome: Record<MatchConfirmationOutcome, string[]> = {
+    full: [
+      `Matched: ${source.merchantName} (${amount} on ${source.date})`,
+      "",
+      "I've linked this bank line to:",
+      ...selectedLines,
+      "",
+      "The amounts balance — this is a full match. The match is complete and this transaction has moved to Posted in Banking.",
+    ],
+    under: [
+      `Matched: ${source.merchantName} (${amount} on ${source.date})`,
+      "",
+      "I've linked this bank line to:",
+      ...selectedLines,
+      "",
+      `Selected records total ${selectedTotal} against the bank line of ${amount} — ${remainingAmount} remains unmatched.`,
+      "",
+      "Would you like to create a transaction to cover the difference?",
+    ],
+    over: [
+      `The records you selected for ${source.merchantName} (${amount} on ${source.date}) total ${selectedTotal} — that's ${remainingAmount} more than the bank line.`,
+      "",
+      "Would you like to create a transaction with the amount left over?",
+    ],
+  };
+
+  const workflowStepIdByOutcome: Record<MatchConfirmationOutcome, string> = {
+    full: "bank-review-match-confirmed",
+    under: "bank-review-match-difference",
+    over: "bank-review-match-over",
+  };
+
+  const cardTitleByOutcome: Record<Extract<MatchConfirmationOutcome, "under">, string> = {
+    under: `Partial match · ${source.merchantName}`,
+  };
+
+  const shared = {
+    speaker: COPILOT_SPEAKER,
+    content: contentByOutcome[outcome].join("\n"),
+    workflowId: "bank-transactions-review" as const,
+    workflowStepId: workflowStepIdByOutcome[outcome],
+  };
+
+  if (outcome === "full") {
+    return {
+      ...shared,
+      cardTitle: `Matched · ${source.merchantName}`,
+      cardTimestamp,
+      canvasTitle: `Match · ${source.merchantName}`,
+      bankReview: {
+        summary:
+          "This match balances to the penny. The transaction is now in Banking → Posted.",
+        usesLedgerAccounts: options?.usesLedgerAccounts,
+        focus: buildMatchedFocus(source, selectedMatches, options),
+        matchContextItems: [...selectedMatches],
+      },
+    };
+  }
+
+  if (outcome === "over") {
+    return {
+      ...shared,
+      bankReview: {
+        focus: focusCanvas.focus,
+        matchContextItems: [...selectedMatches],
+        usesLedgerAccounts: options?.usesLedgerAccounts,
+      },
+    };
+  }
+
+  return {
+    ...shared,
+    cardTitle: cardTitleByOutcome[outcome],
+    cardTimestamp,
+    canvasTitle: `Match · ${source.merchantName}`,
+    bankReview: {
+      ...focusCanvas,
+      summary: `${remainingAmount} remains on the bank line after the selected records.`,
+      matchContextItems: [...selectedMatches],
+    },
+  };
+}
+
+/** Copilot turn after the user asks to create a transaction for an unmatched remainder. */
+export function buildCreateDifferenceTransactionAssistantMessage(
+  source: BankAccountTransaction,
+  differenceGbp: number,
+  options?: { usesLedgerAccounts?: boolean },
+): Omit<CopilotMessage, "role"> {
+  const amount = formatBankAmount(source.amount);
+  const differenceAmount = formatBankAmount(Math.abs(differenceGbp));
+  const focusCanvas = buildBankTransactionAskCanvas(source, options);
+  const now = new Date();
+  const cardTimestamp = formatClockTime(now.getHours(), now.getMinutes());
+
+  return {
+    speaker: COPILOT_SPEAKER,
+    content: [
+      `I can create a ${differenceAmount} transaction to cover the remaining amount on ${source.merchantName} (${amount} on ${source.date}).`,
+      "",
+      "Tell me how you'd like to code it, or describe what the extra amount was for and I'll suggest a category.",
+    ].join("\n"),
+    cardTitle: `Cover ${differenceAmount} · ${source.merchantName}`,
+    cardTimestamp,
+    canvasTitle: `Difference · ${source.merchantName}`,
+    bankReview: {
+      ...focusCanvas,
+      summary: `${differenceAmount} remains unmatched on this bank line after your selected records.`,
+    },
+    workflowId: "bank-transactions-review",
+    workflowStepId: "bank-review-create-difference-transaction",
+  };
 }
 
 /** Copilot turn + canvas after the user asks to find similar transactions. */

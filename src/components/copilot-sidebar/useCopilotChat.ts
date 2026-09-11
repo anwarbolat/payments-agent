@@ -36,14 +36,18 @@ import {
   getPostedBankTransactions,
 } from "../../data/bankAccountsData";
 import {
+  CREATE_TRANSACTION_FOR_DIFFERENCE_LABEL,
   FIND_MATCHES_LABEL,
   SPLIT_TRANSACTION_LABEL,
   SUGGEST_A_LEDGER_ACCOUNT_LABEL,
   SUGGEST_CATEGORY_OPTION_LABEL,
   buildCopilotMatchContextItems,
+  buildCreateDifferenceTransactionAssistantMessage,
   buildFindMatchesAssistantMessage,
+  buildMatchConfirmationAssistantMessage,
   buildSplitTransactionAssistantMessage,
   buildSuggestCategoryAssistantMessage,
+  calculateCopilotMatchTotals,
   resolveAskCopilotCanvasMessageIndex,
   resolveAskCopilotSourceTransaction,
 } from "../../data/bankTransactionAskCopilot";
@@ -605,6 +609,7 @@ export function useCopilotChat(
     const text = fromSuggestion ? messageOverride : question;
     const trimmed = text.trim();
     const selectedIds = [...selectedInvoiceIds];
+    const selectedMatchRecordIds = [...selectedBankTransactionIds];
     const selectedTransactionLabels = selectedBankTransactionContexts.map(
       (transaction) => transaction.label,
     );
@@ -630,7 +635,7 @@ export function useCopilotChat(
       (attachment
         ? `Review the attached file: ${attachment.name}`
         : selectedTransactionLabels.length > 0
-        ? `Help me with: ${selectedTransactionLabels.join(", ")}`
+        ? `Match to: ${selectedTransactionLabels.join(", ")}`
         : selectedIds.length === REMINDER_INVOICE_IDS.length &&
           REMINDER_INVOICE_IDS.every((id) => selectedIds.includes(id))
         ? SEND_INVOICE_REMINDERS_LABEL
@@ -699,6 +704,60 @@ export function useCopilotChat(
       SUGGEST_CATEGORY_OPTION_LABEL,
       SUGGEST_A_LEDGER_ACCOUNT_LABEL,
     ]);
+
+    if (fromSuggestion && trimmed === CREATE_TRANSACTION_FOR_DIFFERENCE_LABEL) {
+      const differenceMessageIndex = messages.reduce<number>(
+        (lastIndex, message, index) =>
+          message.workflowStepId === "bank-review-match-difference"
+          || message.workflowStepId === "bank-review-match-over"
+            ? index
+            : lastIndex,
+        -1,
+      );
+      const differenceMessage = differenceMessageIndex >= 0
+        ? messages[differenceMessageIndex]
+        : undefined;
+      const sourceTransaction = differenceMessage?.bankReview?.focus?.transaction
+        ?? (differenceMessageIndex >= 0
+          ? resolveAskCopilotSourceTransaction(messages, differenceMessageIndex)
+          : undefined);
+      const selectedMatches = differenceMessage?.bankReview?.matchContextItems ?? [];
+      const usesLedgerAccounts = differenceMessage?.bankReview?.usesLedgerAccounts ?? false;
+
+      if (sourceTransaction && selectedMatches.length > 0) {
+        const { differenceGbp } = calculateCopilotMatchTotals(sourceTransaction, selectedMatches);
+
+        beginWorkflowCanvasTransition();
+
+        window.setTimeout(() => {
+          if (sendGeneration !== sendGenerationRef.current) return;
+
+          setMessages((previous) => {
+            const nextMessages: CopilotMessage[] = [
+              ...previous,
+              {
+                role: "assistant",
+                ...buildCreateDifferenceTransactionAssistantMessage(
+                  sourceTransaction,
+                  differenceGbp,
+                  { usesLedgerAccounts },
+                ),
+              },
+            ];
+            const newCanvasIndex = nextMessages.length - 1;
+            window.setTimeout(() => {
+              if (sendGeneration !== sendGenerationRef.current) return;
+              finishWorkflowCanvasTransition(newCanvasIndex);
+            }, 0);
+            return nextMessages;
+          });
+          setActiveWorkflow(null);
+          setSelectedBankTransactionIds(new Set());
+          setIsWaitingForResponse(false);
+        }, 3000);
+        return;
+      }
+    }
 
     if (fromSuggestion && askBankTransactionActionLabels.has(trimmed)) {
       const canvasMessageIndex = resolveAskCopilotCanvasMessageIndex(
@@ -770,6 +829,70 @@ export function useCopilotChat(
         }, 3000);
         return;
       }
+    }
+
+    const canvasMessageIndexForMatch = typeof openCanvasIndexRef.current === "number"
+      ? openCanvasIndexRef.current
+      : null;
+    const matchCanvasMessage = canvasMessageIndexForMatch != null
+      ? messages[canvasMessageIndexForMatch]
+      : undefined;
+    const isFindMatchesCanvas =
+      matchCanvasMessage?.workflowStepId === "bank-review-find-matches";
+    const matchSourceTransaction = canvasMessageIndexForMatch != null && isFindMatchesCanvas
+      ? resolveAskCopilotSourceTransaction(messages, canvasMessageIndexForMatch)
+      : undefined;
+    const matchContextItems = matchCanvasMessage?.bankReview?.matchContextItems ?? [];
+    const selectedMatchRecords = matchContextItems.filter((item) =>
+      selectedMatchRecordIds.includes(item.id));
+    const matchUsesLedgerAccounts = matchCanvasMessage?.bankReview?.usesLedgerAccounts ?? false;
+
+    if (
+      isFindMatchesCanvas
+      && matchSourceTransaction
+      && selectedMatchRecords.length > 0
+    ) {
+      const matchTotals = calculateCopilotMatchTotals(
+        matchSourceTransaction,
+        selectedMatchRecords,
+      );
+      const isOverMatch = matchTotals.differenceGbp < -0.005;
+
+      if (!isOverMatch) {
+        beginWorkflowCanvasTransition();
+      }
+
+      window.setTimeout(() => {
+        if (sendGeneration !== sendGenerationRef.current) return;
+
+        setMessages((previous) => {
+          const assistantPayload = buildMatchConfirmationAssistantMessage(
+            matchSourceTransaction,
+            selectedMatchRecords,
+            { usesLedgerAccounts: matchUsesLedgerAccounts },
+          );
+          const nextMessages: CopilotMessage[] = [
+            ...previous,
+            { role: "assistant", ...assistantPayload },
+          ];
+          const newCanvasIndex = nextMessages.length - 1;
+          window.setTimeout(() => {
+            if (sendGeneration !== sendGenerationRef.current) return;
+            if (isOverMatch) {
+              cancelWorkflowCanvasTransition();
+              setOpenCanvasIndex(null);
+              setIsCanvasLoading(false);
+            } else {
+              finishWorkflowCanvasTransition(newCanvasIndex);
+            }
+          }, 0);
+          return nextMessages;
+        });
+        setActiveWorkflow(null);
+        setSelectedBankTransactionIds(new Set());
+        setIsWaitingForResponse(false);
+      }, 3000);
+      return;
     }
 
     if (content === "Learn more about Sage Copilot") {

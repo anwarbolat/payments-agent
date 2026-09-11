@@ -74,6 +74,7 @@ export function CopilotBankReviewCanvas({
     return null;
   }
 
+  const isConfirmedMatch = message.workflowStepId === "bank-review-match-confirmed";
   const showProcessedTransactionsDownload =
     message.workflowStepId === "bank-review-summary" && !bankReview.usePendingTransactions;
   const downloadProcessedTransactions = () => {
@@ -169,6 +170,7 @@ export function CopilotBankReviewCanvas({
                     items={bankReview.matchContextItems}
                     selectedIds={selectedTransactionIds}
                     onSelectionChange={onTransactionSelectionChange}
+                    variant={isConfirmedMatch ? "confirmed" : "select"}
                     bankTransactionAmount={Math.abs(
                       bankReview.focus?.transaction?.amount
                         ?? Number.parseFloat(

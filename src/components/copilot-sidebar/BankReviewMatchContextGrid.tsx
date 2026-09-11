@@ -10,6 +10,8 @@ type BankReviewMatchContextGridProps = {
   onSelectionChange: (id: string, selected: boolean) => void;
   /** Absolute GBP value for the bank line under review */
   bankTransactionAmount: number;
+  /** Read-only view after a full match is confirmed */
+  variant?: "select" | "confirmed";
 };
 
 function formatSummaryAmount(amountGbp: number) {
@@ -39,23 +41,32 @@ export function BankReviewMatchContextGrid({
   selectedIds,
   onSelectionChange,
   bankTransactionAmount,
+  variant = "select",
 }: BankReviewMatchContextGridProps) {
   const checkboxIdPrefix = useId();
+  const isConfirmed = variant === "confirmed";
   const selectedTotal = useMemo(
-    () => selectedAmountGbp(items, selectedIds),
-    [items, selectedIds],
+    () => (isConfirmed
+      ? selectedAmountGbp(items, new Set(items.map((item) => item.id)))
+      : selectedAmountGbp(items, selectedIds)),
+    [isConfirmed, items, selectedIds],
   );
   const difference = bankTransactionAmount - selectedTotal;
 
   return (
     <section
       className="sage-copilot-bank-review__match-context bank-match-dialog__results"
-      aria-label="Suggested records"
+      aria-label={isConfirmed ? "Matched records" : "Suggested records"}
     >
-      <fieldset>
-        <legend>Suggested records found by Copilot</legend>
+      {isConfirmed ? (
+        <div className="sage-copilot-bank-review__match-context-heading">
+          <h3 className="bank-match-workspace__section-heading">Matched records</h3>
+        </div>
+      ) : null}
+      <fieldset disabled={isConfirmed}>
+        <legend>{isConfirmed ? "Match made" : "Suggested records found by Copilot"}</legend>
         {items.map((item) => {
-          const checked = selectedIds.has(item.id);
+          const checked = isConfirmed || selectedIds.has(item.id);
 
           return (
             <div
@@ -63,17 +74,21 @@ export function BankReviewMatchContextGrid({
               className="bank-match-dialog__record"
               data-selected={checked ? "true" : "false"}
             >
-              <Checkbox
-                id={`${checkboxIdPrefix}-${item.id}`}
-                name="copilot-match-context"
-                value={item.id}
-                size="small"
-                labelSpacing={2}
-                labelWidth={100}
-                checked={checked}
-                onChange={(event) => onSelectionChange(item.id, event.target.checked)}
-                label={<BankMatchCandidateLabel candidate={item} />}
-              />
+              {isConfirmed ? (
+                <BankMatchCandidateLabel candidate={item} />
+              ) : (
+                <Checkbox
+                  id={`${checkboxIdPrefix}-${item.id}`}
+                  name="copilot-match-context"
+                  value={item.id}
+                  size="small"
+                  labelSpacing={2}
+                  labelWidth={100}
+                  checked={checked}
+                  onChange={(event) => onSelectionChange(item.id, event.target.checked)}
+                  label={<BankMatchCandidateLabel candidate={item} />}
+                />
+              )}
             </div>
           );
         })}
@@ -89,12 +104,12 @@ export function BankReviewMatchContextGrid({
           <dd>{formatSummaryAmount(bankTransactionAmount)}</dd>
         </div>
         <div>
-          <dt>Selected amount:</dt>
+          <dt>{isConfirmed ? "Matched amount:" : "Selected amount:"}</dt>
           <dd>{formatSummaryAmount(selectedTotal)}</dd>
         </div>
         <div>
-          <dt>Difference:</dt>
-          <dd>{formatSummaryAmount(difference)}</dd>
+          <dt>{isConfirmed ? "Match status:" : "Difference:"}</dt>
+          <dd>{isConfirmed ? "Matched" : formatSummaryAmount(difference)}</dd>
         </div>
       </dl>
     </section>

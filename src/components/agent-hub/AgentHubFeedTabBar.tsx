@@ -23,7 +23,7 @@ export function AgentHubFeedTabBar({ activeTab, onTabChange }: AgentHubFeedTabBa
     <div className="agent-hub-feed-tabs product-shell-tabs">
       <Tabs selectedTabId={activeTab} size="medium">
         <TabList
-          ariaLabel="Business feed views"
+          ariaLabel="Feed views"
           onTabChange={(tabId) => onTabChange(tabId as AgentHubFeedTabId)}
         >
           {AGENT_HUB_FEED_TABS.map((tab) => (
@@ -66,7 +66,7 @@ export function AgentHubFeedV3TabBar({
     <div className="agent-hub-feed-tabs agent-hub-feed-tabs--v3 product-shell-tabs">
       <Tabs selectedTabId={activeTab} size="medium">
         <TabList
-          ariaLabel="Business feed items"
+          ariaLabel="Feed items"
           onTabChange={(tabId) => onTabChange(tabId as AgentHubFeedV3TabId)}
         >
           {AGENT_HUB_FEED_V3_TABS.map((tab) => (
