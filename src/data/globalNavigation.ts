@@ -79,7 +79,7 @@ export type GlobalNavigationGroup = {
 };
 
 export const DEFAULT_NAVIGATION_MODE: NavigationMode = "global-v2";
-export const DEFAULT_NAVIGATION_AUDIENCE: NavigationAudience = "accountant";
+export const DEFAULT_NAVIGATION_AUDIENCE: NavigationAudience = "business-owner";
 
 /**
  * PROTOTYPE ONLY — the product experiences this playground can be switched

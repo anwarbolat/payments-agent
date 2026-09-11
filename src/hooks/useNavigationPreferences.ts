@@ -22,9 +22,9 @@ type NavigationPreferences = {
   persona: PrototypePersona;
 };
 
-// Bumped to v2 so browsers holding an older saved choice pick up the new
-// defaults (Global Navigation V2 + Accountant) on their next visit.
-export const NAVIGATION_PREFERENCES_STORAGE_KEY = "sage-navigation-preferences-v2";
+// Bumped to v3 so browsers holding an older saved choice pick up the new
+// defaults (AI Accounting Navigation + Business owner) on their next visit.
+export const NAVIGATION_PREFERENCES_STORAGE_KEY = "sage-navigation-preferences-v3";
 
 const DEFAULT_PREFERENCES: NavigationPreferences = {
   mode: DEFAULT_NAVIGATION_MODE,

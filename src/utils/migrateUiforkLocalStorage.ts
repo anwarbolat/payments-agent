@@ -39,8 +39,12 @@ export function migrateUiforkLocalStorage(): void {
   }
 
   const businessFeedVersion = readUiforkStoredValue(BUSINESS_FEED_UIFORK_STORAGE_KEY);
+  if (!businessFeedVersion) {
+    window.localStorage.setItem(BUSINESS_FEED_UIFORK_STORAGE_KEY, JSON.stringify("v1"));
+    return;
+  }
+
   if (
-    businessFeedVersion &&
     !BUSINESS_FEED_UIFORK_VERSIONS.includes(
       businessFeedVersion as (typeof BUSINESS_FEED_UIFORK_VERSIONS)[number],
     )
