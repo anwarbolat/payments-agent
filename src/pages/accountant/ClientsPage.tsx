@@ -4,7 +4,7 @@ import EntityListPage from "../../components/list-page/EntityListPage";
 import { isAccountantClientListView } from "../../data/accountantPracticeClientsData";
 import { getClientsPageConfig } from "../../data/clientsPageData";
 import type { EntityListRow } from "../../data/entityListPagesData";
-import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
+import { getAccountantClientLandingPath } from "../../data/accountantClientToolsData";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 
@@ -27,7 +27,7 @@ export default function ClientsPage() {
     dismissChatIfOpen();
     setSelectedAppId("client-management");
     setSelectedClientId(row.id);
-    navigate(PRODUCT_SHELL_ROUTES.bankTransactions);
+    navigate(getAccountantClientLandingPath(row.id));
   };
 
   return <EntityListPage config={config} onRowClick={openClient} />;

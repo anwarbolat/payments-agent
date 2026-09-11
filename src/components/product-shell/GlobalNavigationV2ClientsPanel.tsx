@@ -5,6 +5,7 @@ import {
 } from "carbon-react/lib/components/action-popover";
 import { IconDots, IconFolder, IconPlus, IconSearch, IconStar, IconStarFilled } from "@tabler/icons-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { getAccountantClientLandingPath } from "../../data/accountantClientToolsData";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import {
   ACCOUNTANT_CLIENT_FOLDERS,
@@ -405,7 +406,7 @@ export default function GlobalNavigationV2ClientsPanel({
     dismissChatIfOpen();
     setSelectedAppId("client-management");
     setSelectedClientId(clientId);
-    navigate(PRODUCT_SHELL_ROUTES.bankTransactions);
+    navigate(getAccountantClientLandingPath(clientId));
   };
 
   const handleBackToClients = () => {

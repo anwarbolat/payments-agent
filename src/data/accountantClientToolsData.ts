@@ -8,7 +8,9 @@ import {
   IconHierarchy2,
   IconStack2,
 } from "@tabler/icons-react";
-import type { GlobalNavigationGroup } from "./globalNavigation";
+import { getClientAccountActions, type GlobalNavigationGroup } from "./globalNavigation";
+import { getAccountantClientNavigation } from "./accountantClientsData";
+import { PRODUCT_SHELL_ROUTES } from "./productShellNav";
 
 export const ACCOUNTANT_CLIENT_TOOL_ROUTES = {
   closeBooks: "/accountant/close-books",
@@ -72,6 +74,22 @@ export function getAccountantClientPanelGroups(
   accountActions: GlobalNavigationGroup[],
 ): GlobalNavigationGroup[] {
   return [...accountActions, ...ACCOUNTANT_CLIENT_TOOLS_GROUPS];
+}
+
+/** First destination in a selected client's left-hand nav. */
+export function getAccountantClientLandingPath(clientId: string | null | undefined): string {
+  const groups = getAccountantClientPanelGroups(
+    getClientAccountActions(getAccountantClientNavigation(clientId)),
+  );
+
+  for (const group of groups) {
+    for (const item of group.items) {
+      if (item.presentation === "card") continue;
+      return item.path;
+    }
+  }
+
+  return PRODUCT_SHELL_ROUTES.bankTransactions;
 }
 
 export function getAccountantClientToolLabel(pathname: string): string | undefined {

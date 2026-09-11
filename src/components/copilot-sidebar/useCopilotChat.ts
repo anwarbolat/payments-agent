@@ -703,7 +703,7 @@ export function useCopilotChat(
     if (fromSuggestion && askBankTransactionActionLabels.has(trimmed)) {
       const canvasMessageIndex = resolveAskCopilotCanvasMessageIndex(
         messages,
-        openCanvasIndexRef.current,
+        typeof openCanvasIndexRef.current === "number" ? openCanvasIndexRef.current : null,
       );
       const canvasMessage = canvasMessageIndex >= 0 ? messages[canvasMessageIndex] : undefined;
       const sourceTransaction = canvasMessageIndex >= 0

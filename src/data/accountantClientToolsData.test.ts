@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ACCOUNTANT_CLIENT_TOOLS_GROUPS,
   ACCOUNTANT_CLIENT_TOOL_ROUTES,
+  getAccountantClientLandingPath,
   getAccountantClientPanelGroups,
   getAccountantClientToolLabel,
 } from "./accountantClientToolsData";
@@ -39,5 +40,10 @@ describe("accountant client tools data", () => {
   it("keeps accountant tools in a single labelled group", () => {
     expect(ACCOUNTANT_CLIENT_TOOLS_GROUPS).toHaveLength(1);
     expect(ACCOUNTANT_CLIENT_TOOLS_GROUPS[0]?.items).toHaveLength(6);
+  });
+
+  it("opens a client on the first item in their left-hand nav", () => {
+    expect(getAccountantClientLandingPath("rose-rye-bakery")).toBe("/invoices");
+    expect(getAccountantClientLandingPath("northbridge-design")).toBe("/bank/transactions");
   });
 });

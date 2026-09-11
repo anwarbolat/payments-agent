@@ -141,8 +141,6 @@ function pluraliseRecordType(recordType: BankMatchRecordType, count: number) {
       return `${count} sales invoices`;
     case "Bank transaction":
       return `${count} bank transactions`;
-    default:
-      return `${count} ${recordType.toLowerCase()}s`;
   }
 }
 

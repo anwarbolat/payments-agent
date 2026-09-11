@@ -63,7 +63,7 @@ function menuItemLabel(icon: TablerIcon, label: string) {
       <ShellIcon icon={icon} size={16} />
       {label}
     </span>
-  );
+  ) as unknown as string;
 }
 
 type AccountantStepTableProps = {

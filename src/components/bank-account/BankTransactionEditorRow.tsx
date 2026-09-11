@@ -23,7 +23,6 @@ import {
   IconTrash,
   IconFileDescription,
   IconMessage,
-  IconPencil,
   IconPaperclip,
   IconSparkles,
   IconUnlink,

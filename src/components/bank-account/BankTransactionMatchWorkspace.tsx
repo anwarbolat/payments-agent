@@ -26,7 +26,6 @@ import {
   getBankTransactionMatchCandidates,
   getInvoiceMatchTransactionCandidates,
   type BankMatchRecordType,
-  type BankTransactionMatchCandidate,
 } from "../../data/bankTransactionMatchesData";
 import ShellIcon from "../product-shell/ShellIcon";
 import { BankMatchCandidateLabel } from "./BankMatchCandidateLabel";

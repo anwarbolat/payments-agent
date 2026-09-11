@@ -922,19 +922,6 @@ export default function BankAccountsScreen({
     setBulkEditField(null);
   };
 
-  const openBulkEdit = (field: keyof typeof BULK_EDIT_FIELDS) => {
-    setBulkEditValue(
-      field === "contact"
-        ? BANK_CONTACT_OPTIONS[0]
-        : field === "vatRate"
-          ? BANK_VAT_RATE_OPTIONS[0]
-          : field === "allowability"
-            ? ALLOWABILITY_OPTIONS[0]
-            : ALL_TRANSACTION_CATEGORY_LABELS[0],
-    );
-    setBulkEditField(field);
-  };
-
   const handleReconciledChange = useCallback((transactionId: string, reconciled: boolean) => {
     setReconciledIds((current) => {
       const next = new Set(current);
