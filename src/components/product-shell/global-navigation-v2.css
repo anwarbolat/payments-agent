@@ -906,6 +906,35 @@
   opacity: 0.55;
 }
 
+/* Bank pages lift the main column above the sidebar so period selects can
+   open over the rail. Keep the business chevron inside the panel there. */
+.product-shell--global-navigation-v2:has(.bank-accounts-page) .global-navigation-v2__identity,
+.product-shell--global-navigation-v2:has(.bank-match-workspace) .global-navigation-v2__identity {
+  max-width: 100%;
+  min-width: 0;
+  padding-right: var(--spacing100);
+}
+
+.product-shell--global-navigation-v2:has(.bank-accounts-page) .global-navigation-v2__business-wrap,
+.product-shell--global-navigation-v2:has(.bank-match-workspace) .global-navigation-v2__business-wrap {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.product-shell--global-navigation-v2:has(.bank-accounts-page) .global-navigation-v2__business,
+.product-shell--global-navigation-v2:has(.bank-match-workspace) .global-navigation-v2__business {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.product-shell--global-navigation-v2:has(.bank-accounts-page) .global-navigation-v2__business-name,
+.product-shell--global-navigation-v2:has(.bank-match-workspace) .global-navigation-v2__business-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .product-shell--global-navigation-v2:not(.product-shell--settings):not(.product-shell--focus)
   .product-shell-header {
   padding-left: max(

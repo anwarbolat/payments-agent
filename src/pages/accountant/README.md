@@ -54,4 +54,5 @@ Tyler Hammond — 8 Sep 2026
 - 2026-09-08 — Added Recent activity under Client summary on Accountant Home, reusing the existing timeline with practice copy from Accountants Vision 09-2026.
 - 2026-09-08 — Added For you tabs on Accountant Home (All, Client collaboration, Compliance & Tax, Bookkeeping, Payroll, Client engagement, Advisory) using the Invoices segmented control. Tabs filter the practice cards below.
 - 2026-09-08 — Replaced the business-owner For you cards with the accountant practice cards from Accountants Vision 09-2026.
+- 2026-09-14 — Clients panel: **All clients** link above Starred clients; default landing view when opening Client management (`/clients`).
 - 2026-09-08 — Added the Summary rail on Accountant Home and a filterable Clients list at `/clients`.

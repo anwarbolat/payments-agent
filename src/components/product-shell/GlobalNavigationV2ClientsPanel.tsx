@@ -3,8 +3,8 @@ import {
   ActionPopover,
   ActionPopoverItem,
 } from "carbon-react/lib/components/action-popover";
-import { IconDots, IconFolder, IconPlus, IconSearch, IconStar, IconStarFilled } from "@tabler/icons-react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { IconDots, IconFolder, IconPlus, IconSearch, IconStar, IconStarFilled, IconUsers } from "@tabler/icons-react";
+import { NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { getAccountantClientLandingPath } from "../../data/accountantClientToolsData";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import {
@@ -15,6 +15,7 @@ import {
   ACCOUNTANT_CLIENT_FOLDER_RENAME_LABEL,
   ACCOUNTANT_CLIENT_FOLDERS_HEADING,
   ACCOUNTANT_CLIENTS,
+  ACCOUNTANT_CLIENTS_BACK_LABEL,
   ACCOUNTANT_CLIENTS_EMPTY_STARRED_COPY,
   ACCOUNTANT_CLIENTS_ADD_LABEL,
   createNamedAccountantClientFolder,
@@ -285,6 +286,7 @@ export default function GlobalNavigationV2ClientsPanel({
   disabled = false,
 }: GlobalNavigationV2ClientsPanelProps) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
   const { dismissChatIfOpen } = useAskSageCopilot();
   const { selectedClientId, setSelectedClientId, clearSelectedClient, setSelectedAppId } =
@@ -298,6 +300,8 @@ export default function GlobalNavigationV2ClientsPanel({
   const folderNameInputRef = useRef<HTMLInputElement>(null);
   const nextFolderNumber = useRef(1);
   const selectedClient = selectedClientId ? findAccountantClient(selectedClientId) : undefined;
+  const isAllClientsActive =
+    pathname === PRODUCT_SHELL_ROUTES.clients && selectedFolderId === undefined;
 
   const starredClients = useMemo(
     () => ACCOUNTANT_CLIENTS.filter((client) => starredClientIds.has(client.id)),
@@ -427,6 +431,24 @@ export default function GlobalNavigationV2ClientsPanel({
 
   return (
     <div className="global-navigation-v2__nav global-navigation-v2__clients">
+      <ul className="global-navigation-v2__clients-list" aria-label="Client views">
+        <li>
+          <NavLink
+            to={PRODUCT_SHELL_ROUTES.clients}
+            aria-label={ACCOUNTANT_CLIENTS_BACK_LABEL}
+            className={`product-shell-sidebar__item global-navigation-v2__item${
+              isAllClientsActive ? " product-shell-sidebar__item--active" : ""
+            }`}
+            onClick={() => dismissChatIfOpen()}
+          >
+            <span className="product-shell-sidebar__item-icon" aria-hidden>
+              <ShellIcon icon={IconUsers} size={17} />
+            </span>
+            <span className="product-shell-sidebar__item-label">{ACCOUNTANT_CLIENTS_BACK_LABEL}</span>
+          </NavLink>
+        </li>
+      </ul>
+
       <section
         className="global-navigation-v2__clients-section"
         aria-labelledby="global-navigation-v2-starred-clients-heading"
