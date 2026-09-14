@@ -42,8 +42,8 @@ describe("accountant client tools data", () => {
     expect(ACCOUNTANT_CLIENT_TOOLS_GROUPS[0]?.items).toHaveLength(6);
   });
 
-  it("opens a client on the first item in their left-hand nav", () => {
-    expect(getAccountantClientLandingPath("rose-rye-bakery")).toBe("/invoices");
+  it("opens a client on Banking when their left-hand nav includes it", () => {
+    expect(getAccountantClientLandingPath("rose-rye-bakery")).toBe("/bank/transactions");
     expect(getAccountantClientLandingPath("northbridge-design")).toBe("/bank/transactions");
   });
 });

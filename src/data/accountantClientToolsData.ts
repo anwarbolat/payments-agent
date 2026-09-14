@@ -76,20 +76,24 @@ export function getAccountantClientPanelGroups(
   return [...accountActions, ...ACCOUNTANT_CLIENT_TOOLS_GROUPS];
 }
 
-/** First destination in a selected client's left-hand nav. */
+/** Default destination when opening a client's books from the practice client list. */
 export function getAccountantClientLandingPath(clientId: string | null | undefined): string {
   const groups = getAccountantClientPanelGroups(
     getClientAccountActions(getAccountantClientNavigation(clientId)),
   );
 
-  for (const group of groups) {
-    for (const item of group.items) {
-      if (item.presentation === "card") continue;
-      return item.path;
-    }
+  const navigableItems = groups.flatMap((group) =>
+    group.items.filter((item) => item.presentation !== "card"),
+  );
+
+  const bankingItem = navigableItems.find(
+    (item) => item.id === "banking" || item.id === "transactions",
+  );
+  if (bankingItem) {
+    return bankingItem.path;
   }
 
-  return PRODUCT_SHELL_ROUTES.bankTransactions;
+  return navigableItems[0]?.path ?? PRODUCT_SHELL_ROUTES.bankTransactions;
 }
 
 export function getAccountantClientToolLabel(pathname: string): string | undefined {
