@@ -64,6 +64,12 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-09-14 — Full-page **Business Feed** (`/feed`) right rail is a single **Copilot agents** pod (same stroke and title sizing as feed items) listing **Briefing agent** plus Sage-built agents with catalogue artwork, running/ready/off pills, and **View all agents** → `/agents`.
+- 2026-09-14 — Business feed **v2** full-page **Feed** at `/feed` uses **AgentHubPriorityPod** workflow cards (description, checklist, time estimate, CTA). Overview For you keeps compact cards; Feed shows the full queue with extra items. Nav is v2-only after Overview.
+- 2026-09-14 — Business feed **v2** renames the Home nav destination and tab title from **Feed** to **Overview** (v1 unchanged).
+- 2026-09-14 — Business feed v2 content column widened to 1600px so **For you** and **Business snapshot** use the full rail and widget grid.
+- 2026-09-14 — Setup guide For you pod is **v2 only**; v1 keeps the two-column feed without that card (sidebar Setup guide unchanged).
+- 2026-09-14 — Business feed For you leads with **Set up your business**, a short cross-link to `/setup-guide` (broader setup copy, first in the rail).
 - 2026-09-09 — Business feed v1 and v2: **Chase overdue invoices** now runs a full Copilot workflow — sorted overdue canvas, threaded quick pick (generic vs personalised), inline email drafts, and send confirmations. Daily briefing and `/chase-overdue` composer action open the same flow.
 - 2026-09-08 — Business feed v1 now uses the same idle Copilot placeholder ticker as v2 (“Ask Copilot to …” cycling examples).
 - 2026-09-07 — Business snapshot overflow menus can add any of the five widgets to the shared Copilot composer as removable context cards.

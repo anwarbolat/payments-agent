@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import {
   ActionPopover,
   ActionPopoverItem,
@@ -57,6 +57,8 @@ type AgentHubPriorityPodProps = {
   onUnsnooze?: () => void;
   /** PROTOTYPE: resumes the grouped workflow in Copilot */
   onContinue?: (prompt: string) => void;
+  /** Optional chart or summary block between intro copy and the checklist */
+  visual?: ReactNode;
 };
 
 /** Carbon types ActionPopoverItem children as `string`. Tabler icons match the
@@ -94,6 +96,7 @@ export function AgentHubPriorityPod({
   onSnooze,
   onUnsnooze,
   onContinue,
+  visual,
 }: AgentHubPriorityPodProps) {
   const titleId = useId();
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
@@ -300,6 +303,7 @@ export function AgentHubPriorityPod({
                 ))}
               </ul>
             ) : null}
+            {visual ? <div className="agent-hub-priority-pod__visual">{visual}</div> : null}
           </>
         ) : null}
       </div>

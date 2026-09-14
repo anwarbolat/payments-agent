@@ -853,3 +853,11 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
 
 /** Exposed for copy that references the active VAT review window */
 export const AGENT_HUB_VAT_PERIOD_LABEL = MOCK_VAT_PERIOD_LABEL;
+
+export function findAgentHubTaskById(taskId: string): AgentHubTask | undefined {
+  for (const section of AGENT_HUB_TASK_SECTIONS) {
+    const task = section.tasks.find((entry) => entry.id === taskId);
+    if (task) return task;
+  }
+  return undefined;
+}

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactElement } from "react";
-import { IconEye, IconEyeOff, IconLayoutGrid } from "@tabler/icons-react";
+import { useNavigate } from "react-router-dom";
+import { IconChevronRight, IconEye, IconEyeOff, IconLayoutGrid } from "@tabler/icons-react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Box from "carbon-react/lib/components/box";
 import Typography from "carbon-react/lib/components/typography";
@@ -7,7 +8,6 @@ import type { AgentHubComposerSendMetadata } from "../../components/agent-hub/Ag
 import { AgentHubComposer } from "../../components/agent-hub/AgentHubComposer";
 import { AgentHubComposerProvider } from "../../components/agent-hub/agentHubComposerContext";
 import { AgentHubFeedForYouSkeleton } from "../../components/agent-hub/AgentHubFeedV3Skeleton";
-import { AgentHubFeedTaskFilter } from "../../components/agent-hub/AgentHubFeedTaskFilter";
 import { AgentHubPriorityPod } from "../../components/agent-hub/AgentHubPriorityPod";
 import BusinessSnapshotPanel from "../../components/business-snapshot/BusinessSnapshotPanel";
 import FeedCustomizeAddMenu, {
@@ -19,8 +19,13 @@ import AiOrbBackdrop from "../../components/ui/AiOrbBackdrop";
 import ConnectorsPromoPill from "../../components/connectors/ConnectorsPromoPill";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import {
-  AGENT_HUB_FEED_SECTION_FOR_YOU,
-} from "../../data/agentHubFeedTabsData";
+  BUSINESS_FEED_V2_PRIORITY_LOADING_ARIA,
+  BUSINESS_FEED_V2_PRIORITY_RAIL_ARIA,
+  BUSINESS_FEED_V2_PRIORITY_SECTION_EMPTY,
+  BUSINESS_FEED_V2_PRIORITY_SECTION_LEAD,
+  BUSINESS_FEED_V2_PRIORITY_SECTION_TITLE,
+  BUSINESS_FEED_V2_VIEW_FEED_LABEL,
+} from "../../data/businessFeedV2Layout";
 import {
   AGENT_HUB_FEED_TASK_THEMES,
   isAgentHubFeedItemVisibleForThemes,
@@ -28,6 +33,7 @@ import {
 import {
   AGENT_HUB_PRIORITY_POD_V2_BANKING,
   AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING,
+  AGENT_HUB_PRIORITY_POD_V2_SETUP_GUIDE,
   AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN,
   AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK,
   formatBankReviewChatTitle,
@@ -42,7 +48,7 @@ import {
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { isAccountantGlobalV2Home } from "../../data/globalNavigation";
-import { PRODUCT_SHELL_USER } from "../../data/productShellNav";
+import { PRODUCT_SHELL_ROUTES, PRODUCT_SHELL_USER } from "../../data/productShellNav";
 import { formatTimeOfDayBriefingPodTitle } from "../../utils/timeOfDayGreeting";
 import { AGENT_HUB_COMPOSER_PLACEHOLDER_EXAMPLES_V2 } from "../../data/agentHubComposerPlaceholderExamples";
 import {
@@ -52,6 +58,7 @@ import {
 import { BUSINESS_SNAPSHOT_SECTIONS, type BusinessSnapshotSectionId } from "../../data/businessSnapshotSections";
 import { useBusinessFeedV2Layout } from "../../hooks/useBusinessFeedV2Layout";
 import { useBusinessSnapshotLayout } from "../../hooks/useBusinessSnapshotLayout";
+import { BUSINESS_FEED_NAV_LABEL_V2 } from "../../data/businessFeedNavLabel";
 import { formatClockTime } from "../../utils/mockDates";
 import { maskMoneyInText } from "../../utils/feedPrivacyMode";
 import "../../components/agent-hub/agent-hub.css";
@@ -81,6 +88,7 @@ const FEED_SECTION_DRAG_GROUP = "feed-section";
  * Uses the standard product shell sidebar and header like any other main nav page.
  */
 export default function BusinessFeedV2() {
+  const navigate = useNavigate();
   const { mode, audience } = useNavigationPreferences();
   const isAccountantHomePreview = isAccountantGlobalV2Home({ mode, audience });
   const {
@@ -92,6 +100,7 @@ export default function BusinessFeedV2() {
     runCopilotAction,
     startAgentHubTask,
     closeChat,
+    dismissChatIfOpen,
     openOutstandingVatActionsChat,
     vatAskPriyaStatus,
   } = useAskSageCopilot();
@@ -99,10 +108,6 @@ export default function BusinessFeedV2() {
   const [pinnedPodIds, setPinnedPodIds] = useState<ReadonlySet<string>>(() => new Set());
   const [snoozedPodReturnTimes, setSnoozedPodReturnTimes] = useState<ReadonlyMap<string, Date>>(
     () => new Map(),
-  );
-  /** For you area filter — all themes selected until the user toggles some off */
-  const [hiddenForYouThemeIds, setHiddenForYouThemeIds] = useState<ReadonlySet<string>>(
-    () => new Set(),
   );
   const [hideMoneyValues, setHideMoneyValues] = useState(false);
   const [customizeMode, setCustomizeMode] = useState(false);
@@ -113,18 +118,6 @@ export default function BusinessFeedV2() {
 
   const togglePrivacyMode = useCallback(() => {
     setHideMoneyValues((previous) => !previous);
-  }, []);
-
-  const toggleForYouFilter = useCallback((themeId: string) => {
-    setHiddenForYouThemeIds((previous) => {
-      const next = new Set(previous);
-      if (next.has(themeId)) {
-        next.delete(themeId);
-      } else {
-        next.add(themeId);
-      }
-      return next;
-    });
   }, []);
 
   const unsnoozePriorityPod = useCallback((podId: string) => {
@@ -308,8 +301,18 @@ export default function BusinessFeedV2() {
     ],
   );
 
+  const openSetupGuide = useCallback(() => {
+    dismissChatIfOpen();
+    navigate(PRODUCT_SHELL_ROUTES.setupGuide);
+  }, [dismissChatIfOpen, navigate]);
+
   const priorityPods = useMemo(
     () => [
+      {
+        pod: compactPriorityPod(AGENT_HUB_PRIORITY_POD_V2_SETUP_GUIDE),
+        // Cross-link: same destination as the sidebar Setup guide card
+        onContinue: openSetupGuide,
+      },
       ...(shouldShowRosePriyaReplyHomeCard(vatAskPriyaStatus)
         ? [
             {
@@ -353,6 +356,7 @@ export default function BusinessFeedV2() {
     [
       dailyBriefingPod,
       hideMoneyValues,
+      openSetupGuide,
       openOutstandingVatActionsChat,
       payingSuppliersTask,
       sendPrompt,
@@ -362,17 +366,10 @@ export default function BusinessFeedV2() {
     ],
   );
 
-  const forYouFilterOptions = AGENT_HUB_FEED_TASK_THEMES;
-
-  const selectedForYouThemeIds = useMemo(() => {
-    const selected = new Set<string>();
-    for (const theme of forYouFilterOptions) {
-      if (!hiddenForYouThemeIds.has(theme.id)) {
-        selected.add(theme.id);
-      }
-    }
-    return selected;
-  }, [hiddenForYouThemeIds]);
+  const allForYouThemeIds = useMemo(
+    () => new Set(AGENT_HUB_FEED_TASK_THEMES.map((theme) => theme.id)),
+    [],
+  );
 
   const forYouLead = useMemo(() => {
     if (isDeferredSectionsLoading) {
@@ -389,7 +386,7 @@ export default function BusinessFeedV2() {
       return (
         !snoozedPodReturnTimes.has(podId) &&
         !pinnedPodIds.has(podId) &&
-        isAgentHubFeedItemVisibleForThemes(podId, selectedForYouThemeIds)
+        isAgentHubFeedItemVisibleForThemes(podId, allForYouThemeIds)
       );
     });
 
@@ -406,15 +403,10 @@ export default function BusinessFeedV2() {
     isDeferredSectionsLoading,
     pinnedPodIds,
     priorityPods,
+    allForYouThemeIds,
     renderPriorityPod,
-    selectedForYouThemeIds,
     snoozedPodReturnTimes,
   ]);
-
-  const forYouEmptyMessage =
-    !forYouLead && selectedForYouThemeIds.size === 0
-      ? "No areas selected — use the filter to choose what to show."
-      : undefined;
 
   const handleFeedDragEnd = useCallback(() => {
     setFeedDraggingId(null);
@@ -524,32 +516,56 @@ export default function BusinessFeedV2() {
     <section
       className="business-feed-v2-layout__zone business-feed-v2-layout__zone--for-you"
       aria-labelledby="business-feed-v2-for-you-title"
+      aria-describedby="business-feed-v2-for-you-lead"
     >
       <header className="agent-hub-feed-section__header agent-hub-feed-section__header--with-actions business-feed-v2-layout__section-header">
-        <Typography
-          id="business-feed-v2-for-you-title"
-          className="agent-hub-feed-section__title"
-          variant="h2"
-          as="h2"
-          mb={0}
-        >
-          {AGENT_HUB_FEED_SECTION_FOR_YOU}
-        </Typography>
+        <div className="business-feed-v2-layout__section-heading">
+          <Typography
+            id="business-feed-v2-for-you-title"
+            className="agent-hub-feed-section__title"
+            variant="h2"
+            as="h2"
+            mb={0}
+          >
+            {BUSINESS_FEED_V2_PRIORITY_SECTION_TITLE}
+          </Typography>
+          <Typography
+            id="business-feed-v2-for-you-lead"
+            className="business-feed-v2-layout__section-lead"
+            variant="small"
+            as="p"
+            mb={0}
+            color="blackOpacity65"
+          >
+            {BUSINESS_FEED_V2_PRIORITY_SECTION_LEAD}
+          </Typography>
+        </div>
         <div className="agent-hub-feed-section__actions">
-          <AgentHubFeedTaskFilter
-            options={forYouFilterOptions}
-            selectedIds={selectedForYouThemeIds}
-            onToggle={toggleForYouFilter}
-          />
+          <ButtonNext
+            variantType="subtle"
+            size="small"
+            onClick={() => navigate(PRODUCT_SHELL_ROUTES.businessFeedFull)}
+          >
+            {BUSINESS_FEED_V2_VIEW_FEED_LABEL}
+            <ShellIcon icon={IconChevronRight} size={16} aria-hidden />
+          </ButtonNext>
         </div>
       </header>
 
       {isDeferredSectionsLoading ? (
         <div className="business-feed-v2-layout__rail" aria-busy="true">
-          <AgentHubFeedForYouSkeleton actionsMenuPlacement="footer" hideEyebrowPills />
+          <AgentHubFeedForYouSkeleton
+            actionsMenuPlacement="footer"
+            hideEyebrowPills
+            loadingAriaLabel={BUSINESS_FEED_V2_PRIORITY_LOADING_ARIA}
+          />
         </div>
       ) : forYouLead ? (
-        <div className="business-feed-v2-layout__rail" role="list" aria-label="Priority workflows">
+        <div
+          className="business-feed-v2-layout__rail"
+          role="list"
+          aria-label={BUSINESS_FEED_V2_PRIORITY_RAIL_ARIA}
+        >
           {forYouLead}
         </div>
       ) : (
@@ -560,7 +576,7 @@ export default function BusinessFeedV2() {
           mb={0}
           color="blackOpacity65"
         >
-          {forYouEmptyMessage ?? "Nothing in For you right now."}
+          {BUSINESS_FEED_V2_PRIORITY_SECTION_EMPTY}
         </Typography>
       )}
     </section>
@@ -598,7 +614,7 @@ export default function BusinessFeedV2() {
     >
       <section
         className="ask-sage__workspace"
-        aria-label={showChatView ? "Ask Sage Copilot chat" : "Feed"}
+        aria-label={showChatView ? "Ask Sage Copilot chat" : BUSINESS_FEED_NAV_LABEL_V2}
       >
         {showChatView ? (
           <Suspense fallback={<RouteFallback />}>
@@ -608,6 +624,10 @@ export default function BusinessFeedV2() {
           <div className="ask-sage__hub ask-sage__hub--loaded">
             <AgentHubComposerProvider>
               <AiOrbBackdrop
+                showConstellationGrid
+                constellationGridClassName="constellation-grid--feed-v2-hero"
+                constellationGridVisibility="strong"
+                motionProfile="organic"
                 className={[
                   "agent-hub-page",
                   "agent-hub-page--feed-v3",

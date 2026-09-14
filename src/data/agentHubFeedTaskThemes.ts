@@ -35,6 +35,7 @@ export const AGENT_HUB_FEED_ITEM_THEMES: Record<string, readonly AgentHubFeedTas
   "v3-supplier-bank": ["purchases"],
   "v3-vat-registration-threshold": ["vat"],
   "rose-priya-vat-reply": ["vat"],
+  // v2-setup-guide stays unmapped — it is a product cross-link, not an accounting area
   "task-1": ["sales", "purchases", "vat", "banking"],
 
   // Task tiles / activity counterparts that may appear in the feed

@@ -1,16 +1,54 @@
 import { useEffect, type RefObject } from "react";
 
+export type WelcomeOrbMotionProfile = "default" | "organic";
+
+type MotionTuning = {
+  spring: number;
+  damping: number;
+  pointerBlend: number;
+  pointerLingerMs: number;
+  pointerSmooth: number;
+  idleScale: number;
+};
+
+const MOTION_TUNING: Record<WelcomeOrbMotionProfile, MotionTuning> = {
+  default: {
+    spring: 0.022,
+    damping: 0.9,
+    pointerBlend: 0.035,
+    pointerLingerMs: 1400,
+    pointerSmooth: 1,
+    idleScale: 1,
+  },
+  organic: {
+    spring: 0.013,
+    damping: 0.945,
+    pointerBlend: 0.02,
+    pointerLingerMs: 3600,
+    pointerSmooth: 0.07,
+    idleScale: 1.08,
+  },
+};
+
 /** Idle + pointer-driven orb motion used on welcome wizard and personalising screens. */
-export default function useWelcomeOrbMotion(surfaceRef: RefObject<HTMLElement | null>) {
+export default function useWelcomeOrbMotion(
+  surfaceRef: RefObject<HTMLElement | null>,
+  profile: WelcomeOrbMotionProfile = "default",
+) {
   useEffect(() => {
     const surface = surfaceRef.current;
     if (!surface || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
 
+    const tuning = MOTION_TUNING[profile];
+    const isOrganic = profile === "organic";
+
     let animationFrame: number | null = null;
     let pointerX = 0;
     let pointerY = 0;
+    let smoothPointerX = 0;
+    let smoothPointerY = 0;
     let pointerWeight = 0;
     let pointerActiveUntil = 0;
     let targetX = 0;
@@ -25,17 +63,37 @@ export default function useWelcomeOrbMotion(surfaceRef: RefObject<HTMLElement | 
       const frameScale = Math.min((time - previousTime) / (1000 / 60), 2);
       previousTime = time;
 
-      const idleX = Math.sin(time * 0.00011) * 0.46 + Math.sin(time * 0.000037 + 1.4) * 0.14;
-      const idleY = Math.cos(time * 0.00009 + 0.7) * 0.4 + Math.sin(time * 0.000043) * 0.12;
-      const desiredPointerWeight = time < pointerActiveUntil ? 1 : 0;
-      pointerWeight += (desiredPointerWeight - pointerWeight) * 0.035 * frameScale;
-      targetX = idleX * (1 - pointerWeight) + pointerX * pointerWeight;
-      targetY = idleY * (1 - pointerWeight) + pointerY * pointerWeight;
+      const idleScale = tuning.idleScale;
+      const idleX =
+        (Math.sin(time * 0.00011) * 0.46 +
+          Math.sin(time * 0.000037 + 1.4) * 0.14 +
+          (isOrganic ? Math.sin(time * 0.000019 + 2.1) * 0.09 : 0)) *
+        idleScale;
+      const idleY =
+        (Math.cos(time * 0.00009 + 0.7) * 0.4 +
+          Math.sin(time * 0.000043) * 0.12 +
+          (isOrganic ? Math.cos(time * 0.000027 + 0.4) * 0.08 : 0)) *
+        idleScale;
 
-      velocityX += (targetX - currentX) * 0.022 * frameScale;
-      velocityY += (targetY - currentY) * 0.022 * frameScale;
-      velocityX *= Math.pow(0.9, frameScale);
-      velocityY *= Math.pow(0.9, frameScale);
+      if (isOrganic) {
+        smoothPointerX += (pointerX - smoothPointerX) * tuning.pointerSmooth * frameScale;
+        smoothPointerY += (pointerY - smoothPointerY) * tuning.pointerSmooth * frameScale;
+      } else {
+        smoothPointerX = pointerX;
+        smoothPointerY = pointerY;
+      }
+
+      const desiredPointerWeight = time < pointerActiveUntil ? 1 : 0;
+      pointerWeight += (desiredPointerWeight - pointerWeight) * tuning.pointerBlend * frameScale;
+      const followX = isOrganic ? smoothPointerX : pointerX;
+      const followY = isOrganic ? smoothPointerY : pointerY;
+      targetX = idleX * (1 - pointerWeight) + followX * pointerWeight;
+      targetY = idleY * (1 - pointerWeight) + followY * pointerWeight;
+
+      velocityX += (targetX - currentX) * tuning.spring * frameScale;
+      velocityY += (targetY - currentY) * tuning.spring * frameScale;
+      velocityX *= Math.pow(tuning.damping, frameScale);
+      velocityY *= Math.pow(tuning.damping, frameScale);
       currentX += velocityX * frameScale;
       currentY += velocityY * frameScale;
 
@@ -55,11 +113,13 @@ export default function useWelcomeOrbMotion(surfaceRef: RefObject<HTMLElement | 
       const bounds = surface.getBoundingClientRect();
       pointerX = Math.max(-1, Math.min(1, ((event.clientX - bounds.left) / bounds.width - 0.5) * 2));
       pointerY = Math.max(-1, Math.min(1, ((event.clientY - bounds.top) / bounds.height - 0.5) * 2));
-      pointerActiveUntil = performance.now() + 1400;
+      pointerActiveUntil = performance.now() + tuning.pointerLingerMs;
     };
 
     const resetOrbPosition = () => {
       pointerActiveUntil = 0;
+      pointerX = 0;
+      pointerY = 0;
     };
 
     surface.addEventListener("pointermove", handlePointerMove, { passive: true });
@@ -71,5 +131,5 @@ export default function useWelcomeOrbMotion(surfaceRef: RefObject<HTMLElement | 
       surface.removeEventListener("pointerleave", resetOrbPosition);
       if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
     };
-  }, [surfaceRef]);
+  }, [profile, surfaceRef]);
 }

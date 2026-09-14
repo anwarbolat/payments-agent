@@ -21,6 +21,14 @@ export const SAGE_BUILT_AGENT_DOMAINS: {
 
 export const SAGE_BUILT_AGENTS: SageBuiltAgent[] = [
   {
+    id: "business-briefing",
+    name: "Briefing agent",
+    description:
+      "Prepares your daily business briefing and surfaces what needs attention first.",
+    domain: "accounting",
+    imageSrc: "/agents/sage-built/business-briefing.svg",
+  },
+  {
     id: "invoice-chaser",
     name: "Invoice chaser",
     description:

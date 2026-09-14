@@ -22,6 +22,17 @@
   opacity: 0.94;
 }
 
+/* Business feed v2 hero — no radial vignette; layout CSS sets the top-half fade */
+.constellation-grid--feed-v2-hero {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 78%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+}
+
 .constellation-grid__canvas {
   position: absolute;
   inset: 0;

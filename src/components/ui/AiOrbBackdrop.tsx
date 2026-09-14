@@ -1,5 +1,7 @@
 import { useRef, type ReactNode } from "react";
-import useWelcomeOrbMotion from "../../hooks/useWelcomeOrbMotion";
+import useWelcomeOrbMotion, {
+  type WelcomeOrbMotionProfile,
+} from "../../hooks/useWelcomeOrbMotion";
 import ConstellationGrid from "./constellation-grid";
 import "./ai-orb-backdrop.css";
 
@@ -7,6 +9,14 @@ type AiOrbBackdropProps = {
   children: ReactNode;
   className?: string;
   contentClassName?: string;
+  /** Interactive dot grid — off on Business feed v2 where only the colour wash is needed */
+  showConstellationGrid?: boolean;
+  constellationGridClassName?: string;
+  constellationGridVisibility?: "default" | "strong" | "hero";
+  /** Paint the grid above page content (still pointer-events: none on the grid) */
+  constellationGridOnTop?: boolean;
+  /** `organic` — slower, smoothed pointer follow for feed hero wash */
+  motionProfile?: WelcomeOrbMotionProfile;
 };
 
 /**
@@ -17,9 +27,14 @@ export default function AiOrbBackdrop({
   children,
   className,
   contentClassName,
+  showConstellationGrid = true,
+  constellationGridClassName,
+  constellationGridVisibility = "default",
+  constellationGridOnTop = false,
+  motionProfile = "default",
 }: AiOrbBackdropProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
-  useWelcomeOrbMotion(surfaceRef);
+  useWelcomeOrbMotion(surfaceRef, motionProfile);
 
   return (
     <div
@@ -29,10 +44,21 @@ export default function AiOrbBackdrop({
       <span className="ai-orb-backdrop__orb ai-orb-backdrop__orb--green" aria-hidden />
       <span className="ai-orb-backdrop__orb ai-orb-backdrop__orb--violet" aria-hidden />
       <span className="ai-orb-backdrop__orb ai-orb-backdrop__orb--teal" aria-hidden />
-      <ConstellationGrid />
+      {showConstellationGrid && !constellationGridOnTop ? (
+        <ConstellationGrid
+          className={constellationGridClassName}
+          visibility={constellationGridVisibility}
+        />
+      ) : null}
       <div className={["ai-orb-backdrop__content", contentClassName].filter(Boolean).join(" ")}>
         {children}
       </div>
+      {showConstellationGrid && constellationGridOnTop ? (
+        <ConstellationGrid
+          className={constellationGridClassName}
+          visibility={constellationGridVisibility}
+        />
+      ) : null}
     </div>
   );
 }

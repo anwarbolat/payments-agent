@@ -17,6 +17,10 @@ import {
   BUSINESS_SNAPSHOT_SECTIONS,
   type BusinessSnapshotSectionId,
 } from "../../data/businessSnapshotSections";
+import {
+  BUSINESS_FEED_V2_SNAPSHOT_SECTION_LEAD,
+  BUSINESS_FEED_V2_SNAPSHOT_SECTION_TITLE,
+} from "../../data/businessFeedV2Layout";
 import BusinessSnapshotChartSkeleton from "./BusinessSnapshotChartSkeleton";
 import BusinessSnapshotDashboardWidget, {
   type BusinessSnapshotWidgetColumn,
@@ -429,16 +433,35 @@ export default function BusinessSnapshotPanel({
         .filter(Boolean)
         .join(" ")}
       aria-labelledby="business-snapshot-title"
+      aria-describedby={
+        layoutVariant === "feed-v2" ? "business-snapshot-lead" : undefined
+      }
     >
-      <Typography
-        id="business-snapshot-title"
-        className="agent-hub-activity-panel__heading business-snapshot-panel__title"
-        variant="strong"
-        as="h2"
-        mb={0}
-      >
-        Business snapshot
-      </Typography>
+      <header className="business-snapshot-panel__page-header">
+        <Typography
+          id="business-snapshot-title"
+          className="agent-hub-activity-panel__heading business-snapshot-panel__title"
+          variant={layoutVariant === "feed-v2" ? "h2" : "strong"}
+          as="h2"
+          mb={0}
+        >
+          {layoutVariant === "feed-v2"
+            ? BUSINESS_FEED_V2_SNAPSHOT_SECTION_TITLE
+            : "Business snapshot"}
+        </Typography>
+        {layoutVariant === "feed-v2" ? (
+          <Typography
+            id="business-snapshot-lead"
+            className="business-feed-v2-layout__section-lead business-snapshot-panel__lead"
+            variant="small"
+            as="p"
+            mb={0}
+            color="blackOpacity65"
+          >
+            {BUSINESS_FEED_V2_SNAPSHOT_SECTION_LEAD}
+          </Typography>
+        ) : null}
+      </header>
 
       <div className="business-snapshot-panel__content">
         {layoutVariant === "feed-v2" ? (

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { useBusinessFeedNavLabel } from "./useBusinessFeedNavLabel";
 import { formatDocumentTitle } from "../utils/pageTitle";
 
 /**
@@ -8,8 +9,9 @@ import { formatDocumentTitle } from "../utils/pageTitle";
  */
 export default function useDocumentTitle() {
   const { pathname } = useLocation();
+  const businessFeedLabel = useBusinessFeedNavLabel();
 
   useEffect(() => {
-    document.title = formatDocumentTitle(pathname);
-  }, [pathname]);
+    document.title = formatDocumentTitle(pathname, { businessFeedLabel });
+  }, [businessFeedLabel, pathname]);
 }

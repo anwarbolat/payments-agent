@@ -231,6 +231,23 @@ export const AGENT_HUB_PRIORITY_POD_V2_BANKING: AgentHubPriorityPod = {
   showProgress: false,
 };
 
+/**
+ * v2 For you — cross-link to the Setup guide personalised plan.
+ * The CTA navigates to `/setup-guide` rather than opening a Copilot thread.
+ */
+export const AGENT_HUB_PRIORITY_POD_V2_SETUP_GUIDE: AgentHubPriorityPod = {
+  id: "v2-setup-guide",
+  title: "Finish setting up your business",
+  subtitle: "Banking, invoicing, tax, and the essentials, in your order.",
+  steps: [],
+  estimatedTimeLabel: "8 minutes",
+  ctaLabel: "Open setup guide",
+  ctaPrompt: "Open my setup guide",
+  showProgress: false,
+  showTimeEstimate: false,
+  showSteps: false,
+};
+
 /** Chat-only label; the For you pod keeps its shorter title. */
 export function formatBankReviewChatTitle(date: Date = mockNow()): string {
   return `${AGENT_HUB_PRIORITY_POD_V2_BANKING.title} for ${formatDDMMMYYYY(date)}`;

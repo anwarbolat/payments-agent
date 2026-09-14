@@ -7,6 +7,7 @@ import {
 } from "../../data/productShellNav";
 import type { NavigationMode } from "../../data/globalNavigation";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { useBusinessFeedNavLabel } from "../../hooks/useBusinessFeedNavLabel";
 import ProductOrgMenu from "./ProductOrgMenu";
 import ProductBankAccountsNavItem from "./ProductBankAccountsNavItem";
 import ProductNestedNavItem from "./ProductNestedNavItem";
@@ -85,6 +86,7 @@ export default function ProductSidebar({
   const navRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const { returnToHub, dismissChatIfOpen } = useAskSageCopilot();
+  const businessFeedLabel = useBusinessFeedNavLabel();
   const isSettings = pathname.startsWith(PRODUCT_SHELL_ROUTES.accountSettings);
 
   useEffect(() => {
@@ -157,24 +159,27 @@ export default function ProductSidebar({
                   ? { "aria-labelledby": headingId }
                   : { "aria-label": "Shortcuts" })}
               >
-                {items.map((item) =>
-                  item.children ? (
+                {items.map((item) => {
+                  const navItem =
+                    item.id === "business-feed" ? { ...item, label: businessFeedLabel } : item;
+
+                  return item.children ? (
                     <ProductNestedNavItem
                       key={item.id}
                       item={{ ...item, children: item.children }}
                       disabled={inert}
                     />
                   ) : item.opensSubmenu ? (
-                    <ProductBankAccountsNavItem key={item.id} item={item} disabled={inert} />
+                    <ProductBankAccountsNavItem key={item.id} item={navItem} disabled={inert} />
                   ) : (
                     <SidebarNavItem
                       key={item.id}
-                      item={item}
+                      item={navItem}
                       onNavNavigate={dismissChatIfOpen}
                       onNavigate={item.id === "business-feed" ? returnToHub : undefined}
                     />
-                  ),
-                )}
+                  );
+                })}
               </ul>
             </div>
           );

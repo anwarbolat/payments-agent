@@ -11,7 +11,8 @@
   /* —— Layer 1: base grid —— */
   --bf-v2-unit: var(--spacing100);
   --ask-sage-chat-max-width: 48rem;
-  --agent-hub-feed-v4-layout-max: 1440px;
+  /* 200 × 8px — wider For you rail + Business snapshot grid */
+  --agent-hub-feed-v4-layout-max: calc(var(--bf-v2-unit) * 200);
 
   /* —— Layer 2: surfaces —— */
   --bf-v2-inset: var(--spacing300);
@@ -29,6 +30,11 @@
   --bf-v2-card-width: calc(var(--bf-v2-unit) * 40);
   --bf-v2-card-min-height: calc(var(--bf-v2-unit) * 23);
   --bf-v2-pod-span-2-width: calc(var(--bf-v2-card-width) * 2 + var(--bf-v2-gap-group));
+  /* For you horizontal cards — 80% solid surface over the orb wash */
+  --bf-v2-for-you-pod-surface: 80%;
+  /* AI wash fades out below the hero — rest of Overview uses flat canvas */
+  --bf-v2-gradient-wash-height: calc(var(--spacing800) * 7 + var(--spacing500));
+  --bf-v2-gradient-wash-fade: var(--spacing800);
 }
 
 /* —— Page canvas —— */
@@ -36,7 +42,7 @@
   max-width: none;
 }
 
-/* Full-bleed orb wash — v4 feed caps agent-hub-page at 1440px; v2 rail spans the shell main */
+/* Full-bleed orb wash — content column capped at --agent-hub-feed-v4-layout-max; v2 rail spans the shell main */
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas.ai-orb-backdrop.agent-hub-page {
   max-width: none;
   width: 100%;
@@ -67,6 +73,7 @@
   max-width: min(var(--agent-hub-feed-v4-layout-max), 100%);
   min-width: 0;
   margin-inline: auto;
+  margin-block-start: calc(-1 * var(--spacing200));
   padding-inline: var(--product-shell-canvas-padding-inline);
 }
 
@@ -80,6 +87,35 @@
   position: relative;
   width: 100%;
   min-width: 0;
+}
+
+/* Interactive dot grid — top half only; behind hero content (not over the composer) */
+.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas.ai-orb-backdrop > .constellation-grid {
+  inset: 0 0 auto 0;
+  z-index: 2;
+  height: min(50vh, calc(var(--spacing800) * 6));
+  opacity: 1;
+  pointer-events: none;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas.ai-orb-backdrop .ai-orb-backdrop__content {
+  position: relative;
+  z-index: 3;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas.ai-orb-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent var(--bf-v2-gradient-wash-height),
+    var(--agent-hub-feed-v4-canvas, var(--colorsUtilityMajor010))
+      calc(var(--bf-v2-gradient-wash-height) + var(--bf-v2-gradient-wash-fade))
+  );
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas-controls {
@@ -99,46 +135,49 @@
   white-space: nowrap;
 }
 
-/* Spread orbs across the full feed canvas — brighter wash for v2 */
+/* Hero wash — overlapping orbs, heavier blur for one blended field */
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--green {
-  top: -12%;
-  width: 64%;
+  top: -30%;
+  left: -16%;
+  width: 72%;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--ai-orb-green) 42%, transparent) 0%,
-    color-mix(in srgb, var(--ai-orb-green) 20%, transparent) 40%,
-    transparent 68%
+    color-mix(in srgb, var(--ai-orb-green) 40%, transparent) 0%,
+    color-mix(in srgb, var(--ai-orb-green) 21%, transparent) 42%,
+    color-mix(in srgb, var(--ai-orb-green) 6%, transparent) 62%,
+    transparent 76%
   );
-  filter: blur(var(--spacing150)) saturate(1.7);
+  filter: blur(var(--spacing200)) saturate(1.55);
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--violet {
-  top: 8%;
-  width: 58%;
+  top: -24%;
+  right: -14%;
+  left: auto;
+  width: 68%;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--ai-orb-violet) 38%, transparent) 0%,
-    color-mix(in srgb, var(--ai-orb-violet) 16%, transparent) 44%,
-    transparent 69%
+    color-mix(in srgb, var(--ai-orb-violet) 36%, transparent) 0%,
+    color-mix(in srgb, var(--ai-orb-violet) 19%, transparent) 44%,
+    color-mix(in srgb, var(--ai-orb-violet) 6%, transparent) 64%,
+    transparent 78%
   );
-  filter: blur(var(--spacing200)) saturate(1.8);
+  filter: blur(var(--spacing200)) saturate(1.6);
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--teal {
-  top: 52%;
+  top: -16%;
   bottom: auto;
-  width: 48%;
+  left: 20%;
+  width: 52%;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--ai-orb-teal) 32%, transparent) 0%,
-    color-mix(in srgb, var(--ai-orb-teal) 12%, transparent) 48%,
-    transparent 66%
+    color-mix(in srgb, var(--ai-orb-teal) 31%, transparent) 0%,
+    color-mix(in srgb, var(--ai-orb-teal) 14%, transparent) 46%,
+    color-mix(in srgb, var(--ai-orb-teal) 5%, transparent) 66%,
+    transparent 76%
   );
-  filter: blur(var(--spacing150)) saturate(1.75);
-}
-
-.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .constellation-grid {
-  opacity: 1;
+  filter: blur(var(--spacing200)) saturate(1.55);
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__zone {
@@ -252,6 +291,18 @@
   padding-inline: var(--bf-v2-gap-tight);
 }
 
+.ask-sage--feed-v2-rail .business-feed-v2-layout__section-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing050);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__section-lead {
+  max-width: 36rem;
+}
+
 /* —— For you horizontal rail —— */
 .ask-sage--feed-v2-rail .business-feed-v2-layout__rail {
   display: flex;
@@ -287,7 +338,11 @@
   border-radius: var(--bf-v2-radius);
   border: var(--bf-v2-stroke);
   gap: var(--bf-v2-gap-inline);
-  background: color-mix(in srgb, var(--colorsUtilityYang100) 90%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--colorsUtilityYang100) var(--bf-v2-for-you-pod-surface),
+    transparent
+  );
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__heading {
@@ -341,9 +396,21 @@
   border: none;
 }
 
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__page-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing050);
+  min-width: 0;
+  padding-inline: var(--bf-v2-gap-tight);
+}
+
 .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__title {
   margin-block: 0;
-  padding-inline: var(--bf-v2-gap-tight);
+  padding-inline: 0;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__lead {
+  max-width: 36rem;
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__content {

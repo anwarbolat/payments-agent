@@ -3,6 +3,7 @@ import type { AgentHubTask } from "../../data/agentHubData";
 import {
   AGENT_HUB_PRIORITY_POD_V2_BANKING,
   AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING,
+  AGENT_HUB_PRIORITY_POD_V2_SETUP_GUIDE,
   AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN,
   AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK,
   type AgentHubPriorityPod,
@@ -153,9 +154,14 @@ function AgentHubPriorityPodSkeleton({
 export function AgentHubFeedForYouSkeleton({
   actionsMenuPlacement = "corner",
   hideEyebrowPills = false,
+  includeSetupGuidePod = true,
+  loadingAriaLabel = "Loading For you recommendations",
 }: {
   actionsMenuPlacement?: "corner" | "footer";
   hideEyebrowPills?: boolean;
+  /** v2 rail only — setup guide cross-link is omitted from v1 For you */
+  includeSetupGuidePod?: boolean;
+  loadingAriaLabel?: string;
 } = {}) {
   const withEyebrow = (pod: AgentHubPriorityPod): AgentHubPriorityPod =>
     hideEyebrowPills ? { ...pod, showEyebrow: false } : pod;
@@ -166,8 +172,14 @@ export function AgentHubFeedForYouSkeleton({
       role="status"
       aria-live="polite"
       aria-busy="true"
-      aria-label="Loading For you recommendations"
+      aria-label={loadingAriaLabel}
     >
+      {includeSetupGuidePod ? (
+        <AgentHubPriorityPodSkeleton
+          pod={withEyebrow(AGENT_HUB_PRIORITY_POD_V2_SETUP_GUIDE)}
+          actionsMenuPlacement={actionsMenuPlacement}
+        />
+      ) : null}
       <AgentHubPriorityPodSkeleton
         pod={withEyebrow({
           ...AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING,

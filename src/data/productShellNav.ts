@@ -460,6 +460,7 @@ export const PRODUCT_SHELL_ROUTES = {
   goals: "/goals",
   setupGuide: "/setup-guide",
   businessFeed: "/",
+  businessFeedFull: "/feed",
   insights: "/insights",
   pulse: "/pulse",
   banking: "/bank/transactions",
