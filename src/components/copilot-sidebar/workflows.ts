@@ -127,6 +127,10 @@ function speakerFromFeed(id: string): CopilotMessageSpeaker {
 
 const PRIYA_SPEAKER = speakerFromFeed("priya");
 const COPILOT_SPEAKER = speakerFromFeed("copilot");
+const OAK_CO_ACCOUNTANTS_SPEAKER: CopilotMessageSpeaker = {
+  ...PRIYA_SPEAKER,
+  name: "Priya, Oak & Co accountants",
+};
 
 /** Primary demo workflows — shown as welcome suggestion buttons */
 export const FEATURED_WORKFLOW_PROMPTS = [
@@ -951,6 +955,10 @@ function matchesBankTransactionReview(text: string) {
   return (
     normalized === normalizeMessage(BANK_REVIEW_WORKFLOW_PROMPT) ||
     normalized === normalizeMessage(REVIEW_PENDING_TRANSACTIONS_LABEL) ||
+    normalized.includes("autocategor") ||
+    (normalized.includes("automatic") && normalized.includes("reconcil")) ||
+    (normalized.includes("last") &&
+      (normalized.includes("signed in") || normalized.includes("logged in"))) ||
     (normalized.includes("bank") &&
       (normalized.includes("processed") || normalized.includes("automatic"))) ||
     (normalized.includes("pending") &&
@@ -1676,11 +1684,11 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
             "",
             ...ROSE_AND_RYE_VAT_RETURN.checks.map((check) => `• ${check}`),
             "",
-            `Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}. The nine-box return is open on the canvas for review.`,
+            `Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}. The nine-box return is open beside this chat for review.`,
             "",
-            "When you're happy with the figures, choose Submit VAT below.",
+            "If you're happy with these figures, hit Approve.",
           ].join("\n"),
-          speaker: COPILOT_SPEAKER,
+          speaker: OAK_CO_ACCOUNTANTS_SPEAKER,
           cardTitle: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
           cardTimestamp: formatTodayTime(9, 42),
           canvasTitle: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong}`,
@@ -2509,19 +2517,7 @@ export function buildSeededChatForWorkflow(
       return null;
     }
 
-    const messages: CopilotMessage[] = [
-      { role: "assistant", ...assistantPayload },
-      {
-        role: "participant",
-        speaker: PRIYA_SPEAKER,
-        workflowId: "review-vat-return",
-        workflowStepId: "request-vat-approval",
-        content: [
-          "I've reviewed Copilot's work against the sales and purchase ledgers. Everything looks consistent. Boxes 1 to 5 add up and boxes 8 and 9 are correctly nil for this period.",
-          `@rose are you happy for me to submit the ${ROSE_AND_RYE_VAT_RETURN.periodLabelLong} VAT return to HMRC and do you approve? Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}.`,
-        ].join(" "),
-      },
-    ];
+    const messages: CopilotMessage[] = [{ role: "assistant", ...assistantPayload }];
 
     return {
       messages,

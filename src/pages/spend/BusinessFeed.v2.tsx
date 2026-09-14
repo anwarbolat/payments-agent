@@ -29,12 +29,12 @@ import {
   AGENT_HUB_PRIORITY_POD_V2_BANKING,
   AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING,
   AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN,
+  AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN_RAIL_SUBTITLE,
   AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK,
   formatBankReviewChatTitle,
   type AgentHubPriorityPod as AgentHubPriorityPodData,
 } from "../../data/agentHubPriorityPodData";
 import { BANK_REVIEW_PENDING_COUNT } from "../../data/bankReviewWorkflowData";
-import { ROSE_AND_RYE_VAT_RETURN } from "../../data/vatReturnData";
 import {
   ROSE_HOME_POD_PRIYA_VAT_REPLY,
   shouldShowRosePriyaReplyHomeCard,
@@ -326,7 +326,7 @@ export default function BusinessFeedV2() {
         pod: compactPriorityPod({
           ...AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN,
           subtitle: maskMoneyInText(
-            `Due ${ROSE_AND_RYE_VAT_RETURN.dueDate}. Net VAT ${ROSE_AND_RYE_VAT_RETURN.netVatDue} ready to submit.`,
+            AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN_RAIL_SUBTITLE,
             hideMoneyValues,
           ),
         }),

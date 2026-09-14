@@ -173,6 +173,14 @@ export const COPILOT_ACTION_CATALOG: CopilotAction[] = [
       "Prepare a customer statement showing all open invoices and credits. Ask for the customer name, then draft an email to send with the statement attached.",
   },
   {
+    id: "reconcile-autocategorised-since-login",
+    category: "reconcile",
+    name: "Review auto-reconciled",
+    description: "Transactions Copilot reconciled since you last logged in.",
+    starterPrompt:
+      "Review transactions Copilot automatically reconciled since I last logged in.",
+  },
+  {
     id: "reconcile-unmatched",
     category: "reconcile",
     name: "Match bank transactions",

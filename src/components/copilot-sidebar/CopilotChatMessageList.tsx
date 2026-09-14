@@ -247,6 +247,12 @@ function hasSubmittedVatInThread(messages: CopilotMessage[]): boolean {
   );
 }
 
+function hasApprovedVatReturnInThread(messages: CopilotMessage[]): boolean {
+  return messages.some(
+    (message) => message.workflowStepId === "vat-return-client-approved",
+  );
+}
+
 function AwaitingAccountantTile() {
   return (
     <div className="sage-copilot-canvas-preview sage-copilot-awaiting-accountant" role="status">
@@ -627,7 +633,11 @@ function MessageFollowUpActions({
     );
   }
 
-  if (msg.workflowStepId === "request-vat-approval") {
+  if (
+    msg.workflowId === "review-vat-return" &&
+    msg.workflowStepId === "show-vat-return" &&
+    !hasApprovedVatReturnInThread(messages)
+  ) {
     return (
       <Box
         className="sage-copilot-invoice-follow-up-actions"
@@ -642,8 +652,8 @@ function MessageFollowUpActions({
             variant="default"
             variantType="secondary"
             size="small"
-            // PROTOTYPE: approval not hooked up yet
-            onClick={() => undefined}
+            className="sage-copilot-follow-up-action"
+            onClick={() => onSend(label)}
             aria-label={label}
           >
             {label}
@@ -658,6 +668,9 @@ function MessageFollowUpActions({
     msg.workflowStepId === "review-vat-return" ||
     msg.workflowStepId === "show-vat-return"
   ) {
+    if (msg.workflowId === "review-vat-return" && msg.workflowStepId === "show-vat-return") {
+      return null;
+    }
     const actions: string[] = [];
     if (!hasSubmittedVatInThread(messages)) {
       actions.push(SUBMIT_VAT_LABEL);

@@ -3,6 +3,8 @@ import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { Checkbox } from "carbon-react/lib/components/checkbox";
 import { IconSend } from "@tabler/icons-react";
 import ShellIcon from "../../components/product-shell/ShellIcon";
+import { isViewingAsAccountant } from "../../data/productShellNav";
+import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 
 type VatSubmitSectionProps = {
   onSubmit: () => void;
@@ -10,13 +12,22 @@ type VatSubmitSectionProps = {
 
 export default function VatSubmitSection({ onSubmit }: VatSubmitSectionProps) {
   const [confirmed, setConfirmed] = useState(false);
+  const { mode, audience } = useNavigationPreferences();
+  const sendForClientApproval = isViewingAsAccountant({ mode, audience });
 
   return (
-    <section className="vat-submit" aria-label="Submit VAT return">
+    <section
+      className="vat-submit"
+      aria-label={sendForClientApproval ? "Send for client approval" : "Submit VAT return"}
+    >
       <Checkbox
         id="vat-return-confirmation"
         name="vat-return-confirmation"
-        label="I confirm the information is complete and correct to the best of my knowledge."
+        label={
+          sendForClientApproval
+            ? "I confirm this return is ready for the client to review and approve."
+            : "I confirm the information is complete and correct to the best of my knowledge."
+        }
         checked={confirmed}
         onChange={() => setConfirmed((current) => !current)}
       />
@@ -28,7 +39,7 @@ export default function VatSubmitSection({ onSubmit }: VatSubmitSectionProps) {
         onClick={onSubmit}
       >
         <span className="vat-submit__button-label">
-          Submit online to HMRC
+          {sendForClientApproval ? "Send for client approval" : "Submit online to HMRC"}
           <ShellIcon icon={IconSend} size={14} />
         </span>
       </ButtonNext>

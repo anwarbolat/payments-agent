@@ -1,6 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
 import {
   GETTING_STARTED_CANVAS_TITLE,
+  APPROVE_VAT_SUBMISSION_LABEL,
   COPILOT_TEXTAREA_ID,
   REMINDER_INVOICE_IDS,
   SEND_INVOICE_REMINDERS_LABEL,
@@ -642,6 +643,34 @@ export function useCopilotChat(
         : selectedIds.length === 1
         ? `Chase invoice ${selectedIds[0]}`
         : `Chase invoices ${selectedIds.join(", ")}`);
+
+    const normalizedSend = content.trim().toLowerCase();
+    const isVatReturnApprove =
+      fromSuggestion &&
+      activeWorkflow?.workflowId === "review-vat-return" &&
+      (normalizedSend === APPROVE_VAT_SUBMISSION_LABEL.toLowerCase() ||
+        normalizedSend === "approve submission");
+
+    if (isVatReturnApprove) {
+      setMessages((previous) => [
+        ...previous.filter((message) => message.workflowStepId !== "request-vat-approval"),
+        {
+          role: "user",
+          content: "Approved — I'm happy with these figures.",
+          workflowId: "review-vat-return",
+          workflowStepId: "vat-return-client-approved",
+        },
+      ]);
+      setQuestion("");
+      setComposerAttachment(null);
+      setSelectedBankTransactionIds(new Set());
+      setActiveWorkflow((current) =>
+        current?.workflowId === "review-vat-return"
+          ? { ...current, stepIndex: 1 }
+          : current,
+      );
+      return;
+    }
 
     const shouldCoverBankReviewCanvas =
       fromSuggestion

@@ -175,29 +175,31 @@ export const AGENT_HUB_PRIORITY_POD_V3_VAT_THRESHOLD: AgentHubPriorityPod = {
   showTimeEstimate: false,
 };
 
-/** v2 only — VAT return ready to submit (compliance checks already done by Copilot) */
+/** v2 only — accountant-reviewed VAT return waiting on the business owner to approve */
 export const AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN: AgentHubPriorityPod = {
   id: "v2-vat-return",
   title: `VAT return ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
-  subtitle: `Needs submitting by ${ROSE_AND_RYE_VAT_RETURN.dueDate}. Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}. Copilot has finished the checks so the return is compliant and ready to send.`,
+  subtitle: `Priya at Oak & Co accountants has reviewed this return. Net VAT to pay is ${ROSE_AND_RYE_VAT_RETURN.netVatDue}, due ${ROSE_AND_RYE_VAT_RETURN.dueDate}. She's awaiting your approval before filing with HMRC.`,
   steps: [
     ...ROSE_AND_RYE_VAT_RETURN.checks.map((label, index) => ({
       id: `vat-check-${index + 1}`,
       label,
       completed: true,
     })),
-    // Remaining work — checks are done; submission still needs the user
     {
-      id: "vat-submit-hmrc",
-      label: "Submit VAT return to HMRC",
+      id: "vat-client-approval",
+      label: "Approve VAT return for filing",
       completed: false,
     },
   ],
   estimatedTimeLabel: "3 minutes",
-  ctaLabel: "Review VAT",
+  ctaLabel: "Review and approve",
   ctaPrompt: `Help me review the VAT return for ${ROSE_AND_RYE_VAT_RETURN.periodLabel}`,
   seededWorkflowId: "review-vat-return",
 };
+
+/** Shorter subtitle for Business feed v2 horizontal For you rail cards */
+export const AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN_RAIL_SUBTITLE = `Reviewed by Priya, Oak & Co. ${ROSE_AND_RYE_VAT_RETURN.netVatDue} due ${ROSE_AND_RYE_VAT_RETURN.dueDate}. Your approval needed.`;
 
 /**
  * v2 only — bank feed review in For you. Copilot has coded the month's bank feed

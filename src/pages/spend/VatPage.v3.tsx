@@ -3,6 +3,8 @@ import { IconArrowLeft } from "@tabler/icons-react";
 import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import { Link } from "react-router-dom";
 import ShellIcon from "../../components/product-shell/ShellIcon";
+import { isViewingAsAccountant } from "../../data/productShellNav";
+import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import VatRecentActivity from "./VatRecentActivity";
 import VatReturnBreakdown from "./VatReturnBreakdown";
 import VatReturnHeader from "./VatReturnHeader";
@@ -24,6 +26,8 @@ const PROTOTYPE_SUBMISSION_DELAY_MS = 3200;
 export default function VatPageV3({ embedded = false }: VatPageV3Props) {
   const [submissionState, setSubmissionState] = useState<SubmissionState>("ready");
   const isSubmitted = submissionState === "submitted";
+  const { mode, audience } = useNavigationPreferences();
+  const sendForClientApproval = isViewingAsAccountant({ mode, audience });
 
   useEffect(() => {
     if (submissionState !== "submitting") {
@@ -56,14 +60,23 @@ export default function VatPageV3({ embedded = false }: VatPageV3Props) {
       {submissionState === "submitting" ? (
         <section
           className="vat-page-v3__loading-state"
-          aria-label="Submitting VAT return"
+          aria-label={
+            sendForClientApproval ? "Sending for client approval" : "Submitting VAT return"
+          }
           aria-live="polite"
           aria-busy="true"
         >
           <div className="vat-page-v3__loading-content">
-            <LoaderSpinner spinnerLabel="Submitting to HMRC…" size="medium" />
+            <LoaderSpinner
+              spinnerLabel={
+                sendForClientApproval ? "Sending for client approval…" : "Submitting to HMRC…"
+              }
+              size="medium"
+            />
             <p>
-              We&apos;re securely sending your VAT return. This usually takes a few moments.
+              {sendForClientApproval
+                ? "We're sending this return to your client for review. They'll be notified by email."
+                : "We're securely sending your VAT return. This usually takes a few moments."}
             </p>
           </div>
         </section>
@@ -74,7 +87,9 @@ export default function VatPageV3({ embedded = false }: VatPageV3Props) {
             aria-label={embedded ? "Current VAT return" : undefined}
             aria-labelledby={embedded ? undefined : "vat-page-title"}
           >
-            {isSubmitted ? <VatSubmissionSuccess /> : null}
+            {isSubmitted ? (
+              <VatSubmissionSuccess sentForClientApproval={sendForClientApproval} />
+            ) : null}
             <VatSummaryCards
               idPrefix="vat-summary"
               headingAs={embedded ? "h3" : "h2"}

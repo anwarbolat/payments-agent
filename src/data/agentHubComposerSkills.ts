@@ -103,8 +103,20 @@ export const AGENT_HUB_CHASE_COMPOSER_SKILLS: AgentHubComposerSkill[] = [
   },
 ];
 
+/** Skill id — wired in Ask Sage Copilot to the bank-transactions-review workflow. */
+export const AGENT_HUB_RECONCILE_AUTOCATEGORISED_SINCE_LOGIN_SKILL_ID =
+  "reconcile-autocategorised-since-login";
+
 /** v3 Reconcile — match bank activity to the books */
 export const AGENT_HUB_RECONCILE_COMPOSER_SKILLS: AgentHubComposerSkill[] = [
+  {
+    id: AGENT_HUB_RECONCILE_AUTOCATEGORISED_SINCE_LOGIN_SKILL_ID,
+    slash: "/reconcile-autocategorised-since-login",
+    label: "Review auto-reconciled",
+    description: "Transactions Copilot reconciled since you last logged in.",
+    fullSkill:
+      "/reconcile-autocategorised-since-login Review transactions Copilot automatically reconciled since I last logged in.",
+  },
   {
     id: "reconcile-unmatched",
     slash: "/reconcile-unmatched",

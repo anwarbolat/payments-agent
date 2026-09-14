@@ -71,7 +71,7 @@ export const INVOICE_FOLLOW_UP_ACTIONS = [
 export const POST_DISCOUNT_FOLLOW_UP_ACTIONS = [EMAIL_INVOICE_FOLLOW_UP_LABEL] as const;
 
 /** PROTOTYPE: VAT approval chip under Priya’s ask — not wired to a workflow yet */
-export const APPROVE_VAT_SUBMISSION_LABEL = "Approve submission";
+export const APPROVE_VAT_SUBMISSION_LABEL = "Approve";
 
 export const VAT_APPROVAL_FOLLOW_UP_ACTIONS = [APPROVE_VAT_SUBMISSION_LABEL] as const;
 

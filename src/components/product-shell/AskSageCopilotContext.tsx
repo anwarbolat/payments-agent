@@ -27,6 +27,7 @@ import {
   toggleAgentHubTaskPin as toggleTaskPinInSections,
   type AgentHubTask,
 } from "../../data/agentHubData";
+import { AGENT_HUB_RECONCILE_AUTOCATEGORISED_SINCE_LOGIN_SKILL_ID } from "../../data/agentHubComposerSkills";
 import { ASK_SAGE_CHAT_HISTORY } from "../../data/askSageCopilotData";
 import { generateTaskNameFromPrompt } from "../../utils/generateTaskName";
 import { formatClockTime } from "../../utils/mockDates";
@@ -444,6 +445,23 @@ export function AskSageCopilotProvider({
 
   const runCopilotAction = useCallback(
     (actionId: string, prompt: string) => {
+      if (actionId === AGENT_HUB_RECONCILE_AUTOCATEGORISED_SINCE_LOGIN_SKILL_ID) {
+        const now = new Date();
+        const taskId = "composer-reconcile-autocategorised";
+        taskChatSnapshotsRef.current.delete(taskId);
+        startAgentHubTaskNow({
+          id: taskId,
+          title: "Auto-reconciled since last login",
+          timestamp: formatClockTime(now.getHours(), now.getMinutes()),
+          daysAgo: 0,
+          lastMessage: prompt,
+          status: "attention",
+          workflowPrompt: prompt,
+          seededWorkflowId: "bank-transactions-review",
+        });
+        return;
+      }
+
       if (actionId !== "create-invoice") {
         sendPrompt(prompt);
         return;

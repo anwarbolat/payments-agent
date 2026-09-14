@@ -741,8 +741,7 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
         title: MOCK_VAT_PERIOD_TITLE,
         timestamp: formatDDMMM(mockDaysAgo(1)),
         daysAgo: 1,
-        lastMessage:
-          "@rose are you happy for me to submit this VAT return to HMRC and do you approve?",
+        lastMessage: "If you're happy with these figures, hit Approve.",
         status: "attention",
         mentionIndicator: "unread",
         workflowPrompt: `Help me review the VAT return for ${MOCK_VAT_PERIOD_LABEL}`,
