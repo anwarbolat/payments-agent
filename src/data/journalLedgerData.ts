@@ -96,15 +96,39 @@ const INVOICE_SUPPLIERS: readonly (typeof BANK_CONTACT_OPTIONS)[number][] = [
   "Royal Mail",
 ];
 
+/** Card acquirers and marketplaces — map to a trade supplier instead of the feed label. */
+const PAYMENT_PLATFORMS = new Set<string>([
+  "Deliveroo",
+  "Just Eat",
+  "Uber Eats",
+  "SumUp",
+  "Stripe",
+  "Square",
+  "GoCardless",
+  "PayPal",
+]);
+
+function hashFallbackInvoiceSupplier(transaction: BankAccountTransaction): string {
+  const seed = [...transaction.id].reduce(
+    (total, char, index) => total + char.charCodeAt(0) * (index + 2),
+    0,
+  );
+  return INVOICE_SUPPLIERS[seed % INVOICE_SUPPLIERS.length];
+}
+
 /**
  * The supplier an invoice is with. Everywhere that names the business behind a
  * matched invoice — the grid's Supplier column and the matching screen's own
  * heading — reads it from here, so the two always agree.
  */
 export function getMatchInvoiceCustomer(transaction: BankAccountTransaction): string {
-  const seed = [...transaction.id].reduce(
-    (total, char, index) => total + char.charCodeAt(0) * (index + 2),
-    0,
-  );
-  return INVOICE_SUPPLIERS[seed % INVOICE_SUPPLIERS.length];
+  const contact = transaction.contact?.trim();
+  if (contact) return contact;
+
+  const merchant = transaction.merchantName?.trim() ?? "";
+  if (merchant && !PAYMENT_PLATFORMS.has(merchant)) {
+    return merchant;
+  }
+
+  return hashFallbackInvoiceSupplier(transaction);
 }

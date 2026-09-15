@@ -40,6 +40,23 @@ describe("getBankTransactionMatchCandidates", () => {
     expect(firstPass[0].reference).toMatch(/^PI-\d{4}$/);
     expect(secondPass).toEqual(firstPass);
   });
+
+  it("names every suggested record after the bank line merchant", () => {
+    const bankTransaction = transaction(-58.4);
+    bankTransaction.id = "bar-20";
+    bankTransaction.merchantName = "Royal Mail";
+    bankTransaction.contact = "Royal Mail";
+    bankTransaction.date = "07 Sep 26";
+
+    const candidates = getBankTransactionMatchCandidates(bankTransaction);
+
+    expect(candidates.every((candidate) => candidate.contact === "Royal Mail")).toBe(true);
+    expect(candidates[0]).toMatchObject({
+      totalGbp: 58.4,
+      outstandingGbp: 58.4,
+      date: "07 Sep 26",
+    });
+  });
 });
 
 describe("getCopilotFindMatchCandidates", () => {
