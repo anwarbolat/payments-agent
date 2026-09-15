@@ -12,7 +12,8 @@ import {
 import Pager from "carbon-react/lib/components/pager";
 import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import { ResponsiveLine } from "@nivo/line";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
+import usePagerTablerIcons from "../../hooks/usePagerTablerIcons";
 import type { CopilotMessage } from "./types";
 import { CanvasResizeHandle } from "./CanvasResizeHandle";
 import { CanvasPanelHeader } from "./CanvasPanelHeader";
@@ -20,6 +21,7 @@ import { CanvasMobileBack } from "./CanvasMobileBack";
 import { CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX } from "./constants";
 
 const CHART_COLORS = ["var(--colorsUtilityMajor400)", "var(--colorsActionMajor500)"];
+const DATA_CANVAS_PAGE_SIZE = 15;
 
 type CopilotDataCanvasProps = {
   message: CopilotMessage;
@@ -69,6 +71,11 @@ export function CopilotDataCanvas({
   const toggleAllInvoiceSelection = (checked: boolean) => {
     onToggleAllInvoiceSelection(invoiceIds, checked);
   };
+
+  const totalRecords = message.totalRecords ?? 17;
+  const lastPage = Math.max(1, Math.ceil(totalRecords / DATA_CANVAS_PAGE_SIZE));
+  const pagerRef = useRef<HTMLDivElement>(null);
+  usePagerTablerIcons(pagerRef, pagerPage, lastPage);
 
   return (
     <div className="sage-copilot-invoice-canvas sage-copilot-data-canvas" data-mobile={isMobile ? "true" : "false"}>
@@ -265,11 +272,11 @@ export function CopilotDataCanvas({
                       </FlatTableBody>
                     </FlatTable>
                   </div>
-                  <div className="sage-copilot-data-canvas__pager">
+                  <div ref={pagerRef} className="sage-copilot-data-canvas__pager">
                     <Pager
                       currentPage={pagerPage}
-                      totalRecords={message.totalRecords ?? 17}
-                      pageSize={15}
+                      totalRecords={totalRecords}
+                      pageSize={DATA_CANVAS_PAGE_SIZE}
                       onPagination={onPagerChange}
                       showPageSizeSelection
                       pageSizeSelectionOptions={[

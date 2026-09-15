@@ -702,13 +702,14 @@ export const AGENT_HUB_TASK_SECTIONS: AgentHubTaskSection[] = [
       },
       {
         id: "task-canny-cakes-invoice",
-        title: "Sales invoice for Canny Cakes Ltd for £523.14",
+        title: "Invoice SI-2847 created for Canny Cakes Ltd",
         actionedBy: { type: "copilot", label: "Copilot" },
         timestamp: formatClockTime(16, 53),
         daysAgo: 0,
         lastMessage:
-          "Based on the email forwarded from Canny Cakes a sales invoice SI-2847 has been created and the total is £523.14 including VAT.",
-        status: "attention",
+          "Created from a forwarded email — SI-2847 totals £523.14 including VAT. Open to review on the canvas and email or apply a discount from chat.",
+        status: "completed",
+        activityUnread: true,
         workflowPrompt: "Create an invoice to Canny Cakes",
         seededWorkflowId: "create-invoice-canny-cakes",
       },
