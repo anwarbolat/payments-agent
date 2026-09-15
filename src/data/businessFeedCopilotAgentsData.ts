@@ -28,6 +28,10 @@ function agentFromSageBuilt(sageBuiltId: string, enabled: boolean): BusinessFeed
   };
 }
 
+/** Subtitle under the Agents rail heading (Business Feed full page). */
+export const BUSINESS_FEED_COPILOT_AGENTS_RAIL_SUMMARY =
+  "Copilot agents that automate work for you";
+
 /** Agents in the Business Feed right rail — briefing first; all running except the last. */
 export function getBusinessFeedCopilotAgents(): BusinessFeedCopilotAgent[] {
   return [

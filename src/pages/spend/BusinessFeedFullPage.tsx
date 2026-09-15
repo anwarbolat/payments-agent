@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import Typography from "carbon-react/lib/components/typography";
 import { AgentHubPriorityPod } from "../../components/agent-hub/AgentHubPriorityPod";
 import BusinessFeedBriefingCashChart from "../../components/business-feed/BusinessFeedBriefingCashChart";
+import BusinessFeedConnectorsPod from "../../components/business-feed/BusinessFeedConnectorsPod";
 import BusinessFeedCopilotAgentsPod from "../../components/business-feed/BusinessFeedCopilotAgentsPod";
 import { AgentHubComposerProvider } from "../../components/agent-hub/agentHubComposerContext";
 import {
@@ -225,8 +226,11 @@ export default function BusinessFeedFullPage() {
               </ul>
             </div>
 
-            <aside className="business-feed-full-page__agents" aria-label="Copilot agents">
-              <BusinessFeedCopilotAgentsPod />
+            <aside className="business-feed-full-page__agents" aria-label="Agents and connectors">
+              <div className="business-feed-full-page__rail-stack">
+                <BusinessFeedCopilotAgentsPod />
+                <BusinessFeedConnectorsPod />
+              </div>
             </aside>
           </div>
           </div>

@@ -2,7 +2,10 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import Pill from "carbon-react/lib/components/pill";
 import Typography from "carbon-react/lib/components/typography";
-import { getBusinessFeedCopilotAgents } from "../../data/businessFeedCopilotAgentsData";
+import {
+  BUSINESS_FEED_COPILOT_AGENTS_RAIL_SUMMARY,
+  getBusinessFeedCopilotAgents,
+} from "../../data/businessFeedCopilotAgentsData";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 
 /**
@@ -23,9 +26,18 @@ export default function BusinessFeedCopilotAgentsPod() {
               as="h3"
               mb={0}
             >
-              Copilot agents
+              Agents
             </Typography>
           </div>
+          <Typography
+            className="business-feed-copilot-agents__summary"
+            variant="small"
+            as="p"
+            mb={0}
+            color="blackOpacity65"
+          >
+            {BUSINESS_FEED_COPILOT_AGENTS_RAIL_SUMMARY}
+          </Typography>
         </header>
 
         <ul className="business-feed-copilot-agents__list">
