@@ -906,33 +906,34 @@
   opacity: 0.55;
 }
 
-/* Bank pages lift the main column above the sidebar so period selects can
-   open over the rail. Keep the business chevron inside the panel there. */
+/* Banking only: the raised main column (see bank-accounts.css) must not truncate
+   the business identity or clip its menu. Other routes keep the default panel width. */
 .product-shell--global-navigation-v2:has(.bank-accounts-page) .global-navigation-v2__identity,
 .product-shell--global-navigation-v2:has(.bank-match-workspace) .global-navigation-v2__identity {
-  max-width: 100%;
-  min-width: 0;
-  padding-right: var(--spacing100);
+  z-index: 10;
+  max-width: none;
+  overflow: visible;
 }
 
 .product-shell--global-navigation-v2:has(.bank-accounts-page) .global-navigation-v2__business-wrap,
-.product-shell--global-navigation-v2:has(.bank-match-workspace) .global-navigation-v2__business-wrap {
-  max-width: 100%;
-  min-width: 0;
-}
-
+.product-shell--global-navigation-v2:has(.bank-match-workspace) .global-navigation-v2__business-wrap,
 .product-shell--global-navigation-v2:has(.bank-accounts-page) .global-navigation-v2__business,
 .product-shell--global-navigation-v2:has(.bank-match-workspace) .global-navigation-v2__business {
-  max-width: 100%;
-  min-width: 0;
+  max-width: none;
+  width: max-content;
 }
 
 .product-shell--global-navigation-v2:has(.bank-accounts-page) .global-navigation-v2__business-name,
 .product-shell--global-navigation-v2:has(.bank-match-workspace) .global-navigation-v2__business-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.product-shell--global-navigation-v2:has(.bank-accounts-page)
+  .product-shell-sidebar__org-menu.global-navigation-v2__business-menu,
+.product-shell--global-navigation-v2:has(.bank-match-workspace)
+  .product-shell-sidebar__org-menu.global-navigation-v2__business-menu {
+  z-index: 110;
 }
 
 .product-shell--global-navigation-v2:not(.product-shell--settings):not(.product-shell--focus)

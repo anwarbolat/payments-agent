@@ -28,6 +28,10 @@ import {
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
+
+/** Keep Carbon select lists aligned with header field widths (see bank-accounts.css). */
+const BANK_TAX_YEAR_SELECT_LIST_WIDTH = 130;
+const BANK_QUARTER_SELECT_LIST_WIDTH = 200;
 import {
   BANK_ACCOUNTS,
   BANK_ACCOUNT_PERIOD_REVIEW_TABS,
@@ -773,6 +777,8 @@ export default function BankAccountsScreen({
           name="mtd-it-tax-year"
           label="Tax year"
           size="small"
+          listPlacement="bottom-start"
+          listWidth={BANK_TAX_YEAR_SELECT_LIST_WIDTH}
           value={String(taxYearStartYear)}
           onChange={(event) => changeTaxYear(Number(event.target.value))}
         >
@@ -786,12 +792,14 @@ export default function BankAccountsScreen({
         </Select>
       </div>
 
-      <div className="bank-accounts-page__period-control">
+      <div className="bank-accounts-page__period-control bank-accounts-page__period-control--quarter">
         <Select
           id="mtd-it-period"
           name="mtd-it-period"
           label="Period"
           size="small"
+          listPlacement="bottom-start"
+          listWidth={BANK_QUARTER_SELECT_LIST_WIDTH}
           value={selectedQuarterId}
           onChange={(event) => setSelectedQuarterId(event.target.value)}
         >

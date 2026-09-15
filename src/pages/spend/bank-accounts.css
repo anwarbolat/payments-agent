@@ -8,6 +8,12 @@
   z-index: 31;
 }
 
+/* Business menu in the nav must sit above the raised banking column (31). */
+.product-shell:has(.bank-accounts-page) .product-shell-sidebar,
+.product-shell:has(.bank-match-workspace) .product-shell-sidebar {
+  z-index: 32;
+}
+
 .bank-accounts-page {
   --product-tabs-background: var(--colorsUtilityMajor010);
   --bank-page-padding-top: var(--spacing500);
@@ -1853,7 +1859,7 @@ button.bank-accounts-page__institution-logo {
 /* Carbon Select list — sit above page chrome when the column is raised. */
 .bank-accounts-page__period-control [data-element="popover-container-content"],
 .bank-accounts-page__period-control [data-element="popover-container-backdrop"] {
-  z-index: 32;
+  z-index: 35;
 }
 
 /* The row bottom-aligns its controls, so the pill sits on the selects' line
@@ -1879,6 +1885,12 @@ button.bank-accounts-page__institution-logo {
 
 .bank-accounts-page__period-control--tax-year {
   flex-basis: 130px;
+  max-width: 130px;
+}
+
+.bank-accounts-page__period-control--quarter {
+  flex-basis: 200px;
+  max-width: 200px;
 }
 
 /* Round brand marks, matching the merchant logos in the feed. */
@@ -2070,18 +2082,32 @@ button.bank-accounts-page__institution-logo {
   min-width: 0;
 }
 
-/* Period header selects stay compact — table filters keep the wider list rule below. */
-.bank-accounts-page__period-control [data-element="popover-container-content"] {
-  min-width: 0 !important;
-  width: 100%;
-  max-width: 100%;
+/* Period header selects — list width matches the trigger; opens flush below (bottom-start). */
+.bank-accounts-page__period-control--tax-year [data-element="popover-container-content"],
+.bank-accounts-page__period-control--tax-year [data-component="select-list-scrollable-container"],
+.bank-accounts-page__period-control--tax-year [data-role="select-list-wrapper"],
+.bank-accounts-page__period-control--tax-year [data-element="select-list-wrapper"] {
+  width: 130px !important;
+  min-width: 130px !important;
+  max-width: 130px !important;
   box-sizing: border-box;
 }
 
-.bank-accounts-page__period-control [data-role="select-list-wrapper"],
-.bank-accounts-page__period-control [data-element="select-list-wrapper"] {
-  min-width: 0;
-  width: 100%;
+.bank-accounts-page__period-control--quarter [data-element="popover-container-content"],
+.bank-accounts-page__period-control--quarter [data-component="select-list-scrollable-container"],
+.bank-accounts-page__period-control--quarter [data-role="select-list-wrapper"],
+.bank-accounts-page__period-control--quarter [data-element="select-list-wrapper"] {
+  width: 200px !important;
+  min-width: 200px !important;
+  max-width: 200px !important;
+  box-sizing: border-box;
+}
+
+.bank-accounts-page__period-control--quarter .bank-accounts-page__period-option {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .bank-accounts-page__period-control label {
