@@ -26,14 +26,8 @@ jobs:
         run: npm run build
 
       - name: Deploy branch preview to Netlify
-        run: |
-          npm install -g netlify-cli
-          ALIAS="$(bash scripts/netlify-branch-alias.sh "${GITHUB_REF_NAME}")"
-          netlify deploy \
-            --dir=dist \
-            --site=$NETLIFY_SITE_ID \
-            --auth=$NETLIFY_AUTH_TOKEN \
-            --alias="${ALIAS}"
+        run: bash scripts/netlify-branch-deploy.sh
         env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
