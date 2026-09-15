@@ -241,7 +241,7 @@
 
 .business-feed-copilot-agents__footer {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   width: 100%;
   padding-block-start: var(--spacing100);
 }
@@ -294,6 +294,18 @@
 .business-feed-full-page__list
   .agent-hub-priority-pod
   [data-role="agent-hub-priority-pill"][data-component="pill"] {
+  border-width: var(--borderWidth100) !important;
+  border-color: var(--colorsUtilityMajor050) !important;
+  letter-spacing: 0.4px !important;
+}
+
+.business-feed-full-page__list .agent-hub-priority-pod__title-status-wrap {
+  flex-shrink: 0;
+}
+
+.business-feed-full-page__list
+  .agent-hub-priority-pod__title-status-wrap
+  [data-component="pill"] {
   border-width: var(--borderWidth100) !important;
   border-color: var(--colorsUtilityMajor050) !important;
   letter-spacing: 0.4px !important;

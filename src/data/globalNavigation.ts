@@ -310,7 +310,7 @@ const HOME_GROUPS_V2: GlobalNavigationGroup[] = [
       },
       {
         id: "business-feed-full",
-        label: "Business Feed",
+        label: "Business feed",
         path: "/feed",
         icon: IconClipboardList,
         end: true,

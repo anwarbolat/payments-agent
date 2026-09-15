@@ -78,7 +78,7 @@ describe("global navigation vision data", () => {
     expect(getGlobalNavigationV2Panels("business-owner", "home")?.[0]?.items.map((item) => item.label)).toEqual([
       "Setup guide",
       "Feed",
-      "Business Feed",
+      "Business feed",
       "Activity",
       "Agents",
       "Connectors",
@@ -98,7 +98,7 @@ describe("global navigation vision data", () => {
     expect(GLOBAL_NAVIGATION_V2_PANELS.home[0]?.items.map((item) => item.label)).toEqual([
       "Setup guide",
       "Feed",
-      "Business Feed",
+      "Business feed",
       "Activity",
       "Agents",
       "Connectors",

@@ -40,6 +40,8 @@ export type AgentHubPriorityPod = {
   eyebrow?: string;
   /** When true, shows the eyebrow as a status pill (opt-in per pod) */
   showEyebrow?: boolean;
+  /** Subtle pill inline before the title (e.g. Priority on full-feed workflow cards) */
+  titleStatusPill?: string;
   title: string;
   subtitle: string;
   /** When set, renders icon rows. Shown after the subtitle when both exist. */

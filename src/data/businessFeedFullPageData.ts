@@ -28,7 +28,7 @@ export const BUSINESS_FEED_OVERVIEW_SNAPSHOT_POD_IDS = [
 ] as const;
 
 export const BUSINESS_FEED_FULL_PAGE = {
-  title: "Business Feed",
+  title: "Business feed",
   intro:
     "Hello again! Keep growing your business, and Sage Copilot will keep finding new things it can do for you.",
 } as const;
@@ -59,6 +59,7 @@ function forFullFeedPod(
 }
 
 const SETUP_GUIDE_POD = forFullFeedPod(AGENT_HUB_PRIORITY_POD_V2_SETUP_GUIDE, {
+  titleStatusPill: "Priority",
   subtitle:
     "Finish the essentials so day-to-day bookkeeping runs smoothly in Sage.",
   steps: [

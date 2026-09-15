@@ -34,6 +34,13 @@ export type BusinessSnapshotDueBar = {
   variant: "overdue" | "next-7" | "next-8-14" | "next-15-30";
 };
 
+export type BusinessSnapshotCashInOutMonth = {
+  id: string;
+  label: string;
+  cashIn: number;
+  cashOut: number;
+};
+
 export type BusinessSnapshotDebtor = {
   id: string;
   name: string;
@@ -138,6 +145,32 @@ export const BUSINESS_SNAPSHOT_CASH_FORECAST = {
       data: CASH_FORECAST_POINTS,
     },
   ] satisfies BusinessSnapshotChartSeries[],
+};
+
+/** Six-month bank movement — totals match the Bank Summary report widget reference. */
+const CASH_IN_OUT_MONTHS: BusinessSnapshotCashInOutMonth[] = [
+  { id: "apr", label: "Apr", cashIn: 1_200, cashOut: 1_800 },
+  { id: "may", label: "May", cashIn: 1_800, cashOut: 2_200 },
+  { id: "jun", label: "Jun", cashIn: 4_200, cashOut: 4_200 },
+  { id: "jul", label: "Jul", cashIn: 6_500, cashOut: 3_800 },
+  { id: "aug", label: "Aug", cashIn: 4_500, cashOut: 22_500 },
+  { id: "sep", label: "Sep", cashIn: 7_921.17, cashOut: 565.88 },
+];
+
+const CASH_IN_OUT_TOTAL_IN = CASH_IN_OUT_MONTHS.reduce((total, month) => total + month.cashIn, 0);
+const CASH_IN_OUT_TOTAL_OUT = CASH_IN_OUT_MONTHS.reduce(
+  (total, month) => total + month.cashOut,
+  0,
+);
+
+export const BUSINESS_SNAPSHOT_CASH_IN_OUT = {
+  title: "Cash in and out, last 6 months",
+  periodLabel: "Last 6 months",
+  months: CASH_IN_OUT_MONTHS,
+  cashInTotal: CASH_IN_OUT_TOTAL_IN,
+  cashOutTotal: CASH_IN_OUT_TOTAL_OUT,
+  difference: CASH_IN_OUT_TOTAL_IN - CASH_IN_OUT_TOTAL_OUT,
+  reportHref: "/reports",
 };
 
 const RECEIVABLES_AGEING: BusinessSnapshotAgeingBar[] = [

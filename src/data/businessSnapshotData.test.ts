@@ -3,6 +3,7 @@ import { formatDDMMMYYYY, mockAddDays, mockNow } from "../utils/mockDates";
 import { ROSE_AND_RYE_BUSINESS_HEALTH } from "./businessHealthData";
 import {
   BUSINESS_SNAPSHOT_CASH_FORECAST,
+  BUSINESS_SNAPSHOT_CASH_IN_OUT,
   BUSINESS_SNAPSHOT_MONEY_IN,
   BUSINESS_SNAPSHOT_MONEY_OUT,
 } from "./businessSnapshotData";
@@ -26,6 +27,24 @@ describe("business snapshot mock data", () => {
     expect(BUSINESS_SNAPSHOT_CASH_FORECAST.lowPoint.date).toBe(
       formatDDMMMYYYY(mockAddDays(mockNow(), lowPointDays)),
     );
+  });
+
+  it("reconciles cash in and out totals with monthly bars", () => {
+    const cashInTotal = BUSINESS_SNAPSHOT_CASH_IN_OUT.months.reduce(
+      (total, month) => total + month.cashIn,
+      0,
+    );
+    const cashOutTotal = BUSINESS_SNAPSHOT_CASH_IN_OUT.months.reduce(
+      (total, month) => total + month.cashOut,
+      0,
+    );
+
+    expect(BUSINESS_SNAPSHOT_CASH_IN_OUT.cashInTotal).toBe(cashInTotal);
+    expect(BUSINESS_SNAPSHOT_CASH_IN_OUT.cashOutTotal).toBe(cashOutTotal);
+    expect(BUSINESS_SNAPSHOT_CASH_IN_OUT.difference).toBe(cashInTotal - cashOutTotal);
+    expect(BUSINESS_SNAPSHOT_CASH_IN_OUT.cashInTotal).toBeCloseTo(26_121.17, 2);
+    expect(BUSINESS_SNAPSHOT_CASH_IN_OUT.cashOutTotal).toBeCloseTo(35_065.88, 2);
+    expect(BUSINESS_SNAPSHOT_CASH_IN_OUT.difference).toBeCloseTo(-8_944.71, 2);
   });
 
   it("reconciles receivables ageing with total receivables", () => {

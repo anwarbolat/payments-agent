@@ -143,6 +143,7 @@ export function AgentHubPriorityPod({
   const menuInFooter = showActionsMenu && actionsMenuPlacement === "footer" && showWorkflowDetails;
   const menuInCorner = showActionsMenu && !menuInFooter;
   const eyebrowPillLabel = pod.showEyebrow ? pod.eyebrow : undefined;
+  const titleStatusPill = pod.titleStatusPill?.trim();
   const completedCount = pod.steps.filter((step) => step.completed).length;
   const totalCount = pod.steps.length;
   const percentComplete = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
@@ -266,6 +267,18 @@ export function AgentHubPriorityPod({
           >
             {pod.title}
           </Typography>
+          {titleStatusPill ? (
+            <span className="agent-hub-priority-pod__title-status-wrap">
+              <Pill
+                data-role="business-feed-copilot-agent-status"
+                pillRole="status"
+                size="S"
+                colorVariant="neutral"
+              >
+                {titleStatusPill}
+              </Pill>
+            </span>
+          ) : null}
         </div>
         {showWorkflowDetails ? (
           <>

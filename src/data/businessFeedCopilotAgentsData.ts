@@ -6,7 +6,7 @@ export type BusinessFeedCopilotAgent = {
   id: string;
   name: string;
   imageSrc: string;
-  /** When false, rail shows “Off”; otherwise “Running”. */
+  /** When false, rail shows “Disabled”; otherwise “Enabled”. */
   enabled: boolean;
 };
 

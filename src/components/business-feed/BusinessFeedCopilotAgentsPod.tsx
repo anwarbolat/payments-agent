@@ -30,7 +30,7 @@ export default function BusinessFeedCopilotAgentsPod() {
 
         <ul className="business-feed-copilot-agents__list">
           {agents.map((agent) => {
-            const statusLabel = agent.enabled ? "Running" : "Off";
+            const statusLabel = agent.enabled ? "Enabled" : "Disabled";
             return (
               <li key={agent.id} className="business-feed-copilot-agents__item">
                 <span className="business-feed-copilot-agents__icon-wrap" aria-hidden>
