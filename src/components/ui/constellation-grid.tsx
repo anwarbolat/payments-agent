@@ -6,6 +6,8 @@ type ConstellationTone = "light" | "dark";
 type ConstellationGridProps = {
   className?: string;
   tone?: ConstellationTone;
+  /** Stronger lines and nodes — for feed hero overlays on busy backgrounds */
+  visibility?: "default" | "strong" | "hero";
 };
 
 type GridNode = {
@@ -37,7 +39,12 @@ function hexChannelToRgb(hex: string): RgbTriplet | null {
 function readAiGradientRgb(root: HTMLElement): RgbTriplet[] {
   const style = getComputedStyle(root);
   const stops = [1, 2, 3]
-    .map((index) => hexChannelToRgb(style.getPropertyValue(`--mode-color-ai-stop-${index}`)))
+    .map((index) => {
+      const modeStop = hexChannelToRgb(style.getPropertyValue(`--mode-color-ai-stop-${index}`));
+      if (modeStop) return modeStop;
+      const sageStop = style.getPropertyValue(`--sage-ai-stop-${index}`).trim();
+      return hexChannelToRgb(sageStop);
+    })
     .filter((value): value is RgbTriplet => value !== null);
 
   return stops.length === 3 ? stops : [[19, 160, 56], [0, 180, 170], [108, 65, 242]];
@@ -46,6 +53,7 @@ function readAiGradientRgb(root: HTMLElement): RgbTriplet[] {
 export default function ConstellationGrid({
   className = "",
   tone = "light",
+  visibility = "default",
 }: ConstellationGridProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -61,6 +69,8 @@ export default function ConstellationGrid({
     const copilotColours = readAiGradientRgb(root);
     const colourForNode = (node: GridNode) =>
       copilotColours[(node.row * 2 + node.column) % copilotColours.length];
+    const visibilityBoost =
+      visibility === "hero" ? 3.25 : visibility === "strong" ? 2.15 : 1;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mouse = {
@@ -144,7 +154,9 @@ export default function ConstellationGrid({
     const drawConnection = (node: GridNode, neighbour: GridNode) => {
       const [red, green, blue] = colourForNode(node);
       const displacement = Math.hypot(node.x - node.baseX, node.y - node.baseY);
-      const alpha = (tone === "dark" ? 0.115 : 0.075) + Math.min(displacement / 520, 0.045);
+      const alpha =
+        ((tone === "dark" ? 0.115 : 0.075) + Math.min(displacement / 520, 0.045)) *
+        visibilityBoost;
 
       context.strokeStyle = `rgba(${red}, ${green}, ${blue}, ${alpha})`;
       context.lineWidth = 0.75;
@@ -210,7 +222,8 @@ export default function ConstellationGrid({
         const distanceToPointer = Math.hypot(mouse.x - node.x, mouse.y - node.y);
         const proximity = Math.max(0, 1 - distanceToPointer / mouse.radius);
         const pulse = Math.sin(node.pulse) * 0.018;
-        const alpha = (tone === "dark" ? 0.29 : 0.2) + pulse + proximity * 0.28;
+        const alpha =
+          ((tone === "dark" ? 0.29 : 0.2) + pulse + proximity * 0.28) * visibilityBoost;
         const radius = node.radius + proximity * 0.82;
 
         context.fillStyle = `rgba(${red}, ${green}, ${blue}, ${alpha})`;
@@ -239,7 +252,7 @@ export default function ConstellationGrid({
       resizeObserver.disconnect();
       window.removeEventListener("pointermove", handlePointerMove);
     };
-  }, [tone]);
+  }, [tone, visibility]);
 
   return (
     <div

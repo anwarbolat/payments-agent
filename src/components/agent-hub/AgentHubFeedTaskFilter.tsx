@@ -15,6 +15,7 @@ type AgentHubFeedTaskFilterProps = {
   /** Ids currently shown in For you — think of these like layers toggled on in Figma */
   selectedIds: ReadonlySet<string>;
   onToggle: (id: string) => void;
+  filterMenuAriaLabel?: string;
 };
 
 /**
@@ -36,6 +37,7 @@ export function AgentHubFeedTaskFilter({
   options,
   selectedIds,
   onToggle,
+  filterMenuAriaLabel = "Areas to show in For you",
 }: AgentHubFeedTaskFilterProps) {
   const headingId = useId();
   const [isOpen, setIsOpen] = useState(false);
@@ -64,7 +66,7 @@ export function AgentHubFeedTaskFilter({
             ? `Filter areas, ${selectedCount} of ${options.length} shown`
             : "Filter areas"
         }
-        containerAriaLabel="Areas to show in For you"
+        containerAriaLabel={filterMenuAriaLabel}
         p={0}
         borderRadius="borderRadius200"
         renderOpenComponent={({

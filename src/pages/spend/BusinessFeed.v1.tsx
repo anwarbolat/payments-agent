@@ -389,6 +389,7 @@ export default function BusinessFeedV1() {
           <AgentHubFeedForYouSkeleton
             actionsMenuPlacement="footer"
             hideEyebrowPills
+            includeSetupGuidePod={false}
           />
         ),
       };

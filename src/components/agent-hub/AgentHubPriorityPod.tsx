@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import {
   ActionPopover,
   ActionPopoverItem,
@@ -57,6 +57,8 @@ type AgentHubPriorityPodProps = {
   onUnsnooze?: () => void;
   /** PROTOTYPE: resumes the grouped workflow in Copilot */
   onContinue?: (prompt: string) => void;
+  /** Optional chart or summary block between intro copy and the checklist */
+  visual?: ReactNode;
 };
 
 /** Carbon types ActionPopoverItem children as `string`. Tabler icons match the
@@ -94,6 +96,7 @@ export function AgentHubPriorityPod({
   onSnooze,
   onUnsnooze,
   onContinue,
+  visual,
 }: AgentHubPriorityPodProps) {
   const titleId = useId();
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
@@ -140,6 +143,7 @@ export function AgentHubPriorityPod({
   const menuInFooter = showActionsMenu && actionsMenuPlacement === "footer" && showWorkflowDetails;
   const menuInCorner = showActionsMenu && !menuInFooter;
   const eyebrowPillLabel = pod.showEyebrow ? pod.eyebrow : undefined;
+  const titleStatusPill = pod.titleStatusPill?.trim();
   const completedCount = pod.steps.filter((step) => step.completed).length;
   const totalCount = pod.steps.length;
   const percentComplete = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
@@ -263,6 +267,18 @@ export function AgentHubPriorityPod({
           >
             {pod.title}
           </Typography>
+          {titleStatusPill ? (
+            <span className="agent-hub-priority-pod__title-status-wrap">
+              <Pill
+                data-role="business-feed-copilot-agent-status"
+                pillRole="status"
+                size="S"
+                colorVariant="neutral"
+              >
+                {titleStatusPill}
+              </Pill>
+            </span>
+          ) : null}
         </div>
         {showWorkflowDetails ? (
           <>
@@ -300,6 +316,7 @@ export function AgentHubPriorityPod({
                 ))}
               </ul>
             ) : null}
+            {visual ? <div className="agent-hub-priority-pod__visual">{visual}</div> : null}
           </>
         ) : null}
       </div>

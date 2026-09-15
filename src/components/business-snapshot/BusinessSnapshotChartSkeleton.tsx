@@ -2,7 +2,7 @@ import Preview from "carbon-react/lib/components/preview";
 
 type BusinessSnapshotChartSkeletonProps = {
   chartName: string;
-  variant: "forecast" | "money-in" | "money-out";
+  variant: "forecast" | "money-in" | "money-out" | "cash-in-out";
 };
 
 export default function BusinessSnapshotChartSkeleton({

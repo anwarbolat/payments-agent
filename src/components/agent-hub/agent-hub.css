@@ -1588,6 +1588,13 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
   min-width: 0;
 }
 
+.agent-hub-priority-pod__title-row:has(.agent-hub-priority-pod__title-status-wrap)
+  .agent-hub-priority-pod__title {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+}
+
 .ask-sage--feed-v3 h3.agent-hub-priority-pod__title[data-component="typography"] {
   margin: 0;
 }

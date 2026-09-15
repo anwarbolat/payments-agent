@@ -309,6 +309,13 @@ const HOME_GROUPS_V2: GlobalNavigationGroup[] = [
         end: true,
       },
       {
+        id: "business-feed-full",
+        label: "Business feed",
+        path: "/feed",
+        icon: IconClipboardList,
+        end: true,
+      },
+      {
         id: "activity",
         label: "Activity",
         path: "/activity",

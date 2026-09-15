@@ -5,6 +5,7 @@ import {
   PRODUCT_SHELL_NAV_GROUPS,
   PRODUCT_SHELL_SETTINGS_GROUPS,
 } from "../data/productShellNav";
+import { BUSINESS_FEED_FULL_PAGE } from "../data/businessFeedFullPageData";
 import { getGlobalNavigationItems } from "../data/globalNavigation";
 
 /** App name shown in the browser tab after the page title. */
@@ -25,10 +26,21 @@ const PLAYGROUND_TITLES: Record<string, string> = {
   "/example-page-5": "Example page 5",
 };
 
+type PageTitleOptions = {
+  /** UIFork v2 uses Overview; v1 uses Feed. */
+  businessFeedLabel?: string;
+};
+
 /** Resolve a short page title from the current route (matches on-page headings where possible). */
-export function getPageTitle(pathname: string): string {
+export function getPageTitle(pathname: string, options: PageTitleOptions = {}): string {
+  const businessFeedLabel = options.businessFeedLabel ?? PRODUCT_SHELL_BUSINESS_FEED.label;
+
   if (pathname === "/" || pathname === "" || pathname === "/business-feed") {
-    return PRODUCT_SHELL_BUSINESS_FEED.label;
+    return businessFeedLabel;
+  }
+
+  if (pathname === "/feed") {
+    return BUSINESS_FEED_FULL_PAGE.title;
   }
 
   if (pathname === "/home") {
@@ -40,7 +52,7 @@ export function getPageTitle(pathname: string): string {
   }
 
   if (pathname.endsWith("/ask-sage")) {
-    return PRODUCT_SHELL_BUSINESS_FEED.label;
+    return businessFeedLabel;
   }
 
   if (pathname === "/bank-accounts") {
@@ -106,7 +118,7 @@ export function getPageTitle(pathname: string): string {
 }
 
 /** Format a browser tab title: "Bills · Sage AI SMB Platform". */
-export function formatDocumentTitle(pathname: string): string {
-  const pageTitle = getPageTitle(pathname);
+export function formatDocumentTitle(pathname: string, options: PageTitleOptions = {}): string {
+  const pageTitle = getPageTitle(pathname, options);
   return `${pageTitle} · ${APP_DOCUMENT_TITLE}`;
 }

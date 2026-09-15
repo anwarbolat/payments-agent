@@ -7,6 +7,7 @@ import BusinessSnapshotCustomizeDialog from "./BusinessSnapshotCustomizeDialog";
 import {
   BUSINESS_SNAPSHOT_ACCOUNTS_WATCHLIST,
   BUSINESS_SNAPSHOT_CASH_FORECAST,
+  BUSINESS_SNAPSHOT_CASH_IN_OUT,
   BUSINESS_SNAPSHOT_MONEY_IN,
   BUSINESS_SNAPSHOT_MONEY_OUT,
   BUSINESS_SNAPSHOT_RECENT_PAYMENTS,
@@ -17,6 +18,10 @@ import {
   BUSINESS_SNAPSHOT_SECTIONS,
   type BusinessSnapshotSectionId,
 } from "../../data/businessSnapshotSections";
+import {
+  BUSINESS_FEED_V2_SNAPSHOT_SECTION_LEAD,
+  BUSINESS_FEED_V2_SNAPSHOT_SECTION_TITLE,
+} from "../../data/businessFeedV2Layout";
 import BusinessSnapshotChartSkeleton from "./BusinessSnapshotChartSkeleton";
 import BusinessSnapshotDashboardWidget, {
   type BusinessSnapshotWidgetColumn,
@@ -32,6 +37,7 @@ import "./business-snapshot.css";
 const CashForecastChart = lazy(() => import("./CashForecastChart"));
 const MoneyInChart = lazy(() => import("./MoneyInChart"));
 const MoneyOutChart = lazy(() => import("./MoneyOutChart"));
+const CashInOutChart = lazy(() => import("./CashInOutChart"));
 
 const SNAPSHOT_DRAG_GROUP = "business-snapshot-tile";
 
@@ -251,6 +257,53 @@ export default function BusinessSnapshotPanel({
     </section>
   );
 
+  const renderCashInOut = () => (
+    <section
+      className="business-snapshot-panel__section"
+      aria-labelledby="business-snapshot-cash-in-out-title"
+    >
+      <BusinessSnapshotSectionHeader
+        id="business-snapshot-cash-in-out-title"
+        title={BUSINESS_SNAPSHOT_CASH_IN_OUT.title}
+        menuActionLabel="Go to Bank Summary report"
+        menuActionHref={BUSINESS_SNAPSHOT_CASH_IN_OUT.reportHref}
+      />
+      <dl className="business-snapshot-panel__cash-summary">
+        <div className="business-snapshot-panel__cash-summary-metric">
+          <dt>Cash in</dt>
+          <dd>{displayCurrency(BUSINESS_SNAPSHOT_CASH_IN_OUT.cashInTotal)}</dd>
+        </div>
+        <div className="business-snapshot-panel__cash-summary-metric">
+          <dt>Cash out</dt>
+          <dd>{displayCurrency(-BUSINESS_SNAPSHOT_CASH_IN_OUT.cashOutTotal)}</dd>
+        </div>
+        <div className="business-snapshot-panel__cash-summary-metric">
+          <dt>Difference</dt>
+          <dd>{displayCurrency(BUSINESS_SNAPSHOT_CASH_IN_OUT.difference)}</dd>
+        </div>
+      </dl>
+      <div
+        className={`business-snapshot-panel__chart-wrap business-snapshot-panel__chart-wrap--cash-in-out${chartPrivacyClass}`}
+      >
+        <Suspense
+          fallback={
+            <BusinessSnapshotChartSkeleton chartName="cash in and out chart" variant="cash-in-out" />
+          }
+        >
+          <CashInOutChart months={BUSINESS_SNAPSHOT_CASH_IN_OUT.months} />
+        </Suspense>
+      </div>
+      <div className="business-snapshot-panel__footer">
+        <Link
+          to={BUSINESS_SNAPSHOT_CASH_IN_OUT.reportHref}
+          className="business-snapshot-panel__report-link"
+        >
+          Go to Bank Summary report
+        </Link>
+      </div>
+    </section>
+  );
+
   const renderMoneyIn = () => (
     <section
       className="business-snapshot-panel__section"
@@ -345,6 +398,7 @@ export default function BusinessSnapshotPanel({
 
   const sectionContent: Record<BusinessSnapshotSectionId, ReactNode> = {
     "cash-forecast": renderCashForecast(),
+    "cash-in-out": renderCashInOut(),
     "money-in": renderMoneyIn(),
     "money-out": renderMoneyOut(),
     "recent-payments": (
@@ -384,7 +438,9 @@ export default function BusinessSnapshotPanel({
 
       const tileClass = [
         "business-snapshot-panel__customize-tile",
-        sectionId === "cash-forecast" || isWidgetSection(sectionId)
+        sectionId === "cash-forecast" ||
+          sectionId === "cash-in-out" ||
+          isWidgetSection(sectionId)
           ? "business-snapshot-panel__customize-tile--span-2"
           : "",
       ]
@@ -429,16 +485,35 @@ export default function BusinessSnapshotPanel({
         .filter(Boolean)
         .join(" ")}
       aria-labelledby="business-snapshot-title"
+      aria-describedby={
+        layoutVariant === "feed-v2" ? "business-snapshot-lead" : undefined
+      }
     >
-      <Typography
-        id="business-snapshot-title"
-        className="agent-hub-activity-panel__heading business-snapshot-panel__title"
-        variant="strong"
-        as="h2"
-        mb={0}
-      >
-        Business snapshot
-      </Typography>
+      <header className="business-snapshot-panel__page-header">
+        <Typography
+          id="business-snapshot-title"
+          className="agent-hub-activity-panel__heading business-snapshot-panel__title"
+          variant={layoutVariant === "feed-v2" ? "h2" : "strong"}
+          as="h2"
+          mb={0}
+        >
+          {layoutVariant === "feed-v2"
+            ? BUSINESS_FEED_V2_SNAPSHOT_SECTION_TITLE
+            : "Business snapshot"}
+        </Typography>
+        {layoutVariant === "feed-v2" ? (
+          <Typography
+            id="business-snapshot-lead"
+            className="business-feed-v2-layout__section-lead business-snapshot-panel__lead"
+            variant="small"
+            as="p"
+            mb={0}
+            color="blackOpacity65"
+          >
+            {BUSINESS_FEED_V2_SNAPSHOT_SECTION_LEAD}
+          </Typography>
+        ) : null}
+      </header>
 
       <div className="business-snapshot-panel__content">
         {layoutVariant === "feed-v2" ? (
@@ -467,6 +542,7 @@ export default function BusinessSnapshotPanel({
                 {visibility["accounts-watchlist"] ? sectionContent["accounts-watchlist"] : null}
               </div>
             ) : null}
+            {visibility["cash-in-out"] ? renderCashInOut() : null}
           </>
         )}
       </div>

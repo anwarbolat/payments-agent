@@ -77,11 +77,19 @@ function CapabilityIcon({ icon }: { icon: AgentHubCapabilityIcon }) {
 
 function CapabilityRow({
   capability,
+  capabilitySettings,
   onOpen,
+  showStatus = false,
 }: {
   capability: AgentHubCapability;
+  capabilitySettings: CapabilitySettings;
   onOpen: (capability: AgentHubCapability) => void;
+  showStatus?: boolean;
 }) {
+  const enabled = capabilitySettings.enabled;
+  const statusLabel = enabled ? capability.statusLabel : "Off";
+  const statusTone = enabled ? capability.status : "paused";
+
   return (
     <li className="agent-settings-panel__capability">
       <button
@@ -104,6 +112,13 @@ function CapabilityRow({
             {capability.badge === "beta" ? (
               <span className="agent-settings-panel__capability-badge">BETA</span>
             ) : null}
+            {showStatus ? (
+              <span
+                className={`agent-settings-panel__status-pill agent-settings-panel__status-pill--${statusTone}`}
+              >
+                {statusLabel}
+              </span>
+            ) : null}
           </div>
           <Typography
             variant="small"
@@ -124,12 +139,17 @@ function CapabilityRow({
 
 export function AgentHubSettingsPanel({
   variant = "panel",
+  showCapabilityStatus = false,
+  defaultExpanded = true,
 }: {
   /** `drawer` strips the card chrome and always shows capabilities (collapse is handled by the Sidebar). */
   variant?: "panel" | "drawer";
+  /** When true, each capability row shows Running / Needs review / Off pills (Business feed). */
+  showCapabilityStatus?: boolean;
+  defaultExpanded?: boolean;
 }) {
   const isDrawer = variant === "drawer";
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const [selectedCapability, setSelectedCapability] = useState<AgentHubCapability | null>(
     null,
   );
@@ -293,6 +313,8 @@ export function AgentHubSettingsPanel({
               <CapabilityRow
                 key={capability.id}
                 capability={capability}
+                capabilitySettings={settings[capability.id]}
+                showStatus={showCapabilityStatus}
                 onOpen={setSelectedCapability}
               />
             ))}

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { NavLink } from "react-router-dom";
 import { GLOBAL_NAVIGATION_GROUPS } from "../../data/globalNavigation";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { useBusinessFeedNavLabel } from "../../hooks/useBusinessFeedNavLabel";
 import GlobalAppSwitcher from "./GlobalAppSwitcher";
 import ShellIcon from "./ShellIcon";
 
@@ -16,6 +17,7 @@ export default function GlobalNavigationSidebar({
 }: GlobalNavigationSidebarProps) {
   const navRef = useRef<HTMLElement>(null);
   const { dismissChatIfOpen } = useAskSageCopilot();
+  const businessFeedLabel = useBusinessFeedNavLabel();
 
   useEffect(() => {
     const node = navRef.current;
@@ -58,13 +60,17 @@ export default function GlobalNavigationSidebar({
                   ? { "aria-labelledby": headingId }
                   : { "aria-label": "Overview" })}
               >
-                {group.items.map((item) => (
+                {group.items.map((item) => {
+                  const itemLabel =
+                    item.id === "business-feed" ? businessFeedLabel : item.label;
+
+                  return (
                   <li key={item.id}>
                     <NavLink
                       to={item.path}
                       end={item.end}
-                      aria-label={item.label}
-                      data-compact-label={item.label}
+                      aria-label={itemLabel}
+                      data-compact-label={itemLabel}
                       className={({ isActive }) =>
                         `product-shell-sidebar__item global-navigation-sidebar__item${
                           isActive ? " product-shell-sidebar__item--active" : ""
@@ -75,10 +81,11 @@ export default function GlobalNavigationSidebar({
                       <span className="product-shell-sidebar__item-icon" aria-hidden>
                         <ShellIcon icon={item.icon} size={17} />
                       </span>
-                      <span className="product-shell-sidebar__item-label">{item.label}</span>
+                      <span className="product-shell-sidebar__item-label">{itemLabel}</span>
                     </NavLink>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </div>
           );

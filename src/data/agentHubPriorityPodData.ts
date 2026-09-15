@@ -40,6 +40,8 @@ export type AgentHubPriorityPod = {
   eyebrow?: string;
   /** When true, shows the eyebrow as a status pill (opt-in per pod) */
   showEyebrow?: boolean;
+  /** Subtle pill inline before the title (e.g. Priority on full-feed workflow cards) */
+  titleStatusPill?: string;
   title: string;
   subtitle: string;
   /** When set, renders icon rows. Shown after the subtitle when both exist. */
@@ -231,6 +233,23 @@ export const AGENT_HUB_PRIORITY_POD_V2_BANKING: AgentHubPriorityPod = {
   // PROTOTYPE: checklist and progress hidden for now — subtitle carries the count
   showSteps: false,
   showProgress: false,
+};
+
+/**
+ * v2 For you — cross-link to the Setup guide personalised plan.
+ * The CTA navigates to `/setup-guide` rather than opening a Copilot thread.
+ */
+export const AGENT_HUB_PRIORITY_POD_V2_SETUP_GUIDE: AgentHubPriorityPod = {
+  id: "v2-setup-guide",
+  title: "Finish setting up your business",
+  subtitle: "Banking, invoicing, tax, and the essentials, in your order.",
+  steps: [],
+  estimatedTimeLabel: "8 minutes",
+  ctaLabel: "Open setup guide",
+  ctaPrompt: "Open my setup guide",
+  showProgress: false,
+  showTimeEstimate: false,
+  showSteps: false,
 };
 
 /** Chat-only label; the For you pod keeps its shorter title. */

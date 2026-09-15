@@ -40,6 +40,7 @@ const VatPage = lazy(() => import("./pages/spend/VatPage"));
 const SetupGuidePage = lazy(() => import("./pages/spend/SetupGuidePage"));
 const InsightsPage = lazy(() => import("./pages/spend/InsightsPage"));
 const ActivityPage = lazy(() => import("./pages/spend/ActivityPage"));
+const BusinessFeedFullPage = lazy(() => import("./pages/spend/BusinessFeedFullPage"));
 const AgentsPage = lazy(() => import("./pages/agents/AgentsPage"));
 const PulsePage = lazy(() => import("./pages/spend/PulsePage"));
 const HomePage = lazy(() => import("./pages/spend/home/HomePage"));
@@ -275,6 +276,16 @@ export default function App() {
               }
             />
             <Route path="business-feed" element={<Navigate to="/" replace />} />
+            <Route
+              path="feed"
+              element={
+                <LazyPage>
+                  <RouteErrorBoundary>
+                    <BusinessFeedFullPage />
+                  </RouteErrorBoundary>
+                </LazyPage>
+              }
+            />
             <Route
               path="activity"
               element={
