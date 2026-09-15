@@ -58,9 +58,11 @@ export default function CashInOutChart({ months }: CashInOutChartProps) {
             ? "var(--colorsActionMajor500)"
             : "var(--colorsUtilityMajor100)"
         }
-        borderWidth={({ id }) => (id === "cashOut" ? 1 : 0)}
-        borderColor={({ id }) =>
-          id === "cashOut" ? "var(--colorsUtilityMajor300)" : "transparent"
+        borderWidth={1}
+        borderColor={(bar) =>
+          bar.data.id === "cashOut"
+            ? "var(--colorsUtilityMajor300)"
+            : "transparent"
         }
         axisTop={null}
         axisRight={null}
