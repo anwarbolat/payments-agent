@@ -12,6 +12,9 @@
   width: 100%;
   box-sizing: border-box;
   overflow-x: auto;
+}
+
+.vat-payments-table:not(.list-page-table) {
   border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
   border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
   border-radius: var(--borderRadius100);
@@ -30,18 +33,18 @@
   table-layout: fixed;
 }
 
-.vat-overview-v3 .vat-payments-table thead th {
+.vat-overview-v3 .vat-payments-table:not(.list-page-table) thead th {
   border-top: 0;
   border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
   background: var(--colorsUtilityMajor010);
 }
 
-.vat-overview-v3 .vat-payments-table thead th:first-child {
+.vat-overview-v3 .vat-payments-table:not(.list-page-table) thead th:first-child {
   border-top-left-radius: var(--borderRadius100);
   box-shadow: inset var(--borderWidth100) 0 0 var(--colorsUtilityMajor100);
 }
 
-.vat-overview-v3 .vat-payments-table thead th:last-child {
+.vat-overview-v3 .vat-payments-table:not(.list-page-table) thead th:last-child {
   border-right: var(--borderWidth100) solid var(--colorsUtilityMajor100);
   border-top-right-radius: var(--borderRadius100);
 }
@@ -84,7 +87,6 @@
   position: sticky;
   right: 0;
   z-index: 4;
-  box-shadow: inset var(--borderWidth100) 0 0 var(--colorsUtilityMajor025);
 }
 
 .vat-payments-table--workflow [data-role="vat-payment-action-column"] {
@@ -93,6 +95,10 @@
 
 .vat-payments-table--workflow [data-role="vat-payment-action-column-header"] {
   z-index: 5;
+  background-color: var(
+    --product-shell-page-canvas,
+    var(--colorsUtilityMajor010)
+  ) !important;
 }
 
 .vat-payments-table__sort-header {

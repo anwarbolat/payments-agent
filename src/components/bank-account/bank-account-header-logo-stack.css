@@ -1,0 +1,41 @@
+/* Overlapping bank marks — shared by Banking header and sole-trader Transactions. */
+
+.bank-account-header-logo-stack,
+.bank-accounts-page__header-logo-stack {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.bank-account-header-logo + .bank-account-header-logo,
+.bank-accounts-page__header-logo + .bank-accounts-page__header-logo {
+  margin-left: calc(var(--spacing075) * -1);
+}
+
+.bank-account-header-logo,
+.bank-accounts-page__header-logo {
+  display: inline-flex;
+  flex: 0 0 var(--spacing400);
+  width: var(--spacing400);
+  height: var(--spacing400);
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadiusCircle);
+  background: var(--colorsUtilityYang100);
+  color: var(--colorsUtilityYin055);
+  box-sizing: border-box;
+}
+
+.bank-account-header-logo--alert {
+  border-color: var(--colorsSemanticNegative500);
+}
+
+.bank-account-header-logo img,
+.bank-accounts-page__header-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

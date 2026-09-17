@@ -5,6 +5,7 @@ import { isAccountantClientListView } from "../../data/accountantPracticeClients
 import { getClientsPageConfig } from "../../data/clientsPageData";
 import type { EntityListRow } from "../../data/entityListPagesData";
 import { getAccountantClientLandingPath } from "../../data/accountantClientToolsData";
+import { getAppIdForPath } from "../../data/globalNavigation";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 
@@ -16,7 +17,7 @@ export default function ClientsPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { dismissChatIfOpen } = useAskSageCopilot();
-  const { setSelectedAppId, setSelectedClientId } = useNavigationPreferences();
+  const { audience, setSelectedAppId, setSelectedClientId } = useNavigationPreferences();
   const viewParam = searchParams.get("view");
   const folderId = searchParams.get("folder") ?? undefined;
   const view = isAccountantClientListView(viewParam) ? viewParam : undefined;
@@ -25,10 +26,13 @@ export default function ClientsPage() {
   const openClient = (row: EntityListRow) => {
     if (!row.clickable) return;
     dismissChatIfOpen();
-    setSelectedAppId("client-management");
+    const landingPath = getAccountantClientLandingPath(row.id);
     setSelectedClientId(row.id);
-    navigate(getAccountantClientLandingPath(row.id));
+    setSelectedAppId(getAppIdForPath(landingPath, audience) ?? "home");
+    navigate(landingPath);
   };
 
-  return <EntityListPage config={config} onRowClick={openClient} />;
+  return (
+    <EntityListPage config={config} onRowClick={openClient} />
+  );
 }

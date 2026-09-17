@@ -2,8 +2,7 @@ import { useState } from "react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { Checkbox } from "carbon-react/lib/components/checkbox";
 import Typography from "carbon-react/lib/components/typography";
-import { IconArrowLeft, IconArrowRight, IconCheck, IconSend } from "@tabler/icons-react";
-import { Link } from "react-router-dom";
+import { IconArrowRight, IconCheck, IconSend } from "@tabler/icons-react";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import SegmentedPageTabList from "../../components/product-tabs/SegmentedPageTabList";
 import VatAttentionCard from "./VatAttentionCard";
@@ -273,11 +272,6 @@ export default function TaxDetailPage({ config }: TaxDetailPageProps) {
   return (
     <div className="vat-overview-v3 tax-detail-page">
       <div className="vat-overview-v3__wrapper">
-        <Link to="/tax" className="vat-overview-v3__back-link">
-          <ShellIcon icon={IconArrowLeft} size={13} />
-          Back to Taxes
-        </Link>
-
         <header className="vat-overview-v3__header">
           <div className="vat-overview-v3__heading">
             <h1 className="vat-overview-v3__title">{config.title}</h1>

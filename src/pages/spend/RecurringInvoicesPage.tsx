@@ -16,6 +16,7 @@ import {
 } from "../../data/recurringInvoicesPageData";
 import { formatInvoiceGbp } from "../../data/invoicesPageData";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
+import { APP_SHELL_FLAT_TABLE_PROPS } from "../../components/list-page/appShellFlatTableProps";
 import "../../components/list-page/list-page.css";
 import "./invoices.css";
 
@@ -37,7 +38,7 @@ export default function RecurringInvoicesPage() {
       </header>
 
       <div className="list-page-table">
-        <FlatTable caption="Recurring invoices" colorTheme="transparent-base" size="medium">
+        <FlatTable caption="Recurring invoices" {...APP_SHELL_FLAT_TABLE_PROPS}>
           <FlatTableHead>
             <FlatTableRow>
               <FlatTableHeader>Customer</FlatTableHeader>

@@ -5,14 +5,14 @@ export const BUSINESS_FEED_NAV_LABEL_V1 = "Feed";
 export const BUSINESS_FEED_NAV_LABEL_V2 = "Overview";
 
 export function getBusinessFeedNavLabelForVersion(version: string | null | undefined): string {
-  return version === "v2" ? BUSINESS_FEED_NAV_LABEL_V2 : BUSINESS_FEED_NAV_LABEL_V1;
+  return version === "v1" ? BUSINESS_FEED_NAV_LABEL_V1 : BUSINESS_FEED_NAV_LABEL_V2;
 }
 
 export function readStoredBusinessFeedUiforkVersion(): string {
-  if (typeof window === "undefined") return "v1";
+  if (typeof window === "undefined") return "v2";
 
   const raw = window.localStorage.getItem(BUSINESS_FEED_UIFORK_STORAGE_KEY);
-  if (!raw) return "v1";
+  if (!raw) return "v2";
 
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -23,7 +23,7 @@ export function readStoredBusinessFeedUiforkVersion(): string {
 }
 
 export function getBusinessFeedNavLabel(): string {
-  return getBusinessFeedNavLabelForVersion(readStoredBusinessFeedUiforkVersion());
+  return BUSINESS_FEED_NAV_LABEL_V2;
 }
 
 export function resolveBusinessFeedNavItemLabel(itemId: string, defaultLabel: string): string {

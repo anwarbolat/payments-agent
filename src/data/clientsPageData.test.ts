@@ -88,6 +88,26 @@ describe("clients page data", () => {
     });
   });
 
+  it("shows client type as Sole Trader or Accounting for practice clients", () => {
+    const config = getClientsPageConfig();
+    expect(config.columns.find((column) => column.id === "clientType")?.label).toBe("Client type");
+    expect(config.rows.find((row) => row.id === "northbridge-design")?.cells.clientType).toBe(
+      "Sole Trader",
+    );
+    expect(config.rows.find((row) => row.id === "rose-rye-bakery")?.cells.clientType).toBe(
+      "Accounting",
+    );
+    expect(config.rows.find((row) => row.id === "brightwave-digital")?.cells.clientType).toBe(
+      "Sole Trader",
+    );
+    expect(config.rows.find((row) => row.id === "oakwell-advisory-ltd")?.cells.clientType).toBe(
+      "Accounting",
+    );
+    expect(config.rows.find((row) => row.id === "quay-street-studios-ltd")?.cells.clientType).toBe(
+      "Sole Trader",
+    );
+  });
+
   it("uses Clients panel folders in the Folder column", () => {
     const config = getClientsPageConfig();
     expect(config.rows.find((row) => row.id === "rose-rye-bakery")?.cells.folder).toBe("VAT Clients");

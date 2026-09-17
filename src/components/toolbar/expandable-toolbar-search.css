@@ -1,5 +1,14 @@
 /* Shared expandable search — bank transactions, invoices, and other list toolbars */
 
+.list-page__tabs-bar,
+.list-page-toolbar,
+.bank-transactions-toolbar,
+.agents-page__header-actions,
+.banking-rules-settings__filters,
+.accountant-step-toolbar__filters {
+  overflow: visible;
+}
+
 .expandable-toolbar-search {
   --expandable-toolbar-search-width: 14rem;
   position: relative;
@@ -29,7 +38,8 @@
   transform: translateX(0);
 }
 
-.expandable-toolbar-search__field [data-component="search"] {
+.expandable-toolbar-search__field [data-component="search"],
+.expandable-toolbar-search__field .search {
   width: 100%;
   min-width: 0;
 }
@@ -42,7 +52,9 @@
   border-left-color: var(--colorsUtilityMajor100);
 }
 
-.expandable-toolbar-search__field .search-button [data-component="icon"] {
+/* Hide Carbon’s default glyph once the Tabler icon slot is mounted */
+.expandable-toolbar-search--has-custom-icon .search-button [data-component="icon"],
+.expandable-toolbar-search--has-custom-icon .search-button > span[type="search"] {
   display: none;
 }
 
@@ -52,6 +64,10 @@
   justify-content: center;
   line-height: 0;
   color: var(--colorsUtilityYin090);
+}
+
+.expandable-toolbar-search__button-icon svg {
+  display: block;
 }
 
 .expandable-toolbar-search:not(.expandable-toolbar-search--open) .search-button,
@@ -67,8 +83,12 @@
   background: transparent;
 }
 
-.expandable-toolbar-search:not(.expandable-toolbar-search--open) input {
+.expandable-toolbar-search:not(.expandable-toolbar-search--open) [data-role="input-text-container"] {
   pointer-events: none;
+}
+
+.expandable-toolbar-search:not(.expandable-toolbar-search--open) .search-button {
+  pointer-events: auto;
 }
 
 .expandable-toolbar-search--open .search-button:hover,

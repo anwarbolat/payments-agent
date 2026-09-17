@@ -35,7 +35,6 @@ describe("global navigation vision data", () => {
       "HR",
       "AutoEntry",
       "GoProposal",
-      "Carbon Accounting",
       "Futrli",
     ]);
   });
@@ -83,9 +82,19 @@ describe("global navigation vision data", () => {
       "Agents",
       "Connectors",
     ]);
-    expect(GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE.accountant.accounting).toBe(
-      GLOBAL_NAVIGATION_V2_PANELS.accounting,
-    );
+    expect(
+      GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE.accountant.accounting?.flatMap((group) =>
+        group.items.map((item) => item.label),
+      ),
+    ).toEqual([
+      "Transactions",
+      "Sales",
+      "Purchases",
+      "Contacts",
+      "Items",
+      "Reports",
+      "Taxes",
+    ]);
   });
 
   it("gives Global Navigation V2 a Home-led rail and grouped area panels", () => {
@@ -97,16 +106,30 @@ describe("global navigation vision data", () => {
     ]);
     expect(GLOBAL_NAVIGATION_V2_PANELS.home[0]?.items.map((item) => item.label)).toEqual([
       "Setup guide",
-      "Feed",
+      "Overview",
       "Business feed",
       "Activity",
       "Agents",
       "Connectors",
     ]);
-    expect(GLOBAL_NAVIGATION_V2_PANELS.payroll.map((group) => group.label)).toEqual([
-      "Pay",
+    expect(GLOBAL_NAVIGATION_V2_PANELS.payroll).toHaveLength(1);
+    expect(GLOBAL_NAVIGATION_V2_PANELS.payroll[0]?.label).toBeUndefined();
+    expect(GLOBAL_NAVIGATION_V2_PANELS.payroll[0]?.items.map((item) => item.label)).toEqual([
+      "Pay runs",
+      "Payslips",
       "Pensions",
-      "Compliance",
+      "PAYE",
+      "Payroll reports",
+    ]);
+    expect(GLOBAL_NAVIGATION_V2_PANELS.hr).toHaveLength(1);
+    expect(GLOBAL_NAVIGATION_V2_PANELS.hr[0]?.label).toBeUndefined();
+    expect(GLOBAL_NAVIGATION_V2_PANELS.hr[0]?.items.map((item) => item.label)).toEqual([
+      "Employees",
+      "Time off",
+      "Timesheets",
+      "Recruitment",
+      "Performance",
+      "Documents",
     ]);
   });
 
@@ -116,7 +139,7 @@ describe("global navigation vision data", () => {
     expect(getAppLandingPath("client-management", "accountant")).toBe("/clients");
     expect(getAppIdForPath("/clients", "accountant")).toBe("client-management");
     expect(getAppIdForPath("/clients", "business-owner")).toBeUndefined();
-    expect(getAppLandingPath("accounting", "business-owner")).toBe("/invoices");
+    expect(getAppLandingPath("accounting", "business-owner")).toBe("/bank/transactions");
     expect(getAppLandingPath("payroll", "business-owner")).toBe("/pay-runs");
     expect(getAppLandingPath("hr", "business-owner")).toBe("/employees");
     expect(getAppLandingPath("unknown", "business-owner")).toBeUndefined();

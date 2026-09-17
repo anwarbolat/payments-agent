@@ -30,7 +30,7 @@ describe("prototype persona toggle", () => {
       expect(option.mode).toBe("global-v2");
     }
     expect(PROTOTYPE_PERSONA_PRESETS["sage-for-accountants"].landingPath).toBe("/clients");
-    expect(PROTOTYPE_PERSONA_PRESETS["sole-trader"].landingPath).toBe("/bank/transactions");
+    expect(PROTOTYPE_PERSONA_PRESETS["sole-trader"].landingPath).toBe("/feed");
     expect(PROTOTYPE_PERSONA_PRESETS["new-product"].landingPath).toBe("/bank/transactions");
   });
 
@@ -50,52 +50,47 @@ describe("prototype persona toggle", () => {
     }
   });
 
-  it("leaves the standard accounting IA in place for Sage for Accountants", () => {
+  it("uses the same Accounts IA for the accountant Accounting rail", () => {
     expect(DEFAULT_PROTOTYPE_PERSONA).toBe("sage-for-accountants");
-    expect(panelLabels("sage-for-accountants")).toEqual([
-      "Invoices",
-      "Customers",
-      "Expenses",
-      "Bills",
-      "Suppliers",
-      "Transactions",
-      "Reporting",
-      "VAT",
-      "Income tax",
-      "CIS",
-    ]);
+    const groups =
+      getGlobalNavigationV2Panels("accountant", "accounting", "sage-for-accountants") ?? [];
+    const labels = groups.flatMap((group) => group.items.map((item) => item.label));
+    expect(labels).toEqual(panelLabels("sage-for-accountants"));
   });
 
-  it("uses the sole-trader-updates navigation for the Sole Trader persona", () => {
-    expect(panelLabels("sole-trader")).toEqual([
+  it("uses the standard business owner Accounts navigation for most personas", () => {
+    const expected = [
       "Transactions",
-      "Payment links",
-      "Invoices",
-      "Customers",
-      "Reports",
-      "Income tax",
-      "Settings",
-    ]);
-  });
-
-  it("uses the requested top-level navigation for the New Product persona", () => {
-    expect(panelLabels("new-product")).toEqual([
       "Sales",
       "Purchases",
       "Contacts",
-      "Products & services",
-      "Banking",
-      "Reporting",
+      "Items",
+      "Reports",
       "Taxes",
+    ];
+    for (const persona of ["sage-for-accountants", "new-product"] as const) {
+      expect(panelLabels(persona)).toEqual(expected);
+    }
+  });
+
+  it("uses the sole trader Accounts navigation for the Sole Trader persona", () => {
+    expect(panelLabels("sole-trader")).toEqual([
+      "Business feed",
+      "Transactions",
+      "Sales",
+      "Customers",
+      "Reports",
+      "Income tax",
     ]);
   });
 
   it("keeps each persona landing page inside the expected rail app", () => {
     expect(getAppIdForPath("/clients", "accountant", "sage-for-accountants")).toBe("client-management");
-    for (const persona of ["sole-trader", "new-product"] as const) {
-      const option = PROTOTYPE_PERSONA_PRESETS[persona];
-      expect(getAppIdForPath(option.landingPath, option.audience, option.id)).toBe("accounting");
-    }
+    expect(getAppIdForPath(PROTOTYPE_PERSONA_PRESETS["new-product"].landingPath, "business-owner", "new-product")).toBe(
+      "accounting",
+    );
+    // Sole Trader opens the full feed at `/feed`, which is also linked from the Home rail.
+    expect(getAppIdForPath("/feed", "business-owner", "sole-trader")).toBe("home");
   });
 
   it("only swaps the Accounting panel, leaving other rail apps alone", () => {
@@ -104,8 +99,9 @@ describe("prototype persona toggle", () => {
   });
 
   it("names the pages that only exist in a persona navigation", () => {
-    expect(getPageTitle("/payment-links")).toBe("Payment links");
-    expect(getPageTitle("/products-and-services")).toBe("Products & services");
+    expect(getPageTitle("/client-feed")).toBe("Business feed");
+    expect(getPageTitle("/items/products")).toBe("Products");
+    expect(getPageTitle("/items/services")).toBe("Services");
   });
 
   it("keeps shared pages named after the standard IA, not a persona label", () => {

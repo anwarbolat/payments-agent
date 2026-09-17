@@ -9,10 +9,12 @@ import {
   resolveActiveGlobalAppId,
   type GlobalNavigationApp,
 } from "../../data/globalNavigation";
-import { PRODUCT_SHELL_SAGE_LOGO_SRC } from "../../data/productShellNav";
+import { findAccountantClient } from "../../data/accountantClientsData";
+import { PRODUCT_SHELL_ROUTES, PRODUCT_SHELL_SAGE_LOGO_SRC } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import GlobalNavigationV2ChatsSection from "./GlobalNavigationV2ChatsSection";
+import GlobalNavigationV2ClientActionsPanel from "./GlobalNavigationV2ClientActionsPanel";
 import GlobalNavigationV2ClientsPanel from "./GlobalNavigationV2ClientsPanel";
 import GlobalNavigationV2Identity from "./GlobalNavigationV2Identity";
 import GlobalNavigationV2PanelList from "./GlobalNavigationV2PanelList";
@@ -47,33 +49,36 @@ export default function GlobalNavigationV2Sidebar({
   } = useNavigationPreferences();
   const apps = getGlobalNavigationV2Apps(audience, persona);
   const previousPathnameRef = useRef(pathname);
-  const activeAppId =
-    selectedClientId && audience === "accountant"
-      ? "client-management"
-      : resolveActiveGlobalAppId({
-          pathname,
-          selectedAppId,
-          audience,
-          persona,
-        });
+  const activeAppId = resolveActiveGlobalAppId({
+    pathname,
+    selectedAppId,
+    audience,
+    persona,
+  });
   const activeApp = apps.find((app) => app.id === activeAppId) ?? apps[0];
   const homeApp = apps.find((app) => app.id === "home") ?? apps[0];
+  const clientInContext =
+    audience === "accountant" && selectedClientId
+      ? findAccountantClient(selectedClientId)
+      : undefined;
+  const showsClientBooksNav =
+    Boolean(clientInContext) &&
+    (activeApp?.id === "accounting" || activeApp?.id === "home");
   const panelGroups = activeApp
     ? getGlobalNavigationV2Panels(audience, activeApp.id, persona)
     : undefined;
-  const hasHomeSetup = activeApp?.id === "home" && (panelGroups?.length ?? 0) > 0;
+  const hasHomeSetup =
+    activeApp?.id === "home" && (panelGroups?.length ?? 0) > 0 && !showsClientBooksNav;
   const hasPanelItems = (panelGroups?.length ?? 0) > 0;
 
   useEffect(() => {
     if (previousPathnameRef.current === pathname) return;
     previousPathnameRef.current = pathname;
 
-    // Keep the Clients panel active while drilling into a selected client's account actions.
-    if (selectedClientId && selectedAppId === "client-management") return;
-
     const routeAppId = getAppIdForPath(pathname, audience, persona);
     if (!routeAppId || !apps.some((app) => app.id === routeAppId)) return;
     if (routeAppId === selectedAppId) return;
+    if (routeAppId === "client-management" && selectedClientId) return;
     setSelectedAppId(routeAppId);
   }, [apps, audience, persona, pathname, selectedAppId, selectedClientId, setSelectedAppId]);
 
@@ -90,9 +95,20 @@ export default function GlobalNavigationV2Sidebar({
     }
   }, [inert]);
 
-  const selectApp = (app: GlobalNavigationApp) => {
+  const handleBackFromClientBooks = () => {
     dismissChatIfOpen();
     clearSelectedClient();
+    setSelectedAppId("client-management");
+    navigate(PRODUCT_SHELL_ROUTES.clients);
+  };
+
+  const selectApp = (app: GlobalNavigationApp) => {
+    dismissChatIfOpen();
+    if (app.id === "client-management") {
+      clearSelectedClient();
+    } else if (app.id === "payroll" || app.id === "hr") {
+      clearSelectedClient();
+    }
     setSelectedAppId(app.id);
 
     const landingPath = app.landingPath ?? getAppLandingPath(app.id, audience, persona);
@@ -188,6 +204,12 @@ export default function GlobalNavigationV2Sidebar({
               {activeApp.placeholderMessage}
             </p>
           </div>
+        ) : showsClientBooksNav && clientInContext ? (
+          <GlobalNavigationV2ClientActionsPanel
+            client={clientInContext}
+            disabled={inert}
+            onBack={handleBackFromClientBooks}
+          />
         ) : activeApp?.id === "client-management" ? (
           <GlobalNavigationV2ClientsPanel disabled={inert} />
         ) : hasPanelItems && panelGroups ? (

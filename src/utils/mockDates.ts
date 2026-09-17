@@ -1,6 +1,6 @@
 // MOCK DATA — relative dates for prototype content (current month ±2)
 
-const MONTH_NAMES_SHORT = [
+export const MONTH_NAMES_SHORT = [
   "Jan",
   "Feb",
   "Mar",

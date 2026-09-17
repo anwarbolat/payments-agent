@@ -4,6 +4,7 @@ import {
   ACCOUNTANT_CLIENT_ADD_TO_FOLDER_LABEL,
   ACCOUNTANT_CLIENT_FOLDERS,
   findAccountantClientFolder,
+  getAccountantClientTypeLabel,
   isAccountantClientId,
   type AccountantClientFolder,
 } from "./accountantClientsData";
@@ -20,12 +21,15 @@ const EMPTY_VALUE = "—";
 
 type ClientListDetails = {
   reference: string;
-  portal: string;
   yearEnd: string;
   products: string;
   phone: string;
   email: string;
 };
+
+function clientTypeFor(client: AccountantPracticeClient): string {
+  return getAccountantClientTypeLabel(client.id);
+}
 
 /**
  * Table cells for the All clients list.
@@ -37,7 +41,6 @@ type ClientListDetails = {
 const CLIENT_LIST_DETAILS: Record<string, ClientListDetails> = {
   "rose-rye-bakery": {
     reference: "RR-1842-A",
-    portal: "Connected",
     yearEnd: "31 Mar",
     products: "Accounting, Payroll 50, Individual, GoProposal, Transaction review",
     phone: "020 7946 0182",
@@ -45,7 +48,6 @@ const CLIENT_LIST_DETAILS: Record<string, ClientListDetails> = {
   },
   "northbridge-design": {
     reference: "ND-2201-B",
-    portal: "Connected",
     yearEnd: "30 Apr",
     products: "Accounting, Payroll 50, Individual",
     phone: "0161 496 0281",
@@ -53,7 +55,6 @@ const CLIENT_LIST_DETAILS: Record<string, ClientListDetails> = {
   },
   "calder-shaw": {
     reference: "CS-3104-A",
-    portal: "Connected",
     yearEnd: "31 Dec",
     products: "Accounting, Individual, GoProposal",
     phone: "0113 496 0419",
@@ -61,7 +62,6 @@ const CLIENT_LIST_DETAILS: Record<string, ClientListDetails> = {
   },
   "greenleaf-landscapes": {
     reference: "GL-0912-C",
-    portal: "Connected",
     yearEnd: "09 Dec",
     products: "Accounting, Payroll 50, Individual",
     phone: "01273 496 0550",
@@ -69,7 +69,6 @@ const CLIENT_LIST_DETAILS: Record<string, ClientListDetails> = {
   },
   "meridian-property": {
     reference: "MP-4471-A",
-    portal: "Not connected",
     yearEnd: "30 Jun",
     products: "Accounting, GoProposal",
     phone: "0117 496 0673",
@@ -77,7 +76,6 @@ const CLIENT_LIST_DETAILS: Record<string, ClientListDetails> = {
   },
   "harbor-view": {
     reference: "HV-5580-B",
-    portal: "Connected",
     yearEnd: "31 Jan",
     products: "Accounting, Payroll 50, Transaction review",
     phone: "023 8212 0744",
@@ -85,7 +83,6 @@ const CLIENT_LIST_DETAILS: Record<string, ClientListDetails> = {
   },
   "finchley-motors": {
     reference: "FM-6618-A",
-    portal: "Connected",
     yearEnd: "31 Mar",
     products: "Accounting, Payroll, Individual",
     phone: "020 8346 0815",
@@ -93,7 +90,6 @@ const CLIENT_LIST_DETAILS: Record<string, ClientListDetails> = {
   },
   "brightwave-digital": {
     reference: "BD-7733-C",
-    portal: "Connected",
     yearEnd: "30 Sep",
     products: "Accounting, Individual, GoProposal, Transaction review",
     phone: "0114 496 0926",
@@ -101,7 +97,6 @@ const CLIENT_LIST_DETAILS: Record<string, ClientListDetails> = {
   },
   "oakwell-advisory-ltd": {
     reference: "OA-8010-A",
-    portal: "Invite sent",
     yearEnd: "31 Mar",
     products: EMPTY_VALUE,
     phone: "01865 496 1037",
@@ -109,7 +104,6 @@ const CLIENT_LIST_DETAILS: Record<string, ClientListDetails> = {
   },
   "harrow-lane-dental-practice": {
     reference: "HD-8122-B",
-    portal: "Not connected",
     yearEnd: "30 Apr",
     products: EMPTY_VALUE,
     phone: "020 8864 1148",
@@ -117,7 +111,6 @@ const CLIENT_LIST_DETAILS: Record<string, ClientListDetails> = {
   },
   "quay-street-studios-ltd": {
     reference: "QS-8234-A",
-    portal: "Invite sent",
     yearEnd: "31 Dec",
     products: EMPTY_VALUE,
     phone: "0151 496 1259",
@@ -125,7 +118,6 @@ const CLIENT_LIST_DETAILS: Record<string, ClientListDetails> = {
   },
   "pinnacle-roofing-co": {
     reference: "PR-8345-C",
-    portal: "Not connected",
     yearEnd: "30 Jun",
     products: EMPTY_VALUE,
     phone: "0191 496 1360",
@@ -140,7 +132,6 @@ function detailsFor(client: AccountantPracticeClient): ClientListDetails {
   return (
     CLIENT_LIST_DETAILS[client.id] ?? {
       reference: EMPTY_VALUE,
-      portal: "Not connected",
       yearEnd: EMPTY_VALUE,
       products: EMPTY_VALUE,
       phone: EMPTY_VALUE,
@@ -180,7 +171,7 @@ function toRow(
     clickable: isAccountantClientId(client.id),
     cells: {
       client: client.name,
-      portal: details.portal,
+      clientType: clientTypeFor(client),
       ...folderCell.cells,
       yearEnd: details.yearEnd,
       products: details.products,
@@ -229,7 +220,7 @@ export function getClientsPageConfig(
     defaultHiddenColumnIds: ["products"],
     columns: [
       { id: "client", label: "Client" },
-      { id: "portal", label: "Client portal" },
+      { id: "clientType", label: "Client type" },
       { id: "folder", label: "Folder" },
       { id: "yearEnd", label: "Year end" },
       { id: "products", label: "Products" },
@@ -238,9 +229,8 @@ export function getClientsPageConfig(
     ],
     rows: clients.map((client) => toRow(client, folders)),
     primaryActionLabel: "Add client",
-    secondaryActionLabel: "Export list",
     menuAriaLabel: "More client actions",
-    menuActions: ["Import clients", "Email clients", "Manage views"],
+    menuActions: ["Import clients", "Export list", "Email clients", "Manage views"],
     searchAriaLabel: "Search clients",
     filterAriaLabel: "Filter clients",
     settingsAriaLabel: "Client table settings",

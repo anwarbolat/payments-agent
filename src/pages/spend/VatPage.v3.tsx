@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
-import { IconArrowLeft } from "@tabler/icons-react";
 import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
-import { Link } from "react-router-dom";
-import ShellIcon from "../../components/product-shell/ShellIcon";
 import { isViewingAsAccountant } from "../../data/productShellNav";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import VatRecentActivity from "./VatRecentActivity";
@@ -48,13 +45,6 @@ export default function VatPageV3({ embedded = false }: VatPageV3Props) {
         embedded ? " vat-page-v3--embedded" : ""
       }`}
     >
-      {!embedded ? (
-        <Link to="/vat" className="vat-page-v3__back-link">
-          <ShellIcon icon={IconArrowLeft} size={13} />
-          Back to overview
-        </Link>
-      ) : null}
-
       {!embedded ? <VatReturnHeader headingId="vat-page-title" headingAs="h1" /> : null}
 
       {submissionState === "submitting" ? (

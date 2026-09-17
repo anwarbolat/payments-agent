@@ -83,5 +83,7 @@ describe("accountant clients data", () => {
   it("uses sole-trader navigation for Northbridge Design", () => {
     expect(getAccountantClientNavigation("northbridge-design")).toBe("sole-trader");
     expect(getAccountantClientNavigation("rose-rye-bakery")).toBe("new-product");
+    expect(getAccountantClientNavigation("brightwave-digital")).toBe("sole-trader");
+    expect(getAccountantClientNavigation("quay-street-studios-ltd")).toBe("sole-trader");
   });
 });

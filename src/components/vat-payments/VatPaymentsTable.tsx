@@ -15,6 +15,8 @@ import {
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
+import { APP_SHELL_FLAT_TABLE_PROPS } from "../list-page/appShellFlatTableProps";
+import "../list-page/list-page.css";
 import "./vat-payments-table.css";
 
 export type VatPaymentTableItem = {
@@ -164,11 +166,10 @@ export default function VatPaymentsTable({ payments }: VatPaymentsTableProps) {
 
   return (
     <div className="vat-payments">
-      <div className="vat-payments-table vat-payments-table--workflow">
+      <div className="list-page-table vat-payments-table vat-payments-table--workflow">
         <FlatTable
           caption="Previous VAT payments to HMRC"
-          colorTheme="transparent-base"
-          size="medium"
+          {...APP_SHELL_FLAT_TABLE_PROPS}
         >
           <FlatTableHead>
             <FlatTableRow>

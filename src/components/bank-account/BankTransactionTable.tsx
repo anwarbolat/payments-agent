@@ -8,6 +8,8 @@ import {
   FlatTableHeader,
   FlatTableRow,
 } from "carbon-react/lib/components/flat-table";
+import { APP_SHELL_FLAT_TABLE_PROPS } from "../list-page/appShellFlatTableProps";
+import "../list-page/list-page.css";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Pager from "carbon-react/lib/components/pager";
 import {
@@ -436,7 +438,7 @@ export default function BankTransactionTable({
           <div className="bank-transactions__selection-labels">
             <span id={`bank-select-all-${account.id}-label`}>Select all visible transactions</span>
           </div>
-          <div className={`${showAttachments
+          <div className={`list-page-table ${showAttachments
             ? "bank-transactions__table--with-attachments "
             : ""}${showInvoiceColumns ? "bank-transactions__table--invoices " : ""}${usesWorkflowColumns
             ? `bank-transactions__table bank-transactions__table--workflow${activeTab === "posted"
@@ -452,8 +454,7 @@ export default function BankTransactionTable({
           >
             <FlatTable
               caption={`${activeTab} transactions`}
-              colorTheme="transparent-base"
-              size="medium"
+              {...APP_SHELL_FLAT_TABLE_PROPS}
             >
               <FlatTableHead>
                 <FlatTableRow>

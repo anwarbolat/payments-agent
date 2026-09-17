@@ -1768,20 +1768,14 @@
   font: var(--global-font-static-body-m);
 }
 
-.product-shell-page__placeholder-header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--spacing025);
-  max-width: 56rem;
-  margin-inline: auto;
+/* Placeholder destinations — same header slot as EntityListPage, without table chrome below */
+.product-shell-page--placeholder .entity-list-page__header {
+  margin-bottom: 0;
 }
 
-.product-shell-page__placeholder-title {
-  margin: 0;
-  color: var(--colorsUtilityYin090);
-  font: var(--global-font-static-heading-l);
-  letter-spacing: normal;
+.product-shell-page--full-width.product-shell-page--tax-area {
+  max-width: 100%;
+  margin-inline: unset;
 }
 
 .product-shell__panel:has(.product-shell-page--tax-area) {

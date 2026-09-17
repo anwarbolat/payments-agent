@@ -6,6 +6,7 @@ import {
 import { IconDots, IconFolder, IconPlus, IconSearch, IconStar, IconStarFilled, IconUsers } from "@tabler/icons-react";
 import { NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { getAccountantClientLandingPath } from "../../data/accountantClientToolsData";
+import { getAppIdForPath } from "../../data/globalNavigation";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import {
   ACCOUNTANT_CLIENT_FOLDERS,
@@ -289,7 +290,7 @@ export default function GlobalNavigationV2ClientsPanel({
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
   const { dismissChatIfOpen } = useAskSageCopilot();
-  const { selectedClientId, setSelectedClientId, clearSelectedClient, setSelectedAppId } =
+  const { audience, selectedClientId, setSelectedClientId, clearSelectedClient, setSelectedAppId } =
     useNavigationPreferences();
   const selectedFolderId = searchParams.get("folder") ?? undefined;
   const [starredClientIds, setStarredClientIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -408,9 +409,10 @@ export default function GlobalNavigationV2ClientsPanel({
 
   const selectClient = (clientId: string) => {
     dismissChatIfOpen();
-    setSelectedAppId("client-management");
+    const landingPath = getAccountantClientLandingPath(clientId);
     setSelectedClientId(clientId);
-    navigate(getAccountantClientLandingPath(clientId));
+    setSelectedAppId(getAppIdForPath(landingPath, audience) ?? "home");
+    navigate(landingPath);
   };
 
   const handleBackToClients = () => {

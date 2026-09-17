@@ -65,18 +65,12 @@ const InvoiceDetailPage = lazy(() => import("./pages/spend/InvoiceDetailPage"));
 const RecurringInvoicesPage = lazy(() => import("./pages/spend/RecurringInvoicesPage"));
 const BankAccountPage = lazy(() => import("./pages/spend/BankAccountPage"));
 const BankAccountsPage = lazy(() => import("./pages/spend/BankAccountsPage"));
+const BankTransactionsRoute = lazy(() => import("./pages/spend/BankTransactionsRoute"));
 const BankAccountsManagementPage = lazy(
   () => import("./pages/spend/BankAccountsManagementPage"),
 );
 const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
-const KeyboardShortcutsPage = lazy(() => import("./pages/settings/KeyboardShortcutsPage"));
 const BankAccountsSettingsPage = lazy(() => import("./pages/settings/BankAccountsSettingsPage"));
-const CopilotAutomationsSettingsPage = lazy(
-  () => import("./pages/settings/CopilotAutomationsSettingsPage"),
-);
-const BankingRulesSettingsPage = lazy(() => import("./pages/settings/BankingRulesSettingsPage"));
-const NavigationSettingsPage = lazy(() => import("./pages/settings/NavigationSettingsPage"));
-const InvoicingSettingsPage = lazy(() => import("./pages/settings/InvoicingSettingsPage"));
 const ConnectorsPage = lazy(() => import("./pages/connectors/ConnectorsPage"));
 const AccountantToolPlaceholderPage = lazy(
   () => import("./pages/accountant/AccountantToolPlaceholderPage"),
@@ -286,6 +280,7 @@ export default function App() {
                 </LazyPage>
               }
             />
+            <Route path="client-feed" element={<Navigate to="/feed" replace />} />
             <Route
               path="activity"
               element={
@@ -346,7 +341,7 @@ export default function App() {
                 path="navigation"
                 element={
                   <LazyPage>
-                    <NavigationSettingsPage />
+                    <SettingsPage />
                   </LazyPage>
                 }
               />
@@ -354,7 +349,7 @@ export default function App() {
                 path="keyboard-shortcuts"
                 element={
                   <LazyPage>
-                    <KeyboardShortcutsPage />
+                    <SettingsPage />
                   </LazyPage>
                 }
               />
@@ -370,7 +365,7 @@ export default function App() {
                 path="copilot-automations"
                 element={
                   <LazyPage>
-                    <CopilotAutomationsSettingsPage />
+                    <SettingsPage />
                   </LazyPage>
                 }
               />
@@ -378,7 +373,7 @@ export default function App() {
                 path="banking-rules"
                 element={
                   <LazyPage>
-                    <BankingRulesSettingsPage />
+                    <SettingsPage />
                   </LazyPage>
                 }
               />
@@ -386,7 +381,7 @@ export default function App() {
                 path="invoicing"
                 element={
                   <LazyPage>
-                    <InvoicingSettingsPage />
+                    <SettingsPage />
                   </LazyPage>
                 }
               />
@@ -423,7 +418,7 @@ export default function App() {
               path="bank/transactions"
               element={
                 <LazyPage>
-                  <BankAccountsPage />
+                  <BankTransactionsRoute />
                 </LazyPage>
               }
             />
@@ -444,8 +439,17 @@ export default function App() {
               element={<Navigate to={PRODUCT_SHELL_ROUTES.bankTransactions} replace />}
             />
             {/* Destinations for prototype persona nav items with no page of their own. */}
+            <Route path="payment-links" element={<Navigate to="/payments" replace />} />
             <Route
-              path="payment-links"
+              path="quotes"
+              element={
+                <LazyPage>
+                  <SpendPlaceholderPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="payments"
               element={
                 <LazyPage>
                   <SpendPlaceholderPage />
@@ -454,6 +458,44 @@ export default function App() {
             />
             <Route
               path="products-and-services"
+              element={<Navigate to="/items/products" replace />}
+            />
+            <Route
+              path="items/products"
+              element={
+                <LazyPage>
+                  <SpendPlaceholderPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="items/services"
+              element={
+                <LazyPage>
+                  <SpendPlaceholderPage />
+                </LazyPage>
+              }
+            />
+            <Route path="purchases" element={<Navigate to="/purchases/drafts" replace />} />
+            <Route
+              path="purchases/drafts"
+              element={
+                <LazyPage>
+                  <SpendPlaceholderPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="purchases/credit-notes"
+              element={
+                <LazyPage>
+                  <SpendPlaceholderPage />
+                </LazyPage>
+              }
+            />
+            <Route path="contacts" element={<Navigate to="/customers" replace />} />
+            <Route
+              path="contacts/charities"
               element={
                 <LazyPage>
                   <SpendPlaceholderPage />

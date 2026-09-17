@@ -19,8 +19,6 @@ import {
   IconAdjustmentsHorizontal,
   IconDotsVertical,
   IconEye,
-  IconBuildingBank,
-  IconChevronDown,
   IconEyeOff,
   IconFileImport,
   IconRefresh,
@@ -40,11 +38,11 @@ import {
   BANK_CONTACT_OPTIONS,
   BANK_VAT_RATE_OPTIONS,
   bankTransactionDateValue,
-  formatBankBalance,
   type BankAccountTabId,
   type BankAccountDetail,
   type BankAccountTransaction,
   type BankTransactionVatRate,
+  COMBINED_BANK_ACCOUNT_ID,
   getAccountReconnectWarning,
   getBankAccountById,
 } from "../../data/bankAccountsData";
@@ -100,7 +98,6 @@ import BulkActionsBar, {
 } from "../../components/bulk-actions/BulkActionsBar";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import { useBankTransactions } from "../../context/BankTransactionsContext";
-import { useAnimatedMenu } from "../../hooks/useAnimatedMenu";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { useReconnectMessageVisibility } from "../../hooks/useReconnectMessageVisibility";
 import {
@@ -112,6 +109,7 @@ import {
   getAccountantClientTransactionsTable,
   isAccountantClientId,
 } from "../../data/accountantClientsData";
+import BankTransactionsClientChrome from "../../components/bank-account/BankTransactionsClientChrome";
 import { getLogoKitUrl } from "../../utils/logoKit";
 import "./bank-accounts.css";
 
@@ -130,27 +128,6 @@ type BankAccountsScreenProps = {
    */
   view?: "accountant" | "client";
 };
-
-/**
- * MOCK DATA — the repeat codings Copilot has spotted, behind Review 3 patterns.
- */
-const COPILOT_LEARNING_PATTERNS = [
-  {
-    id: "booker-raw-materials",
-    title: "Booker Wholesale is usually Raw materials · Standard 20% VAT",
-    evidence: "Based on 9 similar transactions",
-  },
-  {
-    id: "thames-water-utilities",
-    title: "Thames Water direct debits are usually Utilities · Zero 0% VAT",
-    evidence: "Based on 6 monthly charges",
-  },
-  {
-    id: "royal-mail-postage",
-    title: "Royal Mail is usually Office supplies · Zero 0% VAT",
-    evidence: "Based on 4 previous payments",
-  },
-] as const;
 
 /**
  * A two-state filter toggle in the same segmented style as the feed's own
@@ -189,29 +166,16 @@ function SegmentedFilterToggle({
   );
 }
 
-/** Overlapping brand marks for the accounts in view — up to three. */
-function BankAccountLogoStack({ domains }: { domains: readonly string[] }) {
-  const visible = domains.filter(Boolean).slice(0, 3);
-
-  return (
-    <span className="bank-accounts-page__header-logo-stack" aria-hidden>
-      {visible.length ? (
-        visible.map((domain) => (
-          <span key={domain} className="bank-accounts-page__header-logo">
-            <img src={getLogoKitUrl(domain, 32) ?? ""} alt="" width={32} height={32} />
-          </span>
-        ))
-      ) : (
-        <span className="bank-accounts-page__header-logo">
-          <ShellIcon icon={IconBuildingBank} size={16} />
-        </span>
-      )}
-    </span>
-  );
-}
-
 /** Account chooser value for the combined feed across every connected account. */
-const ALL_ACCOUNTS_VALUE = "all-accounts";
+const ALL_ACCOUNTS_VALUE = COMBINED_BANK_ACCOUNT_ID;
+
+function initialAccountChooserValue(account: BankAccountDetail | undefined) {
+  if (account?.id && account.id !== COMBINED_BANK_ACCOUNT_ID) {
+    return account.id;
+  }
+
+  return ALL_ACCOUNTS_VALUE;
+}
 
 /** Category filter value for "leave the category alone". */
 const ALL_CATEGORIES_VALUE = "all-categories";
@@ -327,7 +291,13 @@ export default function BankAccountsScreen({
     [taxYearStartYear],
   );
   const [selectedQuarterId, setSelectedQuarterId] = useState(() => getCurrentMtdItQuarter().id);
-  const [selectedAccountValue, setSelectedAccountValue] = useState(ALL_ACCOUNTS_VALUE);
+  const [selectedAccountValue, setSelectedAccountValue] = useState(() =>
+    initialAccountChooserValue(accountProp),
+  );
+
+  useEffect(() => {
+    setSelectedAccountValue(initialAccountChooserValue(accountProp));
+  }, [accountProp?.id]);
 
   const [selectedStepId, setSelectedStepId] = useState<AccountantModeStepId>(
     ACCOUNTANT_MODE_STEPS[0].id,
@@ -344,18 +314,6 @@ export default function BankAccountsScreen({
   const [stepHiddenColumns, setStepHiddenColumns] = useState<
     ReadonlySet<BankTransactionColumnId>
   >(() => EMPTY_HIDDEN_BANK_TRANSACTION_COLUMNS);
-  const {
-    closeMenu: closeAccountMenu,
-    isMenuMounted: accountMenuMounted,
-    isMenuOpen: accountMenuOpen,
-    toggleMenu: toggleAccountMenu,
-    triggerRef: accountMenuTriggerRef,
-    wrapRef: accountMenuWrapRef,
-  } = useAnimatedMenu();
-  const [copilotPatternsOpen, setCopilotPatternsOpen] = useState(false);
-  const [approvedPatternIds, setApprovedPatternIds] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
   const [stepCategoryFilter, setStepCategoryFilter] = useState(ALL_CATEGORIES_VALUE);
   const [stepAttachmentsOnly, setStepAttachmentsOnly] = useState(false);
   const [stepReviewState, setStepReviewState] = useState<"requires-review" | "reviewed">(
@@ -540,14 +498,6 @@ export default function BankAccountsScreen({
 
   /** The client's own pages lead with what the bank says against what Sage has. */
   const showMergedHeader = showTransactionControls && view === "client";
-  const connectedAccountCount = BANK_ACCOUNTS.length;
-  const headerAccountLabel = selectedAccountValue === ALL_ACCOUNTS_VALUE
-    ? `${connectedAccountCount} connected accounts`
-    : getBankAccountById(selectedAccountValue)?.name ?? "Bank account";
-  const headerLogoDomains = selectedAccountValue === ALL_ACCOUNTS_VALUE
-    ? BANK_ACCOUNTS.map(({ institutionDomain }) => institutionDomain)
-    : [getBankAccountById(selectedAccountValue)?.institutionDomain ?? ""];
-
   /** Completing data splits by whether the data is there, not by sign-off. */
   const stepSplitsByCompleteness = activeStepId === "complete-data";
   /** Complete transactions on Period review — only Pending and Excluded. */
@@ -1396,24 +1346,6 @@ export default function BankAccountsScreen({
     usesTransactionsBulkBar,
   ]);
 
-  /**
-   * PROTOTYPE: the balance the bank reports against the balance Sage holds, and
-   * the gap the transactions still waiting account for.
-   */
-  const headerBalances = (() => {
-    if (!currentAccount) return null;
-
-    const waiting = currentAccount.transactions
-      .filter((transaction) => transaction.status === "unprocessed")
-      .reduce((total, transaction) => total + transaction.amount, 0);
-
-    return {
-      bank: currentAccount.balance,
-      sage: currentAccount.balance - waiting,
-      difference: waiting,
-    };
-  })();
-
   const reconnectWarning = currentAccount
     ? getAccountReconnectWarning(currentAccount)
     : undefined;
@@ -1513,129 +1445,13 @@ export default function BankAccountsScreen({
         <BankReconnectWarning warning={reconnectWarning!} variant="banner" />
       ) : null}
 
-      {showMergedHeader && headerBalances ? (
-        <header className="bank-accounts-page__header bank-accounts-page__header--merged">
-          <div className="bank-accounts-page__header-main">
-            <div className="bank-accounts-page__header-identity">
-              <div className="bank-accounts-page__header-title-row">
-                <BankAccountLogoStack domains={headerLogoDomains} />
-                <h1 className="bank-accounts-page__title">{title}</h1>
-              </div>
-
-              <div className="bank-accounts-page__header-account" ref={accountMenuWrapRef}>
-                <button
-                  ref={accountMenuTriggerRef}
-                  type="button"
-                  className={`bank-accounts-page__header-account-trigger${
-                    accountMenuOpen
-                      ? " bank-accounts-page__header-account-trigger--open"
-                      : ""
-                  }`}
-                  aria-haspopup="menu"
-                  aria-expanded={accountMenuOpen}
-                  aria-label={`Choose bank account. Current: ${headerAccountLabel}`}
-                  onClick={toggleAccountMenu}
-                >
-                  <span className="bank-accounts-page__header-account-switch">
-                    <span>{headerAccountLabel}</span>
-                    <span className="bank-accounts-page__header-account-chevron" aria-hidden>
-                      <ShellIcon icon={IconChevronDown} size={16} />
-                    </span>
-                  </span>
-                  <span className="bank-accounts-page__header-account-divider" aria-hidden>
-                    ·
-                  </span>
-                  <span className="bank-accounts-page__header-account-sync">
-                    Synced {currentAccount?.lastSyncedAt}
-                  </span>
-                </button>
-
-                {accountMenuMounted ? (
-                  <div
-                    className={`bank-accounts-page__header-account-menu${
-                      accountMenuOpen
-                        ? " bank-accounts-page__header-account-menu--open"
-                        : ""
-                    }`}
-                    role="menu"
-                    aria-label="Bank accounts"
-                  >
-                    <button
-                      type="button"
-                      role="menuitem"
-                      aria-current={
-                        selectedAccountValue === ALL_ACCOUNTS_VALUE ? "true" : undefined
-                      }
-                      className={`bank-accounts-page__header-account-menu-item${
-                        selectedAccountValue === ALL_ACCOUNTS_VALUE
-                          ? " bank-accounts-page__header-account-menu-item--current"
-                          : ""
-                      }`}
-                      onClick={() => {
-                        setSelectedAccountValue(ALL_ACCOUNTS_VALUE);
-                        closeAccountMenu();
-                      }}
-                    >
-                      <BankAccountLogoStack
-                        domains={BANK_ACCOUNTS.map(({ institutionDomain }) => institutionDomain)}
-                      />
-                      <span className="bank-accounts-page__header-account-menu-copy">
-                        <span>All accounts</span>
-                        <small>{connectedAccountCount} connected accounts</small>
-                      </span>
-                    </button>
-                    {BANK_ACCOUNTS.map((bankAccount) => (
-                      <button
-                        key={bankAccount.id}
-                        type="button"
-                        role="menuitem"
-                        aria-current={
-                          selectedAccountValue === bankAccount.id ? "true" : undefined
-                        }
-                        className={`bank-accounts-page__header-account-menu-item${
-                          selectedAccountValue === bankAccount.id
-                            ? " bank-accounts-page__header-account-menu-item--current"
-                            : ""
-                        }`}
-                        onClick={() => {
-                          setSelectedAccountValue(bankAccount.id);
-                          closeAccountMenu();
-                        }}
-                      >
-                        <BankAccountLogoStack domains={[bankAccount.institutionDomain]} />
-                        <span className="bank-accounts-page__header-account-menu-copy">
-                          <span>{bankAccount.name}</span>
-                          <small>Last synced {bankAccount.lastSyncedAt}</small>
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="bank-accounts-page__header-financials">
-              <dl className="bank-accounts-page__header-metrics">
-                <div className="bank-accounts-page__header-metric">
-                  <dt>Bank balance</dt>
-                  <dd>{formatBankBalance(headerBalances.bank)}</dd>
-                </div>
-                <div className="bank-accounts-page__header-metric">
-                  <dt>Sage balance</dt>
-                  <dd>{formatBankBalance(headerBalances.sage)}</dd>
-                </div>
-                <div className="bank-accounts-page__header-metric">
-                  <dt>Difference</dt>
-                  <dd>{formatBankBalance(headerBalances.difference)}</dd>
-                </div>
-              </dl>
-
-              <div className="bank-accounts-page__header-financial-actions">
-                {headerActionsMenu}
-              </div>
-            </div>
-          </div>
-        </header>
+      {showMergedHeader ? (
+        <BankTransactionsClientChrome
+          title={title}
+          selectedAccountValue={selectedAccountValue}
+          onSelectedAccountChange={setSelectedAccountValue}
+          actionsMenu={headerActionsMenu}
+        />
       ) : (
       <header className="bank-accounts-page__header">
         <div className="bank-accounts-page__heading">
@@ -1657,101 +1473,6 @@ export default function BankAccountsScreen({
         {account && !showTransactionControls ? headerActionsMenu : null}
       </header>
       )}
-
-      {showMergedHeader ? (
-        <section
-          className={copilotPatternsOpen
-            ? "bank-accounts-page__copilot-learning-tile bank-accounts-page__copilot-learning-tile--expanded"
-            : "bank-accounts-page__copilot-learning-tile"}
-          aria-labelledby="bank-copilot-learning-title"
-        >
-          <div className="bank-accounts-page__copilot-learning-copy">
-            <h2 id="bank-copilot-learning-title">
-              Copilot is learning from your banking history
-            </h2>
-            <p className="bank-accounts-page__copilot-learning-summary">
-              <span>Last 30 days: 79 of 85 suggestions posted unchanged</span>
-              <span className="bank-accounts-page__copilot-learning-separator" aria-hidden />
-              <span>93% accuracy, up from 85%</span>
-            </p>
-          </div>
-
-          <div className="bank-accounts-page__copilot-learning-actions">
-            <ButtonNext
-              className="bank-accounts-page__copilot-learning-action"
-              size="medium"
-              variantType="subtle"
-              onClick={() => navigate(PRODUCT_SHELL_ROUTES.bankingRules)}
-            >
-              Manage bank rules
-            </ButtonNext>
-            <ButtonNext
-              className="bank-accounts-page__copilot-learning-action"
-              size="medium"
-              variantType="subtle"
-              aria-expanded={copilotPatternsOpen}
-              aria-controls="bank-copilot-learning-patterns"
-              onClick={() => setCopilotPatternsOpen((current) => !current)}
-            >
-              <span className="bank-accounts-page__copilot-pattern-toggle-label">
-                <span>{copilotPatternsOpen ? "Hide patterns" : "Review 3 patterns"}</span>
-                <span
-                  className="bank-accounts-page__copilot-pattern-toggle-sizer"
-                  aria-hidden
-                >
-                  Review 3 patterns
-                </span>
-              </span>
-              <ShellIcon icon={IconChevronDown} size={16} />
-            </ButtonNext>
-          </div>
-
-          {copilotPatternsOpen ? (
-            <div
-              className="bank-accounts-page__copilot-patterns"
-              id="bank-copilot-learning-patterns"
-            >
-              <p className="bank-accounts-page__copilot-patterns-intro">
-                Automate recurring transactions by approving these rules.
-              </p>
-
-              <div className="bank-accounts-page__copilot-pattern-list">
-                {COPILOT_LEARNING_PATTERNS.map((pattern) => {
-                  const approved = approvedPatternIds.has(pattern.id);
-
-                  return (
-                    <article
-                      key={pattern.id}
-                      className="bank-accounts-page__copilot-pattern"
-                    >
-                      <div className="bank-accounts-page__copilot-pattern-copy">
-                        <h3>{pattern.title}</h3>
-                        <p>{pattern.evidence}</p>
-                      </div>
-                      <ButtonNext
-                        className="bank-accounts-page__copilot-pattern-approve"
-                        variantType="secondary"
-                        size="medium"
-                        aria-pressed={approved}
-                        onClick={() => {
-                          setApprovedPatternIds((current) => {
-                            const next = new Set(current);
-                            if (approved) next.delete(pattern.id);
-                            else next.add(pattern.id);
-                            return next;
-                          });
-                        }}
-                      >
-                        {approved ? "Approved" : "Approve"}
-                      </ButtonNext>
-                    </article>
-                  );
-                })}
-              </div>
-            </div>
-          ) : null}
-        </section>
-      ) : null}
 
         <Sidebar
           open={stepFiltersOpen}

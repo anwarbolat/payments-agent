@@ -6,7 +6,10 @@ import {
   getAccountantClientPanelGroups,
   getAccountantClientToolLabel,
 } from "./accountantClientToolsData";
-import { GLOBAL_NAVIGATION_V2_CLIENT_ACCOUNT_ACTIONS } from "./globalNavigation";
+import {
+  getClientAccountActions,
+  GLOBAL_NAVIGATION_V2_CLIENT_ACCOUNT_ACTIONS,
+} from "./globalNavigation";
 
 describe("accountant client tools data", () => {
   it("lists accountant tools beneath account actions for selected clients", () => {
@@ -15,13 +18,13 @@ describe("accountant client tools data", () => {
 
     expect(groups.at(-1)?.label).toBe("Accountant tools");
     expect(labels).toEqual([
-      // A selected client's books use the New Product IA.
+      "Business feed",
+      "Transactions",
       "Sales",
       "Purchases",
       "Contacts",
-      "Products & services",
-      "Banking",
-      "Reporting",
+      "Items",
+      "Reports",
       "Taxes",
       "Close books",
       "Batch transactions",
@@ -42,8 +45,30 @@ describe("accountant client tools data", () => {
     expect(ACCOUNTANT_CLIENT_TOOLS_GROUPS[0]?.items).toHaveLength(6);
   });
 
-  it("opens a client on Banking when their left-hand nav includes it", () => {
-    expect(getAccountantClientLandingPath("rose-rye-bakery")).toBe("/bank/transactions");
-    expect(getAccountantClientLandingPath("northbridge-design")).toBe("/bank/transactions");
+  it("opens a client on their first account action", () => {
+    expect(getAccountantClientLandingPath("rose-rye-bakery")).toBe("/feed");
+    expect(getAccountantClientLandingPath("northbridge-design")).toBe("/feed");
+  });
+
+  it("uses sole trader account actions for Northbridge Design", () => {
+    const soleTraderLabels = getClientAccountActions("sole-trader").flatMap((group) =>
+      group.items.map((item) => item.label),
+    );
+    expect(soleTraderLabels).toEqual([
+      "Business feed",
+      "Transactions",
+      "Sales",
+      "Customers",
+      "Reports",
+      "Income tax",
+    ]);
+  });
+
+  it("omits Quotes under Sales for sole trader clients", () => {
+    const salesItem = getClientAccountActions("sole-trader")
+      .flatMap((group) => group.items)
+      .find((item) => item.id === "sales");
+    const childLabels = salesItem?.children?.map((child) => child.label) ?? [];
+    expect(childLabels).toEqual(["Invoices", "Payments"]);
   });
 });

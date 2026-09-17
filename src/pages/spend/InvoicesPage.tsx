@@ -16,6 +16,7 @@ import {
 import Pager from "carbon-react/lib/components/pager";
 import Typography from "carbon-react/lib/components/typography";
 import ExpandableToolbarSearch from "../../components/toolbar/ExpandableToolbarSearch";
+import { APP_SHELL_FLAT_TABLE_PROPS } from "../../components/list-page/appShellFlatTableProps";
 import ListPageStatusControl from "../../components/list-page/ListPageStatusControl";
 import InvoiceFilterPanel from "../../components/invoices/InvoiceFilterPanel";
 import InvoiceColumnSettings from "../../components/invoices/InvoiceColumnSettings";
@@ -308,17 +309,9 @@ export default function InvoicesPage() {
             ) : (
               <div className="invoices-page__table-block">
                 <div className="list-page-table list-page-table--invoices">
-                  <FlatTable caption={`${tabLabel} list`} colorTheme="transparent-base" size="medium">
+                  <FlatTable caption={`${tabLabel} list`} {...APP_SHELL_FLAT_TABLE_PROPS}>
                     <FlatTableHead>
                       <FlatTableRow>
-                        <InvoiceSortableHeader
-                          label="Invoice"
-                          column="number"
-                          activeColumn={sortColumn}
-                          direction={sortDirection}
-                          dataRole="invoice-column-number"
-                          onSort={handleSort}
-                        />
                         <InvoiceSortableHeader
                           label="Customer"
                           column="customer"
@@ -410,11 +403,15 @@ export default function InvoicesPage() {
                             data-selected={isSelected ? "true" : undefined}
                             onClick={() => openInvoice(invoice)}
                           >
-                            <FlatTableCell data-role="invoice-column-number">
-                              {invoice.number}
-                            </FlatTableCell>
                             <FlatTableCell data-role="invoice-column-customer">
-                              {invoice.customer}
+                              <span className="list-page-table__stacked">
+                                <span className="list-page-table__primary">
+                                  {invoice.customer}
+                                </span>
+                                <span className="list-page-table__secondary">
+                                  {invoice.number}
+                                </span>
+                              </span>
                             </FlatTableCell>
                             {showColumn("reference") ? (
                               <FlatTableCell data-role="invoice-column-reference">

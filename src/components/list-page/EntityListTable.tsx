@@ -12,11 +12,15 @@ import type {
   EntityListRow,
 } from "../../data/entityListPagesData";
 
+export type EntityListTableVariant = "default" | "minimal";
+
 type EntityListTableProps = {
   caption: string;
   columns: readonly EntityListColumn[];
   rows: EntityListRow[];
   onRowClick?: (row: EntityListRow) => void;
+  /** Minimal row density — Clients list only. */
+  variant?: EntityListTableVariant;
 };
 
 function CellContent({
@@ -72,10 +76,23 @@ export default function EntityListTable({
   columns,
   rows,
   onRowClick,
+  variant = "default",
 }: EntityListTableProps) {
+  const isMinimal = variant === "minimal";
+
   return (
-    <div className="list-page-table">
-      <FlatTable caption={caption} colorTheme="transparent-base" size="medium">
+    <div
+      className={
+        isMinimal ? "list-page-table list-page-table--minimal" : "list-page-table"
+      }
+    >
+      <FlatTable
+        caption={caption}
+        colorTheme="transparent-base"
+        size={isMinimal ? "small" : "medium"}
+        hasOuterVerticalBorders={false}
+        bottomBorderRadius="borderRadius000"
+      >
         <FlatTableHead>
           <FlatTableRow>
             {columns.map((column) => (

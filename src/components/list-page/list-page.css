@@ -248,39 +248,110 @@
   gap: var(--spacing100);
 }
 
-/* Table shell — aligned with bank-transactions__table */
+/*
+ * App shell list tables (Clients-style minimal FlatTable).
+ * Do not add .list-page-table inside Copilot canvas UI — canvas keeps its own table chrome.
+ */
 .list-page-table {
   width: 100%;
   box-sizing: border-box;
   overflow-x: auto;
-  border-radius: var(--borderRadius100);
-  background: var(--colorsUtilityYang100);
+  border-radius: 0;
+  background: transparent;
 }
 
 .list-page-table table {
   min-width: calc(var(--spacing800) * 14);
 }
 
-/* Specific enough to override Carbon's transparent-base header fill. */
+.list-page-table [data-role="flat-table-wrapper"] {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
 .list-page-table [data-component="flat-table"] thead th {
-  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-top: none;
   border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
-  background: var(--colorsUtilityMajor010);
+  background: transparent;
 }
 
-.list-page-table [data-component="flat-table"] thead th:first-child {
-  border-top-left-radius: var(--borderRadius100);
-  box-shadow: inset var(--borderWidth100) 0 0 var(--colorsUtilityMajor100);
+.list-page-table [data-component="flat-table"] tbody td {
+  background-color: transparent !important;
 }
 
-.list-page-table [data-component="flat-table"] thead th:last-child {
-  border-right: var(--borderWidth100) solid var(--colorsUtilityMajor100);
-  border-top-right-radius: var(--borderRadius100);
+/* Sticky action columns — opaque over horizontally scrolled cells. */
+.list-page-table
+  [data-component="flat-table"]
+  tbody
+  td[data-role$="-action-column"] {
+  background-color: var(
+    --product-shell-page-canvas,
+    var(--colorsUtilityMajor010)
+  ) !important;
+  border-left: var(--borderWidth100) solid var(--colorsUtilityMajor075);
 }
 
-.list-page-table tbody tr,
-.list-page-table tbody td {
+.list-page-table
+  [data-component="flat-table"]
+  thead
+  th[data-role$="-action-column-header"] {
+  background-color: var(
+    --product-shell-page-canvas,
+    var(--colorsUtilityMajor010)
+  ) !important;
+  border-left-color: transparent;
+  box-shadow: none;
+}
+
+.list-page-table
+  [data-component="flat-table"]
+  td[data-role$="-action-column"]
+  > [data-role="flat-table-cell-content"],
+.list-page-table
+  [data-component="flat-table"]
+  th[data-role$="-action-column-header"]
+  > [data-role="flat-table-cell-content"],
+.list-page-table
+  [data-component="flat-table"]
+  th[data-role$="-action-column-header"]
+  [data-role="flat-table-header-content"] {
+  background-color: inherit;
+}
+
+.list-page-table tbody tr:hover td,
+.list-page-table tbody tr[data-element="list-page-row-clickable"]:hover td {
+  background-color: var(--colorsUtilityMajor025) !important;
+}
+
+.list-page-table:not(.list-page-table--minimal) tbody tr,
+.list-page-table:not(.list-page-table--minimal) tbody td {
   height: var(--spacing800);
+}
+
+/* Clients list — shorter rows (ClientsPage tableVariant="minimal" only). */
+.list-page-table.list-page-table--minimal tbody tr,
+.list-page-table.list-page-table--minimal tbody td {
+  height: auto;
+  min-height: var(--spacing600);
+}
+
+.list-page-table--minimal .list-page-table__stacked {
+  gap: var(--spacing025);
+  padding-top: var(--spacing050);
+  padding-bottom: var(--spacing050);
+}
+
+.list-page-table [data-component="flat-table"] thead th:first-child,
+.list-page-table [data-component="flat-table"] tbody td:first-of-type {
+  border-top-left-radius: 0;
+  box-shadow: none;
+  border-left-color: transparent;
+}
+
+.list-page-table [data-component="flat-table"] thead th:last-child,
+.list-page-table [data-component="flat-table"] tbody td:last-of-type {
+  border-right-color: transparent;
+  border-top-right-radius: 0;
 }
 
 .list-page-table__stacked {
@@ -320,16 +391,12 @@
   font: var(--global-font-static-body-s);
 }
 
-.list-page-table tbody tr:hover td {
-  background-color: var(--colorsUtilityMajor025) !important;
+.list-page-table [data-component="flat-table"] .list-page-table__stacked .list-page-table__primary {
+  font-weight: var(--fontWeights500, 500);
 }
 
 .list-page-table tbody tr[data-element="list-page-row-clickable"] {
   cursor: pointer;
-}
-
-.list-page-table tbody tr[data-element="list-page-row-clickable"]:hover td {
-  background-color: var(--colorsUtilityMajor050) !important;
 }
 
 .list-page-table tbody tr[data-element="list-page-row-clickable"]:focus-visible td {

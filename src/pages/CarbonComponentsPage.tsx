@@ -96,6 +96,8 @@ import {
   FlatTableRow,
   FlatTableCell,
 } from "carbon-react/lib/components/flat-table";
+import { APP_SHELL_FLAT_TABLE_PROPS } from "../components/list-page/appShellFlatTableProps";
+import "../components/list-page/list-page.css";
 import Portrait from "carbon-react/lib/components/portrait";
 import Profile from "carbon-react/lib/components/profile";
 
@@ -1191,24 +1193,26 @@ const GROUPS: GroupEntry[] = [
         name: "Flat Table",
         slug: "flat-table",
         preview: (
-          <FlatTable>
-            <FlatTableHead>
-              <FlatTableRow>
-                <FlatTableHeader>Name</FlatTableHeader>
-                <FlatTableHeader>Role</FlatTableHeader>
-              </FlatTableRow>
-            </FlatTableHead>
-            <FlatTableBody>
-              <FlatTableRow>
-                <FlatTableCell>Jane Smith</FlatTableCell>
-                <FlatTableCell>Designer</FlatTableCell>
-              </FlatTableRow>
-              <FlatTableRow>
-                <FlatTableCell>John Doe</FlatTableCell>
-                <FlatTableCell>Engineer</FlatTableCell>
-              </FlatTableRow>
-            </FlatTableBody>
-          </FlatTable>
+          <div className="list-page-table">
+            <FlatTable {...APP_SHELL_FLAT_TABLE_PROPS}>
+              <FlatTableHead>
+                <FlatTableRow>
+                  <FlatTableHeader>Name</FlatTableHeader>
+                  <FlatTableHeader>Role</FlatTableHeader>
+                </FlatTableRow>
+              </FlatTableHead>
+              <FlatTableBody>
+                <FlatTableRow>
+                  <FlatTableCell>Jane Smith</FlatTableCell>
+                  <FlatTableCell>Designer</FlatTableCell>
+                </FlatTableRow>
+                <FlatTableRow>
+                  <FlatTableCell>John Doe</FlatTableCell>
+                  <FlatTableCell>Engineer</FlatTableCell>
+                </FlatTableRow>
+              </FlatTableBody>
+            </FlatTable>
+          </div>
         ),
       },
       {

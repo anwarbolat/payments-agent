@@ -39,8 +39,8 @@ export function migrateUiforkLocalStorage(): void {
   }
 
   const businessFeedVersion = readUiforkStoredValue(BUSINESS_FEED_UIFORK_STORAGE_KEY);
-  if (!businessFeedVersion) {
-    window.localStorage.setItem(BUSINESS_FEED_UIFORK_STORAGE_KEY, JSON.stringify("v1"));
+  if (!businessFeedVersion || businessFeedVersion === "v1") {
+    window.localStorage.setItem(BUSINESS_FEED_UIFORK_STORAGE_KEY, JSON.stringify("v2"));
     return;
   }
 
@@ -49,6 +49,6 @@ export function migrateUiforkLocalStorage(): void {
       businessFeedVersion as (typeof BUSINESS_FEED_UIFORK_VERSIONS)[number],
     )
   ) {
-    window.localStorage.setItem(BUSINESS_FEED_UIFORK_STORAGE_KEY, JSON.stringify("v1"));
+    window.localStorage.setItem(BUSINESS_FEED_UIFORK_STORAGE_KEY, JSON.stringify("v2"));
   }
 }

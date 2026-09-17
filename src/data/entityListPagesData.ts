@@ -48,7 +48,8 @@ export type EntityListPageConfig = {
   defaultHiddenColumnIds?: string[];
   rows: EntityListRow[];
   primaryActionLabel: string;
-  secondaryActionLabel: string;
+  /** Optional header button — omit when the action lives in menuActions instead. */
+  secondaryActionLabel?: string;
   menuAriaLabel: string;
   menuActions: string[];
   searchAriaLabel: string;

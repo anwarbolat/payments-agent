@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { FocusEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { FocusEvent, PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { IconSearch } from "@tabler/icons-react";
 import Search from "carbon-react/lib/components/search";
+import type { SearchHandle } from "carbon-react/lib/components/search/search.component";
 import ShellIcon from "../product-shell/ShellIcon";
 import "./expandable-toolbar-search.css";
 
@@ -12,13 +13,26 @@ type ExpandableToolbarSearchProps = {
   ariaLabel?: string;
 };
 
-function ExpandableToolbarSearchField({
+/**
+ * Icon-first Carbon Search — clips to the Tabler icon when collapsed and
+ * expands left while keeping the search button fixed beside sibling controls.
+ */
+export default function ExpandableToolbarSearch({
   value,
   onChange,
-  ariaLabel,
+  ariaLabel = "Search",
 }: ExpandableToolbarSearchProps) {
+  const searchContainerRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<SearchHandle>(null);
   const [iconSlot, setIconSlot] = useState<HTMLElement | null>(null);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const trimmedValue = value.trim();
+  const isSearchExpanded = isSearchOpen || trimmedValue.length > 0;
+
+  const openSearch = useCallback(() => {
+    setIsSearchOpen(true);
+  }, []);
 
   const syncIconSlot = useCallback(() => {
     const searchButton = fieldRef.current?.querySelector<HTMLElement>(".search-button");
@@ -35,43 +49,17 @@ function ExpandableToolbarSearchField({
       searchButton.prepend(slot);
     }
 
-    setIconSlot((current) => current === slot ? current : slot);
+    setIconSlot((current) => (current === slot ? current : slot));
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     syncIconSlot();
   }, [value, syncIconSlot]);
 
-  return (
-    <div ref={fieldRef} className="expandable-toolbar-search__field">
-      <Search
-        size="small"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-label={ariaLabel}
-        mb={0}
-        maxWidth="100%"
-      />
-      {iconSlot
-        ? createPortal(<ShellIcon icon={IconSearch} size={16} />, iconSlot)
-        : null}
-    </div>
-  );
-}
-
-/**
- * Icon-first Carbon Search — clips to the Tabler icon when collapsed and
- * expands left while keeping the search button fixed beside sibling controls.
- */
-export default function ExpandableToolbarSearch({
-  value,
-  onChange,
-  ariaLabel = "Search",
-}: ExpandableToolbarSearchProps) {
-  const searchContainerRef = useRef<HTMLDivElement>(null);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const trimmedValue = value.trim();
-  const isSearchExpanded = isSearchOpen || trimmedValue.length > 0;
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    searchRef.current?.focus();
+  }, [isSearchOpen]);
 
   const handleSearchBlur = (event: FocusEvent<HTMLDivElement>) => {
     const nextTarget = event.relatedTarget as Node | null;
@@ -85,11 +73,15 @@ export default function ExpandableToolbarSearch({
     });
   };
 
-  useEffect(() => {
-    if (!isSearchOpen) return;
-
-    searchContainerRef.current?.querySelector("input")?.focus();
-  }, [isSearchOpen]);
+  const handleOpenFromField = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (isSearchExpanded) return;
+      const target = event.target;
+      if (!(target instanceof Node) || !fieldRef.current?.contains(target)) return;
+      openSearch();
+    },
+    [isSearchExpanded, openSearch],
+  );
 
   return (
     <div
@@ -98,21 +90,29 @@ export default function ExpandableToolbarSearch({
         "expandable-toolbar-search",
         isSearchExpanded ? "expandable-toolbar-search--open" : "",
         trimmedValue ? "expandable-toolbar-search--active" : "",
+        iconSlot ? "expandable-toolbar-search--has-custom-icon" : "",
       ]
         .filter(Boolean)
         .join(" ")}
       onBlur={handleSearchBlur}
-      onPointerDown={() => {
-        if (!isSearchExpanded) {
-          setIsSearchOpen(true);
-        }
-      }}
+      onPointerDownCapture={handleOpenFromField}
     >
-      <ExpandableToolbarSearchField
-        value={value}
-        onChange={onChange}
-        ariaLabel={ariaLabel}
-      />
+      <div ref={fieldRef} className="expandable-toolbar-search__field">
+        <Search
+          ref={searchRef}
+          size="small"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          onClick={openSearch}
+          onFocus={openSearch}
+          aria-label={ariaLabel}
+          mb={0}
+          maxWidth="100%"
+        />
+        {iconSlot
+          ? createPortal(<ShellIcon icon={IconSearch} size={16} />, iconSlot)
+          : null}
+      </div>
     </div>
   );
 }

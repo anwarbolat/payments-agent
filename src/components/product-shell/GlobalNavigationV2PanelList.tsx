@@ -1,8 +1,10 @@
 import { type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import { itemMatchesPath, type GlobalNavigationGroup } from "../../data/globalNavigation";
-import { useBusinessFeedNavLabel, useBusinessFeedUiforkVersion } from "../../hooks/useBusinessFeedNavLabel";
+import { useBusinessFeedNavLabel } from "../../hooks/useBusinessFeedNavLabel";
 import ShellIcon from "./ShellIcon";
+import GlobalNavigationV2BankAccountsNavItem from "./GlobalNavigationV2BankAccountsNavItem";
+import GlobalNavigationV2NestedNavItem from "./GlobalNavigationV2NestedNavItem";
 
 type GlobalNavigationV2PanelListProps = {
   groups: GlobalNavigationGroup[];
@@ -24,7 +26,6 @@ export default function GlobalNavigationV2PanelList({
   activityUnreadBadgeCount = 0,
 }: GlobalNavigationV2PanelListProps) {
   const businessFeedLabel = useBusinessFeedNavLabel();
-  const businessFeedVersion = useBusinessFeedUiforkVersion();
 
   return (
     <div className="global-navigation-v2__nav">
@@ -46,13 +47,29 @@ export default function GlobalNavigationV2PanelList({
             >
               {group.items
                 .filter((item) => item.presentation !== "card")
-                .filter(
-                  (item) =>
-                    item.id !== "business-feed-full" || businessFeedVersion === "v2",
-                )
                 .map((item) => {
                   const itemLabel =
                     item.id === "business-feed" ? businessFeedLabel : item.label;
+
+                  if (item.opensSubmenu === "bank-accounts") {
+                    return (
+                      <GlobalNavigationV2BankAccountsNavItem
+                        key={item.id}
+                        item={item}
+                        onNavNavigate={onNavNavigate}
+                      />
+                    );
+                  }
+
+                  if (item.children?.length) {
+                    return (
+                      <GlobalNavigationV2NestedNavItem
+                        key={item.id}
+                        item={{ ...item, children: item.children }}
+                        onNavNavigate={onNavNavigate}
+                      />
+                    );
+                  }
 
                   return (
                   <li key={item.id}>

@@ -11,6 +11,7 @@ import Pager from "carbon-react/lib/components/pager";
 import Typography from "carbon-react/lib/components/typography";
 import ActivityFilterPanel from "../../components/activity/ActivityFilterPanel";
 import ActivityTableRow from "../../components/activity/ActivityTableRow";
+import { APP_SHELL_FLAT_TABLE_PROPS } from "../../components/list-page/appShellFlatTableProps";
 import ListPageStatusControl from "../../components/list-page/ListPageStatusControl";
 import ExpandableToolbarSearch from "../../components/toolbar/ExpandableToolbarSearch";
 import usePagerTablerIcons from "../../hooks/usePagerTablerIcons";
@@ -182,7 +183,7 @@ export default function ActivityPage() {
         ) : (
           <div className="activity-page__table-block">
             <div className="list-page-table list-page-table--activity">
-              <FlatTable caption="Activity audit" colorTheme="transparent-base" size="medium">
+              <FlatTable caption="Activity audit" {...APP_SHELL_FLAT_TABLE_PROPS}>
                 <FlatTableHead>
                   <FlatTableRow>
                     <FlatTableHeader>Activity</FlatTableHeader>

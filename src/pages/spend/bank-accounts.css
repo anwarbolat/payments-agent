@@ -1548,38 +1548,6 @@ button.bank-accounts-page__institution-logo {
   gap: var(--spacing150);
 }
 
-.bank-accounts-page__header-logo-stack {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-}
-
-.bank-accounts-page__header-logo + .bank-accounts-page__header-logo {
-  margin-left: calc(var(--spacing075) * -1);
-}
-
-.bank-accounts-page__header-logo {
-  display: inline-flex;
-  flex: 0 0 var(--spacing400);
-  width: var(--spacing400);
-  height: var(--spacing400);
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
-  border-radius: var(--borderRadiusCircle);
-  background: var(--colorsUtilityYang100);
-  color: var(--colorsUtilityYin055);
-  box-sizing: border-box;
-}
-
-.bank-accounts-page__header-logo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
 /* The account the page is showing, and a way to change it. */
 .bank-accounts-page__header-account {
   position: relative;
@@ -1838,11 +1806,36 @@ button.bank-accounts-page__institution-logo {
   padding: var(--spacing200) var(--spacing300);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 56.25rem) {
   .bank-accounts-page__header-main,
   .bank-accounts-page__header-financials {
     flex-direction: column;
-    gap: var(--spacing200);
+    align-items: stretch;
+    gap: var(--spacing300);
+  }
+
+  .bank-accounts-page__header-financials {
+    width: 100%;
+  }
+
+  .bank-accounts-page__header-metrics {
+    flex-wrap: wrap;
+    width: 100%;
+    gap: var(--spacing200) var(--spacing400);
+  }
+
+  .bank-accounts-page__header-financial-actions {
+    align-self: flex-end;
+  }
+
+  .bank-accounts-page__copilot-learning-tile,
+  .bank-accounts-page__copilot-learning-tile--expanded {
+    align-items: flex-start;
+  }
+
+  .bank-accounts-page__copilot-learning-actions {
+    flex: 1 1 auto;
+    justify-content: flex-start;
   }
 }
 
@@ -4351,8 +4344,6 @@ html:has(.bank-match-workspace) body {
   width: 100%;
   box-sizing: border-box;
   overflow-x: auto;
-  border-radius: var(--borderRadius100);
-  background: var(--colorsUtilityYang100);
 }
 
 .bank-transactions__sort-header {
@@ -4441,43 +4432,6 @@ html:has(.bank-match-workspace) body {
   width: 100%;
   min-width: calc(var(--spacing800) * 11);
   table-layout: auto;
-}
-
-.bank-accounts-page .bank-transactions__table thead th {
-  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
-  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
-  background: var(--colorsUtilityMajor010);
-}
-
-.bank-accounts-page .bank-transactions__table thead th:first-child {
-  border-top-left-radius: var(--borderRadius100);
-  box-shadow: inset var(--borderWidth100) 0 0 var(--colorsUtilityMajor100);
-}
-
-.bank-accounts-page .bank-transactions__table thead th:last-child {
-  border-right: var(--borderWidth100) solid var(--colorsUtilityMajor100);
-  border-top-right-radius: var(--borderRadius100);
-}
-
-.bank-accounts-page .bank-transactions__table [data-element="flat-table-checkbox-header"] {
-  background: var(--colorsUtilityMajor010);
-}
-
-/* Without selection the first cell is hidden rather than dropped, so the row's
-   left edge — its border and rounded corner — moves to the cell after it. */
-.bank-accounts-page
-  .bank-transactions__table--workflow:not(.bank-transactions__table--selectable)
-  thead
-  th:nth-child(2) {
-  border-top-left-radius: var(--borderRadius100);
-  box-shadow: inset var(--borderWidth100) 0 0 var(--colorsUtilityMajor100);
-}
-
-.bank-accounts-page
-  .bank-transactions__table--workflow:not(.bank-transactions__table--selectable)
-  tbody
-  td:nth-child(2) {
-  border-left: var(--borderWidth100) solid var(--colorsUtilityMajor100);
 }
 
 .bank-transactions__table--workflow th:first-child,
@@ -4614,12 +4568,11 @@ html:has(.bank-match-workspace) body {
   position: sticky;
   right: 0;
   z-index: 4;
-  box-shadow: inset var(--borderWidth100) 0 0 var(--colorsUtilityMajor025);
 }
 
 .bank-transactions__table [data-role="bank-transaction-action-column"] {
   padding-right: 0;
-  background: var(--colorsUtilityYang100);
+  background: var(--product-shell-page-canvas, var(--colorsUtilityMajor010));
 }
 
 .bank-transactions__table
@@ -4635,15 +4588,18 @@ html:has(.bank-match-workspace) body {
   box-sizing: border-box;
 }
 
-.bank-transactions__table
+.list-page-table.bank-transactions__table
   tbody
   tr[data-selected="true"]
-  [data-role="bank-transaction-action-column"] {
-  background: var(--colorsUtilityMajor075);
+  td[data-role="bank-transaction-action-column"] {
+  background-color: var(--colorsUtilityMajor075) !important;
 }
 
-.bank-transactions__table [data-role="bank-transaction-action-column-header"] {
+.list-page-table.bank-transactions__table
+  thead
+  [data-role="bank-transaction-action-column-header"] {
   z-index: 5;
+  background: var(--product-shell-page-canvas, var(--colorsUtilityMajor010));
 }
 
 /* Keep Carbon's 14px table typography while giving multi-line content more room. */
@@ -5288,34 +5244,31 @@ html:has(.bank-match-workspace) body {
   mask-image: url("@tabler/icons/outline/chevrons-right.svg");
 }
 
+/* Pending/posted tables use .list-page-table — header is bottom rule only (see list-page.css). */
 .bank-accounts-page--v1
-  .bank-transactions__table:not(.bank-split-workspace__table) {
-  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
-  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
-}
-
-.bank-accounts-page--v1
-  .bank-transactions__table--bulk-mode:not(.bank-split-workspace__table) {
-  border-right: var(--borderWidth100) solid var(--colorsUtilityMajor100);
-}
-
-.bank-accounts-page--v1
-  .bank-transactions__table:not(.bank-split-workspace__table) thead th {
+  .bank-transactions__table.list-page-table:not(.bank-split-workspace__table) {
   border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
 }
 
 .bank-accounts-page--v1
-  .bank-transactions__table:not(.bank-split-workspace__table)
+  .bank-transactions__table.list-page-table:not(.bank-split-workspace__table)
   thead
-  th:first-child {
-  box-shadow: inset var(--borderWidth100) 0 0 var(--colorsUtilityMajor100);
+  th {
+  border-top: none;
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-left-color: transparent;
+  border-right-color: transparent;
+  background: transparent;
+  box-shadow: none;
 }
 
 .bank-accounts-page--v1
-  .bank-transactions__table:not(.bank-split-workspace__table)
+  .bank-transactions__table.list-page-table:not(.bank-split-workspace__table)
   thead
-  th:last-child {
-  border-right: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  [data-role="bank-transaction-action-column-header"] {
+  background: var(--product-shell-page-canvas, var(--colorsUtilityMajor010));
 }
 
 .bank-accounts-page--v1
@@ -5388,8 +5341,100 @@ html:has(.bank-match-workspace) body {
 }
 
 @media (max-width: 48rem) {
+  .bank-accounts-page {
+    --bank-page-padding-top: var(--spacing400);
+    --bank-page-padding-bottom: var(--spacing400);
+  }
+
   .bank-accounts-page__header {
     flex-wrap: wrap;
+  }
+
+  .bank-accounts-page__header--merged .bank-accounts-page__title {
+    font: var(--global-font-static-heading-m);
+    min-width: 0;
+  }
+
+  .bank-accounts-page__header-title-row {
+    align-items: flex-start;
+  }
+
+  .bank-accounts-page__header-account-trigger {
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    align-items: flex-start;
+    row-gap: var(--spacing050);
+  }
+
+  .bank-accounts-page__header-account-divider {
+    display: none;
+  }
+
+  .bank-accounts-page__header-account-sync {
+    flex: 1 1 100%;
+    white-space: normal;
+  }
+
+  .bank-accounts-page__header-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing200) var(--spacing300);
+  }
+
+  .bank-accounts-page__header-metric:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .bank-accounts-page__header-metric dd {
+    font-size: var(--fontSizes200);
+  }
+
+  .bank-accounts-page__header-financial-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .bank-accounts-page__copilot-learning-tile,
+  .bank-accounts-page__copilot-learning-tile--expanded {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing200);
+    padding: var(--spacing200);
+  }
+
+  .bank-accounts-page__copilot-learning-summary {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing075);
+  }
+
+  .bank-accounts-page__copilot-learning-separator {
+    display: none;
+  }
+
+  .bank-accounts-page__copilot-learning-actions {
+    width: 100%;
+    margin-inline-start: 0;
+    justify-content: stretch;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing100);
+  }
+
+  .bank-accounts-page__copilot-learning-action {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .bank-accounts-page__copilot-pattern {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing200);
+  }
+
+  .bank-accounts-page__copilot-pattern-approve {
+    width: 100%;
+    min-width: 0;
   }
 
   .bank-accounts-page__tabs-bar {

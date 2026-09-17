@@ -43,6 +43,10 @@ export function getPageTitle(pathname: string, options: PageTitleOptions = {}): 
     return BUSINESS_FEED_FULL_PAGE.title;
   }
 
+  if (pathname === "/client-feed") {
+    return "Business feed";
+  }
+
   if (pathname === "/home") {
     return "Home";
   }

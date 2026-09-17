@@ -21,6 +21,8 @@ import {
   NEXT_REFINEMENTS,
   UX_PRINCIPLES,
 } from "./chatDrivenActionsContent";
+import { APP_SHELL_FLAT_TABLE_PROPS } from "../../components/list-page/appShellFlatTableProps";
+import "../../components/list-page/list-page.css";
 import "./chat-driven-actions.css";
 
 export default function ChatDrivenActionsPage() {
@@ -87,8 +89,8 @@ export default function ChatDrivenActionsPage() {
         <Typography variant="h2" as="h2" id="canvas-roles-heading" margin={0}>
           Canvas roles: view, focus, select
         </Typography>
-        <div className="chat-driven-actions__table-wrap">
-          <FlatTable caption="Canvas roles in a chat-driven action model" colorTheme="light" size="medium">
+        <div className="chat-driven-actions__table-wrap list-page-table">
+          <FlatTable caption="Canvas roles in a chat-driven action model" {...APP_SHELL_FLAT_TABLE_PROPS}>
             <FlatTableHead>
               <FlatTableRow>
                 <FlatTableHeader>Canvas role</FlatTableHeader>
@@ -120,8 +122,8 @@ export default function ChatDrivenActionsPage() {
           and canvas is a binding problem — solved by naming the entity in chat while the canvas
           shows it — not by relocating actions onto the canvas.
         </Typography>
-        <div className="chat-driven-actions__table-wrap">
-          <FlatTable caption="Feature brief alignment" colorTheme="light" size="medium">
+        <div className="chat-driven-actions__table-wrap list-page-table">
+          <FlatTable caption="Feature brief alignment" {...APP_SHELL_FLAT_TABLE_PROPS}>
             <FlatTableHead>
               <FlatTableRow>
                 <FlatTableHeader>Brief intent</FlatTableHeader>

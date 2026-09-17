@@ -65,8 +65,26 @@ export const ACCOUNTANT_CLIENTS: AccountantClient[] = [
   { id: "meridian-property", name: "Meridian Property Services Ltd" },
   { id: "harbor-view", name: "Harbor View Hospitality Ltd" },
   { id: "finchley-motors", name: "Finchley Motor Services Ltd" },
-  { id: "brightwave-digital", name: "Brightwave Digital Ltd" },
+  {
+    id: "brightwave-digital",
+    name: "Brightwave Digital Ltd",
+    navigation: "sole-trader",
+    transactionsTable: "bank-transactions",
+  },
 ];
+
+/** Practice list prospects — same Accounting / Sole trader typing as clients. */
+export const ACCOUNTANT_PROSPECT_NAVIGATION: Record<string, "new-product" | "sole-trader"> = {
+  "oakwell-advisory-ltd": "new-product",
+  "harrow-lane-dental-practice": "new-product",
+  "quay-street-studios-ltd": "sole-trader",
+  "pinnacle-roofing-co": "new-product",
+};
+
+export const ACCOUNTANT_CLIENT_TYPE_LABELS = {
+  "new-product": "Accounting",
+  "sole-trader": "Sole Trader",
+} as const;
 
 export type AccountantClientFolder = {
   id: string;
@@ -224,6 +242,16 @@ export function getAccountantClientTransactionsTable(
 export function getAccountantClientNavigation(
   clientId: string | null | undefined,
 ): "new-product" | "sole-trader" {
+  if (!clientId) return "new-product";
+
   const client = ACCOUNTANT_CLIENTS.find((entry) => entry.id === clientId);
-  return client?.navigation ?? "new-product";
+  if (client?.navigation) return client.navigation;
+  if (client) return "new-product";
+
+  return ACCOUNTANT_PROSPECT_NAVIGATION[clientId] ?? "new-product";
+}
+
+/** All clients list — Accounting (new product IA) or Sole Trader. */
+export function getAccountantClientTypeLabel(clientId: string | null | undefined): string {
+  return ACCOUNTANT_CLIENT_TYPE_LABELS[getAccountantClientNavigation(clientId)];
 }

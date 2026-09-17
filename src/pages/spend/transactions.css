@@ -1,0 +1,2158 @@
+.transactions-page__header-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing200);
+  /* Carries the space the status tile used to contribute below itself. */
+  margin-bottom: var(--transactions-toggle-space, var(--spacing300));
+}
+
+/* Primary page actions sit hard right of the header row. `auto` margin rather
+   than justify-content so the title and bank stack keep their own gap; when the
+   row wraps at narrow widths this simply drops to the next line. */
+.transactions-page__header-actions {
+  margin-inline-start: auto;
+}
+
+
+/* Date group sections — the date is a plain heading outside the tiles. */
+.transactions-page__date-group {
+  max-width: 1000px;
+  margin-top: var(--transactions-date-group-space, var(--spacing400));
+}
+
+.transactions-page__date-heading {
+  margin: 0;
+  color: var(--product-shell-ink);
+  font-size: var(--fontSizes100);
+  font-weight: 500;
+}
+
+.transactions-page__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+  margin: var(--spacing200) 0 0;
+  padding: 0 var(--spacing200);
+  list-style: none;
+}
+
+/* Tile spacing — two values drive every tile on the page (the transaction
+   tiles and the Filters toolbar tile alike), so the ≤800px step-down below
+   only has to reset these rather than every rule that spaces something.
+   `--tile-pad` is a card's own inset (applied to TileContent/TileFooter,
+   overriding the p/px props Carbon would otherwise put there); `--tile-gap`
+   is the space between any two items inside it (buttons, text rows, the
+   amount stack, …). TransactionsPage.tsx reads --tile-gap back off the
+   toolbar's computed style to work out how many toolbar items fit, so
+   changing it here needs no matching change there. */
+.transactions-page {
+  --tile-pad: var(--spacing200);
+  --tile-gap: var(--spacing100);
+  /* Clearance between the last content row (the select/Split line) and
+     the footer's divider. Its own token because it doesn't track either
+     of the two above: wider than --tile-gap here so the divider isn't
+     crowded, but it does fall back to the item gap at ≤800px. */
+  --tile-content-bottom: var(--spacing200);
+}
+
+/* Bottom padding is its own token, not --tile-pad: what sits below the
+   content isn't the card's outer edge but the footer's divider, which
+   wants its own clearance. Left/right stay --tile-pad — those *are* the
+   card's outer edges. */
+.transactions-page__list [data-component="tile-content"] {
+  padding: 0 var(--tile-pad) var(--tile-content-bottom);
+}
+
+.transactions-page__list [data-component="tile-footer"] {
+  padding: var(--tile-gap) var(--tile-pad);
+}
+
+/* The tile's card chrome (background, border, radius, shadow) is now
+   Carbon's Tile component. TileContent supplies its own padding on every
+   side except top — Carbon's own CSS zeroes padding-top on whichever
+   TileContent is DOM-first (it assumes a TileHeader normally goes there
+   instead), which this page doesn't use — so top padding is added back
+   here to balance it against the left/right/bottom TileContent already
+   gives it. */
+.transactions-page__tile-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--tile-gap);
+  padding-top: var(--tile-pad);
+}
+
+.transactions-page__tile-main {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  flex: 1;
+}
+
+.transactions-page__tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tile-gap);
+  min-width: 0;
+  flex: 1;
+}
+
+.transactions-page__heading-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--tile-gap);
+}
+
+.transactions-page__description {
+  font-weight: 500;
+  font-size: var(--fontSizes200);
+  line-height: var(--lineHeights300);
+  color: var(--product-shell-ink);
+  overflow-wrap: anywhere;
+}
+
+/* Category — sits directly under the description, with the AI mark inside
+   the input and a transient save indicator alongside. max-width has to be
+   at least the select's own 400px cap plus room for .split-row and the
+   gap between them (400 + 16 + ~142) — otherwise this container would cap
+   the select's *effective* width well below the 400px it's actually
+   allowed, since flex: 1 can never grow past its own flex container. */
+.transactions-page__tile-category {
+  display: flex;
+  align-items: center;
+  gap: var(--tile-gap);
+  max-width: 560px;
+}
+
+/* Wraps Split + its save indicator so the two always share one line,
+   regardless of whether the parent .tile-category is laid out as a row
+   (wide screens) or a column (430px breakpoint, below). */
+.transactions-page__split-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tile-gap);
+  flex-shrink: 0;
+}
+
+/* flex: 1 fills whatever width Split/Saved (.split-row, flex-shrink: 0)
+   doesn't need — i.e. "100% of the available width minus space for
+   Split/Saved" whenever they share a row with the select — capped at
+   400px so it doesn't stretch absurdly wide on a spacious screen. Below
+   430px, .tile-category stacks to a column and Split/Saved move to their
+   own line below, so there's nothing to leave room for there; see the
+   width: 100% override in the 430px breakpoint further down. */
+.transactions-page__tile-category-select {
+  position: relative;
+  display: inline-flex;
+  flex: 1;
+  min-width: 120px;
+  max-width: 400px;
+}
+
+/* The tile category select is a FilterableSelect (its own data-component
+   value, not "simple-select") — this rule silently stopped matching
+   anything when it switched over, which is why the input stopped filling
+   its available width. */
+.transactions-page__tile-category-select > [data-component="filterable-select"] {
+  width: 100%;
+}
+
+.transactions-page__ai-badge {
+  position: absolute;
+  left: var(--spacing100);
+  top: 50%;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Carbon renders a solid-white overlay div at z-index 9999 over the
+   closed input the moment its own dropdown opens (part of the floating
+   list's own positioning) — it was painting over this badge, since 1
+   never had a chance against it. Bumped only while *this* select is open
+   (via aria-expanded, which Carbon sets on the input) rather than
+   unconditionally: the popover list itself is only z-index: 6000, not
+   portalled outside this wrapper, so an unconditionally high badge
+   z-index here was also winning against — and visually painting over —
+   *another* row's open dropdown list sitting underneath it on the page. */
+.transactions-page__tile-category-select:has(input[aria-expanded="true"])
+  .transactions-page__ai-badge {
+  z-index: 10000;
+}
+
+/* "Categorised by AI only" filter checkbox — same mark as the category
+   select's AI badge, but laid out inline with the label instead of
+   absolutely positioned over an input. */
+.transactions-page__ai-filter-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing050);
+}
+
+.transactions-page__ai-filter-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Make room for the AI mark inside the input, before the typed/selected
+   text. FilterableSelect renders a real <input> (unlike SimpleSelect's
+   absolutely-positioned text span, which needed a very different fix) —
+   a plain padding-left on the input itself is respected normally here.
+   Icon sits at left:8px, 14px wide, so its right edge is at 22px; add an
+   8px gap after that for the text to start at 30px. */
+.transactions-page__tile-category-select--ai input {
+  padding-left: 30px !important;
+}
+
+/* Fixed width so the loader/"Saved" indicator appearing and disappearing
+   doesn't reflow the Split button next to it. */
+.transactions-page__save-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-shrink: 0;
+  width: 64px;
+}
+
+.transactions-page__save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+  color: var(--colorsSemanticPositive500);
+  font-size: var(--fontSizes100);
+  font-weight: 500;
+}
+
+/* Shrinking the icon itself doesn't shrink its glyph: Carbon's Icon renders
+   the tick via a font glyph on ::before, sized by its own explicit
+   font-size rule (20px, from the `size="small"` prop) — that's a direct
+   declaration on the pseudo-element, not inherited from the outer
+   [data-component="icon"] span, so overriding font-size there alone (as
+   the last two attempts did) only resizes the empty box the oversized
+   glyph then overflows/clips inside. The ::before rule has to be
+   overridden directly. */
+.transactions-page__save-status [data-component="icon"] {
+  width: 13px;
+  height: 13px;
+  font-size: 13px;
+}
+
+.transactions-page__save-status [data-component="icon"]::before {
+  font-size: 13px !important;
+  line-height: 13px !important;
+}
+
+
+/* Amount + account — right-aligned, account subtle underneath. Pill ships
+   with its own default margin, which throws off the otherwise-even gap
+   between the three items — zero it out and let the flex gap do the work. */
+.transactions-page__tile-amount-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--tile-gap);
+  flex-shrink: 0;
+}
+
+.transactions-page__tile-amount-block [data-component="pill"] {
+  margin: 0 !important;
+}
+
+/* Pill + amount share a row, pill first — so it sits to the left of the
+   figure. The ≤800px block flips that with `order`, putting the pill to
+   the amount's right instead. */
+.transactions-page__amount-row {
+  display: flex;
+  align-items: center;
+  gap: var(--tile-gap);
+}
+
+/* line-height matches .description — without it, this defaults to the
+   font's own (taller) normal line-height, which pushed the account text
+   below it 3.5px lower than the category dropdown on the other side. */
+.transactions-page__amount {
+  font-weight: 500;
+  font-size: var(--fontSizes200);
+  line-height: var(--lineHeights300);
+  color: var(--product-shell-ink);
+  white-space: nowrap;
+}
+
+.transactions-page__amount--credit {
+  color: var(--colorsSemanticPositive500);
+}
+
+.transactions-page__account {
+  color: var(--product-shell-ink-muted);
+  font-size: var(--fontSizes050);
+  white-space: nowrap;
+}
+
+/* Sub-total under the main amount — the portion of it that isn't tax
+   deductible (e.g. the client share of an entertainment bill). */
+.transactions-page__disallowable {
+  color: var(--colorsSemanticInfo500);
+  font-size: var(--fontSizes050);
+  white-space: nowrap;
+}
+
+.transactions-page__tile-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--tile-gap);
+}
+
+/* Halfway between white and Carbon's own lightest grey wash
+   (colorsUtilityMajor025, #f2f5f6) — subtler than any of TileFooter's own
+   variant options, which is why this is set directly rather than through
+   its `variant` prop. */
+[data-component="tile-footer"] {
+  background-color: var(--colorsUtilityMajor010);
+}
+
+.transactions-page__tile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tile-gap);
+}
+
+/* Attach/Comment/Split/Actions icons — Carbon's button icon glyph is sized
+   off the button's own `size` prop, and "xs" (the smallest size Carbon
+   offers) is still larger than fits this compact a row, so the glyph is
+   resized directly the same way the "Saved" tick is above.
+   Scoped to .split-row (not .tile-category as a whole): the category
+   select's own dropdown caret is also a [data-component="icon"] inside
+   .tile-category, and a broader selector shrank that too — leaving the
+   caret smaller than Carbon's default. Split is the only button that
+   actually needs this treatment on that row. */
+.transactions-page__tile-actions [data-component="icon"],
+.transactions-page__split-row [data-component="icon"] {
+  width: 14px;
+  height: 14px;
+  font-size: 14px;
+}
+
+.transactions-page__tile-actions [data-component="icon"]::before,
+.transactions-page__split-row [data-component="icon"]::before {
+  font-size: 14px !important;
+}
+
+/* Attach/Split counts — pull the Badge out of its default absolute
+   top-corner position (which only applies when it wraps other content)
+   and lay it out inline with the label instead, e.g. "(2) attachments". */
+.transactions-page__inline-badge-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing050);
+}
+
+/* Badge's own default box (24x24px, for a 1-2 digit counter) is what was
+   reading as "too much space around" it, not the flex gap above — Badge's
+   `size` prop can't go smaller without losing the digit entirely ("small"
+   renders as a plain dot, no counter), so this is shrunk directly. */
+/* Badge is `box-sizing: content-box` with its own 2px padding and 2px
+   border baked in — min-width/height alone only shrink the content box,
+   with 8px of padding+border still added on top of that for the
+   rendered size, so those are pulled in too. */
+.transactions-page__inline-badge-label [data-component="badge"] {
+  /* min-width is 2px less than `height` to offset the 1px/0px asymmetry
+     in the padding below (content-box: both add on top of this), so the
+     rendered box comes out truly square/round rather than a squashed
+     oval — 14 + 1px*2 padding + 1px*2 border = 18px wide, matching
+     16 + 0 + 1px*2 border = 18px tall. */
+  min-width: 14px;
+  height: 16px;
+  padding: 0 1px !important;
+  border-width: 1px !important;
+}
+
+.transactions-page__inline-badge-label [data-element="badge-counter"] {
+  font-size: 11px;
+  line-height: 16px;
+}
+
+/* Filter row — now inside a Tile (see TransactionsPage.tsx), with a larger
+   roundness so it reads as visually distinct from the transaction tiles
+   below it. Tile has no `maxWidth` prop, so the 1000px cap that matches
+   the transaction tiles below has to go on a plain wrapping div around
+   the Tile instead — putting it on .toolbar (inside the Tile) only capped
+   the *content*, leaving the Tile's own card outline (background/border)
+   free to stretch to its full-width parent regardless. */
+/* The gap above and below the Draft/Completed toggle — set here rather
+   than via Typography's `mb` / Tile's `mt` props so the 800px breakpoint
+   below can tighten both together. Doubled-up selector because Typography
+   still needs `mb={0}` passed to suppress its own default margin, and that
+   prop's generated one-class rule would otherwise outrank a plain
+   single-class selector here. */
+.transactions-page .transactions-page__intro {
+  margin-bottom: var(--transactions-toggle-space, var(--spacing300));
+}
+
+.transactions-page__toolbar-wrap {
+  max-width: 1000px;
+  margin-top: var(--transactions-toggle-space, var(--spacing300));
+}
+
+/* Stretched (not center/flex-end): Search/Date range/Sort by are label +
+   input stacks, so their visible bordered box only occupies the bottom
+   portion of their own height — centering or bottom-aligning the *items*
+   left that box out of line with the shorter Bulk actions/Filters buttons.
+   Stretching every item to the row's full height, then bottom-aligning
+   each item's *content* within it (see .toolbar-button below), puts every
+   visible box/button on the same bottom edge.
+   `flex-wrap: wrap` is the fallback of last resort, not the primary
+   mechanism: when there isn't room for everything, TransactionsPage's own
+   ResizeObserver drops Date range/Search/Sort by one at a time to make it
+   fit (see toolbarVisibleCount), which normally keeps this row to one
+   line on its own. But Bulk actions/Filters are pinned (never hidden by
+   that logic), so at extreme widths — narrower than those two buttons
+   combined — there'd be nothing left to drop and no room left to give;
+   `wrap` lets them fall back to a second line there instead of clipping.
+   `width: 100%`: this is itself a flex item of Tile (a row, by default),
+   which otherwise shrink-wraps a flex child to its own content on the
+   main axis — without this, hiding an item would shrink *this* element
+   too, which the ResizeObserver then reads back as "less room available",
+   hiding the next item, and so on in a feedback loop straight down to just
+   the two pinned buttons. A stable, externally-set width breaks that
+   loop. */
+.transactions-page__toolbar {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: var(--tile-gap);
+  /* Horizontal spacing is set apart from --tile-gap (which also spaces the
+     transaction tiles' internals) so the controls can breathe without
+     loosening every other tile. TransactionsPage reads columnGap back off
+     computed style for its fit calculation, so this stays in sync. */
+  column-gap: var(--spacing150);
+  padding: var(--tile-pad);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* Bulk actions / Filters — no label above them, so bottom-align their
+   button within the stretched cell to land on the same edge as the
+   Search/Date range/Sort by boxes (which are always flush to the bottom
+   of their own label+input stack). Pinned: TransactionsPage's own
+   ResizeObserver measures these two to work out how much room is left for
+   Date range/Search/Sort by, so they must never shrink themselves. */
+.transactions-page__toolbar-button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.transactions-page__toolbar-search {
+  display: inline-flex;
+  width: 200px;
+  flex: 0 0 auto;
+}
+
+.transactions-page__toolbar-search > * {
+  width: 100%;
+}
+
+/* Carbon's Textbox renders the inputIcon as a font glyph in a fixed-size
+   box (not an <svg>) — target the icon element itself to shrink it. */
+.transactions-page__toolbar-search [data-component="icon"] {
+  width: 16px;
+  height: 16px;
+  font-size: 12px;
+}
+
+/* Width is set inline per-instance in TransactionsPage.tsx (measured via
+   Canvas, from the widest of the select's own options, not the current
+   selection — see `measureMaxToolbarSelectWidth`) — Carbon's Select shows
+   its value in a plain read-only <input>, and a plain <input> never sizes
+   itself to its `value`, so no min-width/max-content CSS trick alone can
+   make the box actually flex to its content. The `width: 100%` on the
+   select element below resolves against that measured width instead of
+   stretching to a generic browser default. */
+.transactions-page__toolbar-sort {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+/* Without this the Select keeps its own intrinsic width (~155px) instead of
+   the measured width on the wrapper, overhanging the wrapper's right edge and
+   eating ~5px of the toolbar's gap before Filters. Mirrors the same rule on
+   .toolbar-search / .toolbar-date-range. */
+.transactions-page__toolbar-sort > * {
+  width: 100%;
+}
+
+.transactions-page__toolbar-date-range {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.transactions-page__toolbar-date-range > * {
+  width: 100%;
+}
+
+/* Tile lays its children out in a flex *row* by default (see the note on
+   .transactions-page__toolbar's width: 100%). The totals are a second child,
+   so without this they'd sit beside the toolbar controls instead of beneath
+   them — and would join the row whose width the toolbar's ResizeObserver
+   measures. Stacking keeps that measurement loop untouched. */
+.transactions-page__toolbar-wrap [data-component="tile"] {
+  flex-direction: column;
+}
+
+/* Group separators in the date-range dropdowns. Drawn as a rule on the first
+   option of each group rather than as OptionGroupHeader entries, which would
+   need labels the design doesn't call for and would add non-selectable rows
+   to the listbox for screen readers to announce. */
+.transactions-page__date-option--group {
+  position: relative;
+  margin-top: var(--spacing100);
+}
+
+.transactions-page__date-option--group::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--spacing100) / -2);
+  left: 0;
+  right: 0;
+  border-top: var(--borderWidth100) solid var(--product-shell-border-strong);
+}
+
+/* Date-range totals — deliberately quiet: they sit inside the toolbar tile
+   under a hairline, in muted label text, so they register as a footnote to
+   the range rather than competing with the transaction list. Values carry
+   the only emphasis (tabular figures so the three columns line up). */
+.transactions-page__totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing100) var(--spacing300);
+  margin: 0;
+  padding: var(--spacing150) var(--tile-pad);
+  /* --product-shell-border resolves to the dark-nav value (white @16%) in this
+     scope, which is invisible on the white tile — use the same divider token
+     as the rest of this file. */
+  border-top: var(--borderWidth100) solid var(--product-shell-border-strong);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--product-shell-ink-muted);
+}
+
+/* Pushes the figures away from the range label, so the label reads as the
+   heading for the group rather than as another item in the row. */
+.transactions-page__totals-range {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+  margin-inline-end: auto;
+}
+
+/* Icon-only export control. Inherits the row's muted colour so it stays part
+   of the footnote until hovered. */
+.transactions-page__totals-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: none;
+  border-radius: var(--borderRadius050);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.transactions-page__totals-download:hover {
+  color: var(--product-shell-ink);
+  background: var(--colorsUtilityMajor100);
+}
+
+/* Carbon renders this icon as a font glyph in a fixed-size box, so the glyph
+   only shrinks if both the box and the font-size come down together (same
+   approach as the toolbar search icon above). */
+.transactions-page__totals-download [data-component="icon"] {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.transactions-page__totals-download [data-component="icon"]::before {
+  font-size: 16px;
+}
+
+.transactions-page__totals-item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing075, 6px);
+}
+
+.transactions-page__totals-item dt {
+  margin: 0;
+}
+
+.transactions-page__totals-item dd {
+  margin: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--product-shell-ink);
+}
+
+@media (max-width: 800px) {
+  /* Range label returns to the flow so the row can wrap into two tidy lines
+     instead of stranding the label on its own. */
+  .transactions-page__totals-range {
+    margin-inline-end: 0;
+    flex-basis: 100%;
+  }
+}
+
+.transactions-page__filter-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing300);
+}
+
+.transactions-page__filter-amount-row {
+  display: flex;
+  gap: var(--spacing200);
+}
+
+.transactions-page__filter-amount-row > * {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Carbon's Sidebar header already sits outside the scrollable content
+   area, so it's pinned by construction — only the footer (our own Clear
+   all/Apply filters row) needs help, since it's just the last child of the
+   scrolling content. Stuck to the bottom of that scroll container, with a
+   solid background + rule so scrolled-past fields don't show through. */
+.transactions-page__filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing150);
+  position: sticky;
+  bottom: 0;
+  padding: var(--spacing200) 0;
+  background: var(--colorsUtilityYang100);
+  border-top: var(--borderWidth100) solid var(--product-shell-border-strong);
+}
+
+/* Carbon's sidebar content is the scroll container and ships 32px of bottom
+   padding. A sticky `bottom: 0` child is constrained by that padding, so the
+   footer parked 32px above the bottom of the sidebar with a visible gap
+   beneath it. Drop the padding on the scroll container that holds this
+   filter panel so the footer can sit flush; content scrolls under the
+   footer, which paints its own background and top rule. Scoped with :has()
+   so other Carbon sidebars keep their default padding. */
+[data-role="sidebar-content"]:has(> .transactions-page__filter-sidebar) {
+  padding-bottom: 0;
+}
+
+/* "Help me decide" modal — the category label + description that used to
+   live inline in the dropdown now live here, one selectable row each.
+   Each option is a card wrapping a RadioButton — clicking anywhere in it
+   (via the RadioButton's own <label>) selects that radio.
+
+   The *visible* gap between one card's content and the next is made up of
+   two separate things stacked together: this card's own vertical padding
+   (top and bottom) plus the flex `gap` RadioButtonGroup's content wrapper
+   applies between cards. Earlier attempts only ever adjusted one side of
+   that (a margin here, or the group's `size` prop, or overriding the flex
+   `gap` alone) while leaving the *other* side at its previous size, so
+   the visible total never actually landed on the 16px asked for — e.g.
+   16px flex-gap + this card's original 12px top/bottom padding both
+   contributing measured as ~40px of total space between two cards' text.
+   With the padding's vertical side reduced to 4px and the gap below set
+   to 8px, the two padding contributions (4px each, one from each
+   neighbouring card) plus the one gap between them add up to exactly
+   16px: 4 + 8 + 4 = 16. (The flex `gap` itself has to be overridden via
+   this attribute selector — targeting the fieldset Carbon gives the
+   group, `data-component="radio-button-group"`, then stepping into its
+   one always-present wrapper div — because neither a `size` prop nor a
+   margin on the card can hit 8px exactly, and the div that actually
+   carries the gap has a build-hashed class name that isn't safe to rely
+   on directly.) */
+.transactions-page__help-decide-option {
+  padding: var(--spacing050) var(--spacing150);
+  border: var(--borderWidth100) solid var(--product-shell-border-strong);
+  border-radius: var(--product-shell-radius);
+  background: var(--product-shell-surface);
+}
+
+[data-component="radio-button-group"] > div > div {
+  gap: var(--spacing100) !important;
+}
+
+/* RadioButton centers its circle against the *whole* label block
+   (title + description) via `align-items: center` on Carbon's own
+   internal wrapper — fine for a single-line label, but with a two-line
+   one it lands the circle at the block's vertical middle rather than
+   level with the bold title on the first line. Top-align that wrapper
+   instead, scoped to just these options. `[class*=...]` (not the full
+   hashed class) because only the "CheckableInputWrapper" part of it is
+   stable across builds. */
+.transactions-page__help-decide-option [class*="CheckableInputWrapper"] {
+  align-items: flex-start;
+}
+
+/* Top-aligning above lines up the circle's *top* with the title's top,
+   but the two aren't the same height — the visible circle is 16px inside
+   a 24px input box, against a 21px line-height title — so their centres
+   land 2.5px apart and the circle reads as sitting high. Nudge the svg
+   wrapper (the visible circle; the real <input> is hidden) down to put
+   the two centres level. */
+.transactions-page__help-decide-option [class*="StyledCheckableInputSvgWrapper"] {
+  margin-top: 2.5px;
+}
+
+.transactions-page__help-decide-option:hover,
+.transactions-page__help-decide-option:focus-within {
+  border-color: var(--colorsSemanticPositive500);
+  background: var(--product-shell-hover);
+}
+
+/* The "Help me decide" list-action-button link sits flush against the
+   popover's left edge (its wrapper only pads top/bottom, not left/right),
+   so the question-mark icon starts right at 0px. Nudge it in by 4px.
+   Carbon renders the popover in a portal outside the page's own DOM
+   subtree, so this can't be scoped under a .transactions-page ancestor —
+   `[class*="ListActionButtonWrapper"]` is the only stable hook, and this
+   is currently the app's one use of a `listActionButton` with a question
+   icon, so it's effectively scoped in practice. */
+[class*="ListActionButtonWrapper"] [data-element="question"] {
+  margin-left: var(--spacing050);
+}
+
+/* Date range / Search / Sort by are hidden one at a time, right to left
+   (Sort by, then Search, then Date range), whenever the toolbar doesn't
+   have room for all of them — driven by TransactionsPage's own
+   ResizeObserver (see toolbarVisibleCount), not a fixed breakpoint: Bulk
+   actions and Filters are pinned and always stay visible, and how much
+   room is left for the rest also depends on their own (fixed, but
+   independently sized) widths, so a single static px cutoff can't cover
+   every combination as cleanly as measuring the actual available space
+   can. */
+/* Below 800px: drop Attach and Comment from each tile's action row
+   (Actions and Split stay), and split the tile into three full-width
+   rows — (1) description, (2) amount+bank+pill, (3) category, with
+   Split/Saved stacking onto their own line below the select, since
+   there's no longer room to keep any of these paired side by side. Uses
+   display:contents on the wrapping columns to "unwrap" them into
+   tile-top's grid without touching the DOM. */
+@media (max-width: 800px) {
+  /* Step the tiles' whole spacing scale down — every padding/gap inside
+     them reads from these two, so this is the only place it needs
+     stating. (--tile-gap is unchanged at this breakpoint; it's restated
+     for the pair to read as one regime.) */
+  .transactions-page {
+    --tile-pad: var(--spacing150);
+    --tile-gap: var(--spacing075);
+    /* Falls back to the item gap here — at this width the divider doesn't
+       need the extra clearance it gets above 800px. */
+    --tile-content-bottom: var(--tile-gap);
+    /* Tighter breathing room around the Draft/Completed toggle too, in
+       keeping with the rest of the step-down — and the same 16px between
+       the Filters tile and the first date heading below it. */
+    --transactions-toggle-space: var(--spacing200);
+    --transactions-date-group-space: var(--spacing200);
+  }
+
+  [data-tile-action="attach"],
+  [data-tile-action="comment"] {
+    display: none;
+  }
+
+  /* row-gap is --tile-gap (4px here), not 0: description and amount have
+     no divider between them at this width, but they still need the small
+     gap the spacing regime calls for rather than sitting flush. The
+     amount→category boundary gets its own --tile-pad padding-top on
+     .tile-category below (that one *is* a divider, so it wants the larger
+     inset) — this row-gap stacks under it, which is why that padding is
+     reduced by exactly this gap there. */
+  .transactions-page__tile-top {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "description"
+      "amount"
+      "category";
+    row-gap: var(--tile-gap);
+  }
+
+  .transactions-page__tile-main,
+  .transactions-page__tile-text {
+    display: contents;
+  }
+
+  .transactions-page__heading-row {
+    grid-area: description;
+  }
+
+  /* The rule above this group is a ::before (below), not a plain
+     border-top: TileContent has its own left/right padding (--tile-pad),
+     so a border on this element directly would only span the *inner*
+     content width, stopping short of the tile's real edges either side —
+     the pseudo-element bleeds back out by that same --tile-pad instead,
+     matching how the divider above the footer (a separate, unpadded
+     element) already spans full-width for free. */
+  .transactions-page__tile-category {
+    grid-area: category;
+    max-width: none;
+    /* --tile-gap, matching the grid row-gap that sits above the divider,
+       so the rule ends up evenly spaced: --tile-gap of clearance from the
+       amount block above it, and the same again down to the select. Plus
+       the divider's own border-width, which paints inside this padding
+       (the ::before is positioned at top: 0) and would otherwise eat a
+       pixel out of the gap below it. */
+    padding-top: calc(var(--tile-gap) + var(--borderWidth100));
+    position: relative;
+    /* Wrap rather than stack: `column` put the select, Split and the save
+       indicator on separate lines even when they'd have fitted side by side.
+       As a wrapping row they share a line whenever there's room and break
+       only when the select hits its 120px floor. */
+    flex-flow: row wrap;
+    align-items: center;
+    row-gap: var(--tile-gap);
+  }
+
+  .transactions-page__tile-category::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(-1 * var(--tile-pad));
+    right: calc(-1 * var(--tile-pad));
+    border-top: var(--borderWidth100) solid var(--product-shell-border-strong);
+  }
+
+  /* No divider above this row (unlike the amount→category boundary
+     below, which keeps one) — just the grid's own row-gap separating it
+     from the description. */
+  .transactions-page__tile-amount-block {
+    grid-area: amount;
+    align-items: flex-start;
+  }
+
+  /* The pill still shares the amount's row here, but swaps to the right
+     of the figure rather than the left. `order` does the swapping — the
+     amount defaults to 0, so 1 puts the pill after it — which keeps the
+     DOM order (pill first, so it reads before the amount) untouched. */
+  .transactions-page__amount-row [data-component="pill"] {
+    order: 1;
+  }
+
+  /* Split/Saved (.split-row) are on their own line below the select at
+     this breakpoint, not sharing a row with it — so there's no need to
+     leave room for them here. `flex: 1` alone won't stretch this in a
+     column flex container (that governs height, not width), so width is
+     set explicitly instead; still capped by the 400px max-width above. */
+  .transactions-page__tile-category-select {
+    width: 100%;
+  }
+}
+
+/* Below 430px, .transactions-page__list normally carries its own 16px
+   left/right padding on top of the page's own edge padding, insetting
+   every tile an extra 16px past the date heading above it — fine when
+   there's a wider margin to spare, but at this width it reads as a stray
+   indent under an otherwise flush-left heading. Drop it so tiles line up
+   with the heading and toolbar above. */
+@media (max-width: 430px) {
+  .transactions-page__list {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+/* Below 400px the select takes the whole row and pushes Split + its save
+   indicator onto the next line. Above it, the wrapping row above lets them
+   share a line whenever they fit. */
+@media (max-width: 399px) {
+  .transactions-page__tile-category-select {
+    flex: 1 0 100%;
+    max-width: none;
+  }
+}
+
+/* Destructive action-popover items. The menu portals to the end of the
+   document and Carbon exposes no per-item class or data attribute, so the
+   hook is structural: the divider renders as an <li> with no button inside,
+   and the destructive item is the one that follows it. Menus without a
+   divider (the bank account menus) are untouched. */
+[data-component="action-popover"] li:not(:has(button)) + li > button {
+  color: var(--colorsSemanticNegative500);
+}
+
+[data-component="action-popover"] li:not(:has(button)) + li > button:hover,
+[data-component="action-popover"] li:not(:has(button)) + li > button:focus {
+  color: var(--colorsSemanticNegative600);
+}
+
+/* ---- Status line ------------------------------------------------------
+   Sits inline on the title row rather than in a tile of its own. The page
+   already carries a filter tile and a tile per transaction, so giving status
+   its own bordered surface added another box competing for attention — this
+   is metadata about the title, so it reads as a quiet annotation beside it.
+   ---------------------------------------------------------------------- */
+
+.transactions-page .transactions-page__statusbar {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing150);
+  color: var(--product-shell-ink-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* PopoverContainer's wrapper ships `display: block` from styled-components,
+   which is injected after this stylesheet and matches at the same specificity
+   — so this needs the extra `.transactions-page` to win. Without it the
+   wrapper stays a block, the separator below becomes an inline pseudo-element
+   (ignoring width/height, so invisible) and its line box pushes the button
+   out of line with the segment beside it. */
+.transactions-page .transactions-page__statusbar > * {
+  display: flex;
+  align-items: center;
+}
+
+/* Vertical rules: one between the title and the status, one between the two
+   status items. Drawn as fixed-height pseudo-elements rather than borders so
+   both are the same length regardless of what they sit next to — a border on
+   the segment would take that button's height and read as taller than the
+   rule beside the H1. The bar and each wrapper are flex containers, so the
+   pseudo-element lands as a flex item in the right place. */
+.transactions-page .transactions-page__statusbar > * + *::before {
+  content: "";
+  align-self: center;
+  flex-shrink: 0;
+  width: var(--borderWidth100);
+  height: 20px;
+  background: var(--product-shell-border-strong);
+}
+
+.transactions-page .transactions-page__statusbar > * + *::before {
+  margin-right: var(--spacing150);
+}
+
+.transactions-page__statusbar-segment {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing075, 6px);
+  padding: 2px 6px;
+  border: none;
+  border-radius: var(--borderRadius050, 4px);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.transactions-page__statusbar-segment {
+  cursor: pointer;
+}
+
+button.transactions-page__statusbar-segment:hover {
+  background: var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.04));
+  color: var(--product-shell-ink);
+}
+
+/* ---- 1. Feed health (highest priority) --------------------------------- */
+
+/* Overlapping bank marks. The ring is the bar's own background so each mark
+   cuts cleanly into the one behind it. */
+.transactions-page__statusbar-stack {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.transactions-page__statusbar-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-right: -12px;
+  border: 2px solid var(--colorsUtilityYang100);
+  border-radius: 50%;
+  overflow: hidden;
+  color: var(--colorsUtilityYang100);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.transactions-page__statusbar-avatar:last-child {
+  margin-right: 0;
+}
+
+.transactions-page__statusbar-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+
+/* A broken feed outranks everything else on this bar: it takes the negative
+   colour and full-strength text, so it reads before the AI segment. */
+.transactions-page__statusbar--alert .transactions-page__statusbar-segment--accounts {
+  color: var(--colorsSemanticNegative500);
+  font-weight: 500;
+}
+
+/* Healthy by default; the alert rule below overrides when a feed is down. */
+.transactions-page__statusbar-segment--accounts [data-component="icon"] {
+  color: var(--colorsSemanticPositive500);
+}
+
+.transactions-page__statusbar--alert .transactions-page__statusbar-segment--accounts [data-component="icon"] {
+  color: var(--colorsSemanticNegative500);
+}
+
+/* Marks the specific feed that has stopped, so the stack says which one. */
+.transactions-page__statusbar-avatar--alert {
+  border-color: var(--colorsSemanticNegative500);
+}
+
+.transactions-page__statusbar--alert .transactions-page__statusbar-segment--accounts:hover {
+  color: var(--colorsSemanticNegative600);
+}
+
+/* ---- Auto categorisation line ----------------------------------------- */
+
+.transactions-page__ai-status {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing150);
+  min-width: 0;
+}
+
+/* The mark is the settings trigger and the "live" cue, so it's sized as a
+   real target rather than an inline glyph. */
+.transactions-page__ai-status-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.transactions-page__ai-status-mark img {
+  width: 20px;
+  height: 20px;
+}
+
+/* The "sentinel" cue — a soft ring breathing out from the mark, only while
+   the categoriser is live. */
+.transactions-page__ai-status-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.transactions-page__ai-status--live .transactions-page__ai-status-pulse {
+  border: var(--borderWidth100) solid var(--colorsSemanticPositive500);
+  animation: transactions-ai-pulse 2.4s ease-out infinite;
+}
+
+@keyframes transactions-ai-pulse {
+  0% { transform: scale(0.55); opacity: 0.55; }
+  70% { transform: scale(1.25); opacity: 0; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+
+/* Off reads as dormant rather than broken. */
+.transactions-page__ai-status:not(.transactions-page__ai-status--live) .transactions-page__ai-status-mark img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.transactions-page__ai-status-body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  /* A floor, not a fixed width: as a hard min-width this pushed the view
+     toggle off the right edge on narrow screens, since the line can't wrap
+     mid-item. It now shrinks below the preferred width when it has to. */
+  flex: 1;
+  min-width: 0;
+  max-width: 260px;
+}
+
+/* Three stacked rows: usage above, bar, action below. */
+.transactions-page__ai-status-row {
+  line-height: 1.3;
+  text-wrap: pretty;
+  font-variant-numeric: tabular-nums;
+}
+
+.transactions-page__ai-status-foot {
+  line-height: 1.3;
+}
+
+.transactions-page__ai-status-foot [data-component="link"],
+.transactions-page__ai-status-foot [data-component="link"] a,
+.transactions-page__ai-status-foot [data-component="link"] button {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.transactions-page__ai-status-body [data-component="link"],
+.transactions-page__ai-status-body [data-component="link"] a,
+.transactions-page__ai-status-body [data-component="link"] button {
+  font-size: inherit;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.transactions-page__ai-status-off {
+  line-height: 1.3;
+}
+
+/* Under the label, matching its width band rather than sitting inline. */
+.transactions-page__ai-status-meter {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--colorsUtilityMajor100);
+  overflow: hidden;
+}
+
+.transactions-page__ai-status-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--colorsSemanticPositive500);
+  transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.transactions-page__ai-status--limit .transactions-page__ai-status-meter-fill {
+  background: var(--colorsSemanticNegative500);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transactions-page__ai-status--live .transactions-page__ai-status-pulse {
+    animation: none;
+    opacity: 0.45;
+  }
+
+  .transactions-page__ai-status-meter-fill {
+    transition: none;
+  }
+}
+
+/* ---- Connected accounts popover --------------------------------------- */
+
+.transactions-page__banks-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing250);
+  /* The popover opens from a trigger inset from the left edge and an ancestor
+     clips at the shell bounds, so a fixed 340px was truncated on the right
+     below ~400px. Take the smaller of the preferred width and what's actually
+     left once that inset is accounted for. */
+  width: min(340px, calc(100vw - 96px));
+  /* Extra headroom so the first row's overflow menu clears the popover's own
+     close button, which floats in the panel's top-right corner. */
+  padding: var(--spacing300) 0 var(--spacing100);
+}
+
+.transactions-page__banks-list {
+  display: flex;
+  flex-direction: column;
+  /* Rows now carry symmetric padding, so reclaim it at the list's own edges
+     rather than special-casing the first and last rows. */
+  margin: calc(-1 * var(--spacing200)) 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A rule between rows rather than gap alone — with a logo, a name, a pill and
+   two controls per row, the accounts read as separate records this way. */
+/* Uniform height across rows: the content varies (a connected feed shows an
+   "Updated" line, a disconnected one shows a Reconnect button instead), and
+   trimming the first/last row's padding made the outer rows shorter again.
+   Same padding everywhere plus a min-height keeps every row identical. */
+.transactions-page__banks-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing200);
+  /* Sized to the tallest variant — the disconnected row carries a Reconnect
+     button where a healthy one carries its sync line, and the button is the
+     taller of the two. Without this the rows differ by ~15px. */
+  min-height: 113px;
+  padding: var(--spacing200) 0;
+  box-sizing: border-box;
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+}
+
+/* Transparent rather than `none`: removing the border would make this row a
+   pixel shorter than the others. */
+.transactions-page__banks-item:last-child {
+  border-bottom-color: transparent;
+}
+
+/* Pinned to the row's right edge, with the menu in a fixed-width slot, so the
+   icons line up down the column regardless of what precedes them. */
+.transactions-page__banks-item-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing150);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.transactions-page__banks-item-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  flex-shrink: 0;
+}
+
+.transactions-page__banks-item .bank-account-header-logo-stack {
+  flex-shrink: 0;
+}
+
+.transactions-page__banks-avatar {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  color: var(--colorsUtilityYang100);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.transactions-page__banks-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.transactions-page__banks-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing050, 4px);
+  margin-right: auto;
+  /* Lets the column shrink instead of forcing the row wider than the panel. */
+  min-width: 0;
+}
+
+/* 14px floor across the panel — nothing here drops to caption sizes. */
+.transactions-page__banks-name {
+  color: var(--colorsYin090);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.transactions-page__banks-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing100);
+  padding-top: var(--spacing150);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+}
+
+/* ---- AI settings popover -------------------------------------------- */
+
+.transactions-page__ai-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing150);
+  max-width: 280px;
+}
+
+.transactions-page__ai-panel-copy {
+  margin: 0;
+  color: var(--colorsYin065);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.transactions-page__ai-quota {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+  padding-top: var(--spacing150);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+}
+
+.transactions-page__ai-quota-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing150);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.transactions-page__ai-quota-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--colorsUtilityMajor100);
+  overflow: hidden;
+}
+
+.transactions-page__ai-quota-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--colorsSemanticPositive500);
+}
+
+.transactions-page__ai-quota-note {
+  margin: 0;
+  color: var(--colorsYin065);
+  font-size: 12px;
+}
+
+.transactions-page__ai-quota-note--limit {
+  color: var(--colorsSemanticNegative500);
+}
+
+/* ---- Bulk actions ------------------------------------------------------ */
+
+/* Mirrors .transactions-page__toolbar's padding and gap so swapping between
+   the two leaves the tile exactly the same size. */
+.transactions-page__bulkbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--tile-gap);
+  column-gap: var(--spacing150);
+  padding: var(--tile-pad);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.transactions-page__bulkbar-count {
+  color: var(--product-shell-ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.transactions-page__bulkbar-divider {
+  align-self: stretch;
+  width: var(--borderWidth100);
+  min-height: 24px;
+  background: var(--product-shell-border-strong);
+}
+
+/* Pushed to the far end — leaving bulk mode isn't one of the bulk actions. */
+.transactions-page__bulkbar-exit {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* Sits in the tile's top row, aligned with the description rather than the
+   centre of the whole tile. */
+.transactions-page__tile-select {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+
+/* Icon-only exit — sized down so it reads as a dismiss affordance rather than
+   a third action next to Categorise/Delete. */
+.transactions-page__bulkbar-exit button {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+}
+
+.transactions-page__bulkbar-exit [data-component="icon"] {
+  width: 14px;
+  height: 14px;
+  font-size: 14px;
+}
+
+/* Narrow layout for the title row: the status items are annotations on the
+   title, so once there isn't room beside it they stack under it rather than
+   wrapping into a ragged second line. The separators go with the horizontal
+   arrangement — stacked, the line breaks already do that job. */
+@media (max-width: 800px) {
+  .transactions-page__header-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing150);
+  }
+
+  .transactions-page .transactions-page__statusbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing100);
+  }
+
+  .transactions-page .transactions-page__statusbar::before,
+  .transactions-page .transactions-page__statusbar > * + *::before {
+    display: none;
+  }
+
+  /* The segments carry a small inset for their hover surface; drop it so the
+     stacked items align hard left with the title. */
+  .transactions-page__statusbar-segment {
+    padding-left: 0;
+  }
+
+  /* `auto` pushed the button to the right of the title row; in a stacked
+     column that would strand it on the opposite edge from everything else. */
+  .transactions-page__header-actions {
+    margin-inline-start: 0;
+  }
+
+  /* At this width .tile-top is a single-column grid of named areas, and
+     .tile-main/.tile-text are display:contents — so the bulk checkbox is a
+     direct grid item with no area of its own and was being auto-placed into
+     an implicit row at the bottom of the tile. Give it a gutter column
+     spanning the whole tile, but only when it's actually rendered. */
+  .transactions-page__tile-top:has(> .transactions-page__tile-select) {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "select description"
+      "select amount"
+      "select category";
+    column-gap: var(--tile-gap);
+  }
+
+  .transactions-page__tile-select {
+    grid-area: select;
+    align-self: start;
+  }
+}
+
+/* ---- Auto categorisation line ----------------------------------------- */
+
+/* Lives under the filter tile now, so it needs the same wrapper handling the
+   status line has: PopoverContainer's wrapper ships display:block from
+   styled-components, and the segment has to sit on the same left edge as the
+   tile above it. */
+.transactions-page__ai-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: var(--spacing100);
+  max-width: 1000px;
+  /* Same variable the date group below uses for its own top margin, so the
+     space above this line and below it stay equal at every breakpoint. */
+  margin-top: var(--transactions-date-group-space, var(--spacing400));
+  color: var(--product-shell-ink-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.transactions-page .transactions-page__ai-line > * {
+  display: flex;
+  align-items: center;
+}
+
+/* The segment's own inset would push it off the tile's left edge. */
+.transactions-page__ai-line .transactions-page__statusbar-segment {
+  padding-left: 0;
+}
+
+.transactions-page__ai-line-upgrade {
+  display: inline-flex;
+  align-items: center;
+  margin-left: var(--spacing150);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Carbon's Link sets its own font-size; match the line it sits on so the two
+   halves read as one sentence. */
+.transactions-page__ai-line-upgrade [data-component="link"],
+.transactions-page__ai-line-upgrade [data-component="link"] a,
+.transactions-page__ai-line-upgrade [data-component="link"] button {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* Pushed to the end of the auto-categorisation line. */
+.transactions-page__view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.transactions-page__view-toggle-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--borderRadius050, 4px);
+  background: none;
+  color: var(--colorsYin055);
+  cursor: pointer;
+}
+
+.transactions-page__view-toggle-button:hover {
+  background: var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.04));
+  color: var(--colorsYin090);
+}
+
+/* The active view reads as selected rather than merely hovered. */
+.transactions-page__view-toggle-button[aria-pressed="true"] {
+  background: var(--colorsUtilityMajor075, rgba(0, 0, 0, 0.06));
+  color: var(--colorsYin090);
+}
+
+/* ---- Table view -------------------------------------------------------- */
+
+/* Deliberately plain: no zebra, transparent surface, and only a hairline under
+   each row — the tile view is the expressive one, this is for scanning. */
+.transactions-page__table {
+  max-width: 1000px;
+  margin-top: var(--transactions-date-group-space, var(--spacing300));
+  overflow-x: auto;
+}
+
+.transactions-page__table [data-component="flat-table"] {
+  font-size: 14px;
+}
+
+/* `flex` + `width: 100%`, not `inline-flex`: shrink-to-fit sized this to its
+   own content, so rows carrying the AI badge (whose 30px text inset widens the
+   select's intrinsic width) came out 15px wider than rows without it. Filling
+   the cell gives every row the same select width. */
+.transactions-page__table-category {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 240px;
+}
+
+/* Carbon's Select renders as data-component="simple-select". Let it take the
+   cell's width so the save indicator sits beside it rather than pushing it
+   out of the row. */
+.transactions-page__table-category [data-component="simple-select"] {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Date and Amount are short, fixed-shape values — wrapping them ("19 Aug" /
+   "2026") costs a line of row height and makes the column ragged. Applied to
+   the cell content wrapper too, since Carbon renders one inside every cell. */
+.transactions-page__table thead th:nth-child(1),
+.transactions-page__table thead th:nth-child(5),
+.transactions-page__table tbody td:nth-child(1),
+.transactions-page__table tbody td:nth-child(5),
+.transactions-page__table thead th:nth-child(1) [data-role="flat-table-cell-content"],
+.transactions-page__table thead th:nth-child(5) [data-role="flat-table-cell-content"],
+.transactions-page__table tbody td:nth-child(1) [data-role="flat-table-cell-content"],
+.transactions-page__table tbody td:nth-child(5) [data-role="flat-table-cell-content"] {
+  white-space: nowrap;
+}
+
+/* Mirrors the tile view: the mark sits over the select's text, and the input
+   is padded so the two never overlap. */
+.transactions-page__table-category-select {
+  position: relative;
+  display: inline-flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.transactions-page__table-category-select [data-component="simple-select"] {
+  width: 100%;
+}
+
+/* SimpleSelect paints its value in an absolutely-positioned span, so the inset
+   goes on that element specifically. Targeting `span` here also matched the
+   dropdown caret's wrapper and the icon itself, padding them 30px and pushing
+   the caret out through the right-hand edge of the field. */
+/* Needs the extra `.transactions-page` to outrank Carbon's own padding on this
+   span — styled-components injects after this sheet, so equal specificity
+   loses on source order. */
+.transactions-page .transactions-page__table-category-select--ai [data-element="select-text"] {
+  /* `!important` for the same reason the tile view's equivalent needs it:
+     Carbon sets this padding from a styled-component whose generated class
+     wins on source order, and the value it uses isn't one we can predict. */
+  padding-left: 30px !important;
+}
+
+/* ---- Table mode width -------------------------------------------------- */
+
+/* The tile view is a reading column, so it stays at 1000px. The table is a
+   scanning surface — give it the room instead of making people scroll
+   sideways, and take the filter tile, bulk bar and status line with it so the
+   whole page keeps one edge. */
+.transactions-page--table .transactions-page__toolbar-wrap,
+.transactions-page--table .transactions-page__ai-line,
+.transactions-page--table .transactions-page__table,
+.transactions-page--table .transactions-page__date-group {
+  max-width: 2500px;
+}
+
+/* Switching views changes the width of every major block at once; without a
+   transition the whole page snaps. Declared on the base selectors so the
+   easing applies in both directions.
+
+   Linear, and longer than it looks: the *rendered* width is capped by the
+   available space long before max-width reaches 2500px, so only the first
+   slice of this duration is visible. An ease-out curve covered that slice
+   almost instantly and still read as a snap; linear spreads it evenly, and
+   the invisible tail past the cap costs nothing. */
+.transactions-page__toolbar-wrap,
+.transactions-page__ai-line,
+.transactions-page__table,
+.transactions-page__date-group {
+  transition: max-width 700ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transactions-page__toolbar-wrap,
+  .transactions-page__ai-line,
+  .transactions-page__table,
+  .transactions-page__date-group {
+    transition: none;
+  }
+}
+
+/* Category holds a select plus its save indicator, so it needs more of the
+   extra width than the plain text columns. */
+.transactions-page--table .transactions-page__table-category {
+  min-width: 360px;
+}
+
+/* ---- "Help me decide" Copilot option ----------------------------------- */
+
+/* A full-width option row, styled like the category cards below it so it reads
+   as one more way to answer the question rather than a separate control. */
+.transactions-page__help-decide-ai {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing150);
+  width: 100%;
+  margin-bottom: var(--spacing200);
+  padding: var(--spacing150);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--borderRadius100);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.transactions-page__help-decide-ai:hover {
+  border-color: var(--colorsUtilityMajor300);
+  background: var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.03));
+}
+
+.transactions-page__help-decide-ai > img {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.transactions-page__help-decide-ai-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-right: auto;
+}
+
+.transactions-page__help-decide-ai-title {
+  color: var(--colorsYin090);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.transactions-page__help-decide-ai-copy {
+  color: var(--colorsYin065);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* ---- "Help me decide" sidebar ------------------------------------------
+   Follows the Sage Copilot chat pattern: a grey conversation surface, white
+   bordered cards for Copilot, right-aligned bubbles for the person, and a
+   composer that grows with the text.
+   ---------------------------------------------------------------------- */
+
+.transactions-page__hd {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.transactions-page__hd-listmode {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* The conversation surface: grey ground, so the white cards on it read as
+   entries rather than as panels inside a panel. */
+.transactions-page__hd-chatmode {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--spacing200));
+  padding: var(--spacing200);
+  background: var(--colorsUtilityMajor025, #f2f3f4);
+}
+
+.transactions-page__hd-chat,
+.transactions-page__hd-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.transactions-page__hd-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+}
+
+/* Children keep their natural height — as flex items they would otherwise
+   shrink and clip mid-line. */
+.transactions-page__hd-chat > * {
+  flex-shrink: 0;
+}
+
+/* ---- Copilot entries --------------------------------------------------- */
+
+/* Left, full width, white on the grey ground. */
+.transactions-page__hd-chat .insight-card {
+  align-self: stretch;
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075, #dfe3e8);
+  border-radius: 16px;
+  background: var(--colorsUtilityYang100);
+}
+
+.transactions-page__hd-bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing150);
+  padding: var(--spacing250);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--colorsYin090);
+}
+
+/* ---- The person's entries ---------------------------------------------- */
+
+/* Right, indented, and never full width — the asymmetry is what makes the
+   transcript read as a dialogue. */
+.transactions-page__hd-msg--user {
+  align-self: flex-end;
+  max-width: 82%;
+  padding: var(--spacing200) var(--spacing250);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075, #dfe3e8);
+  border-radius: 16px;
+  background: var(--colorsUtilityMajor040, #eef0f2);
+  color: var(--colorsYin090);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ---- Choices and actions ----------------------------------------------- */
+
+/* Grey inset block inside the Copilot card, with the control on the right —
+   the same treatment the Copilot canvas gives its actions. */
+.transactions-page__hd-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing150);
+}
+
+/* ---- Recommendation ---------------------------------------------------- */
+
+.transactions-page__hd-reco-lead {
+  color: var(--colorsYin065);
+  font-size: 13px;
+}
+
+.transactions-page__hd-reco-value {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.transactions-page__hd-reco-reason {
+  color: var(--colorsYin065);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---- Composer ---------------------------------------------------------- */
+
+/* Full width, white, and tall enough for whatever is typed — the send control
+   sits under the text rather than beside it so the field can grow. */
+.transactions-page__hd-composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+  margin-top: var(--spacing200);
+  padding: var(--spacing200);
+  border: var(--borderWidth200, 2px) solid var(--colorsUtilityMajor075, #dfe3e8);
+  border-radius: 16px;
+  background: var(--colorsUtilityYang100);
+}
+
+/* No border colour change while listening: the negative token reads as a
+   validation error on an input, which is what the red border looked like.
+   The mic below carries the active cue instead. */
+
+/* Carbon's standard focus treatment — gold ring, then black — raised to the
+   composer shell since the textarea inside it has no border of its own. */
+.transactions-page__hd-composer:focus-within {
+  outline: transparent 3px solid;
+  box-shadow:
+    0px 0px 0px var(--borderWidth300) var(--colorsSemanticFocus500),
+    0px 0px 0px var(--borderWidth600) var(--colorsUtilityYin090);
+}
+
+.transactions-page__hd-input {
+  /* border-box so the height set from scrollHeight lands exactly — with
+     content-box the padding is counted twice and the field creeps taller on
+     every keystroke. */
+  box-sizing: border-box;
+  /* The composer is a flex column, so the field would be shrunk straight back
+     to one line however tall the auto-grow sets it. */
+  flex-shrink: 0;
+  width: 100%;
+  max-height: 140px;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--colorsYin090);
+  resize: none;
+  overflow-y: auto;
+  cursor: text;
+}
+
+.transactions-page__hd-input:focus {
+  outline: none;
+}
+
+.transactions-page__hd-composer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing100);
+}
+
+.transactions-page__hd-mic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--colorsYin065);
+  cursor: pointer;
+}
+
+.transactions-page__hd-mic:hover {
+  background: var(--colorsUtilityMajor025, #f2f3f4);
+  color: var(--colorsYin090);
+}
+
+/* The mic is the "capturing" cue — the action colour rather than the error
+   colour, so nothing in the composer signals a problem. */
+.transactions-page__hd-composer--listening .transactions-page__hd-mic {
+  color: var(--colorsActionMajor500, #00815d);
+  background: var(--colorsActionMajor050, rgba(0, 129, 93, 0.08));
+}
+
+/* Circular send, as in the Copilot composer. */
+.transactions-page__hd-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--colorsActionMajor500, #00815d);
+  color: var(--colorsUtilityYang100);
+  cursor: pointer;
+}
+
+.transactions-page__hd-send [data-component="icon"] {
+  color: var(--colorsUtilityYang100);
+}
+
+.transactions-page__hd-send:disabled {
+  background: var(--colorsUtilityMajor075, #dfe3e8);
+  color: var(--colorsYin030, rgba(0, 0, 0, 0.3));
+  cursor: default;
+}
+
+/* ---- Footers ----------------------------------------------------------- */
+
+.transactions-page__hd-legal {
+  padding-top: var(--spacing200);
+  margin-top: var(--spacing200);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+}
+
+/* The shared disclaimer centres itself for the Copilot panel; left-align it
+   here to sit with the rest of this sidebar's text. */
+.transactions-page__hd-legal .sage-copilot-disclaimer,
+.transactions-page__hd-legal .sage-copilot-disclaimer p {
+  margin-left: 0;
+  margin-right: 0;
+  text-align: left;
+}
+
+.transactions-page__hd-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing150);
+  padding-top: var(--spacing200);
+  margin-top: var(--spacing150);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+}
+
+/* The transaction restated under Copilot's opening question. */
+.transactions-page__hd-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+  padding-top: var(--spacing150);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075, #dfe3e8);
+  font-size: 14px;
+}
+
+.transactions-page__hd-facts > div {
+  display: flex;
+  gap: var(--spacing150);
+}
+
+.transactions-page__hd-facts dt {
+  flex-shrink: 0;
+  width: 96px;
+  margin: 0;
+  color: var(--colorsYin065);
+}
+
+.transactions-page__hd-facts dd {
+  margin: 0;
+  color: var(--colorsYin090);
+}
+
+/* ---- Table mode width -------------------------------------------------- */
+
+/* The tile view is a reading column, so it stays at 1000px. The table is a
+   scanning surface — give it the room instead of making people scroll
+   sideways, and take the filter tile, bulk bar and status line with it so the
+   whole page keeps one edge. */
+.transactions-page--table .transactions-page__toolbar-wrap,
+.transactions-page--table .transactions-page__ai-line,
+.transactions-page--table .transactions-page__table,
+.transactions-page--table .transactions-page__date-group {
+  max-width: 2500px;
+}
+
+/* Switching views changes the width of every major block at once; without a
+   transition the whole page snaps. Declared on the base selectors so the
+   easing applies in both directions.
+
+   Linear, and longer than it looks: the *rendered* width is capped by the
+   available space long before max-width reaches 2500px, so only the first
+   slice of this duration is visible. An ease-out curve covered that slice
+   almost instantly and still read as a snap; linear spreads it evenly, and
+   the invisible tail past the cap costs nothing. */
+.transactions-page__toolbar-wrap,
+.transactions-page__ai-line,
+.transactions-page__table,
+.transactions-page__date-group {
+  transition: max-width 700ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transactions-page__toolbar-wrap,
+  .transactions-page__ai-line,
+  .transactions-page__table,
+  .transactions-page__date-group {
+    transition: none;
+  }
+}
+
+/* Category holds a select plus its save indicator, so it needs more of the
+   extra width than the plain text columns. */
+.transactions-page--table .transactions-page__table-category {
+  min-width: 360px;
+}
+
+/* ---- "Help me decide" Copilot option ----------------------------------- */
+
+/* A full-width option row, styled like the category cards below it so it reads
+   as one more way to answer the question rather than a separate control. */
+.transactions-page__help-decide-ai {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing150);
+  width: 100%;
+  margin-bottom: var(--spacing200);
+  padding: var(--spacing150);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--borderRadius100);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.transactions-page__help-decide-ai:hover {
+  border-color: var(--colorsUtilityMajor300);
+  background: var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.03));
+}
+
+.transactions-page__help-decide-ai > img {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.transactions-page__help-decide-ai-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-right: auto;
+}
+
+.transactions-page__help-decide-ai-title {
+  color: var(--colorsYin090);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.transactions-page__help-decide-ai-copy {
+  color: var(--colorsYin065);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Sparkle ahead of the toggle label. */
+.transactions-page__hd-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+}
+
+.transactions-page__hd-toggle-label img {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 800px) {
+  /* The view switcher drops to its own row: side by side, the status text and
+     the two icon buttons collided once the AI line had to shrink. */
+  .transactions-page__ai-line {
+    align-items: flex-start;
+  }
+
+  .transactions-page__ai-status {
+    flex: 1 0 100%;
+  }
+
+  .transactions-page__ai-status-body {
+    max-width: none;
+  }
+
+  /* Stays hard right on its own row — `margin-left: 0` here left it sitting
+     directly under the status text, reading as part of it. */
+  .transactions-page__view-toggle {
+    margin-left: auto;
+  }
+}
+
+/* Bank mark in the table's Account column. */
+.transactions-page__table-account {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  overflow: hidden;
+  color: var(--colorsUtilityYang100);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.transactions-page__table-account img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 801px) {
+  /* There's room for the whole sentence at this width — the 260px cap that
+     keeps it inside narrow screens made it wrap unnecessarily here. */
+  .transactions-page__ai-status-body {
+    max-width: none;
+  }
+
+  .transactions-page__ai-status-row {
+    white-space: nowrap;
+  }
+}
+
+/* Same scroll contract as .invoices-page / .entity-list-page in route content. */
+.sole-trader-transactions-page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sole-trader-transactions-page.bank-accounts-page--v1 .transactions-page--embedded {
+  min-width: 0;
+}
+
+.sole-trader-transactions-page.bank-accounts-page--v1
+  .bank-accounts-page__header-financial-actions
+  .transactions-page__view-toggle {
+  flex-shrink: 0;
+}

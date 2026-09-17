@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import Typography from "carbon-react/lib/components/typography";
 import { AgentHubPriorityPod } from "../../components/agent-hub/AgentHubPriorityPod";
 import BusinessFeedBriefingCashChart from "../../components/business-feed/BusinessFeedBriefingCashChart";
@@ -16,9 +16,7 @@ import {
   BUSINESS_FEED_FULL_PAGE,
   type BusinessFeedFullPodEntry,
 } from "../../data/businessFeedFullPageData";
-import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
-import { useBusinessFeedUiforkVersion } from "../../hooks/useBusinessFeedNavLabel";
 import { formatTimeOfDayBriefingPodTitle } from "../../utils/timeOfDayGreeting";
 import { formatClockTime } from "../../utils/mockDates";
 import "../../components/agent-hub/agent-hub.css";
@@ -30,7 +28,6 @@ import "./business-feed-full-page.css";
  * Uses AgentHubPriorityPod with checklists, matching the v1/v2 workflow card pattern.
  */
 export default function BusinessFeedFullPage() {
-  const feedVersion = useBusinessFeedUiforkVersion();
   const navigate = useNavigate();
   const { startAgentHubTask, dismissChatIfOpen } = useAskSageCopilot();
   const [pinnedPodIds, setPinnedPodIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -166,10 +163,6 @@ export default function BusinessFeedFullPage() {
     },
     [dismissChatIfOpen, navigate, startAgentHubTask],
   );
-
-  if (feedVersion !== "v2") {
-    return <Navigate to={PRODUCT_SHELL_ROUTES.home} replace />;
-  }
 
   return (
     <AgentHubComposerProvider>

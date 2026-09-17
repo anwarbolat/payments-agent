@@ -7,7 +7,7 @@ import {
   type EntityListPageConfig,
 } from "../../data/entityListPagesData";
 import usePagerTablerIcons from "../../hooks/usePagerTablerIcons";
-import EntityListTable from "./EntityListTable";
+import EntityListTable, { type EntityListTableVariant } from "./EntityListTable";
 
 type EntityListPanelProps = {
   activeTabId: string;
@@ -19,6 +19,7 @@ type EntityListPanelProps = {
   onPageChange: (page: number) => void;
   onPageSizeChange: (pageSize: number) => void;
   onRowClick?: (row: EntityListPageConfig["rows"][number]) => void;
+  tableVariant?: EntityListTableVariant;
 };
 
 function matchesSearch(row: EntityListPageConfig["rows"][number], query: string): boolean {
@@ -39,6 +40,7 @@ export default function EntityListPanel({
   onPageChange,
   onPageSizeChange,
   onRowClick,
+  tableVariant,
 }: EntityListPanelProps) {
   const filteredRows = useMemo(
     () =>
@@ -80,6 +82,7 @@ export default function EntityListPanel({
         columns={columns ?? config.columns}
         rows={visibleRows}
         onRowClick={onRowClick}
+        variant={tableVariant}
       />
 
       {filteredRows.length > pageSize ? (

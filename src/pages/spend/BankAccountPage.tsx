@@ -1,5 +1,5 @@
 import { Navigate, useParams } from "react-router-dom";
-import { BANKING_PAGES, getBankAccountById } from "../../data/bankAccountsData";
+import { getBankAccountById } from "../../data/bankAccountsData";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import BankAccountsScreen from "./BankAccountsScreen";
 
@@ -15,12 +15,14 @@ export default function BankAccountPage() {
     return <Navigate to={PRODUCT_SHELL_ROUTES.banking} replace />;
   }
 
-  // Same screen as the all-accounts landing — only the account payload differs.
+  // Same Transactions chrome as `/bank/transactions` — scoped to one connected account.
   return (
     <BankAccountsScreen
       key={account.id}
-      title={BANKING_PAGES.transactionsTitle}
+      title="Transactions"
       account={account}
+      showTransactionControls
+      view="client"
     />
   );
 }

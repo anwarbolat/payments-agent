@@ -256,14 +256,12 @@
   --invoice-customer-min-width: calc(var(--spacing800) * 3);
   --invoice-date-min-width: calc(var(--spacing800) * 2 + var(--spacing400));
   --invoice-amount-width: calc(var(--spacing800) * 2 + var(--spacing400));
-  --invoice-action-width: calc(var(--spacing800) * 3 + var(--spacing400));
 }
 
 .list-page-table--invoices table {
   width: 100%;
 }
 
-.list-page-table--invoices [data-role="invoice-column-number"],
 .list-page-table--invoices [data-role="invoice-column-customer"],
 .list-page-table--invoices [data-role="invoice-column-reference"],
 .list-page-table--invoices [data-role="invoice-column-status"] {
@@ -271,7 +269,6 @@
   text-overflow: ellipsis;
 }
 
-.list-page-table--invoices [data-role="invoice-column-number"],
 .list-page-table--invoices [data-role="invoice-column-reference"],
 .list-page-table--invoices [data-role="invoice-column-status"] {
   min-width: var(--invoice-text-min-width);
@@ -279,6 +276,25 @@
 
 .list-page-table--invoices [data-role="invoice-column-customer"] {
   min-width: var(--invoice-customer-min-width);
+}
+
+.list-page-table--invoices
+  [data-role="invoice-column-customer"]
+  .list-page-table__stacked {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.list-page-table--invoices
+  [data-role="invoice-column-customer"]
+  .list-page-table__primary,
+.list-page-table--invoices
+  [data-role="invoice-column-customer"]
+  .list-page-table__secondary {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .list-page-table--invoices [data-role="invoice-column-invoice-date"],
@@ -299,9 +315,10 @@
 
 .list-page-table--invoices [data-role="invoice-action-column"],
 .list-page-table--invoices [data-role="invoice-action-column-header"] {
-  width: var(--invoice-action-width);
-  min-width: var(--invoice-action-width);
-  max-width: var(--invoice-action-width);
+  /* Shrink to button width; extra table width goes to data columns. */
+  width: 0;
+  min-width: max-content;
+  max-width: max-content;
   box-sizing: border-box;
   white-space: nowrap;
   text-align: right;
@@ -313,7 +330,6 @@
 .list-page-table--invoices [data-role="invoice-action-column"] {
   padding-right: 0;
   background: var(--colorsUtilityYang100);
-  box-shadow: inset var(--borderWidth100) 0 0 var(--colorsUtilityMajor025);
 }
 
 .list-page-table--invoices [data-role="invoice-action-column-header"] {
@@ -323,30 +339,36 @@
 
 .list-page-table--invoices
   [data-role="invoice-action-column"]
-  > [data-role="flat-table-cell-content"] {
-  display: flex;
+  > [data-role="flat-table-cell-content"],
+.list-page-table--invoices
+  [data-role="invoice-action-column-header"]
+  [data-role="flat-table-header-content"] {
+  display: inline-flex;
   justify-content: flex-end;
   align-items: center;
-  padding-right: var(--spacing200);
+  width: max-content;
+  max-width: max-content;
+  margin-left: auto;
+  padding-inline: var(--spacing100);
   box-sizing: border-box;
 }
 
-.list-page-table--invoices tbody tr:hover [data-role="invoice-action-column"] {
-  background-color: var(--colorsUtilityMajor025);
+.list-page-table--invoices tbody tr:hover td[data-role="invoice-action-column"] {
+  background-color: var(--colorsUtilityMajor025) !important;
 }
 
 .list-page-table--invoices
   tbody
   tr[data-element="list-page-row-clickable"]:hover
-  [data-role="invoice-action-column"] {
-  background-color: var(--colorsUtilityMajor050);
+  td[data-role="invoice-action-column"] {
+  background-color: var(--colorsUtilityMajor050) !important;
 }
 
 .list-page-table--invoices
   tbody
   tr[data-selected="true"]
-  [data-role="invoice-action-column"] {
-  background-color: var(--colorsUtilityMajor050);
+  td[data-role="invoice-action-column"] {
+  background-color: var(--colorsUtilityMajor050) !important;
 }
 
 .invoice-table__row-actions {
@@ -369,7 +391,7 @@
 
 .invoice-table__row-actions .invoice-table__leading-button {
   width: auto;
-  min-width: var(--spacing700);
+  min-width: 0;
   justify-content: center;
   padding-inline: var(--spacing150);
   border-radius: var(--borderRadius400) 0 0 var(--borderRadius400);

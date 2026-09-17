@@ -1,7 +1,14 @@
 /* Shared Invoices-style page frame for Customers, Expenses, Suppliers, Employees, and Clients. */
 
+/* Same scroll contract as .invoices-page inside .product-shell__route-content */
 .entity-list-page {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  height: 100%;
+  min-height: 0;
+  overflow-x: clip;
+  overflow-y: auto;
   color: var(--colorsUtilityYin090);
 }
 
@@ -10,6 +17,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--spacing300);
+  flex-shrink: 0;
   margin-bottom: var(--spacing600);
 }
 
@@ -47,7 +55,12 @@
   white-space: nowrap;
 }
 
-.entity-list-page__controls,
+.entity-list-page__controls {
+  width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
 .entity-list-page__table-block {
   width: 100%;
   min-width: 0;

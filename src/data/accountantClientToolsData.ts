@@ -86,14 +86,11 @@ export function getAccountantClientLandingPath(clientId: string | null | undefin
     group.items.filter((item) => item.presentation !== "card"),
   );
 
-  const bankingItem = navigableItems.find(
-    (item) => item.id === "banking" || item.id === "transactions",
+  const accountActionItems = navigableItems.filter(
+    (item) => !isAccountantClientToolPath(item.path),
   );
-  if (bankingItem) {
-    return bankingItem.path;
-  }
 
-  return navigableItems[0]?.path ?? PRODUCT_SHELL_ROUTES.bankTransactions;
+  return accountActionItems[0]?.path ?? navigableItems[0]?.path ?? PRODUCT_SHELL_ROUTES.bankTransactions;
 }
 
 export function getAccountantClientToolLabel(pathname: string): string | undefined {

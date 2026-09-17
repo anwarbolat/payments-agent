@@ -17,6 +17,8 @@ import {
   FlatTableHeader,
   FlatTableRow,
 } from "carbon-react/lib/components/flat-table";
+import { APP_SHELL_FLAT_TABLE_PROPS } from "../list-page/appShellFlatTableProps";
+import "../list-page/list-page.css";
 import {
   ActionPopover,
   ActionPopoverDivider,
@@ -245,11 +247,11 @@ export default function AccountantStepTable({
   return (
     <div
       // The step tables wear the same chrome as the Create / Match table.
-      className={`bank-transactions bank-transactions__table accountant-step-table${
+      className={`list-page-table bank-transactions bank-transactions__table accountant-step-table${
         isRoomy ? " accountant-step-table--roomy" : ""
       }${isJournals ? " accountant-step-table--journals" : ""}`}
     >
-      <FlatTable caption={step.label} colorTheme="transparent-base" size="medium">
+      <FlatTable caption={step.label} {...APP_SHELL_FLAT_TABLE_PROPS}>
         <FlatTableHead>
           <FlatTableRow>
             {showSelection ? (

@@ -1,9 +1,7 @@
 import { useState } from "react";
-import { IconArrowLeft } from "@tabler/icons-react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Typography from "carbon-react/lib/components/typography";
 import { Link, useNavigate } from "react-router-dom";
-import ShellIcon from "../../components/product-shell/ShellIcon";
 import SegmentedPageTabList from "../../components/product-tabs/SegmentedPageTabList";
 import VatPaymentsTable, {
   type VatPaymentTableItem,
@@ -254,11 +252,6 @@ export default function VatOverviewPageV3() {
   return (
     <div className="vat-overview-v3">
       <div className="vat-overview-v3__wrapper">
-        <Link to="/tax" className="vat-overview-v3__back-link">
-          <ShellIcon icon={IconArrowLeft} size={13} />
-          Back to Taxes
-        </Link>
-
         <header className="vat-overview-v3__header">
           <div className="vat-overview-v3__heading">
             <h1 className="vat-overview-v3__title">VAT Returns</h1>

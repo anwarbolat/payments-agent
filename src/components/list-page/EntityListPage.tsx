@@ -14,6 +14,7 @@ import {
   type EntityListRow,
 } from "../../data/entityListPagesData";
 import EntityListPanel from "./EntityListPanel";
+import type { EntityListTableVariant } from "./EntityListTable";
 import ListPageColumnSettings from "./ListPageColumnSettings";
 import ListPageStatusControl from "./ListPageStatusControl";
 import ListPageToolbar from "./ListPageToolbar";
@@ -23,13 +24,19 @@ import "./entity-list-page.css";
 type EntityListPageProps = {
   config: EntityListPageConfig;
   onRowClick?: (row: EntityListRow) => void;
+  /** Clients passes `minimal` for shorter rows; other entity lists use the default. */
+  tableVariant?: EntityListTableVariant;
 };
 
 /**
  * Reusable Invoices-style listing frame.
  * Page wrappers provide content like a configured component instance in Figma.
  */
-export default function EntityListPage({ config, onRowClick }: EntityListPageProps) {
+export default function EntityListPage({
+  config,
+  onRowClick,
+  tableVariant,
+}: EntityListPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab");
   const searchFromUrl = searchParams.get("q") ?? "";
@@ -110,9 +117,11 @@ export default function EntityListPage({ config, onRowClick }: EntityListPagePro
             </ActionPopover>
           </span>
 
-          <ButtonNext variantType="secondary" size="medium">
-            {config.secondaryActionLabel}
-          </ButtonNext>
+          {config.secondaryActionLabel ? (
+            <ButtonNext variantType="secondary" size="medium">
+              {config.secondaryActionLabel}
+            </ButtonNext>
+          ) : null}
           <ButtonNext variantType="primary" size="medium">
             {config.primaryActionLabel}
           </ButtonNext>
@@ -160,6 +169,7 @@ export default function EntityListPage({ config, onRowClick }: EntityListPagePro
             onPageChange={setPage}
             onPageSizeChange={setPageSize}
             onRowClick={onRowClick}
+            tableVariant={tableVariant}
           />
         </div>
       </div>

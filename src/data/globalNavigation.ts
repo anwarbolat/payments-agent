@@ -4,7 +4,6 @@ import {
   IconArrowsLeftRight,
   IconBook,
   IconBriefcase,
-  IconBuilding,
   IconBuildingBank,
   IconBuildingStore,
   IconCalculator,
@@ -14,20 +13,17 @@ import {
   IconCircleCheck,
   IconClipboardList,
   IconClock,
-  IconCoinPound,
   IconFileText,
   IconFolder,
+  IconHeart,
   IconHome2,
   IconIdBadge2,
-  IconLeaf,
-  IconLink,
   IconPackage,
   IconPigMoney,
   IconPlugConnected,
   IconReceipt,
   IconReceiptTax,
   IconRss,
-  IconSettings2,
   IconSparkles,
   IconStar,
   IconUserPlus,
@@ -70,6 +66,10 @@ export type GlobalNavigationItem = {
   presentation?: "card";
   /** Extra prefixes that should count as this destination (e.g. /bank for Bank accounts). */
   matchPrefixes?: string[];
+  /** Expands beneath the row when the section is active (e.g. Sales → Invoices). */
+  children?: GlobalNavigationItem[];
+  /** Expands connected bank accounts beneath Transactions (ai-accounting banking switcher). */
+  opensSubmenu?: "bank-accounts";
 };
 
 export type GlobalNavigationGroup = {
@@ -79,7 +79,7 @@ export type GlobalNavigationGroup = {
 };
 
 export const DEFAULT_NAVIGATION_MODE: NavigationMode = "global-v2";
-export const DEFAULT_NAVIGATION_AUDIENCE: NavigationAudience = "business-owner";
+export const DEFAULT_NAVIGATION_AUDIENCE: NavigationAudience = "accountant";
 
 /**
  * PROTOTYPE ONLY — the product experiences this playground can be switched
@@ -125,7 +125,7 @@ export const PROTOTYPE_PERSONA_PRESETS: Record<PrototypePersona, PrototypePerson
     audience: "business-owner",
     selectedAppId: "accounting",
     selectedClientId: null,
-    landingPath: "/bank/transactions",
+    landingPath: "/feed",
   },
   "new-product": {
     id: "new-product",
@@ -160,7 +160,6 @@ export const GLOBAL_NAVIGATION_APPS: Record<NavigationAudience, GlobalNavigation
     { id: "hr", label: "HR", icon: IconAddressBook },
     { id: "autoentry", label: "AutoEntry", icon: IconReceipt },
     { id: "goproposal", label: "GoProposal", icon: IconFileText },
-    { id: "carbon-accounting", label: "Carbon Accounting", icon: IconBuilding },
     { id: "futrli", label: "Futrli", icon: IconChartBar },
   ],
 };
@@ -255,7 +254,7 @@ const ACCOUNTING_APP_V2: GlobalNavigationApp = {
 const PAYROLL_APP_V2: GlobalNavigationApp = {
   id: "payroll",
   label: "Payroll",
-  icon: IconCoinPound,
+  icon: IconCashBanknote,
 };
 
 const HR_APP_V2: GlobalNavigationApp = {
@@ -279,13 +278,6 @@ export const GLOBAL_NAVIGATION_V2_APPS: Record<NavigationAudience, GlobalNavigat
     ACCOUNTING_APP_V2,
     PAYROLL_APP_V2,
     HR_APP_V2,
-    {
-      id: "carbon-accounting",
-      label: "Carbon Accounting",
-      railLabel: "Carbon",
-      icon: IconLeaf,
-      placeholderMessage: "Carbon Accounting is outside this prototype.",
-    },
   ],
 };
 
@@ -303,7 +295,7 @@ const HOME_GROUPS_V2: GlobalNavigationGroup[] = [
       },
       {
         id: "business-feed",
-        label: "Feed",
+        label: "Overview",
         path: "/",
         icon: IconRss,
         end: true,
@@ -425,127 +417,173 @@ const ACCOUNTING_GROUPS_V2: GlobalNavigationGroup[] = [
 
 const PAYROLL_GROUPS_V2: GlobalNavigationGroup[] = [
   {
-    id: "pay",
-    label: "Pay",
+    id: "payroll",
     items: [
       { id: "pay-runs", label: "Pay runs", path: "/pay-runs", icon: IconCashBanknote },
       { id: "payslips", label: "Payslips", path: "/payslips", icon: IconFileText },
-    ],
-  },
-  {
-    id: "pensions",
-    label: "Pensions",
-    items: [{ id: "pensions", label: "Pensions", path: "/pensions", icon: IconPigMoney }],
-  },
-  {
-    id: "payroll-compliance",
-    label: "Compliance",
-    items: [
+      { id: "pensions", label: "Pensions", path: "/pensions", icon: IconPigMoney },
       { id: "paye", label: "PAYE", path: "/paye", icon: IconReceiptTax },
-      { id: "payroll-reports", label: "Payroll reports", path: "/payroll/reports", icon: IconChartBar },
+      {
+        id: "payroll-reports",
+        label: "Payroll reports",
+        path: "/payroll/reports",
+        icon: IconChartBar,
+      },
     ],
   },
 ];
 
 const HR_GROUPS_V2: GlobalNavigationGroup[] = [
   {
-    id: "people",
-    label: "People",
-    items: [{ id: "employees", label: "Employees", path: "/employees", icon: IconAddressBook }],
-  },
-  {
-    id: "time",
-    label: "Time",
+    id: "hr",
     items: [
+      { id: "employees", label: "Employees", path: "/employees", icon: IconAddressBook },
       { id: "time-off", label: "Time off", path: "/leave", icon: IconCalendarEvent },
       { id: "timesheets", label: "Timesheets", path: "/timesheets", icon: IconClock },
-    ],
-  },
-  {
-    id: "talent",
-    label: "Talent",
-    items: [
       { id: "recruitment", label: "Recruitment", path: "/recruitment", icon: IconUserPlus },
       { id: "performance", label: "Performance", path: "/performance", icon: IconStar },
+      { id: "hr-documents", label: "Documents", path: "/hr/documents", icon: IconFolder },
     ],
-  },
-  {
-    id: "workplace",
-    label: "Workplace",
-    items: [{ id: "hr-documents", label: "Documents", path: "/hr/documents", icon: IconFolder }],
   },
 ];
 
+const TRANSACTIONS_NAV_ITEM_V2: GlobalNavigationItem = {
+  id: "transactions",
+  label: "Transactions",
+  path: "/bank/transactions",
+  icon: IconArrowsLeftRight,
+  opensSubmenu: "bank-accounts",
+};
+
+const SALES_NAV_ITEM_V2: GlobalNavigationItem = {
+  id: "sales",
+  label: "Sales",
+  path: "/invoices",
+  icon: IconFileText,
+  children: [
+    { id: "sales-quotes", label: "Quotes", path: "/quotes", icon: IconFileText },
+    { id: "sales-invoices", label: "Invoices", path: "/invoices", icon: IconFileText },
+    { id: "sales-payments", label: "Payments", path: "/payments", icon: IconCashBanknote },
+  ],
+};
+
+/** Sole trader Sales — no Quotes (structure spec). */
+const SALES_NAV_ITEM_SOLE_TRADER_V2: GlobalNavigationItem = {
+  id: "sales",
+  label: "Sales",
+  path: "/invoices",
+  icon: IconFileText,
+  children: [
+    { id: "sales-invoices", label: "Invoices", path: "/invoices", icon: IconFileText },
+    { id: "sales-payments", label: "Payments", path: "/payments", icon: IconCashBanknote },
+  ],
+};
+
+const CONTACTS_NAV_ITEM_V2: GlobalNavigationItem = {
+  id: "contacts",
+  label: "Contacts",
+  path: "/customers",
+  icon: IconAddressBook,
+  children: [
+    { id: "contacts-customers", label: "Customers", path: "/customers", icon: IconUsers },
+    { id: "contacts-suppliers", label: "Suppliers", path: "/suppliers", icon: IconBuildingStore },
+    { id: "contacts-charities", label: "Charities", path: "/contacts/charities", icon: IconHeart },
+  ],
+};
+
+const TAXES_NAV_ITEM_V2: GlobalNavigationItem = {
+  id: "taxes",
+  label: "Taxes",
+  path: "/tax",
+  icon: IconReceiptTax,
+  children: [
+    { id: "taxes-vat", label: "VAT", path: "/vat", icon: IconReceiptTax },
+    { id: "taxes-income-tax", label: "Income tax", path: "/tax/income-tax", icon: IconReceiptTax },
+    { id: "taxes-cis", label: "CIS", path: "/tax/cis", icon: IconReceiptTax },
+  ],
+};
+
+const ITEMS_NAV_ITEM_V2: GlobalNavigationItem = {
+  id: "items",
+  label: "Items",
+  path: "/items/products",
+  icon: IconPackage,
+  children: [
+    { id: "items-products", label: "Products", path: "/items/products", icon: IconPackage },
+    { id: "items-services", label: "Services", path: "/items/services", icon: IconClipboardList },
+  ],
+};
+
+const PURCHASES_NAV_ITEM_V2: GlobalNavigationItem = {
+  id: "purchases",
+  label: "Purchases",
+  path: "/purchases/drafts",
+  icon: IconReceipt,
+  children: [
+    { id: "purchases-drafts", label: "Drafts", path: "/purchases/drafts", icon: IconReceipt },
+    { id: "purchases-invoices", label: "Invoices", path: "/bills", icon: IconClipboardList },
+    {
+      id: "purchases-credit-notes",
+      label: "Credit notes",
+      path: "/purchases/credit-notes",
+      icon: IconFileText,
+    },
+  ],
+};
+
+/** Full business feed (`BusinessFeedFullPage`) — not the Overview at `/`. */
+const CLIENT_HOME_FEED_NAV_ITEM: GlobalNavigationItem = {
+  id: "client-home-feed",
+  label: "Business feed",
+  path: "/feed",
+  icon: IconRss,
+  end: true,
+};
+
 /**
- * Sole Trader persona IA — the navigation from the `sole-trader-updates`
- * branch, rebuilt as V2 panel groups (that branch grouped it with dividers,
- * which is what an unlabelled group renders as here).
+ * Sole trader client books (e.g. Northbridge Design) — flat IA from the sole
+ * trader structure spec. Toggle states (draft/completed, payment links/invoices)
+ * live on the destination pages, not in the nav.
  */
-const SOLE_TRADER_GROUPS_V2: GlobalNavigationGroup[] = [
+const SOLE_TRADER_CLIENT_ACCOUNT_GROUPS_V2: GlobalNavigationGroup[] = [
   {
-    id: "sole-trader-main",
+    id: "sole-trader-client-accounts",
     items: [
+      CLIENT_HOME_FEED_NAV_ITEM,
       {
         id: "transactions",
         label: "Transactions",
         path: "/bank/transactions",
         icon: IconArrowsLeftRight,
       },
-    ],
-  },
-  {
-    id: "sole-trader-sales",
-    items: [
-      { id: "payment-links", label: "Payment links", path: "/payment-links", icon: IconLink },
-      { id: "sales-invoices", label: "Invoices", path: "/invoices", icon: IconFileText },
-      { id: "sales-customers", label: "Customers", path: "/customers", icon: IconUsers },
-    ],
-  },
-  {
-    id: "sole-trader-reporting",
-    items: [
-      { id: "reporting", label: "Reports", path: "/reports", icon: IconChartBar },
-      { id: "income-tax", label: "Income tax", path: "/tax/income-tax", icon: IconReceiptTax },
-    ],
-  },
-  {
-    id: "sole-trader-account",
-    items: [{ id: "settings", label: "Settings", path: "/settings", icon: IconSettings2 }],
-  },
-];
-
-/**
- * New Product persona IA — a flat top-level structure. Each item points at the
- * closest existing prototype page, so Banking opens Transactions.
- */
-const NEW_PRODUCT_GROUPS_V2: GlobalNavigationGroup[] = [
-  {
-    id: "new-product",
-    items: [
-      { id: "sales", label: "Sales", path: "/invoices", icon: IconFileText },
-      { id: "purchases", label: "Purchases", path: "/bills", icon: IconReceipt },
-      { id: "contacts", label: "Contacts", path: "/customers", icon: IconAddressBook },
+      SALES_NAV_ITEM_SOLE_TRADER_V2,
+      { id: "customers", label: "Customers", path: "/customers", icon: IconUsers },
+      { id: "reports", label: "Reports", path: "/reports", icon: IconChartBar },
       {
-        id: "products-and-services",
-        label: "Products & services",
-        path: "/products-and-services",
-        icon: IconPackage,
+        id: "income-tax",
+        label: "Income tax",
+        path: "/tax/income-tax",
+        icon: IconReceiptTax,
       },
-      { id: "banking", label: "Banking", path: "/bank/transactions", icon: IconBuildingBank },
-      { id: "reporting", label: "Reporting", path: "/reports", icon: IconChartBar },
-      { id: "taxes", label: "Taxes", path: "/tax", icon: IconReceiptTax },
     ],
   },
 ];
 
-/**
- * Panels a persona swaps in for the Accounting rail app. Sage for Accountants
- * is absent because it uses the standard accounting IA.
- */
-const PROTOTYPE_PERSONA_PANELS: Partial<Record<PrototypePersona, GlobalNavigationGroup[]>> = {
-  "sole-trader": SOLE_TRADER_GROUPS_V2,
-  "new-product": NEW_PRODUCT_GROUPS_V2,
-};
+/** Business owner Accounts rail — flat IA for personas and the practice Accounting app. */
+const BUSINESS_OWNER_ACCOUNTS_GROUPS_V2: GlobalNavigationGroup[] = [
+  {
+    id: "business-owner-accounts",
+    items: [
+      TRANSACTIONS_NAV_ITEM_V2,
+      SALES_NAV_ITEM_V2,
+      PURCHASES_NAV_ITEM_V2,
+      CONTACTS_NAV_ITEM_V2,
+      ITEMS_NAV_ITEM_V2,
+      { id: "reports", label: "Reports", path: "/reports", icon: IconChartBar },
+      TAXES_NAV_ITEM_V2,
+    ],
+  },
+];
 
 /** Rail apps a persona replaces — a sole trader has no Payroll or HR. */
 const PROTOTYPE_PERSONA_APPS: Partial<Record<PrototypePersona, GlobalNavigationApp[]>> = {
@@ -560,16 +598,26 @@ export function getGlobalNavigationV2Apps(
   return PROTOTYPE_PERSONA_APPS[persona] ?? GLOBAL_NAVIGATION_V2_APPS[audience];
 }
 
+const NEW_PRODUCT_CLIENT_ACCOUNT_GROUPS_V2: GlobalNavigationGroup[] = [
+  {
+    id: "new-product-client-accounts",
+    items: [CLIENT_HOME_FEED_NAV_ITEM, ...BUSINESS_OWNER_ACCOUNTS_GROUPS_V2[0]!.items],
+  },
+];
+
 /**
  * Account actions shown when an Accountant V2 client is selected in Clients.
  * Most clients' books use the New Product IA; some use the sole trader one.
  */
-export const GLOBAL_NAVIGATION_V2_CLIENT_ACCOUNT_ACTIONS = NEW_PRODUCT_GROUPS_V2;
+export const GLOBAL_NAVIGATION_V2_CLIENT_ACCOUNT_ACTIONS = NEW_PRODUCT_CLIENT_ACCOUNT_GROUPS_V2;
 
 export function getClientAccountActions(
   navigation: "new-product" | "sole-trader",
 ): GlobalNavigationGroup[] {
-  const groups = navigation === "sole-trader" ? SOLE_TRADER_GROUPS_V2 : NEW_PRODUCT_GROUPS_V2;
+  const groups =
+    navigation === "sole-trader"
+      ? SOLE_TRADER_CLIENT_ACCOUNT_GROUPS_V2
+      : NEW_PRODUCT_CLIENT_ACCOUNT_GROUPS_V2;
   // Settings lives in the org menu — not in a client's account-actions panel.
   return groups
     .map((group) => ({
@@ -590,10 +638,13 @@ export const GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE: Record<
   NavigationAudience,
   Record<string, GlobalNavigationGroup[]>
 > = {
-  "business-owner": GLOBAL_NAVIGATION_V2_PANELS,
+  "business-owner": {
+    ...GLOBAL_NAVIGATION_V2_PANELS,
+    accounting: BUSINESS_OWNER_ACCOUNTS_GROUPS_V2,
+  },
   accountant: {
     home: HOME_GROUPS_V2_ACCOUNTANT,
-    accounting: ACCOUNTING_GROUPS_V2,
+    accounting: BUSINESS_OWNER_ACCOUNTS_GROUPS_V2,
     payroll: PAYROLL_GROUPS_V2,
     hr: HR_GROUPS_V2,
   },
@@ -614,9 +665,8 @@ export function getGlobalNavigationV2Panels(
   appId: string,
   persona: PrototypePersona = DEFAULT_PROTOTYPE_PERSONA,
 ): GlobalNavigationGroup[] | undefined {
-  if (appId === "accounting") {
-    const personaGroups = PROTOTYPE_PERSONA_PANELS[persona];
-    if (personaGroups) return personaGroups;
+  if (appId === "accounting" && audience === "business-owner" && persona === "sole-trader") {
+    return SOLE_TRADER_CLIENT_ACCOUNT_GROUPS_V2;
   }
 
   return GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE[audience][appId];
@@ -645,17 +695,24 @@ export function getAppLandingPath(
   return undefined;
 }
 
+/** Leaf destinations for route titles — expandable parents defer to their children. */
+function globalNavigationRouteItems(items: GlobalNavigationItem[]): GlobalNavigationItem[] {
+  return items.flatMap((item) => (item.children?.length ? item.children : [item]));
+}
+
 export function getGlobalNavigationItems(): GlobalNavigationItem[] {
   const v1Items = GLOBAL_NAVIGATION_GROUPS.flatMap((group) => group.items);
   const v2Items = Object.values(GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE).flatMap((panels) =>
-    Object.values(panels).flatMap((groups) => groups.flatMap((group) => group.items)),
+    Object.values(panels).flatMap((groups) =>
+      groups.flatMap((group) => globalNavigationRouteItems(group.items)),
+    ),
   );
-  // Persona items go last so they only name pages the standard IA does not cover.
-  const personaItems = Object.values(PROTOTYPE_PERSONA_PANELS).flatMap((groups) =>
-    (groups ?? []).flatMap((group) => group.items),
-  );
+  const clientAccountItems = [
+    ...NEW_PRODUCT_CLIENT_ACCOUNT_GROUPS_V2,
+    ...SOLE_TRADER_CLIENT_ACCOUNT_GROUPS_V2,
+  ].flatMap((group) => globalNavigationRouteItems(group.items));
   const seen = new Set<string>();
-  return [...v1Items, ...v2Items, ...personaItems].filter((item) => {
+  return [...v1Items, ...v2Items, ...clientAccountItems].filter((item) => {
     if (seen.has(item.path)) return false;
     seen.add(item.path);
     return true;
@@ -667,6 +724,12 @@ function pathMatchesPrefix(pathname: string, prefix: string) {
 }
 
 export function itemMatchesPath(pathname: string, item: GlobalNavigationItem) {
+  if (item.children?.some((child) => itemMatchesPath(pathname, child))) return true;
+  if (item.opensSubmenu === "bank-accounts") {
+    if (pathMatchesPrefix(pathname, item.path)) return true;
+    // Individual account routes (/bank/barclays-current) sit outside /bank/transactions.
+    if (/^\/bank\/[^/]+$/.test(pathname) && pathname !== "/bank/accounts") return true;
+  }
   if (item.end) return pathname === item.path || pathname === "";
   if (pathMatchesPrefix(pathname, item.path)) return true;
   return Boolean(item.matchPrefixes?.some((prefix) => pathMatchesPrefix(pathname, prefix)));
