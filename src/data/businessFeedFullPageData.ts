@@ -30,7 +30,7 @@ export const BUSINESS_FEED_OVERVIEW_SNAPSHOT_POD_IDS = [
 export const BUSINESS_FEED_FULL_PAGE = {
   title: "Business feed",
   intro:
-    "Hello again! Keep growing your business, and Sage Copilot will keep finding new things it can do for you.",
+    "Your Sage agents surface what matters first. Open an item to review or complete it.",
 } as const;
 
 export type BusinessFeedFullPodEntry = {
