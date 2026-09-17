@@ -469,9 +469,20 @@
   gap: var(--bf-v2-gap-tight);
 }
 
-.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__driver-note,
-.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__footer {
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__driver-note {
   display: none;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__footer {
+  gap: var(--bf-v2-gap-tight);
+  padding-top: var(--bf-v2-gap-inline);
+}
+
+.ask-sage--feed-v2-rail
+  .business-feed-v2-layout__snapshot
+  .business-snapshot-panel__section[aria-labelledby="business-snapshot-money-in-title"]
+  .business-snapshot-panel__debtor-list {
+  gap: var(--spacing050);
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__chart--forecast,
@@ -485,8 +496,9 @@
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__widget-table-wrap {
-  max-height: calc(var(--bf-v2-unit) * 18);
-  overflow: auto;
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: visible;
 }
 
 /* —— On-screen customise (drag + remove) —— */

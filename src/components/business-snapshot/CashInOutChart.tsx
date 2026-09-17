@@ -55,7 +55,7 @@ export default function CashInOutChart({ months }: CashInOutChartProps) {
         valueScale={{ type: "linear", min: 0, max: CASH_IN_OUT_Y_MAX }}
         colors={({ id }) =>
           id === "cashIn"
-            ? "var(--colorsActionMajor500)"
+            ? "var(--colorsUtilityMajor400)"
             : "var(--colorsUtilityMajor100)"
         }
         borderWidth={1}

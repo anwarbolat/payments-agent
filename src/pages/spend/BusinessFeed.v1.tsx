@@ -485,7 +485,7 @@ export default function BusinessFeedV1() {
               typewriterPlaceholderExamples={AGENT_HUB_COMPOSER_PLACEHOLDER_EXAMPLES_V2}
               showMySkillsQuickAction
               feedLead={forYouLead}
-              asideContent={<BusinessSnapshotPanel />}
+              asideContent={<BusinessSnapshotPanel layoutVariant="feed-v1" />}
               onSendPrompt={sendComposerPrompt}
               onStartTask={startAgentHubTask}
               onToggleTaskPin={toggleAgentHubTaskPin}

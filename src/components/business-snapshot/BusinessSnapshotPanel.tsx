@@ -147,7 +147,7 @@ function isWidgetSection(sectionId: BusinessSnapshotSectionId): boolean {
 type BusinessSnapshotPanelProps = {
   hideMoneyValues?: boolean;
   /** Feed v2 — flat ordered grid tiles with on-screen customise support. */
-  layoutVariant?: "default" | "feed-v2";
+  layoutVariant?: "default" | "feed-v1" | "feed-v2";
   customizeMode?: boolean;
 };
 
@@ -293,14 +293,16 @@ export default function BusinessSnapshotPanel({
           <CashInOutChart months={BUSINESS_SNAPSHOT_CASH_IN_OUT.months} />
         </Suspense>
       </div>
-      <div className="business-snapshot-panel__footer">
-        <Link
-          to={BUSINESS_SNAPSHOT_CASH_IN_OUT.reportHref}
-          className="business-snapshot-panel__report-link"
-        >
-          Go to Bank Summary report
-        </Link>
-      </div>
+      {layoutVariant === "default" ? (
+        <div className="business-snapshot-panel__footer">
+          <Link
+            to={BUSINESS_SNAPSHOT_CASH_IN_OUT.reportHref}
+            className="business-snapshot-panel__report-link"
+          >
+            Go to Bank Summary report
+          </Link>
+        </div>
+      ) : null}
     </section>
   );
 
