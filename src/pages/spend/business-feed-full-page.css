@@ -75,12 +75,32 @@
 }
 
 .business-feed-full-page__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
   flex-shrink: 0;
   box-sizing: border-box;
   width: 100%;
   max-width: min(var(--bf-full-layout-width), 100%);
   margin-inline: auto;
   margin-bottom: 0;
+}
+
+/* Hero is row + flex-end elsewhere; here back link stacks above title on one left edge */
+.business-feed-full-page__header.agent-hub-page__hero {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.business-feed-full-page__back-link.product-shell-page__back-link {
+  align-self: flex-start;
+  margin-bottom: 0;
+}
+
+.business-feed-full-page__heading.agent-hub-page__intro {
+  align-self: stretch;
+  width: 100%;
 }
 
 .business-feed-full-page__heading {

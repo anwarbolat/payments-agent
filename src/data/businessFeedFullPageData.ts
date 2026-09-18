@@ -7,6 +7,7 @@ export const BUSINESS_FEED_FULL_PAGE = {
   title: "Business feed",
   intro:
     "Your Sage agents surface what matters first. Open an item to review or complete it.",
+  backLinkLabel: "Back",
 } as const;
 
 export type BusinessFeedFullPodEntry = {

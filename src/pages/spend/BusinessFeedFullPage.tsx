@@ -1,7 +1,10 @@
 import { useCallback, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { IconArrowLeft } from "@tabler/icons-react";
+import { Link, useNavigate } from "react-router-dom";
 import Typography from "carbon-react/lib/components/typography";
 import { AgentHubPriorityPod } from "../../components/agent-hub/AgentHubPriorityPod";
+import ShellIcon from "../../components/product-shell/ShellIcon";
+import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { AgentHubComposerProvider } from "../../components/agent-hub/agentHubComposerContext";
 import {
   buildBusinessFeedFullPodEntries,
@@ -97,6 +100,13 @@ export default function BusinessFeedFullPage() {
         <div className="business-feed-full-page__canvas">
           <div className="business-feed-full-page__wrapper">
           <header className="business-feed-full-page__header agent-hub-page__hero">
+            <Link
+              to={PRODUCT_SHELL_ROUTES.businessFeed}
+              className="product-shell-page__back-link business-feed-full-page__back-link"
+            >
+              <ShellIcon icon={IconArrowLeft} size={13} />
+              {BUSINESS_FEED_FULL_PAGE.backLinkLabel}
+            </Link>
             <div className="business-feed-full-page__heading agent-hub-page__intro">
               <div className="agent-hub-page__title-block">
                 <Typography variant="h1" as="h1" mb={0}>
