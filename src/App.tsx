@@ -70,6 +70,7 @@ const BankAccountsManagementPage = lazy(
   () => import("./pages/spend/BankAccountsManagementPage"),
 );
 const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
+const SettingsIndexRoute = lazy(() => import("./pages/settings/SettingsIndexRoute"));
 const BankAccountsSettingsPage = lazy(() => import("./pages/settings/BankAccountsSettingsPage"));
 const ConnectorsPage = lazy(() => import("./pages/connectors/ConnectorsPage"));
 const AccountantToolPlaceholderPage = lazy(
@@ -332,7 +333,14 @@ export default function App() {
               }
             />
             <Route path="settings">
-              <Route index element={<Navigate to="/settings/preferences" replace />} />
+              <Route
+                index
+                element={
+                  <LazyPage>
+                    <SettingsIndexRoute />
+                  </LazyPage>
+                }
+              />
               <Route
                 path="connections"
                 element={<Navigate to="/settings/bank-accounts" replace />}

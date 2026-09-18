@@ -3,11 +3,13 @@ import {
   TileSelectGroup,
 } from "carbon-react/lib/components/tile-select";
 import Typography from "carbon-react/lib/components/typography";
+import { useNavigate } from "react-router-dom";
 import {
   isGlobalNavigationMode,
   isNavigationMode,
   type NavigationAudience,
 } from "../../data/globalNavigation";
+import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import NavigationBehaviourSummary from "./NavigationBehaviourSummary";
 import "./navigation-settings.css";
@@ -23,6 +25,7 @@ function suppressTileDeselect() {
 }
 
 export default function NavigationSettingsPage() {
+  const navigate = useNavigate();
   const { mode, audience, setMode, setAudience } = useNavigationPreferences();
   const isGlobalSelected = isGlobalNavigationMode(mode);
 
@@ -94,7 +97,11 @@ export default function NavigationSettingsPage() {
                 }
                 value={audience}
                 onChange={(event) => {
-                  if (isNavigationAudience(event.target.value)) setAudience(event.target.value);
+                  if (!isNavigationAudience(event.target.value)) return;
+                  setAudience(event.target.value);
+                  if (event.target.value === "accountant") {
+                    navigate(PRODUCT_SHELL_ROUTES.clients);
+                  }
                 }}
               >
                 <TileSelect

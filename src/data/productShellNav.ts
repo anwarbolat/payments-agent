@@ -35,7 +35,9 @@ import {
 import {
   type NavigationAudience,
   type NavigationMode,
+  type PrototypePersona,
 } from "./globalNavigation";
+import { findAccountantClient } from "./accountantClientsData";
 import { BANK_ACCOUNTS } from "./bankAccountsData";
 
 export type ProductShellNavItem = {
@@ -75,14 +77,36 @@ export const PRODUCT_SHELL_ORG = {
   name: "Rose & Rye Bakery Ltd",
 } as const;
 
+/** Sole-trader demo client (Northbridge Design) for flat nav and Sole Trader persona. */
+export const PRODUCT_SHELL_SOLE_TRADER_DEMO_ORG = {
+  name: findAccountantClient("northbridge-design")?.name ?? "Northbridge Design",
+} as const;
+
 /** Practice shown in Global Navigation V2 when the Accountant audience is selected. */
 export const PRODUCT_SHELL_PRACTICE = {
   name: "Oak & Co. Accountants",
 } as const;
 
+function usesSoleTraderDemoWorkspace(
+  audience: NavigationAudience,
+  persona?: PrototypePersona,
+): boolean {
+  return (
+    audience === "business-owner" &&
+    (persona === "new-product" || persona === "sole-trader")
+  );
+}
+
 /** Workspace name in the V2 identity control — practice for accountants, business otherwise. */
-export function getWorkspaceDisplayName(audience: NavigationAudience) {
-  return audience === "accountant" ? PRODUCT_SHELL_PRACTICE.name : PRODUCT_SHELL_ORG.name;
+export function getWorkspaceDisplayName(
+  audience: NavigationAudience,
+  persona?: PrototypePersona,
+) {
+  if (audience === "accountant") return PRODUCT_SHELL_PRACTICE.name;
+  if (usesSoleTraderDemoWorkspace(audience, persona)) {
+    return PRODUCT_SHELL_SOLE_TRADER_DEMO_ORG.name;
+  }
+  return PRODUCT_SHELL_ORG.name;
 }
 
 /** Sage mark shown in the workspace switcher trigger. */

@@ -13,6 +13,7 @@ import {
   IconCircleCheck,
   IconClipboardList,
   IconClock,
+  IconCreditCard,
   IconFileText,
   IconFolder,
   IconHeart,
@@ -24,11 +25,14 @@ import {
   IconReceipt,
   IconReceiptTax,
   IconRss,
+  IconSettings2,
   IconSparkles,
   IconStar,
   IconUserPlus,
   IconUsers,
 } from "@tabler/icons-react";
+import { getAccountantClientNavigation } from "./accountantClientsData";
+
 export const NAVIGATION_MODES = ["ai-accounting", "global", "global-v2"] as const;
 export type NavigationMode = (typeof NAVIGATION_MODES)[number];
 export type NavigationAudience = "business-owner" | "accountant";
@@ -79,7 +83,7 @@ export type GlobalNavigationGroup = {
 };
 
 export const DEFAULT_NAVIGATION_MODE: NavigationMode = "global-v2";
-export const DEFAULT_NAVIGATION_AUDIENCE: NavigationAudience = "accountant";
+export const DEFAULT_NAVIGATION_AUDIENCE: NavigationAudience = "business-owner";
 
 /**
  * PROTOTYPE ONLY — the product experiences this playground can be switched
@@ -88,7 +92,7 @@ export const DEFAULT_NAVIGATION_AUDIENCE: NavigationAudience = "accountant";
 export const PROTOTYPE_PERSONAS = ["sage-for-accountants", "sole-trader", "new-product"] as const;
 export type PrototypePersona = (typeof PROTOTYPE_PERSONAS)[number];
 
-export const DEFAULT_PROTOTYPE_PERSONA: PrototypePersona = "sage-for-accountants";
+export const DEFAULT_PROTOTYPE_PERSONA: PrototypePersona = "new-product";
 
 export function isPrototypePersona(value: unknown): value is PrototypePersona {
   return PROTOTYPE_PERSONAS.includes(value as PrototypePersona);
@@ -132,9 +136,9 @@ export const PROTOTYPE_PERSONA_PRESETS: Record<PrototypePersona, PrototypePerson
     label: "Biz owner - Accounting Transformation",
     mode: "global-v2",
     audience: "business-owner",
-    selectedAppId: "accounting",
+    selectedAppId: "home",
     selectedClientId: null,
-    landingPath: "/bank/transactions",
+    landingPath: "/",
   },
 };
 
@@ -267,7 +271,6 @@ const HR_APP_V2: GlobalNavigationApp = {
 export const GLOBAL_NAVIGATION_V2_APPS: Record<NavigationAudience, GlobalNavigationApp[]> = {
   "business-owner": [HOME_APP, ACCOUNTING_APP_V2, PAYROLL_APP_V2, HR_APP_V2],
   accountant: [
-    HOME_APP,
     {
       id: "client-management",
       label: "Client management",
@@ -275,9 +278,6 @@ export const GLOBAL_NAVIGATION_V2_APPS: Record<NavigationAudience, GlobalNavigat
       icon: IconBriefcase,
       landingPath: "/clients",
     },
-    ACCOUNTING_APP_V2,
-    PAYROLL_APP_V2,
-    HR_APP_V2,
   ],
 };
 
@@ -545,6 +545,88 @@ const CLIENT_HOME_FEED_NAV_ITEM: GlobalNavigationItem = {
  * trader structure spec. Toggle states (draft/completed, payment links/invoices)
  * live on the destination pages, not in the nav.
  */
+/** Rose & Rye flat nav — single column, no Home / Accounts / Payroll / HR rail. */
+const GET_PAID_NAV_ITEM_V2: GlobalNavigationItem = {
+  id: "get-paid",
+  label: "Get paid",
+  path: "/invoices",
+  icon: IconCashBanknote,
+  children: [
+    {
+      id: "payment-links",
+      label: "Payment links",
+      path: "/payments",
+      icon: IconCreditCard,
+    },
+    { id: "get-paid-invoices", label: "Invoices", path: "/invoices", icon: IconFileText },
+  ],
+};
+
+export const NEW_PRODUCT_FLAT_NAV_GROUPS: GlobalNavigationGroup[] = [
+  {
+    id: "new-product-flat-nav",
+    items: [
+      {
+        id: "home",
+        label: "Home",
+        path: "/",
+        icon: IconHome2,
+        end: true,
+      },
+      {
+        id: "transactions",
+        label: "Transactions",
+        path: "/bank/transactions",
+        icon: IconArrowsLeftRight,
+      },
+      GET_PAID_NAV_ITEM_V2,
+      { id: "customers", label: "Customers", path: "/customers", icon: IconUsers },
+      { id: "reports", label: "Reports", path: "/reports", icon: IconChartBar },
+      {
+        id: "income-tax",
+        label: "Income tax",
+        path: "/tax/income-tax",
+        icon: IconReceiptTax,
+      },
+      {
+        id: "settings",
+        label: "Settings",
+        path: "/settings",
+        icon: IconSettings2,
+        end: true,
+      },
+    ],
+  },
+];
+
+export function isFlatBusinessOwnerNavigation(
+  audience: NavigationAudience,
+  persona: PrototypePersona,
+): boolean {
+  return audience === "business-owner" && persona === "new-product";
+}
+
+/** Flat client nav — Settings is one page; keep client nav instead of the settings sidebar. */
+export function usesFlatSettingsShell(
+  audience: NavigationAudience,
+  persona: PrototypePersona,
+  selectedClientId?: string | null,
+): boolean {
+  if (isFlatBusinessOwnerNavigation(audience, persona)) return true;
+  if (audience === "accountant" && selectedClientId) {
+    return getAccountantClientNavigation(selectedClientId) === "sole-trader";
+  }
+  return false;
+}
+
+export function getFlatBusinessOwnerNavGroups(
+  audience: NavigationAudience,
+  persona: PrototypePersona,
+): GlobalNavigationGroup[] | undefined {
+  if (!isFlatBusinessOwnerNavigation(audience, persona)) return undefined;
+  return NEW_PRODUCT_FLAT_NAV_GROUPS;
+}
+
 const SOLE_TRADER_CLIENT_ACCOUNT_GROUPS_V2: GlobalNavigationGroup[] = [
   {
     id: "sole-trader-client-accounts",
@@ -595,7 +677,16 @@ export function getGlobalNavigationV2Apps(
   audience: NavigationAudience,
   persona: PrototypePersona = DEFAULT_PROTOTYPE_PERSONA,
 ): GlobalNavigationApp[] {
-  return PROTOTYPE_PERSONA_APPS[persona] ?? GLOBAL_NAVIGATION_V2_APPS[audience];
+  if (isFlatBusinessOwnerNavigation(audience, persona)) {
+    return [HOME_APP];
+  }
+
+  if (audience === "business-owner") {
+    const personaApps = PROTOTYPE_PERSONA_APPS[persona];
+    if (personaApps) return personaApps;
+  }
+
+  return GLOBAL_NAVIGATION_V2_APPS[audience];
 }
 
 const NEW_PRODUCT_CLIENT_ACCOUNT_GROUPS_V2: GlobalNavigationGroup[] = [
@@ -614,11 +705,12 @@ export const GLOBAL_NAVIGATION_V2_CLIENT_ACCOUNT_ACTIONS = NEW_PRODUCT_CLIENT_AC
 export function getClientAccountActions(
   navigation: "new-product" | "sole-trader",
 ): GlobalNavigationGroup[] {
-  const groups =
-    navigation === "sole-trader"
-      ? SOLE_TRADER_CLIENT_ACCOUNT_GROUPS_V2
-      : NEW_PRODUCT_CLIENT_ACCOUNT_GROUPS_V2;
-  // Settings lives in the org menu — not in a client's account-actions panel.
+  if (navigation === "sole-trader") {
+    return NEW_PRODUCT_FLAT_NAV_GROUPS;
+  }
+
+  const groups = NEW_PRODUCT_CLIENT_ACCOUNT_GROUPS_V2;
+  // Settings lives in the org menu — not in a new-product client's account-actions panel.
   return groups
     .map((group) => ({
       ...group,
@@ -665,6 +757,9 @@ export function getGlobalNavigationV2Panels(
   appId: string,
   persona: PrototypePersona = DEFAULT_PROTOTYPE_PERSONA,
 ): GlobalNavigationGroup[] | undefined {
+  const flatGroups = getFlatBusinessOwnerNavGroups(audience, persona);
+  if (flatGroups) return flatGroups;
+
   if (appId === "accounting" && audience === "business-owner" && persona === "sole-trader") {
     return SOLE_TRADER_CLIENT_ACCOUNT_GROUPS_V2;
   }
@@ -735,14 +830,42 @@ export function itemMatchesPath(pathname: string, item: GlobalNavigationItem) {
   return Boolean(item.matchPrefixes?.some((prefix) => pathMatchesPrefix(pathname, prefix)));
 }
 
+function flatNavMatchesPath(
+  pathname: string,
+  audience: NavigationAudience,
+  persona: PrototypePersona,
+): boolean {
+  const flatGroups = getFlatBusinessOwnerNavGroups(audience, persona);
+  if (!flatGroups) return false;
+
+  if (pathname === "/setup-guide" || pathname.startsWith("/setup-guide/")) {
+    return true;
+  }
+
+  for (const group of flatGroups) {
+    for (const item of group.items) {
+      if (itemMatchesPath(pathname, item)) return true;
+      if (item.children?.some((child) => itemMatchesPath(pathname, child))) return true;
+    }
+  }
+
+  return false;
+}
+
 export function getAppIdForPath(
   pathname: string,
   audience: NavigationAudience = DEFAULT_NAVIGATION_AUDIENCE,
   persona: PrototypePersona = DEFAULT_PROTOTYPE_PERSONA,
 ): string | undefined {
-  if (pathname === "/" || pathname === "") return "home";
+  if (pathname === "/" || pathname === "") {
+    return audience === "accountant" ? "client-management" : "home";
+  }
   if (audience === "accountant" && pathMatchesPrefix(pathname, "/clients")) {
     return "client-management";
+  }
+
+  if (flatNavMatchesPath(pathname, audience, persona)) {
+    return "home";
   }
 
   const panels = GLOBAL_NAVIGATION_V2_PANELS_BY_AUDIENCE[audience];

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_NAVIGATION_AUDIENCE,
   DEFAULT_PROTOTYPE_PERSONA,
   PROTOTYPE_PERSONA_OPTIONS,
   PROTOTYPE_PERSONA_PRESETS,
@@ -31,7 +32,7 @@ describe("prototype persona toggle", () => {
     }
     expect(PROTOTYPE_PERSONA_PRESETS["sage-for-accountants"].landingPath).toBe("/clients");
     expect(PROTOTYPE_PERSONA_PRESETS["sole-trader"].landingPath).toBe("/feed");
-    expect(PROTOTYPE_PERSONA_PRESETS["new-product"].landingPath).toBe("/bank/transactions");
+    expect(PROTOTYPE_PERSONA_PRESETS["new-product"].landingPath).toBe("/");
   });
 
   it("starts Sage for Accountants on the practice client list", () => {
@@ -40,6 +41,7 @@ describe("prototype persona toggle", () => {
     expect(preset.selectedAppId).toBe("client-management");
     expect(preset.selectedClientId).toBeNull();
     expect(getAppIdForPath(preset.landingPath, preset.audience, preset.id)).toBe("client-management");
+    expect(getAppIdForPath("/", preset.audience, preset.id)).toBe("client-management");
     expect(ACCOUNTANT_CLIENTS.some(({ name }) => name === "Rose & Rye Bakery Ltd")).toBe(true);
   });
 
@@ -50,16 +52,40 @@ describe("prototype persona toggle", () => {
     }
   });
 
+  it("opens as the Northbridge Design sole-trader business owner by default", () => {
+    expect(DEFAULT_PROTOTYPE_PERSONA).toBe("new-product");
+    expect(DEFAULT_NAVIGATION_AUDIENCE).toBe("business-owner");
+    expect(PROTOTYPE_PERSONA_PRESETS[DEFAULT_PROTOTYPE_PERSONA].audience).toBe("business-owner");
+    expect(PROTOTYPE_PERSONA_PRESETS[DEFAULT_PROTOTYPE_PERSONA].label).toBe(
+      "Biz owner - Accounting Transformation",
+    );
+  });
+
   it("uses the same Accounts IA for the accountant Accounting rail", () => {
-    expect(DEFAULT_PROTOTYPE_PERSONA).toBe("sage-for-accountants");
     const groups =
       getGlobalNavigationV2Panels("accountant", "accounting", "sage-for-accountants") ?? [];
     const labels = groups.flatMap((group) => group.items.map((item) => item.label));
     expect(labels).toEqual(panelLabels("sage-for-accountants"));
   });
 
-  it("uses the standard business owner Accounts navigation for most personas", () => {
-    const expected = [
+  it("uses the flat Rose & Rye navigation for the new-product persona", () => {
+    const labels =
+      getGlobalNavigationV2Panels("business-owner", "home", "new-product")?.[0]?.items.map(
+        (item) => item.label,
+      ) ?? [];
+    expect(labels).toEqual([
+      "Home",
+      "Transactions",
+      "Get paid",
+      "Customers",
+      "Reports",
+      "Income tax",
+      "Settings",
+    ]);
+  });
+
+  it("uses the standard business owner Accounts navigation for the accountant persona preview", () => {
+    expect(panelLabels("sage-for-accountants")).toEqual([
       "Transactions",
       "Sales",
       "Purchases",
@@ -67,10 +93,7 @@ describe("prototype persona toggle", () => {
       "Items",
       "Reports",
       "Taxes",
-    ];
-    for (const persona of ["sage-for-accountants", "new-product"] as const) {
-      expect(panelLabels(persona)).toEqual(expected);
-    }
+    ]);
   });
 
   it("uses the sole trader Accounts navigation for the Sole Trader persona", () => {
@@ -87,14 +110,16 @@ describe("prototype persona toggle", () => {
   it("keeps each persona landing page inside the expected rail app", () => {
     expect(getAppIdForPath("/clients", "accountant", "sage-for-accountants")).toBe("client-management");
     expect(getAppIdForPath(PROTOTYPE_PERSONA_PRESETS["new-product"].landingPath, "business-owner", "new-product")).toBe(
-      "accounting",
+      "home",
     );
+    expect(getAppIdForPath("/bank/transactions", "business-owner", "new-product")).toBe("home");
+    expect(getAppIdForPath("/invoices", "business-owner", "new-product")).toBe("home");
     // Sole Trader opens the full feed at `/feed`, which is also linked from the Home rail.
     expect(getAppIdForPath("/feed", "business-owner", "sole-trader")).toBe("home");
   });
 
   it("only swaps the Accounting panel, leaving other rail apps alone", () => {
-    const payroll = getGlobalNavigationV2Panels("business-owner", "payroll", "new-product");
+    const payroll = getGlobalNavigationV2Panels("business-owner", "payroll", "sole-trader");
     expect(payroll?.flatMap((group) => group.items.map((item) => item.label))).toContain("Pay runs");
   });
 

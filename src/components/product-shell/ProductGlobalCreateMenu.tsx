@@ -1,65 +1,81 @@
-import { useState } from "react";
-import {
-  ActionPopover,
-  ActionPopoverItem,
-} from "carbon-react/lib/components/action-popover";
+import { useId, type CSSProperties } from "react";
 import { IconPlus } from "@tabler/icons-react";
 import { GLOBAL_CREATE_MENU_ITEMS } from "../../data/globalCreateMenuData";
 import { useGlobalCreateActions } from "../../hooks/useGlobalCreateActions";
-import { formatShortcut, type ShortcutChord } from "../../utils/keyboardShortcuts";
+import { useAnimatedMenu } from "../../hooks/useAnimatedMenu";
+import { formatShortcut } from "../../utils/keyboardShortcuts";
 import ShellIcon from "./ShellIcon";
 
-function createMenuItemLabel(label: string, chord: ShortcutChord) {
-  return (
-    <span className="product-shell-global-create__item">
-      <span className="product-shell-global-create__label">{label}</span>
-      <span className="product-shell-global-create__shortcut">{formatShortcut(chord)}</span>
-    </span>
-  ) as unknown as string;
-}
-
 export default function ProductGlobalCreateMenu() {
+  const menuId = useId();
   const { runCreateAction } = useGlobalCreateActions();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const {
+    closeMenu,
+    isMenuMounted,
+    isMenuOpen,
+    menuMotion,
+    toggleMenu,
+    triggerRef,
+    wrapRef,
+  } = useAnimatedMenu();
+
+  const menuClassName = [
+    "product-shell-sidebar__org-menu",
+    "product-shell-global-create__panel",
+    menuMotion === "entering" ? "product-shell-sidebar__org-menu--entering" : "",
+    menuMotion === "open" ? "product-shell-sidebar__org-menu--open" : "",
+    menuMotion === "closing" ? "product-shell-sidebar__org-menu--closing" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <div className="product-shell-global-create">
-      <ActionPopover
+    <div ref={wrapRef} className="product-shell-global-create">
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`product-shell-header__icon-btn product-shell-global-create__trigger${
+          isMenuOpen ? " product-shell-global-create__trigger--open" : ""
+        }`}
         aria-label="Create new"
-        rightAlignMenu
-        placement="bottom"
-        onOpen={() => setIsMenuOpen(true)}
-        onClose={() => setIsMenuOpen(false)}
-        renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
-          const {
-            "aria-expanded": ariaExpanded,
-            "aria-haspopup": ariaHasPopup,
-            ...restAria
-          } = ariaAttributes;
-
-          return (
-            <button
-              type="button"
-              className={`product-shell-header__icon-btn product-shell-global-create__trigger${
-                isMenuOpen ? " product-shell-global-create__trigger--open" : ""
-              }`}
-              tabIndex={tabIndex}
-              data-element={dataElement}
-              aria-haspopup={ariaHasPopup as "true"}
-              aria-expanded={ariaExpanded === "true"}
-              {...restAria}
-            >
-              <ShellIcon icon={IconPlus} size={18} />
-            </button>
-          );
-        }}
+        aria-haspopup="menu"
+        aria-expanded={isMenuOpen}
+        aria-controls={isMenuMounted ? menuId : undefined}
+        onClick={toggleMenu}
       >
-        {GLOBAL_CREATE_MENU_ITEMS.map((item) => (
-          <ActionPopoverItem key={item.id} onClick={() => runCreateAction(item.id)}>
-            {createMenuItemLabel(item.label, item.shortcut)}
-          </ActionPopoverItem>
-        ))}
-      </ActionPopover>
+        <ShellIcon icon={IconPlus} size={18} />
+      </button>
+
+      {isMenuMounted ? (
+        <div id={menuId} className={menuClassName} role="menu" aria-label="Create new">
+          <ul className="product-shell-sidebar__org-menu-list" role="none">
+            {GLOBAL_CREATE_MENU_ITEMS.map((item, index) => (
+              <li
+                key={item.id}
+                role="none"
+                style={{ "--org-menu-item-delay": `${40 + index * 35}ms` } as CSSProperties}
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="product-shell-sidebar__org-menu-item product-shell-sidebar__org-menu-item--action product-shell-global-create__menu-item"
+                  onClick={() => {
+                    closeMenu();
+                    runCreateAction(item.id);
+                  }}
+                >
+                  <span className="product-shell-global-create__item">
+                    <span className="product-shell-global-create__label">{item.label}</span>
+                    <span className="product-shell-global-create__shortcut">
+                      {formatShortcut(item.shortcut)}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }

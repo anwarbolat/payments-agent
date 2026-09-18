@@ -248,6 +248,15 @@ export function AgentHubPriorityPod({
 
       <div className="agent-hub-priority-pod__heading">
         <div className="agent-hub-priority-pod__title-row">
+          <Typography
+            id={titleId}
+            className="agent-hub-priority-pod__title"
+            variant={titleAs}
+            as={titleAs}
+            mb={0}
+          >
+            {pod.title}
+          </Typography>
           {eyebrowPillLabel ? (
             <Pill
               data-role="agent-hub-priority-pill"
@@ -258,15 +267,6 @@ export function AgentHubPriorityPod({
               {eyebrowPillLabel}
             </Pill>
           ) : null}
-          <Typography
-            id={titleId}
-            className="agent-hub-priority-pod__title"
-            variant={titleAs}
-            as={titleAs}
-            mb={0}
-          >
-            {pod.title}
-          </Typography>
           {titleStatusPill ? (
             <span className="agent-hub-priority-pod__title-status-wrap">
               <Pill

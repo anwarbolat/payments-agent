@@ -1,7 +1,6 @@
 import { useId, useLayoutEffect, type CSSProperties } from "react";
-import { useNavigate } from "react-router-dom";
-import { IconChevronDown, IconPlus, IconSettings } from "@tabler/icons-react";
-import { getWorkspaceDisplayName, PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
+import { IconChevronDown, IconPlus } from "@tabler/icons-react";
+import { getWorkspaceDisplayName } from "../../data/productShellNav";
 import { useAnimatedMenu } from "../../hooks/useAnimatedMenu";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import ShellIcon from "./ShellIcon";
@@ -17,9 +16,8 @@ type GlobalNavigationV2IdentityProps = {
 export default function GlobalNavigationV2Identity({
   disabled = false,
 }: GlobalNavigationV2IdentityProps) {
-  const navigate = useNavigate();
-  const { audience } = useNavigationPreferences();
-  const workspaceName = getWorkspaceDisplayName(audience);
+  const { audience, persona } = useNavigationPreferences();
+  const workspaceName = getWorkspaceDisplayName(audience, persona);
   const menuId = useId();
   const {
     closeMenu,
@@ -87,22 +85,6 @@ export default function GlobalNavigationV2Identity({
         <div id={menuId} className={menuClassName} role="menu" aria-label="Business options">
           <ul className="product-shell-sidebar__org-menu-list" role="none">
             <li role="none" style={{ "--org-menu-item-delay": "40ms" } as CSSProperties}>
-              <button
-                type="button"
-                role="menuitem"
-                className="product-shell-sidebar__org-menu-item product-shell-sidebar__org-menu-item--action"
-                onClick={() => {
-                  closeMenu();
-                  navigate(PRODUCT_SHELL_ROUTES.accountSettings);
-                }}
-              >
-                <span className="product-shell-sidebar__org-menu-icon" aria-hidden>
-                  <ShellIcon icon={IconSettings} size={16} />
-                </span>
-                <span className="product-shell-sidebar__org-menu-label">Account and settings</span>
-              </button>
-            </li>
-            <li role="none" style={{ "--org-menu-item-delay": "75ms" } as CSSProperties}>
               <button
                 type="button"
                 role="menuitem"

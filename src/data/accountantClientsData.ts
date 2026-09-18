@@ -46,12 +46,6 @@ export const DEFAULT_ACCOUNTANT_CLIENT_ID = "rose-rye-bakery";
 /** Practice clients shown in Global Navigation V2 → Clients (Accountant preview). */
 export const ACCOUNTANT_CLIENTS: AccountantClient[] = [
   {
-    id: "rose-rye-bakery",
-    name: "Rose & Rye Bakery Ltd",
-    contactName: "Rose Hudson",
-    avatarSrc: "/avatars/rose-hudson.jpg",
-  },
-  {
     id: "northbridge-design",
     name: "Northbridge Design",
     transactionsTable: "bank-transactions",
@@ -59,6 +53,12 @@ export const ACCOUNTANT_CLIENTS: AccountantClient[] = [
     contactName: "Nathan Liu",
     avatarSrc: "/avatars/nathan-liu.jpg",
     hideTransactionsBulkContactAndVat: true,
+  },
+  {
+    id: "rose-rye-bakery",
+    name: "Rose & Rye Bakery Ltd",
+    contactName: "Rose Hudson",
+    avatarSrc: "/avatars/rose-hudson.jpg",
   },
   { id: "calder-shaw", name: "Calder & Shaw Consulting LLP" },
   { id: "greenleaf-landscapes", name: "Greenleaf Landscapes Ltd" },
@@ -254,4 +254,10 @@ export function getAccountantClientNavigation(
 /** All clients list — Accounting (new product IA) or Sole Trader. */
 export function getAccountantClientTypeLabel(clientId: string | null | undefined): string {
   return ACCOUNTANT_CLIENT_TYPE_LABELS[getAccountantClientNavigation(clientId)];
+}
+
+/** Practice list — only sole-trader clients open books from the All clients table. */
+export function isAccountantClientBooksClickable(clientId: string | null | undefined): boolean {
+  if (!clientId || !isAccountantClientId(clientId)) return false;
+  return getAccountantClientNavigation(clientId) === "sole-trader";
 }

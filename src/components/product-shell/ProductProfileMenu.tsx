@@ -1,7 +1,11 @@
 import { useId } from "react";
 import { IconArrowsLeftRight, IconLogout, IconSettings } from "@tabler/icons-react";
 import Portrait from "carbon-react/lib/components/portrait";
-import { getProductShellUser, getProductShellUserAvatarSrc } from "../../data/productShellNav";
+import {
+  getProductShellUser,
+  getProductShellUserAvatarSrc,
+  PRODUCT_SHELL_ROUTES,
+} from "../../data/productShellNav";
 import { useAnimatedMenu } from "../../hooks/useAnimatedMenu";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -71,8 +75,13 @@ export default function ProductProfileMenu() {
                 className="product-shell-sidebar__org-menu-item product-shell-sidebar__org-menu-item--action"
                 onClick={() => {
                   closeMenu();
-                  setAudience(isAccountantView ? "business-owner" : "accountant");
-                  navigate("/");
+                  const nextAudience = isAccountantView ? "business-owner" : "accountant";
+                  setAudience(nextAudience);
+                  navigate(
+                    nextAudience === "accountant"
+                      ? PRODUCT_SHELL_ROUTES.clients
+                      : PRODUCT_SHELL_ROUTES.businessFeed,
+                  );
                 }}
               >
                 <span className="product-shell-sidebar__org-menu-icon" aria-hidden>

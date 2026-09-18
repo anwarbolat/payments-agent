@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  getUniversalSearchConfig,
   searchUniversalIndex,
-  UNIVERSAL_SEARCH_SUGGESTIONS,
+  type UniversalSearchConfig,
   type UniversalSearchGroup,
   type UniversalSearchResult,
 } from "../../data/universalSearchData";
@@ -38,6 +39,7 @@ type UseUniversalSearch = {
 export default function useUniversalSearch(
   active: boolean,
   extraResults: UniversalSearchResult[] = [],
+  searchConfig: UniversalSearchConfig = getUniversalSearchConfig(),
 ): UseUniversalSearch {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
@@ -63,14 +65,14 @@ export default function useUniversalSearch(
 
     setLoading(true);
     debounceRef.current = window.setTimeout(() => {
-      setGroups(searchUniversalIndex(query, extraResults));
+      setGroups(searchUniversalIndex(query, extraResults, searchConfig.index));
       setLoading(false);
     }, DEBOUNCE_MS + SEARCH_LATENCY_MS);
 
     return () => {
       if (debounceRef.current) window.clearTimeout(debounceRef.current);
     };
-  }, [extraResults, query]);
+  }, [extraResults, query, searchConfig.index]);
 
   const flatResults = useMemo(
     () => groups.flatMap((group) => group.results),
@@ -85,7 +87,7 @@ export default function useUniversalSearch(
     setQuery,
     loading,
     groups,
-    suggestions: UNIVERSAL_SEARCH_SUGGESTIONS,
+    suggestions: searchConfig.suggestions,
     isEmpty,
     flatResults,
   };

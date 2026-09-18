@@ -33,6 +33,16 @@ import {
   formatInvoiceGbp,
 } from "./invoicesPageData";
 import {
+  DEFAULT_NAVIGATION_AUDIENCE,
+  DEFAULT_PROTOTYPE_PERSONA,
+  getFlatBusinessOwnerNavGroups,
+  NEW_PRODUCT_FLAT_NAV_GROUPS,
+  type GlobalNavigationGroup,
+  type GlobalNavigationItem,
+  type NavigationAudience,
+  type PrototypePersona,
+} from "./globalNavigation";
+import {
   PRODUCT_SHELL_NAV_GROUPS,
   PRODUCT_SHELL_ROUTES,
   PRODUCT_SHELL_SETTINGS_GROUPS,
@@ -135,11 +145,49 @@ function collectNavPages(
   return results;
 }
 
+function collectGlobalNavPages(
+  groups: readonly GlobalNavigationGroup[],
+  areaFallback: string,
+): UniversalSearchResult[] {
+  const results: UniversalSearchResult[] = [];
+
+  const walk = (item: GlobalNavigationItem, area: string) => {
+    if (item.presentation === "card") return;
+    if (item.path) {
+      results.push({
+        id: `page-${item.id}`,
+        type: "page",
+        title: item.label,
+        subtitle: area,
+        path: item.path,
+        keywords: [area, item.id, "page", "go to", item.label.toLowerCase()],
+      });
+    }
+    item.children?.forEach((child) => walk(child, area));
+  };
+
+  groups.forEach((group) => {
+    const area = group.label ?? areaFallback;
+    group.items.forEach((item) => walk(item, area));
+  });
+
+  return results;
+}
+
 function uniqueByPath(pages: UniversalSearchResult[]) {
   const seen = new Set<string>();
   return pages.filter((page) => {
     if (seen.has(page.path)) return false;
     seen.add(page.path);
+    return true;
+  });
+}
+
+function uniqueById(pages: UniversalSearchResult[]) {
+  const seen = new Set<string>();
+  return pages.filter((page) => {
+    if (seen.has(page.id)) return false;
+    seen.add(page.id);
     return true;
   });
 }
@@ -299,6 +347,27 @@ const SEEDED_FEED_CHATS: UniversalSearchResult[] = AGENT_HUB_TASK_SECTIONS.flatM
   section.tasks.map(conversationFromTask),
 );
 
+/** Flat sole-trader nav — pages and records that exist behind the left IA only. */
+const FLAT_NAV_PAGES: UniversalSearchResult[] = uniqueById([
+  ...collectGlobalNavPages(NEW_PRODUCT_FLAT_NAV_GROUPS, "Go to"),
+  {
+    id: "page-setup-guide",
+    type: "page",
+    title: "Setup guide",
+    subtitle: "Getting started",
+    path: PRODUCT_SHELL_ROUTES.setupGuide,
+    keywords: ["onboarding", "welcome", "getting started", "setup"],
+  },
+  ...BANK_ACCOUNTS.map((account) => ({
+    id: `page-bank-${account.id}`,
+    type: "page" as const,
+    title: account.name,
+    subtitle: `${account.institution} · Transactions`,
+    path: account.path,
+    keywords: [account.institution, account.accountType, "bank", "account", "transactions"],
+  })),
+]);
+
 /** The full flat search index. Combine records once at module load. */
 export const UNIVERSAL_SEARCH_INDEX: UniversalSearchResult[] = [
   ...HISTORY_CHATS,
@@ -313,6 +382,13 @@ export const UNIVERSAL_SEARCH_INDEX: UniversalSearchResult[] = [
   ...PAGES,
 ];
 
+export const FLAT_NAV_SEARCH_INDEX: UniversalSearchResult[] = [
+  ...CUSTOMERS,
+  ...INVOICES,
+  ...TRANSACTIONS,
+  ...FLAT_NAV_PAGES,
+];
+
 /**
  * Recent examples shown before the user types — a mix of pages, data, and
  * Copilot conversations so the empty panel shows the breadth of search.
@@ -325,6 +401,43 @@ export const UNIVERSAL_SEARCH_SUGGESTIONS: UniversalSearchResult[] = [
   TRANSACTIONS[0],
   PAGES.find((page) => page.path === PRODUCT_SHELL_ROUTES.banking) ?? PAGES[0],
 ].filter(Boolean);
+
+/** Recent rows aligned to flat nav — no Copilot threads. */
+export const FLAT_NAV_SEARCH_SUGGESTIONS: UniversalSearchResult[] = [
+  FLAT_NAV_PAGES.find((page) => page.path === PRODUCT_SHELL_ROUTES.setupGuide),
+  FLAT_NAV_PAGES.find((page) => page.path === PRODUCT_SHELL_ROUTES.home),
+  TRANSACTIONS[0],
+  INVOICES.find((invoice) => invoice.subtitle === "Overdue") ?? INVOICES[0],
+  CUSTOMERS[0],
+  FLAT_NAV_PAGES.find((page) => page.path === "/payments"),
+  FLAT_NAV_PAGES.find((page) => page.path === PRODUCT_SHELL_ROUTES.incomeTax),
+].filter((result): result is UniversalSearchResult => Boolean(result));
+
+export type UniversalSearchConfig = {
+  index: UniversalSearchResult[];
+  suggestions: UniversalSearchResult[];
+  /** When false, live Copilot task threads are excluded from search. */
+  allowLiveChats: boolean;
+};
+
+export function getUniversalSearchConfig(
+  audience: NavigationAudience = DEFAULT_NAVIGATION_AUDIENCE,
+  persona: PrototypePersona = DEFAULT_PROTOTYPE_PERSONA,
+): UniversalSearchConfig {
+  if (getFlatBusinessOwnerNavGroups(audience, persona)) {
+    return {
+      index: FLAT_NAV_SEARCH_INDEX,
+      suggestions: FLAT_NAV_SEARCH_SUGGESTIONS,
+      allowLiveChats: false,
+    };
+  }
+
+  return {
+    index: UNIVERSAL_SEARCH_INDEX,
+    suggestions: UNIVERSAL_SEARCH_SUGGESTIONS,
+    allowLiveChats: true,
+  };
+}
 
 export type UniversalSearchGroup = {
   type: UniversalSearchType;
@@ -370,12 +483,13 @@ export function mergeSearchIndex(
 export function searchUniversalIndex(
   query: string,
   extras: UniversalSearchResult[] = [],
+  base: UniversalSearchResult[] = UNIVERSAL_SEARCH_INDEX,
 ): UniversalSearchGroup[] {
   const needle = query.trim().toLowerCase();
   if (!needle) return [];
 
   const buckets = new Map<UniversalSearchType, UniversalSearchResult[]>();
-  for (const result of mergeSearchIndex(extras)) {
+  for (const result of mergeSearchIndex(extras, base)) {
     if (!matchesQuery(result, needle)) continue;
     const bucket = buckets.get(result.type) ?? [];
     if (bucket.length < PER_GROUP_LIMIT) bucket.push(result);

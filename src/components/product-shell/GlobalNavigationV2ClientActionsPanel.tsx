@@ -49,6 +49,7 @@ export default function GlobalNavigationV2ClientActionsPanel({
       <GlobalNavigationV2PanelList
         groups={getAccountantClientPanelGroups(
           getClientAccountActions(getAccountantClientNavigation(client.id)),
+          getAccountantClientNavigation(client.id),
         )}
         ariaLabel={`Account actions for ${client.name}`}
         pathname={pathname}

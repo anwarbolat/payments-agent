@@ -86,7 +86,7 @@ export default function GlobalNavigationV2PanelList({
                       }
                       onClick={() => {
                         onNavNavigate?.();
-                        if (item.id === "business-feed") {
+                        if (item.id === "business-feed" || item.id === "home") {
                           onOpenHome?.();
                         }
                       }}

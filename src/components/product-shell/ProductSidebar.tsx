@@ -5,8 +5,9 @@ import {
   PRODUCT_SHELL_ROUTES,
   type ProductShellNavItem,
 } from "../../data/productShellNav";
-import type { NavigationMode } from "../../data/globalNavigation";
+import { type NavigationMode, usesFlatSettingsShell } from "../../data/globalNavigation";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { useBusinessFeedNavLabel } from "../../hooks/useBusinessFeedNavLabel";
 import ProductOrgMenu from "./ProductOrgMenu";
 import ProductBankAccountsNavItem from "./ProductBankAccountsNavItem";
@@ -85,9 +86,11 @@ export default function ProductSidebar({
 }: ProductSidebarProps) {
   const navRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
+  const { audience, persona, selectedClientId } = useNavigationPreferences();
   const { returnToHub, dismissChatIfOpen } = useAskSageCopilot();
   const businessFeedLabel = useBusinessFeedNavLabel();
   const isSettings = pathname.startsWith(PRODUCT_SHELL_ROUTES.accountSettings);
+  const keepFlatNavOnSettings = usesFlatSettingsShell(audience, persona, selectedClientId);
 
   useEffect(() => {
     const node = navRef.current;
@@ -102,7 +105,7 @@ export default function ProductSidebar({
     }
   }, [inert]);
 
-  if (isSettings) {
+  if (isSettings && !keepFlatNavOnSettings) {
     return (
       <nav
         ref={navRef}

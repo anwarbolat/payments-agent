@@ -36,15 +36,19 @@ describe("clients page data", () => {
     });
   });
 
-  it("lets nav clients open from the list and keeps prospects as list-only", () => {
+  it("opens sole-trader clients from the list and keeps accounting clients and prospects read-only", () => {
     const config = getClientsPageConfig();
-    ACCOUNTANT_CLIENTS.forEach((client) => {
-      const row = config.rows.find((item) => item.id === client.id);
-      expect(row?.clickable).toBe(true);
-    });
+    expect(config.rows.find((row) => row.id === "northbridge-design")?.clickable).toBe(true);
+    expect(config.rows.find((row) => row.id === "brightwave-digital")?.clickable).toBe(true);
+    expect(config.rows.find((row) => row.id === "rose-rye-bakery")?.clickable).toBe(false);
     expect(config.rows.filter((row) => row.tabIds.includes("prospects")).every((row) => !row.clickable)).toBe(
       true,
     );
+  });
+
+  it("lists Northbridge Design first on the All clients table", () => {
+    const config = getClientsPageConfig();
+    expect(config.rows[0]?.id).toBe("northbridge-design");
   });
 
   it("filters the list when opened from a Client summary view", () => {

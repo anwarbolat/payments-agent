@@ -16,7 +16,6 @@ import FeedCustomizeAddMenu, {
 import FeedCustomizeChrome from "../../components/business-feed/FeedCustomizeChrome";
 import RouteFallback from "../../components/RouteFallback";
 import AiOrbBackdrop from "../../components/ui/AiOrbBackdrop";
-import ConnectorsPromoPill from "../../components/connectors/ConnectorsPromoPill";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import {
   BUSINESS_FEED_V2_PRIORITY_LOADING_ARIA,
@@ -30,26 +29,12 @@ import {
   AGENT_HUB_FEED_TASK_THEMES,
   isAgentHubFeedItemVisibleForThemes,
 } from "../../data/agentHubFeedTaskThemes";
-import {
-  AGENT_HUB_PRIORITY_POD_V2_BANKING,
-  AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING,
-  AGENT_HUB_PRIORITY_POD_V2_SETUP_GUIDE,
-  AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN,
-  AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN_RAIL_SUBTITLE,
-  AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK,
-  formatBankReviewChatTitle,
-  type AgentHubPriorityPod as AgentHubPriorityPodData,
-} from "../../data/agentHubPriorityPodData";
-import { BANK_REVIEW_PENDING_COUNT } from "../../data/bankReviewWorkflowData";
-import {
-  ROSE_HOME_POD_PRIYA_VAT_REPLY,
-  shouldShowRosePriyaReplyHomeCard,
-} from "../../data/vatAskPriyaHandoff";
+import type { AgentHubPriorityPod as AgentHubPriorityPodData } from "../../data/agentHubPriorityPodData";
+import { getBusinessFeedV2PriorityTasks } from "../../data/businessFeedV2PriorityTasks";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { isAccountantGlobalV2Home } from "../../data/globalNavigation";
 import { PRODUCT_SHELL_ROUTES, PRODUCT_SHELL_USER } from "../../data/productShellNav";
-import { formatTimeOfDayBriefingPodTitle } from "../../utils/timeOfDayGreeting";
 import { AGENT_HUB_COMPOSER_PLACEHOLDER_EXAMPLES_V2 } from "../../data/agentHubComposerPlaceholderExamples";
 import {
   BUSINESS_FEED_V2_SECTIONS,
@@ -60,7 +45,6 @@ import { useBusinessFeedV2Layout } from "../../hooks/useBusinessFeedV2Layout";
 import { useBusinessSnapshotLayout } from "../../hooks/useBusinessSnapshotLayout";
 import { BUSINESS_FEED_NAV_LABEL_V2 } from "../../data/businessFeedNavLabel";
 import { formatClockTime } from "../../utils/mockDates";
-import { maskMoneyInText } from "../../utils/feedPrivacyMode";
 import "../../components/agent-hub/agent-hub.css";
 import "./ask-sage-copilot.css";
 import "./business-feed-v2-layout.css";
@@ -75,7 +59,7 @@ function compactPriorityPod(pod: AgentHubPriorityPodData): AgentHubPriorityPodDa
     showSteps: false,
     showProgress: false,
     showTimeEstimate: false,
-    showEyebrow: false,
+    showEyebrow: pod.showEyebrow === true,
   };
 }
 
@@ -95,14 +79,11 @@ export default function BusinessFeedV2() {
     chat,
     view,
     taskName,
-    taskSections,
     sendPrompt,
     runCopilotAction,
     startAgentHubTask,
     closeChat,
     dismissChatIfOpen,
-    openOutstandingVatActionsChat,
-    vatAskPriyaStatus,
   } = useAskSageCopilot();
   const [isDeferredSectionsLoading, setIsDeferredSectionsLoading] = useState(true);
   const [pinnedPodIds, setPinnedPodIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -194,81 +175,6 @@ export default function BusinessFeedV2() {
     return `What can I help with, ${firstName}?`;
   }, []);
 
-  const dailyBriefingPod = useMemo(
-    () =>
-      compactPriorityPod({
-        ...AGENT_HUB_PRIORITY_POD_V2_DAILY_BRIEFING,
-        title: formatTimeOfDayBriefingPodTitle(),
-        subtitle: "Bank, invoices, bills and VAT need attention today.",
-      }),
-    [],
-  );
-
-  const payingSuppliersTask = useMemo(
-    () =>
-      taskSections.flatMap((section) => section.tasks).find((task) => task.id === "task-paying-suppliers"),
-    [taskSections],
-  );
-
-  const vatReturnTask = useMemo(
-    () => taskSections.flatMap((section) => section.tasks).find((task) => task.id === "task-2"),
-    [taskSections],
-  );
-
-  const dailyBriefingTask = useMemo(
-    () => taskSections.flatMap((section) => section.tasks).find((task) => task.id === "task-1"),
-    [taskSections],
-  );
-
-  const startDailyBriefingWorkflow = () => {
-    if (dailyBriefingTask) {
-      startAgentHubTask(dailyBriefingTask);
-      return;
-    }
-
-    const pod = dailyBriefingPod;
-    startAgentHubTask({
-      id: pod.id ?? "v2-daily-briefing",
-      title: pod.title,
-      timestamp: formatClockTime(8, 15),
-      daysAgo: 0,
-      lastMessage: pod.subtitle,
-      status: "attention",
-      seededWorkflowId: pod.seededWorkflowId,
-      workflowPrompt: pod.ctaPrompt,
-    });
-  };
-
-  const startVatReturnWorkflow = () => {
-    if (vatReturnTask) {
-      startAgentHubTask(vatReturnTask);
-      return;
-    }
-    startAgentHubTask({
-      id: AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN.id ?? "v2-vat-return",
-      title: AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN.title,
-      timestamp: formatClockTime(9, 5),
-      daysAgo: 0,
-      lastMessage: AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN.subtitle,
-      status: "attention",
-      seededWorkflowId: AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN.seededWorkflowId,
-      workflowPrompt: AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN.ctaPrompt,
-    });
-  };
-
-  // Banking review starts fresh rather than seeded — the user answers each question in turn
-  const startBankReviewWorkflow = () => {
-    startAgentHubTask({
-      id: AGENT_HUB_PRIORITY_POD_V2_BANKING.id ?? "v2-bank-transaction-review",
-      title: formatBankReviewChatTitle(),
-      timestamp: formatClockTime(7, 40),
-      daysAgo: 0,
-      lastMessage: AGENT_HUB_PRIORITY_POD_V2_BANKING.subtitle,
-      status: "attention",
-      workflowPrompt: AGENT_HUB_PRIORITY_POD_V2_BANKING.ctaPrompt,
-    });
-  };
-
   const showChatView = view === "chat";
   const taskTitle = taskName ?? chat.chatScenario?.title ?? null;
 
@@ -282,7 +188,7 @@ export default function BusinessFeedV2() {
           showActionsMenu
           actionsMenuPlacement="footer"
           showAddToCopilot
-          pod={{ ...compactPriorityPod(pod), showProgress: false, showEyebrow: false }}
+          pod={{ ...compactPriorityPod(pod), showProgress: false }}
           pinned={pinnedPodIds.has(podId)}
           onTogglePin={() => togglePriorityPodPin(podId)}
           snoozedUntil={snoozedPodReturnTimes.get(podId) ?? null}
@@ -301,69 +207,30 @@ export default function BusinessFeedV2() {
     ],
   );
 
-  const openSetupGuide = useCallback(() => {
-    dismissChatIfOpen();
-    navigate(PRODUCT_SHELL_ROUTES.setupGuide);
-  }, [dismissChatIfOpen, navigate]);
-
   const priorityPods = useMemo(
-    () => [
-      {
-        pod: compactPriorityPod(AGENT_HUB_PRIORITY_POD_V2_SETUP_GUIDE),
-        // Cross-link: same destination as the sidebar Setup guide card
-        onContinue: openSetupGuide,
-      },
-      ...(shouldShowRosePriyaReplyHomeCard(vatAskPriyaStatus)
-        ? [
-            {
-              pod: compactPriorityPod(ROSE_HOME_POD_PRIYA_VAT_REPLY),
-              onContinue: openOutstandingVatActionsChat,
-            },
-          ]
-        : []),
-      {
-        pod: dailyBriefingPod,
-        onContinue: startDailyBriefingWorkflow,
-      },
-      {
-        pod: compactPriorityPod({
-          ...AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN,
-          subtitle: maskMoneyInText(
-            AGENT_HUB_PRIORITY_POD_V2_VAT_RETURN_RAIL_SUBTITLE,
-            hideMoneyValues,
-          ),
-        }),
-        onContinue: startVatReturnWorkflow,
-      },
-      {
-        pod: compactPriorityPod({
-          ...AGENT_HUB_PRIORITY_POD_V2_BANKING,
-          subtitle: `${BANK_REVIEW_PENDING_COUNT} transactions need category review.`,
-        }),
-        onContinue: startBankReviewWorkflow,
-      },
-      {
-        pod: compactPriorityPod(AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK),
+    () =>
+      getBusinessFeedV2PriorityTasks().map((entry) => ({
+        pod: compactPriorityPod(entry.pod),
         onContinue: () => {
-          if (payingSuppliersTask) {
-            startAgentHubTask(payingSuppliersTask);
+          dismissChatIfOpen();
+          if (entry.routePath) {
+            navigate(entry.routePath);
             return;
           }
-          sendPrompt(AGENT_HUB_PRIORITY_POD_V3_SUPPLIER_BANK.ctaPrompt);
+          const pod = entry.pod;
+          startAgentHubTask({
+            id: pod.id ?? pod.title,
+            title: pod.title,
+            timestamp: formatClockTime(9, 0),
+            daysAgo: 0,
+            lastMessage: pod.subtitle,
+            status: "attention",
+            workflowPrompt: pod.ctaPrompt,
+            seededWorkflowId: entry.seededWorkflowId,
+          });
         },
-      },
-    ],
-    [
-      dailyBriefingPod,
-      hideMoneyValues,
-      openSetupGuide,
-      openOutstandingVatActionsChat,
-      payingSuppliersTask,
-      sendPrompt,
-      startAgentHubTask,
-      vatAskPriyaStatus,
-      vatReturnTask,
-    ],
+      })),
+    [dismissChatIfOpen, navigate, startAgentHubTask],
   );
 
   const allForYouThemeIds = useMemo(
@@ -478,10 +345,6 @@ export default function BusinessFeedV2() {
 
   const renderCopilotSection = () => (
     <div className="business-feed-v2-layout__copilot-stack">
-      <div className="business-feed-v2-layout__connectors-cta">
-        <ConnectorsPromoPill />
-      </div>
-
       <div className="business-feed-v2-layout__zone business-feed-v2-layout__zone--hero">
         <Box className="agent-hub-page__hero">
           <Box className="agent-hub-page__intro">
@@ -505,7 +368,6 @@ export default function BusinessFeedV2() {
               customizeMode ? undefined : AGENT_HUB_COMPOSER_PLACEHOLDER_EXAMPLES_V2
             }
             showQuickActions
-            showMySkillsQuickAction
           />
         </div>
       </div>

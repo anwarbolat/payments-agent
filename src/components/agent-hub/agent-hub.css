@@ -1589,6 +1589,8 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
 }
 
 .agent-hub-priority-pod__title-row:has(.agent-hub-priority-pod__title-status-wrap)
+  .agent-hub-priority-pod__title,
+.agent-hub-priority-pod__title-row:has([data-role="agent-hub-priority-pill"])
   .agent-hub-priority-pod__title {
   flex: 0 1 auto;
   width: auto;

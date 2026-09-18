@@ -22,9 +22,9 @@ type NavigationPreferences = {
   persona: PrototypePersona;
 };
 
-// Bumped to v3 so browsers holding an older saved choice pick up the new
-// defaults (AI Accounting Navigation + Business owner) on their next visit.
-export const NAVIGATION_PREFERENCES_STORAGE_KEY = "sage-navigation-preferences-v4";
+// Bumped so browsers holding an older saved choice pick up the new defaults
+// (Rose & Rye Bakery business owner) on their next visit.
+export const NAVIGATION_PREFERENCES_STORAGE_KEY = "sage-navigation-preferences-v5";
 
 const DEFAULT_PREFERENCES: NavigationPreferences = {
   mode: DEFAULT_NAVIGATION_MODE,
@@ -119,7 +119,11 @@ export function useNavigationPreferences() {
   }, []);
 
   const setAudience = useCallback((audience: NavigationAudience) => {
-    updatePreferences({ audience, selectedAppId: null, selectedClientId: null });
+    updatePreferences({
+      audience,
+      selectedAppId: audience === "accountant" ? "client-management" : null,
+      selectedClientId: null,
+    });
   }, []);
 
   const setSelectedAppId = useCallback((selectedAppId: string) => {

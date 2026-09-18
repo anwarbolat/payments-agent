@@ -1,0 +1,27 @@
+.share-idea-dialog__card {
+  max-width: 32rem;
+}
+
+.share-idea-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing300);
+  padding: 0 var(--spacing250) var(--spacing200);
+  box-sizing: border-box;
+}
+
+.share-idea-dialog__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+}
+
+.share-idea-dialog__intro p[data-component="typography"] {
+  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+  font-size: var(--fontSizes100);
+  line-height: var(--lineHeights500);
+}
+
+.share-idea-dialog__vote-link[data-component="link"] {
+  font-size: var(--fontSizes100);
+}

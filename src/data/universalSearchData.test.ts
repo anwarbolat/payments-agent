@@ -5,6 +5,9 @@ import { CUSTOMERS_PAGE_CONFIG } from "./entityListPagesData";
 import { PRODUCT_SHELL_ROUTES } from "./productShellNav";
 import {
   conversationFromTask,
+  FLAT_NAV_SEARCH_INDEX,
+  FLAT_NAV_SEARCH_SUGGESTIONS,
+  getUniversalSearchConfig,
   searchUniversalIndex,
   UNIVERSAL_SEARCH_INDEX,
   UNIVERSAL_SEARCH_SUGGESTIONS,
@@ -127,5 +130,60 @@ describe("universal search index", () => {
     const invoice = searchUniversalIndex("SI-2851").find((group) => group.type === "invoice")
       ?.results[0];
     expect(invoice?.path).toMatch(/\/invoices\//);
+  });
+});
+
+describe("flat nav universal search", () => {
+  const flatConfig = getUniversalSearchConfig("business-owner", "new-product");
+
+  it("excludes Copilot chats from the flat index and suggestions", () => {
+    expect(FLAT_NAV_SEARCH_INDEX.some((result) => result.type === "chat")).toBe(false);
+    expect(FLAT_NAV_SEARCH_SUGGESTIONS.some((result) => result.type === "chat")).toBe(false);
+    expect(flatConfig.allowLiveChats).toBe(false);
+  });
+
+  it("indexes flat nav destinations including Get paid children", () => {
+    const pageTitles = FLAT_NAV_SEARCH_INDEX.filter((result) => result.type === "page").map(
+      (result) => result.title,
+    );
+
+    expect(pageTitles).toContain("Home");
+    expect(pageTitles).toContain("Transactions");
+    expect(pageTitles).toContain("Payment links");
+    expect(pageTitles).toContain("Invoices");
+    expect(pageTitles).toContain("Customers");
+    expect(pageTitles).toContain("Reports");
+    expect(pageTitles).toContain("Income tax");
+    expect(pageTitles).toContain("Settings");
+    expect(pageTitles).toContain("Setup guide");
+  });
+
+  it("does not index payroll, bills, or Copilot-only pages for flat nav", () => {
+    const types = new Set(FLAT_NAV_SEARCH_INDEX.map((result) => result.type));
+    expect(types.has("chat")).toBe(false);
+    expect(types.has("bill")).toBe(false);
+    expect(types.has("employee")).toBe(false);
+    expect(types.has("supplier")).toBe(false);
+    expect(types.has("expense")).toBe(false);
+
+    const pageTitles = FLAT_NAV_SEARCH_INDEX.filter((result) => result.type === "page").map(
+      (result) => result.title,
+    );
+    expect(pageTitles).not.toContain("Pay runs");
+    expect(pageTitles).not.toContain("Connectors");
+  });
+
+  it("finds flat nav pages and records without chat results", () => {
+    expect(
+      searchUniversalIndex("income tax", [], FLAT_NAV_SEARCH_INDEX).some(
+        (group) => group.type === "page",
+      ),
+    ).toBe(true);
+    expect(typesFor("anderton", [])).toContain("chat");
+    expect(
+      searchUniversalIndex("anderton", [], FLAT_NAV_SEARCH_INDEX).some(
+        (group) => group.type === "chat",
+      ),
+    ).toBe(false);
   });
 });

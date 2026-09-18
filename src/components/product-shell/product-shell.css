@@ -551,8 +551,16 @@
 }
 
 .product-shell-global-create {
+  position: relative;
   display: inline-flex;
   flex-shrink: 0;
+}
+
+.product-shell-sidebar__org-menu.product-shell-global-create__panel {
+  right: 0;
+  left: auto;
+  transform-origin: top right;
+  z-index: calc(var(--product-shell-header-z-index) + 50);
 }
 
 .product-shell-global-create__trigger--open,
@@ -584,12 +592,8 @@
   white-space: nowrap;
 }
 
-[data-element="action-popover-menu-item-inner-text"]:has(.product-shell-global-create__item) {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  padding: 0;
-  box-sizing: border-box;
+.product-shell-global-create__menu-item {
+  justify-content: space-between;
 }
 
 .product-shell-header__menu-btn {

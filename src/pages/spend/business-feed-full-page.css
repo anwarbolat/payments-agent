@@ -107,6 +107,23 @@
   min-width: 0;
 }
 
+.business-feed-full-page__body--no-agents-rail {
+  grid-template-columns: min(var(--bf-full-pod-max), 100%);
+  justify-content: center;
+  max-width: min(var(--bf-full-pod-max), 100%);
+}
+
+/* Agents rail removed — header and task list share one centred column inside the wrapper */
+.business-feed-full-page__wrapper:has(.business-feed-full-page__body--no-agents-rail) {
+  align-items: center;
+}
+
+.business-feed-full-page__wrapper:has(.business-feed-full-page__body--no-agents-rail)
+  .business-feed-full-page__header {
+  max-width: min(var(--bf-full-pod-max), 100%);
+  width: 100%;
+}
+
 .business-feed-full-page__main {
   display: flex;
   flex-direction: column;

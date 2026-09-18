@@ -10,6 +10,7 @@ import {
   getAppLandingPath,
   getClientAccountActions,
   getGlobalNavigationV2Panels,
+  usesFlatSettingsShell,
 } from "./globalNavigation";
 import { getPageTitle } from "../utils/pageTitle";
 import { getProductShellUserAvatarSrc, getWorkspaceDisplayName } from "./productShellNav";
@@ -59,12 +60,17 @@ describe("global navigation vision data", () => {
 
   it("uses the practice name only for the Accountant V2 identity", () => {
     expect(getWorkspaceDisplayName("accountant")).toBe("Oak & Co. Accountants");
-    expect(getWorkspaceDisplayName("business-owner")).toBe("Rose & Rye Bakery Ltd");
+    expect(getWorkspaceDisplayName("business-owner", "new-product")).toBe("Northbridge Design");
+    expect(getWorkspaceDisplayName("business-owner", "sage-for-accountants")).toBe(
+      "Rose & Rye Bakery Ltd",
+    );
   });
 
   it("uses the accountant portrait only for the Accountant preview", () => {
-    expect(getProductShellUserAvatarSrc("accountant")).toBe("/avatars/accountant.png");
-    expect(getProductShellUserAvatarSrc("business-owner")).toBe("/avatars/kyle-mayne.png");
+    expect(getProductShellUserAvatarSrc("accountant", { mode: "global-v2" })).toBe(
+      "/avatars/priya.png",
+    );
+    expect(getProductShellUserAvatarSrc("business-owner")).toBe("/avatars/rose-hudson.png");
   });
 
   it("restores Accountant Home destinations without Setup guide", () => {
@@ -74,9 +80,13 @@ describe("global navigation vision data", () => {
       "Agents",
       "Connectors",
     ]);
-    expect(getGlobalNavigationV2Panels("business-owner", "home")?.[0]?.items.map((item) => item.label)).toEqual([
+    expect(
+      getGlobalNavigationV2Panels("business-owner", "home", "sole-trader")?.[0]?.items.map(
+        (item) => item.label,
+      ),
+    ).toEqual([
       "Setup guide",
-      "Feed",
+      "Overview",
       "Business feed",
       "Activity",
       "Agents",
@@ -103,6 +113,9 @@ describe("global navigation vision data", () => {
       "Accounting",
       "Payroll",
       "HR",
+    ]);
+    expect(GLOBAL_NAVIGATION_V2_APPS.accountant.map((app) => app.railLabel ?? app.label)).toEqual([
+      "Clients",
     ]);
     expect(GLOBAL_NAVIGATION_V2_PANELS.home[0]?.items.map((item) => item.label)).toEqual([
       "Setup guide",
@@ -134,24 +147,42 @@ describe("global navigation vision data", () => {
   });
 
   it("resolves the first navigable page for each V2 rail app", () => {
-    expect(getAppLandingPath("home", "business-owner")).toBe("/");
-    expect(getAppLandingPath("home", "accountant")).toBe("/");
-    expect(getAppLandingPath("client-management", "accountant")).toBe("/clients");
-    expect(getAppIdForPath("/clients", "accountant")).toBe("client-management");
-    expect(getAppIdForPath("/clients", "business-owner")).toBeUndefined();
-    expect(getAppLandingPath("accounting", "business-owner")).toBe("/bank/transactions");
-    expect(getAppLandingPath("payroll", "business-owner")).toBe("/pay-runs");
-    expect(getAppLandingPath("hr", "business-owner")).toBe("/employees");
-    expect(getAppLandingPath("unknown", "business-owner")).toBeUndefined();
+    expect(getAppLandingPath("home", "business-owner", "sole-trader")).toBe("/");
+    expect(getAppLandingPath("home", "accountant", "sage-for-accountants")).toBe("/");
+    expect(getAppLandingPath("client-management", "accountant", "sage-for-accountants")).toBe(
+      "/clients",
+    );
+    expect(getAppIdForPath("/clients", "accountant", "sage-for-accountants")).toBe(
+      "client-management",
+    );
+    expect(getAppIdForPath("/clients", "business-owner", "sole-trader")).toBeUndefined();
+    expect(getAppLandingPath("accounting", "business-owner", "sole-trader")).toBe("/feed");
+    expect(getAppLandingPath("accounting", "business-owner", "sage-for-accountants")).toBe(
+      "/bank/transactions",
+    );
+    expect(getAppLandingPath("payroll", "business-owner", "sole-trader")).toBe("/pay-runs");
+    expect(getAppLandingPath("hr", "business-owner", "sole-trader")).toBe("/employees");
+    expect(getAppLandingPath("unknown", "business-owner", "sole-trader")).toBeUndefined();
   });
 
-  it("omits Settings from client account actions for every navigation type", () => {
-    for (const navigation of ["new-product", "sole-trader"] as const) {
-      const labels = getClientAccountActions(navigation).flatMap((group) =>
-        group.items.map((item) => item.label),
-      );
-      expect(labels).not.toContain("Settings");
-    }
+  it("uses flat settings shell for new-product business owner and sole-trader client books", () => {
+    expect(usesFlatSettingsShell("business-owner", "new-product")).toBe(true);
+    expect(usesFlatSettingsShell("business-owner", "sole-trader")).toBe(false);
+    expect(usesFlatSettingsShell("accountant", "new-product", "northbridge-design")).toBe(true);
+    expect(usesFlatSettingsShell("accountant", "new-product", "rose-rye-bakery")).toBe(false);
+    expect(usesFlatSettingsShell("accountant", "new-product", null)).toBe(false);
+  });
+
+  it("omits Settings from new-product client account actions only", () => {
+    const newProductLabels = getClientAccountActions("new-product").flatMap((group) =>
+      group.items.map((item) => item.label),
+    );
+    expect(newProductLabels).not.toContain("Settings");
+
+    const soleTraderLabels = getClientAccountActions("sole-trader").flatMap((group) =>
+      group.items.map((item) => item.label),
+    );
+    expect(soleTraderLabels).toContain("Settings");
   });
 
   it("resolves titles for the new settings and banking vision routes", () => {

@@ -5,7 +5,7 @@ import {
   ACCOUNTANT_CLIENT_FOLDERS,
   findAccountantClientFolder,
   getAccountantClientTypeLabel,
-  isAccountantClientId,
+  isAccountantClientBooksClickable,
   type AccountantClientFolder,
 } from "./accountantClientsData";
 import {
@@ -168,7 +168,7 @@ function toRow(
   return {
     id: client.id,
     tabIds: isClient ? ["all", "clients"] : ["all", "prospects"],
-    clickable: isAccountantClientId(client.id),
+    clickable: isAccountantClientBooksClickable(client.id),
     cells: {
       client: client.name,
       clientType: clientTypeFor(client),

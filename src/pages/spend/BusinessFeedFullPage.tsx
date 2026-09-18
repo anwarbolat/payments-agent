@@ -2,22 +2,13 @@ import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Typography from "carbon-react/lib/components/typography";
 import { AgentHubPriorityPod } from "../../components/agent-hub/AgentHubPriorityPod";
-import BusinessFeedBriefingCashChart from "../../components/business-feed/BusinessFeedBriefingCashChart";
-import BusinessFeedConnectorsPod from "../../components/business-feed/BusinessFeedConnectorsPod";
-import BusinessFeedCopilotAgentsPod from "../../components/business-feed/BusinessFeedCopilotAgentsPod";
 import { AgentHubComposerProvider } from "../../components/agent-hub/agentHubComposerContext";
-import {
-  AGENT_HUB_PRIORITY_POD_V2_BANKING,
-  formatBankReviewChatTitle,
-} from "../../data/agentHubPriorityPodData";
-import { findAgentHubTaskById } from "../../data/agentHubData";
 import {
   buildBusinessFeedFullPodEntries,
   BUSINESS_FEED_FULL_PAGE,
   type BusinessFeedFullPodEntry,
 } from "../../data/businessFeedFullPageData";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
-import { formatTimeOfDayBriefingPodTitle } from "../../utils/timeOfDayGreeting";
 import { formatClockTime } from "../../utils/mockDates";
 import "../../components/agent-hub/agent-hub.css";
 import "./ask-sage-copilot.css";
@@ -25,7 +16,7 @@ import "./business-feed-full-page.css";
 
 /**
  * Business feed v2 — full-page feed (Overview For you is the compact snapshot).
- * Uses AgentHubPriorityPod with checklists, matching the v1/v2 workflow card pattern.
+ * PROTOTYPE: Agents and Connectors right rail hidden for July target — restore aside when needed.
  */
 export default function BusinessFeedFullPage() {
   const navigate = useNavigate();
@@ -35,10 +26,7 @@ export default function BusinessFeedFullPage() {
     ReadonlyMap<string, Date>
   >(() => new Map());
 
-  const podEntries = useMemo(
-    () => buildBusinessFeedFullPodEntries(formatTimeOfDayBriefingPodTitle()),
-    [],
-  );
+  const podEntries = useMemo(() => buildBusinessFeedFullPodEntries(), []);
 
   const togglePriorityPodPin = useCallback((podId: string) => {
     setPinnedPodIds((previous) => {
@@ -89,67 +77,6 @@ export default function BusinessFeedFullPage() {
       const pod = entry.pod;
       const podId = pod.id ?? pod.title;
 
-      if (podId === "v2-daily-briefing") {
-        const task = findAgentHubTaskById("task-1");
-        if (task) {
-          startAgentHubTask(task);
-          return;
-        }
-      }
-
-      if (podId === "v2-vat-return") {
-        const task = findAgentHubTaskById("task-2");
-        if (task) {
-          startAgentHubTask(task);
-          return;
-        }
-      }
-
-      if (podId === "v3-supplier-bank") {
-        const task = findAgentHubTaskById("task-paying-suppliers");
-        if (task) {
-          startAgentHubTask(task);
-          return;
-        }
-      }
-
-      if (podId === "feed-canny-cakes") {
-        const task = findAgentHubTaskById("task-canny-cakes-invoice");
-        if (task) {
-          startAgentHubTask(task);
-          return;
-        }
-      }
-
-      if (podId === "feed-belmont-quote") {
-        const task = findAgentHubTaskById("task-4");
-        if (task) {
-          startAgentHubTask(task);
-          return;
-        }
-      }
-
-      if (podId === "v2-bank-transaction-review") {
-        startAgentHubTask({
-          id: podId,
-          title: formatBankReviewChatTitle(),
-          timestamp: formatClockTime(7, 40),
-          daysAgo: 0,
-          lastMessage: AGENT_HUB_PRIORITY_POD_V2_BANKING.subtitle,
-          status: "attention",
-          workflowPrompt: prompt,
-        });
-        return;
-      }
-
-      if (podId === "v3-vat-registration-threshold") {
-        const task = findAgentHubTaskById("task-5");
-        if (task) {
-          startAgentHubTask(task);
-          return;
-        }
-      }
-
       startAgentHubTask({
         id: podId,
         title: pod.title,
@@ -158,7 +85,7 @@ export default function BusinessFeedFullPage() {
         lastMessage: pod.subtitle,
         status: "attention",
         workflowPrompt: prompt,
-        seededWorkflowId: pod.seededWorkflowId,
+        seededWorkflowId: entry.seededWorkflowId ?? pod.seededWorkflowId,
       });
     },
     [dismissChatIfOpen, navigate, startAgentHubTask],
@@ -188,7 +115,7 @@ export default function BusinessFeedFullPage() {
             </div>
           </header>
 
-          <div className="business-feed-full-page__body">
+          <div className="business-feed-full-page__body business-feed-full-page__body--no-agents-rail">
             <div className="business-feed-full-page__main">
               <ul className="business-feed-full-page__list">
                 {podEntries.map((entry) => {
@@ -200,11 +127,6 @@ export default function BusinessFeedFullPage() {
                         showActionsMenu
                         actionsMenuPlacement="footer"
                         showAddToCopilot
-                        visual={
-                          podId === "v2-daily-briefing" ? (
-                            <BusinessFeedBriefingCashChart />
-                          ) : undefined
-                        }
                         pod={entry.pod}
                         pinned={pinnedPodIds.has(podId)}
                         onTogglePin={() => togglePriorityPodPin(podId)}
@@ -218,13 +140,6 @@ export default function BusinessFeedFullPage() {
                 })}
               </ul>
             </div>
-
-            <aside className="business-feed-full-page__agents" aria-label="Agents and connectors">
-              <div className="business-feed-full-page__rail-stack">
-                <BusinessFeedCopilotAgentsPod />
-                <BusinessFeedConnectorsPod />
-              </div>
-            </aside>
           </div>
           </div>
         </div>

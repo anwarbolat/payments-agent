@@ -27,7 +27,15 @@ export const AGENT_HUB_FEED_TASK_THEMES: {
  * Multi-theme items (e.g. morning bookkeeping) stay visible if any mapped theme is selected.
  */
 export const AGENT_HUB_FEED_ITEM_THEMES: Record<string, readonly AgentHubFeedTaskThemeId[]> = {
-  // Priority pods
+  // Priority pods — July target business feed (four tasks)
+  "feed-hsbc-reconnect": ["banking"],
+  "feed-jennifer-hall-reminder": ["sales"],
+  "feed-mtd-update": ["vat"],
+  "feed-bank-transactions-review": ["banking"],
+  "feed-approve-supplier-bill": ["purchases"],
+  "feed-send-draft-invoice": ["sales"],
+  "feed-vat-return-check": ["vat"],
+  // Legacy pod ids (other surfaces)
   "v2-daily-briefing": ["sales", "purchases", "vat", "banking"],
   "v2-vat-return": ["vat"],
   "v3-morning-admin": ["sales", "purchases", "banking"],
@@ -35,7 +43,6 @@ export const AGENT_HUB_FEED_ITEM_THEMES: Record<string, readonly AgentHubFeedTas
   "v3-supplier-bank": ["purchases"],
   "v3-vat-registration-threshold": ["vat"],
   "rose-priya-vat-reply": ["vat"],
-  // v2-setup-guide stays unmapped — it is a product cross-link, not an accounting area
   "task-1": ["sales", "purchases", "vat", "banking"],
 
   // Task tiles / activity counterparts that may appear in the feed

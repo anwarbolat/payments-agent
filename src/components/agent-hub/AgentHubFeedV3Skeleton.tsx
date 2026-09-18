@@ -60,15 +60,15 @@ function AgentHubPriorityPodSkeleton({
 
       <div className="agent-hub-priority-pod__heading">
         <div className="agent-hub-priority-pod__title-row">
-          {showEyebrowPill ? (
-            <Preview loading width="108px" height="20px" shape="rectangle-round" />
-          ) : null}
           <Preview
             loading
             width={previewWidthForText(pod.title, 120, 320)}
             height="21px"
             shape="text"
           />
+          {showEyebrowPill ? (
+            <Preview loading width="108px" height="20px" shape="rectangle-round" />
+          ) : null}
         </div>
         {pod.subtitleLines?.length ? (
           pod.subtitleLines.map((line) => (

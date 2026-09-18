@@ -17,23 +17,10 @@ export const AGENT_HUB_CREATE_COMPOSER_SKILLS: AgentHubComposerSkill[] = [
   {
     id: "create-invoice",
     slash: "/create-invoice",
+    label: "Create invoice",
     description: "Create a sales invoice with line items, due date, and customer details.",
     fullSkill:
       "/create-invoice Create a sales invoice for a customer. Ask for all the information needed to create this.",
-  },
-  {
-    id: "create-quote",
-    slash: "/create-quote",
-    description: "Create a sales quote with products, validity period, and pricing.",
-    fullSkill:
-      "/create-quote Create a quote for a customer. Ask for all the information to create this.",
-  },
-  {
-    id: "create-estimate",
-    slash: "/create-estimate",
-    description: "Create an estimate for upcoming work and outline what may change later.",
-    fullSkill:
-      "/create-estimate Create an estimate for a customer. Ask for all the information to create this.",
   },
 ];
 
@@ -76,30 +63,10 @@ export const AGENT_HUB_CHASE_COMPOSER_SKILLS: AgentHubComposerSkill[] = [
   {
     id: "chase-overdue",
     slash: "/chase-overdue",
+    label: "Chase overdue",
     description: "Prioritise overdue invoices and draft polite chasers.",
     fullSkill:
       "/chase-overdue List all overdue sales invoices. Sort by amount and days late, then draft a friendly chase email for the largest balance first.",
-  },
-  {
-    id: "chase-customer",
-    slash: "/chase-customer",
-    description: "Follow up one customer about their outstanding balance.",
-    fullSkill:
-      "/chase-customer Help me chase a customer about their outstanding invoices. Ask which customer, then summarise what they owe and draft a payment reminder.",
-  },
-  {
-    id: "chase-before-due",
-    slash: "/chase-before-due",
-    description: "Remind customers before an invoice due date.",
-    fullSkill:
-      "/chase-before-due Find invoices due in the next seven days. Draft short reminder emails so customers can pay on time.",
-  },
-  {
-    id: "chase-statement",
-    slash: "/chase-statement",
-    description: "Send a statement of account with everything they still owe.",
-    fullSkill:
-      "/chase-statement Prepare a customer statement showing all open invoices and credits. Ask for the customer name, then draft an email to send with the statement attached.",
   },
 ];
 

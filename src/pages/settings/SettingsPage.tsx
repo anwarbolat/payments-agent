@@ -1,7 +1,9 @@
 import { useLocation } from "react-router-dom";
-import Typography from "carbon-react/lib/components/typography";
+import { usesFlatSettingsShell } from "../../data/globalNavigation";
+import { FLAT_SETTINGS_PAGE } from "../../data/settingsFlatPageData";
+import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { getPageTitle } from "../../utils/pageTitle";
-import "./settings-page.css";
+import SpendPlaceholderPage from "../spend/SpendPlaceholderPage";
 
 /**
  * Placeholder destination for every account & settings section.
@@ -9,18 +11,23 @@ import "./settings-page.css";
  */
 export default function SettingsPage() {
   const { pathname } = useLocation();
+  const { audience, persona, selectedClientId } = useNavigationPreferences();
+
+  if (usesFlatSettingsShell(audience, persona, selectedClientId)) {
+    return (
+      <SpendPlaceholderPage
+        title={FLAT_SETTINGS_PAGE.title}
+        description={FLAT_SETTINGS_PAGE.subtitle}
+      />
+    );
+  }
+
   const title = getPageTitle(pathname);
 
   return (
-    <div className="product-shell-page settings-page settings-page--placeholder">
-      <div className="settings-page__placeholder-content">
-        <Typography variant="h1" as="h1" mb={1}>
-          {title}
-        </Typography>
-        <Typography variant="p" as="p" color="var(--product-shell-ink-muted)" m={0}>
-          Placeholder content for the {title} settings. Use this shell to prototype the panel layout.
-        </Typography>
-      </div>
-    </div>
+    <SpendPlaceholderPage
+      title={title}
+      description={`Placeholder content for the ${title} settings. Use this shell to prototype the panel layout.`}
+    />
   );
 }

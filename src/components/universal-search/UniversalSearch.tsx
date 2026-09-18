@@ -10,8 +10,10 @@ import UniversalSearchPanel from "./UniversalSearchPanel";
 import useUniversalSearch from "./useUniversalSearch";
 import {
   conversationFromTask,
+  getUniversalSearchConfig,
   type UniversalSearchResult,
 } from "../../data/universalSearchData";
+import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import "./universal-search.css";
 
 type PanelRect = {
@@ -22,7 +24,7 @@ type PanelRect = {
 
 /**
  * Universal search. The header field is a live combobox: typing filters pages,
- * business data, and Copilot conversations, and matches drop down in a panel
+ * business data, and (where enabled) Copilot conversations, and matches drop down in a panel
  * anchored directly beneath the input.
  *
  * The panel is portaled to document.body so it can sit above every shell layer
@@ -31,13 +33,21 @@ type PanelRect = {
 export default function UniversalSearch() {
   const navigate = useNavigate();
   const colorScheme = usePreferredColorScheme();
+  const { audience, persona } = useNavigationPreferences();
+  const searchConfig = useMemo(
+    () => getUniversalSearchConfig(audience, persona),
+    [audience, persona],
+  );
   const { openExistingChat, startAgentHubTask, taskSections } = useAskSageCopilot();
   const liveConversations = useMemo(
-    () => taskSections.flatMap((section) => section.tasks.map(conversationFromTask)),
-    [taskSections],
+    () =>
+      searchConfig.allowLiveChats
+        ? taskSections.flatMap((section) => section.tasks.map(conversationFromTask))
+        : [],
+    [searchConfig.allowLiveChats, taskSections],
   );
   const { query, setQuery, loading, groups, suggestions, isEmpty, flatResults } =
-    useUniversalSearch(true, liveConversations);
+    useUniversalSearch(true, liveConversations, searchConfig);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [panelRect, setPanelRect] = useState<PanelRect | null>(null);

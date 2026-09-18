@@ -9,6 +9,139 @@
   );
 }
 
+.product-shell--global-navigation-v2-flat {
+  --global-nav-rail-width: 0px;
+  --global-nav-panel-width: calc(var(--spacing800) * 2 + var(--spacing600));
+  --product-shell-sidebar-width: var(--global-nav-panel-width);
+}
+
+.global-navigation-v2--flat {
+  flex-direction: column;
+}
+
+.global-navigation-v2--flat .global-navigation-v2__panel {
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  overflow: visible;
+}
+
+.global-navigation-v2--flat.product-shell-sidebar {
+  overflow: visible;
+}
+
+.global-navigation-v2__flat-header {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing050);
+  min-height: var(--product-shell-header-height);
+  overflow: visible;
+}
+
+.global-navigation-v2__flat-brand {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing800);
+  min-width: var(--spacing800);
+  height: var(--product-shell-header-height);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--product-shell-nav-radius);
+  background: transparent;
+  cursor: pointer;
+}
+
+.global-navigation-v2__flat-brand:hover {
+  background: var(--product-shell-nav-hover);
+}
+
+.global-navigation-v2__flat-brand:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--product-shell-focus),
+    0 0 0 var(--borderWidth600) var(--product-shell-focus-outer);
+}
+
+.global-navigation-v2--flat .global-navigation-v2__setup {
+  flex-shrink: 0;
+  padding: var(--spacing100) var(--spacing100) 0;
+}
+
+.global-navigation-v2--flat .global-navigation-v2__identity {
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: none;
+  height: var(--product-shell-header-height);
+  padding: 0 var(--spacing100) 0 0;
+  overflow: visible;
+}
+
+.global-navigation-v2--flat .global-navigation-v2__business-wrap {
+  width: max-content;
+  max-width: none;
+}
+
+.global-navigation-v2--flat .global-navigation-v2__business {
+  width: max-content;
+  max-width: none;
+}
+
+.global-navigation-v2--flat .global-navigation-v2__business-name {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.global-navigation-v2__panel-footer {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: var(--spacing025);
+  margin-top: auto;
+  padding: var(--spacing100) var(--spacing100) var(--spacing150);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor050);
+}
+
+.global-navigation-v2__footer-action {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing100);
+  width: 100%;
+  min-height: var(--spacing500);
+  padding: var(--spacing075) var(--spacing100);
+  border: none;
+  border-radius: var(--product-shell-nav-radius);
+  background: transparent;
+  color: var(--product-shell-sidebar-ink);
+  font: inherit;
+  font-size: var(--fontSizes100);
+  font-weight: var(--fontWeights500);
+  text-align: left;
+  cursor: pointer;
+}
+
+.global-navigation-v2__footer-action:hover {
+  background: var(--product-shell-nav-hover);
+  color: var(--product-shell-sidebar-ink);
+}
+
+.global-navigation-v2__footer-action:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--product-shell-focus),
+    0 0 0 var(--borderWidth600) var(--product-shell-focus-outer);
+}
+
+.global-navigation-v2__footer-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .global-navigation-v2 {
   flex-direction: row;
   align-items: stretch;
@@ -942,6 +1075,32 @@
     var(--spacing300),
     calc(var(--global-nav-identity-used) - var(--global-nav-panel-width) + var(--spacing200))
   );
+}
+
+.product-shell--global-navigation-v2.product-shell--global-navigation-v2-flat:not(
+    .product-shell--settings
+  ):not(.product-shell--focus)
+  .product-shell-header {
+  /* spacing200 = 16px gap after the business name */
+  padding-left: max(
+    var(--spacing300),
+    calc(var(--global-nav-flat-header-search-inset, 0px) + var(--spacing200))
+  );
+}
+
+.product-shell--global-navigation-v2-flat .product-shell-header {
+  gap: var(--spacing200);
+}
+
+.product-shell--global-navigation-v2-flat .product-shell-header .universal-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+}
+
+/* Let search grow; header gap (spacing200) keeps 16px before Create */
+.product-shell--global-navigation-v2-flat .product-shell-header .product-shell-header__actions {
+  margin-left: 0;
 }
 
 @media (max-width: 900px) {

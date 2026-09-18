@@ -47,28 +47,36 @@ describe("accountant client tools data", () => {
 
   it("opens a client on their first account action", () => {
     expect(getAccountantClientLandingPath("rose-rye-bakery")).toBe("/feed");
-    expect(getAccountantClientLandingPath("northbridge-design")).toBe("/feed");
+    expect(getAccountantClientLandingPath("northbridge-design")).toBe("/");
   });
 
-  it("uses sole trader account actions for Northbridge Design", () => {
+  it("uses flat sole-trader IA for Northbridge Design account actions", () => {
     const soleTraderLabels = getClientAccountActions("sole-trader").flatMap((group) =>
       group.items.map((item) => item.label),
     );
     expect(soleTraderLabels).toEqual([
-      "Business feed",
+      "Home",
       "Transactions",
-      "Sales",
+      "Get paid",
       "Customers",
       "Reports",
       "Income tax",
+      "Settings",
     ]);
   });
 
-  it("omits Quotes under Sales for sole trader clients", () => {
-    const salesItem = getClientAccountActions("sole-trader")
+  it("lists Get paid children for sole trader clients", () => {
+    const getPaid = getClientAccountActions("sole-trader")
       .flatMap((group) => group.items)
-      .find((item) => item.id === "sales");
-    const childLabels = salesItem?.children?.map((child) => child.label) ?? [];
-    expect(childLabels).toEqual(["Invoices", "Payments"]);
+      .find((item) => item.id === "get-paid");
+    const childLabels = getPaid?.children?.map((child) => child.label) ?? [];
+    expect(childLabels).toEqual(["Payment links", "Invoices"]);
+  });
+
+  it("shows only Period view and Chart of Accounts under accountant tools for sole traders", () => {
+    const groups = getAccountantClientPanelGroups(getClientAccountActions("sole-trader"), "sole-trader");
+    const toolLabels = groups.at(-1)?.items.map((item) => item.label) ?? [];
+    expect(groups.at(-1)?.label).toBe("Accountant tools");
+    expect(toolLabels).toEqual(["Period view", "Chart of Accounts"]);
   });
 });

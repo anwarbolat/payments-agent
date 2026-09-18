@@ -1,5 +1,4 @@
 import {
-  IconBell,
   IconHelpCircle,
   IconLayoutSidebarLeftCollapse,
   IconLayoutSidebarLeftExpand,
@@ -10,6 +9,7 @@ import type { NavigationMode } from "../../data/globalNavigation";
 import UniversalSearch from "../universal-search/UniversalSearch";
 import GlobalNavigationHeaderIdentity from "./GlobalNavigationHeaderIdentity";
 import ProductGlobalCreateMenu from "./ProductGlobalCreateMenu";
+import ProductNotificationsMenu from "./ProductNotificationsMenu";
 import ProductHeaderAskCopilotButton from "./ProductHeaderAskCopilotButton";
 import ProductProfileMenu from "./ProductProfileMenu";
 import ShellIcon from "./ShellIcon";
@@ -77,9 +77,7 @@ export default function ProductHeader({
         <button type="button" className="product-shell-header__icon-btn" aria-label="Help">
           <ShellIcon icon={IconHelpCircle} size={18} />
         </button>
-        <button type="button" className="product-shell-header__icon-btn" aria-label="Notifications">
-          <ShellIcon icon={IconBell} size={18} />
-        </button>
+        <ProductNotificationsMenu />
         <ProductProfileMenu />
       </div>
     </header>

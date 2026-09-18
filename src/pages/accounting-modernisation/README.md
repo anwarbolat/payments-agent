@@ -18,8 +18,8 @@ Kyle Mayne — 17 Sep 2026
 
 ## How to find it
 
-1. Open the app (defaults to **Accountant**, Global Navigation V2).
-2. **Clients** → select **Northbridge Design** (sole trader).
+1. Open the app (defaults to **Biz owner - Accounting Transformation**, **Northbridge Design** sole trader).
+2. Use the prototype persona toggle to switch to **Accountant**, then **Clients** → select **Northbridge Design** (sole trader).
 3. Client panel: **Business feed**, **Transactions**, **Sales**, **Customers**, **Reports**, **Income tax**; **Accountant tools** below.
 
 | Area | Route |
@@ -37,7 +37,7 @@ Kyle Mayne — 17 Sep 2026
 - Client **Business feed** uses the same full-page feed as business-owner v2 (`BusinessFeedFullPage` at `/feed`), not the Overview landing at `/`.
 - **Transactions** card view is ported from `sole-trader-updates`; table view reuses **AccountantStepTable** (aligned with Period review). No Create/Match workflow for this client.
 - **Sales** expands to Invoices and Payments only (no Quotes) for sole-trader clients and persona.
-- Persona toggle retained for internal comparison; default audience is **Accountant**.
+- Persona toggle retained for internal comparison; default audience is **Business owner** (**Northbridge Design**).
 
 ## Known limitations
 
@@ -48,6 +48,11 @@ Kyle Mayne — 17 Sep 2026
 
 ## Change log
 
+- 2026-09-18 — Sole-trader client Home (`/`) is a title + subtitle placeholder when opened from Accountant → Clients.
+- 2026-09-18 — Business feed priority rail shows four PRD tasks (HSBC reconnect, Jennifer Hall reminder, MTD update, 28 transactions to review) with status pills and one primary CTA each; full `/feed` matches.
+- 2026-09-18 — Settings in the flat nav keeps the primary sidebar and opens an empty `/settings` shell (no settings submenu).
+- 2026-09-18 — Rose & Rye uses a single-column nav (Home, Transactions, Get paid, Customers, Reports, Income tax, Settings) with sole-trader Transactions and no Home/Accounts/Payroll/HR rail.
+- 2026-09-18 — Default persona is Rose & Rye Bakery business owner (Accounting Transformation), not Accountant.
 - 2026-09-17 — Client Home/feed routes to `/feed` (full feed with Agents and Connectors pods); Rose & Rye and Northbridge both use it.
 - 2026-09-17 — Sole-trader client nav aligned to structure spec (Home/feed through Income tax) for Northbridge Design and the Sole Trader persona.
 - 2026-09-17 — Business owner and new-product clients: Transactions restores legacy banking screen; Accounts nav expands to connected banks.

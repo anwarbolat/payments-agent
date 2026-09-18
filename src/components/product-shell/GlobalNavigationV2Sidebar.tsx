@@ -1,11 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { IconLayoutSidebarLeftCollapse } from "@tabler/icons-react";
+import { IconBulb, IconLayoutSidebarLeftCollapse } from "@tabler/icons-react";
 import {
   getAppIdForPath,
   getAppLandingPath,
+  getFlatBusinessOwnerNavGroups,
   getGlobalNavigationV2Apps,
   getGlobalNavigationV2Panels,
+  isFlatBusinessOwnerNavigation,
   resolveActiveGlobalAppId,
   type GlobalNavigationApp,
 } from "../../data/globalNavigation";
@@ -19,6 +21,7 @@ import GlobalNavigationV2ClientsPanel from "./GlobalNavigationV2ClientsPanel";
 import GlobalNavigationV2Identity from "./GlobalNavigationV2Identity";
 import GlobalNavigationV2PanelList from "./GlobalNavigationV2PanelList";
 import ProductShellSetupGuideLink from "./ProductShellSetupGuideLink";
+import ShareIdeaDialog from "./ShareIdeaDialog";
 import ShellIcon from "./ShellIcon";
 
 type GlobalNavigationV2SidebarProps = {
@@ -36,6 +39,7 @@ export default function GlobalNavigationV2Sidebar({
   onToggleFocus,
 }: GlobalNavigationV2SidebarProps) {
   const navRef = useRef<HTMLElement>(null);
+  const flatHeaderRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const { dismissChatIfOpen, returnToHub, activityUnreadBadgeCount } = useAskSageCopilot();
   const { pathname } = useLocation();
@@ -47,6 +51,9 @@ export default function GlobalNavigationV2Sidebar({
     setSelectedAppId,
     clearSelectedClient,
   } = useNavigationPreferences();
+  const useFlatNav = isFlatBusinessOwnerNavigation(audience, persona);
+  const flatNavGroups = getFlatBusinessOwnerNavGroups(audience, persona);
+  const [shareIdeaOpen, setShareIdeaOpen] = useState(false);
   const apps = getGlobalNavigationV2Apps(audience, persona);
   const previousPathnameRef = useRef(pathname);
   const activeAppId = resolveActiveGlobalAppId({
@@ -75,10 +82,11 @@ export default function GlobalNavigationV2Sidebar({
     if (previousPathnameRef.current === pathname) return;
     previousPathnameRef.current = pathname;
 
+    if (audience === "accountant" && selectedClientId) return;
+
     const routeAppId = getAppIdForPath(pathname, audience, persona);
     if (!routeAppId || !apps.some((app) => app.id === routeAppId)) return;
     if (routeAppId === selectedAppId) return;
-    if (routeAppId === "client-management" && selectedClientId) return;
     setSelectedAppId(routeAppId);
   }, [apps, audience, persona, pathname, selectedAppId, selectedClientId, setSelectedAppId]);
 
@@ -94,6 +102,45 @@ export default function GlobalNavigationV2Sidebar({
       node.removeAttribute("aria-hidden");
     }
   }, [inert]);
+
+  // PROTOTYPE: business name can extend past the narrow flat nav; nudge header search right.
+  useLayoutEffect(() => {
+    if (!useFlatNav) return;
+
+    const header = flatHeaderRef.current;
+    const sidebar = navRef.current;
+    const shell = sidebar?.closest(".product-shell");
+    if (
+      !(header instanceof HTMLElement) ||
+      !(sidebar instanceof HTMLElement) ||
+      !(shell instanceof HTMLElement)
+    ) {
+      return;
+    }
+
+    const publishSearchInset = () => {
+      const business = header.querySelector(".global-navigation-v2__business");
+      const column = shell.querySelector(".product-shell__column");
+      if (!(business instanceof HTMLElement) || !(column instanceof HTMLElement)) return;
+
+      const nameRight = business.getBoundingClientRect().right;
+      const columnLeft = column.getBoundingClientRect().left;
+      const inset = Math.max(0, Math.ceil(nameRight - columnLeft));
+      shell.style.setProperty("--global-nav-flat-header-search-inset", `${inset}px`);
+    };
+
+    publishSearchInset();
+    const observer = new ResizeObserver(publishSearchInset);
+    observer.observe(header);
+    observer.observe(sidebar);
+    window.addEventListener("resize", publishSearchInset);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", publishSearchInset);
+      shell.style.removeProperty("--global-nav-flat-header-search-inset");
+    };
+  }, [useFlatNav]);
 
   const handleBackFromClientBooks = () => {
     dismissChatIfOpen();
@@ -117,6 +164,86 @@ export default function GlobalNavigationV2Sidebar({
     navigate(landingPath);
     if (app.id === "home") returnToHub();
   };
+
+  if (useFlatNav && flatNavGroups) {
+    return (
+      <>
+      <nav
+        ref={navRef}
+        id={id}
+        className="product-shell-sidebar global-navigation-v2 global-navigation-v2--flat"
+        aria-label="Global product navigation"
+      >
+        <div className="global-navigation-v2__panel">
+          <div ref={flatHeaderRef} className="global-navigation-v2__flat-header">
+            <button
+              type="button"
+              className="global-navigation-v2__flat-brand"
+              aria-label="Home"
+              disabled={inert}
+              onClick={() => {
+                dismissChatIfOpen();
+                returnToHub();
+                navigate(PRODUCT_SHELL_ROUTES.home);
+              }}
+            >
+              <img
+                src={PRODUCT_SHELL_SAGE_LOGO_SRC}
+                alt=""
+                className="global-navigation-v2__sage"
+              />
+            </button>
+            <div className="global-navigation-v2__identity">
+              <GlobalNavigationV2Identity disabled={inert} />
+            </div>
+          </div>
+
+          <div className="global-navigation-v2__setup">
+            <ProductShellSetupGuideLink />
+          </div>
+
+          <GlobalNavigationV2PanelList
+            groups={flatNavGroups}
+            ariaLabel="Primary navigation"
+            pathname={pathname}
+            onNavNavigate={dismissChatIfOpen}
+            onOpenHome={returnToHub}
+            activityUnreadBadgeCount={activityUnreadBadgeCount}
+          />
+
+          <div className="global-navigation-v2__panel-footer">
+            <button
+              type="button"
+              className="global-navigation-v2__footer-action"
+              disabled={inert}
+              onClick={() => setShareIdeaOpen(true)}
+            >
+              <span className="product-shell-sidebar__item-icon" aria-hidden>
+                <ShellIcon icon={IconBulb} size={17} />
+              </span>
+              <span className="product-shell-sidebar__item-label">Share an idea</span>
+            </button>
+            {showCollapse && onToggleFocus ? (
+              <button
+                type="button"
+                className="global-navigation-v2__footer-action"
+                aria-label="Enter focus mode"
+                onClick={onToggleFocus}
+                disabled={inert}
+              >
+                <span className="product-shell-sidebar__item-icon" aria-hidden>
+                  <ShellIcon icon={IconLayoutSidebarLeftCollapse} size={17} />
+                </span>
+                <span className="product-shell-sidebar__item-label">Collapse</span>
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </nav>
+      <ShareIdeaDialog open={shareIdeaOpen} onClose={() => setShareIdeaOpen(false)} />
+      </>
+    );
+  }
 
   return (
     <nav

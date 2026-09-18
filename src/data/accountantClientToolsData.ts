@@ -24,6 +24,28 @@ export const ACCOUNTANT_CLIENT_TOOL_ROUTES = {
 export type AccountantClientToolRoute =
   (typeof ACCOUNTANT_CLIENT_TOOL_ROUTES)[keyof typeof ACCOUNTANT_CLIENT_TOOL_ROUTES];
 
+/** Sole-trader client books — accountant tools trimmed to period review and chart of accounts. */
+export const SOLE_TRADER_ACCOUNTANT_CLIENT_TOOLS_GROUPS: GlobalNavigationGroup[] = [
+  {
+    id: "accountant-tools",
+    label: "Accountant tools",
+    items: [
+      {
+        id: "client-reconcile",
+        label: "Period view",
+        path: ACCOUNTANT_CLIENT_TOOL_ROUTES.reconcile,
+        icon: IconArrowsLeftRight,
+      },
+      {
+        id: "chart-of-accounts",
+        label: "Chart of Accounts",
+        path: ACCOUNTANT_CLIENT_TOOL_ROUTES.chartOfAccounts,
+        icon: IconHierarchy2,
+      },
+    ],
+  },
+];
+
 /** Accountant-only tools shown beneath account actions when a client is selected. */
 export const ACCOUNTANT_CLIENT_TOOLS_GROUPS: GlobalNavigationGroup[] = [
   {
@@ -70,17 +92,25 @@ export const ACCOUNTANT_CLIENT_TOOLS_GROUPS: GlobalNavigationGroup[] = [
   },
 ];
 
+export function getAccountantClientToolsGroups(
+  navigation: "new-product" | "sole-trader",
+): GlobalNavigationGroup[] {
+  return navigation === "sole-trader"
+    ? SOLE_TRADER_ACCOUNTANT_CLIENT_TOOLS_GROUPS
+    : ACCOUNTANT_CLIENT_TOOLS_GROUPS;
+}
+
 export function getAccountantClientPanelGroups(
   accountActions: GlobalNavigationGroup[],
+  navigation: "new-product" | "sole-trader" = "new-product",
 ): GlobalNavigationGroup[] {
-  return [...accountActions, ...ACCOUNTANT_CLIENT_TOOLS_GROUPS];
+  return [...accountActions, ...getAccountantClientToolsGroups(navigation)];
 }
 
 /** Default destination when opening a client's books from the practice client list. */
 export function getAccountantClientLandingPath(clientId: string | null | undefined): string {
-  const groups = getAccountantClientPanelGroups(
-    getClientAccountActions(getAccountantClientNavigation(clientId)),
-  );
+  const navigation = getAccountantClientNavigation(clientId);
+  const groups = getAccountantClientPanelGroups(getClientAccountActions(navigation), navigation);
 
   const navigableItems = groups.flatMap((group) =>
     group.items.filter((item) => item.presentation !== "card"),
