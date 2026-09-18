@@ -20,17 +20,22 @@ export type BusinessFeedV2PriorityTask = {
   seededWorkflowId?: CopilotWorkflowId;
 };
 
-function railTaskPod(
-  patch: AgentHubPriorityPod,
-): AgentHubPriorityPod {
+type RailTaskPodInput = {
+  title: string;
+  subtitle: string;
+  ctaLabel: string;
+  ctaPrompt: string;
+} & Partial<Omit<AgentHubPriorityPod, "title" | "subtitle" | "ctaLabel" | "ctaPrompt">>;
+
+function railTaskPod(patch: RailTaskPodInput): AgentHubPriorityPod {
   return {
-    steps: [],
-    estimatedTimeLabel: "",
-    showSteps: false,
-    showProgress: false,
-    showTimeEstimate: false,
-    showEyebrow: false,
     ...patch,
+    steps: patch.steps ?? [],
+    estimatedTimeLabel: patch.estimatedTimeLabel ?? "",
+    showSteps: patch.showSteps ?? false,
+    showProgress: patch.showProgress ?? false,
+    showTimeEstimate: patch.showTimeEstimate ?? false,
+    showEyebrow: patch.showEyebrow ?? false,
   };
 }
 
