@@ -9,6 +9,9 @@ import { BANK_REVIEW_WORKFLOW_PROMPT } from "../components/copilot-sidebar/const
 /** PRD — transactions awaiting category review on the home feed. */
 export const BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT = 28;
 
+/** Overview home rail shows the first N tasks; full list on `/feed`. */
+export const BUSINESS_FEED_V2_OVERVIEW_RAIL_MAX = 4;
+
 const JENNIFER_HALL_INVOICE_REF = "INV-1184";
 const JENNIFER_HALL_AMOUNT_GBP = "£640.00";
 const JENNIFER_HALL_DUE_DATE = formatDDMMMYYYY(new Date(2026, 7, 28));
@@ -42,7 +45,7 @@ function railTaskPod(patch: RailTaskPodInput): AgentHubPriorityPod {
 const SUPPLIER_BILL_DUE_DATE = formatDDMMMYYYY(new Date(2026, 8, 22));
 const VAT_RETURN_DUE_DATE = formatDDMMMYYYY(new Date(2026, 9, 7));
 
-/** Priority tasks on Business feed v2 (Overview rail and full `/feed`). */
+/** Priority tasks on Business feed v2 (Overview rail subset and full `/feed`). */
 export function getBusinessFeedV2PriorityTasks(): BusinessFeedV2PriorityTask[] {
   return [
     {
@@ -124,6 +127,11 @@ export function getBusinessFeedV2PriorityTasks(): BusinessFeedV2PriorityTask[] {
       routePath: PRODUCT_SHELL_ROUTES.vat,
     },
   ];
+}
+
+/** First tasks shown on the Overview “For you” rail (see View feed for the rest). */
+export function getBusinessFeedV2OverviewRailTasks(): BusinessFeedV2PriorityTask[] {
+  return getBusinessFeedV2PriorityTasks().slice(0, BUSINESS_FEED_V2_OVERVIEW_RAIL_MAX);
 }
 
 /** Full feed list — same tasks (checklists stay hidden on the home rail). */

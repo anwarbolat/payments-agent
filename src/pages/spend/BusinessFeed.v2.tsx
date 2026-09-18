@@ -30,7 +30,7 @@ import {
   isAgentHubFeedItemVisibleForThemes,
 } from "../../data/agentHubFeedTaskThemes";
 import type { AgentHubPriorityPod as AgentHubPriorityPodData } from "../../data/agentHubPriorityPodData";
-import { getBusinessFeedV2PriorityTasks } from "../../data/businessFeedV2PriorityTasks";
+import { getBusinessFeedV2OverviewRailTasks } from "../../data/businessFeedV2PriorityTasks";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { isAccountantGlobalV2Home } from "../../data/globalNavigation";
@@ -209,7 +209,7 @@ export default function BusinessFeedV2() {
 
   const priorityPods = useMemo(
     () =>
-      getBusinessFeedV2PriorityTasks().map((entry) => ({
+      getBusinessFeedV2OverviewRailTasks().map((entry) => ({
         pod: compactPriorityPod(entry.pod),
         onContinue: () => {
           dismissChatIfOpen();

@@ -48,6 +48,7 @@ Kyle Mayne — 17 Sep 2026
 
 ## Change log
 
+- 2026-09-18 — Income tax (`/tax/income-tax`) uses the standard shell placeholder instead of the detailed TaxDetailPage prototype.
 - 2026-09-18 — Sole-trader client Home (`/`) is a title + subtitle placeholder when opened from Accountant → Clients.
 - 2026-09-18 — Business feed priority rail shows four PRD tasks (HSBC reconnect, Jennifer Hall reminder, MTD update, 28 transactions to review) with status pills and one primary CTA each; full `/feed` matches.
 - 2026-09-18 — Settings in the flat nav keeps the primary sidebar and opens an empty `/settings` shell (no settings submenu).

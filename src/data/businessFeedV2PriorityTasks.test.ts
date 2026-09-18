@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  BUSINESS_FEED_V2_OVERVIEW_RAIL_MAX,
   BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT,
+  getBusinessFeedV2OverviewRailTasks,
   getBusinessFeedV2PriorityTasks,
 } from "./businessFeedV2PriorityTasks";
 
@@ -41,5 +43,16 @@ describe("business feed v2 priority tasks", () => {
     expect(tasks[6]?.pod.title).toBe("Check VAT return");
     expect(tasks[6]?.pod.subtitle).toContain("£4,218.40");
     expect(tasks[6]?.routePath).toBe("/vat");
+  });
+
+  it("limits Overview home rail to the first four tasks", () => {
+    const rail = getBusinessFeedV2OverviewRailTasks();
+    expect(rail).toHaveLength(BUSINESS_FEED_V2_OVERVIEW_RAIL_MAX);
+    expect(rail.map((entry) => entry.pod.title)).toEqual([
+      "Reconnect HSBC",
+      "Send payment reminder",
+      "MTD update",
+      "Review bank transactions",
+    ]);
   });
 });
