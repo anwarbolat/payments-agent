@@ -245,7 +245,7 @@ a.vat-obligation-card__title:hover {
 
 .vat-obligation-card__completion-copy {
   gap: var(--spacing025);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font-size: var(--fontSizes050);
   line-height: var(--lineHeights400);
 }

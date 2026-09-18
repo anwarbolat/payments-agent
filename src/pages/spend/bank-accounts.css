@@ -88,7 +88,7 @@
   border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   border-radius: var(--borderRadiusCircle);
   background: var(--colorsUtilityYang100);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   box-shadow: 0 0 0 var(--borderWidth100) var(--colorsUtilityYang100);
 }
 
@@ -711,7 +711,7 @@ button.bank-accounts-page__institution-logo {
   border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   border-radius: var(--borderRadiusCircle);
   background: var(--colorsUtilityYang100);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 .bank-copilot-summary__txn-logo img {
@@ -869,7 +869,7 @@ button.bank-accounts-page__institution-logo {
 
 .bank-copilot-summary__dialog-disclosure-trigger svg {
   flex-shrink: 0;
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   transition: transform 180ms ease;
 }
 
@@ -978,7 +978,7 @@ button.bank-accounts-page__institution-logo {
   position: absolute;
   top: 0;
   left: calc(var(--step-index) * 50%);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-comp-regular-s);
   white-space: nowrap;
   text-align: center;
@@ -1372,7 +1372,7 @@ button.bank-accounts-page__institution-logo {
 /* Whose view of the feed this is — a quiet line, not a second heading. */
 .bank-accounts-page__view-subtitle {
   margin: var(--spacing050) 0 var(--spacing200);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-body-m);
 }
 
@@ -1408,7 +1408,7 @@ button.bank-accounts-page__institution-logo {
   align-items: center;
   gap: var(--spacing100);
   margin: 0;
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-body-s);
 }
 
@@ -1518,7 +1518,7 @@ button.bank-accounts-page__institution-logo {
 }
 
 .bank-accounts-page__header-summary-difference {
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 @keyframes bank-copilot-panel-expand {
@@ -1564,7 +1564,7 @@ button.bank-accounts-page__institution-logo {
   border: 0;
   border-radius: var(--borderRadius100);
   background: transparent;
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-body-s);
   text-align: left;
   cursor: pointer;
@@ -1658,7 +1658,7 @@ button.bank-accounts-page__institution-logo {
 }
 
 .bank-accounts-page__header-account-menu-copy small {
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-body-s);
   white-space: nowrap;
 }
@@ -1777,7 +1777,7 @@ button.bank-accounts-page__institution-logo {
 }
 
 .bank-accounts-page__copilot-pattern-copy p {
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-body-m);
 }
 
@@ -2025,7 +2025,7 @@ button.bank-accounts-page__institution-logo {
 }
 
 .accountant-mode-steps__progress-fill--in-progress {
-  background: var(--colorsSemanticCaution500);
+  background: var(--product-shell-badge, var(--colorsSemanticCaution600));
 }
 
 .accountant-mode-steps__progress-fill--done {
@@ -2592,7 +2592,7 @@ button.bank-accounts-page__institution-logo {
 }
 
 .accountant-step-table__muted {
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 .bank-accounts-page__accountant-mode {
@@ -3608,7 +3608,7 @@ html:has(.bank-match-workspace) body {
   border: 0;
   border-radius: var(--borderRadius100);
   background: transparent;
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   cursor: pointer;
 }
 
@@ -3796,7 +3796,7 @@ html:has(.bank-match-workspace) body {
 .bank-match-workspace__selected-record small {
   margin-top: var(--spacing050);
   overflow: hidden;
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-body-s);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3876,7 +3876,7 @@ html:has(.bank-match-workspace) body {
 .bank-transaction-row__matched-transaction {
   display: block;
   margin-top: var(--spacing025);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-body-s);
 }
 
@@ -3889,7 +3889,7 @@ html:has(.bank-match-workspace) body {
    underneath it and a way back out. */
 .bank-match-workspace__match-summary-fee dt small {
   display: block;
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-body-s);
 }
 
@@ -4009,7 +4009,7 @@ html:has(.bank-match-workspace) body {
 }
 
 .bank-match-dialog__transaction-amount span {
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-body-s);
 }
 
@@ -4158,7 +4158,7 @@ html:has(.bank-match-workspace) body {
 .bank-match-dialog__record-values span {
   margin-top: 0;
   overflow: hidden;
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-body-s);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4204,7 +4204,7 @@ html:has(.bank-match-workspace) body {
   margin-bottom: var(--spacing200);
   border-radius: var(--borderRadiusCircle);
   background: var(--colorsUtilityMajor050);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 .bank-match-dialog__empty [data-component="button"] {
@@ -4387,7 +4387,7 @@ html:has(.bank-match-workspace) body {
   justify-content: center;
   width: var(--spacing300);
   height: var(--spacing300);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 .bank-transactions__sort-header-icon--active {
@@ -4773,7 +4773,7 @@ html:has(.bank-match-workspace) body {
   top: 50%;
   left: var(--spacing100);
   display: inline-flex;
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   pointer-events: none;
   transform: translateY(-50%);
   animation: bank-category-icon-enter 180ms cubic-bezier(0.25, 1, 0.5, 1);
@@ -4891,7 +4891,7 @@ html:has(.bank-match-workspace) body {
   border: 0;
   border-radius: var(--borderRadius050);
   background: transparent;
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   cursor: pointer;
 }
 
@@ -5025,7 +5025,7 @@ html:has(.bank-match-workspace) body {
 }
 
 .bank-transaction-row__category-comment-field textarea::placeholder {
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   opacity: 1;
 }
 
@@ -5112,7 +5112,7 @@ html:has(.bank-match-workspace) body {
   border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   border-radius: var(--borderRadiusCircle);
   background: var(--colorsUtilityMajor025);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-body-s);
 }
 
@@ -5154,13 +5154,13 @@ html:has(.bank-match-workspace) body {
 
 .bank-merchant__type {
   margin-top: var(--spacing050);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-body-s);
 }
 
 .bank-transaction-row__hint {
   margin-top: var(--spacing050);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-body-s);
 }
 
@@ -5695,7 +5695,7 @@ html:has(.bank-match-workspace) body {
 .bank-document-preview__transaction-copy span,
 .bank-document-preview__transaction-amount span {
   overflow: hidden;
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-body-s);
   text-overflow: ellipsis;
   white-space: nowrap;

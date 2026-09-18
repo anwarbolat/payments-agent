@@ -1,7 +1,7 @@
-// MOCK DATA — replace with real flat-IA settings content when defined.
+// MOCK DATA — flat settings shell now renders the Real spike page.
 
-/** Settings canvas when Settings is a single item in the flat client nav (no settings IA). */
+/** @deprecated Prefer AccountingSettingsSpikePage — kept for any leftover references. */
 export const FLAT_SETTINGS_PAGE = {
   title: "Settings",
-  subtitle: "Account and business preferences for this company will live here.",
+  subtitle: "Plan, business details, and connections for this sole trader.",
 } as const;

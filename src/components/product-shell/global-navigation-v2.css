@@ -1021,12 +1021,12 @@
 }
 
 .global-navigation-v2__client-star--starred {
-  color: var(--colorsSemanticCaution500);
+  color: var(--product-shell-attention-ink);
 }
 
 .global-navigation-v2__client-row:hover .global-navigation-v2__client-star--starred,
 .global-navigation-v2__client-row:focus-within .global-navigation-v2__client-star--starred {
-  color: var(--colorsSemanticCaution500);
+  color: var(--product-shell-attention-ink);
 }
 
 .global-navigation-v2__client-star:focus-visible {
@@ -1036,7 +1036,7 @@
 
 .global-navigation-v2__client-star:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  color: var(--product-shell-ink-muted);
 }
 
 /* Banking only: the raised main column (see bank-accounts.css) must not truncate

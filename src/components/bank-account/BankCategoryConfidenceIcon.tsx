@@ -9,9 +9,9 @@ import type { BankCategoryConfidenceLevel } from "../../data/bankAccountsData";
 
 /** Sage Copilot AI accent — green → teal → violet (same stops as Ask Sage / insight cards). */
 const COPILOT_GRADIENT_STOPS = [
-  { offset: "0%", color: "#13a038" },
-  { offset: "50%", color: "#00b4aa" },
-  { offset: "100%", color: "#6c41f2" },
+  { offset: "0%", color: "var(--sage-ai-stop-1)" },
+  { offset: "50%", color: "var(--sage-ai-stop-2)" },
+  { offset: "100%", color: "var(--sage-ai-stop-3)" },
 ] as const;
 
 type CopilotSparklesVariant = "filled" | "outline" | "single";

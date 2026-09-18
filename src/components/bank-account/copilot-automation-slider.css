@@ -90,7 +90,7 @@
   position: absolute;
   top: 0;
   left: calc(var(--step-index) * 50%);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-comp-regular-s);
   white-space: nowrap;
   text-align: center;

@@ -62,7 +62,7 @@
 }
 
 .barclays-connect-mock__traffic span:nth-child(2) {
-  background: var(--colorsSemanticCaution500);
+  background: var(--product-shell-badge, var(--colorsSemanticCaution600));
 }
 
 .barclays-connect-mock__traffic span:nth-child(3) {
@@ -174,7 +174,7 @@
 }
 
 .barclays-connect-mock__legal {
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 .barclays-connect-mock__status {

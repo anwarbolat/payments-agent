@@ -24,7 +24,7 @@
   border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   border-radius: var(--borderRadiusCircle);
   background: var(--colorsUtilityYang100);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   box-sizing: border-box;
 }
 

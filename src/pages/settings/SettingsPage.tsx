@@ -1,25 +1,21 @@
 import { useLocation } from "react-router-dom";
 import { usesFlatSettingsShell } from "../../data/globalNavigation";
-import { FLAT_SETTINGS_PAGE } from "../../data/settingsFlatPageData";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { getPageTitle } from "../../utils/pageTitle";
 import SpendPlaceholderPage from "../spend/SpendPlaceholderPage";
+import AccountingSettingsSpikePage from "./AccountingSettingsSpikePage";
 
 /**
- * Placeholder destination for every account & settings section.
- * Keeps the settings nav fully clickable while individual panels are prototyped.
+ * Settings destinations.
+ * Flat nav (Accounting Transformation / sole-trader client) opens the Real spike page.
+ * Other settings routes remain placeholders until prototyped.
  */
 export default function SettingsPage() {
   const { pathname } = useLocation();
   const { audience, persona, selectedClientId } = useNavigationPreferences();
 
   if (usesFlatSettingsShell(audience, persona, selectedClientId)) {
-    return (
-      <SpendPlaceholderPage
-        title={FLAT_SETTINGS_PAGE.title}
-        description={FLAT_SETTINGS_PAGE.subtitle}
-      />
-    );
+    return <AccountingSettingsSpikePage />;
   }
 
   const title = getPageTitle(pathname);

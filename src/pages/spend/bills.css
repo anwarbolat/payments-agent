@@ -192,7 +192,7 @@
 
 .bills-page__drop-hint {
   margin: var(--spacing050) 0 0;
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font-size: var(--fontSizes050);
   line-height: var(--lineHeights300);
 }
@@ -228,7 +228,7 @@
   width: 100%;
   max-width: calc(var(--spacing800) * 3 + var(--spacing400));
   margin: var(--spacing050) 0;
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font-size: var(--fontSizes050);
   font-weight: 600;
   letter-spacing: 0.06em;

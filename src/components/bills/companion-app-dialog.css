@@ -55,7 +55,7 @@
   display: flex;
   align-items: center;
   gap: var(--spacing150);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-comp-regular-s);
   text-transform: uppercase;
 }

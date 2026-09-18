@@ -181,7 +181,7 @@ export function CopilotDataCanvas({
                         axis: {
                           ticks: {
                             text: {
-                              fill: "var(--colorsUtilityYin055)",
+                              fill: "var(--product-shell-ink-subtle, var(--colorsYin075))",
                               fontFamily: '"Sage UI", sans-serif',
                               fontSize: 12,
                             },
@@ -197,7 +197,7 @@ export function CopilotDataCanvas({
                         },
                         legends: {
                           text: {
-                            fill: "var(--colorsUtilityYin055)",
+                            fill: "var(--product-shell-ink-subtle, var(--colorsYin075))",
                             fontFamily: '"Sage UI", sans-serif',
                             fontSize: 12,
                           },

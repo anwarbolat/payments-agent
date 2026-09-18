@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useWelcomeWizard } from "../../pages/welcome/WelcomeWizardContext";
 import {
@@ -15,6 +15,7 @@ import ProductSidebar from "./ProductSidebar";
 import ProductShellCopilotWorkspace from "./ProductShellCopilotWorkspace";
 import {
   isAccountantGlobalV2Home,
+  isAccountantPracticeOnSettingsRoute,
   isFlatBusinessOwnerNavigation,
   usesFlatSettingsShell,
 } from "../../data/globalNavigation";
@@ -42,6 +43,7 @@ function isBusinessFeedRoute(pathname: string) {
  */
 export default function ProductShellLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
   const { pathname } = location;
   const navId = useId();
   const colorScheme = usePreferredColorScheme();
@@ -151,6 +153,16 @@ export default function ProductShellLayout() {
       setFocusOverride(null);
     }
   }, [pathname]);
+
+  // PROTOTYPE: audience is stored separately from the URL — leaving practice on /settings after switching to Accountant.
+  useEffect(() => {
+    if (
+      !isAccountantPracticeOnSettingsRoute(pathname, audience, persona, selectedClientId)
+    ) {
+      return;
+    }
+    navigate(PRODUCT_SHELL_ROUTES.clients, { replace: true });
+  }, [audience, navigate, pathname, persona, selectedClientId]);
 
   const shellClassName = [
     "product-shell",

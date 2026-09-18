@@ -10,6 +10,7 @@ import {
   getAppLandingPath,
   getClientAccountActions,
   getGlobalNavigationV2Panels,
+  isAccountantPracticeOnSettingsRoute,
   usesFlatSettingsShell,
 } from "./globalNavigation";
 import { getPageTitle } from "../utils/pageTitle";
@@ -163,6 +164,23 @@ describe("global navigation vision data", () => {
     expect(getAppLandingPath("payroll", "business-owner", "sole-trader")).toBe("/pay-runs");
     expect(getAppLandingPath("hr", "business-owner", "sole-trader")).toBe("/employees");
     expect(getAppLandingPath("unknown", "business-owner", "sole-trader")).toBeUndefined();
+  });
+
+  it("detects accountant practice stuck on settings routes", () => {
+    expect(
+      isAccountantPracticeOnSettingsRoute("/settings/preferences", "accountant", "sage-for-accountants"),
+    ).toBe(true);
+    expect(
+      isAccountantPracticeOnSettingsRoute("/clients", "accountant", "sage-for-accountants"),
+    ).toBe(false);
+    expect(
+      isAccountantPracticeOnSettingsRoute(
+        "/settings",
+        "accountant",
+        "new-product",
+        "northbridge-design",
+      ),
+    ).toBe(false);
   });
 
   it("uses flat settings shell for new-product business owner and sole-trader client books", () => {

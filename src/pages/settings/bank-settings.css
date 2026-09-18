@@ -101,7 +101,7 @@
   border: var(--borderWidth100) solid var(--settings-page-border);
   border-radius: var(--borderRadiusCircle);
   background: var(--colorsUtilityYang100);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 button.bank-settings__account-logo {
@@ -206,7 +206,7 @@ button.bank-settings__account-logo {
 }
 
 .bank-settings__row--disabled .bank-settings__copy p:last-child {
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 .bank-settings__switch {

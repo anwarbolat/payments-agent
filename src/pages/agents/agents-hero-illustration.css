@@ -225,7 +225,7 @@
 }
 
 .agents-illustration__message-meta time {
-  color: var(--colorsUtilityYin055, var(--colorsUtilityYin065));
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font-size: var(--fontSizes050);
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -291,7 +291,7 @@
 }
 
 .agents-illustration__composer-field {
-  color: var(--colorsUtilityYin055, var(--colorsUtilityYin065));
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font-size: var(--fontSizes050);
   line-height: var(--lineHeights400);
   white-space: nowrap;

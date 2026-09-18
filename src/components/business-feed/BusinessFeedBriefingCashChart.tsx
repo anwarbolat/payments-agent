@@ -26,7 +26,7 @@ const chartMargin = {
 
 function barColor(datum: ChartDatum) {
   if (datum.balance < 0) {
-    return "var(--colorsUtilityYin055)";
+    return "var(--product-shell-ink-subtle, var(--colorsYin075))";
   }
   if (datum.label === "Barclays") {
     return "var(--colorsActionMajor500)";

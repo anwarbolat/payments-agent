@@ -1509,7 +1509,7 @@ button.transactions-page__statusbar-segment:hover {
   border: none;
   border-radius: var(--borderRadius050, 4px);
   background: none;
-  color: var(--colorsYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   cursor: pointer;
 }
 

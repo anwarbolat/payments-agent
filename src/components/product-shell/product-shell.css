@@ -17,6 +17,10 @@
   --product-shell-page-padding-block-start: var(--spacing800);
   --product-shell-page-padding-block-end: var(--spacing800);
   --product-shell-page-padding-inline: var(--product-shell-canvas-padding-inline);
+  /* WCAG AA — attention orange ink, badge fill, links on grey rows, tertiary text */
+  --product-shell-attention-ink: var(--colorsSemanticCaution650);
+  --product-shell-accent-on-muted: var(--colorsActionMajor600);
+  --product-shell-ink-subtle: var(--colorsYin075);
   --copilot-nav-ease: cubic-bezier(0.25, 1, 0.5, 1);
   --copilot-nav-dur: 280ms;
 
@@ -56,7 +60,7 @@
   --product-shell-sidebar-icon: var(--colorsUtilityYang080);
   --product-shell-progress-track: color-mix(in srgb, var(--colorsUtilityYang100) 10%, transparent);
   --product-shell-progress-fill: var(--colorsActionMajor500);
-  --product-shell-badge: var(--colorsSemanticCaution500);
+  --product-shell-badge: var(--colorsSemanticCaution600);
   --product-shell-badge-ink: var(--colorsUtilityYang100);
 
   /* Header — same Sage black as sidebar */
@@ -116,7 +120,7 @@
   --product-shell-progress-track: var(--colorsUtilityMajor100);
   --product-shell-accent: var(--colorsActionMajor500);
   --product-shell-progress-fill: var(--colorsActionMajor500);
-  --product-shell-badge: var(--colorsSemanticCaution500);
+  --product-shell-badge: var(--colorsSemanticCaution600);
   --product-shell-focus: var(--colorsSemanticFocus500);
   --product-shell-focus-outer: var(--colorsUtilityYin090);
   --product-shell-nav-ink: var(--product-shell-ink);
@@ -585,7 +589,7 @@
 
 .product-shell-global-create__shortcut {
   flex: 0 0 auto;
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle);
   font-size: var(--fontSizes050);
   line-height: var(--lineHeights200);
   font-variant-numeric: tabular-nums;
@@ -1805,7 +1809,7 @@
 
 .product-shell-page__back-link:hover,
 .product-shell-page__back-link:focus-visible {
-  color: var(--colorsActionMajor500);
+  color: var(--product-shell-accent-on-muted);
   text-decoration: underline;
 }
 

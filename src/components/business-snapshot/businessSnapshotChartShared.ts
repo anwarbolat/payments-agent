@@ -9,14 +9,14 @@ export const businessSnapshotChartTheme = {
   axis: {
     ticks: {
       text: {
-        fill: "var(--colorsUtilityYin055)",
+        fill: "var(--product-shell-ink-subtle, var(--colorsYin075))",
         fontFamily: "var(--fontFamily)",
         fontSize: chartTickSize,
       },
     },
     legend: {
       text: {
-        fill: "var(--colorsUtilityYin055)",
+        fill: "var(--product-shell-ink-subtle, var(--colorsYin075))",
         fontFamily: "var(--fontFamily)",
         fontSize: chartTickSize,
       },

@@ -267,7 +267,7 @@
 
 .connector-catalogue h2 span,
 .connector-catalogue__mcp > h2 span {
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font: var(--global-font-static-comp-regular-m);
 }
 

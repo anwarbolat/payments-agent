@@ -56,6 +56,7 @@ import {
   type TransactionStatus,
 } from "../../data/transactionsPageData";
 import { mockNow } from "../../utils/mockDates";
+import { useAutoCategorisationPreference } from "../../hooks/useAutoCategorisationPreference";
 import BankAccountHeaderLogoStack from "../../components/bank-account/BankAccountHeaderLogoStack";
 import { CopilotDisclaimer } from "../../components/copilot-sidebar/CopilotDisclaimer";
 import "./transactions.css";
@@ -191,7 +192,9 @@ export default function SoleTraderTransactionCardView({
   // Page-level AI auto-categorisation. `aiUsed` is a fixed count of what
   // Copilot has already categorised across the account, so the free-tier
   // meter reads the same regardless of the current filter.
-  const [aiCategorising, setAiCategorising] = useState(true);
+  // Shared with Settings → Auto categorisation (localStorage-backed).
+  const { enabled: aiCategorising, setEnabled: setAiCategorising } =
+    useAutoCategorisationPreference(true);
   const [banksPanelOpen, setBanksPanelOpen] = useState(false);
   // Feed health lives in state rather than being read straight off the data, so
   // the prototype's Reconnect action can heal an account and stamp it with a

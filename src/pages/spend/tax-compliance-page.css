@@ -58,7 +58,7 @@
 .tax-compliance-v3__intro a,
 .tax-overview-row__link,
 .tax-agent-activity__see-all {
-  color: var(--colorsActionMajor500);
+  color: var(--product-shell-accent-on-muted);
   text-decoration: underline;
   text-underline-offset: var(--spacing025);
 }
@@ -278,7 +278,7 @@
   height: var(--spacing700);
   border-radius: var(--borderRadius100);
   background: var(--colorsUtilityMajor025);
-  color: var(--colorsActionMajor500);
+  color: var(--product-shell-accent-on-muted);
 }
 
 .tax-reserve-card__content {
@@ -349,7 +349,7 @@
 }
 
 .tax-reserve-card__total p span {
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font-size: var(--fontSizes050);
   line-height: var(--lineHeights400);
 }
@@ -368,7 +368,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--colorsActionMajor500);
+  color: var(--product-shell-accent-on-muted);
   font-family: inherit;
   font-size: var(--fontSizes100);
   font-weight: var(--fontWeights400);
@@ -512,7 +512,7 @@
 }
 
 .tax-agent-activity__list time {
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font-size: var(--fontSizes050);
   line-height: var(--lineHeights400);
   white-space: nowrap;

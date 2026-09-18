@@ -28,7 +28,7 @@ Kyle Mayne — 17 Sep 2026
 | Transactions (card / table) | `/bank/transactions` |
 | Sales (invoices) | `/invoices` |
 | Period review | `/accountant/reconcile` |
-| Settings | `/settings/*` (mostly placeholders; banking settings kept) |
+| Settings | `/settings` (Real Free sole-trader spike; banking at `/settings/bank-accounts`) |
 | Agents | `/agents` |
 
 ## Key decisions
@@ -42,16 +42,17 @@ Kyle Mayne — 17 Sep 2026
 ## Known limitations
 
 - **Business owner / new-product** Transactions uses the ai-accounting **BankAccountsScreen** (incoming transactions) with a bank switcher in Accounts nav; **sole-trader** (persona or Northbridge) keeps the card/table Transactions page.
-- Settings panels except **Banking** (`/settings/bank-accounts`) are generic placeholders.
+- Settings panels except **Banking** (`/settings/bank-accounts`) and the flat-nav **Real settings spike** (`/settings`) are generic placeholders.
 - VAT, payroll, HR, and other rail apps remain placeholder destinations.
 - Card and table views use different mock datasets (sole-trader card data vs combined bank feed for the table).
 
 ## Change log
 
+- 2026-09-18 — Flat nav `/settings` is the Real Free sole-trader settings spike (promo upgrade, plan benefits, business type, auto-cat, start date, Stripe, gated CIS).
 - 2026-09-18 — Income tax (`/tax/income-tax`) uses the standard shell placeholder instead of the detailed TaxDetailPage prototype.
 - 2026-09-18 — Sole-trader client Home (`/`) is a title + subtitle placeholder when opened from Accountant → Clients.
 - 2026-09-18 — Business feed priority rail shows four PRD tasks (HSBC reconnect, Jennifer Hall reminder, MTD update, 28 transactions to review) with status pills and one primary CTA each; full `/feed` matches.
-- 2026-09-18 — Settings in the flat nav keeps the primary sidebar and opens an empty `/settings` shell (no settings submenu).
+- 2026-09-18 — Settings in the flat nav keeps the primary sidebar and opens the Real settings spike at `/settings` (no settings submenu).
 - 2026-09-18 — Rose & Rye uses a single-column nav (Home, Transactions, Get paid, Customers, Reports, Income tax, Settings) with sole-trader Transactions and no Home/Accounts/Payroll/HR rail.
 - 2026-09-18 — Default persona is Rose & Rye Bakery business owner (Accounting Transformation), not Accountant.
 - 2026-09-17 — Client Home/feed routes to `/feed` (full feed with Agents and Connectors pods); Rose & Rye and Northbridge both use it.

@@ -50,7 +50,7 @@ function VatForecastChart({ taxYear }: { taxYear: VatForecastTaxYear }) {
             strokeDasharray: "4 4",
           },
           textStyle: {
-            fill: "var(--colorsUtilityYin055)",
+            fill: "var(--product-shell-ink-subtle, var(--colorsYin075))",
             fontFamily: "var(--fontFamily)",
             fontSize: 12,
           },
@@ -108,7 +108,7 @@ function VatForecastChart({ taxYear }: { taxYear: VatForecastTaxYear }) {
           axis: {
             ticks: {
               text: {
-                fill: "var(--colorsUtilityYin055)",
+                fill: "var(--product-shell-ink-subtle, var(--colorsYin075))",
                 fontFamily: "var(--fontFamily)",
                 fontSize: 12,
               },

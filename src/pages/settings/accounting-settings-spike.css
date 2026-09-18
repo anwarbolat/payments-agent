@@ -1,0 +1,278 @@
+/* Real settings spike — Free sole-trader canvas */
+.accounting-settings-spike {
+  --accounting-settings-content-max-width: var(--settings-page-content-max-width);
+  /* Match Business Feed priority pods (For you cards) — no overflow menu */
+  --accounting-settings-card-radius: var(--borderRadius200);
+  --accounting-settings-card-stroke: var(--borderWidth100) solid var(--colorsUtilityMajor050);
+  --accounting-settings-card-bg: color-mix(
+    in srgb,
+    var(--colorsUtilityYang100) 78%,
+    transparent
+  );
+  --accounting-settings-card-inset: var(--spacing300);
+  --accounting-settings-card-gap: var(--spacing200);
+  --bank-copilot-ai-green: var(--sage-ai-stop-1);
+  --bank-copilot-ai-teal: var(--sage-ai-stop-2);
+  --bank-copilot-ai-violet: var(--sage-ai-stop-3);
+  align-items: center;
+}
+
+.accounting-settings-spike .accounting-settings-spike__header,
+.accounting-settings-spike .accounting-settings-spike__stack {
+  width: 100%;
+  max-width: var(--accounting-settings-content-max-width);
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+.accounting-settings-spike__header {
+  margin-bottom: var(--spacing400);
+}
+
+.accounting-settings-spike__header p:last-child {
+  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+}
+
+.accounting-settings-spike__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing300);
+}
+
+/*
+ * Section cards share For you / priority-pod surface treatment.
+ * Promo keeps that chrome but restores the banking Copilot AI wash.
+ */
+.accounting-settings-spike__stack > .accounting-settings-spike__banking-promo.bank-copilot-summary,
+.accounting-settings-spike__section {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--accounting-settings-card-gap);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--accounting-settings-card-inset);
+  border: var(--accounting-settings-card-stroke);
+  border-radius: var(--accounting-settings-card-radius);
+  background: var(--accounting-settings-card-bg);
+}
+
+.accounting-settings-spike__stack
+  > .accounting-settings-spike__banking-promo.bank-copilot-summary {
+  display: block;
+  isolation: isolate;
+  /* Slightly stronger wash so it reads on the settings canvas (sade-v2 intensity) */
+  background:
+    radial-gradient(
+      ellipse 55% 120% at 12% 50%,
+      color-mix(in srgb, var(--bank-copilot-ai-green) 4%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 50% 140% at 88% 40%,
+      color-mix(in srgb, var(--bank-copilot-ai-violet) 3%, transparent),
+      transparent 68%
+    ),
+    linear-gradient(
+      105deg,
+      color-mix(in srgb, var(--bank-copilot-ai-teal) 3%, var(--colorsUtilityYang100)) 0%,
+      var(--colorsUtilityYang100) 48%,
+      color-mix(in srgb, var(--bank-copilot-ai-violet) 2%, var(--colorsUtilityYang100)) 100%
+    );
+}
+
+.accounting-settings-spike__stack
+  > .accounting-settings-spike__banking-promo
+  .bank-copilot-summary__content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing300);
+  width: 100%;
+  max-width: 100%;
+}
+
+.accounting-settings-spike__stack
+  > .accounting-settings-spike__banking-promo
+  .bank-copilot-summary__message {
+  gap: var(--spacing200);
+}
+
+.accounting-settings-spike__promo-copy {
+  display: grid;
+  gap: var(--spacing050);
+}
+
+.accounting-settings-spike__promo-title {
+  display: block;
+  font-weight: var(--fontWeights500);
+}
+
+.accounting-settings-spike__promo-body {
+  display: block;
+  font-weight: var(--fontWeights400);
+}
+
+.accounting-settings-spike__section--gated {
+  position: relative;
+}
+
+/* Heading block — mirrors agent-hub-priority-pod__heading */
+.accounting-settings-spike__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+  width: 100%;
+  min-width: 0;
+}
+
+.accounting-settings-spike__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing100);
+  width: 100%;
+  min-width: 0;
+}
+
+.accounting-settings-spike__section-intro {
+  margin: 0;
+  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+}
+
+/* Same custom pill treatment as For you “Urgent” / status pills */
+.accounting-settings-spike
+  [data-role="agent-hub-priority-pill"][data-component="pill"] {
+  border-width: var(--borderWidth100) !important;
+  border-color: var(--colorsUtilityMajor050) !important;
+  letter-spacing: 0.4px !important;
+}
+
+.accounting-settings-spike__benefits {
+  margin: 0;
+  padding-left: var(--spacing400);
+  display: grid;
+  gap: var(--spacing100);
+}
+
+.accounting-settings-spike__benefits li,
+.accounting-settings-spike__benefits [data-component="typography"] {
+  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+}
+
+.accounting-settings-spike__helper {
+  margin: 0;
+  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+}
+
+/* Footer — mirrors agent-hub-priority-pod__footer (CTA trailing) */
+.accounting-settings-spike__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing150) var(--spacing300);
+  width: 100%;
+  min-width: 0;
+}
+
+.accounting-settings-spike__footer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing200);
+  margin-inline-start: auto;
+  min-width: 0;
+}
+
+.accounting-settings-spike__gate-note {
+  margin: 0;
+  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+}
+
+.accounting-settings-spike__date-field {
+  --accounting-settings-date-ch: 10.5; /* dd/MM/yyyy */
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  align-self: flex-start;
+}
+
+.accounting-settings-spike__date-field [data-component="date"],
+.accounting-settings-spike__date-field [data-component="text-input"],
+.accounting-settings-spike__date-field [data-role="input-wrapper"] {
+  width: fit-content;
+  max-width: none;
+}
+
+.accounting-settings-spike__date-field [data-role="input-container"] {
+  width: fit-content;
+  max-width: none;
+}
+
+.accounting-settings-spike__date-field .input-text-container {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  gap: var(--spacing100);
+}
+
+.accounting-settings-spike__date-field input {
+  box-sizing: border-box;
+  width: calc(var(--accounting-settings-date-ch) * 1ch + var(--spacing050));
+  min-width: 0;
+  max-width: calc(var(--accounting-settings-date-ch) * 1ch + var(--spacing050));
+  flex: 0 0 auto;
+  padding-inline-end: 0;
+}
+
+.accounting-settings-spike__date-field [data-role="input-icon-toggle"] {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.accounting-settings-spike__date-field [data-role="input-icon-toggle"] [data-component="icon"] {
+  display: none;
+}
+
+.accounting-settings-spike__date-field [data-role="input-icon-toggle"] > svg {
+  flex: 0 0 auto;
+  color: var(--colorsUtilityYin090);
+  pointer-events: none;
+}
+
+.accounting-settings-spike__inline-control {
+  align-self: flex-start;
+}
+
+.accounting-settings-spike__business-type {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing150);
+  align-self: flex-start;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 var(--spacing150) 0 0;
+  border: var(--borderWidth100) solid var(--colorsUtilityYin100);
+  border-radius: var(--borderRadius050);
+  background: color-mix(
+    in srgb,
+    var(--colorsUtilityMajor010) 70%,
+    var(--colorsUtilityYang100)
+  );
+  overflow: hidden;
+}
+
+.accounting-settings-spike__business-type-logo {
+  display: block;
+  flex-shrink: 0;
+  width: var(--sizing350);
+  height: var(--sizing350);
+  object-fit: cover;
+}
+
+.accounting-settings-spike__business-type-label {
+  margin: 0;
+  color: var(--colorsUtilityYin100);
+  font: var(--global-font-static-body-regular-m);
+}

@@ -280,7 +280,7 @@
 }
 
 .business-feed-copilot-agents__status-wrap--off [data-component="pill"] {
-  color: var(--colorsUtilityYin055) !important;
+  color: var(--product-shell-ink-subtle, var(--colorsYin075)) !important;
 }
 
 .business-feed-copilot-agents__footer {

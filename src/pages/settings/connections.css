@@ -34,8 +34,8 @@
 }
 
 .connections-page__item--highlighted {
-  border-color: var(--colorsUtilityYin065);
-  box-shadow: 0 0 0 var(--borderWidth100) var(--colorsUtilityYin065);
+  border-color: var(--product-shell-focus-outer);
+  box-shadow: 0 0 0 var(--borderWidth100) var(--product-shell-focus);
 }
 
 .connections-page__identity {
@@ -73,7 +73,7 @@
   border: var(--borderWidth100) solid var(--settings-page-border);
   border-radius: var(--borderRadiusCircle);
   background: var(--colorsUtilityYang100);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   box-shadow: 0 0 0 var(--borderWidth100) var(--colorsUtilityYang100);
 }
 

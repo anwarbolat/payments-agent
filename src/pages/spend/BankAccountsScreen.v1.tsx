@@ -109,6 +109,7 @@ import {
   getAccountantClientTransactionsTable,
   isAccountantClientId,
 } from "../../data/accountantClientsData";
+import { getAccountantClientLandingPath } from "../../data/accountantClientToolsData";
 import BankTransactionsClientChrome from "../../components/bank-account/BankTransactionsClientChrome";
 import { getLogoKitUrl } from "../../utils/logoKit";
 import "./bank-accounts.css";
@@ -415,7 +416,8 @@ export default function BankAccountsScreen({
 
     applyPersona("sage-for-accountants");
     setSelectedClientId(clientFromUrl);
-  }, [applyPersona, clientFromUrl, selectedClientId, setSelectedClientId]);
+    navigate(getAccountantClientLandingPath(clientFromUrl));
+  }, [applyPersona, clientFromUrl, navigate, selectedClientId, setSelectedClientId]);
 
   const handleToggleReconnectMessage = useCallback(() => {
     toggleReconnectMessage();

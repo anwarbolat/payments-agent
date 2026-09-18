@@ -404,7 +404,7 @@
 }
 
 .agent-hub-feed-access__portrait--bank svg {
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 /* Gmail mark — keep white disc; no crop so the M stays proportioned */
@@ -559,7 +559,7 @@
   padding: var(--spacing150);
   border-radius: var(--borderRadius200);
   background: var(--colorsUtilityMajor010);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 .agent-hub-composer-my-skills-empty__lead {
@@ -685,7 +685,7 @@
   flex-wrap: wrap;
   gap: var(--spacing050) var(--spacing100);
   min-width: 0;
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font-size: var(--fontSizes100, 12px);
   font-weight: var(--fontWeights400, 400);
   line-height: var(--lineHeights200, 1.5);
@@ -715,7 +715,7 @@
 .agent-hub-connectors__item + .agent-hub-connectors__item::before {
   content: "·";
   margin-inline: var(--spacing100);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   pointer-events: none;
 }
 
@@ -921,7 +921,7 @@ h2.agent-hub-activity-panel__heading[data-component="typography"] {
   min-width: 0;
   font-size: var(--agent-hub-type-caption-size);
   line-height: var(--agent-hub-type-caption-leading);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 .agent-hub-activity-panel__actor-label {
@@ -938,7 +938,7 @@ h2.agent-hub-activity-panel__heading[data-component="typography"] {
   font-size: var(--agent-hub-type-caption-size) !important;
   line-height: var(--agent-hub-type-caption-leading) !important;
   font-weight: var(--agent-hub-weight-regular) !important;
-  color: var(--colorsUtilityYin055) !important;
+  color: var(--product-shell-ink-subtle, var(--colorsYin075)) !important;
 }
 
 .agent-hub-activity-panel__title {
@@ -1517,7 +1517,7 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
 .agent-hub-snooze-option__time {
   flex-shrink: 0;
   white-space: nowrap;
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 /* Snoozed pod — right-aligned caption beside the overflow control */
@@ -1531,7 +1531,7 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
   font-size: var(--agent-hub-type-caption-size);
   line-height: var(--agent-hub-type-caption-leading);
   font-weight: var(--agent-hub-weight-medium);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 .agent-hub-snooze-dialog__actions {
@@ -1687,7 +1687,7 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
 }
 
 .agent-hub-priority-pod__step--complete .agent-hub-priority-pod__step-label {
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   text-decoration: line-through;
 }
 
@@ -1736,11 +1736,11 @@ h2.agent-hub-priority-pod__title[data-component="typography"] {
 .agent-hub-priority-pod__estimate {
   font-size: var(--agent-hub-type-caption-size);
   line-height: var(--agent-hub-type-caption-leading);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 .agent-hub-priority-pod__estimate[data-component="typography"] {
-  color: var(--colorsUtilityYin055) !important;
+  color: var(--product-shell-ink-subtle, var(--colorsYin075)) !important;
 }
 
 .agent-hub-priority-pod__footer [data-component="button"] {
@@ -1979,13 +1979,13 @@ h2.agent-hub-task-section__title[data-component="typography"] {
   min-height: var(--spacing100);
 }
 
-/* Matches homepage nav badge orange (--product-shell-badge / Caution 500) */
+/* Matches homepage nav badge orange (--product-shell-badge / Caution 600) */
 .agent-hub-task-tile__notification-dot {
   flex-shrink: 0;
   width: var(--spacing100);
   height: var(--spacing100);
   border-radius: var(--borderRadiusCircle);
-  background: var(--product-shell-badge, var(--colorsSemanticCaution500));
+  background: var(--product-shell-badge, var(--colorsSemanticCaution600));
 }
 
 .agent-hub-task-tile__preview {
@@ -2001,7 +2001,7 @@ h2.agent-hub-task-section__title[data-component="typography"] {
 
 .agent-hub-task-tile__preview .sage-copilot-message__user-mention {
   font-weight: var(--agent-hub-weight-semibold);
-  color: var(--product-shell-badge, var(--colorsSemanticCaution500));
+  color: var(--product-shell-attention-ink, var(--colorsSemanticCaution650));
 }
 
 .agent-hub-task-tile__end {
@@ -2028,7 +2028,7 @@ h2.agent-hub-task-section__title[data-component="typography"] {
   font-size: var(--fontSizes100);
   line-height: var(--agent-hub-type-caption-leading);
   font-weight: var(--agent-hub-weight-semibold);
-  color: var(--product-shell-badge, var(--colorsSemanticCaution500));
+  color: var(--product-shell-attention-ink, var(--colorsSemanticCaution650));
 }
 
 .agent-hub-task-tile__mention--read {
@@ -2531,8 +2531,8 @@ h2.agent-hub-task-section__title[data-component="typography"] {
 }
 
 .agent-settings-panel__status-pill--attention {
-  background: var(--colorsSemanticCaution500);
-  color: var(--colorsUtilityYin090);
+  background: var(--product-shell-badge, var(--colorsSemanticCaution600));
+  color: var(--product-shell-badge-ink, var(--colorsUtilityYang100));
 }
 
 .agent-settings-panel__status-pill--ready {

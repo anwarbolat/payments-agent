@@ -184,7 +184,7 @@ export function CopilotBusinessHealthCanvas({
                         axis: {
                           ticks: {
                             text: {
-                              fill: "var(--colorsUtilityYin055)",
+                              fill: "var(--product-shell-ink-subtle, var(--colorsYin075))",
                               fontFamily: '"Sage UI", sans-serif',
                               fontSize: 12,
                             },

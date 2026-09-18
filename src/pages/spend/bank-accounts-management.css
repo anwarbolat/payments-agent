@@ -134,7 +134,7 @@
   background: var(--colorsUtilityYang100);
 }
 
-.bank-management-account__handle { display: inline-flex; align-items: center; color: var(--colorsUtilityYin055); }
+.bank-management-account__handle { display: inline-flex; align-items: center; color: var(--product-shell-ink-subtle, var(--colorsYin075)); }
 
 .bank-management-account__identity {
   display: flex;
@@ -160,9 +160,14 @@
 
 .bank-management-account__logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
+.bank-management-account {
+  /* PROTOTYPE: NatWest institution plate — not in Sage palette; white label meets AA on this fill */
+  --bank-management-natwest-plate: #4b145b;
+}
+
 .bank-management-account__logo--natwest {
-  border-color: #4b145b;
-  background: #4b145b;
+  border-color: var(--bank-management-natwest-plate);
+  background: var(--bank-management-natwest-plate);
   color: var(--colorsUtilityYang100);
   font: var(--global-font-static-heading-s);
   font-weight: 700;
@@ -206,7 +211,7 @@
 .bank-management-account__figures dt,
 .bank-management-account__figures span { color: var(--colorsUtilityYin065); font: var(--global-font-static-body-s); }
 .bank-management-account__figures dd { margin: var(--spacing050) 0 var(--spacing200); color: var(--colorsUtilityYin090); font: var(--global-font-static-heading-m); font-variant-numeric: tabular-nums; }
-.bank-management-account__figures small { margin-top: var(--spacing025); color: var(--colorsUtilityYin055); font: var(--global-font-static-body-s); }
+.bank-management-account__figures small { margin-top: var(--spacing025); color: var(--product-shell-ink-subtle, var(--colorsYin075)); font: var(--global-font-static-body-s); }
 
 .bank-management-account__actions {
   display: grid;

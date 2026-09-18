@@ -141,7 +141,7 @@
   justify-content: center;
   width: var(--spacing300);
   height: var(--spacing300);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 .vat-payments-table__sort-header-icon--active {

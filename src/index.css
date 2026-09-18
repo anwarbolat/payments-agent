@@ -9,6 +9,12 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   --product-shell-canvas-padding-inline: var(--spacing300);
+  /* Mirror shell contrast aliases for routes outside .product-shell */
+  --product-shell-attention-ink: var(--colorsSemanticCaution650);
+  --product-shell-accent-on-muted: var(--colorsActionMajor600);
+  --product-shell-ink-subtle: var(--colorsYin075);
+  --product-shell-focus: var(--colorsSemanticFocus500);
+  --product-shell-focus-outer: var(--colorsUtilityYin090);
 }
 
 @media (min-width: 901px) {

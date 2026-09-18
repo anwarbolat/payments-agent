@@ -453,7 +453,7 @@
 }
 
 .choicePicker__footerHint {
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 .choicePicker__footerActions {
@@ -525,7 +525,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   opacity: 0.8;
 }
 

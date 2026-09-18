@@ -70,7 +70,7 @@
 }
 
 .vat-page-v3__heading > p[data-component="typography"] {
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 .vat-page-v3__action-label,
@@ -310,7 +310,7 @@
 }
 
 .vat-review-pod__estimate[data-component="typography"] {
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
   font-size: var(--fontSizes050);
   line-height: var(--lineHeights200);
 }
@@ -594,7 +594,7 @@ h2.vat-activity__heading[data-component="typography"] {
   min-width: 0;
   font-size: var(--vat-activity-caption-size);
   line-height: var(--vat-activity-caption-leading);
-  color: var(--colorsUtilityYin055);
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 .vat-activity__actor-label {
@@ -610,7 +610,7 @@ h2.vat-activity__heading[data-component="typography"] {
   font-size: var(--vat-activity-caption-size) !important;
   font-weight: var(--fontWeights400, 400) !important;
   line-height: var(--vat-activity-caption-leading) !important;
-  color: var(--colorsUtilityYin055) !important;
+  color: var(--product-shell-ink-subtle, var(--colorsYin075)) !important;
 }
 
 .vat-activity__title[data-component="typography"] {

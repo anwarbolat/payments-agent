@@ -21,6 +21,7 @@
   --us-hover: var(--colorsUtilityMajor025);
   --us-field-bg: var(--colorsUtilityMajor010);
   --us-accent: var(--colorsActionMajor500);
+  --us-accent-on-muted: var(--product-shell-accent-on-muted, var(--colorsActionMajor600));
   --us-mark: color-mix(in srgb, var(--colorsActionMajor500) 22%, transparent);
   --us-shadow: color-mix(in srgb, var(--colorsUtilityYin090) 22%, transparent);
   --us-radius: var(--borderRadius200);
@@ -51,7 +52,7 @@
   --us-hover: var(--colorsComponentsLeftnavWinterStandardBackgroundChild);
   --us-field-bg: var(--colorsGray900);
   --us-mark: color-mix(in srgb, var(--colorsActionMajor500) 40%, transparent);
-  --us-shadow: var(--colorsUtilityYin055);
+  --us-shadow: var(--product-shell-ink-subtle, var(--colorsYin075));
 }
 
 /* ─── Results body ─────────────────────────────────────────── */
@@ -118,7 +119,7 @@
 }
 
 .universal-search__result--active .universal-search__result-icon {
-  color: var(--us-accent);
+  color: var(--us-accent-on-muted);
 }
 
 .universal-search__result-text {

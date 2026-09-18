@@ -619,6 +619,23 @@ export function usesFlatSettingsShell(
   return false;
 }
 
+/**
+ * Accountant practice (no client selected) should not stay on account settings —
+ * audience can change without a route update (refresh, localStorage, deep links).
+ */
+export function isAccountantPracticeOnSettingsRoute(
+  pathname: string,
+  audience: NavigationAudience,
+  persona: PrototypePersona,
+  selectedClientId?: string | null,
+): boolean {
+  if (audience !== "accountant") return false;
+  if (selectedClientId && usesFlatSettingsShell(audience, persona, selectedClientId)) {
+    return false;
+  }
+  return pathMatchesPrefix(pathname, "/settings");
+}
+
 export function getFlatBusinessOwnerNavGroups(
   audience: NavigationAudience,
   persona: PrototypePersona,
