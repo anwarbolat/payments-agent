@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Typography from "carbon-react/lib/components/typography";
 import {
   ButtonToggle,
@@ -11,7 +11,6 @@ import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Button from "carbon-react/lib/components/button";
 import Switch from "carbon-react/lib/components/switch";
 import MultiActionButton from "carbon-react/lib/components/multi-action-button";
-import IconButton from "carbon-react/lib/components/icon-button";
 import PopoverContainer from "carbon-react/lib/components/popover-container";
 import {
   ActionPopover,
@@ -29,8 +28,23 @@ import Sidebar from "carbon-react/lib/components/sidebar";
 import DateRange from "carbon-react/lib/components/date-range";
 import Decimal from "carbon-react/lib/components/decimal";
 import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
-import Icon from "carbon-react/lib/components/icon";
 import Badge from "carbon-react/lib/components/badge";
+import {
+  IconAlertCircle,
+  IconArrowUp,
+  IconArrowsSplit2,
+  IconChecks,
+  IconCircleCheck,
+  IconDownload,
+  IconDots,
+  IconFilter2,
+  IconHelp,
+  IconMessage,
+  IconMicrophone,
+  IconPaperclip,
+  IconPlus,
+  IconX,
+} from "@tabler/icons-react";
 import { Tile, TileContent, TileFooter } from "carbon-react/lib/components/tile";
 import {
   CONNECTED_BANKS,
@@ -59,11 +73,16 @@ import { mockNow } from "../../utils/mockDates";
 import { useAutoCategorisationPreference } from "../../hooks/useAutoCategorisationPreference";
 import BankAccountHeaderLogoStack from "../../components/bank-account/BankAccountHeaderLogoStack";
 import { CopilotDisclaimer } from "../../components/copilot-sidebar/CopilotDisclaimer";
+import ListPageStatusControl from "../../components/list-page/ListPageStatusControl";
+import SageAiSparkle from "../../components/SageAiSparkle";
+import ShellIcon from "../../components/product-shell/ShellIcon";
+import "../../components/list-page/list-page.css";
+import SoleTraderTransactionsTablePanel from "./SoleTraderTransactionsTableView";
 import "./transactions.css";
 
 const NON_SPLIT_ACTIONS = [
-  { id: "attach", label: "Attach", iconType: "attach" },
-  { id: "comment", label: "Comment", iconType: "message" },
+  { id: "attach", label: "Attach", icon: IconPaperclip },
+  { id: "comment", label: "Comment", icon: IconMessage },
 ] as const;
 
 const SAVING_DELAY_MS = 900;
@@ -175,12 +194,23 @@ const BOOLEAN_FILTERS = [
   { id: "categorised-by-ai", label: "Categorised by AI only" },
 ] as const;
 
+const TRANSACTION_STATUS_OPTIONS = [
+  { id: "draft", label: "Draft", panelId: "transactions-panel-draft" },
+  { id: "completed", label: "Completed", panelId: "transactions-panel-completed" },
+] as const;
+
 /** Card (tile) layout only — ported from sole-trader-updates; table view lives in SoleTraderTransactionsTableView. */
 export default function SoleTraderTransactionCardView({
   embedded = false,
+  listLayout = "card",
+  listViewToggle,
 }: {
   /** When true, the parent page supplies the merged Banking header and chrome. */
   embedded?: boolean;
+  /** Which presentation fills the list region below the filter tile. */
+  listLayout?: "card" | "table";
+  /** Card/table view switch — rendered on the auto-categorisation line when embedded. */
+  listViewToggle?: ReactNode;
 }) {
   const [status, setStatus] = useState<TransactionStatus>("completed");
   const [categoryByTransaction, setCategoryByTransaction] = useState<Record<string, string>>(
@@ -630,7 +660,17 @@ export default function SoleTraderTransactionCardView({
   );
 
   const pageShell = (
-    <div className={embedded ? "transactions-page transactions-page--embedded" : "product-shell-page transactions-page"}>
+    <div
+      className={
+        embedded
+          ? `transactions-page transactions-page--embedded${
+              listLayout === "table" ? " transactions-page--table" : ""
+            }`
+          : `product-shell-page transactions-page${
+              listLayout === "table" ? " transactions-page--table" : ""
+            }`
+      }
+    >
       {!embedded ? (
       <div className="transactions-page__header-row">
           <Typography variant="h1" as="h1" m={0}>
@@ -669,7 +709,7 @@ export default function SoleTraderTransactionCardView({
                     className="transactions-page__statusbar-segment transactions-page__statusbar-segment--accounts"
                     aria-label={`${banksNeedingAction} of ${CONNECTED_BANKS.length} accounts need reconnecting. Show accounts`}
                   >
-                    <Icon type="error" />
+                    <ShellIcon icon={IconAlertCircle} size={16} />
                     <span>
                       {banksNeedingAction} of {CONNECTED_BANKS.length} accounts disconnected
                     </span>
@@ -683,7 +723,7 @@ export default function SoleTraderTransactionCardView({
                     className="transactions-page__statusbar-segment transactions-page__statusbar-segment--accounts"
                     aria-label={`${CONNECTED_BANKS.length} accounts connected. Show accounts`}
                   >
-                    <Icon type="tick_circle" />
+                    <ShellIcon icon={IconCircleCheck} size={16} />
                     <span>{CONNECTED_BANKS.length} accounts connected</span>
                   </button>
                 )}
@@ -770,11 +810,12 @@ export default function SoleTraderTransactionCardView({
                 <ButtonNext
                   variantType="secondary"
                   size="small"
-                  iconType="plus"
-                  iconPosition="before"
                   onClick={() => undefined}
                 >
-                  Connect an account
+                  <span className="transactions-page__button-with-icon">
+                    <ShellIcon icon={IconPlus} size={16} />
+                    Connect an account
+                  </span>
                 </ButtonNext>
               </div>
             </div>
@@ -800,22 +841,18 @@ export default function SoleTraderTransactionCardView({
       </div>
       ) : null}
 
-      {/* Spacing around the status toggle lives in CSS (see
-          .transactions-page__intro / __toolbar-wrap) rather than mb/mt
-          props, so the 800px breakpoint can tighten it. */}
-      <ButtonToggleGroup
+      {/* Same segmented switcher as Invoices — spacing via __status-tabs / __toolbar-wrap. */}
+      <div
         id="transactions-status-toggle"
-        aria-label="Filter transactions by status"
-        value={status}
-        onChange={(_event, value) => setStatus((value as TransactionStatus) ?? "draft")}
+        className="transactions-page__status-tabs list-page__tabs-bar"
       >
-        <ButtonToggle value="draft" size={isCompactControls ? "small" : undefined}>
-          Draft
-        </ButtonToggle>
-        <ButtonToggle value="completed" size={isCompactControls ? "small" : undefined}>
-          Completed
-        </ButtonToggle>
-      </ButtonToggleGroup>
+        <ListPageStatusControl
+          activeId={status}
+          ariaLabel="Filter transactions by status"
+          onChange={setStatus}
+          options={TRANSACTION_STATUS_OPTIONS}
+        />
+      </div>
 
       <div className="transactions-page__toolbar-wrap">
         <Tile roundness="large" p={0}>
@@ -866,15 +903,17 @@ export default function SoleTraderTransactionCardView({
             {/* Leaving bulk mode isn't one of the bulk actions, so it sits
                 apart at the far right rather than beside Categorise/Delete. */}
             <span className="transactions-page__bulkbar-exit">
-              <IconButton
+              <button
+                type="button"
+                className="transactions-page__bulkbar-exit-button"
                 aria-label="Close bulk actions"
                 onClick={() => {
                   setBulkMode(false);
                   setSelectedIds([]);
                 }}
               >
-                <Icon type="close" />
-              </IconButton>
+                <ShellIcon icon={IconX} size={14} />
+              </button>
             </span>
           </div>
         ) : (
@@ -883,12 +922,13 @@ export default function SoleTraderTransactionCardView({
           <ButtonNext
             variantType="secondary"
             size="small"
-            iconType="check_all"
-            iconPosition="before"
             mb={0}
             onClick={() => setBulkMode(true)}
           >
-            Bulk actions
+            <span className="transactions-page__button-with-icon">
+              <ShellIcon icon={IconChecks} size={16} />
+              Bulk actions
+            </span>
           </ButtonNext>
         </span>
 
@@ -956,11 +996,12 @@ export default function SoleTraderTransactionCardView({
           <ButtonNext
             variantType="secondary"
             size="small"
-            iconType="filter_new"
-            iconPosition="before"
             onClick={() => setFilterOpen(true)}
           >
-            Filters
+            <span className="transactions-page__button-with-icon">
+              <ShellIcon icon={IconFilter2} size={16} />
+              Filters
+            </span>
           </ButtonNext>
         </span>
         </div>
@@ -981,7 +1022,7 @@ export default function SoleTraderTransactionCardView({
               title="Download"
               onClick={() => undefined}
             >
-              <Icon type="download" />
+              <ShellIcon icon={IconDownload} size={16} />
             </button>
           </div>
           <div className="transactions-page__totals-item">
@@ -1032,7 +1073,9 @@ export default function SoleTraderTransactionCardView({
                     : "Auto categorisation off. Change setting"
                 }
               >
-                <img src="/icons/ai-sparkle.svg" alt="" />
+                <span className="transactions-page__ai-sparkle">
+                  <SageAiSparkle size={20} />
+                </span>
                 <span className="transactions-page__ai-status-pulse" aria-hidden />
               </button>
 
@@ -1124,16 +1167,18 @@ export default function SoleTraderTransactionCardView({
               <ButtonNext
                 variantType={aiLimitReached ? "primary" : "secondary"}
                 size="small"
-                iconType="arrow_up"
-                iconPosition="before"
                 onClick={() => undefined}
               >
-                Upgrade for unlimited categorising
+                <span className="transactions-page__button-with-icon">
+                  <ShellIcon icon={IconArrowUp} size={16} />
+                  Upgrade for unlimited categorising
+                </span>
               </ButtonNext>
             </div>
           </div>
         </PopoverContainer>
 
+        {listViewToggle}
       </div>
 
       <Sidebar
@@ -1299,7 +1344,9 @@ export default function SoleTraderTransactionCardView({
                   filter.id === "categorised-by-ai" ? (
                     <span className="transactions-page__ai-filter-label">
                       {filter.label}
-                      <img src="/icons/ai-sparkle.svg" alt="" className="transactions-page__ai-filter-icon" />
+                      <span className="transactions-page__ai-filter-icon" aria-hidden>
+                        <SageAiSparkle size={14} />
+                      </span>
                     </span>
                   ) : (
                     filter.label
@@ -1342,7 +1389,14 @@ export default function SoleTraderTransactionCardView({
         </div>
       </Sidebar>
 
-      {dateGroups.map((group) => (
+      <div
+        id={status === "draft" ? "transactions-panel-draft" : "transactions-panel-completed"}
+        role="tabpanel"
+      >
+      {listLayout === "table" ? (
+        <SoleTraderTransactionsTablePanel />
+      ) : (
+      dateGroups.map((group) => (
         <div key={group.date || "all"} className="transactions-page__date-group">
           {group.date ? <h2 className="transactions-page__date-heading">{group.date}</h2> : null}
 
@@ -1374,20 +1428,18 @@ export default function SoleTraderTransactionCardView({
 
                       return (
                         <span key={action.id} data-tile-action={action.id}>
-                          <ButtonNext
-                            size="xs"
-                            variantType="subtle"
-                            iconType={action.iconType}
-                            iconPosition="before"
-                          >
-                            {hasAttachments ? (
-                              <span className="transactions-page__inline-badge-label">
-                                <Badge counter={transaction.attachmentCount} variant="subtle" />
-                                attachments
-                              </span>
-                            ) : (
-                              action.label
-                            )}
+                          <ButtonNext size="xs" variantType="subtle">
+                            <span className="transactions-page__button-with-icon transactions-page__button-with-icon--compact">
+                              <ShellIcon icon={action.icon} size={14} />
+                              {hasAttachments ? (
+                                <span className="transactions-page__inline-badge-label">
+                                  <Badge counter={transaction.attachmentCount} variant="subtle" />
+                                  attachments
+                                </span>
+                              ) : (
+                                action.label
+                              )}
+                            </span>
                           </ButtonNext>
                         </span>
                       );
@@ -1397,14 +1449,11 @@ export default function SoleTraderTransactionCardView({
                       <ActionPopover
                         aria-label="Transaction actions"
                         renderButton={(buttonProps) => (
-                          <ButtonNext
-                            {...buttonProps}
-                            size="xs"
-                            variantType="subtle"
-                            iconType="ellipsis_horizontal"
-                            iconPosition="before"
-                          >
-                            Actions
+                          <ButtonNext {...buttonProps} size="xs" variantType="subtle">
+                            <span className="transactions-page__button-with-icon transactions-page__button-with-icon--compact">
+                              <ShellIcon icon={IconDots} size={14} />
+                              Actions
+                            </span>
                           </ButtonNext>
                         )}
                       >
@@ -1477,12 +1526,13 @@ export default function SoleTraderTransactionCardView({
                               }}
                             >
                               {showAiBadge ? (
-                                <img
-                                  src="/icons/ai-sparkle.svg"
-                                  alt="Set by AI"
-                                  title="Set by AI"
+                                <span
                                   className="transactions-page__ai-badge"
-                                />
+                                  title="Set by AI"
+                                  aria-label="Set by AI"
+                                >
+                                  <SageAiSparkle size={14} />
+                                </span>
                               ) : null}
                               <FilterableSelect
                                 id={`category-${transaction.id}`}
@@ -1501,8 +1551,11 @@ export default function SoleTraderTransactionCardView({
                                 listActionButton={
                                   // Nothing to decide between on a transfer.
                                   isTransfer ? undefined : (
-                                    <Link icon="question" iconAlign="left">
-                                      Help me decide
+                                    <Link>
+                                      <span className="transactions-page__list-action-link">
+                                        <ShellIcon icon={IconHelp} size={16} />
+                                        Help me decide
+                                      </span>
                                     </Link>
                                   )
                                 }
@@ -1530,15 +1583,18 @@ export default function SoleTraderTransactionCardView({
                               width so the indicator popping in/out doesn't
                               reflow Split next to it. */}
                           <span className="transactions-page__split-row">
-                            <ButtonNext size="xs" variantType="subtle" iconType="split" iconPosition="before">
-                              {isSplit ? (
-                                <span className="transactions-page__inline-badge-label">
-                                  <Badge counter={transaction.splitCount} variant="subtle" />
-                                  categories
-                                </span>
-                              ) : (
-                                "Split"
-                              )}
+                            <ButtonNext size="xs" variantType="subtle">
+                              <span className="transactions-page__button-with-icon transactions-page__button-with-icon--compact">
+                                <ShellIcon icon={IconArrowsSplit2} size={14} />
+                                {isSplit ? (
+                                  <span className="transactions-page__inline-badge-label">
+                                    <Badge counter={transaction.splitCount} variant="subtle" />
+                                    categories
+                                  </span>
+                                ) : (
+                                  "Split"
+                                )}
+                              </span>
                             </ButtonNext>
 
                             <span className="transactions-page__save-row">
@@ -1547,10 +1603,10 @@ export default function SoleTraderTransactionCardView({
                               ) : null}
                               {categorySaveStatus === "saved" ? (
                                 <span className="transactions-page__save-status">
-                                  <Icon
-                                    type="tick_circle"
-                                    size="small"
-                                    color="var(--colorsSemanticPositive500)"
+                                  <ShellIcon
+                                    icon={IconCircleCheck}
+                                    size={13}
+                                    className="transactions-page__save-status-icon"
                                   />
                                   Saved
                                 </span>
@@ -1608,7 +1664,9 @@ export default function SoleTraderTransactionCardView({
             })}
           </ul>
         </div>
-      ))}
+      ))
+      )}
+      </div>
 
       {/* A sidebar rather than a dialog: the Copilot exchange can run to several
           turns, and a side panel gives it full height without the page behind
@@ -1643,16 +1701,15 @@ export default function SoleTraderTransactionCardView({
             </ButtonToggle>
             <ButtonToggle value="chat" size="small">
               <span className="transactions-page__hd-toggle-label">
-                {/* The selected toggle has a dark ground, where the default
-                    mark's dark segment disappears — swap to the inverse. */}
-                <img
-                  src={
+                <span
+                  className={
                     helpDecideMode === "chat"
-                      ? "/icons/ai-sparkle-inverse.svg"
-                      : "/icons/ai-sparkle.svg"
+                      ? "transactions-page__ai-sparkle transactions-page__ai-sparkle--on-dark"
+                      : "transactions-page__ai-sparkle"
                   }
-                  alt=""
-                />
+                >
+                  <SageAiSparkle size={16} />
+                </span>
                 Chat with Copilot
               </span>
             </ButtonToggle>
@@ -1792,7 +1849,7 @@ export default function SoleTraderTransactionCardView({
                       aria-label="Describe it out loud"
                       onClick={fillExample}
                     >
-                      <Icon type="microphone" />
+                      <ShellIcon icon={IconMicrophone} size={18} />
                     </button>
                     <button
                       type="button"
@@ -1801,7 +1858,7 @@ export default function SoleTraderTransactionCardView({
                       disabled={!chatDraft.trim()}
                       onClick={sendDescription}
                     >
-                      <Icon type="arrow_up" />
+                      <ShellIcon icon={IconArrowUp} size={18} />
                     </button>
                   </div>
                 </div>
@@ -1813,7 +1870,6 @@ export default function SoleTraderTransactionCardView({
                 id="help-decide-filter"
                 name="help-decide-filter"
                 label="Search categories"
-                inputIcon="search"
                 size="small"
                 mb={2}
                 value={helpDecideFilter}

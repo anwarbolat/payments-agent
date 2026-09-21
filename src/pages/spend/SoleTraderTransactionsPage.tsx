@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ActionPopover,
@@ -23,9 +23,7 @@ import {
 import BankTransactionsClientChrome from "../../components/bank-account/BankTransactionsClientChrome";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
-import { CONNECTED_BANKS } from "../../data/transactionsPageData";
 import SoleTraderTransactionCardView from "./SoleTraderTransactionCardView";
-import SoleTraderTransactionsTableView from "./SoleTraderTransactionsTableView";
 import "./bank-accounts.css";
 import "./transactions.css";
 
@@ -49,16 +47,6 @@ export default function SoleTraderTransactionsPage() {
   const navigate = useNavigate();
   const [viewMode, setViewMode] = useState<ListViewMode>("card");
   const [isHeaderActionsOpen, setIsHeaderActionsOpen] = useState(false);
-
-  const alertLogoDomains = useMemo(
-    () =>
-      new Set(
-        CONNECTED_BANKS.filter((bank) => bank.connection === "action-needed").map(
-          (bank) => bank.institutionDomain,
-        ),
-      ),
-    [],
-  );
 
   const listViewToggle = (
     <span className="transactions-page__view-toggle" role="group" aria-label="List view">
@@ -156,33 +144,32 @@ export default function SoleTraderTransactionsPage() {
   );
 
   const headerFinancialExtras = (
-    <>
-      <MultiActionButton text="Add" buttonType="primary" aria-label="Add">
-        <Button onClick={() => undefined}>Transaction</Button>
-        <Button onClick={() => undefined}>Journal</Button>
-        <Button onClick={() => undefined}>Import bank statement</Button>
-      </MultiActionButton>
-      {listViewToggle}
-    </>
+    <MultiActionButton text="Add" buttonType="primary" aria-label="Add">
+      <Button onClick={() => undefined}>Transaction</Button>
+      <Button onClick={() => undefined}>Journal</Button>
+      <Button onClick={() => undefined}>Import bank statement</Button>
+    </MultiActionButton>
   );
 
   return (
     <div
-      className="product-shell-page sole-trader-transactions-page bank-accounts-page bank-accounts-page--v1"
+      className="product-shell-page product-shell-page--full-width sole-trader-transactions-page bank-accounts-page--v1"
       aria-label="Transactions"
     >
-      <BankTransactionsClientChrome
-        title="Transactions"
-        headerFinancialExtras={headerFinancialExtras}
-        actionsMenu={headerActionsMenu}
-        alertLogoDomains={alertLogoDomains}
-      />
+      <div className="sole-trader-transactions-page__content">
+        <BankTransactionsClientChrome
+          title="Transactions"
+          headerFinancialExtras={headerFinancialExtras}
+          actionsMenu={headerActionsMenu}
+          showCopilotLearningTile={false}
+        />
 
-      {viewMode === "card" ? (
-        <SoleTraderTransactionCardView embedded />
-      ) : (
-        <SoleTraderTransactionsTableView />
-      )}
+        <SoleTraderTransactionCardView
+          embedded
+          listLayout={viewMode}
+          listViewToggle={listViewToggle}
+        />
+      </div>
     </div>
   );
 }

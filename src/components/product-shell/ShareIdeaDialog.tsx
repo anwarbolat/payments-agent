@@ -141,10 +141,10 @@ export default function ShareIdeaDialog({ open, onClose }: ShareIdeaDialogProps)
           </div>
 
           <footer className="keyboard-shortcuts__card-footer">
-            <ButtonNext variantType="tertiary" size="small" onClick={onClose}>
+            <ButtonNext variantType="secondary" size="medium" onClick={onClose}>
               Cancel
             </ButtonNext>
-            <ButtonNext variantType="primary" size="small" disabled={!canSend} onClick={handleSend}>
+            <ButtonNext variantType="primary" size="medium" disabled={!canSend} onClick={handleSend}>
               Send idea
             </ButtonNext>
           </footer>

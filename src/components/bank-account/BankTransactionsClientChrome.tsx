@@ -5,7 +5,6 @@ import { IconChevronDown } from "@tabler/icons-react";
 import {
   BANK_ACCOUNTS,
   COMBINED_BANK_ACCOUNT_ID,
-  formatBankBalance,
   getBankAccountById,
   type BankAccountDetail,
 } from "../../data/bankAccountsData";
@@ -45,21 +44,6 @@ function initialAccountChooserValue(account: BankAccountDetail | undefined) {
   return ALL_ACCOUNTS_VALUE;
 }
 
-/** PROTOTYPE: bank balance, Sage balance, and the gap still waiting to post. */
-function headerBalancesForAccount(currentAccount: BankAccountDetail | undefined) {
-  if (!currentAccount) return null;
-
-  const waiting = currentAccount.transactions
-    .filter((transaction) => transaction.status === "unprocessed")
-    .reduce((total, transaction) => total + transaction.amount, 0);
-
-  return {
-    bank: currentAccount.balance,
-    sage: currentAccount.balance - waiting,
-    difference: waiting,
-  };
-}
-
 export type BankTransactionsClientChromeProps = {
   title: string;
   /** Shown in the financial-actions row before the ⋯ menu — e.g. Add or view toggle. */
@@ -73,6 +57,8 @@ export type BankTransactionsClientChromeProps = {
   onSelectedAccountChange?: (accountId: string) => void;
   /** Domains that show the alert badge on the logo stack (e.g. disconnected feeds). */
   alertLogoDomains?: ReadonlySet<string>;
+  /** When false, the Copilot learning strip under the header is omitted. */
+  showCopilotLearningTile?: boolean;
 };
 
 /**
@@ -87,6 +73,7 @@ export default function BankTransactionsClientChrome({
   selectedAccountValue: selectedAccountValueProp,
   onSelectedAccountChange,
   alertLogoDomains,
+  showCopilotLearningTile = true,
 }: BankTransactionsClientChromeProps) {
   const navigate = useNavigate();
   const [internalAccountValue, setInternalAccountValue] = useState(() =>
@@ -123,10 +110,6 @@ export default function BankTransactionsClientChrome({
     () => getBankAccountById(selectedAccountValue),
     [selectedAccountValue],
   );
-  const headerBalances = useMemo(
-    () => headerBalancesForAccount(currentAccount),
-    [currentAccount],
-  );
   const headerAccountLabel =
     selectedAccountValue === ALL_ACCOUNTS_VALUE
       ? `${connectedAccountCount} connected accounts`
@@ -136,7 +119,7 @@ export default function BankTransactionsClientChrome({
       ? BANK_ACCOUNTS.map(({ institutionDomain }) => institutionDomain)
       : [getBankAccountById(selectedAccountValue)?.institutionDomain ?? ""];
 
-  if (!headerBalances) {
+  if (!currentAccount) {
     return null;
   }
 
@@ -248,21 +231,6 @@ export default function BankTransactionsClientChrome({
           </div>
 
           <div className="bank-accounts-page__header-financials">
-            <dl className="bank-accounts-page__header-metrics">
-              <div className="bank-accounts-page__header-metric">
-                <dt>Bank balance</dt>
-                <dd>{formatBankBalance(headerBalances.bank)}</dd>
-              </div>
-              <div className="bank-accounts-page__header-metric">
-                <dt>Sage balance</dt>
-                <dd>{formatBankBalance(headerBalances.sage)}</dd>
-              </div>
-              <div className="bank-accounts-page__header-metric">
-                <dt>Difference</dt>
-                <dd>{formatBankBalance(headerBalances.difference)}</dd>
-              </div>
-            </dl>
-
             <div className="bank-accounts-page__header-financial-actions">
               {headerFinancialExtras}
               {actionsMenu}
@@ -271,6 +239,7 @@ export default function BankTransactionsClientChrome({
         </div>
       </header>
 
+      {showCopilotLearningTile ? (
       <section
         className={
           copilotPatternsOpen
@@ -354,6 +323,7 @@ export default function BankTransactionsClientChrome({
           </div>
         ) : null}
       </section>
+      ) : null}
     </>
   );
 }

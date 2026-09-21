@@ -235,15 +235,9 @@
    the last two attempts did) only resizes the empty box the oversized
    glyph then overflows/clips inside. The ::before rule has to be
    overridden directly. */
-.transactions-page__save-status [data-component="icon"] {
-  width: 13px;
-  height: 13px;
-  font-size: 13px;
-}
-
-.transactions-page__save-status [data-component="icon"]::before {
-  font-size: 13px !important;
-  line-height: 13px !important;
+.transactions-page__save-status-icon {
+  flex-shrink: 0;
+  color: var(--colorsSemanticPositive500);
 }
 
 
@@ -332,16 +326,20 @@
    .tile-category, and a broader selector shrank that too — leaving the
    caret smaller than Carbon's default. Split is the only button that
    actually needs this treatment on that row. */
-.transactions-page__tile-actions [data-component="icon"],
-.transactions-page__split-row [data-component="icon"] {
-  width: 14px;
-  height: 14px;
-  font-size: 14px;
+.transactions-page__button-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
 }
 
-.transactions-page__tile-actions [data-component="icon"]::before,
-.transactions-page__split-row [data-component="icon"]::before {
-  font-size: 14px !important;
+.transactions-page__button-with-icon--compact {
+  gap: var(--spacing050);
+}
+
+.transactions-page__list-action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
 }
 
 /* Attach/Split counts — pull the Badge out of its default absolute
@@ -393,6 +391,11 @@
    single-class selector here. */
 .transactions-page .transactions-page__intro {
   margin-bottom: var(--transactions-toggle-space, var(--spacing300));
+}
+
+.transactions-page__status-tabs {
+  width: 100%;
+  max-width: 1000px;
 }
 
 .transactions-page__toolbar-wrap {
@@ -573,17 +576,8 @@
   background: var(--colorsUtilityMajor100);
 }
 
-/* Carbon renders this icon as a font glyph in a fixed-size box, so the glyph
-   only shrinks if both the box and the font-size come down together (same
-   approach as the toolbar search icon above). */
-.transactions-page__totals-download [data-component="icon"] {
-  width: 16px;
-  height: 16px;
-  font-size: 16px;
-}
-
-.transactions-page__totals-download [data-component="icon"]::before {
-  font-size: 16px;
+.transactions-page__totals-download svg {
+  flex-shrink: 0;
 }
 
 .transactions-page__totals-item {
@@ -1008,11 +1002,12 @@ button.transactions-page__statusbar-segment:hover {
 }
 
 /* Healthy by default; the alert rule below overrides when a feed is down. */
-.transactions-page__statusbar-segment--accounts [data-component="icon"] {
+.transactions-page__statusbar-segment--accounts svg {
+  flex-shrink: 0;
   color: var(--colorsSemanticPositive500);
 }
 
-.transactions-page__statusbar--alert .transactions-page__statusbar-segment--accounts [data-component="icon"] {
+.transactions-page__statusbar--alert .transactions-page__statusbar-segment--accounts svg {
   color: var(--colorsSemanticNegative500);
 }
 
@@ -1051,7 +1046,14 @@ button.transactions-page__statusbar-segment:hover {
   cursor: pointer;
 }
 
-.transactions-page__ai-status-mark img {
+.transactions-page__ai-sparkle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.transactions-page__ai-status-mark .transactions-page__ai-sparkle {
   width: 20px;
   height: 20px;
 }
@@ -1077,9 +1079,15 @@ button.transactions-page__statusbar-segment:hover {
 }
 
 /* Off reads as dormant rather than broken. */
-.transactions-page__ai-status:not(.transactions-page__ai-status--live) .transactions-page__ai-status-mark img {
+.transactions-page__ai-status:not(.transactions-page__ai-status--live)
+  .transactions-page__ai-status-mark
+  .transactions-page__ai-sparkle {
   filter: grayscale(1);
   opacity: 0.55;
+}
+
+.transactions-page__ai-sparkle--on-dark {
+  color: var(--colorsUtilityYang100);
 }
 
 .transactions-page__ai-status-body {
@@ -1378,17 +1386,23 @@ button.transactions-page__statusbar-segment:hover {
 
 /* Icon-only exit — sized down so it reads as a dismiss affordance rather than
    a third action next to Categorise/Delete. */
-.transactions-page__bulkbar-exit button {
+.transactions-page__bulkbar-exit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 28px;
   height: 28px;
   min-height: 28px;
   padding: 0;
+  border: none;
+  border-radius: var(--borderRadius050);
+  background: none;
+  color: inherit;
+  cursor: pointer;
 }
 
-.transactions-page__bulkbar-exit [data-component="icon"] {
-  width: 14px;
-  height: 14px;
-  font-size: 14px;
+.transactions-page__bulkbar-exit-button:hover {
+  background: var(--colorsUtilityMajor100);
 }
 
 /* Narrow layout for the title row: the status items are annotations on the
@@ -1456,6 +1470,7 @@ button.transactions-page__statusbar-segment:hover {
   align-items: center;
   flex-wrap: wrap;
   row-gap: var(--spacing100);
+  width: 100%;
   max-width: 1000px;
   /* Same variable the date group below uses for its own top margin, so the
      space above this line and below it stay equal at every breakpoint. */
@@ -1910,7 +1925,7 @@ button.transactions-page__statusbar-segment:hover {
   cursor: pointer;
 }
 
-.transactions-page__hd-send [data-component="icon"] {
+.transactions-page__hd-send svg {
   color: var(--colorsUtilityYang100);
 }
 
@@ -2075,7 +2090,7 @@ button.transactions-page__statusbar-segment:hover {
   gap: var(--spacing100);
 }
 
-.transactions-page__hd-toggle-label img {
+.transactions-page__hd-toggle-label .transactions-page__ai-sparkle {
   width: 16px;
   height: 16px;
 }
@@ -2147,12 +2162,58 @@ button.transactions-page__statusbar-segment:hover {
   -webkit-overflow-scrolling: touch;
 }
 
+/* One horizontal rhythm for merged header + card/table — same inset as Invoices. */
+.sole-trader-transactions-page__content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+}
+
+.sole-trader-transactions-page.bank-accounts-page--v1 .transactions-page--embedded .transactions-page__list {
+  padding-inline: 0;
+}
+
 .sole-trader-transactions-page.bank-accounts-page--v1 .transactions-page--embedded {
   min-width: 0;
+  width: 100%;
+}
+
+/* Banking v1 embed: use the full route panel width, not the 1000px reading column. */
+.sole-trader-transactions-page.bank-accounts-page--v1 .transactions-page--embedded
+  .transactions-page__status-tabs,
+.sole-trader-transactions-page.bank-accounts-page--v1 .transactions-page--embedded
+  .transactions-page__toolbar-wrap,
+.sole-trader-transactions-page.bank-accounts-page--v1 .transactions-page--embedded
+  .transactions-page__ai-line,
+.sole-trader-transactions-page.bank-accounts-page--v1 .transactions-page--embedded
+  .transactions-page__date-group,
+.sole-trader-transactions-page.bank-accounts-page--v1 .transactions-page--embedded
+  .transactions-page__table,
+.sole-trader-transactions-page.bank-accounts-page--v1
+  .transactions-page__ai-line--toggle-only,
+.sole-trader-transactions-page.bank-accounts-page--v1
+  .sole-trader-transactions-table-panel {
+  width: 100%;
+  max-width: none;
+}
+
+.sole-trader-transactions-page.bank-accounts-page--v1 .sole-trader-transactions-table-panel {
+  margin-top: var(--transactions-date-group-space, var(--spacing400));
+}
+
+.sole-trader-transactions-page.bank-accounts-page--v1 .bank-accounts-page--embed {
+  width: 100%;
 }
 
 .sole-trader-transactions-page.bank-accounts-page--v1
-  .bank-accounts-page__header-financial-actions
+  .bank-accounts-page--embed
+  > .transactions-page__ai-line--toggle-only {
+  margin-top: var(--spacing300);
+}
+
+.sole-trader-transactions-page.bank-accounts-page--v1
   .transactions-page__view-toggle {
   flex-shrink: 0;
 }
