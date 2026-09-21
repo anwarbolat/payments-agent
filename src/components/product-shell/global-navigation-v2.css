@@ -1111,6 +1111,51 @@
     );
   }
 
+  .product-shell--global-navigation-v2-flat {
+    --global-nav-flat-header-search-inset: 0px;
+  }
+
+  /* Business name lives in the drawer — do not bleed into the header strip when closed. */
+  .product-shell:not(.product-shell--nav-open)
+    .global-navigation-v2--flat.product-shell-sidebar {
+    overflow: hidden;
+  }
+
+  .product-shell--nav-open .global-navigation-v2--flat.product-shell-sidebar {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .product-shell--nav-open.product-shell--global-navigation-v2-flat
+    .global-navigation-v2__flat-header {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .product-shell--nav-open.product-shell--global-navigation-v2-flat
+    .global-navigation-v2__identity {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+
+  .product-shell--nav-open.product-shell--global-navigation-v2-flat
+    .global-navigation-v2__business-wrap,
+  .product-shell--nav-open.product-shell--global-navigation-v2-flat
+    .global-navigation-v2__business {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .product-shell--nav-open.product-shell--global-navigation-v2-flat
+    .global-navigation-v2__business-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .product-shell--global-navigation-v2:not(.product-shell--settings) .product-shell-header {
     padding-left: var(--spacing300);
   }

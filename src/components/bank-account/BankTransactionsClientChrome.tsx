@@ -49,7 +49,7 @@ export type BankTransactionsClientChromeProps = {
   /** Shown in the financial-actions row before the ⋯ menu — e.g. Add or view toggle. */
   headerFinancialExtras?: ReactNode;
   /** Bank account actions popover — parent supplies reconnect-specific items when needed. */
-  actionsMenu: ReactNode;
+  actionsMenu?: ReactNode;
   /** When set, the account chooser opens on this account instead of all accounts. */
   initialAccount?: BankAccountDetail;
   /** Controlled account filter — use with onSelectedAccountChange on Banking v1. */
@@ -68,7 +68,7 @@ export type BankTransactionsClientChromeProps = {
 export default function BankTransactionsClientChrome({
   title,
   headerFinancialExtras = null,
-  actionsMenu,
+  actionsMenu = null,
   initialAccount,
   selectedAccountValue: selectedAccountValueProp,
   onSelectedAccountChange,

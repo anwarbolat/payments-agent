@@ -24,6 +24,8 @@ import ProductShellSetupGuideLink from "./ProductShellSetupGuideLink";
 import ShareIdeaDialog from "./ShareIdeaDialog";
 import ShellIcon from "./ShellIcon";
 
+const FLAT_NAV_MOBILE_QUERY = "(max-width: 900px)";
+
 type GlobalNavigationV2SidebarProps = {
   id?: string;
   inert?: boolean;
@@ -119,6 +121,11 @@ export default function GlobalNavigationV2Sidebar({
     }
 
     const publishSearchInset = () => {
+      if (window.matchMedia(FLAT_NAV_MOBILE_QUERY).matches) {
+        shell.style.setProperty("--global-nav-flat-header-search-inset", "0px");
+        return;
+      }
+
       const business = header.querySelector(".global-navigation-v2__business");
       const column = shell.querySelector(".product-shell__column");
       if (!(business instanceof HTMLElement) || !(column instanceof HTMLElement)) return;

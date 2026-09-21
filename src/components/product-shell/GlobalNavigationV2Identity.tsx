@@ -38,6 +38,10 @@ export default function GlobalNavigationV2Identity({
     if (!(identity instanceof HTMLElement) || !(shell instanceof HTMLElement)) return;
 
     const publishWidth = () => {
+      if (window.matchMedia("(max-width: 900px)").matches) {
+        shell.style.setProperty("--global-nav-identity-used", "0px");
+        return;
+      }
       shell.style.setProperty("--global-nav-identity-used", `${identity.offsetWidth}px`);
     };
 
