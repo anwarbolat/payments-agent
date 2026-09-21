@@ -498,9 +498,8 @@ export default function SoleTraderTransactionCardView({
       // Read the gap live rather than hardcoding it: it comes from
       // --tile-gap, which steps down at the 800px breakpoint.
       const itemGap = parseFloat(toolbarStyle.columnGap) || 0;
-      // Bulk actions and Filters are pinned (always shown) but aren't
-      // adjacent in the DOM — the collapsible items sit between them —
-      // so their reserved widths are measured and summed separately.
+      // Bulk actions (far right) and Filters are pinned; collapsible fields sit
+      // before Filters — measure both pinned controls separately for fit math.
       const pinnedWidth =
         bulkActions.getBoundingClientRect().width +
         filtersButton.getBoundingClientRect().width +
@@ -855,10 +854,11 @@ export default function SoleTraderTransactionCardView({
       </div>
 
       <div className="transactions-page__toolbar-wrap">
-        <Tile roundness="large" p={0}>
+        <Tile orientation="vertical" p={0}>
         {bulkMode ? (
-          /* Replaces the filter toolbar rather than sitting alongside it, so
-             the tile keeps exactly the same footprint in both modes. */
+          <TileContent>
+          {/* Replaces the filter toolbar rather than sitting alongside it, so
+              the tile keeps exactly the same footprint in both modes. */}
           <div className="transactions-page__bulkbar">
             <span className="transactions-page__bulkbar-count">
               {selectedCount} of {allIds.length} transactions selected
@@ -916,22 +916,11 @@ export default function SoleTraderTransactionCardView({
               </button>
             </span>
           </div>
+          </TileContent>
         ) : (
+        <>
+        <TileContent>
         <div className="transactions-page__toolbar" ref={toolbarRef}>
-        <span className="transactions-page__toolbar-button" ref={bulkActionsRef}>
-          <ButtonNext
-            variantType="secondary"
-            size="small"
-            mb={0}
-            onClick={() => setBulkMode(true)}
-          >
-            <span className="transactions-page__button-with-icon">
-              <ShellIcon icon={IconChecks} size={16} />
-              Bulk actions
-            </span>
-          </ButtonNext>
-        </span>
-
         {toolbarVisibleCount >= 1 ? (
           <span className="transactions-page__toolbar-date-range" style={{ width: dateRangeWidth }}>
             <Select
@@ -1004,43 +993,59 @@ export default function SoleTraderTransactionCardView({
             </span>
           </ButtonNext>
         </span>
-        </div>
-        )}
 
-        {/* Totals sit inside the toolbar tile, directly under the controls, so
-            they read as belonging to the date range rather than to the list
-            below. Hidden in bulk mode — the tile belongs to the selection then,
-            and the figures describe the filter, not what's selected. */}
-        {bulkMode ? null : (
-        <dl className="transactions-page__totals">
-          <div className="transactions-page__totals-range">
-            {transactions.length} {transactions.length === 1 ? "transaction" : "transactions"}
-            <button
-              type="button"
-              className="transactions-page__totals-download"
-              aria-label={`Download these ${transactions.length} transactions`}
-              title="Download"
-              onClick={() => undefined}
-            >
-              <ShellIcon icon={IconDownload} size={16} />
-            </button>
-          </div>
-          <div className="transactions-page__totals-item">
-            <dt>Total in</dt>
-            <dd>{formatCurrency(totals.moneyIn)}</dd>
-          </div>
-          <div className="transactions-page__totals-item">
-            <dt>Total out</dt>
-            <dd>{formatCurrency(totals.moneyOut)}</dd>
-          </div>
-          <div className="transactions-page__totals-item transactions-page__totals-item--balance">
-            <dt>Balance</dt>
-            <dd>
-              {totals.balance < 0 ? "−" : ""}
-              {formatCurrency(totals.balance)}
-            </dd>
-          </div>
-        </dl>
+        <span
+          className="transactions-page__toolbar-button transactions-page__toolbar-button--end"
+          ref={bulkActionsRef}
+        >
+          <ButtonNext
+            variantType="secondary"
+            size="small"
+            mb={0}
+            onClick={() => setBulkMode(true)}
+          >
+            <span className="transactions-page__button-with-icon">
+              <ShellIcon icon={IconChecks} size={16} />
+              Bulk actions
+            </span>
+          </ButtonNext>
+        </span>
+        </div>
+        </TileContent>
+
+        {/* Same TileFooter chrome as transaction cards — totals read as the pod footer. */}
+        <TileFooter variant="transparent">
+          <dl className="transactions-page__totals">
+            <div className="transactions-page__totals-range">
+              {transactions.length} {transactions.length === 1 ? "transaction" : "transactions"}
+              <button
+                type="button"
+                className="transactions-page__totals-download"
+                aria-label={`Download these ${transactions.length} transactions`}
+                title="Download"
+                onClick={() => undefined}
+              >
+                <ShellIcon icon={IconDownload} size={16} />
+              </button>
+            </div>
+            <div className="transactions-page__totals-item">
+              <dt>Total in</dt>
+              <dd>{formatCurrency(totals.moneyIn)}</dd>
+            </div>
+            <div className="transactions-page__totals-item">
+              <dt>Total out</dt>
+              <dd>{formatCurrency(totals.moneyOut)}</dd>
+            </div>
+            <div className="transactions-page__totals-item transactions-page__totals-item--balance">
+              <dt>Balance</dt>
+              <dd>
+                {totals.balance < 0 ? "−" : ""}
+                {formatCurrency(totals.balance)}
+              </dd>
+            </div>
+          </dl>
+        </TileFooter>
+        </>
         )}
 
         </Tile>

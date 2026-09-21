@@ -64,8 +64,22 @@
   padding: 0 var(--tile-pad) var(--tile-content-bottom);
 }
 
-.transactions-page__list [data-component="tile-footer"] {
+/* Carbon draws border-bottom on content when a footer follows; footer also has border-top. */
+.transactions-page__list [data-component="tile-content"]:not(:last-of-type) {
+  border-bottom: none;
+}
+
+.transactions-page__list [data-component="tile-footer"],
+.transactions-page__toolbar-wrap [data-component="tile-footer"] {
   padding: var(--tile-gap) var(--tile-pad);
+}
+
+.transactions-page__toolbar-wrap [data-component="tile-content"] {
+  padding: 0;
+}
+
+.transactions-page__toolbar-wrap [data-component="tile-content"]:not(:last-of-type) {
+  border-bottom: none;
 }
 
 /* The tile's card chrome (background, border, radius, shadow) is now
@@ -453,6 +467,11 @@
   flex-shrink: 0;
 }
 
+/* Pinned Bulk actions — flush to the toolbar's right edge when there is spare width. */
+.transactions-page__toolbar-button--end {
+  margin-inline-start: auto;
+}
+
 .transactions-page__toolbar-search {
   display: inline-flex;
   width: 200px;
@@ -501,15 +520,6 @@
   width: 100%;
 }
 
-/* Tile lays its children out in a flex *row* by default (see the note on
-   .transactions-page__toolbar's width: 100%). The totals are a second child,
-   so without this they'd sit beside the toolbar controls instead of beneath
-   them — and would join the row whose width the toolbar's ResizeObserver
-   measures. Stacking keeps that measurement loop untouched. */
-.transactions-page__toolbar-wrap [data-component="tile"] {
-  flex-direction: column;
-}
-
 /* Group separators in the date-range dropdowns. Drawn as a rule on the first
    option of each group rather than as OptionGroupHeader entries, which would
    need labels the design doesn't call for and would add non-selectable rows
@@ -528,23 +538,16 @@
   border-top: var(--borderWidth100) solid var(--product-shell-border-strong);
 }
 
-/* Date-range totals — deliberately quiet: they sit inside the toolbar tile
-   under a hairline, in muted label text, so they register as a footnote to
-   the range rather than competing with the transaction list. Values carry
-   the only emphasis (tabular figures so the three columns line up). */
+/* Date-range totals — TileFooter supplies divider + wash; match transaction pod footers. */
 .transactions-page__totals {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--spacing100) var(--spacing300);
   margin: 0;
-  padding: var(--spacing150) var(--tile-pad);
-  /* --product-shell-border resolves to the dark-nav value (white @16%) in this
-     scope, which is invisible on the white tile — use the same divider token
-     as the rest of this file. */
-  border-top: var(--borderWidth100) solid var(--product-shell-border-strong);
-  font-size: 13px;
-  line-height: 1.4;
+  padding: 0;
+  font-size: var(--fontSizes100);
+  line-height: var(--lineHeights500);
   color: var(--product-shell-ink-muted);
 }
 
