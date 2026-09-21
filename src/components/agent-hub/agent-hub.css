@@ -144,7 +144,7 @@
 }
 
 .agent-hub-page {
-  --agent-hub-page-max-width: 860px;
+  --agent-hub-page-max-width: var(--product-shell-content-width-md);
 
   /* Shared type ramp — caption → body → heading */
   --agent-hub-type-caption-size: var(--fontSizes050);

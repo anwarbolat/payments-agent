@@ -1,6 +1,6 @@
 /* Real settings spike — Free sole-trader canvas */
 .accounting-settings-spike {
-  --accounting-settings-content-max-width: var(--settings-page-content-max-width);
+  --accounting-settings-content-max-width: var(--product-shell-content-width-md);
   /* Match Business Feed priority pods (For you cards) — no overflow menu */
   --accounting-settings-card-radius: var(--borderRadius200);
   --accounting-settings-card-stroke: var(--borderWidth100) solid var(--colorsUtilityMajor050);

@@ -1,5 +1,5 @@
 .agents-page {
-  --agent-hub-feed-v4-layout-max: 1440px;
+  --agent-hub-feed-v4-layout-max: var(--product-shell-content-width-lg);
   --agent-hub-feed-v4-canvas: var(--product-shell-page-canvas, var(--colorsUtilityMajor010));
   --agents-hero-green: var(--colorsActionMajor500);
   --agents-hero-ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -9,7 +9,7 @@
   --agents-inset-radius: var(--borderRadius200);
   --agents-hero-ai-green: var(--sage-ai-stop-1);
   --agents-hero-ai-teal: var(--sage-ai-stop-2);
-  --agents-hero-preview-max: 32rem;
+  --agents-hero-preview-max: var(--product-shell-content-width-sm);
 
   display: flex;
   flex-direction: column;

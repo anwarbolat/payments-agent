@@ -1,7 +1,9 @@
-/* Shared settings canvas — inherits grey panel + Ask Copilot page padding from product-shell.css */
+/* Shared settings canvas — same vertical inset as Home, Activity, and list pages (not spacing800 centred-page rhythm) */
 .settings-page {
+  --product-shell-page-padding-block-start: var(--spacing500);
+  --product-shell-page-padding-block-end: var(--spacing600);
   --settings-page-max-width: var(--product-shell-page-max-width);
-  --settings-page-content-max-width: 44rem;
+  --settings-page-content-max-width: var(--product-shell-content-width-md);
   /* Card strokes on the grey canvas — utility grey in every theme (not shell nav divider). */
   --settings-page-border: var(--colorsUtilityMajor075);
   display: flex;

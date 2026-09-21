@@ -10,9 +10,13 @@
   --product-shell-org-menu-min-width: calc(var(--spacing800) * 3 + var(--spacing600));
   /* Header chrome sits above the inset page canvas and Copilot split views */
   --product-shell-header-z-index: 50;
-  --product-shell-copilot-page-max-width: calc(1280px * 0.9 * 1.1 * 0.88 * 1.1);
-  /* Page canvas — same reading width as Business feed v2/v3 (.agent-hub-page) */
-  --product-shell-page-max-width: var(--product-shell-copilot-page-max-width);
+  /* Page/panel content column widths — not for dialogs or modals (centre with width: 100%; margin-inline: auto) */
+  --product-shell-content-width-sm: 540px;
+  --product-shell-content-width-md: 850px;
+  --product-shell-content-width-lg: 1260px;
+  /* Legacy aliases — default reading column is Large */
+  --product-shell-copilot-page-max-width: var(--product-shell-content-width-lg);
+  --product-shell-page-max-width: var(--product-shell-content-width-lg);
   --product-shell-page-canvas: var(--colorsUtilityMajor010);
   --product-shell-page-padding-block-start: var(--spacing800);
   --product-shell-page-padding-block-end: var(--spacing800);
@@ -1720,6 +1724,29 @@
 
 /* ─── Page canvas ────────────────────────────────────────── */
 
+/* Optional wrapper — pair with --sm | --md | --lg; omit max-width class for full bleed */
+.product-shell-content {
+  width: 100%;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+.product-shell-content--sm {
+  max-width: var(--product-shell-content-width-sm);
+}
+
+.product-shell-content--md {
+  max-width: var(--product-shell-content-width-md);
+}
+
+.product-shell-content--lg {
+  max-width: var(--product-shell-content-width-lg);
+}
+
+.product-shell-content--full {
+  max-width: none;
+}
+
 .product-shell-page {
   width: 100%;
   max-width: none;
@@ -1771,7 +1798,7 @@
 
 .product-shell-page__subtitle {
   margin: var(--spacing050) 0 0;
-  max-width: 36rem;
+  max-width: var(--product-shell-content-width-sm);
   color: var(--colorsUtilityYin065);
   font: var(--global-font-static-body-m);
 }

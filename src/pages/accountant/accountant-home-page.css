@@ -13,7 +13,7 @@
   display: grid;
   justify-items: start;
   gap: var(--spacing100);
-  max-width: 40rem;
+  max-width: var(--product-shell-content-width-md);
   padding: var(--spacing500);
   border: var(--borderWidth100) dashed var(--colorsUtilityMajor200);
   border-radius: var(--borderRadius200);

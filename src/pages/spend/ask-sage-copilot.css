@@ -385,7 +385,7 @@
 }
 
 .ask-sage__chat-row {
-  --ask-sage-chat-max-width: 48rem;
+  --ask-sage-chat-max-width: var(--product-shell-content-width-md);
 
   display: flex;
   flex-direction: row;
@@ -815,7 +815,7 @@ html:has(.product-shell__main--ask-sage) body {
 
 .ask-sage--feed-v2:not(.ask-sage--feed-v3) .agent-hub-page--feed-tabs {
   --agent-hub-feed-layout-width: 100%;
-  --agent-hub-feed-v2-layout-max: calc(1280px * 0.9 * 1.1);
+  --agent-hub-feed-v2-layout-max: var(--product-shell-content-width-lg);
   --agent-hub-page-max-width: var(--agent-hub-feed-v2-layout-max);
   width: 100%;
   max-width: min(var(--agent-hub-feed-v2-layout-max), 100%);
@@ -1288,7 +1288,7 @@ html:has(.product-shell__main--ask-sage) body {
 
 /* v4 business feed — centred dashboard wrapper capped at 1440px */
 .ask-sage--feed-v4 .agent-hub-page--feed-v4 {
-  --agent-hub-feed-v4-layout-max: 1440px;
+  --agent-hub-feed-v4-layout-max: var(--product-shell-content-width-lg);
   --agent-hub-page-max-width: var(--agent-hub-feed-v4-layout-max);
   width: 100%;
   max-width: min(var(--agent-hub-feed-v4-layout-max), 100%);
@@ -1298,7 +1298,7 @@ html:has(.product-shell__main--ask-sage) body {
 
 /* Accountant home — narrower reading column than the SMB business feed */
 .ask-sage--feed-v4 .agent-hub-page--accountant-home {
-  --agent-hub-feed-v4-layout-max: 1152px;
+  --agent-hub-feed-v4-layout-max: var(--product-shell-content-width-lg);
 }
 
 @media (max-width: 900px) {

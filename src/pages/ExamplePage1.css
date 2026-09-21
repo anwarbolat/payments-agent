@@ -5,7 +5,7 @@
 }
 
 .pageContent--qpbSized {
-  max-width: 980px;
+  max-width: var(--product-shell-content-width-md);
   margin-left: auto;
   margin-right: auto;
   padding-left: 2rem;

@@ -55,3 +55,17 @@ Source: [Sage/design-tokens](https://github.com/Sage/design-tokens)
 - JS/TS: `import { ... } from "@sage/design-tokens/js/es6";`
 
 The package also provides additional formats such as SCSS and CommonJS if needed.
+
+### Product shell content column widths
+Defined on `.product-shell` in `product-shell.css`. Centre **page and panel** content with `width: 100%`, `margin-inline: auto`, and the matching `max-width` token (or use `.product-shell-content` + `--sm` / `--md` / `--lg` / `--full`).
+
+**Do not use these tokens for dialogs, modals, or overlay surfaces** (Carbon `Dialog`, card overlays, Quick Pick, and similar). Keep dialog widths on their own values (typically `rem` or component-specific caps).
+
+| Tier | Token | Width |
+| --- | --- | --- |
+| Small | `--product-shell-content-width-sm` | 540px |
+| Medium | `--product-shell-content-width-md` | 850px |
+| Large | `--product-shell-content-width-lg` | 1260px |
+| Full | *(no max-width)* | Route panel width |
+
+Legacy aliases `--product-shell-page-max-width` and `--product-shell-copilot-page-max-width` resolve to **Large**.

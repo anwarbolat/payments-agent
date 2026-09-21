@@ -43,6 +43,7 @@ import {
   IconMicrophone,
   IconPaperclip,
   IconPlus,
+  IconSparkles,
   IconX,
 } from "@tabler/icons-react";
 import { Tile, TileContent, TileFooter } from "carbon-react/lib/components/tile";
@@ -74,7 +75,6 @@ import { useAutoCategorisationPreference } from "../../hooks/useAutoCategorisati
 import BankAccountHeaderLogoStack from "../../components/bank-account/BankAccountHeaderLogoStack";
 import { CopilotDisclaimer } from "../../components/copilot-sidebar/CopilotDisclaimer";
 import ListPageStatusControl from "../../components/list-page/ListPageStatusControl";
-import SageAiSparkle from "../../components/SageAiSparkle";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import "../../components/list-page/list-page.css";
 import SoleTraderTransactionsTablePanel from "./SoleTraderTransactionsTableView";
@@ -1074,7 +1074,7 @@ export default function SoleTraderTransactionCardView({
                 }
               >
                 <span className="transactions-page__ai-sparkle">
-                  <SageAiSparkle size={20} />
+                  <ShellIcon icon={IconSparkles} size={20} />
                 </span>
                 <span className="transactions-page__ai-status-pulse" aria-hidden />
               </button>
@@ -1345,7 +1345,7 @@ export default function SoleTraderTransactionCardView({
                     <span className="transactions-page__ai-filter-label">
                       {filter.label}
                       <span className="transactions-page__ai-filter-icon" aria-hidden>
-                        <SageAiSparkle size={14} />
+                        <ShellIcon icon={IconSparkles} size={14} />
                       </span>
                     </span>
                   ) : (
@@ -1531,7 +1531,7 @@ export default function SoleTraderTransactionCardView({
                                   title="Set by AI"
                                   aria-label="Set by AI"
                                 >
-                                  <SageAiSparkle size={14} />
+                                  <ShellIcon icon={IconSparkles} size={14} />
                                 </span>
                               ) : null}
                               <FilterableSelect
@@ -1708,7 +1708,7 @@ export default function SoleTraderTransactionCardView({
                       : "transactions-page__ai-sparkle"
                   }
                 >
-                  <SageAiSparkle size={16} />
+                  <ShellIcon icon={IconSparkles} size={16} />
                 </span>
                 Chat with Copilot
               </span>

@@ -1461,6 +1461,12 @@ button.bank-accounts-page__institution-logo {
   gap: var(--spacing100);
 }
 
+.bank-accounts-page__header-add-button-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+}
+
 .bank-accounts-page__header-summary-toggle {
   display: inline-flex;
   align-items: center;

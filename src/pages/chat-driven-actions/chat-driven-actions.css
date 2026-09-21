@@ -1,5 +1,5 @@
 .chat-driven-actions {
-  max-width: 52rem;
+  max-width: var(--product-shell-content-width-md);
 }
 
 .chat-driven-actions__hero {
@@ -9,7 +9,7 @@
 }
 
 .chat-driven-actions__lede {
-  max-width: 42rem;
+  max-width: var(--product-shell-content-width-md);
 }
 
 .chat-driven-actions__analogy {

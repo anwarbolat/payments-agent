@@ -16,7 +16,7 @@
 .bank-management-page__notice,
 .bank-management-page__empty {
   width: 100%;
-  max-width: 56rem;
+  max-width: var(--product-shell-content-width-md);
   margin-inline: auto;
   box-sizing: border-box;
 }
@@ -53,7 +53,7 @@
 }
 
 .bank-management-page__subtitle {
-  max-width: 900px;
+  max-width: var(--product-shell-content-width-md);
   margin: var(--spacing050) 0 0;
   color: var(--colorsUtilityYin065);
   font: var(--global-font-static-body-m);

@@ -17,7 +17,7 @@
 
 /* Date group sections — the date is a plain heading outside the tiles. */
 .transactions-page__date-group {
-  max-width: 1000px;
+  max-width: var(--product-shell-content-width-lg);
   margin-top: var(--transactions-date-group-space, var(--spacing400));
 }
 
@@ -123,7 +123,7 @@
   display: flex;
   align-items: center;
   gap: var(--tile-gap);
-  max-width: 560px;
+  max-width: var(--product-shell-content-width-sm);
 }
 
 /* Wraps Split + its save indicator so the two always share one line,
@@ -395,11 +395,11 @@
 
 .transactions-page__status-tabs {
   width: 100%;
-  max-width: 1000px;
+  max-width: var(--product-shell-content-width-lg);
 }
 
 .transactions-page__toolbar-wrap {
-  max-width: 1000px;
+  max-width: var(--product-shell-content-width-lg);
   margin-top: var(--transactions-toggle-space, var(--spacing300));
 }
 
@@ -1471,7 +1471,7 @@ button.transactions-page__statusbar-segment:hover {
   flex-wrap: wrap;
   row-gap: var(--spacing100);
   width: 100%;
-  max-width: 1000px;
+  max-width: var(--product-shell-content-width-lg);
   /* Same variable the date group below uses for its own top margin, so the
      space above this line and below it stay equal at every breakpoint. */
   margin-top: var(--transactions-date-group-space, var(--spacing400));
@@ -1544,7 +1544,7 @@ button.transactions-page__statusbar-segment:hover {
 /* Deliberately plain: no zebra, transparent surface, and only a hairline under
    each row — the tile view is the expressive one, this is for scanning. */
 .transactions-page__table {
-  max-width: 1000px;
+  max-width: var(--product-shell-content-width-lg);
   margin-top: var(--transactions-date-group-space, var(--spacing300));
   overflow-x: auto;
 }
@@ -2162,13 +2162,15 @@ button.transactions-page__statusbar-segment:hover {
   -webkit-overflow-scrolling: touch;
 }
 
-/* One horizontal rhythm for merged header + card/table — same inset as Invoices. */
+/* One horizontal rhythm for merged header + card/table — capped and centred on wide screens. */
 .sole-trader-transactions-page__content {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
   min-width: 0;
   width: 100%;
+  max-width: var(--product-shell-content-width-lg);
+  margin-inline: auto;
 }
 
 .sole-trader-transactions-page.bank-accounts-page--v1 .transactions-page--embedded .transactions-page__list {

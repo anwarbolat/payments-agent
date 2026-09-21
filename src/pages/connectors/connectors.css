@@ -12,7 +12,7 @@
 }
 
 .connectors-page {
-  --agent-hub-feed-v4-layout-max: 1440px;
+  --agent-hub-feed-v4-layout-max: var(--product-shell-content-width-lg);
   --agent-hub-feed-v4-canvas: var(--product-shell-page-canvas, var(--colorsUtilityMajor010));
 
   display: flex;

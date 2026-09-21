@@ -5,13 +5,13 @@ import {
   ActionPopoverDivider,
   ActionPopoverItem,
 } from "carbon-react/lib/components/action-popover";
-import Button from "carbon-react/lib/components/button";
-import MultiActionButton from "carbon-react/lib/components/multi-action-button";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
 import {
   IconAdjustmentsHorizontal,
   IconArrowDownLeft,
   IconArrowUpRight,
   IconArrowsExchange,
+  IconChevronDown,
   IconDotsVertical,
   IconFileImport,
   IconRefresh,
@@ -144,11 +144,39 @@ export default function SoleTraderTransactionsPage() {
   );
 
   const headerFinancialExtras = (
-    <MultiActionButton text="Add" buttonType="primary" aria-label="Add">
-      <Button onClick={() => undefined}>Transaction</Button>
-      <Button onClick={() => undefined}>Journal</Button>
-      <Button onClick={() => undefined}>Import bank statement</Button>
-    </MultiActionButton>
+    <ActionPopover
+      aria-label="Add"
+      rightAlignMenu
+      renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
+        const {
+          "aria-expanded": ariaExpanded,
+          "aria-haspopup": ariaHasPopup,
+          ...restAria
+        } = ariaAttributes;
+
+        return (
+          <ButtonNext
+            variantType="primary"
+            size="medium"
+            tabIndex={tabIndex}
+            data-element={dataElement}
+            aria-label="Add"
+            aria-haspopup={ariaHasPopup as "true"}
+            aria-expanded={ariaExpanded === "true"}
+            {...restAria}
+          >
+            <span className="bank-accounts-page__header-add-button-label">
+              Add
+              <ShellIcon icon={IconChevronDown} size={16} />
+            </span>
+          </ButtonNext>
+        );
+      }}
+    >
+      <ActionPopoverItem onClick={() => undefined}>Transaction</ActionPopoverItem>
+      <ActionPopoverItem onClick={() => undefined}>Journal</ActionPopoverItem>
+      <ActionPopoverItem onClick={() => undefined}>Import bank statement</ActionPopoverItem>
+    </ActionPopover>
   );
 
   return (

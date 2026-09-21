@@ -1,5 +1,5 @@
 .banking-rules-settings-page {
-  --settings-page-content-max-width: 64rem;
+  --settings-page-content-max-width: var(--product-shell-content-width-md);
 }
 
 .banking-rules-settings__content {

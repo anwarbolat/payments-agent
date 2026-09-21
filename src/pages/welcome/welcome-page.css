@@ -435,7 +435,7 @@
   .ask-sage__chat-row:not(.ask-sage__chat-row--with-canvas)
   .sage-copilot-chat-log__inner {
   width: 100%;
-  max-width: var(--ask-sage-chat-max-width, 48rem);
+  max-width: var(--ask-sage-chat-max-width, var(--product-shell-content-width-md));
   margin-inline: auto;
   padding-inline: var(--spacing300, 24px);
   box-sizing: border-box;
@@ -463,7 +463,7 @@
   .sage-copilot-chat-footer.sage-copilot-chat-footer--quickPick
   > :not(.sage-copilot-quick-pick) {
   width: 100%;
-  max-width: var(--ask-sage-chat-max-width, 48rem);
+  max-width: var(--ask-sage-chat-max-width, var(--product-shell-content-width-md));
   margin-inline: auto;
   padding-inline: var(--spacing300, 24px);
   box-sizing: border-box;
@@ -474,7 +474,7 @@
   .sage-copilot-chat-footer.sage-copilot-chat-footer--quickPick
   .sage-copilot-quick-pick {
   width: 100%;
-  max-width: var(--ask-sage-chat-max-width, 48rem);
+  max-width: var(--ask-sage-chat-max-width, var(--product-shell-content-width-md));
   margin-inline: auto;
   padding-inline: var(--spacing300, 24px);
   box-sizing: border-box;

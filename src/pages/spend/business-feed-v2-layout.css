@@ -10,9 +10,8 @@
 .ask-sage--feed-v2-rail {
   /* —— Layer 1: base grid —— */
   --bf-v2-unit: var(--spacing100);
-  --ask-sage-chat-max-width: 48rem;
-  /* 200 × 8px — wider For you rail + Business snapshot grid */
-  --agent-hub-feed-v4-layout-max: calc(var(--bf-v2-unit) * 200);
+  --ask-sage-chat-max-width: var(--product-shell-content-width-md);
+  --agent-hub-feed-v4-layout-max: var(--product-shell-content-width-lg);
 
   /* —— Layer 2: surfaces —— */
   --bf-v2-inset: var(--spacing300);
@@ -47,12 +46,12 @@
   max-width: none;
   width: 100%;
   margin-inline: 0;
-  padding-inline: 0;
+  padding-inline: var(--product-shell-canvas-padding-inline);
   padding-block: var(--spacing500) var(--spacing600);
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas.ask-sage__agent-hub {
-  padding-inline: 0;
+  box-sizing: border-box;
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout.ai-orb-backdrop .ai-orb-backdrop__content {
@@ -74,7 +73,7 @@
   min-width: 0;
   margin-inline: auto;
   margin-block-start: calc(-1 * var(--spacing200));
-  padding-inline: var(--product-shell-canvas-padding-inline);
+  padding-inline: 0;
 }
 
 @media (max-width: 900px) {
@@ -224,7 +223,7 @@
 .ask-sage--feed-v2-rail .business-feed-v2-layout__zone--hero .agent-hub-page__hero {
   gap: var(--bf-v2-gap-group);
   width: 100%;
-  max-width: var(--ask-sage-chat-max-width, 48rem);
+  max-width: var(--ask-sage-chat-max-width, var(--product-shell-content-width-md));
   margin-inline: auto;
   justify-content: center;
 }
@@ -248,7 +247,7 @@
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__composer {
   width: 100%;
-  max-width: var(--ask-sage-chat-max-width, 48rem);
+  max-width: var(--ask-sage-chat-max-width, var(--product-shell-content-width-md));
   margin-inline: auto;
   min-width: 0;
   box-sizing: border-box;
@@ -300,7 +299,7 @@
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__section-lead {
-  max-width: 36rem;
+  max-width: var(--product-shell-content-width-sm);
 }
 
 /* —— For you horizontal rail —— */
@@ -410,7 +409,7 @@
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__lead {
-  max-width: 36rem;
+  max-width: var(--product-shell-content-width-sm);
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__content {

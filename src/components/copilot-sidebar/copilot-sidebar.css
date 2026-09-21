@@ -317,7 +317,7 @@
 
 .sage-copilot-welcome__composer {
   width: 100%;
-  max-width: 560px;
+  max-width: var(--product-shell-content-width-sm);
   margin-bottom: var(--global-space-layout-xs, 24px);
 }
 
@@ -326,7 +326,7 @@
   flex-direction: column;
   gap: var(--global-space-comp-xs, 4px);
   width: 100%;
-  max-width: 560px;
+  max-width: var(--product-shell-content-width-sm);
 }
 
 .sage-copilot-welcome-suggestion {
