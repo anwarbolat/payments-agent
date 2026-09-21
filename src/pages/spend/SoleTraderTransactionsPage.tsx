@@ -147,23 +147,25 @@ export default function SoleTraderTransactionsPage() {
     <ActionPopover
       aria-label="Add"
       rightAlignMenu
-      renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
+      renderButton={({ ariaAttributes }) => {
         const {
           "aria-expanded": ariaExpanded,
           "aria-haspopup": ariaHasPopup,
-          ...restAria
+          "aria-controls": ariaControls,
+          "aria-describedby": ariaDescribedBy,
+          "aria-labelledby": ariaLabelledBy,
         } = ariaAttributes;
 
         return (
           <ButtonNext
             variantType="primary"
             size="medium"
-            tabIndex={tabIndex}
-            data-element={dataElement}
             aria-label="Add"
             aria-haspopup={ariaHasPopup as "true"}
             aria-expanded={ariaExpanded === "true"}
-            {...restAria}
+            aria-controls={ariaControls}
+            aria-describedby={ariaDescribedBy}
+            aria-labelledby={ariaLabelledBy}
           >
             <span className="bank-accounts-page__header-add-button-label">
               Add
