@@ -55,7 +55,7 @@ export default function NavigationBehaviourSummary({
 
   return (
     <section className="navigation-settings__section" aria-labelledby="navigation-behaviour-heading">
-      <Typography id="navigation-behaviour-heading" variant="h3" as="h2" mb={3}>
+      <Typography id="navigation-behaviour-heading" variant="section-heading" as="h2" mb={3}>
         {isV2 ? "Global Navigation - V2 behaviour" : "Global Navigation - V1 behaviour"}
       </Typography>
       <ul className="navigation-settings__behaviour-list">

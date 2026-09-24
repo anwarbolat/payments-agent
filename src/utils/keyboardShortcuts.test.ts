@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { chordFromEvent, chordsMatch, keyFromKeyboardEvent } from "./keyboardShortcuts";
+import {
+  chordFromEvent,
+  chordsMatch,
+  compactNavLabelWithShortcut,
+  formatShortcut,
+  getShortcut,
+  keyFromKeyboardEvent,
+  SHORTCUT_COMMANDS,
+  shortcutCommandIdForNavPath,
+} from "./keyboardShortcuts";
 
 function keyEvent(partial: Partial<KeyboardEvent> & { code: string; key: string }): KeyboardEvent {
   return {
@@ -10,6 +19,53 @@ function keyEvent(partial: Partial<KeyboardEvent> & { code: string; key: string 
     ...partial,
   } as KeyboardEvent;
 }
+
+describe("shortcutCommandIdForNavPath", () => {
+  it("maps primary nav routes to shortcut commands", () => {
+    expect(shortcutCommandIdForNavPath("/")).toBe("go-home");
+    expect(shortcutCommandIdForNavPath("/invoices")).toBe("go-invoices");
+    expect(shortcutCommandIdForNavPath("/bank/transactions")).toBe("go-transactions");
+    expect(shortcutCommandIdForNavPath("/payments")).toBe("go-payments");
+    expect(shortcutCommandIdForNavPath("/setup-guide")).toBe("go-setup-guide");
+  });
+});
+
+describe("SHORTCUT_COMMANDS defaults", () => {
+  it("assigns a unique mod+alt letter to each navigation shortcut", () => {
+    const signatures = SHORTCUT_COMMANDS.filter((command) => command.group === "Navigate")
+      .map((command) => command.defaultShortcut)
+      .filter(Boolean)
+      .map((chord) => `${chord!.modifiers.slice().sort().join("+")}+${chord!.key}`);
+
+    expect(new Set(signatures).size).toBe(signatures.length);
+  });
+});
+
+describe("compactNavLabelWithShortcut", () => {
+  it("appends the formatted shortcut in icons-only mode", () => {
+    const homeCommand = SHORTCUT_COMMANDS.find((command) => command.id === "go-home");
+    expect(homeCommand).toBeDefined();
+    const shortcut = formatShortcut(getShortcut(homeCommand!, {}));
+
+    expect(
+      compactNavLabelWithShortcut("Feed", {
+        path: "/",
+        iconsOnly: true,
+        assignments: {},
+      }),
+    ).toBe(`Feed [${shortcut}]`);
+  });
+
+  it("leaves the label unchanged when not icons-only", () => {
+    expect(
+      compactNavLabelWithShortcut("Feed", {
+        path: "/",
+        iconsOnly: false,
+        assignments: {},
+      }),
+    ).toBe("Feed");
+  });
+});
 
 describe("keyFromKeyboardEvent", () => {
   it("uses the physical key code for letter keys", () => {

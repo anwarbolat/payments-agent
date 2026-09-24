@@ -38,6 +38,7 @@ export default function ProductGlobalCreateMenu() {
           isMenuOpen ? " product-shell-global-create__trigger--open" : ""
         }`}
         aria-label="Create new"
+        data-compact-label="Create"
         aria-haspopup="menu"
         aria-expanded={isMenuOpen}
         aria-controls={isMenuMounted ? menuId : undefined}

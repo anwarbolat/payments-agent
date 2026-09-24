@@ -5,6 +5,7 @@ import {
   PRODUCT_SHELL_ROUTES,
   type ProductShellNavItem,
 } from "../../data/productShellNav";
+import { useCompactNavLabel } from "../../hooks/useCompactNavLabel";
 import ShellIcon from "./ShellIcon";
 
 type ProductBankAccountsNavItemProps = {
@@ -33,6 +34,7 @@ export default function ProductBankAccountsNavItem({
   const isBankingRoute = pathname === bankingPath || pathname.startsWith(`${bankingPath}/`);
   const activeAccountId = accountIdFromPath(pathname);
   const isOpen = isBankingRoute;
+  const compactLabel = useCompactNavLabel(item.label, { path: bankingPath });
 
   const icon = item.icon ? <ShellIcon icon={item.icon} size={16} /> : null;
 
@@ -49,6 +51,8 @@ export default function ProductBankAccountsNavItem({
         }`}
         aria-expanded={isOpen}
         aria-controls={menuId}
+        aria-label={item.label}
+        data-compact-label={compactLabel}
         disabled={disabled}
         onClick={() => {
           if (disabled) return;

@@ -25,7 +25,7 @@ import {
   IconReceipt,
   IconReceiptTax,
   IconRss,
-  IconSettings2,
+  IconSettings,
   IconSparkles,
   IconStar,
   IconUserPlus,
@@ -43,6 +43,18 @@ export function isNavigationMode(value: unknown): value is NavigationMode {
 
 export function isGlobalNavigationMode(mode: NavigationMode) {
   return mode === "global" || mode === "global-v2";
+}
+
+export const NAVIGATION_TAB_APPEARANCES = [
+  "icons-and-text",
+  "icons-only",
+  "text-only",
+] as const;
+export type NavigationTabAppearance = (typeof NAVIGATION_TAB_APPEARANCES)[number];
+export const DEFAULT_NAVIGATION_TAB_APPEARANCE: NavigationTabAppearance = "text-only";
+
+export function isNavigationTabAppearance(value: unknown): value is NavigationTabAppearance {
+  return NAVIGATION_TAB_APPEARANCES.includes(value as NavigationTabAppearance);
 }
 
 export type GlobalNavigationApp = {
@@ -592,7 +604,7 @@ export const NEW_PRODUCT_FLAT_NAV_GROUPS: GlobalNavigationGroup[] = [
         id: "settings",
         label: "Settings",
         path: "/settings",
-        icon: IconSettings2,
+        icon: IconSettings,
         end: true,
       },
     ],

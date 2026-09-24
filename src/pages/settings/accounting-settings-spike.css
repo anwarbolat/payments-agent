@@ -41,9 +41,8 @@
 
 /*
  * Section cards share For you / priority-pod surface treatment.
- * Promo keeps that chrome but restores the banking Copilot AI wash.
+ * Plan section adds the banking Copilot AI wash inside one card.
  */
-.accounting-settings-spike__stack > .accounting-settings-spike__banking-promo.bank-copilot-summary,
 .accounting-settings-spike__section {
   display: flex;
   flex-direction: column;
@@ -59,11 +58,8 @@
   background: var(--accounting-settings-card-bg);
 }
 
-.accounting-settings-spike__stack
-  > .accounting-settings-spike__banking-promo.bank-copilot-summary {
-  display: block;
+.accounting-settings-spike__section--plan {
   isolation: isolate;
-  /* Slightly stronger wash so it reads on the settings canvas (sade-v2 intensity) */
   background:
     radial-gradient(
       ellipse 55% 120% at 12% 50%,
@@ -83,36 +79,25 @@
     );
 }
 
-.accounting-settings-spike__stack
-  > .accounting-settings-spike__banking-promo
-  .bank-copilot-summary__content {
+.accounting-settings-spike__plan-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing300);
   width: 100%;
-  max-width: 100%;
+  min-width: 0;
 }
 
-.accounting-settings-spike__stack
-  > .accounting-settings-spike__banking-promo
-  .bank-copilot-summary__message {
-  gap: var(--spacing200);
+.accounting-settings-spike__plan-top .accounting-settings-spike__heading {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.accounting-settings-spike__promo-copy {
-  display: grid;
-  gap: var(--spacing050);
-}
-
-.accounting-settings-spike__promo-title {
-  display: block;
-  font-weight: var(--fontWeights500);
-}
-
-.accounting-settings-spike__promo-body {
-  display: block;
-  font-weight: var(--fontWeights400);
+@media (max-width: 760px) {
+  .accounting-settings-spike__plan-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 .accounting-settings-spike__section--gated {
@@ -139,7 +124,10 @@
 
 .accounting-settings-spike__section-intro {
   margin: 0;
-  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+}
+
+.accounting-settings-spike__section--navigation > .navigation-tabs-configure {
+  margin-top: var(--spacing300);
 }
 
 /* Same custom pill treatment as For you “Urgent” / status pills */
@@ -243,36 +231,4 @@
 
 .accounting-settings-spike__inline-control {
   align-self: flex-start;
-}
-
-.accounting-settings-spike__business-type {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing150);
-  align-self: flex-start;
-  min-width: 0;
-  box-sizing: border-box;
-  padding: 0 var(--spacing150) 0 0;
-  border: var(--borderWidth100) solid var(--colorsUtilityYin100);
-  border-radius: var(--borderRadius050);
-  background: color-mix(
-    in srgb,
-    var(--colorsUtilityMajor010) 70%,
-    var(--colorsUtilityYang100)
-  );
-  overflow: hidden;
-}
-
-.accounting-settings-spike__business-type-logo {
-  display: block;
-  flex-shrink: 0;
-  width: var(--sizing350);
-  height: var(--sizing350);
-  object-fit: cover;
-}
-
-.accounting-settings-spike__business-type-label {
-  margin: 0;
-  color: var(--colorsUtilityYin100);
-  font: var(--global-font-static-body-regular-m);
 }

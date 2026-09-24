@@ -558,6 +558,47 @@
     0 0 0 var(--borderWidth600) var(--product-shell-focus-outer);
 }
 
+/* Header icon hints — same look as icons-only nav [data-compact-label] tooltips. */
+.product-shell-header__icon-btn[data-compact-label] {
+  position: relative;
+}
+
+.product-shell-header__icon-btn[data-compact-label]::after {
+  content: attr(data-compact-label);
+  position: absolute;
+  top: calc(100% + var(--spacing100));
+  left: 50%;
+  z-index: calc(var(--product-shell-header-z-index) + 10);
+  width: max-content;
+  max-width: calc(var(--spacing800) * 3);
+  padding: var(--spacing075) var(--spacing100);
+  border-radius: var(--borderRadius050);
+  background: var(--colorsUtilityYin100);
+  box-shadow: var(--boxShadow100);
+  color: var(--colorsUtilityYang100);
+  font-size: var(--fontSizes050);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights400);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(calc(var(--spacing050) * -1));
+  transition:
+    opacity 120ms ease-out,
+    transform 120ms ease-out;
+  white-space: nowrap;
+}
+
+.product-shell-header__icon-btn[data-compact-label]:hover::after,
+.product-shell-header__icon-btn[data-compact-label]:focus-visible::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.product-shell-header__icon-btn[data-compact-label][aria-expanded="true"]::after,
+.product-shell-global-create__trigger--open[data-compact-label]::after {
+  opacity: 0;
+}
+
 .product-shell-global-create {
   position: relative;
   display: inline-flex;
@@ -1025,8 +1066,25 @@
   color: var(--product-shell-sidebar-ink-muted);
 }
 
-.product-shell-sidebar__setup-label svg {
+.product-shell-sidebar__setup-body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing100);
+}
+
+.product-shell-sidebar__setup-icon {
+  flex-shrink: 0;
   color: var(--product-shell-sidebar-icon);
+  /* Align icon cap height with the “Next” line (same offset as nav item icons). */
+  padding-top: var(--spacing025);
+}
+
+.product-shell-sidebar__setup-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+  min-width: 0;
+  flex: 1;
 }
 
 .product-shell-sidebar__setup-next {

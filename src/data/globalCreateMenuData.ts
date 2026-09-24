@@ -3,10 +3,10 @@ import type { ShortcutChord } from "../utils/keyboardShortcuts";
 export type GlobalCreateActionId =
   | "create-invoice"
   | "create-customer"
-  | "create-supplier"
   | "create-manual-journal"
   | "create-money-out"
-  | "create-money-in";
+  | "create-money-in"
+  | "create-task";
 
 export type GlobalCreateMenuItem = {
   id: GlobalCreateActionId;
@@ -18,7 +18,6 @@ export type GlobalCreateMenuItem = {
 export const GLOBAL_CREATE_MENU_ITEMS: GlobalCreateMenuItem[] = [
   { id: "create-invoice", label: "Invoice", shortcut: { key: "I", modifiers: ["mod", "alt"] } },
   { id: "create-customer", label: "Customer", shortcut: { key: "C", modifiers: ["mod", "alt"] } },
-  { id: "create-supplier", label: "Supplier", shortcut: { key: "U", modifiers: ["mod", "alt"] } },
   {
     id: "create-manual-journal",
     label: "Journal",
@@ -33,6 +32,11 @@ export const GLOBAL_CREATE_MENU_ITEMS: GlobalCreateMenuItem[] = [
     id: "create-money-in",
     label: "New money in",
     shortcut: { key: "R", modifiers: ["mod", "alt"] },
+  },
+  {
+    id: "create-task",
+    label: "New task",
+    shortcut: { key: "D", modifiers: ["mod", "alt"] },
   },
 ];
 

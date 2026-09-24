@@ -2,15 +2,28 @@ import { useCallback, useSyncExternalStore } from "react";
 import {
   DEFAULT_NAVIGATION_AUDIENCE,
   DEFAULT_NAVIGATION_MODE,
+  DEFAULT_NAVIGATION_TAB_APPEARANCE,
   DEFAULT_PROTOTYPE_PERSONA,
   isNavigationMode,
+  isNavigationTabAppearance,
   isPrototypePersona,
   PROTOTYPE_PERSONA_PRESETS,
   type NavigationAudience,
   type NavigationMode,
+  type NavigationTabAppearance,
   type PrototypePersona,
 } from "../data/globalNavigation";
 import { isAccountantClientId } from "../data/accountantClientsData";
+import {
+  DEFAULT_FLAT_NAV_TAB_ORDER,
+  DEFAULT_FLAT_NAV_TAB_VISIBILITY,
+  normalizeFlatNavTabOrder,
+  normalizeFlatNavTabVisibility,
+  isLockedFlatNavTabId,
+  pinLockedTabsFirst,
+  type FlatNavTabId,
+} from "../data/flatNavTabsConfig";
+import { reorderList } from "../utils/reorderList";
 
 type NavigationPreferences = {
   mode: NavigationMode;
@@ -20,6 +33,11 @@ type NavigationPreferences = {
   selectedClientId: string | null;
   /** PROTOTYPE ONLY — product experience chosen from the persona toggle. */
   persona: PrototypePersona;
+  /** Left nav density — icons with labels, or icon-only with hover/focus tooltips. */
+  navTabAppearance: NavigationTabAppearance;
+  /** Flat global nav — tab order and visibility (Rose & Rye IA). */
+  flatNavTabOrder: readonly FlatNavTabId[];
+  flatNavTabVisibility: Record<FlatNavTabId, boolean>;
 };
 
 // Bumped so browsers holding an older saved choice pick up the new defaults
@@ -32,6 +50,9 @@ const DEFAULT_PREFERENCES: NavigationPreferences = {
   selectedAppId: null,
   selectedClientId: null,
   persona: DEFAULT_PROTOTYPE_PERSONA,
+  navTabAppearance: DEFAULT_NAVIGATION_TAB_APPEARANCE,
+  flatNavTabOrder: DEFAULT_FLAT_NAV_TAB_ORDER,
+  flatNavTabVisibility: DEFAULT_FLAT_NAV_TAB_VISIBILITY,
 };
 
 function isNavigationAudience(value: unknown): value is NavigationAudience {
@@ -49,7 +70,10 @@ function readPreferences(): NavigationPreferences {
     const stored = window.localStorage.getItem(NAVIGATION_PREFERENCES_STORAGE_KEY);
     if (!stored) return DEFAULT_PREFERENCES;
 
-    const parsed = JSON.parse(stored) as Partial<NavigationPreferences>;
+    const parsed = JSON.parse(stored) as Partial<NavigationPreferences> & {
+      flatNavTabOrder?: unknown;
+      flatNavTabVisibility?: unknown;
+    };
     return {
       mode: isNavigationMode(parsed.mode) ? parsed.mode : DEFAULT_NAVIGATION_MODE,
       audience: isNavigationAudience(parsed.audience)
@@ -58,6 +82,11 @@ function readPreferences(): NavigationPreferences {
       selectedAppId: isSelectedAppId(parsed.selectedAppId) ? parsed.selectedAppId : null,
       selectedClientId: isAccountantClientId(parsed.selectedClientId) ? parsed.selectedClientId : null,
       persona: isPrototypePersona(parsed.persona) ? parsed.persona : DEFAULT_PROTOTYPE_PERSONA,
+      navTabAppearance: isNavigationTabAppearance(parsed.navTabAppearance)
+        ? parsed.navTabAppearance
+        : DEFAULT_NAVIGATION_TAB_APPEARANCE,
+      flatNavTabOrder: normalizeFlatNavTabOrder(parsed.flatNavTabOrder),
+      flatNavTabVisibility: normalizeFlatNavTabVisibility(parsed.flatNavTabVisibility),
     };
   } catch {
     return DEFAULT_PREFERENCES;
@@ -153,6 +182,49 @@ export function useNavigationPreferences() {
     });
   }, []);
 
+  const setNavTabAppearance = useCallback((navTabAppearance: NavigationTabAppearance) => {
+    updatePreferences({ navTabAppearance });
+  }, []);
+
+  const setFlatNavTabVisible = useCallback((tabId: FlatNavTabId, visible: boolean) => {
+    if (isLockedFlatNavTabId(tabId) && !visible) return;
+
+    updatePreferences({
+      flatNavTabVisibility: normalizeFlatNavTabVisibility({
+        ...navigationPreferences.flatNavTabVisibility,
+        [tabId]: visible,
+      }),
+    });
+  }, []);
+
+  const moveFlatNavTab = useCallback((tabId: FlatNavTabId, direction: -1 | 1) => {
+    const order = pinLockedTabsFirst([...navigationPreferences.flatNavTabOrder]);
+    const index = order.indexOf(tabId);
+    if (index === -1 || isLockedFlatNavTabId(tabId)) return;
+
+    const targetIndex = index + direction;
+    if (targetIndex < 1 || targetIndex >= order.length) return;
+
+    const next = [...order];
+    [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
+    updatePreferences({ flatNavTabOrder: next });
+  }, []);
+
+  const reorderFlatNavTab = useCallback((fromId: FlatNavTabId, toId: FlatNavTabId) => {
+    if (isLockedFlatNavTabId(fromId) || isLockedFlatNavTabId(toId)) return;
+    const order = pinLockedTabsFirst(
+      reorderList(navigationPreferences.flatNavTabOrder, fromId, toId),
+    );
+    updatePreferences({ flatNavTabOrder: order });
+  }, []);
+
+  const restoreFlatNavTabsDefaults = useCallback(() => {
+    updatePreferences({
+      flatNavTabOrder: DEFAULT_FLAT_NAV_TAB_ORDER,
+      flatNavTabVisibility: DEFAULT_FLAT_NAV_TAB_VISIBILITY,
+    });
+  }, []);
+
   return {
     ...preferences,
     setMode,
@@ -161,5 +233,10 @@ export function useNavigationPreferences() {
     setSelectedClientId,
     clearSelectedClient,
     applyPersona,
+    setNavTabAppearance,
+    setFlatNavTabVisible,
+    moveFlatNavTab,
+    reorderFlatNavTab,
+    restoreFlatNavTabsDefaults,
   };
 }

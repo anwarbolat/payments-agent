@@ -10,6 +10,7 @@ export default function ProductHeaderAskCopilotButton() {
       type="button"
       className="product-shell-header__icon-btn"
       aria-label="Ask Copilot"
+      data-compact-label="Ask Copilot"
       onClick={openNewChat}
     >
       <ShellIcon icon={IconSparkles} size={18} />

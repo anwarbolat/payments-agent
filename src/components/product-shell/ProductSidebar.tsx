@@ -9,6 +9,7 @@ import { type NavigationMode, usesFlatSettingsShell } from "../../data/globalNav
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { useBusinessFeedNavLabel } from "../../hooks/useBusinessFeedNavLabel";
+import { useCompactNavLabel } from "../../hooks/useCompactNavLabel";
 import ProductOrgMenu from "./ProductOrgMenu";
 import ProductBankAccountsNavItem from "./ProductBankAccountsNavItem";
 import ProductNestedNavItem from "./ProductNestedNavItem";
@@ -39,6 +40,9 @@ function SidebarNavItem({
   /** When set, replaces the static badge from nav data (e.g. live To review count). */
   badgeOverride?: number;
 }) {
+  const compactLabel = useCompactNavLabel(item.label, {
+    navItem: { id: item.id, path: item.path ?? "" },
+  });
   const icon = item.icon ? <ShellIcon icon={item.icon} size={16} /> : null;
 
   const iconClassName = "product-shell-sidebar__item-icon";
@@ -63,6 +67,7 @@ function SidebarNavItem({
       <NavLink
         to={item.path ?? "#"}
         end={item.path === "/"}
+        data-compact-label={compactLabel}
         className={({ isActive }) =>
           `product-shell-sidebar__item${isActive ? " product-shell-sidebar__item--active" : ""}`
         }

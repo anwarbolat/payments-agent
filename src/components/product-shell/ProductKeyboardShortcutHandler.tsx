@@ -4,15 +4,20 @@ import { useKeyboardShortcuts } from "../../hooks/useKeyboardShortcuts";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import {
   SHORTCUT_COMMANDS,
+  SHORTCUT_NAVIGATION_ROUTES,
   chordsMatch,
   chordFromEvent,
   getShortcut,
+  type ShortcutCommandId,
 } from "../../utils/keyboardShortcuts";
-import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 
 function isTypingTarget(target: EventTarget | null) {
   const element = target instanceof HTMLElement ? target : null;
   return Boolean(element?.closest("input, textarea, select, [contenteditable='true']"));
+}
+
+function isNavigationShortcut(commandId: ShortcutCommandId) {
+  return commandId in SHORTCUT_NAVIGATION_ROUTES;
 }
 
 /** Registers app-wide shortcut behavior in one place so settings changes apply immediately. */
@@ -49,27 +54,17 @@ export default function ProductKeyboardShortcutHandler() {
         case "open-shortcuts":
           navigate("/settings/keyboard-shortcuts");
           break;
-        case "go-settings":
-          navigate("/settings/preferences");
+        case "share-idea":
+          window.dispatchEvent(new Event("sage:share-idea"));
           break;
-        case "go-home":
-          navigate(PRODUCT_SHELL_ROUTES.businessFeed);
+        case "toggle-focus-mode":
+          window.dispatchEvent(new Event("sage:toggle-focus-mode"));
           break;
-        case "go-invoices":
-          navigate(PRODUCT_SHELL_ROUTES.invoices);
-          break;
-        case "go-bills":
-          navigate(PRODUCT_SHELL_ROUTES.bills);
-          break;
-        case "go-bank":
-          navigate(PRODUCT_SHELL_ROUTES.banking);
-          break;
-        case "go-vat":
-          navigate(PRODUCT_SHELL_ROUTES.vat);
-          break;
-        case "go-reports":
-          navigate(PRODUCT_SHELL_ROUTES.reports);
-          break;
+        default: {
+          if (!isNavigationShortcut(command.id)) break;
+          const route = SHORTCUT_NAVIGATION_ROUTES[command.id];
+          if (route) navigate(route);
+        }
       }
     };
 

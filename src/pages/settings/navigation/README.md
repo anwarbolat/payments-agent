@@ -44,6 +44,12 @@ Tyler Hammond with Codex — 26 Aug 2026
 
 ## Change log
 
+- 2026-09-22 — **Navigation tab appearance** also appears on the main **Settings** page (flat nav / org menu path). `/settings/navigation` now loads the full Navigation settings page (framework previews plus appearance).
+- 2026-09-23 — **Configure navigation tabs** on Settings (accounting): show/hide and reorder flat global nav items (Home locked). Preferences persist in the browser and apply to the Rose & Rye flat sidebar immediately.
+- 2026-09-24 — Default **Navigation tab experience** is **Text only** (was Icons & text).
+- 2026-09-24 — Flat left nav destinations (and setup guide) now have mnemonic **⌘⌥** shortcuts; icons-only tooltips show them in brackets. See **Settings → Keyboard shortcuts → Navigate**.
+- 2026-09-24 — Added **Text only** to Navigation tab appearance (labels without tab icons).
+- 2026-09-22 — Added **Navigation tab appearance** (Icons & text / Icons only) on this page. The choice is saved in the browser and narrows the left nav to an icon rail with hover and focus labels; numerical badges are hidden in icons-only mode.
 - 2026-09-08 — Switching Preview audience to Accountant updates the header profile picture to the accountant portrait. Business owner still uses Rose Hudson.
 - 2026-09-07 — Added Accountant tools section to the selected-client view (Close books through Year end) with placeholder destinations.
 - 2026-09-07 — Selecting a client in Accountant V2 Clients drills into account actions with the client name, an All clients back link, and the standard accounting navigation groups.

@@ -48,6 +48,7 @@ Kyle Mayne — 17 Sep 2026
 
 ## Change log
 
+- 2026-09-21 — Flat nav rows show Tabler icons (Home, Transactions, Get paid, Customers, Reports, Income tax, Settings).
 - 2026-09-18 — Flat nav `/settings` is the Real Free sole-trader settings spike (promo upgrade, plan benefits, business type, auto-cat, start date, Stripe, gated CIS).
 - 2026-09-18 — Income tax (`/tax/income-tax`) uses the standard shell placeholder instead of the detailed TaxDetailPage prototype.
 - 2026-09-18 — Sole-trader client Home (`/`) is a title + subtitle placeholder when opened from Accountant → Clients.

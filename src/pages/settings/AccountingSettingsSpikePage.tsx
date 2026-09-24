@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { createPortal } from "react-dom";
-import { IconCalendar } from "@tabler/icons-react";
+import { IconArrowRight, IconCalendar } from "@tabler/icons-react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import DateInput from "carbon-react/lib/components/date";
 import Link from "carbon-react/lib/components/link";
@@ -12,6 +12,7 @@ import {
   ACCOUNTING_SETTINGS_BUSINESS,
   ACCOUNTING_SETTINGS_CIS,
   ACCOUNTING_SETTINGS_PLAN,
+  ACCOUNTING_SETTINGS_PROMO,
   ACCOUNTING_SETTINGS_START_DATE,
   ACCOUNTING_SETTINGS_STRIPE,
   ACCOUNTING_SETTINGS_UPGRADE_DIALOG,
@@ -20,7 +21,9 @@ import { useAutoCategorisationPreference } from "../../hooks/useAutoCategorisati
 import AccountingSettingsSpikeDialogs, {
   type AccountingSettingsInfoDialog,
 } from "./accounting-settings-spike/AccountingSettingsSpikeDialogs";
-import SettingsUpgradePromoBanner from "./accounting-settings-spike/SettingsUpgradePromoBanner";
+import SettingsPlanPromoVisual from "./accounting-settings-spike/SettingsPlanPromoVisual";
+import NavigationTabAppearanceSettings from "./NavigationTabAppearanceSettings";
+import NavigationTabsConfigureSettings from "./NavigationTabsConfigureSettings";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import "../spend/bank-accounts.css";
 import "./accounting-settings-spike.css";
@@ -90,35 +93,42 @@ export default function AccountingSettingsSpikePage() {
         <Typography variant="h1" as="h1" mb={1}>
           Settings
         </Typography>
-        <Typography variant="p" as="p" m={0}>
+        <Typography variant="p" as="p" m={0} tint="alt">
           Your plan, business details, and connections.
         </Typography>
       </header>
 
       <div className="accounting-settings-spike__stack">
-        <SettingsUpgradePromoBanner onUpgrade={() => setInfoDialog("upgrade")} />
-
         <section
-          className="accounting-settings-spike__section"
+          className="accounting-settings-spike__section accounting-settings-spike__section--plan"
           aria-labelledby="accounting-settings-plan-heading"
         >
-          <div className="accounting-settings-spike__heading">
-            <div className="accounting-settings-spike__title-row">
-              <Typography id="accounting-settings-plan-heading" variant="h3" as="h2" mb={0}>
-                Your plan
-              </Typography>
-              <Pill
-                data-role="agent-hub-priority-pill"
-                pillRole="status"
-                size="S"
-                colorVariant="neutral"
+          <div className="accounting-settings-spike__plan-top">
+            <div className="accounting-settings-spike__heading">
+              <div className="accounting-settings-spike__title-row">
+                <Typography id="accounting-settings-plan-heading" variant="section-heading" as="h2" mb={0}>
+                  Your plan
+                </Typography>
+                <Pill
+                  data-role="agent-hub-priority-pill"
+                  pillRole="status"
+                  size="S"
+                  colorVariant="neutral"
+                >
+                  {ACCOUNTING_SETTINGS_PLAN.name}
+                </Pill>
+              </div>
+              <Typography
+                variant="p"
+                as="p"
+                tint="alt"
+                m={0}
+                className="accounting-settings-spike__section-intro"
               >
-                {ACCOUNTING_SETTINGS_PLAN.name}
-              </Pill>
+                {ACCOUNTING_SETTINGS_PLAN.summary}
+              </Typography>
             </div>
-            <Typography variant="p" as="p" className="accounting-settings-spike__section-intro">
-              {ACCOUNTING_SETTINGS_PLAN.summary}
-            </Typography>
+            <SettingsPlanPromoVisual />
           </div>
           <Typography variant="strong" as="p" mb={0}>
             Upgrade includes
@@ -145,7 +155,8 @@ export default function AccountingSettingsSpikePage() {
                 size="medium"
                 onClick={() => setInfoDialog("upgrade")}
               >
-                {ACCOUNTING_SETTINGS_PLAN.upgradeLabel}
+                {ACCOUNTING_SETTINGS_PROMO.ctaLabel}
+                <ShellIcon icon={IconArrowRight} size={14} />
               </ButtonNext>
             </div>
           </div>
@@ -157,25 +168,19 @@ export default function AccountingSettingsSpikePage() {
         >
           <div className="accounting-settings-spike__heading">
             <div className="accounting-settings-spike__title-row">
-              <Typography id="accounting-settings-business-heading" variant="h3" as="h2" mb={0}>
+              <Typography id="accounting-settings-business-heading" variant="section-heading" as="h2" mb={0}>
                 Business type
               </Typography>
             </div>
-            <Typography variant="p" as="p" className="accounting-settings-spike__section-intro">
+            <Typography
+              variant="p"
+              as="p"
+              tint="alt"
+              m={0}
+              className="accounting-settings-spike__section-intro"
+            >
               {ACCOUNTING_SETTINGS_BUSINESS.typeDescription}
             </Typography>
-          </div>
-          <div className="accounting-settings-spike__business-type">
-            <img
-              className="accounting-settings-spike__business-type-logo"
-              src="/icons/business-type-sole-trader.png"
-              alt=""
-              width={28}
-              height={28}
-            />
-            <span className="accounting-settings-spike__business-type-label">
-              {ACCOUNTING_SETTINGS_BUSINESS.typeLabel}
-            </span>
           </div>
           <div className="accounting-settings-spike__footer">
             <div className="accounting-settings-spike__footer-actions">
@@ -197,11 +202,17 @@ export default function AccountingSettingsSpikePage() {
         >
           <div className="accounting-settings-spike__heading">
             <div className="accounting-settings-spike__title-row">
-              <Typography id="accounting-settings-auto-cat-heading" variant="h3" as="h2" mb={0}>
+              <Typography id="accounting-settings-auto-cat-heading" variant="section-heading" as="h2" mb={0}>
                 Auto categorisation
               </Typography>
             </div>
-            <Typography variant="p" as="p" className="accounting-settings-spike__section-intro">
+            <Typography
+              variant="p"
+              as="p"
+              tint="alt"
+              m={0}
+              className="accounting-settings-spike__section-intro"
+            >
               {ACCOUNTING_SETTINGS_AUTO_CATEGORISATION.hint}
             </Typography>
           </div>
@@ -225,11 +236,17 @@ export default function AccountingSettingsSpikePage() {
         >
           <div className="accounting-settings-spike__heading">
             <div className="accounting-settings-spike__title-row">
-              <Typography id="accounting-settings-start-date-heading" variant="h3" as="h2" mb={0}>
+              <Typography id="accounting-settings-start-date-heading" variant="section-heading" as="h2" mb={0}>
                 {ACCOUNTING_SETTINGS_START_DATE.label}
               </Typography>
             </div>
-            <Typography variant="p" as="p" className="accounting-settings-spike__section-intro">
+            <Typography
+              variant="p"
+              as="p"
+              tint="alt"
+              m={0}
+              className="accounting-settings-spike__section-intro"
+            >
               {ACCOUNTING_SETTINGS_START_DATE.helper}
             </Typography>
           </div>
@@ -260,7 +277,7 @@ export default function AccountingSettingsSpikePage() {
         >
           <div className="accounting-settings-spike__heading">
             <div className="accounting-settings-spike__title-row">
-              <Typography id="accounting-settings-stripe-heading" variant="h3" as="h2" mb={0}>
+              <Typography id="accounting-settings-stripe-heading" variant="section-heading" as="h2" mb={0}>
                 {ACCOUNTING_SETTINGS_STRIPE.title}
               </Typography>
               {stripeConnected ? (
@@ -274,7 +291,13 @@ export default function AccountingSettingsSpikePage() {
                 </Pill>
               ) : null}
             </div>
-            <Typography variant="p" as="p" className="accounting-settings-spike__section-intro">
+            <Typography
+              variant="p"
+              as="p"
+              tint="alt"
+              m={0}
+              className="accounting-settings-spike__section-intro"
+            >
               {ACCOUNTING_SETTINGS_STRIPE.summary}
             </Typography>
           </div>
@@ -323,11 +346,17 @@ export default function AccountingSettingsSpikePage() {
         >
           <div className="accounting-settings-spike__heading">
             <div className="accounting-settings-spike__title-row">
-              <Typography id="accounting-settings-cis-heading" variant="h3" as="h2" mb={0}>
+              <Typography id="accounting-settings-cis-heading" variant="section-heading" as="h2" mb={0}>
                 {ACCOUNTING_SETTINGS_CIS.title}
               </Typography>
             </div>
-            <Typography variant="p" as="p" className="accounting-settings-spike__section-intro">
+            <Typography
+              variant="p"
+              as="p"
+              tint="alt"
+              m={0}
+              className="accounting-settings-spike__section-intro"
+            >
               {ACCOUNTING_SETTINGS_CIS.summary}
             </Typography>
           </div>
@@ -379,6 +408,22 @@ export default function AccountingSettingsSpikePage() {
               )}
             </div>
           </div>
+        </section>
+
+        <section
+          className="accounting-settings-spike__section accounting-settings-spike__section--navigation"
+          aria-labelledby="accounting-settings-navigation-heading"
+        >
+          <div className="accounting-settings-spike__heading">
+            <Typography id="accounting-settings-navigation-heading" variant="section-heading" as="h2" mb={0}>
+              Navigation
+            </Typography>
+          </div>
+          <NavigationTabsConfigureSettings headingLevel="subsection" />
+          <NavigationTabAppearanceSettings
+            heading="Navigation tab experience"
+            headingLevel="subsection"
+          />
         </section>
       </div>
 

@@ -69,6 +69,7 @@ const BankAccountsManagementPage = lazy(
   () => import("./pages/spend/BankAccountsManagementPage"),
 );
 const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
+const NavigationSettingsPage = lazy(() => import("./pages/settings/NavigationSettingsPage"));
 const SettingsIndexRoute = lazy(() => import("./pages/settings/SettingsIndexRoute"));
 const BankAccountsSettingsPage = lazy(() => import("./pages/settings/BankAccountsSettingsPage"));
 const ConnectorsPage = lazy(() => import("./pages/connectors/ConnectorsPage"));
@@ -348,7 +349,7 @@ export default function App() {
                 path="navigation"
                 element={
                   <LazyPage>
-                    <SettingsPage />
+                    <NavigationSettingsPage />
                   </LazyPage>
                 }
               />

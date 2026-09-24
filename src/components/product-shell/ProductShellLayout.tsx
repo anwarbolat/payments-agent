@@ -24,6 +24,7 @@ import "./product-shell.css";
 import "./global-navigation.css";
 import "./global-navigation-v2.css";
 import "./welcome-post-personalisation-reveal.css";
+import "./navigation-tab-appearance.css";
 
 const AI_ACCOUNTING_MOBILE_NAV_QUERY = "(max-width: 900px)";
 const GLOBAL_MOBILE_NAV_QUERY = "(max-width: 700px)";
@@ -47,7 +48,13 @@ export default function ProductShellLayout() {
   const { pathname } = location;
   const navId = useId();
   const colorScheme = usePreferredColorScheme();
-  const { mode: navigationMode, audience, persona, selectedClientId } = useNavigationPreferences();
+  const {
+    mode: navigationMode,
+    audience,
+    persona,
+    selectedClientId,
+    navTabAppearance,
+  } = useNavigationPreferences();
   const isFlatBusinessOwnerNav =
     navigationMode === "global-v2" &&
     isFlatBusinessOwnerNavigation(audience, persona);
@@ -149,6 +156,16 @@ export default function ProductShellLayout() {
   }, [exitFocus, focusMode]);
 
   useEffect(() => {
+    const onToggleFocusShortcut = () => {
+      if (isMobileNav) return;
+      toggleFocus();
+    };
+
+    window.addEventListener("sage:toggle-focus-mode", onToggleFocusShortcut);
+    return () => window.removeEventListener("sage:toggle-focus-mode", onToggleFocusShortcut);
+  }, [isMobileNav, toggleFocus]);
+
+  useEffect(() => {
     if (isWelcomeFocusRoute(pathname)) {
       setFocusOverride(null);
     }
@@ -173,6 +190,11 @@ export default function ProductShellLayout() {
     isFlatBusinessOwnerNav ? "product-shell--global-navigation-v2-flat" : "",
     isSettings ? "product-shell--settings" : "",
     postPersonalisationRevealActive ? "product-shell--post-personalisation-reveal" : "",
+    navTabAppearance === "icons-only"
+      ? "product-shell--nav-tab-icons-only"
+      : navTabAppearance === "text-only"
+        ? "product-shell--nav-tab-text-only"
+        : "",
   ]
     .filter(Boolean)
     .join(" ");

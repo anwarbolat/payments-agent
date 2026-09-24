@@ -2,6 +2,7 @@ import { useId, useMemo } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import type { ProductShellNavItem } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { useCompactNavLabel } from "../../hooks/useCompactNavLabel";
 import ShellIcon from "./ShellIcon";
 
 type ProductNestedNavItemProps = {
@@ -32,6 +33,7 @@ export default function ProductNestedNavItem({
   }, [item.children, pathname]);
   const isSectionRoute = pathname === parentPath || activeChildId !== undefined;
   const isOpen = isSectionRoute;
+  const compactLabel = useCompactNavLabel(item.label, { path: parentPath });
 
   const icon = item.icon ? <ShellIcon icon={item.icon} size={16} /> : null;
 
@@ -48,6 +50,8 @@ export default function ProductNestedNavItem({
         }`}
         aria-expanded={isOpen}
         aria-controls={menuId}
+        aria-label={item.label}
+        data-compact-label={compactLabel}
         disabled={disabled}
         onClick={() => {
           if (disabled) return;

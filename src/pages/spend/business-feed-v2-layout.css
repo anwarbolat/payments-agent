@@ -265,7 +265,13 @@
   .business-feed-v2-layout__composer
   .sage-copilot-chat-composer--feed-v3.sage-copilot-chat-composer--multiline-inline-actions
   .sage-copilot-chat-composer__input-section {
-  padding-block: calc(var(--spacing200) + var(--spacing100));
+  padding-block-start: calc(var(--spacing200) + var(--spacing100) + var(--spacing050));
+  padding-block-end: calc(var(--spacing200) - var(--spacing100) + var(--spacing050));
+  padding-inline-start: var(--spacing200);
+  padding-inline-end: calc(
+    var(--global-space-comp-m, var(--spacing150)) - var(--spacing100) - var(--spacing100) +
+      var(--spacing200)
+  );
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__composer .agent-hub-composer-quick-actions {

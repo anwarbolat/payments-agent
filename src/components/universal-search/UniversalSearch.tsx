@@ -182,7 +182,11 @@ export default function UniversalSearch() {
         ref={controlRef}
         className="product-shell-header__search universal-search__control"
       >
-        <ShellIcon icon={IconSearch} className="product-shell-header__search-icon" />
+        <ShellIcon
+          icon={IconSearch}
+          size={18}
+          className="product-shell-header__search-icon"
+        />
         <input
           ref={inputRef}
           type="text"

@@ -1,0 +1,447 @@
+/* User preference: Settings → Navigation → Navigation tab appearance */
+
+.product-shell--nav-tab-icons-only {
+  --product-shell-nav-compact-width: var(--spacing800);
+  --product-shell-nav-compact-icon-size: var(--spacing250);
+}
+
+/* Icons-only rail — 20px glyphs (Tabler size prop stays 17; CSS wins on render). */
+.product-shell--nav-tab-icons-only .product-shell-sidebar__item-icon,
+.product-shell--nav-tab-icons-only .product-shell-sidebar__setup-icon {
+  width: var(--product-shell-nav-compact-icon-size);
+  height: var(--product-shell-nav-compact-icon-size);
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__item-icon svg,
+.product-shell--nav-tab-icons-only .product-shell-sidebar__setup-icon svg {
+  width: var(--product-shell-nav-compact-icon-size);
+  height: var(--product-shell-nav-compact-icon-size);
+}
+
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat {
+  --global-nav-panel-width: var(--product-shell-nav-compact-width);
+  --product-shell-sidebar-width: var(--product-shell-nav-compact-width);
+}
+
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2:not(
+    .product-shell--global-navigation-v2-flat
+  ) {
+  --global-nav-panel-width: var(--product-shell-nav-compact-width);
+  --product-shell-sidebar-width: calc(
+    var(--global-nav-rail-width) + var(--product-shell-nav-compact-width)
+  );
+}
+
+.product-shell--nav-tab-icons-only.product-shell--global-navigation:not(.product-shell--settings) {
+  --product-shell-sidebar-width: var(--product-shell-nav-compact-width);
+}
+
+.product-shell--nav-tab-icons-only:not(.product-shell--global-navigation):not(
+    .product-shell--global-navigation-v2
+  ) {
+  --product-shell-sidebar-width: var(--product-shell-nav-compact-width);
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__item-label,
+.product-shell--nav-tab-icons-only .global-navigation-v2__parent-label,
+.product-shell--nav-tab-icons-only .product-shell-sidebar__area-label,
+.product-shell--nav-tab-icons-only .global-navigation-sidebar__parent-label,
+.product-shell--nav-tab-icons-only .global-navigation-v2__app-label,
+.product-shell--nav-tab-icons-only .global-app-switcher__copy,
+.product-shell--nav-tab-icons-only .global-app-switcher__caret,
+.product-shell--nav-tab-icons-only .product-shell-sidebar__org-name,
+.product-shell--nav-tab-icons-only .product-shell-sidebar__org-caret,
+.product-shell--nav-tab-icons-only .global-navigation-v2__business-name,
+.product-shell--nav-tab-icons-only .global-navigation-v2__business-caret,
+.product-shell--nav-tab-icons-only .global-navigation-v2__business-add,
+.product-shell--nav-tab-icons-only .product-shell-sidebar__setup-copy,
+.product-shell--nav-tab-icons-only .product-shell-sidebar__progress,
+.product-shell--nav-tab-icons-only .global-navigation-v2__chats,
+.product-shell--nav-tab-icons-only .product-shell-sidebar__badge {
+  display: none;
+}
+
+.product-shell--nav-tab-icons-only .global-navigation-v2__identity,
+.product-shell--nav-tab-icons-only .global-navigation-v2__flat-header .global-navigation-v2__identity {
+  display: none;
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__item,
+.product-shell--nav-tab-icons-only .global-navigation-v2__footer-action,
+.product-shell--nav-tab-icons-only .global-navigation-sidebar__item,
+.product-shell--nav-tab-icons-only .global-app-switcher__trigger,
+.product-shell--nav-tab-icons-only .global-navigation-v2__app,
+.product-shell--nav-tab-icons-only .global-navigation-v2__collapse {
+  position: relative;
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__setup {
+  position: relative;
+  align-items: center;
+  padding-block: var(--spacing100);
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__setup-body {
+  justify-content: center;
+}
+
+.product-shell--nav-tab-icons-only .global-navigation-v2__flat-header {
+  justify-content: center;
+  padding-inline: var(--spacing100);
+}
+
+/* Flat V2 — extra space between Sage logo row and setup icon. */
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat
+  .global-navigation-v2__setup {
+  margin-top: var(--spacing200);
+  padding: 0 var(--spacing100);
+  overflow: visible;
+}
+
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat
+  .product-shell-sidebar__setup {
+  gap: 0;
+  justify-content: center;
+  min-height: var(--product-shell-nav-item-height);
+  padding: var(--spacing050) 0;
+}
+
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat
+  .product-shell-sidebar__setup-icon {
+  position: relative;
+  padding-top: 0;
+}
+
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat
+  .global-navigation-v2__panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat
+  .global-navigation-v2__nav-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat
+  .global-navigation-v2__nav--icon-rail {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--spacing100) var(--spacing100);
+  overflow: visible;
+}
+
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat
+  .global-navigation-v2__nav--icon-rail
+  .global-navigation-v2__group {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 0;
+  padding: 0;
+}
+
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat
+  .global-navigation-v2__nav {
+  flex: 0 1 auto;
+  padding: 0 var(--spacing100) var(--spacing200);
+  overflow: visible;
+}
+
+/* Flat icon rail — avoid scroll containers that clip hover labels to the right. */
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat
+  .global-navigation-v2--flat.product-shell-sidebar {
+  z-index: calc(var(--product-shell-header-z-index) - 1);
+  overflow: visible;
+}
+
+@media (max-width: 900px) {
+  .product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat.product-shell--nav-open
+    .global-navigation-v2--flat.product-shell-sidebar {
+    overflow-x: visible;
+    overflow-y: auto;
+  }
+}
+
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat
+  .global-navigation-v2__panel,
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat
+  .global-navigation-v2__group-wrap,
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat
+  .product-shell-sidebar__group,
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat
+  .global-navigation-v2__panel-footer {
+  overflow: visible;
+}
+
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat
+  .product-shell-sidebar__group > li {
+  overflow: visible;
+}
+
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat
+  .product-shell-sidebar__item,
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat
+  .global-navigation-v2__footer-action,
+.product-shell--nav-tab-icons-only.product-shell--global-navigation-v2-flat
+  .product-shell-sidebar__setup {
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__org,
+.product-shell--nav-tab-icons-only .product-shell-sidebar__top {
+  align-items: center;
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__bank-wrap--flyout {
+  overflow: visible;
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__bank-wrap--flyout.product-shell-sidebar__bank-wrap--open {
+  background: transparent;
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__nav-flyout-anchor {
+  position: relative;
+  width: 100%;
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__bank-menu--flyout {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + var(--spacing100));
+  z-index: calc(var(--product-shell-header-z-index) + 5);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  grid-template-rows: unset;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: calc(var(--spacing800) * 2);
+  max-width: calc(var(--spacing800) * 2 + var(--spacing400));
+  padding: var(--spacing075) var(--spacing100);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor050);
+  border-radius: var(--borderRadius100);
+  background: var(--product-shell-sidebar-bg);
+  box-shadow: var(--boxShadow200);
+  text-align: left;
+  transform: translateY(-50%);
+  transition:
+    opacity 120ms ease-out,
+    visibility 120ms ease-out;
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__bank-menu--flyout.product-shell-sidebar__bank-menu--open {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%);
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__bank-menu--flyout .product-shell-sidebar__bank-menu-list {
+  overflow: visible;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__bank-menu-heading {
+  margin: 0 0 var(--spacing075);
+  padding: var(--spacing050) var(--spacing100);
+  color: var(--product-shell-sidebar-ink);
+  font-size: var(--fontSizes100);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights400);
+  text-align: left;
+}
+
+/* Flyout is a panel, not an indented nested list — align with the title. */
+.product-shell--nav-tab-icons-only
+  .global-navigation-v2__nav
+  .product-shell-sidebar__bank-menu--flyout
+  .product-shell-sidebar__bank-menu-item {
+  justify-content: flex-start;
+  padding-inline: var(--spacing100);
+}
+
+.product-shell--nav-tab-icons-only
+  .product-shell-sidebar__bank-menu--flyout
+  .product-shell-sidebar__bank-menu-item-label {
+  text-align: left;
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__nav-more-menu-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing050);
+  width: 100%;
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__nav-more-section {
+  display: contents;
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__nav-more-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing100);
+  width: 100%;
+  min-height: var(--product-shell-nav-item-height);
+  padding: var(--spacing050) var(--spacing100);
+  border: none;
+  border-radius: var(--product-shell-radius);
+  background: transparent;
+  color: var(--product-shell-sidebar-ink);
+  font: inherit;
+  font-size: var(--fontSizes100);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights400);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__nav-more-item:hover,
+.product-shell--nav-tab-icons-only .product-shell-sidebar__nav-more-item:focus-visible,
+.product-shell--nav-tab-icons-only .product-shell-sidebar__nav-more-item--active {
+  background: var(--product-shell-hover);
+  color: var(--product-shell-sidebar-ink);
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__nav-more-item-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--product-shell-sidebar-icon);
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__nav-more-item-label {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.product-shell--nav-tab-icons-only
+  .product-shell-sidebar__bank-menu--flyout:has(.product-shell-sidebar__nav-more-menu-body) {
+  min-width: calc(var(--spacing800) * 2 + var(--spacing600));
+  max-width: calc(var(--spacing800) * 3 + var(--spacing200));
+}
+
+.product-shell--nav-tab-icons-only [data-compact-label]::after {
+  content: attr(data-compact-label);
+  position: absolute;
+  top: 50%;
+  left: calc(100% + var(--spacing100));
+  z-index: calc(var(--product-shell-header-z-index) + 10);
+  width: max-content;
+  max-width: calc(var(--spacing800) * 3);
+  padding: var(--spacing075) var(--spacing100);
+  border-radius: var(--borderRadius050);
+  background: var(--colorsUtilityYin100);
+  box-shadow: var(--boxShadow100);
+  color: var(--colorsUtilityYang100);
+  font-size: var(--fontSizes050);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights400);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) translateX(calc(var(--spacing050) * -1));
+  transition:
+    opacity 120ms ease-out,
+    transform 120ms ease-out;
+  white-space: nowrap;
+}
+
+.product-shell--nav-tab-icons-only [data-compact-label]:hover::after,
+.product-shell--nav-tab-icons-only [data-compact-label]:focus-visible::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Nested flyout open — hide the compact label so it does not overlap the panel title. */
+.product-shell--nav-tab-icons-only
+  .product-shell-sidebar__bank-wrap--flyout.product-shell-sidebar__bank-wrap--open
+  .product-shell-sidebar__nav-flyout-anchor
+  [data-compact-label]:hover::after,
+.product-shell--nav-tab-icons-only
+  .product-shell-sidebar__bank-wrap--flyout.product-shell-sidebar__bank-wrap--open
+  .product-shell-sidebar__nav-flyout-anchor
+  [data-compact-label]:focus-visible::after {
+  opacity: 0;
+}
+
+/* Setup guide — anchor the label on the clipboard icon, show when the row is hovered. */
+.product-shell--nav-tab-icons-only .product-shell-sidebar__setup-icon[data-compact-label]::after {
+  content: attr(data-compact-label);
+  position: absolute;
+  top: 50%;
+  left: calc(100% + var(--spacing100));
+  z-index: calc(var(--product-shell-header-z-index) + 10);
+  width: max-content;
+  max-width: calc(var(--spacing800) * 3);
+  padding: var(--spacing075) var(--spacing100);
+  border-radius: var(--borderRadius050);
+  background: var(--colorsUtilityYin100);
+  box-shadow: var(--boxShadow100);
+  color: var(--colorsUtilityYang100);
+  font-size: var(--fontSizes050);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights400);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) translateX(calc(var(--spacing050) * -1));
+  transition:
+    opacity 120ms ease-out,
+    transform 120ms ease-out;
+  white-space: nowrap;
+}
+
+.product-shell--nav-tab-icons-only .product-shell-sidebar__setup:hover
+  .product-shell-sidebar__setup-icon[data-compact-label]::after,
+.product-shell--nav-tab-icons-only .product-shell-sidebar__setup:focus-visible
+  .product-shell-sidebar__setup-icon[data-compact-label]::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Text-only rail — labels stay visible; hide tab and rail glyphs. */
+.product-shell--nav-tab-text-only .product-shell-sidebar__item-icon,
+.product-shell--nav-tab-text-only .product-shell-sidebar__setup-icon,
+.product-shell--nav-tab-text-only .global-navigation-v2__app-icon,
+.product-shell--nav-tab-text-only .product-shell-sidebar__nav-more-item-icon,
+.product-shell--nav-tab-text-only .product-shell-sidebar__org-mark {
+  display: none;
+}
+
+/* Nested submenu rows — drop icon-column indent; align with primary labels. */
+.product-shell--nav-tab-text-only .global-navigation-v2__nav .product-shell-sidebar__bank-menu-list {
+  padding-inline: 0;
+}
+
+.product-shell--nav-tab-text-only .global-navigation-v2__nav .product-shell-sidebar__bank-menu-item {
+  justify-content: flex-start;
+  padding-left: calc(var(--spacing100) + var(--spacing050));
+  padding-right: var(--spacing100);
+}
+
+.product-shell--nav-tab-text-only
+  .global-navigation-v2__nav
+  .product-shell-sidebar__bank-menu-item-label {
+  text-align: left;
+}

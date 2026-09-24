@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { IconBulb, IconLayoutSidebarLeftCollapse } from "@tabler/icons-react";
 import {
@@ -11,9 +11,11 @@ import {
   resolveActiveGlobalAppId,
   type GlobalNavigationApp,
 } from "../../data/globalNavigation";
+import { applyFlatNavTabPreferences } from "../../data/flatNavTabsConfig";
 import { findAccountantClient } from "../../data/accountantClientsData";
 import { PRODUCT_SHELL_ROUTES, PRODUCT_SHELL_SAGE_LOGO_SRC } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { useCompactNavLabel } from "../../hooks/useCompactNavLabel";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import GlobalNavigationV2ChatsSection from "./GlobalNavigationV2ChatsSection";
 import GlobalNavigationV2ClientActionsPanel from "./GlobalNavigationV2ClientActionsPanel";
@@ -52,10 +54,29 @@ export default function GlobalNavigationV2Sidebar({
     selectedClientId,
     setSelectedAppId,
     clearSelectedClient,
+    flatNavTabOrder,
+    flatNavTabVisibility,
   } = useNavigationPreferences();
   const useFlatNav = isFlatBusinessOwnerNavigation(audience, persona);
-  const flatNavGroups = getFlatBusinessOwnerNavGroups(audience, persona);
+  const flatNavGroups = useMemo(() => {
+    const groups = getFlatBusinessOwnerNavGroups(audience, persona);
+    if (!groups) return undefined;
+    return applyFlatNavTabPreferences(groups, flatNavTabOrder, flatNavTabVisibility);
+  }, [audience, persona, flatNavTabOrder, flatNavTabVisibility]);
   const [shareIdeaOpen, setShareIdeaOpen] = useState(false);
+  const shareIdeaCompactLabel = useCompactNavLabel("Share an idea", {
+    commandId: "share-idea",
+  });
+  const collapseCompactLabel = useCompactNavLabel("Collapse", {
+    commandId: "toggle-focus-mode",
+  });
+
+  useEffect(() => {
+    if (!useFlatNav) return;
+    const openShareIdea = () => setShareIdeaOpen(true);
+    window.addEventListener("sage:share-idea", openShareIdea);
+    return () => window.removeEventListener("sage:share-idea", openShareIdea);
+  }, [useFlatNav]);
   const apps = getGlobalNavigationV2Apps(audience, persona);
   const previousPathnameRef = useRef(pathname);
   const activeAppId = resolveActiveGlobalAppId({
@@ -216,12 +237,14 @@ export default function GlobalNavigationV2Sidebar({
             onNavNavigate={dismissChatIfOpen}
             onOpenHome={returnToHub}
             activityUnreadBadgeCount={activityUnreadBadgeCount}
+            enableVerticalOverflow
           />
 
           <div className="global-navigation-v2__panel-footer">
             <button
               type="button"
               className="global-navigation-v2__footer-action"
+              data-compact-label={shareIdeaCompactLabel}
               disabled={inert}
               onClick={() => setShareIdeaOpen(true)}
             >
@@ -235,6 +258,7 @@ export default function GlobalNavigationV2Sidebar({
                 type="button"
                 className="global-navigation-v2__footer-action"
                 aria-label="Enter focus mode"
+                data-compact-label={collapseCompactLabel}
                 onClick={onToggleFocus}
                 disabled={inert}
               >
@@ -286,6 +310,7 @@ export default function GlobalNavigationV2Sidebar({
                     isActive ? " global-navigation-v2__app--active" : ""
                   }`}
                   aria-label={app.label}
+                  data-compact-label={app.label}
                   title={app.railLabel && app.railLabel !== app.label ? app.label : undefined}
                   aria-current={isActive ? "true" : undefined}
                   aria-pressed={isActive}
@@ -308,6 +333,7 @@ export default function GlobalNavigationV2Sidebar({
               type="button"
               className="global-navigation-v2__collapse"
               aria-label="Enter focus mode"
+              data-compact-label={collapseCompactLabel}
               onClick={onToggleFocus}
               disabled={inert}
             >

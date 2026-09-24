@@ -507,7 +507,7 @@ export default function BusinessFeedV2() {
                 <div className="business-feed-v2-layout__canvas-controls">
                   <ButtonNext
                     variantType="subtle"
-                    size="small"
+                    size="medium"
                     onClick={togglePrivacyMode}
                     aria-pressed={hideMoneyValues}
                     aria-label={
@@ -526,7 +526,7 @@ export default function BusinessFeedV2() {
                       />
                       <ButtonNext
                         variantType="subtle"
-                        size="small"
+                        size="medium"
                         onClick={() => setCustomizeMode(false)}
                       >
                         Done
@@ -535,7 +535,7 @@ export default function BusinessFeedV2() {
                   ) : (
                     <ButtonNext
                       variantType="subtle"
-                      size="small"
+                      size="medium"
                       onClick={() => setCustomizeMode(true)}
                       aria-pressed={false}
                     >

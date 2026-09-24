@@ -4,7 +4,9 @@
 export const ACCOUNTING_SETTINGS_PLAN = {
   id: "free",
   name: "Free",
-  summary: "Core bookkeeping for sole traders getting started with Sage.",
+  /** One intro line: current plan value + upgrade tease (plan name is on the pill). */
+  summary:
+    "Core bookkeeping for sole traders getting started with Sage. Upgrade for CIS, unlimited auto-categorisation, and richer Income Tax tools.",
   upgradeLabel: "Upgrade",
   /** Five upgrade benefits aligned to the accounting modernisation PRD spike. */
   benefits: [
@@ -17,8 +19,6 @@ export const ACCOUNTING_SETTINGS_PLAN = {
 } as const;
 
 export const ACCOUNTING_SETTINGS_PROMO = {
-  title: "Get more from Sage",
-  body: "You're on the Free plan. Upgrade for CIS, unlimited categorisation, and richer tax tools.",
   ctaLabel: "Upgrade now",
 } as const;
 

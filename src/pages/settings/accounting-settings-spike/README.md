@@ -34,17 +34,19 @@ Banking remains a separate real page at `/settings/bank-accounts`.
 - Start date uses Carbon’s date picker, defaulting to **6 April 2025**, with MTD Income Tax helper copy.
 - Stripe Connect toggles a simulated connected state; Learn more is a dialog.
 - CIS is **gated on Free**: benefits remain visible but controls look disabled, with Upgrade now + Learn more — not a broken empty section.
-- Upgrade promo uses the banking Copilot banner treatment (subtle AI wash + illustration) in the settings content stack under the page title.
+- Plan and upgrade upsell live in **one** section card: **Your plan** (Free pill, summary, upsell line), banking-style AI wash + illustration, benefit list, and a single **Upgrade now** CTA (no separate promo banner).
 
 ## Known limitations
 
 - No real billing, Stripe onboarding, or CIS filing.
 - Landlord / other business-type journeys are not implemented.
 - Non-flat settings IA (preferences, billing, etc.) remains placeholders.
-- Promo banner is always visible (no dismiss).
+- Upgrade card is always visible (no dismiss).
 
 ## Change log
 
+- 2026-09-24 — Merged standalone upgrade banner and “Your plan” into one plan section (shared AI wash, one CTA, removed duplicate promo block).
+- 2026-09-24 — Distilled plan intro to one paragraph (Free pill + summary; removed repeated “You’re on the Free plan” line).
 - 2026-09-18 — Restored promo AI wash; Free/Connected use shell priority-pill style; section CTAs move to pod-style footers (trailing actions).
 - 2026-09-18 — Matched promo inner padding to section cards, removed dismiss control, increased space before Upgrade.
 - 2026-09-18 — Moved the upgrade banner back under the Settings heading in the content stack (aligned with other sections).

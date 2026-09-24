@@ -45,6 +45,7 @@ export default function ProductOrgMenu({ disabled = false }: ProductOrgMenuProps
         aria-expanded={isMenuOpen}
         aria-controls={isMenuMounted ? menuId : undefined}
         aria-label={`Business menu. Current: ${PRODUCT_SHELL_ORG.name}`}
+        data-compact-label={PRODUCT_SHELL_ORG.name}
         disabled={disabled}
         onClick={toggleMenu}
       >

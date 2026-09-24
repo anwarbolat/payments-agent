@@ -46,6 +46,7 @@ export default function ProductNotificationsMenu() {
           isMenuOpen ? " product-shell-notifications__trigger--open" : ""
         }`}
         aria-label={formatNotificationsUnreadLabel(unreadCount)}
+        data-compact-label="Notifications"
         aria-haspopup="dialog"
         aria-expanded={isMenuOpen}
         aria-controls={isMenuMounted ? menuId : undefined}

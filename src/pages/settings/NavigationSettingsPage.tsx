@@ -12,6 +12,7 @@ import {
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import NavigationBehaviourSummary from "./NavigationBehaviourSummary";
+import NavigationTabAppearanceSettings from "./NavigationTabAppearanceSettings";
 import "./navigation-settings.css";
 import "./settings-page.css";
 
@@ -130,6 +131,8 @@ export default function NavigationSettingsPage() {
             </div>
           </section>
         ) : null}
+
+        <NavigationTabAppearanceSettings />
 
         <NavigationBehaviourSummary mode={mode} />
       </div>

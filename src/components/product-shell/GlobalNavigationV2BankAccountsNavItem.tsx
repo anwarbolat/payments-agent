@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { type GlobalNavigationItem } from "../../data/globalNavigation";
+import { useCompactNavLabel } from "../../hooks/useCompactNavLabel";
 import { PRODUCT_SHELL_BANK_ACCOUNTS } from "../../data/productShellNav";
 import ShellIcon from "./ShellIcon";
 
@@ -38,6 +39,9 @@ export default function GlobalNavigationV2BankAccountsNavItem({
   const transactionsPath = item.path;
   const isOpen = isBankTransactionsArea(pathname, transactionsPath);
   const activeAccountId = accountIdFromPath(pathname);
+  const compactLabel = useCompactNavLabel(item.label, {
+    navItem: { id: item.id, path: transactionsPath },
+  });
 
   return (
     <li
@@ -53,6 +57,7 @@ export default function GlobalNavigationV2BankAccountsNavItem({
         aria-expanded={isOpen}
         aria-controls={menuId}
         aria-label={item.label}
+        data-compact-label={compactLabel}
         onClick={() => {
           onNavNavigate?.();
           navigate(transactionsPath);

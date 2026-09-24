@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 import { GLOBAL_NAVIGATION_GROUPS } from "../../data/globalNavigation";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useBusinessFeedNavLabel } from "../../hooks/useBusinessFeedNavLabel";
+import { useCompactNavLabelFormatter } from "../../hooks/useCompactNavLabel";
 import GlobalAppSwitcher from "./GlobalAppSwitcher";
 import ShellIcon from "./ShellIcon";
 
@@ -18,6 +19,7 @@ export default function GlobalNavigationSidebar({
   const navRef = useRef<HTMLElement>(null);
   const { dismissChatIfOpen } = useAskSageCopilot();
   const businessFeedLabel = useBusinessFeedNavLabel();
+  const formatCompactNavLabel = useCompactNavLabelFormatter();
 
   useEffect(() => {
     const node = navRef.current;
@@ -70,7 +72,9 @@ export default function GlobalNavigationSidebar({
                       to={item.path}
                       end={item.end}
                       aria-label={itemLabel}
-                      data-compact-label={itemLabel}
+                      data-compact-label={formatCompactNavLabel(itemLabel, {
+                        navItem: { id: item.id, path: item.path },
+                      })}
                       className={({ isActive }) =>
                         `product-shell-sidebar__item global-navigation-sidebar__item${
                           isActive ? " product-shell-sidebar__item--active" : ""
