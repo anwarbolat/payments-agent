@@ -280,6 +280,20 @@ export function AgentHubComposer({
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [closeSkillPicker, isFeedV3Composer, skillPickerOpen]);
 
+  useEffect(() => {
+    if (!isFeedV3Composer || !skillPickerOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      closeSkillPicker();
+      getComposerTextarea()?.focus();
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [closeSkillPicker, isFeedV3Composer, skillPickerOpen]);
+
   const restorePromptAfterSkillPreview = useCallback(() => {
     const selected = findComposerSkillById(selectedSkillId);
     if (selected) {
