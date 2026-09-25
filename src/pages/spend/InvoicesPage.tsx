@@ -27,8 +27,6 @@ import InvoiceActionDialogs from "../../components/invoices/InvoiceActionDialogs
 import { useInvoiceWorkspace } from "../../components/invoices/InvoiceWorkspaceContext";
 import { useInvoiceActionHandler } from "../../components/invoices/useInvoiceActionHandler";
 import usePagerTablerIcons from "../../hooks/usePagerTablerIcons";
-import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
-import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import {
   formatInvoiceGbp,
   getInvoiceTabCounts,
@@ -63,7 +61,6 @@ export default function InvoicesPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { invoices, statusMessage, openDialog } = useInvoiceWorkspace();
-  const { runCopilotAction } = useAskSageCopilot();
   const previewHeadingRef = useRef<HTMLHeadingElement>(null);
 
   const tabFromUrl = searchParams.get("tab");
@@ -231,17 +228,7 @@ export default function InvoicesPage() {
           >
             {INVOICES_PAGE.recurringLabel}
           </ButtonNext>
-          <ButtonNext
-            variantType="primary"
-            size="medium"
-            onClick={() => {
-              runCopilotAction(
-                "create-invoice",
-                "Create a sales invoice for a customer.",
-              );
-              navigate(PRODUCT_SHELL_ROUTES.businessFeed);
-            }}
-          >
+          <ButtonNext variantType="primary" size="medium">
             {INVOICES_PAGE.createLabel}
           </ButtonNext>
         </div>

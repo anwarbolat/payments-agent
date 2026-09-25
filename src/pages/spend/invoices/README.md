@@ -22,7 +22,7 @@ Kyle Mayne — 22 Jul 2026
 - Tabs filter by status (Drafts / Outstanding / Overdue / Paid / Voided) rather than one combined table with status pills. Status on the row is plain text.
 - Row click opens a desktop split preview. Expand and mobile open the full-page document.
 - Detail and preview reuse the Copilot invoice document template.
-- New invoice starts the existing Copilot create-invoice workflow.
+- New invoice is a header stub for now (same as the global Create menu) and does not open Copilot.
 - Invoice settings goes to `/settings/invoicing`.
 
 ## Known limitations
@@ -32,6 +32,7 @@ Kyle Mayne — 22 Jul 2026
 - Compare versions is display-only.
 
 ## Change log
+- 25 Sep 2026 — New invoice no longer launches Copilot / Business feed; button is a stub until a local create flow exists.
 - 28 Aug 2026 — Invoicing settings at `/settings/invoicing` now hosts the invoice template editor in-page (layout, colour, defaults, and live preview) instead of the Copilot canvas.
 - 27 Aug 2026 — Kept the Sales Invoices page heading and header actions visible when the desktop split preview is open.
 - 27 Aug 2026 — Contained the split preview in its own rounded panel with a clear gap from the invoice table, instead of a flush divider.
