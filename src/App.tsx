@@ -63,7 +63,6 @@ const HrDocumentsPage = lazy(() => import("./pages/hr/HrDocumentsPage"));
 const InvoiceDetailPage = lazy(() => import("./pages/spend/InvoiceDetailPage"));
 const RecurringInvoicesPage = lazy(() => import("./pages/spend/RecurringInvoicesPage"));
 const BankAccountPage = lazy(() => import("./pages/spend/BankAccountPage"));
-const BankAccountsPage = lazy(() => import("./pages/spend/BankAccountsPage"));
 const BankTransactionsRoute = lazy(() => import("./pages/spend/BankTransactionsRoute"));
 const BankAccountsManagementPage = lazy(
   () => import("./pages/spend/BankAccountsManagementPage"),
@@ -76,6 +75,7 @@ const ConnectorsPage = lazy(() => import("./pages/connectors/ConnectorsPage"));
 const AccountantToolPlaceholderPage = lazy(
   () => import("./pages/accountant/AccountantToolPlaceholderPage"),
 );
+const PeriodReviewPage = lazy(() => import("./pages/accountant/PeriodReviewPage"));
 const ClientsPage = lazy(() => import("./pages/accountant/ClientsPage"));
 const GetStartedPage = lazy(() => import("./pages/get-started/GetStartedPage"));
 const WelcomeWizardRoutes = lazy(() => import("./pages/welcome/WelcomeWizardRoutes"));
@@ -767,7 +767,7 @@ export default function App() {
                 path="reconcile"
                 element={
                   <LazyPage>
-                    <BankAccountsPage title="Period review" view="accountant" />
+                    <PeriodReviewPage />
                   </LazyPage>
                 }
               />

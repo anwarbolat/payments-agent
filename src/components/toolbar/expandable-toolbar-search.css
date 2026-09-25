@@ -29,6 +29,10 @@
   overflow: visible;
 }
 
+.expandable-toolbar-search--right.expandable-toolbar-search--open {
+  margin-left: 0;
+}
+
 .expandable-toolbar-search__field {
   width: var(--expandable-toolbar-search-width);
   transform: translateX(calc(var(--spacing400) - var(--expandable-toolbar-search-width)));
@@ -102,5 +106,9 @@
   .expandable-toolbar-search--open {
     --expandable-toolbar-search-width: min(14rem, calc(100vw - (var(--spacing800) * 2)));
     margin-left: calc(var(--spacing400) - var(--expandable-toolbar-search-width));
+  }
+
+  .expandable-toolbar-search--right.expandable-toolbar-search--open {
+    margin-left: 0;
   }
 }

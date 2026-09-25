@@ -32,7 +32,7 @@ export const SOLE_TRADER_ACCOUNTANT_CLIENT_TOOLS_GROUPS: GlobalNavigationGroup[]
     items: [
       {
         id: "client-reconcile",
-        label: "Period view",
+        label: "Period review",
         path: ACCOUNTANT_CLIENT_TOOL_ROUTES.reconcile,
         icon: IconArrowsLeftRight,
       },

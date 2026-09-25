@@ -73,10 +73,10 @@ describe("accountant client tools data", () => {
     expect(childLabels).toEqual(["Payment links", "Invoices"]);
   });
 
-  it("shows only Period view and Chart of Accounts under accountant tools for sole traders", () => {
+  it("shows only Period review and Chart of Accounts under accountant tools for sole traders", () => {
     const groups = getAccountantClientPanelGroups(getClientAccountActions("sole-trader"), "sole-trader");
     const toolLabels = groups.at(-1)?.items.map((item) => item.label) ?? [];
     expect(groups.at(-1)?.label).toBe("Accountant tools");
-    expect(toolLabels).toEqual(["Period view", "Chart of Accounts"]);
+    expect(toolLabels).toEqual(["Period review", "Chart of Accounts"]);
   });
 });

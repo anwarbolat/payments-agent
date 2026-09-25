@@ -7,9 +7,12 @@ type ListPageToolbarProps = {
   searchQuery: string;
   onSearchChange: (value: string) => void;
   searchAriaLabel?: string;
-  /** PROTOTYPE: filter panel not wired on this page yet */
+  searchExpandDirection?: "left" | "right";
+  /** Optional callback lets a page wire its own filter behavior. */
   filterAriaLabel?: string;
   settingsAriaLabel?: string;
+  filterPressed?: boolean;
+  onFilterClick?: () => void;
   /** When set, replaces the inert settings button (e.g. column hide/show). */
   settings?: ReactNode;
 };
@@ -22,8 +25,11 @@ export default function ListPageToolbar({
   searchQuery,
   onSearchChange,
   searchAriaLabel = "Search list",
+  searchExpandDirection = "left",
   filterAriaLabel = "Filter list",
   settingsAriaLabel = "List settings",
+  filterPressed,
+  onFilterClick,
   settings,
 }: ListPageToolbarProps) {
   return (
@@ -32,6 +38,7 @@ export default function ListPageToolbar({
         value={searchQuery}
         onChange={onSearchChange}
         ariaLabel={searchAriaLabel}
+        expandDirection={searchExpandDirection}
       />
 
       <div className="list-page-toolbar__icon-action">
@@ -39,8 +46,9 @@ export default function ListPageToolbar({
           type="button"
           className="list-page-toolbar__icon-button"
           aria-label={filterAriaLabel}
-          // PROTOTYPE: filter panel not implemented on this page
-          onClick={() => undefined}
+          aria-pressed={filterPressed}
+          // PROTOTYPE: pages without a callback keep the placeholder filter action
+          onClick={onFilterClick ?? (() => undefined)}
         >
           <ShellIcon icon={IconFilter2} size={16} />
         </button>

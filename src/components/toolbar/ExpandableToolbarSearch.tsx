@@ -11,6 +11,7 @@ type ExpandableToolbarSearchProps = {
   value: string;
   onChange: (value: string) => void;
   ariaLabel?: string;
+  expandDirection?: "left" | "right";
 };
 
 /**
@@ -21,6 +22,7 @@ export default function ExpandableToolbarSearch({
   value,
   onChange,
   ariaLabel = "Search",
+  expandDirection = "left",
 }: ExpandableToolbarSearchProps) {
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
@@ -88,6 +90,7 @@ export default function ExpandableToolbarSearch({
       ref={searchContainerRef}
       className={[
         "expandable-toolbar-search",
+        `expandable-toolbar-search--${expandDirection}`,
         isSearchExpanded ? "expandable-toolbar-search--open" : "",
         trimmedValue ? "expandable-toolbar-search--active" : "",
         iconSlot ? "expandable-toolbar-search--has-custom-icon" : "",

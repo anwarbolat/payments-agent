@@ -1,0 +1,747 @@
+.period-review-page {
+  --period-review-table-min-width: calc(var(--spacing1000) * 23);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  gap: 0;
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
+.period-review-page__header,
+.period-review-page__identity,
+.period-review-page__title-row,
+.period-review-page__header-actions,
+.period-review-page__metadata,
+.period-review-page__filter-row,
+.period-review-page__bulk-row {
+  display: flex;
+  align-items: center;
+}
+
+.period-review-page__header {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing300);
+  flex-shrink: 0;
+  margin-bottom: var(--spacing600);
+}
+
+.period-review-page__identity {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing050);
+  min-width: 0;
+}
+
+.period-review-page__title-row {
+  gap: var(--spacing150);
+  min-width: 0;
+}
+
+.period-review-page__identity h1 {
+  margin: 0;
+  font: var(--global-font-static-heading-l);
+  color: var(--colorsUtilityYin090);
+}
+
+.period-review-page__identity p {
+  margin: 0;
+  font: var(--global-font-static-body-s);
+  color: var(--colorsUtilityYin065);
+}
+
+.period-review-page__metadata {
+  gap: var(--spacing100);
+  margin-block-start: var(--spacing025);
+  flex-wrap: wrap;
+}
+
+.period-review-page__header-actions {
+  align-self: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--spacing100);
+}
+
+.period-review-page__success-message {
+  flex: 0 1 auto;
+}
+
+.period-review-page__success-message > [data-component="message"] {
+  max-width: none;
+}
+
+.period-review-page__header-actions button > span,
+.period-review-page__filter-row button > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+}
+
+.period-review-page__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing250);
+  margin-bottom: var(--spacing300);
+}
+
+.period-review-page__filter-row {
+  gap: var(--spacing200);
+  flex-wrap: wrap;
+}
+
+.period-review-page__filter-row .list-page-status-control {
+  margin-bottom: 0;
+}
+
+.period-review-page__filter-row .list-page-toolbar {
+  margin-left: 0;
+}
+
+.period-review-table__attachment {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.period-review-page__period-select {
+  flex: 0 1 calc(var(--spacing1000) * 4);
+  margin-inline-start: auto;
+}
+
+.period-review-page__period-select [data-component="form-field"] {
+  width: 100%;
+}
+
+.period-review-page__bulk-row {
+  min-height: var(--spacing500);
+  gap: var(--spacing300);
+  flex-wrap: wrap;
+  padding: var(--spacing100) var(--spacing200);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityYang100);
+  box-shadow: none;
+  font: var(--global-font-static-body-s);
+}
+
+.period-review-page__selection-count {
+  font-weight: var(--fontWeights500);
+}
+
+.period-review-page__bulk-divider {
+  align-self: stretch;
+  width: var(--borderWidth100);
+  min-height: var(--spacing300);
+  background: var(--colorsUtilityMajor100);
+}
+
+.period-review-table__scroll-region {
+  flex: 0 0 auto;
+  overflow-x: auto;
+  border-radius: 0;
+  background: transparent;
+}
+
+.period-review-table__scroll-region:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: var(--focus-shadow-default);
+}
+
+.period-review-table__minimum-width {
+  min-width: var(--period-review-table-min-width);
+}
+
+.period-review-table__minimum-width table {
+  table-layout: fixed;
+}
+
+.period-review-table__minimum-width th,
+.period-review-table__minimum-width td {
+  vertical-align: middle;
+}
+
+.period-review-table__minimum-width thead th {
+  border-block-start: 0;
+  border-block-end: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  background: transparent;
+}
+
+.period-review-table__minimum-width tbody td {
+  height: var(--spacing600);
+  background: transparent;
+}
+
+.period-review-table__minimum-width tbody tr:hover td {
+  background: var(--colorsUtilityMajor025);
+}
+
+.period-review-table__minimum-width tbody tr[data-role="period-review-split-item"] td {
+  background: var(--colorsUtilityMajor075);
+}
+
+.period-review-table__minimum-width tbody tr[data-role="period-review-split-item"]:hover td {
+  background: var(--colorsUtilityMajor100);
+}
+
+/* Carbon FlatTable injects chevron_down_thick — hide it and use Tabler right chevron instead */
+.period-review-table__minimum-width
+  tr[data-role="period-review-split-parent"]
+  [data-element="chevron_down_thick"] {
+  display: none !important;
+}
+
+.period-review-table__expand-chevron {
+  flex-shrink: 0;
+  margin-right: var(--spacing100);
+  color: var(--colorsActionMinor500);
+  transition: transform 0.3s ease;
+}
+
+.period-review-table__minimum-width
+  tr[data-role="period-review-split-parent"]:has(+ tr[data-role="period-review-split-item"])
+  .period-review-table__expand-chevron {
+  transform: rotate(90deg);
+}
+
+.period-review-table__minimum-width tbody tr[data-role="period-review-loading-row"] td {
+  background: transparent;
+  pointer-events: none;
+}
+
+.period-review-table__minimum-width
+  [data-role="period-review-skeleton-end"]
+  > [data-role="flat-table-cell-content"] {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.period-review-table__minimum-width
+  [data-role="period-review-skeleton-centre"]
+  > [data-role="flat-table-cell-content"] {
+  display: flex;
+  justify-content: center;
+}
+
+.period-review-table__minimum-width tbody tr[data-read-only="true"] td {
+  color: var(--colorsUtilityYin055);
+  background: var(--colorsUtilityMajor025);
+}
+
+.period-review-table__minimum-width tbody tr[data-read-only="true"] button {
+  cursor: not-allowed;
+}
+
+.period-review-table__minimum-width thead th:first-child,
+.period-review-table__minimum-width tbody td:first-of-type {
+  border-inline-start-color: transparent;
+  border-start-start-radius: 0;
+  box-shadow: none;
+}
+
+.period-review-table__minimum-width thead th:last-child,
+.period-review-table__minimum-width tbody td:last-of-type {
+  border-inline-end-color: transparent;
+  border-start-end-radius: 0;
+}
+
+.period-review-table__minimum-width [data-role="period-review-description-column"] {
+  width: calc(var(--spacing1000) * 3 + var(--spacing500));
+  min-width: calc(var(--spacing1000) * 3 + var(--spacing500));
+  max-width: calc(var(--spacing1000) * 3 + var(--spacing500));
+}
+
+.period-review-table__minimum-width [data-role="period-review-amount-column"] {
+  text-align: right;
+}
+
+.period-review-table__minimum-width
+  [data-role="period-review-amount-column"]
+  > [data-role="flat-table-cell-content"] {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.period-review-table__description {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.period-review-table__split-description {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.period-review-table__minimum-width [data-role="period-review-split-item"] td {
+  background: var(--colorsUtilityMajor025);
+}
+
+.period-review-table__minimum-width [data-role="period-review-split-item"]:hover td {
+  background: var(--colorsUtilityMajor050);
+}
+
+.period-review-table__visually-hidden {
+  position: absolute;
+  width: var(--borderWidth100);
+  height: var(--borderWidth100);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.period-review-table__minimum-width [data-role^="period-review-action-column"] {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  width: var(--spacing600);
+  min-width: var(--spacing600);
+  max-width: var(--spacing600);
+  padding-inline: var(--spacing100);
+  border-inline-start: var(--borderWidth100) solid var(--colorsUtilityYin030);
+  box-shadow: none;
+  background-color: var(--product-shell-page-canvas, var(--colorsUtilityMajor010)) !important;
+  text-align: center;
+}
+
+.period-review-table__minimum-width tbody [data-role="period-review-action-column"] > div {
+  display: flex;
+  justify-content: center;
+}
+
+.period-review-table__minimum-width thead [data-role="period-review-action-column-header"] {
+  z-index: 3;
+}
+
+.period-review-table__minimum-width
+  [data-role^="period-review-action-column"]
+  > [data-role="flat-table-cell-content"] {
+  background-color: var(--product-shell-page-canvas, var(--colorsUtilityMajor010));
+}
+
+.period-review-table__attachment {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--spacing400);
+  min-height: var(--spacing400);
+  padding: var(--spacing050);
+  border-radius: var(--borderRadiusCircle);
+  color: var(--colorsUtilityYin090);
+  background: transparent;
+}
+
+.period-review-table__attachment:hover {
+  color: var(--colorsActionMajor600);
+  background: var(--colorsActionMajor025);
+}
+
+.period-review-amount {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fontWeights500);
+  white-space: nowrap;
+}
+
+.period-review-amount--out {
+  color: var(--colorsSemanticNegative600);
+}
+
+.period-review-workflow-status {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing050);
+  min-width: 0;
+}
+
+.period-review-workflow-status__updating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+  color: var(--colorsUtilityYin065);
+  white-space: nowrap;
+}
+
+.period-review-workflow-status [data-role="period-review-status-pill"][data-component="pill"] {
+  border-width: var(--borderWidth100) !important;
+  letter-spacing: 0.4px !important;
+}
+
+.period-review-workflow-status__flagged-pill[data-component="pill"] {
+  border-color: var(--sage-ai-stop-3) !important;
+}
+
+.period-review-page__pager {
+  width: 100%;
+  align-self: stretch;
+}
+
+.period-review-page__pager [data-component="pager"] {
+  width: 100%;
+}
+
+.period-review-page__empty {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: var(--spacing150);
+  padding: calc(var(--spacing1000) + var(--spacing400)) var(--spacing300);
+  text-align: center;
+}
+
+.period-review-page__empty h2[data-component="typography"],
+.period-review-page__empty p[data-component="typography"],
+.period-review-sidebar__title {
+  margin: 0;
+}
+
+.period-review-page__empty h2[data-component="typography"] {
+  font-size: var(--fontSizes300);
+}
+
+.period-review-page__empty p[data-component="typography"] {
+  max-width: calc(var(--spacing1000) * 7);
+  color: var(--colorsUtilityYin065);
+}
+
+.period-review-page__empty-illustration {
+  position: relative;
+  width: calc(var(--spacing1000) + var(--spacing400));
+  height: calc(var(--spacing1000) + var(--spacing400));
+  margin-block-end: var(--spacing100);
+}
+
+.period-review-page__empty-illustration > img {
+  width: 100%;
+  height: 100%;
+}
+
+.period-review-page__empty-success-tick {
+  position: absolute;
+  right: var(--spacing100);
+  bottom: var(--spacing100);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing400);
+  height: var(--spacing400);
+  border: var(--borderWidth200) solid var(--colorsUtilityYang100);
+  border-radius: var(--borderRadiusCircle);
+  background: var(--colorsSemanticPositive500);
+  color: var(--colorsUtilityYang100);
+  box-shadow: 0 var(--spacing050) var(--spacing100)
+    color-mix(in srgb, var(--colorsUtilityYin090) 18%, transparent);
+}
+
+/* PROTOTYPE ONLY — deliberately separate from the product interface. */
+.period-review-prototype-controls {
+  position: fixed;
+  right: var(--spacing200);
+  bottom: var(--spacing700);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing050);
+  padding: var(--spacing100);
+  border: var(--borderWidth100) dashed var(--product-shell-border-strong);
+  border-radius: var(--borderRadius100);
+  background: var(--product-shell-surface);
+  box-shadow: 0 var(--spacing050) var(--spacing200)
+    color-mix(in srgb, var(--colorsUtilityYin090) 14%, transparent);
+}
+
+.period-review-prototype-controls__caption {
+  margin: 0 0 0 var(--spacing050);
+  color: var(--product-shell-ink-muted);
+  font-size: var(--fontSizes050);
+  font-weight: var(--fontWeights500);
+  text-transform: uppercase;
+}
+
+.period-review-prototype-controls__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing025);
+}
+
+.period-review-prototype-controls__option {
+  padding: var(--spacing050) var(--spacing150);
+  border: none;
+  border-radius: var(--borderRadius050);
+  background: transparent;
+  color: var(--product-shell-ink-muted);
+  font-family: inherit;
+  font-size: var(--fontSizes050);
+  line-height: var(--lineHeights300);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.period-review-prototype-controls__option:hover {
+  background: var(--colorsUtilityMajor025);
+  color: var(--product-shell-ink);
+}
+
+.period-review-prototype-controls__option:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--product-shell-focus),
+    0 0 0 var(--borderWidth600) var(--product-shell-focus-outer);
+}
+
+.period-review-prototype-controls__option--active,
+.period-review-prototype-controls__option--active:hover {
+  background: var(--colorsUtilityYin090);
+  color: var(--colorsUtilityYang100);
+  font-weight: var(--fontWeights500);
+}
+
+.period-review-sidebar__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  background: var(--colorsUtilityYang100);
+}
+
+.period-review-sidebar__layout--with-receipt {
+  grid-template-columns: minmax(0, 1fr) calc(var(--spacing1000) * 6.25);
+}
+
+.period-review-sidebar__details-pane {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  border-inline-start: var(--borderWidth100) solid var(--colorsUtilityYin030);
+  background: var(--colorsUtilityYang100);
+}
+
+.period-review-sidebar__summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--spacing200);
+  padding: var(--spacing300);
+}
+
+.period-review-sidebar__summary h3,
+.period-review-sidebar__summary strong,
+.period-review-sidebar__empty-tab h4,
+.period-review-sidebar__empty-tab p {
+  margin: 0;
+}
+
+.period-review-sidebar__summary h3 {
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-heading-s);
+  overflow-wrap: anywhere;
+}
+
+.period-review-sidebar__summary strong {
+  font: var(--global-font-static-body-m);
+  font-weight: var(--fontWeights500);
+  white-space: nowrap;
+}
+
+.period-review-sidebar__details-pane [role="tablist"] {
+  padding-inline: var(--spacing300);
+}
+
+.period-review-sidebar__details-pane [role="tabpanel"] {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.period-review-sidebar__tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing300);
+  padding: var(--spacing300);
+}
+
+.period-review-sidebar__tab-content > [data-component="message"] {
+  max-width: none;
+}
+
+.period-review-sidebar__field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing300) var(--spacing400);
+  margin: 0;
+}
+
+.period-review-sidebar__field-grid > div {
+  min-width: 0;
+}
+
+.period-review-sidebar__field-grid dt,
+.period-review-sidebar__field-grid dd {
+  margin: 0;
+}
+
+.period-review-sidebar__field-grid dt {
+  margin-block-end: var(--spacing050);
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-body-s-strong);
+}
+
+.period-review-sidebar__field-grid dd {
+  color: var(--colorsUtilityYin075);
+  font: var(--global-font-static-body-s);
+  overflow-wrap: anywhere;
+}
+
+.period-review-sidebar__field--wide {
+  grid-column: 1 / -1;
+}
+
+.period-review-sidebar__attachment-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing050);
+}
+
+.period-review-sidebar__empty-tab {
+  padding: var(--spacing300);
+}
+
+.period-review-sidebar__empty-tab h4 {
+  margin-block-end: var(--spacing100);
+  font: var(--global-font-static-heading-xs);
+}
+
+.period-review-sidebar__empty-tab p {
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+}
+
+.period-review-sidebar__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: auto;
+  padding: var(--spacing200) var(--spacing300);
+  border-block-start: var(--borderWidth100) solid var(--colorsUtilityYin030);
+  background: var(--colorsUtilityYang100);
+}
+
+.period-review-receipt {
+  min-width: 0;
+  min-height: 0;
+  padding: var(--spacing300);
+  background: var(--colorsUtilityYang100);
+}
+
+.period-review-receipt__frame {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  overflow: hidden;
+  border: var(--borderWidth100) solid var(--colorsUtilityYin030);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityYang100);
+}
+
+.period-review-receipt__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing200);
+  min-height: var(--spacing700);
+  padding-inline: var(--spacing300);
+  border-block-end: var(--borderWidth100) solid var(--colorsUtilityYin030);
+  font: var(--global-font-static-body-s);
+}
+
+.period-review-receipt__pagination strong {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--spacing500);
+  min-height: var(--spacing500);
+  margin-inline-end: var(--spacing050);
+  border: var(--borderWidth100) solid var(--colorsUtilityYin030);
+  border-radius: var(--borderRadius100);
+  font: var(--global-font-static-body-s);
+}
+
+.period-review-receipt__pagination-actions,
+.period-review-receipt__actions {
+  display: flex;
+  align-items: center;
+}
+
+.period-review-receipt__canvas {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: var(--spacing300);
+  overflow: auto;
+  background: var(--colorsUtilityYin055);
+}
+
+.period-review-receipt__image {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform-origin: center;
+}
+
+.period-review-receipt__image--zoom-125 {
+  transform: scale(1.25);
+}
+
+.period-review-receipt__image--zoom-150 {
+  transform: scale(1.5);
+}
+
+.period-review-receipt__actions {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--spacing100);
+  padding: var(--spacing200) var(--spacing300);
+  border-block-start: var(--borderWidth100) solid var(--colorsUtilityYin030);
+}
+
+@media (max-width: 64rem) {
+  .period-review-page__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .period-review-page__header-actions {
+    justify-content: flex-start;
+  }
+
+  .period-review-page__period-select {
+    margin-inline-start: 0;
+  }
+
+  .period-review-sidebar__layout--with-receipt {
+    grid-template-columns: minmax(0, 1fr) minmax(calc(var(--spacing1000) * 5), 40%);
+  }
+}
+
+@media (max-width: 48rem) {
+  .period-review-sidebar__layout--with-receipt {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+  }
+
+  .period-review-receipt {
+    min-height: calc(var(--spacing1000) * 7);
+  }
+
+  .period-review-sidebar__details-pane {
+    min-height: calc(var(--spacing1000) * 8);
+    border-inline-start: 0;
+    border-block-start: var(--borderWidth100) solid var(--colorsUtilityYin030);
+  }
+}

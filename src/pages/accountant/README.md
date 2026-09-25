@@ -1,8 +1,8 @@
-# Accountant Home and Clients
+# Accountant Home, Clients and Period Review
 
 ## Purpose
 
-Explore an accountant version of Home (For you) with a practice **Summary** rail, and a filtered **Clients** list reached from those summary links.
+Explore an accountant version of Home (For you) with a practice **Summary** rail, a filtered **Clients** list reached from those summary links, and the quarterly transaction review for a selected client.
 
 ## Audience
 
@@ -22,10 +22,12 @@ Tyler Hammond — 8 Sep 2026
 2. Choose **Global Navigation - V2** and **Accountant**.
 3. Choose **Back to app**, then **Home**.
 4. Summary links (for example **3 Critical**) open `/clients?view=critical`.
+5. Select **Northbridge Design**, then choose **Accountant tools → Period review** to open `/accountant/reconcile`.
 
 ## Key decisions
 
 - For you on Accountant Home uses practice cards from Accountants Vision 09-2026 (MTD, transaction review, HMRC authorisation, bank feeds, files, submissions, and new-client work). **Business snapshot** is replaced by **Client summary** and **Recent activity**. When Rose asks Priya from the VAT return, a **Rose Hudson needs a VAT decision** card appears at the top of For you (All, Client collaboration, Compliance & Tax) and opens the shared conversation.
+- **Northbridge Design** Period review uses the Figma-led HSBC quarterly review table from `accounting-modernisation-spike-1-periodreview`. Other clients keep the existing Period review (`BankAccountsPage` accountant view) for now.
 - For you tabs (**All**, **Client collaboration**, **Compliance & Tax**, **Bookkeeping**, **Payroll**, **Client engagement**, **Advisory**) use the same segmented control as Invoices. Selecting a tab filters the cards below. **Payroll** and **Advisory** are empty in this mock.
 - Summary is a narrow rail — For you stays the primary column.
 - **8 Clients** and **4 Prospects** pills reflect the nav client list and prospect mock data.
@@ -44,6 +46,7 @@ Tyler Hammond — 8 Sep 2026
 
 ## Change log
 
+- 2026-09-25 — Brought Northbridge Period review UI from `accounting-modernisation-spike-1-periodreview` onto this branch; other clients still use the previous accountant Period review.
 - 2026-09-09 — Accountant preview keeps Priya’s header photo on All clients and inside a client (including Rose & Rye Bakery). Switching to Business owner still shows Rose.
 - 2026-09-09 — Client summary **8 Clients** / **4 Prospects** tags use the prototype’s rounded chip styling instead of Carbon Pill. Counts match the nav client list.
 - 2026-09-09 — Accountant Home rail: **Accountant feed** (not Business feed) and no Setup guide. Rose’s Home still has Business feed and Setup guide.
