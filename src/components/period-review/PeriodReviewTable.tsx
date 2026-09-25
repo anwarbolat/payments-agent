@@ -217,15 +217,16 @@ export default function PeriodReviewTable({
                           </Pill>
                         ) : null}
                         {transaction.flagged ? (
-                          <Pill
-                            data-role="period-review-status-pill"
-                            className="period-review-workflow-status__flagged-pill"
-                            pillRole="status"
-                            size="S"
-                            colorVariant="neutral"
-                          >
-                            Flagged
-                          </Pill>
+                          <span className="period-review-workflow-status__flagged-pill">
+                            <Pill
+                              data-role="period-review-status-pill"
+                              pillRole="status"
+                              size="S"
+                              colorVariant="neutral"
+                            >
+                              Flagged
+                            </Pill>
+                          </span>
                         ) : null}
                         {transaction.reviewState === "requires-review" && !transaction.flagged ? "—" : null}
                       </>

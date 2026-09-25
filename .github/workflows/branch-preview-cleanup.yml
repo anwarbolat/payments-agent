@@ -11,7 +11,7 @@ permissions:
 jobs:
   cleanup:
     if: github.event.ref_type == 'branch'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v5

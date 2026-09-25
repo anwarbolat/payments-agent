@@ -373,7 +373,7 @@
   letter-spacing: 0.4px !important;
 }
 
-.period-review-workflow-status__flagged-pill[data-component="pill"] {
+.period-review-workflow-status__flagged-pill [data-component="pill"] {
   border-color: var(--sage-ai-stop-3) !important;
 }
 
