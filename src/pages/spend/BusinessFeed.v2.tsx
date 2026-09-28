@@ -14,8 +14,8 @@ import FeedCustomizeAddMenu, {
   type FeedCustomizeAddOption,
 } from "../../components/business-feed/FeedCustomizeAddMenu";
 import FeedCustomizeChrome from "../../components/business-feed/FeedCustomizeChrome";
-import RouteFallback from "../../components/RouteFallback";
 import AiOrbBackdrop from "../../components/ui/AiOrbBackdrop";
+import RouteFallback from "../../components/RouteFallback";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import {
   BUSINESS_FEED_V2_PRIORITY_LOADING_ARIA,
@@ -82,9 +82,15 @@ export default function BusinessFeedV2() {
     sendPrompt,
     runCopilotAction,
     startAgentHubTask,
-    closeChat,
     dismissChatIfOpen,
+    closeChat,
+    openCopilotNav,
+    copilotPresentation,
+    setCopilotPresentation,
   } = useAskSageCopilot();
+  // Composer submit fills the page; Ask Copilot docks beside the feed instead.
+  const showChatView = view === "chat" && copilotPresentation === "fullscreen";
+  const taskTitle = taskName ?? chat.chatScenario?.title ?? null;
   const [isDeferredSectionsLoading, setIsDeferredSectionsLoading] = useState(true);
   const [pinnedPodIds, setPinnedPodIds] = useState<ReadonlySet<string>>(() => new Set());
   const [snoozedPodReturnTimes, setSnoozedPodReturnTimes] = useState<ReadonlyMap<string, Date>>(
@@ -161,22 +167,22 @@ export default function BusinessFeedV2() {
 
   const sendComposerPrompt = useCallback(
     (prompt: string, metadata?: AgentHubComposerSendMetadata) => {
+      // Full-screen Copilot chat (replaces the hub) + left rail recent chats.
+      setCopilotPresentation("fullscreen");
+      openCopilotNav();
       if (metadata?.actionId) {
         runCopilotAction(metadata.actionId, prompt);
         return;
       }
       sendPrompt(prompt);
     },
-    [runCopilotAction, sendPrompt],
+    [openCopilotNav, runCopilotAction, sendPrompt, setCopilotPresentation],
   );
 
   const pageTitle = useMemo(() => {
     const firstName = PRODUCT_SHELL_USER.name.split(" ")[0] ?? "there";
     return `What can I help with, ${firstName}?`;
   }, []);
-
-  const showChatView = view === "chat";
-  const taskTitle = taskName ?? chat.chatScenario?.title ?? null;
 
   const renderPriorityPod = useCallback(
     (pod: AgentHubPriorityPodData, onContinue: () => void) => {
@@ -472,18 +478,18 @@ export default function BusinessFeedV2() {
       data-uifork-version="v2"
       className={`ask-sage ask-sage--feed-v2 ask-sage--feed-v3 ask-sage--feed-v4 ask-sage--feed-v2-rail${
         showChatView && chat.canvasOpen ? " ask-sage--canvas-open" : ""
-      }${showChatView && chat.isFullScreen ? " ask-sage--fullscreen" : ""}`}
+      }${showChatView ? " ask-sage--fullscreen" : ""}`}
     >
       <section
         className="ask-sage__workspace"
-        aria-label={showChatView ? "Ask Sage Copilot chat" : BUSINESS_FEED_NAV_LABEL_V2}
+        aria-label={showChatView ? "Sage Copilot chat" : BUSINESS_FEED_NAV_LABEL_V2}
       >
         {showChatView ? (
           <Suspense fallback={<RouteFallback />}>
             <AskSageChatView chat={chat} taskTitle={taskTitle} onCloseChat={closeChat} />
           </Suspense>
         ) : (
-          <div className="ask-sage__hub ask-sage__hub--loaded">
+        <div className="ask-sage__hub ask-sage__hub--loaded">
             <AgentHubComposerProvider>
               <AiOrbBackdrop
                 showConstellationGrid
@@ -569,7 +575,7 @@ export default function BusinessFeedV2() {
                 </div>
               </AiOrbBackdrop>
             </AgentHubComposerProvider>
-          </div>
+        </div>
         )}
       </section>
     </div>

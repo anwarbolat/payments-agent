@@ -8,6 +8,8 @@ type AskSageCopilotChat = ReturnType<typeof useCopilotChat>;
 
 export type AskSageView = "hub" | "chat";
 export type VatPriorityStage = "outstanding" | "scheme" | "complete";
+/** How Copilot fills the main column: docked rail vs replacing the current page. */
+export type CopilotPresentation = "docked" | "fullscreen";
 
 export type AskSageCopilotContextValue = {
   chat: AskSageCopilotChat;
@@ -63,6 +65,19 @@ export type AskSageCopilotContextValue = {
   /** Close an open Copilot chat when the user picks another nav destination. */
   dismissChatIfOpen: () => void;
   clearSelection: () => void;
+  /** Flat global nav: whether the left rail is showing Copilot chats instead of primary items. */
+  copilotNavOpen: boolean;
+  /** Switch the left rail to Copilot chats (used with Ask Copilot). */
+  openCopilotNav: () => void;
+  /** Return the left rail to primary navigation. */
+  closeCopilotNav: () => void;
+  /**
+   * Docked = 320px rail beside the current route (Ask Copilot).
+   * Fullscreen = replaces the Business feed hub (composer submit).
+   */
+  copilotPresentation: CopilotPresentation;
+  /** Prefer docked or fullscreen when opening Copilot. */
+  setCopilotPresentation: (presentation: CopilotPresentation) => void;
 };
 
 export const AskSageCopilotContext = createContext<AskSageCopilotContextValue | null>(null);

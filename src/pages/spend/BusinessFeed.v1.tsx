@@ -1,11 +1,10 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AgentHubComposerSendMetadata } from "../../components/agent-hub/AgentHubComposer";
 import { AgentHubContent } from "../../components/agent-hub/AgentHubContent";
 import { AgentHubFeedForYouSkeleton } from "../../components/agent-hub/AgentHubFeedV3Skeleton";
 import { AgentHubFeedTaskFilter } from "../../components/agent-hub/AgentHubFeedTaskFilter";
 import { AgentHubPriorityPod } from "../../components/agent-hub/AgentHubPriorityPod";
 import BusinessSnapshotPanel from "../../components/business-snapshot/BusinessSnapshotPanel";
-import RouteFallback from "../../components/RouteFallback";
 import {
   AGENT_HUB_FEED_SECTION_FOR_YOU,
   AGENT_HUB_FEED_SECTION_PINNED,
@@ -43,8 +42,6 @@ import {
 import "../../components/agent-hub/agent-hub.css";
 import "./ask-sage-copilot.css";
 
-const AskSageChatView = lazy(() => import("./AskSageChatView"));
-
 /** v3 task source — Pinned / Snoozed appear as sections only when they have items */
 const FEED_TAB = "todo" as const;
 const TODO_FILTER = "all" as const;
@@ -60,15 +57,11 @@ export default function BusinessFeedV1() {
   const { mode, audience } = useNavigationPreferences();
   const isAccountantHomePreview = isAccountantGlobalV2Home({ mode, audience });
   const {
-    chat,
-    view,
-    taskName,
     taskSections,
     sendPrompt,
     runCopilotAction,
     startAgentHubTask,
     toggleAgentHubTaskPin,
-    closeChat,
     openOutstandingVatActionsChat,
     vatAskPriyaStatus,
   } = useAskSageCopilot();
@@ -279,9 +272,6 @@ export default function BusinessFeedV1() {
     });
   };
 
-  const showChatView = view === "chat";
-  const taskTitle = taskName ?? chat.chatScenario?.title ?? null;
-
   const renderPriorityPod = useCallback(
     (pod: AgentHubPriorityPodData, onContinue: () => void) => {
       const podId = pod.id ?? pod.title;
@@ -443,55 +433,44 @@ export default function BusinessFeedV1() {
   return (
     <div
       data-uifork-version="v1"
-      className={`ask-sage ask-sage--feed-v1 ask-sage--feed-v3 ask-sage--feed-v4${
-        showChatView && chat.canvasOpen ? " ask-sage--canvas-open" : ""
-      }${showChatView && chat.isFullScreen ? " ask-sage--fullscreen" : ""}`}
+      className="ask-sage ask-sage--feed-v1 ask-sage--feed-v3 ask-sage--feed-v4"
     >
-      <section
-        className="ask-sage__workspace"
-        aria-label={showChatView ? "Ask Sage Copilot chat" : "Feed"}
-      >
-        {showChatView ? (
-          <Suspense fallback={<RouteFallback />}>
-            <AskSageChatView chat={chat} taskTitle={taskTitle} onCloseChat={closeChat} />
-          </Suspense>
-        ) : (
-          <div className="ask-sage__hub ask-sage__hub--loaded">
-            <AgentHubContent
-              className="agent-hub-page agent-hub-page--feed-v3 agent-hub-page--feed-v4 ask-sage__agent-hub"
-              title={pageTitle}
-              showBusinessName={false}
-              taskSections={filteredForYouTaskSections}
-              hideSectionHeadings
-              feedPinnedSectionTitle={AGENT_HUB_FEED_SECTION_PINNED}
-              pinnedFeedLead={pinnedFeedLead}
-              pinnedTasks={pinnedFeedTasks}
-              feedSectionTitle={AGENT_HUB_FEED_SECTION_FOR_YOU}
-              feedSectionActions={
-                <AgentHubFeedTaskFilter
-                  options={forYouFilterOptions}
-                  selectedIds={selectedForYouThemeIds}
-                  onToggle={toggleForYouFilter}
-                />
-              }
-              feedEmptyMessage={forYouEmptyMessage}
-              feedSnoozedSectionTitle={AGENT_HUB_FEED_SECTION_SNOOZED}
-              snoozedFeedLead={snoozedFeedLead}
-              snoozedTasks={snoozedFeedTasks}
-              composerVariant="feed-v3"
-              enableComposerContextPills
-              composerPillsPlacement="cards"
-              composerPlaceholder="Message Sage Copilot"
-              typewriterPlaceholderExamples={AGENT_HUB_COMPOSER_PLACEHOLDER_EXAMPLES_V2}
-              showMySkillsQuickAction
-              feedLead={forYouLead}
-              asideContent={<BusinessSnapshotPanel layoutVariant="feed-v1" />}
-              onSendPrompt={sendComposerPrompt}
-              onStartTask={startAgentHubTask}
-              onToggleTaskPin={toggleAgentHubTaskPin}
-            />
-          </div>
-        )}
+      <section className="ask-sage__workspace" aria-label="Feed">
+        <div className="ask-sage__hub ask-sage__hub--loaded">
+          <AgentHubContent
+            className="agent-hub-page agent-hub-page--feed-v3 agent-hub-page--feed-v4 ask-sage__agent-hub"
+            title={pageTitle}
+            showBusinessName={false}
+            taskSections={filteredForYouTaskSections}
+            hideSectionHeadings
+            feedPinnedSectionTitle={AGENT_HUB_FEED_SECTION_PINNED}
+            pinnedFeedLead={pinnedFeedLead}
+            pinnedTasks={pinnedFeedTasks}
+            feedSectionTitle={AGENT_HUB_FEED_SECTION_FOR_YOU}
+            feedSectionActions={
+              <AgentHubFeedTaskFilter
+                options={forYouFilterOptions}
+                selectedIds={selectedForYouThemeIds}
+                onToggle={toggleForYouFilter}
+              />
+            }
+            feedEmptyMessage={forYouEmptyMessage}
+            feedSnoozedSectionTitle={AGENT_HUB_FEED_SECTION_SNOOZED}
+            snoozedFeedLead={snoozedFeedLead}
+            snoozedTasks={snoozedFeedTasks}
+            composerVariant="feed-v3"
+            enableComposerContextPills
+            composerPillsPlacement="cards"
+            composerPlaceholder="Message Sage Copilot"
+            typewriterPlaceholderExamples={AGENT_HUB_COMPOSER_PLACEHOLDER_EXAMPLES_V2}
+            showMySkillsQuickAction
+            feedLead={forYouLead}
+            asideContent={<BusinessSnapshotPanel layoutVariant="feed-v1" />}
+            onSendPrompt={sendComposerPrompt}
+            onStartTask={startAgentHubTask}
+            onToggleTaskPin={toggleAgentHubTaskPin}
+          />
+        </div>
       </section>
     </div>
   );

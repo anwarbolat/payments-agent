@@ -648,6 +648,67 @@
   min-height: 0;
 }
 
+/*
+ * Docked Copilot (product routes) — fill the 320px rail; chat is full rail width,
+ * not a centred reading column.
+ */
+.ask-sage--docked:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen) {
+  --ask-sage-chat-max-width: 100%;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  background: var(--colorsUtilityYang100);
+  animation: none;
+}
+
+.ask-sage--docked:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen) .ask-sage__workspace,
+.ask-sage--docked:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen) .ask-sage__chat-panel,
+.ask-sage--docked:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen) .ask-sage__chat-row {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+.ask-sage--docked:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+  .ask-sage__chat-row:not(.ask-sage__chat-row--with-canvas) {
+  justify-content: stretch;
+}
+
+.ask-sage--docked:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+  .ask-sage__chat-row:not(.ask-sage__chat-row--with-canvas)
+  .sage-copilot-chat-column {
+  max-width: none;
+  margin-inline: 0;
+}
+
+.ask-sage--docked:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+  .ask-sage__chat-row:not(.ask-sage__chat-row--with-canvas)
+  .sage-copilot-chat-log,
+.ask-sage--docked:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+  .ask-sage__chat-row:not(.ask-sage__chat-row--with-canvas)
+  .sage-copilot-chat-footer {
+  padding-inline: var(--spacing200);
+  max-width: none;
+}
+
+.ask-sage--docked:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen) .ask-sage__task-header {
+  padding-inline: var(--spacing200);
+}
+
+/* Dock is 320px — let the legal line wrap instead of clipping from nowrap. */
+.ask-sage--docked:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+  .sage-copilot-disclaimer
+  p {
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  margin-inline: 0;
+}
+
 /* Prevent document scroll while the business feed chat/canvas is open */
 html:has(.product-shell__main--ask-sage),
 html:has(.product-shell__main--ask-sage) body {

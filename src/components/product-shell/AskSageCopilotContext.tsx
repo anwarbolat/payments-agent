@@ -84,6 +84,9 @@ export function AskSageCopilotProvider({
     AskSageCopilotContextValue["vatPriorityStage"]
   >("outstanding");
   const [vatAskPriyaStatus, setVatAskPriyaStatus] = useState<VatAskPriyaStatus>("idle");
+  const [copilotNavOpen, setCopilotNavOpen] = useState(false);
+  const [copilotPresentation, setCopilotPresentation] =
+    useState<AskSageCopilotContextValue["copilotPresentation"]>("docked");
   const { postTransaction } = useBankTransactions();
   const handleWorkflowStepResolved = useCallback(({
     workflowId,
@@ -618,6 +621,8 @@ export function AskSageCopilotProvider({
   const closeChat = useCallback(() => {
     const returnPath = returnPathAfterCloseRef.current;
     returnPathAfterCloseRef.current = null;
+    setCopilotNavOpen(false);
+    setCopilotPresentation("docked");
     resetChatToHub();
     if (returnPath) {
       navigate(returnPath);
@@ -626,8 +631,17 @@ export function AskSageCopilotProvider({
 
   const returnToHub = useCallback(() => {
     returnPathAfterCloseRef.current = null;
+    setCopilotPresentation("docked");
     resetChatToHub();
   }, [resetChatToHub]);
+
+  const openCopilotNav = useCallback(() => {
+    setCopilotNavOpen(true);
+  }, []);
+
+  const closeCopilotNav = useCallback(() => {
+    setCopilotNavOpen(false);
+  }, []);
 
   const dismissChatIfOpen = useCallback(() => {
     if (view !== "chat") return;
@@ -755,6 +769,11 @@ export function AskSageCopilotProvider({
       returnToHub,
       dismissChatIfOpen,
       clearSelection,
+      copilotNavOpen,
+      openCopilotNav,
+      closeCopilotNav,
+      copilotPresentation,
+      setCopilotPresentation,
     }),
     [
       chat,
@@ -779,6 +798,10 @@ export function AskSageCopilotProvider({
       returnToHub,
       dismissChatIfOpen,
       clearSelection,
+      copilotNavOpen,
+      openCopilotNav,
+      closeCopilotNav,
+      copilotPresentation,
     ],
   );
 

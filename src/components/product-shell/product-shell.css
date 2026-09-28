@@ -289,15 +289,127 @@
 }
 
 .product-shell__route-layer > .ask-sage--external {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 var(--product-shell-copilot-dock-width, 320px);
+  width: var(--product-shell-copilot-dock-width, 320px);
+  max-width: min(var(--product-shell-copilot-dock-width, 320px), 100%);
+  height: auto;
+  min-height: 0;
+  align-self: stretch;
+  border-left: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  box-sizing: border-box;
+}
+
+/* Drag handle — invisible hit target in the middle of the gap between page and Copilot */
+.product-shell-copilot-dock-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  /* Gap is spacing100 (8px); centre the handle in that gutter. */
+  left: calc(var(--spacing100) / -2);
+  z-index: 4;
+  width: var(--spacing200);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  transform: translateX(-50%);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.product-shell-copilot-dock-resize:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow:
+    0 0 0 var(--borderWidth300) var(--product-shell-focus),
+    0 0 0 var(--borderWidth600) var(--product-shell-focus-outer);
+}
+
+body.product-shell-copilot-dock-resizing {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+body.product-shell-copilot-dock-resizing iframe {
+  pointer-events: none;
+}
+
+/* Page stays visible and flexes when Copilot is docked on the right. */
+.product-shell__route-layer:has(> .ask-sage--external) > .product-shell__route-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/*
+ * Docked Copilot — separate page + chat into two canvases with an 8px gap,
+ * matching the chrome gutter around the panel.
+ */
+.product-shell__panel:has(
+  > .product-shell__route-layer > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+) {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.product-shell__route-layer:has(
+  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+) {
+  gap: var(--spacing100);
+}
+
+.product-shell__route-layer:has(
+  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+) > .product-shell__route-content {
+  background: var(--product-shell-page-canvas);
+  border-radius: var(--borderRadius100);
+  overflow: hidden;
+}
+
+.product-shell__route-layer > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen) {
+  border-left: none;
+  border-radius: var(--borderRadius100);
+  overflow: visible;
+  background: var(--colorsUtilityYang100);
+}
+
+.product-shell__route-layer
+  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+  .ask-sage__workspace {
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* Banking pages manage their own canvas inside the route content. */
+.product-shell__panel:has(.bank-accounts-page):has(
+  > .product-shell__route-layer > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+) > .product-shell__route-layer > .product-shell__route-content,
+.product-shell__panel:has(.bank-match-workspace):has(
+  > .product-shell__route-layer > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+) > .product-shell__route-layer > .product-shell__route-content {
+  background: var(--product-shell-surface);
+}
+
+/* Canvas or explicit fullscreen still expands over the route layer. */
+.product-shell__route-layer > .ask-sage--external.ask-sage--canvas-open,
+.product-shell__route-layer > .ask-sage--external.ask-sage--fullscreen {
   position: absolute;
   inset: 0;
   z-index: 3;
+  flex: none;
   width: 100%;
+  max-width: none;
   height: 100%;
-  min-height: 0;
+  border-left: none;
 }
 
-.product-shell__route-layer:has(> .ask-sage--external) > .product-shell__route-content {
+.product-shell__route-layer:has(> .ask-sage--external.ask-sage--canvas-open) > .product-shell__route-content,
+.product-shell__route-layer:has(> .ask-sage--external.ask-sage--fullscreen) > .product-shell__route-content {
   visibility: hidden;
   pointer-events: none;
 }
@@ -401,6 +513,22 @@
 .product-shell:has(.ask-sage--fullscreen) .product-shell__panel {
   border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   border-radius: var(--borderRadius100);
+  box-shadow: var(--boxShadow010);
+}
+
+/* Docked split — border each canvas, not the transparent wrapper. */
+.product-shell:has(
+  .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen) .ask-sage__chat-panel
+) .product-shell__panel {
+  border: none;
+  box-shadow: none;
+}
+
+.product-shell__route-layer:has(
+  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+) > .product-shell__route-content,
+.product-shell__route-layer > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen) {
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   box-shadow: var(--boxShadow010);
 }
 

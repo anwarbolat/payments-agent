@@ -260,13 +260,28 @@
 }
 
 .global-navigation-v2__panel-footer {
+  position: relative;
   display: flex;
   flex-shrink: 0;
   flex-direction: column;
   gap: var(--spacing025);
   margin-top: auto;
   padding: var(--spacing100) var(--spacing100) var(--spacing150);
+  border-top: none;
+}
+
+/* Top stroke inset 4px each side (8px shorter than full width). */
+.global-navigation-v2__panel-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: var(--spacing050);
+  left: var(--spacing050);
   border-top: var(--borderWidth100) solid var(--colorsUtilityMajor050);
+}
+
+.product-shell[data-theme="dark"] .global-navigation-v2__panel-footer::before {
+  border-top-color: color-mix(in srgb, var(--colorsUtilityYang100) 40%, transparent);
 }
 
 .global-navigation-v2__footer-action {
@@ -850,7 +865,7 @@
   width: max-content;
   padding: var(--spacing025) var(--spacing100);
   border: none;
-  border-radius: var(--borderRadius100);
+  border-radius: var(--product-shell-nav-radius);
   background: transparent;
   color: var(--product-shell-sidebar-ink-muted);
   font: inherit;
@@ -858,11 +873,14 @@
   font-weight: var(--fontWeights500);
   line-height: var(--lineHeights500);
   cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
 }
 
 .global-navigation-v2__client-context-back:hover {
-  background: var(--product-shell-nav-hover);
-  color: var(--product-shell-sidebar-ink);
+  background: var(--product-shell-hover);
+  color: var(--product-shell-sidebar-ink-muted);
 }
 
 .global-navigation-v2__client-context-back:focus-visible {
@@ -879,6 +897,23 @@
 
 .global-navigation-v2__client-actions .global-navigation-v2__nav {
   padding-top: var(--spacing200);
+}
+
+.global-navigation-v2__copilot-panel {
+  flex: 1;
+  min-height: 0;
+}
+
+.global-navigation-v2__copilot-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.global-navigation-v2__copilot-panel .global-navigation-v2__chats {
+  /* Match panel-footer horizontal inset so chat rows line up with Share / Collapse icons. */
+  padding: 0 var(--spacing100);
 }
 
 .global-navigation-v2__clients-list {
