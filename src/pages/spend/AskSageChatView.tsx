@@ -112,7 +112,11 @@ export default function AskSageChatView({
     setCopilotDockMaximized,
   } = useAskSageCopilot();
   const [showConversationsHistory, setShowConversationsHistory] = useState(false);
-  const useHomepageComposer = taskTitle === "New chat";
+  const headerTitle = taskTitle ?? "New chat";
+  // Homepage ask box has no product-context cards. When Ask Copilot attaches a
+  // transaction, use the standard chat composer so the card shows above the field.
+  const useHomepageComposer =
+    headerTitle === "New chat" && chat.attachedComposerPills.length === 0;
   const isFullscreenChat = copilotPresentation === "fullscreen";
   const isCompactSizeAction = isFullscreenChat || copilotDockMaximized;
   const dataMessage =
@@ -332,25 +336,24 @@ export default function AskSageChatView({
         </Suspense>
       ) : (
         <>
-      {taskTitle ? (
-        <header className="ask-sage__task-header">
+      <header className="ask-sage__task-header">
           <div className="ask-sage__task-header-leading">
             {showRecentsMenu ? (
               <Suspense
                 fallback={
-                  <h2 className="ask-sage__task-header-title" title={taskTitle}>
-                    {taskTitle === "New chat" ? "Recents" : taskTitle}
+                  <h2 className="ask-sage__task-header-title" title={headerTitle}>
+                    {headerTitle === "New chat" ? "Recents" : headerTitle}
                   </h2>
                 }
               >
                 <CopilotRecentsMenu
-                  label={taskTitle === "New chat" ? "Recents" : taskTitle}
+                  label={headerTitle === "New chat" ? "Recents" : headerTitle}
                   onOpenHistory={() => setShowConversationsHistory(true)}
                 />
               </Suspense>
             ) : (
-              <h2 className="ask-sage__task-header-title" title={taskTitle}>
-                {taskTitle}
+              <h2 className="ask-sage__task-header-title" title={headerTitle}>
+                {headerTitle}
               </h2>
             )}
           </div>
@@ -399,7 +402,6 @@ export default function AskSageChatView({
             </button>
           </div>
         </header>
-      ) : null}
       <div
         className={`ask-sage__chat-row${
           chat.canvasOpen && !chat.isMobile ? " ask-sage__chat-row--with-canvas" : ""

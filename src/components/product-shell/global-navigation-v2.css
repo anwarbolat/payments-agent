@@ -303,7 +303,8 @@
 }
 
 .global-navigation-v2__footer-action:hover {
-  background: var(--product-shell-nav-hover);
+  /* Match primary nav items (.product-shell-sidebar__item) in light and dark. */
+  background: var(--product-shell-hover);
   color: var(--product-shell-sidebar-ink);
 }
 

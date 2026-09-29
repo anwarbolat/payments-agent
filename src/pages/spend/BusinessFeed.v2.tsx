@@ -222,6 +222,11 @@ export default function BusinessFeedV2() {
       getBusinessFeedV2OverviewRailTasks().map((entry) => ({
         pod: compactPriorityPod(entry.pod),
         onContinue: () => {
+          // PROTOTYPE: some For you CTAs are visual only (no destination yet).
+          if (entry.ctaInert) {
+            return;
+          }
+
           dismissChatIfOpen();
           const pod = entry.pod;
           const task = {

@@ -71,6 +71,11 @@ export default function BusinessFeedFullPage() {
 
   const resumePodInCopilot = useCallback(
     (entry: BusinessFeedFullPodEntry, prompt: string) => {
+      // PROTOTYPE: some For you CTAs are visual only (no destination yet).
+      if (entry.ctaInert) {
+        return;
+      }
+
       dismissChatIfOpen();
 
       const pod = entry.pod;

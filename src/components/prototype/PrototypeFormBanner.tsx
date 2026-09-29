@@ -9,7 +9,7 @@ export default function PrototypeFormBanner() {
   return (
     <div className="prototype-form-banner" role="note">
       <Message variant="info" width="100%">
-        This is a simple mock-up of an example form. It is not a suggestion for how
+        This is a simple mock-up of an example page. It is not a suggestion for how
         this page should be designed in the product.
       </Message>
     </div>

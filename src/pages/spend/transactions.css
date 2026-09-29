@@ -1886,6 +1886,7 @@ button.transactions-page__statusbar-segment:hover {
 .sole-trader-transactions-page {
   display: flex;
   flex-direction: column;
+  gap: var(--spacing300);
   min-width: 0;
   height: 100%;
   min-height: 0;

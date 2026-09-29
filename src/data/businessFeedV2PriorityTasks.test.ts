@@ -15,13 +15,15 @@ describe("business feed v2 priority tasks", () => {
     expect(tasks[0]?.pod.eyebrow).toBe("Urgent");
     expect(tasks[0]?.pod.showEyebrow).toBe(true);
     expect(tasks[0]?.pod.ctaLabel).toBe("Reconnect");
+    expect(tasks[0]?.ctaInert).toBe(true);
+    expect(tasks[0]?.routePath).toBeUndefined();
 
     expect(tasks[1]?.pod.title).toBe(
       `${BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT} transactions reviewed`,
     );
     expect(tasks[1]?.pod.showEyebrow).toBe(false);
     expect(tasks[1]?.pod.subtitle).toBe(
-      "Confirm the categories Copilot applied look right.",
+      "Confirm the categories Copilot applied look correct.",
     );
     expect(tasks[1]?.pod.ctaLabel).toBe("Review transactions");
     expect(tasks[1]?.routePath).toContain("tab=posted");
@@ -36,11 +38,14 @@ describe("business feed v2 priority tasks", () => {
     expect(tasks[2]?.pod.ctaLabel).toBe("Send reminder");
     expect(tasks[2]?.pod.subtitle).toContain("Jennifer Hall");
     expect(tasks[2]?.pod.subtitle).toContain("£640.00");
-    expect(tasks[2]?.seededWorkflowId).toBe("chase-overdue-invoices");
+    expect(tasks[2]?.ctaInert).toBe(true);
+    expect(tasks[2]?.seededWorkflowId).toBeUndefined();
 
     expect(tasks[3]?.pod.title).toBe("MTD update");
     expect(tasks[3]?.pod.showEyebrow).toBe(false);
     expect(tasks[3]?.pod.ctaLabel).toBe("View update");
+    expect(tasks[3]?.ctaInert).toBe(true);
+    expect(tasks[3]?.routePath).toBeUndefined();
 
     expect(tasks[4]?.pod.title).toBe("Approve supplier bill");
     expect(tasks[4]?.routePath).toBe("/bills");

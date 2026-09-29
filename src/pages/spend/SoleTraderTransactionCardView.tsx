@@ -207,7 +207,7 @@ export default function SoleTraderTransactionCardView({
   /** When true, the parent page supplies the merged Banking header and chrome. */
   embedded?: boolean;
 }) {
-  const { chat, reopenChat, view } = useAskSageCopilot();
+  const { chat, reopenChat, openNewChat, view, taskName } = useAskSageCopilot();
   const [searchParams, setSearchParams] = useSearchParams();
   const statusFromUrl = searchParams.get("status");
   const [status, setStatus] = useState<TransactionStatus>(() =>
@@ -216,8 +216,14 @@ export default function SoleTraderTransactionCardView({
 
   const askCopilotAboutTransaction = useCallback(
     (transaction: Transaction) => {
+      // Cold open needs New chat chrome (recents / expand / close). Soft reopen
+      // keeps an existing thread and its title bar.
       if (view !== "chat") {
-        reopenChat();
+        if (taskName || chat.messages.length > 0) {
+          reopenChat();
+        } else {
+          openNewChat();
+        }
       }
       chat.addComposerContextPill({
         id: `page-transaction:${transaction.id}`,
@@ -226,7 +232,7 @@ export default function SoleTraderTransactionCardView({
         icon: IconSparkles,
       });
     },
-    [chat, reopenChat, view],
+    [chat, openNewChat, reopenChat, taskName, view],
   );
 
   useEffect(() => {

@@ -12,6 +12,8 @@ export const BUSINESS_FEED_FULL_PAGE = {
 
 export type BusinessFeedFullPodEntry = {
   pod: AgentHubPriorityPod;
+  /** When true, the primary CTA does nothing. */
+  ctaInert?: boolean;
   /** When set, the primary CTA navigates instead of opening Copilot */
   routePath?: string;
   /** When true with routePath, also open Copilot on that page. */
@@ -34,6 +36,7 @@ export function buildBusinessFeedFullPodEntries(
 ): BusinessFeedFullPodEntry[] {
   return getBusinessFeedV2PriorityTasks().map((entry) => ({
     pod: forFullFeedPod(entry.pod),
+    ctaInert: entry.ctaInert,
     routePath: entry.routePath,
     openCopilot: entry.openCopilot,
     seededWorkflowId: entry.seededWorkflowId,

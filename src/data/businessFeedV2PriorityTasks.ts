@@ -33,6 +33,8 @@ const JENNIFER_HALL_DUE_DATE = formatDDMMMYYYY(new Date(2026, 7, 28));
 
 export type BusinessFeedV2PriorityTask = {
   pod: AgentHubPriorityPod;
+  /** When true, the primary CTA is visual only — no route or Copilot. */
+  ctaInert?: boolean;
   /** Primary CTA opens a route instead of Copilot when set. */
   routePath?: string;
   /** When true with routePath, open Copilot after the destination page has loaded. */
@@ -78,13 +80,13 @@ export function getBusinessFeedV2PriorityTasks(): BusinessFeedV2PriorityTask[] {
         ctaLabel: "Reconnect",
         ctaPrompt: "Help me reconnect my HSBC business bank feed in Sage.",
       }),
-      routePath: PRODUCT_SHELL_ROUTES.connections,
+      ctaInert: true,
     },
     {
       pod: railTaskPod({
         id: "feed-bank-transactions-review",
         title: `${BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT} transactions reviewed`,
-        subtitle: "Confirm the categories Copilot applied look right.",
+        subtitle: "Confirm the categories Copilot applied look correct.",
         ctaLabel: "Review transactions",
         ctaPrompt: BANK_REVIEW_WORKFLOW_PROMPT,
       }),
@@ -100,7 +102,7 @@ export function getBusinessFeedV2PriorityTasks(): BusinessFeedV2PriorityTask[] {
         ctaLabel: "Send reminder",
         ctaPrompt: `Draft a friendly payment reminder for Jennifer Hall on ${JENNIFER_HALL_INVOICE_REF} (${JENNIFER_HALL_AMOUNT_GBP}, due ${JENNIFER_HALL_DUE_DATE}).`,
       }),
-      seededWorkflowId: "chase-overdue-invoices",
+      ctaInert: true,
     },
     {
       pod: railTaskPod({
@@ -111,7 +113,7 @@ export function getBusinessFeedV2PriorityTasks(): BusinessFeedV2PriorityTask[] {
         ctaLabel: "View update",
         ctaPrompt: "Show my upcoming Making Tax Digital for Income Tax update and what I need to review.",
       }),
-      routePath: PRODUCT_SHELL_ROUTES.incomeTax,
+      ctaInert: true,
     },
     {
       pod: railTaskPod({
