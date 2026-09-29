@@ -100,11 +100,12 @@ describe("buildCreateInvoiceAssistantContent", () => {
   it("calls out customer name as required on a blank invoice", () => {
     const content = buildCreateInvoiceAssistantContent(emptyNewInvoiceDraft());
 
-    expect(content).toContain("blank sales invoice");
+    expect(content).toContain("blank invoice");
     expect(content).toContain("Customer name is required");
-    expect(content).toContain("Customer address");
-    expect(content).toContain("Line items");
+    expect(content).toContain("address");
+    expect(content).toContain("selling");
     expect(content).toContain("due date");
+    expect(content).not.toContain("•");
   });
 
   it("confirms prefilled details and lists only what is still missing", () => {
@@ -116,9 +117,9 @@ describe("buildCreateInvoiceAssistantContent", () => {
     expect(content).toContain("Greenfield Café");
     expect(content).toContain("Croissants");
     expect(content).toContain("due 25 Apr 2026");
-    expect(content).toContain("I still need:");
-    expect(content).toContain("Customer address");
-    expect(content).not.toContain("• Customer name");
-    expect(content).not.toContain("• Line items");
+    expect(content).toContain("Still need");
+    expect(content).toContain("address");
+    expect(content).not.toContain("Customer name is required");
+    expect(content).not.toContain("•");
   });
 });

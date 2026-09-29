@@ -466,21 +466,15 @@ export function buildCreateInvoiceAssistantContent(draft: NewInvoiceDraft): stri
 
   if (filled.length === 0) {
     return [
-      "I've opened a blank sales invoice for you.",
+      "I've opened a blank invoice.",
       "",
-      "Customer name is required. I'll also need:",
-      "",
-      ...missing
-        .filter((field) => field.label !== "Customer name")
-        .map((field) => `• ${field.label}`),
-      "",
-      "Fill those in on the form, or tell me them here and I'll complete the draft for you.",
+      "Customer name is required. Add an address, what you're selling, and a due date when you can — on the form, or tell me here.",
     ].join("\n");
   }
 
   const summaryParts: string[] = [];
   if (draft.customerName.trim()) {
-    summaryParts.push(`customer ${draft.customerName.trim()}`);
+    summaryParts.push(draft.customerName.trim());
   }
   if (draft.itemDescription.trim()) {
     const qty =
@@ -495,24 +489,32 @@ export function buildCreateInvoiceAssistantContent(draft: NewInvoiceDraft): stri
 
   const summary =
     summaryParts.length > 0
-      ? `I've opened a new sales invoice with ${summaryParts.join(", ")}.`
-      : "I've opened a new sales invoice and filled in what you gave me.";
+      ? `I've started an invoice for ${summaryParts.join(", ")}.`
+      : "I've started an invoice with what you gave me.";
 
   if (missing.length === 0) {
-    return `${summary} Review the form and save when you're happy with it.`;
+    return `${summary} Have a look and save when you're ready.`;
   }
 
-  const stillNeedIntro = customerNameMissing
-    ? "Customer name is required. I still need:"
-    : "I still need:";
+  if (customerNameMissing) {
+    return [
+      summary,
+      "",
+      "Customer name is required. Tell me that next, or fill it in on the form.",
+    ].join("\n");
+  }
+
+  const missingLabels = missing.map((field) => {
+    if (field.label.startsWith("Customer address")) return "address";
+    if (field.label.startsWith("Line items")) return "line items";
+    if (field.label.startsWith("Invoice date")) return "dates";
+    if (field.label.startsWith("Any notes")) return "notes";
+    return field.label.toLowerCase();
+  });
 
   return [
     summary,
     "",
-    stillNeedIntro,
-    "",
-    ...missing.map((field) => `• ${field.label}`),
-    "",
-    "Fill those in on the form, or tell me them here and I'll update the draft.",
+    `Still need ${missingLabels.join(", ")}. Add them on the form, or tell me here.`,
   ].join("\n");
 }
