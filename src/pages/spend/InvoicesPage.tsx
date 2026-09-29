@@ -38,6 +38,7 @@ import {
   type InvoiceListItem,
   type InvoiceTabId,
 } from "../../data/invoicesPageData";
+import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import {
   compareInvoices,
   createEmptyInvoiceListFilters,
@@ -228,7 +229,11 @@ export default function InvoicesPage() {
           >
             {INVOICES_PAGE.recurringLabel}
           </ButtonNext>
-          <ButtonNext variantType="primary" size="medium">
+          <ButtonNext
+            variantType="primary"
+            size="medium"
+            onClick={() => navigate(PRODUCT_SHELL_ROUTES.invoicesNew)}
+          >
             {INVOICES_PAGE.createLabel}
           </ButtonNext>
         </div>

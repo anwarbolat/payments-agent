@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildCreateCustomerAssistantContent,
+  newCustomerDraftHasEnteredData,
   parseCreateCustomerPrompt,
 } from "./newCustomerFormData";
 
@@ -34,6 +35,20 @@ describe("parseCreateCustomerPrompt", () => {
     expect(draft?.firstName).toBe("");
     expect(draft?.email).toBe("");
     expect(draft?.addressDisplayLines).toEqual([]);
+    expect(newCustomerDraftHasEnteredData(draft!)).toBe(false);
+  });
+});
+
+describe("newCustomerDraftHasEnteredData", () => {
+  it("is false for an empty draft", () => {
+    const draft = parseCreateCustomerPrompt("Create a customer");
+    expect(draft).not.toBeNull();
+    expect(newCustomerDraftHasEnteredData(draft!)).toBe(false);
+  });
+
+  it("is true when any contact or address field is filled", () => {
+    const withName = parseCreateCustomerPrompt("Create a customer called Kyle Mayne");
+    expect(newCustomerDraftHasEnteredData(withName!)).toBe(true);
   });
 });
 

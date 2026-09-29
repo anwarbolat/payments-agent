@@ -495,6 +495,7 @@ export const PRODUCT_SHELL_ROUTES = {
   customers: "/customers",
   customersNew: "/customers/new",
   invoices: "/invoices",
+  invoicesNew: "/invoices/new",
   recurringInvoices: "/invoices/recurring",
   expenses: "/expenses",
   bills: "/bills",

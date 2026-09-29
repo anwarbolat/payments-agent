@@ -18,34 +18,23 @@ import {
 } from "./constants";
 
 describe("guided create invoice workflow", () => {
-  it("asks for invoice details before creating the canvas", () => {
+  it("no longer matches generic create-invoice prompts (form flow handles them)", () => {
     const workflow = findWorkflowForMessage(
       "/create-invoice Create a sales invoice for a customer.",
     );
 
-    expect(workflow?.id).toBe("create-invoice-guided");
+    expect(workflow?.id).not.toBe("create-invoice-guided");
+    expect(workflow).toBeUndefined();
+  });
 
-    const opening = workflow
-      ? startWorkflow(workflow, "Create a sales invoice for a customer.")
-      : null;
-
-    expect(opening).toMatchObject({
-      opensCanvas: false,
-      assistantMessage: {
-        workflowStepId: "ask-invoice-details",
-      },
-      nextWorkflowState: {
+  it("still builds a draft invoice when given line-item details (parser retained)", () => {
+    const generated = resolveWorkflowStep(
+      {
         workflowId: "create-invoice-guided",
         stepIndex: 0,
       },
-    });
-
-    const generated = opening?.nextWorkflowState
-      ? resolveWorkflowStep(
-          opening.nextWorkflowState,
-          "Create an invoice for Greenfield Café for 24 croissants and 12 sourdough loaves",
-        )
-      : null;
+      "Create an invoice for Greenfield Café for 24 croissants and 12 sourdough loaves",
+    );
 
     expect(generated).toMatchObject({
       opensCanvas: true,

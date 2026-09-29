@@ -1,0 +1,12 @@
+/* Reusable unsaved-form leave dialog */
+
+.unsaved-form-leave-dialog__card {
+  width: min(100%, 28rem);
+}
+
+.unsaved-form-leave-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+  padding: var(--spacing300);
+}

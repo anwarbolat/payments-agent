@@ -14,6 +14,7 @@ Kyle Mayne — 22 Jul 2026
 
 ## How to find it
 - List: `/invoices` (Sales → Invoices)
+- New invoice: `/invoices/new` — also opened from Copilot create-invoice prompts
 - Recurring: `/invoices/recurring`
 - Detail: `/invoices/:id` — from a row’s expand control, or on narrow viewports
 - Desktop split: click a row on a wide screen (`?invoice=` in the URL)
@@ -22,7 +23,7 @@ Kyle Mayne — 22 Jul 2026
 - Tabs filter by status (Drafts / Outstanding / Overdue / Paid / Voided) rather than one combined table with status pills. Status on the row is plain text.
 - Row click opens a desktop split preview. Expand and mobile open the full-page document.
 - Detail and preview reuse the Copilot invoice document template.
-- New invoice is a header stub for now (same as the global Create menu) and does not open Copilot.
+- Copilot create-invoice skill opens `/invoices/new` and lists the fields still needed in the docked chat (customer, address, line items, dates, notes). Any details in the prompt (name, address, items, due date) are prefilled on the form.
 - Invoice settings goes to `/settings/invoicing`.
 
 ## Known limitations
@@ -30,8 +31,10 @@ Kyle Mayne — 22 Jul 2026
 - Import, export, print, and PDF download are simulated.
 - Recurring invoices is a short list, not a full scheduler.
 - Compare versions is display-only.
+- New invoice form is a dummy field layout — Save invoice returns to the list without persisting.
 
 ## Change log
+- 29 Sep 2026 — Copilot create-invoice opens New invoice (`/invoices/new`) and lists required fields in chat instead of the guided canvas workflow. Header New invoice navigates to the same form.
 - 25 Sep 2026 — New invoice no longer launches Copilot / Business feed; button is a stub until a local create flow exists.
 - 28 Aug 2026 — Invoicing settings at `/settings/invoicing` now hosts the invoice template editor in-page (layout, colour, defaults, and live preview) instead of the Copilot canvas.
 - 27 Aug 2026 — Kept the Sales Invoices page heading and header actions visible when the desktop split preview is open.

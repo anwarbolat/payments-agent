@@ -29,6 +29,7 @@ import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { WELCOME_ONBOARDING_RESPONSE_PRESET } from "../../components/copilot-sidebar/welcomeOnboardingChat";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { hasPendingEmailDraft } from "../../components/copilot-sidebar/invoiceEmailDraft";
+import { COPILOT_CANVAS_ENABLED } from "../../components/copilot-sidebar/constants";
 import RouteFallback from "../../components/RouteFallback";
 import "../../components/copilot-sidebar/copilot-sidebar.css";
 
@@ -118,11 +119,13 @@ export default function AskSageChatView({
     typeof chat.openCanvasIndex === "number" ? chat.messages[chat.openCanvasIndex] : undefined;
 
   const showInvoiceCanvas =
+    COPILOT_CANVAS_ENABLED &&
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
     !!dataMessage?.invoiceDocument;
 
   const showVatReturnCanvas =
+    COPILOT_CANVAS_ENABLED &&
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
     !!(
@@ -132,21 +135,25 @@ export default function AskSageChatView({
     );
 
   const showBusinessHealthCanvas =
+    COPILOT_CANVAS_ENABLED &&
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
     !!dataMessage?.businessHealth;
 
   const showBankReviewCanvas =
+    COPILOT_CANVAS_ENABLED &&
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
     !!dataMessage?.bankReview;
 
   const showInvoiceTemplateCanvas =
+    COPILOT_CANVAS_ENABLED &&
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
     !!dataMessage?.invoiceTemplatePreview;
 
   const showDataCanvas =
+    COPILOT_CANVAS_ENABLED &&
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
     !showBusinessHealthCanvas &&
@@ -411,7 +418,9 @@ export default function AskSageChatView({
               chatScrollRef={chat.chatScrollRef}
               onSend={handleChatSend}
               onChatScroll={chat.handleChatScroll}
-              onOpenCanvas={chat.openCanvasForMessage}
+              onOpenCanvas={
+                COPILOT_CANVAS_ENABLED ? chat.openCanvasForMessage : undefined
+              }
               chatScenario={chat.chatScenario}
               quickPickOpen={chat.quickPickOpen}
               activeQuickPick={chat.activeQuickPick}
@@ -435,8 +444,10 @@ export default function AskSageChatView({
                     isWaitingForResponse={chat.isWaitingForResponse}
                     isCanvasLoading={chat.isCanvasLoading}
                     variant="feed-v3"
+                    defaultMultilineLayout={false}
                     composerPillsPlacement="cards"
-                    placeholder="Message Sage Copilot"
+                    placeholder="Work with Copilot"
+                    ariaLabel="Work with Copilot"
                     showQuickActions={false}
                   />
                 </div>
@@ -445,7 +456,7 @@ export default function AskSageChatView({
           </Suspense>
         ) : null}
 
-        {chat.openCanvasIndex === "getting-started" ? (
+        {COPILOT_CANVAS_ENABLED && chat.openCanvasIndex === "getting-started" ? (
           <Suspense fallback={<RouteFallback />}>
             <CopilotGettingStartedCanvas
               key={canvasInstanceKey}

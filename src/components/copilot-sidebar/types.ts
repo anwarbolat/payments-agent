@@ -149,6 +149,7 @@ import type {
 } from "../../data/outstandingVatActionsData";
 import type { VatSchemeComparisonDocument } from "../../data/vatSchemeData";
 import type { NewCustomerDraft } from "../../data/newCustomerFormData";
+import type { NewInvoiceDraft } from "../../data/newInvoiceFormData";
 import type { InvoiceEmailDraft } from "./invoiceEmailDraft";
 import type {
   CompaniesHouseCompanyProfile,
@@ -181,6 +182,8 @@ export type CopilotMessage = {
   };
   /** Customer draft prepared by Copilot for the New customer form */
   customerDraft?: NewCustomerDraft;
+  /** Invoice draft prepared by Copilot for the New invoice form */
+  invoiceDraft?: NewInvoiceDraft;
   invoices?: InvoiceRow[];
   totalRecords?: number;
   profitChartData?: ProfitChartSeries;

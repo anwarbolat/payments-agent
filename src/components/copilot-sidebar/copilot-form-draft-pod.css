@@ -1,4 +1,4 @@
-.sage-copilot-customer-draft {
+.sage-copilot-form-draft {
   width: 100%;
   max-width: 280px;
   margin-top: var(--global-space-comp-m, 12px);
@@ -8,7 +8,7 @@
   overflow: hidden;
 }
 
-.sage-copilot-customer-draft__header {
+.sage-copilot-form-draft__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -23,34 +23,38 @@
   cursor: pointer;
 }
 
-.sage-copilot-customer-draft__header:focus-visible {
+.sage-copilot-form-draft__header:disabled {
+  cursor: default;
+}
+
+.sage-copilot-form-draft__header:focus-visible {
   outline: var(--borderWidth200) solid var(--colorsSemanticFocus500);
   outline-offset: calc(var(--borderWidth200) * -1);
 }
 
-.sage-copilot-customer-draft__header-leading {
+.sage-copilot-form-draft__header-leading {
   display: flex;
   align-items: center;
   gap: var(--global-space-comp-s, 8px);
   min-width: 0;
 }
 
-.sage-copilot-customer-draft__chevron {
+.sage-copilot-form-draft__chevron {
   display: inline-flex;
   flex-shrink: 0;
   color: var(--colorsUtilityYin065);
   transition: transform 0.15s ease;
 }
 
-.sage-copilot-customer-draft__chevron--expanded {
+.sage-copilot-form-draft__chevron--expanded {
   transform: rotate(180deg);
 }
 
-.sage-copilot-customer-draft__body {
+.sage-copilot-form-draft__body {
   padding-bottom: var(--global-space-comp-xs, 4px);
 }
 
-.sage-copilot-customer-draft__list {
+.sage-copilot-form-draft__list {
   list-style: none;
   margin: 0;
   padding: 0 0 var(--global-space-comp-s, 8px);
@@ -59,11 +63,11 @@
   gap: var(--global-space-comp-xs, 4px);
 }
 
-.sage-copilot-customer-draft__list--nested {
+.sage-copilot-form-draft__list--nested {
   padding-bottom: var(--global-space-comp-m, 12px);
 }
 
-.sage-copilot-customer-draft__row {
+.sage-copilot-form-draft__row {
   display: flex;
   align-items: center;
   gap: var(--global-space-comp-s, 8px);
@@ -75,11 +79,11 @@
   font: var(--global-font-static-body-regular-s);
 }
 
-.sage-copilot-customer-draft__list--nested .sage-copilot-customer-draft__row {
+.sage-copilot-form-draft__list--nested .sage-copilot-form-draft__row {
   margin-left: var(--global-space-comp-l, 16px);
 }
 
-.sage-copilot-customer-draft__bullet {
+.sage-copilot-form-draft__bullet {
   width: 0.375rem;
   height: 0.375rem;
   border-radius: var(--borderRadiusCircle, 999px);
@@ -87,7 +91,7 @@
   flex-shrink: 0;
 }
 
-.sage-copilot-customer-draft__section {
+.sage-copilot-form-draft__section {
   display: flex;
   align-items: center;
   gap: var(--global-space-comp-s, 8px);
@@ -97,8 +101,4 @@
   background: var(--colorsUtilityMajor025);
   color: var(--colorsUtilityYin090);
   font: var(--global-font-static-body-regular-s);
-}
-
-.sage-copilot-message--assistant-bubble:has(.sage-copilot-customer-draft) .sage-copilot-message__body {
-  margin-bottom: var(--global-space-comp-m, 12px);
 }

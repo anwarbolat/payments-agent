@@ -2,6 +2,7 @@ import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
 import {
   GETTING_STARTED_CANVAS_TITLE,
   APPROVE_VAT_SUBMISSION_LABEL,
+  COPILOT_CANVAS_ENABLED,
   COPILOT_TEXTAREA_ID,
   REMINDER_INVOICE_IDS,
   SEND_INVOICE_REMINDERS_LABEL,
@@ -29,8 +30,14 @@ import {
   buildCreateCustomerAssistantContent,
   formatNewCustomerDisplayName,
   NEW_CUSTOMER_DRAFT_LOCATION_STATE_KEY,
+  newCustomerDraftHasEnteredData,
   parseCreateCustomerPrompt,
 } from "../../data/newCustomerFormData";
+import {
+  buildCreateInvoiceAssistantContent,
+  NEW_INVOICE_DRAFT_LOCATION_STATE_KEY,
+  parseCreateInvoicePrompt,
+} from "../../data/newInvoiceFormData";
 import {
   buildUnsavedCustomerLeaveOptions,
   parseOpenAreaPrompt,
@@ -40,9 +47,9 @@ import {
   type CopilotOpenArea,
 } from "../../data/copilotNavigationPrompts";
 import {
-  allowNextUnsavedCustomerNavigation,
-  UNSAVED_CUSTOMER_RESOLVED_EVENT,
-} from "../../pages/spend/customers/useUnsavedCustomerLeaveGuard";
+  allowNextUnsavedFormNavigation,
+  UNSAVED_FORM_RESOLVED_EVENT,
+} from "../../components/unsaved-form/useUnsavedFormLeaveGuard";
 import { requestCopilotPageOpen } from "../../utils/copilotPageNavigation";
 import type { ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import type { ActiveWorkflowState, CopilotChatScenario, CopilotMessage, CopilotQuickPickConfig, CopilotSendOptions, OpenCanvasIndex } from "./types";
@@ -182,8 +189,8 @@ export function useCopilotChat(
       unsavedCustomerRef.current = null;
       pendingOpenAreaRef.current = null;
     };
-    window.addEventListener(UNSAVED_CUSTOMER_RESOLVED_EVENT, clearUnsavedCustomer);
-    return () => window.removeEventListener(UNSAVED_CUSTOMER_RESOLVED_EVENT, clearUnsavedCustomer);
+    window.addEventListener(UNSAVED_FORM_RESOLVED_EVENT, clearUnsavedCustomer);
+    return () => window.removeEventListener(UNSAVED_FORM_RESOLVED_EVENT, clearUnsavedCustomer);
   }, []);
 
   const clearBarclaysFlowTimers = () => {
@@ -228,18 +235,29 @@ export function useCopilotChat(
   };
 
   const openCanvasWithLoading = (index: OpenCanvasIndex) => {
+    // PROTOTYPE: canvases off — chat-only Copilot in this playground.
+    if (!COPILOT_CANVAS_ENABLED) return;
     beginCanvasLoading();
     setOpenCanvasIndex(index);
   };
 
   /** Keep the current canvas covered until the next workflow canvas is ready. */
   const beginWorkflowCanvasTransition = () => {
+    if (!COPILOT_CANVAS_ENABLED) return;
     clearCanvasLoadingTimeout();
     pendingWorkflowCanvasTransitionRef.current = true;
     setIsCanvasLoading(true);
   };
 
   const finishWorkflowCanvasTransition = (index: OpenCanvasIndex) => {
+    if (!COPILOT_CANVAS_ENABLED) {
+      if (pendingWorkflowCanvasTransitionRef.current) {
+        clearCanvasLoadingTimeout();
+        pendingWorkflowCanvasTransitionRef.current = false;
+        setIsCanvasLoading(false);
+      }
+      return;
+    }
     clearCanvasLoadingTimeout();
     pendingWorkflowCanvasTransitionRef.current = false;
     setOpenCanvasIndex(index);
@@ -1026,6 +1044,25 @@ export function useCopilotChat(
     window.setTimeout(() => {
       if (sendGeneration !== sendGenerationRef.current) return;
 
+      // PROTOTYPE: create-invoice prompt opens New invoice + lists needed fields.
+      // Runs before workflows so it is not captured by create-invoice-guided.
+      const invoiceDraft = parseCreateInvoicePrompt(content);
+      if (invoiceDraft) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: buildCreateInvoiceAssistantContent(invoiceDraft),
+            invoiceDraft,
+          },
+        ]);
+        setIsWaitingForResponse(false);
+        requestCopilotPageOpen(PRODUCT_SHELL_ROUTES.invoicesNew, {
+          state: { [NEW_INVOICE_DRAFT_LOCATION_STATE_KEY]: invoiceDraft },
+        });
+        return;
+      }
+
       const matchedWorkflow = findWorkflowForMessage(content);
       const workflowResult =
         workflowAtSend &&
@@ -1238,10 +1275,12 @@ export function useCopilotChat(
         requestCopilotPageOpen(PRODUCT_SHELL_ROUTES.customersNew, {
           state: { [NEW_CUSTOMER_DRAFT_LOCATION_STATE_KEY]: customerDraft },
         });
-        unsavedCustomerRef.current = {
-          name: formatNewCustomerDisplayName(customerDraft),
-          firstName: customerDraft.firstName,
-        };
+        if (newCustomerDraftHasEnteredData(customerDraft)) {
+          unsavedCustomerRef.current = {
+            name: formatNewCustomerDisplayName(customerDraft),
+            firstName: customerDraft.firstName,
+          };
+        }
         return;
       }
 
@@ -1288,7 +1327,7 @@ export function useCopilotChat(
       if (userBlock === UNSAVED_CUSTOMER_LEAVE_DISCARD_OPTION_ID && destination) {
         unsavedCustomerRef.current = null;
         pendingOpenAreaRef.current = null;
-        allowNextUnsavedCustomerNavigation();
+        allowNextUnsavedFormNavigation();
         setMessages((prev) => [
           ...prev,
           { role: "user", content: `Discard and go to ${destinationTitle}` },

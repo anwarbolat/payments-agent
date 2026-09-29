@@ -77,6 +77,21 @@ export function newCustomerDraftHasAddress(draft: NewCustomerDraft): boolean {
   );
 }
 
+/** True when the user has entered anything worth saving (defaults like language/country alone do not count). */
+export function newCustomerDraftHasEnteredData(
+  draft: Pick<NewCustomerDraft, "firstName" | "lastName" | "email" | "phoneNumber" | "address">,
+): boolean {
+  if (
+    draft.firstName.trim() ||
+    draft.lastName.trim() ||
+    draft.email.trim() ||
+    draft.phoneNumber.trim()
+  ) {
+    return true;
+  }
+  return newCustomerDraftHasAddress(draft as NewCustomerDraft);
+}
+
 const EMPTY_ADDRESS: NewCustomerAddress = {
   line1: "",
   line2: "",

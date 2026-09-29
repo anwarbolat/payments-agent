@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { Option, Select } from "carbon-react/lib/components/select";
@@ -10,13 +10,15 @@ import {
   NEW_CUSTOMER_DRAFT_LOCATION_STATE_KEY,
   NEW_CUSTOMER_LANGUAGES,
   NEW_CUSTOMER_PHONE_COUNTRIES,
+  newCustomerDraftHasEnteredData,
   type NewCustomerAddress,
   type NewCustomerDraft,
 } from "../../../data/newCustomerFormData";
-import useUnsavedCustomerLeaveGuard, {
-  markUnsavedCustomerResolved,
-} from "./useUnsavedCustomerLeaveGuard";
-import UnsavedCustomerLeaveDialog from "./UnsavedCustomerLeaveDialog";
+import useUnsavedFormLeaveGuard, {
+  markUnsavedFormResolved,
+} from "../../../components/unsaved-form/useUnsavedFormLeaveGuard";
+import PrototypeFormBanner from "../../../components/prototype/PrototypeFormBanner";
+import UnsavedFormLeaveDialog from "../../../components/unsaved-form/UnsavedFormLeaveDialog";
 import "./new-customer.css";
 
 const EMPTY_ADDRESS: NewCustomerAddress = {
@@ -78,10 +80,19 @@ export default function NewCustomerPage() {
     draftFromCopilot?.address ?? EMPTY_ADDRESS,
   );
 
-  // Only Copilot-opened creates ask you to save before leaving.
-  const [remindToSave, setRemindToSave] = useState(draftFromCopilot !== null);
-  const leaveGuard = useUnsavedCustomerLeaveGuard(remindToSave);
-  const customerName = [firstName, lastName].filter(Boolean).join(" ");
+  // Leave guard only when the form has data worth saving (not for a blank Copilot-opened form).
+  const formHasEnteredData = useMemo(
+    () =>
+      newCustomerDraftHasEnteredData({
+        firstName,
+        lastName,
+        email,
+        phoneNumber,
+        address,
+      }),
+    [firstName, lastName, email, phoneNumber, address],
+  );
+  const leaveGuard = useUnsavedFormLeaveGuard(formHasEnteredData);
 
   const updateAddress = <Key extends keyof NewCustomerAddress>(
     key: Key,
@@ -92,23 +103,22 @@ export default function NewCustomerPage() {
 
   const leaveWithoutSaving = () => {
     const nextPath = leaveGuard.pendingPathRef.current ?? PRODUCT_SHELL_ROUTES.customers;
-    markUnsavedCustomerResolved();
+    markUnsavedFormResolved();
     leaveGuard.allowNextNavigation();
-    setRemindToSave(false);
     leaveGuard.closeLeaveDialog();
     navigate(nextPath);
   };
 
   const handleSave = () => {
     // PROTOTYPE: persist locally by returning to the list — replace with create customer API.
-    markUnsavedCustomerResolved();
+    markUnsavedFormResolved();
     leaveGuard.allowNextNavigation();
-    setRemindToSave(false);
     navigate(PRODUCT_SHELL_ROUTES.customers);
   };
 
   return (
     <div className="product-shell-page--full-width new-customer-page" aria-label="New customer">
+      <PrototypeFormBanner />
       <header className="new-customer-page__header">
         <div className="new-customer-page__heading">
           <h1 className="new-customer-page__title">
@@ -247,12 +257,10 @@ export default function NewCustomerPage() {
         </div>
       </div>
 
-      <UnsavedCustomerLeaveDialog
+      <UnsavedFormLeaveDialog
         open={leaveGuard.leaveDialogOpen}
-        customerName={customerName}
         onStay={leaveGuard.closeLeaveDialog}
         onDiscard={leaveWithoutSaving}
-        onSave={handleSave}
       />
     </div>
   );

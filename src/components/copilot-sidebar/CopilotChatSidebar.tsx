@@ -18,6 +18,7 @@ import { CopilotGettingStartedCanvas } from "./CopilotGettingStartedCanvas";
 import { CopilotDataCanvas } from "./CopilotDataCanvas";
 import { CopilotBusinessHealthCanvas } from "./CopilotBusinessHealthCanvas";
 import { CopilotInvoiceCanvas } from "./CopilotInvoiceCanvas";
+import { COPILOT_CANVAS_ENABLED } from "./constants";
 import { CopilotVatReturnCanvas } from "./CopilotVatReturnCanvas";
 import { CopilotBankReviewCanvas } from "./CopilotBankReviewCanvas";
 import { CopilotInvoiceTemplateCanvas } from "./CopilotInvoiceTemplateCanvas";
@@ -49,11 +50,13 @@ export function CopilotChatSidebar({
       : undefined;
 
   const showInvoiceCanvas =
+    COPILOT_CANVAS_ENABLED &&
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
     !!dataMessage?.invoiceDocument;
 
   const showVatReturnCanvas =
+    COPILOT_CANVAS_ENABLED &&
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
     !!(
@@ -63,21 +66,25 @@ export function CopilotChatSidebar({
     );
 
   const showBusinessHealthCanvas =
+    COPILOT_CANVAS_ENABLED &&
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
     !!dataMessage?.businessHealth;
 
   const showBankReviewCanvas =
+    COPILOT_CANVAS_ENABLED &&
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
     !!dataMessage?.bankReview;
 
   const showInvoiceTemplateCanvas =
+    COPILOT_CANVAS_ENABLED &&
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
     !!dataMessage?.invoiceTemplatePreview;
 
   const showDataCanvas =
+    COPILOT_CANVAS_ENABLED &&
     chat.openCanvasIndex !== null &&
     chat.openCanvasIndex !== "getting-started" &&
     !showBusinessHealthCanvas &&
@@ -230,7 +237,9 @@ export function CopilotChatSidebar({
               chatScrollRef={chat.chatScrollRef}
               onSend={chat.handleSend}
               onChatScroll={chat.handleChatScroll}
-              onOpenCanvas={chat.openCanvasForMessage}
+              onOpenCanvas={
+                COPILOT_CANVAS_ENABLED ? chat.openCanvasForMessage : undefined
+              }
               chatScenario={chat.chatScenario}
               quickPickOpen={chat.quickPickOpen}
               activeQuickPick={chat.activeQuickPick}
@@ -252,7 +261,7 @@ export function CopilotChatSidebar({
             />
           ) : null}
 
-          {chat.openCanvasIndex === "getting-started" && (
+          {COPILOT_CANVAS_ENABLED && chat.openCanvasIndex === "getting-started" && (
             <CopilotGettingStartedCanvas
               isMobile={chat.isMobile}
               isFullScreen={chat.isFullScreen}

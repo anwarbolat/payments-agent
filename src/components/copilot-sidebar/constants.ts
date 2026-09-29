@@ -2,6 +2,13 @@
 /** Composer textarea: auto-height up to this many lines, then scrolls */
 export const MAX_TEXTAREA_LINES = 7;
 
+/**
+ * PROTOTYPE: side canvases (invoice preview, VAT, bank review, etc.) that open
+ * to the right of chat. Off in this playground so Copilot stays chat-only;
+ * set true when demonstrating full canvas flows.
+ */
+export const COPILOT_CANVAS_ENABLED = false;
+
 /** Default two-line visual height (≈ line-height × 2; auto-resize grows for more content) */
 export const COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX = 42;
 

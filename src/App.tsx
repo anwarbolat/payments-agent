@@ -48,6 +48,7 @@ const BillsPage = lazy(() => import("./pages/spend/BillsPage"));
 const InvoicesPage = lazy(() => import("./pages/spend/InvoicesPage"));
 const CustomersPage = lazy(() => import("./pages/spend/CustomersPage"));
 const NewCustomerPage = lazy(() => import("./pages/spend/customers/NewCustomerPage"));
+const NewInvoicePage = lazy(() => import("./pages/spend/invoices/NewInvoicePage"));
 const ExpensesPage = lazy(() => import("./pages/spend/ExpensesPage"));
 const SuppliersPage = lazy(() => import("./pages/spend/SuppliersPage"));
 const EmployeesPage = lazy(() => import("./pages/spend/EmployeesPage"));
@@ -545,6 +546,14 @@ export default function App() {
               }
             />
             <Route element={<InvoiceWorkspaceLayout />}>
+              <Route
+                path="invoices/new"
+                element={
+                  <LazyPage>
+                    <NewInvoicePage />
+                  </LazyPage>
+                }
+              />
               <Route
                 path="invoices/recurring"
                 element={

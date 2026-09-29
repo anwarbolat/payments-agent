@@ -21,6 +21,7 @@ import { CopilotBankConnectionStatusCard } from "./CopilotBankConnectionWaitingC
 import { CopilotMessageSources } from "./CopilotMessageSources";
 import { CopilotSuggestedBankCard } from "./CopilotSuggestedBankCard";
 import { CopilotCustomerDraftCard } from "./CopilotCustomerDraftCard";
+import { CopilotInvoiceDraftCard } from "./CopilotInvoiceDraftCard";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import { CopilotQuickPickOverlay } from "./CopilotQuickPickOverlay";
 import { linkifyMessageContent } from "./linkifyMessageContent";
@@ -36,6 +37,7 @@ import {
 import type { InvoiceTemplateLayoutId } from "../../data/invoiceTemplateThemes";
 import { DEFAULT_INVOICE_TEMPLATE_ACCENT_HEX } from "../../data/invoiceTemplateThemes";
 import { InvoiceTemplateStyleControls } from "./InvoiceTemplateStyleControls";
+import "./copilot-form-draft-pod.css";
 import "./copilot-sidebar.css";
 
 function BankConnectionStatusForMessage({
@@ -208,12 +210,16 @@ function CanvasPreviewCard({
   isLastMessage: boolean;
   onOpenCanvas?: (messageIndex: number, canvasTitle?: string) => void;
 }) {
-  if (msg.navigationLink) {
-    return <NavigationLinkPod navigationLink={msg.navigationLink} />;
+  if (msg.invoiceDraft) {
+    return <CopilotInvoiceDraftCard draft={msg.invoiceDraft} />;
   }
 
   if (msg.customerDraft) {
     return <CopilotCustomerDraftCard draft={msg.customerDraft} />;
+  }
+
+  if (msg.navigationLink) {
+    return <NavigationLinkPod navigationLink={msg.navigationLink} />;
   }
 
   if (!msg.cardTitle) {
@@ -1430,7 +1436,8 @@ export function CopilotChatMessageList({
                 isWaitingForResponse={isWaitingForResponse}
                 isCanvasLoading={isCanvasLoading}
                 textareaId={COPILOT_TEXTAREA_ID}
-                ariaLabel="Message to Sage Copilot"
+                ariaLabel="Work with Copilot"
+                placeholder="Work with Copilot"
                 showFileUpload={!!onFileSelect}
                 onFileSelect={onFileSelect}
                 composerPills={composerPills}
@@ -1474,7 +1481,8 @@ export function CopilotChatMessageList({
                 isWaitingForResponse={isWaitingForResponse}
                 isCanvasLoading={isCanvasLoading}
                 textareaId={COPILOT_TEXTAREA_ID}
-                ariaLabel="Message to Sage Copilot"
+                ariaLabel="Work with Copilot"
+                placeholder="Work with Copilot"
                 showFileUpload={!!onFileSelect}
                 onFileSelect={onFileSelect}
                 composerPills={composerPills}

@@ -512,24 +512,17 @@ function matchesOutstandingInvoicesLastMonth(text: string) {
 }
 
 function matchesCreateInvoiceCannyCakes(text: string) {
+  // Only the exact welcome-chip prompt keeps the canvas demo.
+  // Other “create invoice … Canny Cakes …” asks open the New invoice form.
   const normalized = normalizeMessage(text);
-  if (normalized === normalizeMessage(FEATURED_WORKFLOW_PROMPTS[1])) {
-    return true;
-  }
-  return (
-    normalized.includes("create") &&
-    normalized.includes("invoice") &&
-    normalized.includes("canny cakes")
-  );
+  return normalized === normalizeMessage(FEATURED_WORKFLOW_PROMPTS[1]);
 }
 
 function matchesGuidedCreateInvoice(text: string) {
-  const normalized = normalizeMessage(text);
-  return (
-    !normalized.includes("canny cakes") &&
-    ((normalized.includes("create") && normalized.includes("invoice")) ||
-      normalized.startsWith("/create-invoice"))
-  );
+  // Disabled: create-invoice prompts now open `/invoices/new` via parseCreateInvoicePrompt
+  // in useCopilotChat (form + Copilot field list). Keep Canny Cakes on its own workflow.
+  void text;
+  return false;
 }
 
 function matchesInvoiceCustomerDetails(text: string) {

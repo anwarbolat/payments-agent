@@ -69,12 +69,20 @@ type AgentHubComposerProps = {
   /** v3 feed — two-line ask box; actions inline (no bottom footer row) */
   variant?: "default" | "feed-v3" | "feed-v4";
   /**
+   * Override the ask-box start height. Feed v3 defaults to a two-line landing
+   * field; set false for the compact single-line control that grows with text
+   * (e.g. New chat in the docked Copilot rail).
+   */
+  defaultMultilineLayout?: boolean;
+  /**
    * How “Add to Copilot” context renders inside the ask box.
    * Defaults to inline pills when context is enabled; v4 uses attachment cards.
    */
   composerPillsPlacement?: "inline" | "cards";
   /** Ask-box placeholder — v2/v3 use a shorter prompt */
   placeholder?: string;
+  /** Accessible name for the ask box — defaults to the Agent Hub wording */
+  ariaLabel?: string;
   /**
    * Business feed v2 — cycles “Ask Copilot to …” example suffixes in the placeholder
    * while the field is idle.
@@ -91,8 +99,10 @@ export function AgentHubComposer({
   isWaitingForResponse = false,
   isCanvasLoading = false,
   variant = "default",
+  defaultMultilineLayout,
   composerPillsPlacement = "inline",
   placeholder = "Ask Copilot to create an invoice, chase a payment, or review your books",
+  ariaLabel = AGENT_HUB_COMPOSER_ARIA_LABEL,
   typewriterPlaceholderExamples,
   showMySkillsQuickAction = false,
   showQuickActions = true,
@@ -542,7 +552,7 @@ export function AgentHubComposer({
           variant={isFeedV3Composer ? "feed-v3" : "default"}
           isCanvasLoading={isCanvasLoading}
           textareaId={AGENT_HUB_COMPOSER_TEXTAREA_ID}
-          ariaLabel={AGENT_HUB_COMPOSER_ARIA_LABEL}
+          ariaLabel={ariaLabel}
           placeholder={effectivePlaceholder}
           showFileUpload
           onFileSelect={setAttachedFile}
@@ -556,7 +566,9 @@ export function AgentHubComposer({
             : {})}
           {...(isFeedV3Composer
             ? {
-                defaultMultilineLayout: true,
+                // Landing feed keeps a two-line field; docked New chat passes false
+                // for the compact single-line control that expands as you type.
+                defaultMultilineLayout: defaultMultilineLayout ?? true,
                 multilineActionsPlacement: "inline" as const,
                 sendAlwaysEnabled: true,
                 focusAtEndRequest: combinedFocusAtEndRequest,
