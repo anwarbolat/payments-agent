@@ -18,7 +18,7 @@ export function CopilotDisclaimer({ tone = "default" }: CopilotDisclaimerProps) 
         mb={0}
         {...(tone === "default" ? { color: "var(--colorsUtilityYin100)" } : {})}
       >
-        Check AI content for inaccuracies. This content is for information purposes and is not professional advice.{" "}
+        Check AI for accuracy. For information only — not professional advice.{" "}
         <span className="privacy-link-wrapper">
           <Link
             href="https://www.sage.com/corporate/privacy-policy"

@@ -254,6 +254,13 @@ export default function AskSageChatView({
     ],
   );
 
+  const handleNewChat = useCallback(() => {
+    // Leave Conversations history if open, then start blank in this shell —
+    // docked sidebar stays docked; fullscreen / maximised stays full width.
+    setShowConversationsHistory(false);
+    openNewChat();
+  }, [openNewChat]);
+
   const handleHomepageComposerSend = (
     prompt: string,
     metadata?: AgentHubComposerSendMetadata,
@@ -304,10 +311,7 @@ export default function AskSageChatView({
         <Suspense fallback={<RouteFallback />}>
           <CopilotConversationsHistory
             onBack={() => setShowConversationsHistory(false)}
-            onNewChat={() => {
-              setShowConversationsHistory(false);
-              openNewChat();
-            }}
+            onNewChat={handleNewChat}
             onSelectChat={(id) => {
               setShowConversationsHistory(false);
               openExistingChat(id);
@@ -343,7 +347,7 @@ export default function AskSageChatView({
               type="button"
               className="ask-sage__task-header-action"
               aria-label="New chat"
-              onClick={openNewChat}
+              onClick={handleNewChat}
             >
               <ShellIcon icon={IconEdit} size={18} />
             </button>

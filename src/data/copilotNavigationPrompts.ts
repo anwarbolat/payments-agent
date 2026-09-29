@@ -24,9 +24,19 @@ export const COPILOT_OPEN_AREAS: readonly CopilotOpenArea[] = [
     aliases: ["transactions", "transaction", "banking"],
   },
   {
+    title: "Invoices",
+    path: PRODUCT_SHELL_ROUTES.invoices,
+    aliases: ["invoices", "invoice"],
+  },
+  {
+    title: "Payment links",
+    path: "/payments",
+    aliases: ["payment links", "payment link", "payments", "payment"],
+  },
+  {
     title: "Get paid",
     path: PRODUCT_SHELL_ROUTES.invoices,
-    aliases: ["get paid", "invoices", "invoice"],
+    aliases: ["get paid"],
   },
   {
     title: "Customers",

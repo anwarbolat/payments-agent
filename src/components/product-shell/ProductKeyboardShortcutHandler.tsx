@@ -24,7 +24,7 @@ function isNavigationShortcut(commandId: ShortcutCommandId) {
 export default function ProductKeyboardShortcutHandler() {
   const navigate = useNavigate();
   const { assignments } = useKeyboardShortcuts();
-  const { openNewChat, setCopilotPresentation } = useAskSageCopilot();
+  const { openNewChat, setCopilotPresentation, view } = useAskSageCopilot();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -49,7 +49,10 @@ export default function ProductKeyboardShortcutHandler() {
           window.dispatchEvent(new Event("sage:focus-universal-search"));
           break;
         case "open-copilot":
-          setCopilotPresentation("docked");
+          // Closed → open docked beside the page. Already open → new chat in place.
+          if (view !== "chat") {
+            setCopilotPresentation("docked");
+          }
           openNewChat();
           break;
         case "open-shortcuts":
@@ -71,7 +74,7 @@ export default function ProductKeyboardShortcutHandler() {
 
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [assignments, navigate, openNewChat, setCopilotPresentation]);
+  }, [assignments, navigate, openNewChat, setCopilotPresentation, view]);
 
   return null;
 }

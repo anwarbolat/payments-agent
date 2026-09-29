@@ -35,7 +35,7 @@ export type AskSageCopilotContextValue = {
   sendPrompt: (prompt: string, id?: string) => void;
   /** Run a structured composer action and link its Copilot thread to feed history. */
   runCopilotAction: (actionId: string, prompt: string) => void;
-  /** Open a fresh, blank full-page Copilot chat. */
+  /** Open a fresh blank Copilot chat in the current docked / fullscreen presentation. */
   openNewChat: () => void;
   /**
    * Re-show the Copilot panel without clearing the thread.

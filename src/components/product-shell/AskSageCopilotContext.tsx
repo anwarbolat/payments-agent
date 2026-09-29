@@ -316,6 +316,11 @@ export function AskSageCopilotProvider({
     return generateTaskNameFromPrompt(prompt);
   }, []);
 
+  /**
+   * Start a blank Copilot chat in the current presentation.
+   * Docked sidebar stays docked; fullscreen / maximised stays full width.
+   * Archives the open thread to Recents first.
+   */
   const openNewChatNow = useCallback(() => {
     saveActiveTaskChatSnapshot();
     archiveCurrentChatToRecents();
@@ -329,6 +334,8 @@ export function AskSageCopilotProvider({
     openTaskBaselineRef.current = 0;
     setTaskName("New chat");
     setView("chat");
+    // Do not change copilotPresentation or copilotDockMaximized — New chat
+    // stays in the sidebar or full-width view the user already has open.
   }, [archiveCurrentChatToRecents, clearChat, completePendingTask, saveActiveTaskChatSnapshot]);
 
   const openNewChat = useCallback(() => {
