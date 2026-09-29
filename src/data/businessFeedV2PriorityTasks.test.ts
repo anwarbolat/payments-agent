@@ -16,23 +16,31 @@ describe("business feed v2 priority tasks", () => {
     expect(tasks[0]?.pod.showEyebrow).toBe(true);
     expect(tasks[0]?.pod.ctaLabel).toBe("Reconnect");
 
-    expect(tasks[1]?.pod.title).toBe("Send payment reminder");
-    expect(tasks[1]?.pod.showEyebrow).toBe(false);
-    expect(tasks[1]?.pod.ctaLabel).toBe("Send reminder");
-    expect(tasks[1]?.pod.subtitle).toContain("Jennifer Hall");
-    expect(tasks[1]?.pod.subtitle).toContain("£640.00");
-    expect(tasks[1]?.seededWorkflowId).toBe("chase-overdue-invoices");
-
-    expect(tasks[2]?.pod.title).toBe("MTD update");
-    expect(tasks[2]?.pod.showEyebrow).toBe(false);
-    expect(tasks[2]?.pod.ctaLabel).toBe("View update");
-
-    expect(tasks[3]?.pod.title).toBe("Review bank transactions");
-    expect(tasks[3]?.pod.showEyebrow).toBe(false);
-    expect(tasks[3]?.pod.subtitle).toBe(
-      `${BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT} transactions need category review.`,
+    expect(tasks[1]?.pod.title).toBe(
+      `${BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT} transactions reviewed`,
     );
-    expect(tasks[3]?.pod.ctaLabel).toBe("Review transactions");
+    expect(tasks[1]?.pod.showEyebrow).toBe(false);
+    expect(tasks[1]?.pod.subtitle).toBe(
+      "Confirm the categories Copilot applied look right.",
+    );
+    expect(tasks[1]?.pod.ctaLabel).toBe("Review transactions");
+    expect(tasks[1]?.routePath).toContain("tab=posted");
+    expect(tasks[1]?.routePath).toContain("status=completed");
+    expect(tasks[1]?.openCopilot).toBe(true);
+    expect(tasks[1]?.seededState?.messages[0]?.content).toContain(
+      `${BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT} transactions were reviewed this week`,
+    );
+
+    expect(tasks[2]?.pod.title).toBe("Send payment reminder");
+    expect(tasks[2]?.pod.showEyebrow).toBe(false);
+    expect(tasks[2]?.pod.ctaLabel).toBe("Send reminder");
+    expect(tasks[2]?.pod.subtitle).toContain("Jennifer Hall");
+    expect(tasks[2]?.pod.subtitle).toContain("£640.00");
+    expect(tasks[2]?.seededWorkflowId).toBe("chase-overdue-invoices");
+
+    expect(tasks[3]?.pod.title).toBe("MTD update");
+    expect(tasks[3]?.pod.showEyebrow).toBe(false);
+    expect(tasks[3]?.pod.ctaLabel).toBe("View update");
 
     expect(tasks[4]?.pod.title).toBe("Approve supplier bill");
     expect(tasks[4]?.routePath).toBe("/bills");
@@ -50,9 +58,9 @@ describe("business feed v2 priority tasks", () => {
     expect(rail).toHaveLength(BUSINESS_FEED_V2_OVERVIEW_RAIL_MAX);
     expect(rail.map((entry) => entry.pod.title)).toEqual([
       "Reconnect HSBC",
+      `${BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT} transactions reviewed`,
       "Send payment reminder",
       "MTD update",
-      "Review bank transactions",
     ]);
   });
 });

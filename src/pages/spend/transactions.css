@@ -520,24 +520,6 @@
   width: 100%;
 }
 
-/* Group separators in the date-range dropdowns. Drawn as a rule on the first
-   option of each group rather than as OptionGroupHeader entries, which would
-   need labels the design doesn't call for and would add non-selectable rows
-   to the listbox for screen readers to announce. */
-.transactions-page__date-option--group {
-  position: relative;
-  margin-top: var(--spacing100);
-}
-
-.transactions-page__date-option--group::before {
-  content: "";
-  position: absolute;
-  top: calc(var(--spacing100) / -2);
-  left: 0;
-  right: 0;
-  border-top: var(--borderWidth100) solid var(--product-shell-border-strong);
-}
-
 /* Date-range totals — TileFooter supplies divider + wash; match transaction pod footers. */
 .transactions-page__totals {
   display: flex;
@@ -1023,32 +1005,8 @@ button.transactions-page__statusbar-segment:hover {
   color: var(--colorsSemanticNegative600);
 }
 
-/* ---- Auto categorisation line ----------------------------------------- */
-
-.transactions-page__ai-status {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing150);
-  min-width: 0;
-}
-
-/* The mark is the settings trigger and the "live" cue, so it's sized as a
-   real target rather than an inline glyph. */
-.transactions-page__ai-status-mark {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
-}
-
+/* Sparkle mark reused by Help decide / AI category cues — not the removed
+   auto-categorisation status line. */
 .transactions-page__ai-sparkle {
   display: inline-flex;
   align-items: center;
@@ -1056,116 +1014,8 @@ button.transactions-page__statusbar-segment:hover {
   flex-shrink: 0;
 }
 
-.transactions-page__ai-status-mark .transactions-page__ai-sparkle {
-  width: 20px;
-  height: 20px;
-}
-
-/* The "sentinel" cue — a soft ring breathing out from the mark, only while
-   the categoriser is live. */
-.transactions-page__ai-status-pulse {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  opacity: 0;
-}
-
-.transactions-page__ai-status--live .transactions-page__ai-status-pulse {
-  border: var(--borderWidth100) solid var(--colorsSemanticPositive500);
-  animation: transactions-ai-pulse 2.4s ease-out infinite;
-}
-
-@keyframes transactions-ai-pulse {
-  0% { transform: scale(0.55); opacity: 0.55; }
-  70% { transform: scale(1.25); opacity: 0; }
-  100% { transform: scale(1.25); opacity: 0; }
-}
-
-/* Off reads as dormant rather than broken. */
-.transactions-page__ai-status:not(.transactions-page__ai-status--live)
-  .transactions-page__ai-status-mark
-  .transactions-page__ai-sparkle {
-  filter: grayscale(1);
-  opacity: 0.55;
-}
-
 .transactions-page__ai-sparkle--on-dark {
   color: var(--colorsUtilityYang100);
-}
-
-.transactions-page__ai-status-body {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
-  /* A floor, not a fixed width: as a hard min-width this pushed the view
-     toggle off the right edge on narrow screens, since the line can't wrap
-     mid-item. It now shrinks below the preferred width when it has to. */
-  flex: 1;
-  min-width: 0;
-  max-width: 260px;
-}
-
-/* Three stacked rows: usage above, bar, action below. */
-.transactions-page__ai-status-row {
-  line-height: 1.3;
-  text-wrap: pretty;
-  font-variant-numeric: tabular-nums;
-}
-
-.transactions-page__ai-status-foot {
-  line-height: 1.3;
-}
-
-.transactions-page__ai-status-foot [data-component="link"],
-.transactions-page__ai-status-foot [data-component="link"] a,
-.transactions-page__ai-status-foot [data-component="link"] button {
-  font-size: inherit;
-  line-height: inherit;
-}
-
-.transactions-page__ai-status-body [data-component="link"],
-.transactions-page__ai-status-body [data-component="link"] a,
-.transactions-page__ai-status-body [data-component="link"] button {
-  font-size: inherit;
-  line-height: 1.3;
-  font-variant-numeric: tabular-nums;
-}
-
-.transactions-page__ai-status-off {
-  line-height: 1.3;
-}
-
-/* Under the label, matching its width band rather than sitting inline. */
-.transactions-page__ai-status-meter {
-  width: 100%;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--colorsUtilityMajor100);
-  overflow: hidden;
-}
-
-.transactions-page__ai-status-meter-fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--colorsSemanticPositive500);
-  transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.transactions-page__ai-status--limit .transactions-page__ai-status-meter-fill {
-  background: var(--colorsSemanticNegative500);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .transactions-page__ai-status--live .transactions-page__ai-status-pulse {
-    animation: none;
-    opacity: 0.45;
-  }
-
-  .transactions-page__ai-status-meter-fill {
-    transition: none;
-  }
 }
 
 /* ---- Connected accounts popover --------------------------------------- */
@@ -1462,86 +1312,6 @@ button.transactions-page__statusbar-segment:hover {
   }
 }
 
-/* ---- Auto categorisation line ----------------------------------------- */
-
-/* Lives under the filter tile now, so it needs the same wrapper handling the
-   status line has: PopoverContainer's wrapper ships display:block from
-   styled-components, and the segment has to sit on the same left edge as the
-   tile above it. */
-.transactions-page__ai-line {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  row-gap: var(--spacing100);
-  width: 100%;
-  max-width: var(--product-shell-content-width-lg);
-  /* Same variable the date group below uses for its own top margin, so the
-     space above this line and below it stay equal at every breakpoint. */
-  margin-top: var(--transactions-date-group-space, var(--spacing400));
-  color: var(--product-shell-ink-muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.transactions-page .transactions-page__ai-line > * {
-  display: flex;
-  align-items: center;
-}
-
-/* The segment's own inset would push it off the tile's left edge. */
-.transactions-page__ai-line .transactions-page__statusbar-segment {
-  padding-left: 0;
-}
-
-.transactions-page__ai-line-upgrade {
-  display: inline-flex;
-  align-items: center;
-  margin-left: var(--spacing150);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Carbon's Link sets its own font-size; match the line it sits on so the two
-   halves read as one sentence. */
-.transactions-page__ai-line-upgrade [data-component="link"],
-.transactions-page__ai-line-upgrade [data-component="link"] a,
-.transactions-page__ai-line-upgrade [data-component="link"] button {
-  font-size: inherit;
-  line-height: inherit;
-}
-
-/* Pushed to the end of the auto-categorisation line. */
-.transactions-page__view-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: auto;
-}
-
-.transactions-page__view-toggle-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: none;
-  border-radius: var(--borderRadius050, 4px);
-  background: none;
-  color: var(--product-shell-ink-subtle, var(--colorsYin075));
-  cursor: pointer;
-}
-
-.transactions-page__view-toggle-button:hover {
-  background: var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.04));
-  color: var(--colorsYin090);
-}
-
-/* The active view reads as selected rather than merely hovered. */
-.transactions-page__view-toggle-button[aria-pressed="true"] {
-  background: var(--colorsUtilityMajor075, rgba(0, 0, 0, 0.06));
-  color: var(--colorsYin090);
-}
-
 /* ---- Table view -------------------------------------------------------- */
 
 /* Deliberately plain: no zebra, transparent surface, and only a hairline under
@@ -1624,7 +1394,6 @@ button.transactions-page__statusbar-segment:hover {
    sideways, and take the filter tile, bulk bar and status line with it so the
    whole page keeps one edge. */
 .transactions-page--table .transactions-page__toolbar-wrap,
-.transactions-page--table .transactions-page__ai-line,
 .transactions-page--table .transactions-page__table,
 .transactions-page--table .transactions-page__date-group {
   max-width: 2500px;
@@ -1640,7 +1409,6 @@ button.transactions-page__statusbar-segment:hover {
    almost instantly and still read as a snap; linear spreads it evenly, and
    the invisible tail past the cap costs nothing. */
 .transactions-page__toolbar-wrap,
-.transactions-page__ai-line,
 .transactions-page__table,
 .transactions-page__date-group {
   transition: max-width 700ms linear;
@@ -1648,7 +1416,6 @@ button.transactions-page__statusbar-segment:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .transactions-page__toolbar-wrap,
-  .transactions-page__ai-line,
   .transactions-page__table,
   .transactions-page__date-group {
     transition: none;
@@ -2000,7 +1767,6 @@ button.transactions-page__statusbar-segment:hover {
    sideways, and take the filter tile, bulk bar and status line with it so the
    whole page keeps one edge. */
 .transactions-page--table .transactions-page__toolbar-wrap,
-.transactions-page--table .transactions-page__ai-line,
 .transactions-page--table .transactions-page__table,
 .transactions-page--table .transactions-page__date-group {
   max-width: 2500px;
@@ -2016,7 +1782,6 @@ button.transactions-page__statusbar-segment:hover {
    almost instantly and still read as a snap; linear spreads it evenly, and
    the invisible tail past the cap costs nothing. */
 .transactions-page__toolbar-wrap,
-.transactions-page__ai-line,
 .transactions-page__table,
 .transactions-page__date-group {
   transition: max-width 700ms linear;
@@ -2024,7 +1789,6 @@ button.transactions-page__statusbar-segment:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .transactions-page__toolbar-wrap,
-  .transactions-page__ai-line,
   .transactions-page__table,
   .transactions-page__date-group {
     transition: none;
@@ -2098,28 +1862,6 @@ button.transactions-page__statusbar-segment:hover {
   height: 16px;
 }
 
-@media (max-width: 800px) {
-  /* The view switcher drops to its own row: side by side, the status text and
-     the two icon buttons collided once the AI line had to shrink. */
-  .transactions-page__ai-line {
-    align-items: flex-start;
-  }
-
-  .transactions-page__ai-status {
-    flex: 1 0 100%;
-  }
-
-  .transactions-page__ai-status-body {
-    max-width: none;
-  }
-
-  /* Stays hard right on its own row — `margin-left: 0` here left it sitting
-     directly under the status text, reading as part of it. */
-  .transactions-page__view-toggle {
-    margin-left: auto;
-  }
-}
-
 /* Bank mark in the table's Account column. */
 .transactions-page__table-account {
   display: inline-flex;
@@ -2138,18 +1880,6 @@ button.transactions-page__statusbar-segment:hover {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-@media (min-width: 801px) {
-  /* There's room for the whole sentence at this width — the 260px cap that
-     keeps it inside narrow screens made it wrap unnecessarily here. */
-  .transactions-page__ai-status-body {
-    max-width: none;
-  }
-
-  .transactions-page__ai-status-row {
-    white-space: nowrap;
-  }
 }
 
 /* Same scroll contract as .invoices-page / .entity-list-page in route content. */
@@ -2191,13 +1921,9 @@ button.transactions-page__statusbar-segment:hover {
 .sole-trader-transactions-page.bank-accounts-page--v1 .transactions-page--embedded
   .transactions-page__toolbar-wrap,
 .sole-trader-transactions-page.bank-accounts-page--v1 .transactions-page--embedded
-  .transactions-page__ai-line,
-.sole-trader-transactions-page.bank-accounts-page--v1 .transactions-page--embedded
   .transactions-page__date-group,
 .sole-trader-transactions-page.bank-accounts-page--v1 .transactions-page--embedded
   .transactions-page__table,
-.sole-trader-transactions-page.bank-accounts-page--v1
-  .transactions-page__ai-line--toggle-only,
 .sole-trader-transactions-page.bank-accounts-page--v1
   .sole-trader-transactions-table-panel {
   width: 100%;
@@ -2210,15 +1936,4 @@ button.transactions-page__statusbar-segment:hover {
 
 .sole-trader-transactions-page.bank-accounts-page--v1 .bank-accounts-page--embed {
   width: 100%;
-}
-
-.sole-trader-transactions-page.bank-accounts-page--v1
-  .bank-accounts-page--embed
-  > .transactions-page__ai-line--toggle-only {
-  margin-top: var(--spacing300);
-}
-
-.sole-trader-transactions-page.bank-accounts-page--v1
-  .transactions-page__view-toggle {
-  flex-shrink: 0;
 }

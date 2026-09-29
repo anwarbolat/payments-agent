@@ -1,51 +1,19 @@
-import { useState } from "react";
 import {
   ActionPopover,
   ActionPopoverItem,
 } from "carbon-react/lib/components/action-popover";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
-import {
-  IconChevronDown,
-  IconLayoutRows,
-  IconTable,
-} from "@tabler/icons-react";
+import { IconChevronDown } from "@tabler/icons-react";
 import BankTransactionsClientChrome from "../../components/bank-account/BankTransactionsClientChrome";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import SoleTraderTransactionCardView from "./SoleTraderTransactionCardView";
 import "./bank-accounts.css";
 import "./transactions.css";
 
-type ListViewMode = "card" | "table";
-
 /**
- * Sole-trader Transactions — card layout from sole-trader-updates; table matches Period review.
+ * Sole-trader Transactions — card layout from sole-trader-updates.
  */
 export default function SoleTraderTransactionsPage() {
-  const [viewMode, setViewMode] = useState<ListViewMode>("card");
-
-  const listViewToggle = (
-    <span className="transactions-page__view-toggle" role="group" aria-label="List view">
-      <button
-        type="button"
-        className="transactions-page__view-toggle-button"
-        aria-label="Card view"
-        aria-pressed={viewMode === "card"}
-        onClick={() => setViewMode("card")}
-      >
-        <ShellIcon icon={IconLayoutRows} size={18} />
-      </button>
-      <button
-        type="button"
-        className="transactions-page__view-toggle-button"
-        aria-label="Table view"
-        aria-pressed={viewMode === "table"}
-        onClick={() => setViewMode("table")}
-      >
-        <ShellIcon icon={IconTable} size={18} />
-      </button>
-    </span>
-  );
-
   const headerFinancialExtras = (
     <ActionPopover
       aria-label="Add"
@@ -96,11 +64,7 @@ export default function SoleTraderTransactionsPage() {
           showCopilotLearningTile={false}
         />
 
-        <SoleTraderTransactionCardView
-          embedded
-          listLayout={viewMode}
-          listViewToggle={listViewToggle}
-        />
+        <SoleTraderTransactionCardView embedded />
       </div>
     </div>
   );

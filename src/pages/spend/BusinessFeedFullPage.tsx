@@ -13,6 +13,7 @@ import {
 } from "../../data/businessFeedFullPageData";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { formatClockTime } from "../../utils/mockDates";
+import { buildDeferredCopilotOpenLocationState } from "../../utils/deferredCopilotOpen";
 import "../../components/agent-hub/agent-hub.css";
 import "./ask-sage-copilot.css";
 import "./business-feed-full-page.css";
@@ -72,24 +73,35 @@ export default function BusinessFeedFullPage() {
     (entry: BusinessFeedFullPodEntry, prompt: string) => {
       dismissChatIfOpen();
 
-      if (entry.routePath) {
-        navigate(entry.routePath);
-        return;
-      }
-
       const pod = entry.pod;
       const podId = pod.id ?? pod.title;
-
-      startAgentHubTask({
+      const task = {
         id: podId,
         title: pod.title,
         timestamp: formatClockTime(9, 0),
         daysAgo: 0,
         lastMessage: pod.subtitle,
-        status: "attention",
+        status: "attention" as const,
         workflowPrompt: prompt,
         seededWorkflowId: entry.seededWorkflowId ?? pod.seededWorkflowId,
-      });
+        seededState: entry.seededState,
+      };
+
+      if (entry.routePath) {
+        if (entry.openCopilot) {
+          navigate(entry.routePath, {
+            state: buildDeferredCopilotOpenLocationState({
+              task,
+              returnPath: entry.routePath,
+            }),
+          });
+          return;
+        }
+        navigate(entry.routePath);
+        return;
+      }
+
+      startAgentHubTask(task);
     },
     [dismissChatIfOpen, navigate, startAgentHubTask],
   );

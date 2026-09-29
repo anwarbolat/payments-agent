@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Typography from "carbon-react/lib/components/typography";
 import {
   ButtonToggle,
@@ -9,7 +10,6 @@ import ButtonNext from "carbon-react/lib/components/button/__next__";
 // recognise the standard Button — the __next__ variant renders as a solid
 // primary button inside the menu instead of a flat menu item.
 import Button from "carbon-react/lib/components/button";
-import Switch from "carbon-react/lib/components/switch";
 import MultiActionButton from "carbon-react/lib/components/multi-action-button";
 import PopoverContainer from "carbon-react/lib/components/popover-container";
 import {
@@ -53,6 +53,7 @@ import {
   MONEY_IN_CATEGORIES,
   MONEY_OUT_CATEGORIES,
   TRANSACTIONS,
+  type Transaction,
   type TransactionDateGroup,
   formatCurrency,
   formatTransactionAmount,
@@ -64,20 +65,16 @@ import {
   getDateRangeBounds,
   isTransactionInRange,
   sumTransactionTotals,
-  AI_FREE_CATEGORISATION_LIMIT,
-  countAiCategorised,
   TRANSACTIONS_LAST_SYNCED,
   formatSyncedNow,
   type TransactionStatus,
 } from "../../data/transactionsPageData";
-import { mockNow } from "../../utils/mockDates";
-import { useAutoCategorisationPreference } from "../../hooks/useAutoCategorisationPreference";
 import BankAccountHeaderLogoStack from "../../components/bank-account/BankAccountHeaderLogoStack";
 import { CopilotDisclaimer } from "../../components/copilot-sidebar/CopilotDisclaimer";
 import ListPageStatusControl from "../../components/list-page/ListPageStatusControl";
 import ShellIcon from "../../components/product-shell/ShellIcon";
+import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import "../../components/list-page/list-page.css";
-import SoleTraderTransactionsTablePanel from "./SoleTraderTransactionsTableView";
 import "./transactions.css";
 
 const NON_SPLIT_ACTIONS = [
@@ -102,7 +99,7 @@ const COMPACT_CONTROLS_QUERY = "(max-width: 800px)";
 // at module load — the page isn't long-lived enough to cross midnight.
 // The list no longer offers an "all time" option, so both selects open on the
 // current month — the only preset guaranteed to describe "now".
-const DEFAULT_DATE_RANGE = "this-month";
+const DEFAULT_DATE_RANGE = "this-week";
 
 // Carbon's DateRange exchanges dates as ISO "yyyy-mm-dd" strings (or null),
 // so translate at the boundary and keep real Dates in state.
@@ -199,32 +196,66 @@ const TRANSACTION_STATUS_OPTIONS = [
   { id: "completed", label: "Completed", panelId: "transactions-panel-completed" },
 ] as const;
 
-/** Card (tile) layout only — ported from sole-trader-updates; table view lives in SoleTraderTransactionsTableView. */
+function isTransactionStatus(value: string | null): value is TransactionStatus {
+  return value === "draft" || value === "completed";
+}
+
+/** Card (tile) layout — ported from sole-trader-updates. */
 export default function SoleTraderTransactionCardView({
   embedded = false,
-  listLayout = "card",
-  listViewToggle,
 }: {
   /** When true, the parent page supplies the merged Banking header and chrome. */
   embedded?: boolean;
-  /** Which presentation fills the list region below the filter tile. */
-  listLayout?: "card" | "table";
-  /** Card/table view switch — rendered on the auto-categorisation line when embedded. */
-  listViewToggle?: ReactNode;
 }) {
-  const [status, setStatus] = useState<TransactionStatus>("completed");
+  const { chat, reopenChat, view } = useAskSageCopilot();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const statusFromUrl = searchParams.get("status");
+  const [status, setStatus] = useState<TransactionStatus>(() =>
+    isTransactionStatus(statusFromUrl) ? statusFromUrl : "completed",
+  );
+
+  const askCopilotAboutTransaction = useCallback(
+    (transaction: Transaction) => {
+      if (view !== "chat") {
+        reopenChat();
+      }
+      chat.addComposerContextPill({
+        id: `page-transaction:${transaction.id}`,
+        label: transaction.description,
+        subtitle: `${formatTransactionAmount(transaction.amount)} · ${transaction.date}`,
+        icon: IconSparkles,
+      });
+    },
+    [chat, reopenChat, view],
+  );
+
+  useEffect(() => {
+    if (isTransactionStatus(statusFromUrl) && statusFromUrl !== status) {
+      setStatus(statusFromUrl);
+    }
+  }, [status, statusFromUrl]);
+
+  const handleStatusChange = useCallback(
+    (nextStatus: string) => {
+      if (!isTransactionStatus(nextStatus)) return;
+      setStatus(nextStatus);
+      setSearchParams(
+        (previous) => {
+          const next = new URLSearchParams(previous);
+          next.set("status", nextStatus);
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
   const [categoryByTransaction, setCategoryByTransaction] = useState<Record<string, string>>(
     () => Object.fromEntries(TRANSACTIONS.map((t) => [t.id, t.category])),
   );
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState(DEFAULT_DATE_RANGE);
   const [sortBy, setSortBy] = useState("newest");
-  // Page-level AI auto-categorisation. `aiUsed` is a fixed count of what
-  // Copilot has already categorised across the account, so the free-tier
-  // meter reads the same regardless of the current filter.
-  // Shared with Settings → Auto categorisation (localStorage-backed).
-  const { enabled: aiCategorising, setEnabled: setAiCategorising } =
-    useAutoCategorisationPreference(true);
   const [banksPanelOpen, setBanksPanelOpen] = useState(false);
   // Feed health lives in state rather than being read straight off the data, so
   // the prototype's Reconnect action can heal an account and stamp it with a
@@ -246,24 +277,7 @@ export default function SoleTraderTransactionCardView({
       ...previous,
       [bankId]: { connection: "connected", updatedAt: formatSyncedNow() },
     }));
-  const [aiPanelOpen, setAiPanelOpen] = useState(false);
-  // Starts at zero width and transitions to `aiPercent` on the frame after
-  // mount, so the meter visibly fills on load instead of snapping into place.
-  const [aiMeterFilled, setAiMeterFilled] = useState(false);
-  // PROTOTYPE: "Get more" jumps the meter to its limit so the exhausted state
-  // can be demonstrated without categorising 25 transactions first.
-  const [aiUsedOverride, setAiUsedOverride] = useState<number | null>(null);
-  const aiUsed = useMemo(
-    () => aiUsedOverride ?? countAiCategorised(),
-    [aiUsedOverride],
-  );
 
-  // The allowance is monthly, so it resets at the start of next month.
-  const aiResetDays = useMemo(() => {
-    const now = mockNow();
-    const nextReset = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-    return Math.max(1, Math.ceil((nextReset.getTime() - now.getTime()) / 86_400_000));
-  }, []);
   const banksNeedingAction = CONNECTED_BANKS.filter(
     (bank) => bankFeeds[bank.id].connection === "action-needed",
   ).length;
@@ -280,13 +294,6 @@ export default function SoleTraderTransactionCardView({
       ),
     [bankFeeds],
   );
-  const aiLimitReached = aiUsed >= AI_FREE_CATEGORISATION_LIMIT;
-  const aiPercent = Math.min(100, Math.round((aiUsed / AI_FREE_CATEGORISATION_LIMIT) * 100));
-
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => setAiMeterFilled(true));
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
 
   // Bulk selection. `bulkMode` swaps the filter tile for the bulk actions
   // tile and reveals a checkbox on every transaction.
@@ -662,12 +669,8 @@ export default function SoleTraderTransactionCardView({
     <div
       className={
         embedded
-          ? `transactions-page transactions-page--embedded${
-              listLayout === "table" ? " transactions-page--table" : ""
-            }`
-          : `product-shell-page transactions-page${
-              listLayout === "table" ? " transactions-page--table" : ""
-            }`
+          ? "transactions-page transactions-page--embedded"
+          : "product-shell-page transactions-page"
       }
     >
       {!embedded ? (
@@ -848,7 +851,7 @@ export default function SoleTraderTransactionCardView({
         <ListPageStatusControl
           activeId={status}
           ariaLabel="Filter transactions by status"
-          onChange={setStatus}
+          onChange={handleStatusChange}
           options={TRANSACTION_STATUS_OPTIONS}
         />
       </div>
@@ -930,18 +933,13 @@ export default function SoleTraderTransactionCardView({
               labelId="transactions-date-range-label"
               size="small"
               mb={0}
+              listWidth={dateRangeWidth}
+              listMaxHeight={320}
               value={dateRange}
               onChange={(event) => setDateRange(String(event.target.value))}
             >
               {toolbarDateRangeOptions.map((option) => (
-                <Option
-                  key={option.value}
-                  value={option.value}
-                  text={option.text}
-                  className={
-                    option.startsGroup ? "transactions-page__date-option--group" : undefined
-                  }
-                />
+                <Option key={option.value} value={option.value} text={option.text} />
               ))}
             </Select>
           </span>
@@ -1051,141 +1049,6 @@ export default function SoleTraderTransactionCardView({
         </Tile>
       </div>
 
-      {/* Sits under the filter tile rather than beside the title: it describes
-          what happens to the transactions listed below, not the page header. */}
-      <div className="transactions-page__ai-line">
-        <PopoverContainer
-          open={aiPanelOpen}
-          onOpen={() => setAiPanelOpen(true)}
-          onClose={() => setAiPanelOpen(false)}
-          position="right"
-          renderOpenComponent={({ ref, onClick }) => (
-            /* The mark is the way in to the settings; the count beside it is a
-               link to upgrade. Two targets, so the ref sits on a wrapper. */
-            <span
-              ref={ref as React.Ref<HTMLSpanElement>}
-              className={`transactions-page__ai-status${
-                aiCategorising ? " transactions-page__ai-status--live" : ""
-              }${aiLimitReached ? " transactions-page__ai-status--limit" : ""}`}
-            >
-              <button
-                type="button"
-                onClick={onClick}
-                className="transactions-page__ai-status-mark"
-                aria-label={
-                  aiCategorising
-                    ? `Auto categorisation on. ${aiUsed} of ${AI_FREE_CATEGORISATION_LIMIT} categorisations used this month. Change setting`
-                    : "Auto categorisation off. Change setting"
-                }
-              >
-                <span className="transactions-page__ai-sparkle">
-                  <ShellIcon icon={IconSparkles} size={20} />
-                </span>
-                <span className="transactions-page__ai-status-pulse" aria-hidden />
-              </button>
-
-              <span className="transactions-page__ai-status-body">
-                {aiCategorising ? (
-                  <>
-                    <span className="transactions-page__ai-status-row">
-                      AI categorisation used: {aiPercent}% &mdash; resets in {aiResetDays}{" "}
-                      {aiResetDays === 1 ? "day" : "days"}
-                    </span>
-
-                    <span className="transactions-page__ai-status-meter" aria-hidden>
-                      <span
-                        className="transactions-page__ai-status-meter-fill"
-                        style={{ width: aiMeterFilled ? `${aiPercent}%` : "0%" }}
-                      />
-                    </span>
-
-                    {/* PROTOTYPE: the link toggles between the two states so both
-                        can be demonstrated without exhausting the allowance. */}
-                    <span className="transactions-page__ai-status-foot">
-                      {aiLimitReached ? (
-                        <>
-                          Add categories manually, or{" "}
-                          <Link onClick={() => setAiUsedOverride(null)}>go unlimited</Link>
-                        </>
-                      ) : (
-                        <Link
-                          onClick={() => setAiUsedOverride(AI_FREE_CATEGORISATION_LIMIT)}
-                        >
-                          Go unlimited
-                        </Link>
-                      )}
-                    </span>
-                  </>
-                ) : (
-                  <span className="transactions-page__ai-status-off">
-                    Auto categorisation off
-                  </span>
-                )}
-              </span>
-            </span>
-          )}
-        >
-          <div className="transactions-page__ai-panel">
-            <Switch
-              id="ai-categorisation-toggle"
-              name="ai-categorisation-toggle"
-              size="small"
-              checked={aiCategorising}
-              onChange={() => setAiCategorising((previous) => !previous)}
-              label="Categorise transactions automatically"
-            />
-            <p className="transactions-page__ai-panel-copy">
-              Copilot reads each new transaction as it arrives and suggests a category.
-              You can change any suggestion.
-            </p>
-
-            <div className="transactions-page__ai-quota">
-              <div className="transactions-page__ai-quota-head">
-                <span>Free categorisations</span>
-                <span>
-                  {aiUsed} of {AI_FREE_CATEGORISATION_LIMIT}
-                </span>
-              </div>
-              <div
-                className="transactions-page__ai-quota-track"
-                role="progressbar"
-                aria-valuenow={aiUsed}
-                aria-valuemin={0}
-                aria-valuemax={AI_FREE_CATEGORISATION_LIMIT}
-                aria-label="Free AI categorisations used"
-              >
-                <span
-                  className="transactions-page__ai-quota-fill"
-                  style={{ width: `${aiPercent}%` }}
-                />
-              </div>
-              {aiLimitReached ? (
-                <p className="transactions-page__ai-quota-note transactions-page__ai-quota-note--limit">
-                  You have used all {AI_FREE_CATEGORISATION_LIMIT} free categorisations.
-                  Upgrade to keep Copilot categorising automatically.
-                </p>
-              ) : (
-                <p className="transactions-page__ai-quota-note">
-                  {AI_FREE_CATEGORISATION_LIMIT - aiUsed} left on your free plan.
-                </p>
-              )}
-              <ButtonNext
-                variantType={aiLimitReached ? "primary" : "secondary"}
-                size="small"
-                onClick={() => undefined}
-              >
-                <span className="transactions-page__button-with-icon">
-                  <ShellIcon icon={IconArrowUp} size={16} />
-                  Upgrade for unlimited categorising
-                </span>
-              </ButtonNext>
-            </div>
-          </div>
-        </PopoverContainer>
-
-        {listViewToggle}
-      </div>
-
       <Sidebar
         open={filterOpen}
         onCancel={() => setFilterOpen(false)}
@@ -1216,18 +1079,13 @@ export default function SoleTraderTransactionCardView({
             name="filter-date-range"
             label="Date range"
             size="small"
+            listWidth={dateRangeWidth}
+            listMaxHeight={320}
             value={filterDateRange}
             onChange={(event) => setFilterDateRange(String(event.target.value))}
           >
             {dateRangeOptions.map((option) => (
-              <Option
-                key={option.value}
-                value={option.value}
-                text={option.text}
-                className={
-                  option.startsGroup ? "transactions-page__date-option--group" : undefined
-                }
-              />
+              <Option key={option.value} value={option.value} text={option.text} />
             ))}
           </Select>
 
@@ -1398,10 +1256,7 @@ export default function SoleTraderTransactionCardView({
         id={status === "draft" ? "transactions-panel-draft" : "transactions-panel-completed"}
         role="tabpanel"
       >
-      {listLayout === "table" ? (
-        <SoleTraderTransactionsTablePanel />
-      ) : (
-      dateGroups.map((group) => (
+      {dateGroups.map((group) => (
         <div key={group.date || "all"} className="transactions-page__date-group">
           {group.date ? <h2 className="transactions-page__date-heading">{group.date}</h2> : null}
 
@@ -1449,6 +1304,19 @@ export default function SoleTraderTransactionCardView({
                         </span>
                       );
                     })}
+
+                    <span data-tile-action="ask-copilot">
+                      <ButtonNext
+                        size="xs"
+                        variantType="subtle"
+                        onClick={() => askCopilotAboutTransaction(transaction)}
+                      >
+                        <span className="transactions-page__button-with-icon transactions-page__button-with-icon--compact">
+                          <ShellIcon icon={IconSparkles} size={14} />
+                          Ask Copilot
+                        </span>
+                      </ButtonNext>
+                    </span>
 
                     <span data-tile-action="actions">
                       <ActionPopover
@@ -1669,8 +1537,7 @@ export default function SoleTraderTransactionCardView({
             })}
           </ul>
         </div>
-      ))
-      )}
+      ))}
       </div>
 
       {/* A sidebar rather than a dialog: the Copilot exchange can run to several

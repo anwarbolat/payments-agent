@@ -125,8 +125,13 @@ export function CopilotChatSidebar({
       });
     });
 
+    chat.attachedComposerPills.forEach((pill) => {
+      pills.push(pill);
+    });
+
     return pills;
   }, [
+    chat.attachedComposerPills,
     chat.bankTransactionComposerPillPrefix,
     chat.composerAttachment,
     chat.selectedBankTransactionContexts,
@@ -247,9 +252,13 @@ export function CopilotChatSidebar({
               onQuickPickExchange={chat.handleQuickPickExchange}
               composerPills={composerPills}
               onRemoveComposerPill={chat.removeComposerPill}
-              composerPillsPlacement={chat.selectedBankTransactionContexts.length > 0
-                ? "cards"
-                : "drawer"}
+              composerPillsPlacement={
+                chat.selectedBankTransactionContexts.length > 0
+                || chat.attachedComposerPills.length > 0
+                  ? "cards"
+                  : "drawer"
+              }
+              focusAtEndRequest={chat.focusComposerRequest}
               onFileSelect={chat.handleComposerFileSelect}
               chatColumnWidthPx={chat.chatColumnWidthPx}
               selectedVatTreatment={chat.selectedVatTreatment}

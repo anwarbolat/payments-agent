@@ -1,13 +1,28 @@
 // MOCK DATA — July target business feed (priority tasks, one primary CTA each).
 
-import type { CopilotWorkflowId } from "../components/copilot-sidebar/types";
+import type { CopilotWorkflowId, CopilotChatSeededState } from "../components/copilot-sidebar/types";
 import type { AgentHubPriorityPod } from "./agentHubPriorityPodData";
 import { PRODUCT_SHELL_ROUTES } from "./productShellNav";
 import { formatDDMMMYYYY } from "../utils/mockDates";
 import { BANK_REVIEW_WORKFLOW_PROMPT } from "../components/copilot-sidebar/constants";
 
 /** PRD — transactions awaiting category review on the home feed. */
-export const BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT = 28;
+export const BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT = 5;
+
+/** Deep-link: Completed (sole trader) / Posted (banking) with Copilot open. */
+export const BUSINESS_FEED_V2_REVIEW_TRANSACTIONS_PATH = `${PRODUCT_SHELL_ROUTES.bankTransactions}?tab=posted&status=completed`;
+
+/** Copilot reply when opening Review transactions from the For you rail. */
+export function buildReviewTransactionsSinceLoginSeededState(): CopilotChatSeededState {
+  return {
+    messages: [
+      {
+        role: "assistant",
+        content: `${BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT} transactions were reviewed this week. You're on the completed list now. Say if anything looks off.`,
+      },
+    ],
+  };
+}
 
 /** Overview home rail shows the first N tasks; full list on `/feed`. */
 export const BUSINESS_FEED_V2_OVERVIEW_RAIL_MAX = 4;
@@ -20,7 +35,11 @@ export type BusinessFeedV2PriorityTask = {
   pod: AgentHubPriorityPod;
   /** Primary CTA opens a route instead of Copilot when set. */
   routePath?: string;
+  /** When true with routePath, open Copilot after the destination page has loaded. */
+  openCopilot?: boolean;
   seededWorkflowId?: CopilotWorkflowId;
+  /** Prefills Copilot chat when the CTA opens it. */
+  seededState?: CopilotChatSeededState;
 };
 
 type RailTaskPodInput = {
@@ -63,6 +82,18 @@ export function getBusinessFeedV2PriorityTasks(): BusinessFeedV2PriorityTask[] {
     },
     {
       pod: railTaskPod({
+        id: "feed-bank-transactions-review",
+        title: `${BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT} transactions reviewed`,
+        subtitle: "Confirm the categories Copilot applied look right.",
+        ctaLabel: "Review transactions",
+        ctaPrompt: BANK_REVIEW_WORKFLOW_PROMPT,
+      }),
+      routePath: BUSINESS_FEED_V2_REVIEW_TRANSACTIONS_PATH,
+      openCopilot: true,
+      seededState: buildReviewTransactionsSinceLoginSeededState(),
+    },
+    {
+      pod: railTaskPod({
         id: "feed-jennifer-hall-reminder",
         title: "Send payment reminder",
         subtitle: `Jennifer Hall is nine days late paying invoice ${JENNIFER_HALL_INVOICE_REF} and owes ${JENNIFER_HALL_AMOUNT_GBP}. Due ${JENNIFER_HALL_DUE_DATE}.`,
@@ -81,16 +112,6 @@ export function getBusinessFeedV2PriorityTasks(): BusinessFeedV2PriorityTask[] {
         ctaPrompt: "Show my upcoming Making Tax Digital for Income Tax update and what I need to review.",
       }),
       routePath: PRODUCT_SHELL_ROUTES.incomeTax,
-    },
-    {
-      pod: railTaskPod({
-        id: "feed-bank-transactions-review",
-        title: "Review bank transactions",
-        subtitle: `${BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT} transactions need category review.`,
-        ctaLabel: "Review transactions",
-        ctaPrompt: BANK_REVIEW_WORKFLOW_PROMPT,
-      }),
-      routePath: PRODUCT_SHELL_ROUTES.bankTransactions,
     },
     {
       pod: railTaskPod({

@@ -195,8 +195,13 @@ export default function AskSageChatView({
       });
     });
 
+    chat.attachedComposerPills.forEach((pill) => {
+      pills.push(pill);
+    });
+
     return pills;
   }, [
+    chat.attachedComposerPills,
     chat.bankTransactionComposerPillPrefix,
     chat.composerAttachment,
     chat.selectedBankTransactionContexts,
@@ -429,6 +434,7 @@ export default function AskSageChatView({
               composerPills={composerPills}
               onRemoveComposerPill={chat.removeComposerPill}
               composerPillsPlacement="cards"
+              focusAtEndRequest={chat.focusComposerRequest}
               onFileSelect={chat.handleComposerFileSelect}
               chatColumnWidthPx={chat.chatColumnWidthPx}
               selectedVatTreatment={chat.selectedVatTreatment}

@@ -52,7 +52,7 @@ import {
 } from "../../components/unsaved-form/useUnsavedFormLeaveGuard";
 import { requestCopilotPageOpen } from "../../utils/copilotPageNavigation";
 import type { ButtonHandle } from "carbon-react/lib/components/button/__next__";
-import type { ActiveWorkflowState, CopilotChatScenario, CopilotMessage, CopilotQuickPickConfig, CopilotSendOptions, OpenCanvasIndex } from "./types";
+import type { ActiveWorkflowState, CopilotChatScenario, CopilotComposerPill, CopilotMessage, CopilotQuickPickConfig, CopilotSendOptions, OpenCanvasIndex } from "./types";
 import {
   applyEmailDraftEdits,
   buildInvoiceEmailDraft,
@@ -145,6 +145,9 @@ export function useCopilotChat(
   const [isCanvasLoading, setIsCanvasLoading] = useState(false);
   const [question, setQuestion] = useState("");
   const [composerAttachment, setComposerAttachment] = useState<File | null>(null);
+  /** Context cards attached from product pages (e.g. Ask Copilot on a transaction). */
+  const [attachedComposerPills, setAttachedComposerPills] = useState<CopilotComposerPill[]>([]);
+  const [focusComposerRequest, setFocusComposerRequest] = useState(0);
   const [messages, setMessages] = useState<CopilotMessage[]>([]);
   const [activeWorkflow, setActiveWorkflow] = useState<ActiveWorkflowState | null>(null);
   const [pagerPage, setPagerPage] = useState(1);
@@ -496,6 +499,16 @@ export function useCopilotChat(
     setComposerAttachment(file);
   };
 
+  const addComposerContextPill = (pill: CopilotComposerPill) => {
+    setAttachedComposerPills((previous) => {
+      if (previous.some((existing) => existing.id === pill.id)) {
+        return previous;
+      }
+      return [...previous, pill];
+    });
+    setFocusComposerRequest((n) => n + 1);
+  };
+
   const removeComposerPill = (pillId: string) => {
     if (pillId === "composer-attachment") {
       setComposerAttachment(null);
@@ -508,6 +521,10 @@ export function useCopilotChat(
         next.delete(transactionId);
         return next;
       });
+      return;
+    }
+    if (attachedComposerPills.some((pill) => pill.id === pillId)) {
+      setAttachedComposerPills((previous) => previous.filter((pill) => pill.id !== pillId));
       return;
     }
     removeSelectedInvoice(pillId);
@@ -560,6 +577,7 @@ export function useCopilotChat(
     setSelectedBankTransactionIds(new Set());
     setSelectedVatTreatment("");
     setComposerAttachment(null);
+    setAttachedComposerPills([]);
     setWelcomeSuggestionsKey((k) => k + 1);
     setQuickPickOpen(false);
     setActiveQuickPick(null);
@@ -713,6 +731,7 @@ export function useCopilotChat(
       ]);
       setQuestion("");
       setComposerAttachment(null);
+      setAttachedComposerPills([]);
       setSelectedBankTransactionIds(new Set());
       setActiveWorkflow((current) =>
         current?.workflowId === "review-vat-return"
@@ -763,6 +782,7 @@ export function useCopilotChat(
     });
     setQuestion("");
     setComposerAttachment(null);
+    setAttachedComposerPills([]);
     setSelectedBankTransactionIds(new Set());
 
     setIsWaitingForResponse(true);
@@ -1657,6 +1677,9 @@ export function useCopilotChat(
     bankTransactionComposerPillPrefix: BANK_TRANSACTION_COMPOSER_PILL_PREFIX,
     composerAttachment,
     handleComposerFileSelect,
+    attachedComposerPills,
+    addComposerContextPill,
+    focusComposerRequest,
     removeComposerPill,
     barclaysConnectOpen,
     completeBarclaysConnect,

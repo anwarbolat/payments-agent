@@ -439,7 +439,7 @@ export const TRANSACTIONS: Transaction[] = [
     account: "Barclays Business Current",
     avatar: { label: "PW", background: AVATAR_TEAL },
     category: "other-business-expenses",
-    categorySetByAI: false,
+    categorySetByAI: true,
     paymentMethod: "Card",
   },
   {
@@ -638,17 +638,45 @@ export function getDateRangeBounds(
    — use the app's own three-letter month names instead. */
 const shortMonth = (date: Date) => MONTH_NAMES_SHORT[date.getMonth()];
 
-/** Compact range for a dropdown label: "26 Aug", "24-30 Aug", "1 Apr - 30 Jun". */
+/** Compact range for a dropdown label: "26 Aug", "21 - 27 Sep", "28 Sep - 4 Oct".
+    Cross-year ranges include both years. */
 export function formatShortRange(start: Date, end: Date) {
   const sameMonth =
     start.getFullYear() === end.getFullYear() && start.getMonth() === end.getMonth();
+  const sameYear = start.getFullYear() === end.getFullYear();
+
   if (sameMonth && start.getDate() === end.getDate()) {
     return `${start.getDate()} ${shortMonth(start)}`;
   }
   if (sameMonth) {
-    return `${start.getDate()}-${end.getDate()} ${shortMonth(end)}`;
+    return `${start.getDate()} - ${end.getDate()} ${shortMonth(end)}`;
   }
-  return `${start.getDate()} ${shortMonth(start)} - ${end.getDate()} ${shortMonth(end)}`;
+  if (sameYear) {
+    return `${start.getDate()} ${shortMonth(start)} - ${end.getDate()} ${shortMonth(end)}`;
+  }
+  return `${start.getDate()} ${shortMonth(start)} ${start.getFullYear()} - ${end.getDate()} ${shortMonth(end)} ${end.getFullYear()}`;
+}
+
+/** Whole months read as "Sep 2026"; other spans use formatShortRange. */
+export function formatPeriodExample(start: Date, end: Date) {
+  const isFullMonth =
+    start.getDate() === 1 &&
+    start.getMonth() === end.getMonth() &&
+    start.getFullYear() === end.getFullYear() &&
+    end.getDate() === new Date(end.getFullYear(), end.getMonth() + 1, 0).getDate();
+
+  if (isFullMonth) {
+    return `${shortMonth(start)} ${start.getFullYear()}`;
+  }
+  return formatShortRange(start, end);
+}
+
+/** Tax/calendar quarters: "Apr - Jun 2026". */
+export function formatQuarterExample(start: Date, end: Date) {
+  if (start.getFullYear() === end.getFullYear()) {
+    return `${shortMonth(start)} - ${shortMonth(end)} ${end.getFullYear()}`;
+  }
+  return `${shortMonth(start)} ${start.getFullYear()} - ${shortMonth(end)} ${end.getFullYear()}`;
 }
 
 /** Toolbar/sidebar date-range options, with the example dates resolved
@@ -659,22 +687,23 @@ export function buildDateRangeOptions(
 ): DateRangeOption[] {
   const example = (value: string) => {
     const { start, end } = getDateRangeBounds(value, { reference, yearMode });
-    return start && end ? `: ${formatShortRange(start, end)}` : "";
+    if (!start || !end) return "";
+    if (value === "this-month" || value === "last-month") {
+      return `: ${formatPeriodExample(start, end)}`;
+    }
+    return `: ${formatShortRange(start, end)}`;
   };
 
+  // Keep this list short and flat — Carbon sizes the popover from item count,
+  // and separator margins on options clip the last visible row mid-line.
   return [
     { value: "today", text: `Today${example("today")}` },
-    { value: "this-week", text: `This week${example("this-week")}`, startsGroup: true },
+    { value: "this-week", text: `This week${example("this-week")}` },
     { value: "last-week", text: `Last week${example("last-week")}` },
-    { value: "this-month", text: `This month${example("this-month")}`, startsGroup: true },
+    { value: "this-month", text: `This month${example("this-month")}` },
     { value: "last-month", text: `Last month${example("last-month")}` },
-    { value: "quarter-1", text: `Quarter 1${example("quarter-1")}`, startsGroup: true },
-    { value: "quarter-2", text: `Quarter 2${example("quarter-2")}` },
-    { value: "quarter-3", text: `Quarter 3${example("quarter-3")}` },
-    { value: "quarter-4", text: `Quarter 4${example("quarter-4")}` },
-    { value: "last-90", text: "Last 90 days", startsGroup: true },
-    { value: "last-365", text: "Last 365 days" },
-    { value: "custom", text: "Custom date range", startsGroup: true },
+    { value: "last-90", text: "Last 90 days" },
+    { value: "custom", text: "Custom date range" },
   ];
 }
 

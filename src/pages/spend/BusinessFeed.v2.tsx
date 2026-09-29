@@ -45,6 +45,7 @@ import { useBusinessFeedV2Layout } from "../../hooks/useBusinessFeedV2Layout";
 import { useBusinessSnapshotLayout } from "../../hooks/useBusinessSnapshotLayout";
 import { BUSINESS_FEED_NAV_LABEL_V2 } from "../../data/businessFeedNavLabel";
 import { formatClockTime } from "../../utils/mockDates";
+import { buildDeferredCopilotOpenLocationState } from "../../utils/deferredCopilotOpen";
 import "../../components/agent-hub/agent-hub.css";
 import "./ask-sage-copilot.css";
 import "./business-feed-v2-layout.css";
@@ -222,21 +223,38 @@ export default function BusinessFeedV2() {
         pod: compactPriorityPod(entry.pod),
         onContinue: () => {
           dismissChatIfOpen();
-          if (entry.routePath) {
-            navigate(entry.routePath);
-            return;
-          }
           const pod = entry.pod;
-          startAgentHubTask({
+          const task = {
             id: pod.id ?? pod.title,
             title: pod.title,
             timestamp: formatClockTime(9, 0),
             daysAgo: 0,
             lastMessage: pod.subtitle,
-            status: "attention",
+            status: "attention" as const,
             workflowPrompt: pod.ctaPrompt,
             seededWorkflowId: entry.seededWorkflowId,
-          });
+            seededState: entry.seededState,
+          };
+
+          if (entry.routePath) {
+            if (entry.openCopilot) {
+              // Land on the page first; Copilot slides in once Transactions has painted.
+              navigate(
+                entry.routePath,
+                {
+                  state: buildDeferredCopilotOpenLocationState({
+                    task,
+                    returnPath: entry.routePath,
+                  }),
+                },
+              );
+              return;
+            }
+            navigate(entry.routePath);
+            return;
+          }
+
+          startAgentHubTask(task);
         },
       })),
     [dismissChatIfOpen, navigate, startAgentHubTask],

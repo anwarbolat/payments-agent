@@ -1,10 +1,14 @@
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
+import { useDeferredCopilotOpenFromLocation } from "../../hooks/useDeferredCopilotOpenFromLocation";
 import { usesSoleTraderTransactionsExperience } from "../../utils/soleTraderExperience";
 import BankAccountsPage from "./BankAccountsPage";
 import SoleTraderTransactionsPage from "./SoleTraderTransactionsPage";
 
 /** Routes `/bank/transactions` to sole-trader UI or the ai-accounting banking screen. */
 export default function BankTransactionsRoute() {
+  // Review transactions (and similar) open this page first, then slide Copilot in.
+  useDeferredCopilotOpenFromLocation();
+
   const { persona, selectedClientId } = useNavigationPreferences();
 
   if (usesSoleTraderTransactionsExperience({ persona, selectedClientId })) {

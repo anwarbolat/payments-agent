@@ -14,7 +14,10 @@ export type BusinessFeedFullPodEntry = {
   pod: AgentHubPriorityPod;
   /** When set, the primary CTA navigates instead of opening Copilot */
   routePath?: string;
+  /** When true with routePath, also open Copilot on that page. */
+  openCopilot?: boolean;
   seededWorkflowId?: ReturnType<typeof getBusinessFeedV2PriorityTasks>[number]["seededWorkflowId"];
+  seededState?: ReturnType<typeof getBusinessFeedV2PriorityTasks>[number]["seededState"];
 };
 
 /** Full-page feed — same four priority tasks as the Overview rail. */
@@ -32,6 +35,8 @@ export function buildBusinessFeedFullPodEntries(
   return getBusinessFeedV2PriorityTasks().map((entry) => ({
     pod: forFullFeedPod(entry.pod),
     routePath: entry.routePath,
+    openCopilot: entry.openCopilot,
     seededWorkflowId: entry.seededWorkflowId,
+    seededState: entry.seededState,
   }));
 }

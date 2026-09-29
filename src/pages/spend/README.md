@@ -64,6 +64,9 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-09-29 — Review transactions opens the Transactions page first, then slides Copilot in after the page has settled.
+- 2026-09-29 — Removed the card/table view toggle from Transactions (card layout only).
+- 2026-09-29 — Removed the Auto categorisation status line from Transactions.
 - 2026-09-14 — Full-page **Business Feed** (`/feed`) right rail is a single **Copilot agents** pod (same stroke and title sizing as feed items) listing **Briefing agent** plus Sage-built agents with catalogue artwork, running/ready/off pills, and **View all agents** → `/agents`.
 - 2026-09-14 — Business feed **v2** full-page **Feed** at `/feed` uses **AgentHubPriorityPod** workflow cards (description, checklist, time estimate, CTA). Overview For you keeps compact cards; Feed shows the full queue with extra items. Nav is v2-only after Overview.
 - 2026-09-14 — Business feed **v2** renames the Home nav destination and tab title from **Feed** to **Overview** (v1 unchanged).

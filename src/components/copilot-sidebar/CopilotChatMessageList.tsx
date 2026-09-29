@@ -1028,6 +1028,8 @@ type CopilotChatMessageListProps = {
   onRemoveComposerPill?: (pillId: string) => void;
   composerPillsPlacement?: "drawer" | "inline" | "cards";
   onFileSelect?: (file: File) => void;
+  /** Increment to focus the composer field after adding context. */
+  focusAtEndRequest?: number;
   /** Optional shared composer rendered in the chat footer instead of the default composer. */
   footerComposer?: ReactNode;
   /** Chat column width when canvas is open — driven by the canvas resize handle */
@@ -1067,6 +1069,7 @@ export function CopilotChatMessageList({
   onRemoveComposerPill,
   composerPillsPlacement = "drawer",
   onFileSelect,
+  focusAtEndRequest = 0,
   footerComposer,
   chatColumnWidthPx = CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX,
   selectedVatTreatment = "",
@@ -1443,6 +1446,7 @@ export function CopilotChatMessageList({
                 composerPills={composerPills}
                 onRemoveComposerPill={onRemoveComposerPill}
                 composerPillsPlacement={composerPillsPlacement}
+                focusAtEndRequest={focusAtEndRequest}
               />
             )}
             <div className="sage-copilot-chat-footer__disclaimer">
@@ -1488,6 +1492,7 @@ export function CopilotChatMessageList({
                 composerPills={composerPills}
                 onRemoveComposerPill={onRemoveComposerPill}
                 composerPillsPlacement={composerPillsPlacement}
+                focusAtEndRequest={focusAtEndRequest}
               />
             )}
             <Box className="sage-copilot-chat-footer__disclaimer">
