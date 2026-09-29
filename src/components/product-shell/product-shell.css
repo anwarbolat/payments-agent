@@ -288,17 +288,83 @@
   min-height: 0;
 }
 
-.product-shell__route-layer > .ask-sage--external {
+.product-shell__route-layer > .ask-sage--external.ask-sage--docked {
   position: relative;
   z-index: 2;
-  flex: 0 0 var(--product-shell-copilot-dock-width, 320px);
-  width: var(--product-shell-copilot-dock-width, 320px);
-  max-width: min(var(--product-shell-copilot-dock-width, 320px), 100%);
+  flex: 0 0
+    var(--product-shell-copilot-rail-width, var(--product-shell-copilot-dock-width, 320px));
+  width: var(--product-shell-copilot-rail-width, var(--product-shell-copilot-dock-width, 320px));
+  max-width: min(
+    var(--product-shell-copilot-rail-width, var(--product-shell-copilot-dock-width, 320px)),
+    100%
+  );
+  min-width: 0;
   height: auto;
   min-height: 0;
   align-self: stretch;
   border-left: var(--borderWidth100) solid var(--colorsUtilityMajor100);
   box-sizing: border-box;
+  /* Clip the slide so the panel enters/exits from the right edge. */
+  overflow: hidden;
+}
+
+/*
+ * Open/close — collapse the reserved width in sync with the slide so the
+ * main page expands smoothly instead of jumping after the panel disappears.
+ */
+.product-shell__route-layer > .ask-sage--external.ask-sage--docked.ask-sage--dock-enter,
+.product-shell__route-layer > .ask-sage--external.ask-sage--docked.ask-sage--dock-exit {
+  /* Beat steady-state dock styles so width animation can drive layout. */
+  flex-grow: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+  will-change: flex-basis, width, max-width, transform, opacity;
+  transition: none;
+}
+
+.product-shell__route-layer > .ask-sage--external.ask-sage--docked.ask-sage--dock-enter {
+  animation: product-shell-copilot-dock-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.product-shell__route-layer > .ask-sage--external.ask-sage--docked.ask-sage--dock-exit {
+  animation: product-shell-copilot-dock-out 220ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  pointer-events: none;
+}
+
+@keyframes product-shell-copilot-dock-in {
+  from {
+    flex-basis: 0;
+    width: 0;
+    max-width: 0;
+    opacity: 0.96;
+    transform: translateX(18%);
+  }
+
+  to {
+    flex-basis: var(--product-shell-copilot-rail-width, var(--product-shell-copilot-dock-width, 320px));
+    width: var(--product-shell-copilot-rail-width, var(--product-shell-copilot-dock-width, 320px));
+    max-width: var(--product-shell-copilot-rail-width, var(--product-shell-copilot-dock-width, 320px));
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes product-shell-copilot-dock-out {
+  from {
+    flex-basis: var(--product-shell-copilot-rail-width, var(--product-shell-copilot-dock-width, 320px));
+    width: var(--product-shell-copilot-rail-width, var(--product-shell-copilot-dock-width, 320px));
+    max-width: var(--product-shell-copilot-rail-width, var(--product-shell-copilot-dock-width, 320px));
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  to {
+    flex-basis: 0;
+    width: 0;
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(12%);
+  }
 }
 
 /* Drag handle — invisible hit target in the middle of the gap between page and Copilot */
@@ -306,8 +372,8 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  /* Gap is spacing100 (8px); centre the handle in that gutter. */
-  left: calc(var(--spacing100) / -2);
+  /* Gap is spacing050 (4px); centre the handle in that gutter. */
+  left: calc(var(--spacing050) / -2);
   z-index: 4;
   width: var(--spacing200);
   margin: 0;
@@ -345,11 +411,11 @@ body.product-shell-copilot-dock-resizing iframe {
 }
 
 /*
- * Docked Copilot — separate page + chat into two canvases with an 8px gap,
- * matching the chrome gutter around the panel.
+ * Docked Copilot — separate page + chat into two canvases with a 4px gap.
  */
 .product-shell__panel:has(
-  > .product-shell__route-layer > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+  > .product-shell__route-layer
+    > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen):not(.ask-sage--dock-maximized)
 ) {
   background: transparent;
   border: none;
@@ -358,20 +424,31 @@ body.product-shell-copilot-dock-resizing iframe {
 }
 
 .product-shell__route-layer:has(
-  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen):not(.ask-sage--dock-maximized)
 ) {
-  gap: var(--spacing100);
+  gap: var(--spacing050);
+  transition: gap 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Collapse the gutter with the panel so the page doesn’t wait on a leftover gap. */
+.product-shell__route-layer:has(> .ask-sage--external.ask-sage--dock-exit) {
+  gap: 0;
+}
+
+.product-shell__route-layer:has(> .ask-sage--external.ask-sage--dock-enter) {
+  gap: var(--spacing050);
 }
 
 .product-shell__route-layer:has(
-  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen):not(.ask-sage--dock-maximized)
 ) > .product-shell__route-content {
   background: var(--product-shell-page-canvas);
   border-radius: var(--borderRadius100);
   overflow: hidden;
 }
 
-.product-shell__route-layer > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen) {
+.product-shell__route-layer
+  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen):not(.ask-sage--dock-maximized) {
   border-left: none;
   border-radius: var(--borderRadius100);
   overflow: visible;
@@ -379,7 +456,18 @@ body.product-shell-copilot-dock-resizing iframe {
 }
 
 .product-shell__route-layer
-  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen):not(
+      .ask-sage--dock-maximized
+    ).ask-sage--dock-enter,
+.product-shell__route-layer
+  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen):not(
+      .ask-sage--dock-maximized
+    ).ask-sage--dock-exit {
+  overflow: hidden;
+}
+
+.product-shell__route-layer
+  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen):not(.ask-sage--dock-maximized)
   .ask-sage__workspace {
   overflow: hidden;
   border-radius: inherit;
@@ -408,10 +496,147 @@ body.product-shell-copilot-dock-resizing iframe {
   border-left: none;
 }
 
+/*
+ * Maximise / restore — one shared keyframe animation; restore plays it in reverse.
+ * Page content is clipped at its frozen width (not squashed).
+ */
+@keyframes product-shell-copilot-rail-maximize {
+  from {
+    flex-basis: var(--product-shell-copilot-dock-width, 320px);
+    width: var(--product-shell-copilot-dock-width, 320px);
+    max-width: var(--product-shell-copilot-dock-width, 320px);
+  }
+
+  to {
+    flex-basis: 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+.product-shell__route-layer > .ask-sage--external.ask-sage--docked.ask-sage--dock-rail-expand,
+.product-shell__route-layer > .ask-sage--external.ask-sage--docked.ask-sage--dock-rail-restore {
+  /* Disable width transitions so keyframes own the morph. */
+  transition: none;
+  will-change: flex-basis, width, max-width;
+}
+
+.product-shell__route-layer > .ask-sage--external.ask-sage--docked.ask-sage--dock-rail-expand {
+  animation: product-shell-copilot-rail-maximize
+    var(--product-shell-copilot-rail-duration, 420ms) cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.product-shell__route-layer > .ask-sage--external.ask-sage--docked.ask-sage--dock-rail-restore {
+  /* Exact reverse of expand — same curve and duration, played backwards. */
+  animation: product-shell-copilot-rail-maximize
+    var(--product-shell-copilot-rail-duration, 420ms) cubic-bezier(0.32, 0.72, 0, 1) reverse both;
+}
+
+.product-shell__route-layer > .ask-sage--external.ask-sage--dock-maximized,
+.product-shell__route-layer > .ask-sage--external.ask-sage--dock-maximized.ask-sage--dock-enter,
+.product-shell__route-layer > .ask-sage--external.ask-sage--dock-maximized.ask-sage--dock-exit {
+  position: relative;
+  z-index: 3;
+  border-left: none;
+  border-radius: var(--borderRadius100);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  box-shadow: var(--boxShadow010);
+  overflow: hidden;
+  background: var(--colorsUtilityYang100);
+  transform: none;
+  opacity: 1;
+}
+
+/* Settled maximised width (after expand keyframes finish). */
+.product-shell__route-layer
+  > .ask-sage--external.ask-sage--dock-maximized:not(.ask-sage--dock-rail-expand):not(
+    .ask-sage--dock-rail-restore
+  ):not(.ask-sage--dock-enter):not(.ask-sage--dock-exit) {
+  flex: 0 0 var(--product-shell-copilot-rail-width, 100%);
+  width: var(--product-shell-copilot-rail-width, 100%);
+  max-width: min(var(--product-shell-copilot-rail-width, 100%), 100%);
+}
+
+/* Enter keyframes would otherwise pin width while maximised. Exit must still run. */
+.product-shell__route-layer > .ask-sage--external.ask-sage--dock-maximized.ask-sage--dock-enter {
+  animation: none !important;
+}
+
+.product-shell__route-layer > .ask-sage--external.ask-sage--dock-maximized .ask-sage__workspace {
+  overflow: hidden;
+  border-radius: inherit;
+  width: 100%;
+  height: 100%;
+}
+
+.product-shell__route-layer:has(> .ask-sage--external.ask-sage--dock-maximized) {
+  gap: 0;
+  transition: gap var(--product-shell-copilot-rail-duration, 420ms) cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Restore keeps the 4px gutter so the page and chat stay two canvases. */
+.product-shell__route-layer:has(> .ask-sage--external.ask-sage--dock-rail-restore) {
+  gap: var(--spacing050);
+}
+
 .product-shell__route-layer:has(> .ask-sage--external.ask-sage--canvas-open) > .product-shell__route-content,
 .product-shell__route-layer:has(> .ask-sage--external.ask-sage--fullscreen) > .product-shell__route-content {
   visibility: hidden;
   pointer-events: none;
+}
+
+/*
+ * While Copilot expands/shrinks, clip the page at its pre-expand width.
+ * Children keep that width so the layout collapses away instead of reflowing.
+ * Keep the page canvas fill so dark mode never flashes the chrome behind.
+ */
+.product-shell__route-layer:has(> .ask-sage--external.ask-sage--dock-maximized)
+  > .product-shell__route-content {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--product-shell-page-canvas);
+  border-radius: var(--borderRadius100);
+}
+
+.product-shell__route-layer:has(> .ask-sage--external.ask-sage--dock-maximized)
+  > .product-shell__route-content
+  > * {
+  width: var(--product-shell-route-freeze-width, 100%);
+  min-width: var(--product-shell-route-freeze-width, 100%);
+  max-width: none;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+/* Banking surfaces stay on the surface token while the rail morphs. */
+.product-shell__panel:has(.bank-accounts-page):has(
+  > .product-shell__route-layer > .ask-sage--external.ask-sage--dock-maximized
+)
+  > .product-shell__route-layer
+  > .product-shell__route-content,
+.product-shell__panel:has(.bank-match-workspace):has(
+  > .product-shell__route-layer > .ask-sage--external.ask-sage--dock-maximized
+)
+  > .product-shell__route-layer
+  > .product-shell__route-content {
+  background: var(--product-shell-surface);
+}
+
+.product-shell__route-layer:has(
+  > .ask-sage--external.ask-sage--dock-maximized:not(.ask-sage--dock-rail-animating):not(
+      .ask-sage--dock-page-reveal
+    )
+)
+  > .product-shell__route-content {
+  visibility: hidden;
+}
+
+/* Page-reveal: keep the destination page painted (clipped) so restore can slide it open. */
+.product-shell__route-layer:has(> .ask-sage--external.ask-sage--dock-page-reveal)
+  > .product-shell__route-content {
+  visibility: visible;
 }
 
 .product-shell__panel > .product-shell__route-layer {
@@ -516,18 +741,28 @@ body.product-shell-copilot-dock-resizing iframe {
   box-shadow: var(--boxShadow010);
 }
 
+/* Maximised — keep panel inset/height; canvas carries its own stroke + radius. */
+.product-shell:has(.ask-sage--dock-maximized) .product-shell__panel {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  overflow: hidden;
+}
+
 /* Docked split — border each canvas, not the transparent wrapper. */
 .product-shell:has(
-  .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen) .ask-sage__chat-panel
+  .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen):not(.ask-sage--dock-maximized)
+  .ask-sage__chat-panel
 ) .product-shell__panel {
   border: none;
   box-shadow: none;
 }
 
 .product-shell__route-layer:has(
-  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen):not(.ask-sage--dock-maximized)
 ) > .product-shell__route-content,
-.product-shell__route-layer > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen) {
+.product-shell__route-layer
+  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen):not(.ask-sage--dock-maximized) {
   border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   box-shadow: var(--boxShadow010);
 }
@@ -2150,7 +2385,18 @@ body.product-shell-copilot-dock-resizing iframe {
   .product-shell-header,
   .product-shell__column,
   .product-shell__main,
-  .product-shell__main--ask-sage {
+  .product-shell__main--ask-sage,
+  .product-shell__route-layer > .ask-sage--external.ask-sage--dock-enter,
+  .product-shell__route-layer > .ask-sage--external.ask-sage--dock-exit,
+  .product-shell__route-layer
+    > .ask-sage--external:not(.ask-sage--dock-enter):not(.ask-sage--dock-exit):not(
+      .ask-sage--canvas-open
+    ):not(.ask-sage--fullscreen),
+  .product-shell__route-layer:has(
+      > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
+    )
+    > .product-shell__route-content,
+  .product-shell__route-layer:has(> .ask-sage--external.ask-sage--dock-maximized) {
     transition: none;
     animation: none !important;
     transform: none !important;

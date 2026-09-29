@@ -84,7 +84,6 @@ export default function BusinessFeedV2() {
     startAgentHubTask,
     dismissChatIfOpen,
     closeChat,
-    openCopilotNav,
     copilotPresentation,
     setCopilotPresentation,
   } = useAskSageCopilot();
@@ -165,18 +164,22 @@ export default function BusinessFeedV2() {
     return () => window.clearTimeout(timeoutId);
   }, []);
 
+  // Warm the chat bundle so composer submit can fade straight into the UI.
+  useEffect(() => {
+    void import("./AskSageChatView");
+  }, []);
+
   const sendComposerPrompt = useCallback(
     (prompt: string, metadata?: AgentHubComposerSendMetadata) => {
-      // Full-screen Copilot chat (replaces the hub) + left rail recent chats.
+      // Full-screen Copilot chat (replaces the hub); product nav stays put.
       setCopilotPresentation("fullscreen");
-      openCopilotNav();
       if (metadata?.actionId) {
         runCopilotAction(metadata.actionId, prompt);
         return;
       }
       sendPrompt(prompt);
     },
-    [openCopilotNav, runCopilotAction, sendPrompt, setCopilotPresentation],
+    [runCopilotAction, sendPrompt, setCopilotPresentation],
   );
 
   const pageTitle = useMemo(() => {

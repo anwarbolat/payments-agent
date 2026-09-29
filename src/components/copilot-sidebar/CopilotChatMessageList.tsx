@@ -1,15 +1,14 @@
-import { useState, useLayoutEffect, useMemo, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useLayoutEffect, useMemo, type CSSProperties, type ReactNode, type RefObject } from "react";
 import Box from "carbon-react/lib/components/box";
 import Portrait from "carbon-react/lib/components/portrait";
 import Typography from "carbon-react/lib/components/typography";
-import Link from "carbon-react/lib/components/link";
 import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/button/__next__";
-import { IconArrowBackUp } from "@tabler/icons-react";
+import { IconArrowBackUp, IconChevronRight, IconLink } from "@tabler/icons-react";
+import { useLocation } from "react-router-dom";
 import ShellIcon from "../product-shell/ShellIcon";
 import sparkleIcon from "../../assets/sparkle-loading.png";
 import { getAskBankTransactionFollowUpActions } from "../../data/bankTransactionAskCopilot";
 import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_STEP_LABELS, DAILY_HEALTH_BRIEF_ACTION_MESSAGE_STEPS, REVIEW_PENDING_TRANSACTIONS_LABEL, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS, OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS, PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS, REVERSE_CHARGE_VAT_ACTION_FOLLOW_UP_ACTIONS, ACCOUNTANT_REPLY_REVERSE_CHARGE_FOLLOW_UP_ACTIONS, LOG_AS_NEW_INCOME_VAT_ACTION_LABEL, VAT_SCHEME_COMPARISON_FOLLOW_UP_ACTIONS, REVIEW_VAT_SCHEME_CHANGE_LABEL, KEEP_CURRENT_SCHEME_AND_FLAG_LABEL, CHASE_OVERDUE_FOLLOW_UP_ACTIONS, CHASE_PERSONALISED_FOLLOW_UP_ACTIONS, ASK_PRIYA_AWAITING_FOLLOW_UP_ACTIONS, PRIYA_RECOMMEND_VAT_ACTION_FOLLOW_UP_ACTIONS } from "./constants";
-import { useLocation } from "react-router-dom";
 import { isViewingAsAccountant, PRODUCT_SHELL_USER } from "../../data/productShellNav";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
@@ -168,6 +167,31 @@ function MessageSpeakerLabel({ speaker }: { speaker: CopilotMessageSpeaker }) {
   );
 }
 
+function NavigationLinkPod({
+  navigationLink,
+}: {
+  navigationLink: NonNullable<CopilotMessage["navigationLink"]>;
+}) {
+  const { openPageFromCopilot } = useAskSageCopilot();
+
+  return (
+    <button
+      type="button"
+      className="sage-copilot-nav-link-pod"
+      onClick={() => openPageFromCopilot(navigationLink.path)}
+      aria-label={`Open ${navigationLink.title}`}
+    >
+      <span className="sage-copilot-nav-link-pod__leading">
+        <ShellIcon icon={IconLink} size={18} />
+        <Typography variant="b" display="block" className="sage-copilot-nav-link-pod__title">
+          {navigationLink.title}
+        </Typography>
+      </span>
+      <ShellIcon icon={IconChevronRight} size={18} />
+    </button>
+  );
+}
+
 function CanvasPreviewCard({
   msg,
   messageIndex,
@@ -183,6 +207,10 @@ function CanvasPreviewCard({
   isLastMessage: boolean;
   onOpenCanvas?: (messageIndex: number, canvasTitle?: string) => void;
 }) {
+  if (msg.navigationLink) {
+    return <NavigationLinkPod navigationLink={msg.navigationLink} />;
+  }
+
   if (!msg.cardTitle) {
     return null;
   }
@@ -975,8 +1003,6 @@ type CopilotChatMessageListProps = {
   question: string;
   setQuestion: (value: string) => void;
   isCanvasLoading: boolean;
-  welcomeSuggestions: string[];
-  featuredWorkflowPrompts: string[];
   latestOpenBtnRef: RefObject<ButtonHandle>;
   chatScrollRef: RefObject<HTMLDivElement>;
   onSend: (messageOverride?: string, sendOptions?: CopilotSendOptions) => void;
@@ -993,10 +1019,6 @@ type CopilotChatMessageListProps = {
   onFileSelect?: (file: File) => void;
   /** Optional shared composer rendered in the chat footer instead of the default composer. */
   footerComposer?: ReactNode;
-  /** Show prompt suggestions and the learn-more link in an empty chat. */
-  showWelcomeSuggestions?: boolean;
-  /** Show the welcome heading and its empty-state container. */
-  showWelcome?: boolean;
   /** Chat column width when canvas is open — driven by the canvas resize handle */
   chatColumnWidthPx?: number;
   selectedVatTreatment?: string;
@@ -1020,8 +1042,6 @@ export function CopilotChatMessageList({
   question,
   setQuestion,
   isCanvasLoading,
-  welcomeSuggestions,
-  featuredWorkflowPrompts,
   latestOpenBtnRef,
   chatScrollRef,
   onSend,
@@ -1037,8 +1057,6 @@ export function CopilotChatMessageList({
   composerPillsPlacement = "drawer",
   onFileSelect,
   footerComposer,
-  showWelcomeSuggestions = true,
-  showWelcome = true,
   chatColumnWidthPx = CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX,
   selectedVatTreatment = "",
   invoiceTemplateLayout = "cream",
@@ -1048,7 +1066,6 @@ export function CopilotChatMessageList({
   onUndoLastUserTurn,
 }: CopilotChatMessageListProps) {
   const keepChatVisibleForEmailDraft = hasPendingEmailDraft(messages);
-  const [showMoreSuggestions, setShowMoreSuggestions] = useState(false);
   const lastUserMessageIndex = useMemo(() => {
     for (let index = messages.length - 1; index >= 0; index -= 1) {
       if (messages[index].role === "user") {
@@ -1058,10 +1075,6 @@ export function CopilotChatMessageList({
     return -1;
   }, [messages]);
 
-  const visibleRandomSuggestions = showMoreSuggestions
-    ? welcomeSuggestions
-    : welcomeSuggestions.slice(0, 1);
-  const hasMoreSuggestions = welcomeSuggestions.length > 1;
   const { pathname } = useLocation();
   const { mode, audience } = useNavigationPreferences();
   const { vatAskPriyaStatus } = useAskSageCopilot();
@@ -1114,97 +1127,6 @@ export function CopilotChatMessageList({
         aria-label="Chat messages"
       >
         <div className="sage-copilot-chat-log__inner">
-          {messages.length === 0 && !isWaitingForResponse && showWelcome && (
-            <Box
-              display="flex"
-              flexDirection="column"
-              alignItems="flex-start"
-              justifyContent="center"
-              flex={1}
-              minHeight="100%"
-              className="sage-copilot-welcome"
-            >
-              <h2 id="copilot-welcome-heading" className="sage-copilot-welcome__heading">
-                What would you like me to do?
-              </h2>
-              {!isComposerInert ? (
-                <>
-                  {!footerComposer ? (
-                    <Box className="sage-copilot-welcome__composer">
-                      <CopilotChatComposer
-                        question={question}
-                        setQuestion={setQuestion}
-                        onSend={() => onSend()}
-                        isWaitingForResponse={isWaitingForResponse}
-                        isCanvasLoading={isCanvasLoading}
-                        textareaId={COPILOT_TEXTAREA_ID}
-                        ariaLabelledBy="copilot-welcome-heading"
-                        defaultMultilineLayout
-                        showFileUpload={!!onFileSelect}
-                        onFileSelect={onFileSelect}
-                        composerPills={composerPills}
-                        onRemoveComposerPill={onRemoveComposerPill}
-                        composerPillsPlacement={composerPillsPlacement}
-                      />
-                    </Box>
-                  ) : null}
-                  {showWelcomeSuggestions ? (
-                    <div className="sage-copilot-welcome__suggestions">
-                    {featuredWorkflowPrompts.map((label) => (
-                      <ButtonNext
-                        key={label}
-                        variant="default"
-                        variantType="subtle"
-                        size="small"
-                        noWrap={false}
-                        onClick={() => onSend(label)}
-                        className="sage-copilot-welcome-suggestion"
-                      >
-                        {label}
-                      </ButtonNext>
-                    ))}
-                    {visibleRandomSuggestions.map((label) => (
-                      <ButtonNext
-                        key={label}
-                        variant="default"
-                        variantType="subtle"
-                        size="small"
-                        noWrap={false}
-                        onClick={() => onSend(label)}
-                        className="sage-copilot-welcome-suggestion"
-                      >
-                        {label}
-                      </ButtonNext>
-                    ))}
-                    {hasMoreSuggestions && !showMoreSuggestions ? (
-                      <ButtonNext
-                        variant="default"
-                        variantType="subtle"
-                        size="small"
-                        onClick={() => setShowMoreSuggestions(true)}
-                        className="sage-copilot-welcome-suggestion"
-                      >
-                        More suggestions
-                      </ButtonNext>
-                    ) : null}
-                    <Link
-                      href="#"
-                      onClick={(event) => {
-                        event.preventDefault();
-                        onSend("Learn more about Sage Copilot");
-                      }}
-                      aria-label="Learn more about Sage Copilot"
-                      className="sage-copilot-welcome__learn-more"
-                    >
-                      Learn more about Sage Copilot
-                    </Link>
-                    </div>
-                  ) : null}
-                </>
-              ) : null}
-            </Box>
-          )}
-
           {messages.map((msg, i) => {
             const isCanvasOpen =
               (typeof openCanvasIndex === "number" && openCanvasIndex === i) ||
@@ -1492,10 +1414,25 @@ export function CopilotChatMessageList({
         </div>
       </div>
 
-      {messages.length === 0 && !isWaitingForResponse && !quickPickOpen && (
+      {messages.length === 0 && !isWaitingForResponse && !quickPickOpen && !isComposerInert && (
         <div className="sage-copilot-chat-footer">
           <Box display="flex" flexDirection="column" gap="var(--global-space-comp-s)" minWidth={0}>
-            {footerComposer}
+            {footerComposer ?? (
+              <CopilotChatComposer
+                question={question}
+                setQuestion={setQuestion}
+                onSend={() => onSend()}
+                isWaitingForResponse={isWaitingForResponse}
+                isCanvasLoading={isCanvasLoading}
+                textareaId={COPILOT_TEXTAREA_ID}
+                ariaLabel="Message to Sage Copilot"
+                showFileUpload={!!onFileSelect}
+                onFileSelect={onFileSelect}
+                composerPills={composerPills}
+                onRemoveComposerPill={onRemoveComposerPill}
+                composerPillsPlacement={composerPillsPlacement}
+              />
+            )}
             <div className="sage-copilot-chat-footer__disclaimer">
               <CopilotDisclaimer />
             </div>

@@ -2,7 +2,10 @@ import { lazy, Suspense, useCallback, useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   IconBuildingBank,
+  IconEdit,
   IconFileInvoice,
+  IconMaximize,
+  IconMinimize,
   IconPaperclip,
   IconX,
 } from "@tabler/icons-react";
@@ -93,8 +96,19 @@ export default function AskSageChatView({
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { mode, audience } = useNavigationPreferences();
-  const { runCopilotAction, vatAskPriyaStatus } = useAskSageCopilot();
+  const {
+    runCopilotAction,
+    vatAskPriyaStatus,
+    openNewChat,
+    sendPrompt,
+    copilotPresentation,
+    setCopilotPresentation,
+    copilotDockMaximized,
+    setCopilotDockMaximized,
+  } = useAskSageCopilot();
   const useHomepageComposer = taskTitle === "New chat";
+  const isFullscreenChat = copilotPresentation === "fullscreen";
+  const isCompactSizeAction = isFullscreenChat || copilotDockMaximized;
   const dataMessage =
     typeof chat.openCanvasIndex === "number" ? chat.messages[chat.openCanvasIndex] : undefined;
 
@@ -243,7 +257,9 @@ export default function AskSageChatView({
       runCopilotAction(metadata.actionId, prompt);
       return;
     }
-    handleChatSend(prompt);
+    // First message on a blank chat — derive the header title from the prompt
+    // (replaces the “Recents” label; the control still opens recent chats).
+    sendPrompt(prompt);
   };
 
   const canvasInstanceKey =
@@ -279,16 +295,59 @@ export default function AskSageChatView({
       {taskTitle ? (
         <header className="ask-sage__task-header">
           <div className="ask-sage__task-header-leading">
-            <h2 className="ask-sage__task-header-title" title={taskTitle}>
-              {taskTitle}
-            </h2>
             {showRecentsMenu ? (
-              <Suspense fallback={null}>
-                <CopilotRecentsMenu />
+              <Suspense
+                fallback={
+                  <h2 className="ask-sage__task-header-title" title={taskTitle}>
+                    {taskTitle === "New chat" ? "Recents" : taskTitle}
+                  </h2>
+                }
+              >
+                <CopilotRecentsMenu
+                  label={taskTitle === "New chat" ? "Recents" : taskTitle}
+                />
               </Suspense>
-            ) : null}
+            ) : (
+              <h2 className="ask-sage__task-header-title" title={taskTitle}>
+                {taskTitle}
+              </h2>
+            )}
           </div>
           <div className="ask-sage__task-header-actions">
+            <button
+              type="button"
+              className="ask-sage__task-header-action"
+              aria-label="New chat"
+              onClick={openNewChat}
+            >
+              <ShellIcon icon={IconEdit} size={18} />
+            </button>
+            <button
+              type="button"
+              className="ask-sage__task-header-action"
+              aria-label={
+                isFullscreenChat
+                  ? "Minimise Copilot to sidebar"
+                  : copilotDockMaximized
+                    ? "Restore Copilot size"
+                    : "Maximise Copilot"
+              }
+              aria-pressed={isCompactSizeAction}
+              onClick={() => {
+                // Home-screen full chat → dock as the right sidebar.
+                if (isFullscreenChat) {
+                  setCopilotDockMaximized(false);
+                  setCopilotPresentation("docked");
+                  return;
+                }
+                setCopilotDockMaximized(!copilotDockMaximized);
+              }}
+            >
+              <ShellIcon
+                icon={isCompactSizeAction ? IconMinimize : IconMaximize}
+                size={18}
+              />
+            </button>
             <button
               type="button"
               className="ask-sage__task-header-close"
@@ -319,8 +378,6 @@ export default function AskSageChatView({
               question={chat.question}
               setQuestion={chat.setQuestion}
               isCanvasLoading={chat.isCanvasLoading}
-              welcomeSuggestions={chat.welcomeSuggestions}
-              featuredWorkflowPrompts={chat.featuredWorkflowPrompts}
               latestOpenBtnRef={chat.latestOpenBtnRef}
               chatScrollRef={chat.chatScrollRef}
               onSend={handleChatSend}
@@ -342,8 +399,6 @@ export default function AskSageChatView({
               onInvoiceTemplateLayoutChange={chat.setInvoiceTemplateLayout}
               onInvoiceTemplateAccentHexChange={chat.setInvoiceTemplateAccentHex}
               onUndoLastUserTurn={onUndoLastUserTurn ?? chat.undoLastUserTurn}
-              showWelcome={!useHomepageComposer && !chat.chatScenario?.autoSend}
-              showWelcomeSuggestions={!useHomepageComposer && !chat.chatScenario?.autoSend}
               footerComposer={useHomepageComposer ? (
                 <div className="ask-sage__new-chat-composer">
                   <AgentHubComposer

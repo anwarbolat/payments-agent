@@ -28,9 +28,11 @@ export default function CopilotDockResizeHandle({
       if (!drag) return;
 
       // Dragging left grows the dock (it sits on the right).
-      const nextWidth = Math.min(
-        COPILOT_DOCK_WIDTH_MAX_PX,
-        Math.max(COPILOT_DOCK_WIDTH_MIN_PX, drag.startWidth - (event.clientX - drag.startX)),
+      const nextWidth = Math.round(
+        Math.min(
+          COPILOT_DOCK_WIDTH_MAX_PX,
+          Math.max(COPILOT_DOCK_WIDTH_MIN_PX, drag.startWidth - (event.clientX - drag.startX)),
+        ),
       );
       onWidthChange(nextWidth);
     };

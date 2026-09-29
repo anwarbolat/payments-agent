@@ -20,7 +20,6 @@ import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import GlobalNavigationV2ChatsSection from "./GlobalNavigationV2ChatsSection";
 import GlobalNavigationV2ClientActionsPanel from "./GlobalNavigationV2ClientActionsPanel";
 import GlobalNavigationV2ClientsPanel from "./GlobalNavigationV2ClientsPanel";
-import GlobalNavigationV2CopilotPanel from "./GlobalNavigationV2CopilotPanel";
 import GlobalNavigationV2Identity from "./GlobalNavigationV2Identity";
 import GlobalNavigationV2PanelList from "./GlobalNavigationV2PanelList";
 import ProductShellSetupGuideLink from "./ProductShellSetupGuideLink";
@@ -49,10 +48,7 @@ export default function GlobalNavigationV2Sidebar({
   const {
     dismissChatIfOpen,
     returnToHub,
-    closeChat,
     activityUnreadBadgeCount,
-    copilotNavOpen,
-    closeCopilotNav,
   } = useAskSageCopilot();
   const { pathname } = useLocation();
   const {
@@ -218,7 +214,6 @@ export default function GlobalNavigationV2Sidebar({
               aria-label="Home"
               disabled={inert}
               onClick={() => {
-                closeCopilotNav();
                 dismissChatIfOpen();
                 returnToHub();
                 navigate(PRODUCT_SHELL_ROUTES.home);
@@ -235,31 +230,19 @@ export default function GlobalNavigationV2Sidebar({
             </div>
           </div>
 
-          {copilotNavOpen ? (
-            <GlobalNavigationV2CopilotPanel
-              disabled={inert}
-              onBack={() => {
-                closeCopilotNav();
-                closeChat();
-              }}
-            />
-          ) : (
-            <>
-              <div className="global-navigation-v2__setup">
-                <ProductShellSetupGuideLink />
-              </div>
+          <div className="global-navigation-v2__setup">
+            <ProductShellSetupGuideLink />
+          </div>
 
-              <GlobalNavigationV2PanelList
-                groups={flatNavGroups}
-                ariaLabel="Primary navigation"
-                pathname={pathname}
-                onNavNavigate={dismissChatIfOpen}
-                onOpenHome={returnToHub}
-                activityUnreadBadgeCount={activityUnreadBadgeCount}
-                enableVerticalOverflow
-              />
-            </>
-          )}
+          <GlobalNavigationV2PanelList
+            groups={flatNavGroups}
+            ariaLabel="Primary navigation"
+            pathname={pathname}
+            onNavNavigate={dismissChatIfOpen}
+            onOpenHome={returnToHub}
+            activityUnreadBadgeCount={activityUnreadBadgeCount}
+            enableVerticalOverflow
+          />
 
           <div className="global-navigation-v2__panel-footer">
             <button

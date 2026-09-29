@@ -3,15 +3,8 @@ import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import ShellIcon from "./ShellIcon";
 
 export default function ProductHeaderAskCopilotButton() {
-  const {
-    view,
-    copilotNavOpen,
-    openNewChat,
-    openCopilotNav,
-    closeChat,
-    setCopilotPresentation,
-  } = useAskSageCopilot();
-  const isOpen = copilotNavOpen || view === "chat";
+  const { view, openNewChat, closeChat, setCopilotPresentation } = useAskSageCopilot();
+  const isOpen = view === "chat";
 
   return (
     <button
@@ -22,13 +15,11 @@ export default function ProductHeaderAskCopilotButton() {
       data-compact-label={isOpen ? "Close Copilot" : "Ask Copilot"}
       onClick={() => {
         if (isOpen) {
-          // Toggle off — close the dock and restore primary nav.
           closeChat();
           return;
         }
-        // Always dock beside the current screen; switch left rail to recents.
+        // Dock beside the current screen; leave product nav in place.
         setCopilotPresentation("docked");
-        openCopilotNav();
         openNewChat();
       }}
     >

@@ -173,6 +173,11 @@ export type CopilotMessage = {
   cardTitle?: string;
   cardTimestamp?: string;
   canvasTitle?: string;
+  /** In-chat navigation shortcut pod — click navigates the product shell */
+  navigationLink?: {
+    title: string;
+    path: string;
+  };
   invoices?: InvoiceRow[];
   totalRecords?: number;
   profitChartData?: ProfitChartSeries;

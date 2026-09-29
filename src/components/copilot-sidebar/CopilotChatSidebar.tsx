@@ -226,8 +226,6 @@ export function CopilotChatSidebar({
               question={chat.question}
               setQuestion={chat.setQuestion}
               isCanvasLoading={chat.isCanvasLoading}
-              welcomeSuggestions={chat.welcomeSuggestions}
-              featuredWorkflowPrompts={chat.featuredWorkflowPrompts}
               latestOpenBtnRef={chat.latestOpenBtnRef}
               chatScrollRef={chat.chatScrollRef}
               onSend={chat.handleSend}

@@ -87,6 +87,12 @@ export function AskSageCopilotProvider({
   const [copilotNavOpen, setCopilotNavOpen] = useState(false);
   const [copilotPresentation, setCopilotPresentation] =
     useState<AskSageCopilotContextValue["copilotPresentation"]>("docked");
+  const [copilotDockMaximized, setCopilotDockMaximized] = useState(false);
+  const [copilotPageRevealNonce, setCopilotPageRevealNonce] = useState(0);
+  const copilotPresentationRef = useRef(copilotPresentation);
+  const copilotDockMaximizedRef = useRef(copilotDockMaximized);
+  copilotPresentationRef.current = copilotPresentation;
+  copilotDockMaximizedRef.current = copilotDockMaximized;
   const { postTransaction } = useBankTransactions();
   const handleWorkflowStepResolved = useCallback(({
     workflowId,
@@ -623,17 +629,52 @@ export function AskSageCopilotProvider({
     returnPathAfterCloseRef.current = null;
     setCopilotNavOpen(false);
     setCopilotPresentation("docked");
+    setCopilotDockMaximized(false);
     resetChatToHub();
     if (returnPath) {
       navigate(returnPath);
     }
   }, [navigate, resetChatToHub]);
 
+  /**
+   * Open a product route beside Copilot. From fullscreen chat we land the dock
+   * already maximised (so it stays full-bleed), then the dock workspace restores
+   * with the shared rail shrink — page slides open on the left with a 4px gap.
+   */
+  const openPageFromCopilot = useCallback(
+    (path: string) => {
+      const wasFullscreen = copilotPresentationRef.current === "fullscreen";
+      const wasMaximized = copilotDockMaximizedRef.current;
+
+      if (wasFullscreen) {
+        // Seed maximised while still fullscreen so the dock mounts at full width
+        // (no expand animation). Workspace then freezes the page width and restores.
+        setCopilotDockMaximized(true);
+        setCopilotPresentation("docked");
+        navigate(path);
+        setCopilotPageRevealNonce((nonce) => nonce + 1);
+        return;
+      }
+
+      navigate(path);
+      if (wasMaximized) {
+        setCopilotDockMaximized(false);
+      }
+    },
+    [navigate],
+  );
+
   const returnToHub = useCallback(() => {
     returnPathAfterCloseRef.current = null;
+    setCopilotDockMaximized(false);
+    // Docked Copilot stays open while the user moves around the app — resetting
+    // to hub would unmount the rail. Only explicit close / header toggle does that.
+    if (view === "chat" && copilotPresentation === "docked") {
+      return;
+    }
     setCopilotPresentation("docked");
     resetChatToHub();
-  }, [resetChatToHub]);
+  }, [copilotPresentation, resetChatToHub, view]);
 
   const openCopilotNav = useCallback(() => {
     setCopilotNavOpen(true);
@@ -645,10 +686,37 @@ export function AskSageCopilotProvider({
 
   const dismissChatIfOpen = useCallback(() => {
     if (view !== "chat") return;
+    // Docked rail persists across primary nav — do not close on route changes.
+    if (copilotPresentation === "docked") return;
     returnToHub();
-  }, [returnToHub, view]);
+  }, [copilotPresentation, returnToHub, view]);
 
   const clearSelection = useCallback(() => setSelectedId(null), []);
+
+  // Escape closes fullscreen Copilot; docked stays open until Close / header toggle.
+  useEffect(() => {
+    if (view !== "chat") return;
+    if (copilotPresentation === "docked") return;
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (event.defaultPrevented) return;
+
+      // Let nested overlays / menus handle Escape first.
+      if (document.querySelector(".ask-sage__recents-menu")) return;
+      if (document.querySelector(".barclays-connect-mock")) return;
+      if (document.querySelector(".product-shell-card-dialog__overlay")) return;
+      if (document.querySelector(".keyboard-shortcuts__overlay")) return;
+      if (chat.quickPickOpen) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      closeChat();
+    };
+
+    window.addEventListener("keydown", closeOnEscape, true);
+    return () => window.removeEventListener("keydown", closeOnEscape, true);
+  }, [chat.quickPickOpen, closeChat, copilotPresentation, view]);
 
   useEffect(() => {
     const wasActive = prevActiveRef.current;
@@ -774,6 +842,10 @@ export function AskSageCopilotProvider({
       closeCopilotNav,
       copilotPresentation,
       setCopilotPresentation,
+      copilotDockMaximized,
+      setCopilotDockMaximized,
+      openPageFromCopilot,
+      copilotPageRevealNonce,
     }),
     [
       chat,
@@ -802,6 +874,9 @@ export function AskSageCopilotProvider({
       openCopilotNav,
       closeCopilotNav,
       copilotPresentation,
+      copilotDockMaximized,
+      openPageFromCopilot,
+      copilotPageRevealNonce,
     ],
   );
 

@@ -7,17 +7,26 @@ import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 /** Show at most the five most recent conversations. */
 const RECENTS_LIMIT = 5;
 
+type CopilotRecentsMenuProps = {
+  /**
+   * Visible label beside the history icon (e.g. "Recents" on a new chat,
+   * or the active conversation title). When omitted, the trigger is icon-only.
+   */
+  label?: string;
+};
+
 /**
- * Recent chats switcher shown beside the task title.
+ * Recent chats switcher in the Copilot header.
  * Opens a popover of the five most recent conversations; picking one
  * swaps the active chat in place without leaving the screen.
  */
-export default function CopilotRecentsMenu() {
+export default function CopilotRecentsMenu({ label }: CopilotRecentsMenuProps) {
   const { openExistingChat, selectedId } = useAskSageCopilot();
   const menuId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  const hasLabel = Boolean(label?.trim());
 
   const recents = ASK_SAGE_CHAT_HISTORY.slice(0, RECENTS_LIMIT);
 
@@ -51,18 +60,24 @@ export default function CopilotRecentsMenu() {
   };
 
   return (
-    <div ref={wrapRef} className="ask-sage__recents">
+    <div ref={wrapRef} className={`ask-sage__recents${hasLabel ? " ask-sage__recents--labeled" : ""}`}>
       <button
         ref={triggerRef}
         type="button"
-        className="ask-sage__task-header-action"
+        className={
+          hasLabel
+            ? "ask-sage__task-header-action ask-sage__task-header-action--labeled"
+            : "ask-sage__task-header-action"
+        }
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label="Recent chats"
+        aria-label={hasLabel ? undefined : "Recent chats"}
+        title={hasLabel ? label : "Recent chats"}
         onClick={() => setOpen((value) => !value)}
       >
         <ShellIcon icon={IconHistory} size={18} />
+        {hasLabel ? <span className="ask-sage__recents-trigger-label">{label}</span> : null}
       </button>
 
       {open ? (

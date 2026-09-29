@@ -24,6 +24,7 @@ import {
 import { QUICK_PICK_SCENARIO_IDS } from "./CopilotQuickPickOverlay";
 import { pickRandom, focusCopilotTextarea, scrollChatLogToBottomAfterLayout } from "./utils";
 import { formatTodayTime } from "../../utils/mockDates";
+import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import type { ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import type { ActiveWorkflowState, CopilotChatScenario, CopilotMessage, CopilotQuickPickConfig, CopilotSendOptions, OpenCanvasIndex } from "./types";
 import {
@@ -1148,6 +1149,32 @@ export function useCopilotChat(
             role: "assistant",
             content:
               "I couldn't match that to the current task. Use one of the suggested actions to continue.",
+          },
+        ]);
+        setIsWaitingForResponse(false);
+        return;
+      }
+
+      // PROTOTYPE: "go to …" prompts return a navigation pod for that product area
+      const normalizedPrompt = content.trim().toLowerCase();
+      const navigationPodByPrompt: Record<string, { title: string; path: string }> = {
+        "go to invoices": {
+          title: "Invoices",
+          path: PRODUCT_SHELL_ROUTES.invoices,
+        },
+        "go to customers": {
+          title: "Customers",
+          path: PRODUCT_SHELL_ROUTES.customers,
+        },
+      };
+      const navigationPod = navigationPodByPrompt[normalizedPrompt];
+      if (navigationPod) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: "",
+            navigationLink: navigationPod,
           },
         ]);
         setIsWaitingForResponse(false);

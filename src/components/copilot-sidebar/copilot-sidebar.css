@@ -469,7 +469,8 @@
   padding-top: 0;
 }
 
-.sage-copilot-message--assistant-bubble:has(.sage-copilot-canvas-preview):not(:has(.sage-copilot-message__body)) {
+.sage-copilot-message--assistant-bubble:has(.sage-copilot-canvas-preview):not(:has(.sage-copilot-message__body)),
+.sage-copilot-message--assistant-bubble:has(.sage-copilot-nav-link-pod):not(:has(.sage-copilot-message__body)) {
   padding: 0;
   background: transparent;
 }
@@ -485,6 +486,47 @@
   gap: var(--global-space-comp-l, 16px);
 }
 
+.sage-copilot-nav-link-pod {
+  width: 100%;
+  margin: 0;
+  padding: var(--global-space-comp-l, 16px);
+  background: transparent;
+  border-radius: var(--global-radius-container-l, 16px);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--global-space-comp-l, 16px);
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+
+.sage-copilot-nav-link-pod:hover {
+  background: var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.025));
+}
+
+.sage-copilot-nav-link-pod:focus-visible {
+  outline: var(--borderWidth200) solid var(--colorsSemanticFocus500);
+  outline-offset: var(--borderWidth100);
+}
+
+.sage-copilot-nav-link-pod__leading {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--global-space-comp-m, 12px);
+  flex: 1;
+  min-width: 0;
+}
+
+.sage-copilot-nav-link-pod__title {
+  flex: 1;
+  min-width: 0;
+}
+
 .sage-copilot-canvas-preview__copy {
   flex: 1;
   min-width: 0;
@@ -496,11 +538,12 @@
   margin-top: 0;
 }
 
-.sage-copilot-message--assistant-bubble:not(:has(.sage-copilot-canvas-preview)) .sage-copilot-message__body {
+.sage-copilot-message--assistant-bubble:not(:has(.sage-copilot-canvas-preview)):not(:has(.sage-copilot-nav-link-pod)) .sage-copilot-message__body {
   margin-bottom: 0;
 }
 
-.sage-copilot-message--assistant-bubble:has(.sage-copilot-canvas-preview) .sage-copilot-message__body {
+.sage-copilot-message--assistant-bubble:has(.sage-copilot-canvas-preview) .sage-copilot-message__body,
+.sage-copilot-message--assistant-bubble:has(.sage-copilot-nav-link-pod) .sage-copilot-message__body {
   margin-bottom: calc(var(--global-space-comp-m, 12px) + var(--global-space-comp-xs, 4px));
 }
 

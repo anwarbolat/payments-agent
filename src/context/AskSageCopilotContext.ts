@@ -60,9 +60,9 @@ export type AskSageCopilotContextValue = {
    * (e.g. from a sales invoice), navigate back there; otherwise stay on the hub.
    */
   closeChat: () => void;
-  /** Reset chat and stay on / return to the Business feed hub (clears any return path). */
+  /** Reset chat and stay on / return to the Business feed hub (clears any return path). No-op while docked Copilot is open. */
   returnToHub: () => void;
-  /** Close an open Copilot chat when the user picks another nav destination. */
+  /** Close fullscreen Copilot when navigating. Docked Copilot is left open. */
   dismissChatIfOpen: () => void;
   clearSelection: () => void;
   /** Flat global nav: whether the left rail is showing Copilot chats instead of primary items. */
@@ -78,6 +78,20 @@ export type AskSageCopilotContextValue = {
   copilotPresentation: CopilotPresentation;
   /** Prefer docked or fullscreen when opening Copilot. */
   setCopilotPresentation: (presentation: CopilotPresentation) => void;
+  /** Dock fills the main column and hides the product page beside it. */
+  copilotDockMaximized: boolean;
+  /** Expand or restore the docked Copilot panel width. */
+  setCopilotDockMaximized: (maximized: boolean) => void;
+  /**
+   * Open a product page beside Copilot. From fullscreen / maximised chat,
+   * docks then restores with the rail shrink so the page slides open on the left.
+   */
+  openPageFromCopilot: (path: string) => void;
+  /**
+   * Incremented when fullscreen chat should dock then restore to reveal a page.
+   * ProductShellCopilotWorkspace listens and drives the butter shrink.
+   */
+  copilotPageRevealNonce: number;
 };
 
 export const AskSageCopilotContext = createContext<AskSageCopilotContextValue | null>(null);
