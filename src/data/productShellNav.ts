@@ -493,6 +493,7 @@ export const PRODUCT_SHELL_ROUTES = {
   bankingRules: "/settings/banking-rules",
   copilotAutomations: "/settings/copilot-automations",
   customers: "/customers",
+  customersNew: "/customers/new",
   invoices: "/invoices",
   recurringInvoices: "/invoices/recurring",
   expenses: "/expenses",

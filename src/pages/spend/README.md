@@ -26,7 +26,7 @@ Pulse: `/pulse` (sidebar **Pulse**)
 Business feed / Copilot: `/` (sidebar **Home** in v2, **Business feed** in v1; legacy `/business-feed` redirects)
 
 Bills: `/bills` (sidebar **Expenses → Bills**)
-Listing pages: Customers `/customers`; Expenses `/expenses`; Suppliers `/suppliers`; Employees `/employees`
+Listing pages: Customers `/customers`; New customer `/customers/new`; Expenses `/expenses`; Suppliers `/suppliers`; Employees `/employees`
 Taxes: `/tax` (sidebar **Reports → Taxes**). VAT: `/vat` (sidebar **Taxes → VAT Returns**); the current return is embedded in the **Current Return** tab. The legacy `/vat/2026-q2` deep link redirects there.
 Payroll: `/employees`, `/pay-runs`, `/leave`, `/pensions` (sidebar **Payroll**)
 Bank accounts: `/bank` (combined stream across all connected accounts) and `/bank/:accountId` (single-account detail from the submenu)

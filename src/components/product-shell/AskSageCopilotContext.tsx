@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, type NavigateOptions } from "react-router-dom";
 import {
   AskSageCopilotContext,
   type AskSageCopilotContextValue,
@@ -30,6 +30,7 @@ import {
 import { AGENT_HUB_RECONCILE_AUTOCATEGORISED_SINCE_LOGIN_SKILL_ID } from "../../data/agentHubComposerSkills";
 import { ASK_SAGE_CHAT_HISTORY } from "../../data/askSageCopilotData";
 import { generateTaskNameFromPrompt } from "../../utils/generateTaskName";
+import { registerCopilotPageOpener } from "../../utils/copilotPageNavigation";
 import { formatClockTime } from "../../utils/mockDates";
 import {
   buildOutstandingVatHandoffSeededState,
@@ -642,7 +643,7 @@ export function AskSageCopilotProvider({
    * with the shared rail shrink — page slides open on the left with a 4px gap.
    */
   const openPageFromCopilot = useCallback(
-    (path: string) => {
+    (path: string, options?: NavigateOptions) => {
       const wasFullscreen = copilotPresentationRef.current === "fullscreen";
       const wasMaximized = copilotDockMaximizedRef.current;
 
@@ -651,18 +652,23 @@ export function AskSageCopilotProvider({
         // (no expand animation). Workspace then freezes the page width and restores.
         setCopilotDockMaximized(true);
         setCopilotPresentation("docked");
-        navigate(path);
+        navigate(path, options);
         setCopilotPageRevealNonce((nonce) => nonce + 1);
         return;
       }
 
-      navigate(path);
+      navigate(path, options);
       if (wasMaximized) {
         setCopilotDockMaximized(false);
       }
     },
     [navigate],
   );
+
+  useEffect(() => {
+    registerCopilotPageOpener(openPageFromCopilot);
+    return () => registerCopilotPageOpener(null);
+  }, [openPageFromCopilot]);
 
   const returnToHub = useCallback(() => {
     returnPathAfterCloseRef.current = null;

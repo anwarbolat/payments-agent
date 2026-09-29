@@ -25,6 +25,12 @@ import { QUICK_PICK_SCENARIO_IDS } from "./CopilotQuickPickOverlay";
 import { pickRandom, focusCopilotTextarea, scrollChatLogToBottomAfterLayout } from "./utils";
 import { formatTodayTime } from "../../utils/mockDates";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
+import {
+  buildCreateCustomerAssistantContent,
+  NEW_CUSTOMER_DRAFT_LOCATION_STATE_KEY,
+  parseCreateCustomerPrompt,
+} from "../../data/newCustomerFormData";
+import { requestCopilotPageOpen } from "../../utils/copilotPageNavigation";
 import type { ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import type { ActiveWorkflowState, CopilotChatScenario, CopilotMessage, CopilotQuickPickConfig, CopilotSendOptions, OpenCanvasIndex } from "./types";
 import {
@@ -1178,6 +1184,24 @@ export function useCopilotChat(
           },
         ]);
         setIsWaitingForResponse(false);
+        return;
+      }
+
+      // PROTOTYPE: create-customer prompt opens New customer prefilled + summary card
+      const customerDraft = parseCreateCustomerPrompt(content);
+      if (customerDraft) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: buildCreateCustomerAssistantContent(customerDraft),
+            customerDraft,
+          },
+        ]);
+        setIsWaitingForResponse(false);
+        requestCopilotPageOpen(PRODUCT_SHELL_ROUTES.customersNew, {
+          state: { [NEW_CUSTOMER_DRAFT_LOCATION_STATE_KEY]: customerDraft },
+        });
         return;
       }
 

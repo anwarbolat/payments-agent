@@ -1,0 +1,103 @@
+.sage-copilot-customer-draft {
+  width: 100%;
+  max-width: 280px;
+  margin-top: var(--global-space-comp-m, 12px);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--global-radius-container-l, 16px);
+  background: var(--colorsUtilityYang100);
+  overflow: hidden;
+}
+
+.sage-copilot-customer-draft__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--global-space-comp-s, 8px);
+  width: 100%;
+  margin: 0;
+  padding: var(--global-space-comp-m, 12px) var(--global-space-comp-l, 16px);
+  border: none;
+  background: transparent;
+  color: var(--colorsUtilityYin090);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sage-copilot-customer-draft__header:focus-visible {
+  outline: var(--borderWidth200) solid var(--colorsSemanticFocus500);
+  outline-offset: calc(var(--borderWidth200) * -1);
+}
+
+.sage-copilot-customer-draft__header-leading {
+  display: flex;
+  align-items: center;
+  gap: var(--global-space-comp-s, 8px);
+  min-width: 0;
+}
+
+.sage-copilot-customer-draft__chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--colorsUtilityYin065);
+  transition: transform 0.15s ease;
+}
+
+.sage-copilot-customer-draft__chevron--expanded {
+  transform: rotate(180deg);
+}
+
+.sage-copilot-customer-draft__body {
+  padding-bottom: var(--global-space-comp-xs, 4px);
+}
+
+.sage-copilot-customer-draft__list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--global-space-comp-s, 8px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-xs, 4px);
+}
+
+.sage-copilot-customer-draft__list--nested {
+  padding-bottom: var(--global-space-comp-m, 12px);
+}
+
+.sage-copilot-customer-draft__row {
+  display: flex;
+  align-items: center;
+  gap: var(--global-space-comp-s, 8px);
+  margin: 0 var(--global-space-comp-m, 12px);
+  padding: var(--global-space-comp-s, 8px) var(--global-space-comp-m, 12px);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityMajor025);
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-body-regular-s);
+}
+
+.sage-copilot-customer-draft__list--nested .sage-copilot-customer-draft__row {
+  margin-left: var(--global-space-comp-l, 16px);
+}
+
+.sage-copilot-customer-draft__bullet {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: var(--borderRadiusCircle, 999px);
+  background: var(--colorsActionMajor500);
+  flex-shrink: 0;
+}
+
+.sage-copilot-customer-draft__section {
+  display: flex;
+  align-items: center;
+  gap: var(--global-space-comp-s, 8px);
+  margin: var(--global-space-comp-s, 8px) var(--global-space-comp-m, 12px);
+  padding: var(--global-space-comp-s, 8px) var(--global-space-comp-m, 12px);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityMajor025);
+  color: var(--colorsUtilityYin090);
+}
+
+.sage-copilot-message--assistant-bubble:has(.sage-copilot-customer-draft) .sage-copilot-message__body {
+  margin-bottom: var(--global-space-comp-m, 12px);
+}

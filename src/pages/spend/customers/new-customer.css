@@ -1,0 +1,105 @@
+/* New customer create form — single-column overview + address */
+
+.new-customer-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing400);
+  /* Same scroll contract as .entity-list-page inside .product-shell__route-content */
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
+.new-customer-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing200);
+  flex-shrink: 0;
+}
+
+.new-customer-page__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+  min-width: 0;
+}
+
+.new-customer-page__title {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+}
+
+.new-customer-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing150);
+}
+
+.new-customer-page__layout {
+  display: block;
+  width: 100%;
+  max-width: 680px;
+}
+
+.new-customer-page__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing400);
+  width: 100%;
+  min-width: 0;
+}
+
+.new-customer-section__title {
+  margin: 0 0 var(--spacing200);
+  color: var(--colorsUtilityYin090);
+}
+
+.new-customer-section__subtitle {
+  margin: calc(var(--spacing050) * -1) 0 var(--spacing200);
+  font: var(--global-font-static-body-m);
+  color: var(--colorsUtilityYin065);
+}
+
+.new-customer-card {
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityYang100);
+  overflow: hidden;
+}
+
+.new-customer-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing250);
+  padding: var(--spacing300);
+}
+
+.new-customer-card__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing200);
+}
+
+@media (max-width: 40rem) {
+  .new-customer-card__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.new-customer-card__phone {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 9rem) minmax(0, 1fr);
+  gap: var(--spacing150);
+  align-items: end;
+}
+
+.new-customer-field-hint {
+  margin: var(--spacing100) 0 0;
+  font: var(--global-font-static-body-regular-s);
+  color: var(--colorsUtilityYin065);
+}

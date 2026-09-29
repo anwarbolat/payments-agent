@@ -20,6 +20,7 @@ import { CopilotCompanyProfileCard } from "./CopilotCompanyProfileCard";
 import { CopilotBankConnectionStatusCard } from "./CopilotBankConnectionWaitingCard";
 import { CopilotMessageSources } from "./CopilotMessageSources";
 import { CopilotSuggestedBankCard } from "./CopilotSuggestedBankCard";
+import { CopilotCustomerDraftCard } from "./CopilotCustomerDraftCard";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import { CopilotQuickPickOverlay } from "./CopilotQuickPickOverlay";
 import { linkifyMessageContent } from "./linkifyMessageContent";
@@ -209,6 +210,10 @@ function CanvasPreviewCard({
 }) {
   if (msg.navigationLink) {
     return <NavigationLinkPod navigationLink={msg.navigationLink} />;
+  }
+
+  if (msg.customerDraft) {
+    return <CopilotCustomerDraftCard draft={msg.customerDraft} />;
   }
 
   if (!msg.cardTitle) {

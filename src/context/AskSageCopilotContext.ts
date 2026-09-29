@@ -86,7 +86,7 @@ export type AskSageCopilotContextValue = {
    * Open a product page beside Copilot. From fullscreen / maximised chat,
    * docks then restores with the rail shrink so the page slides open on the left.
    */
-  openPageFromCopilot: (path: string) => void;
+  openPageFromCopilot: (path: string, options?: import("react-router-dom").NavigateOptions) => void;
   /**
    * Incremented when fullscreen chat should dock then restore to reveal a page.
    * ProductShellCopilotWorkspace listens and drives the butter shrink.

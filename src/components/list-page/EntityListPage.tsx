@@ -26,6 +26,8 @@ type EntityListPageProps = {
   onRowClick?: (row: EntityListRow) => void;
   /** Clients passes `minimal` for shorter rows; other entity lists use the default. */
   tableVariant?: EntityListTableVariant;
+  /** Primary header action (e.g. New customer). */
+  onPrimaryAction?: () => void;
 };
 
 /**
@@ -36,6 +38,7 @@ export default function EntityListPage({
   config,
   onRowClick,
   tableVariant,
+  onPrimaryAction,
 }: EntityListPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab");
@@ -122,7 +125,7 @@ export default function EntityListPage({
               {config.secondaryActionLabel}
             </ButtonNext>
           ) : null}
-          <ButtonNext variantType="primary" size="medium">
+          <ButtonNext variantType="primary" size="medium" onClick={onPrimaryAction}>
             {config.primaryActionLabel}
           </ButtonNext>
         </div>

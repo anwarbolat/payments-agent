@@ -47,6 +47,7 @@ import ProductHome from "./pages/spend/ProductHome";
 const BillsPage = lazy(() => import("./pages/spend/BillsPage"));
 const InvoicesPage = lazy(() => import("./pages/spend/InvoicesPage"));
 const CustomersPage = lazy(() => import("./pages/spend/CustomersPage"));
+const NewCustomerPage = lazy(() => import("./pages/spend/customers/NewCustomerPage"));
 const ExpensesPage = lazy(() => import("./pages/spend/ExpensesPage"));
 const SuppliersPage = lazy(() => import("./pages/spend/SuppliersPage"));
 const EmployeesPage = lazy(() => import("./pages/spend/EmployeesPage"));
@@ -519,6 +520,14 @@ export default function App() {
               }
             />
             <Route path="banking/*" element={<BankingLegacyRedirect />} />
+            <Route
+              path="customers/new"
+              element={
+                <LazyPage>
+                  <NewCustomerPage />
+                </LazyPage>
+              }
+            />
             <Route
               path="customers"
               element={
