@@ -13,6 +13,10 @@ import {
   type NewCustomerAddress,
   type NewCustomerDraft,
 } from "../../../data/newCustomerFormData";
+import useUnsavedCustomerLeaveGuard, {
+  markUnsavedCustomerResolved,
+} from "./useUnsavedCustomerLeaveGuard";
+import UnsavedCustomerLeaveDialog from "./UnsavedCustomerLeaveDialog";
 import "./new-customer.css";
 
 const EMPTY_ADDRESS: NewCustomerAddress = {
@@ -29,13 +33,25 @@ function readDraftFromLocationState(state: unknown): NewCustomerDraft | null {
   const draft = (state as Record<string, unknown>)[NEW_CUSTOMER_DRAFT_LOCATION_STATE_KEY];
   if (!draft || typeof draft !== "object") return null;
   const candidate = draft as Partial<NewCustomerDraft>;
-  if (typeof candidate.firstName !== "string" || typeof candidate.lastName !== "string") {
-    return null;
-  }
   if (!candidate.address || typeof candidate.address !== "object") {
     return null;
   }
-  return candidate as NewCustomerDraft;
+  return {
+    firstName: typeof candidate.firstName === "string" ? candidate.firstName : "",
+    lastName: typeof candidate.lastName === "string" ? candidate.lastName : "",
+    email: typeof candidate.email === "string" ? candidate.email : "",
+    phoneCountry:
+      typeof candidate.phoneCountry === "string"
+        ? candidate.phoneCountry
+        : NEW_CUSTOMER_PHONE_COUNTRIES[0].value,
+    phoneNumber: typeof candidate.phoneNumber === "string" ? candidate.phoneNumber : "",
+    language:
+      typeof candidate.language === "string" ? candidate.language : NEW_CUSTOMER_LANGUAGES[0].value,
+    address: candidate.address as NewCustomerAddress,
+    addressDisplayLines: Array.isArray(candidate.addressDisplayLines)
+      ? candidate.addressDisplayLines.filter((line): line is string => typeof line === "string")
+      : [],
+  };
 }
 
 /**
@@ -50,13 +66,22 @@ export default function NewCustomerPage() {
 
   const [firstName, setFirstName] = useState(draftFromCopilot?.firstName ?? "");
   const [lastName, setLastName] = useState(draftFromCopilot?.lastName ?? "");
-  const [language, setLanguage] = useState<string>(NEW_CUSTOMER_LANGUAGES[0].value);
-  const [email, setEmail] = useState("");
-  const [phoneCountry, setPhoneCountry] = useState<string>(NEW_CUSTOMER_PHONE_COUNTRIES[0].value);
-  const [phoneNumber, setPhoneNumber] = useState("");
+  const [language, setLanguage] = useState<string>(
+    draftFromCopilot?.language ?? NEW_CUSTOMER_LANGUAGES[0].value,
+  );
+  const [email, setEmail] = useState(draftFromCopilot?.email ?? "");
+  const [phoneCountry, setPhoneCountry] = useState<string>(
+    draftFromCopilot?.phoneCountry ?? NEW_CUSTOMER_PHONE_COUNTRIES[0].value,
+  );
+  const [phoneNumber, setPhoneNumber] = useState(draftFromCopilot?.phoneNumber ?? "");
   const [address, setAddress] = useState<NewCustomerAddress>(
     draftFromCopilot?.address ?? EMPTY_ADDRESS,
   );
+
+  // Only Copilot-opened creates ask you to save before leaving.
+  const [remindToSave, setRemindToSave] = useState(draftFromCopilot !== null);
+  const leaveGuard = useUnsavedCustomerLeaveGuard(remindToSave);
+  const customerName = [firstName, lastName].filter(Boolean).join(" ");
 
   const updateAddress = <Key extends keyof NewCustomerAddress>(
     key: Key,
@@ -65,8 +90,20 @@ export default function NewCustomerPage() {
     setAddress((current) => ({ ...current, [key]: value }));
   };
 
+  const leaveWithoutSaving = () => {
+    const nextPath = leaveGuard.pendingPathRef.current ?? PRODUCT_SHELL_ROUTES.customers;
+    markUnsavedCustomerResolved();
+    leaveGuard.allowNextNavigation();
+    setRemindToSave(false);
+    leaveGuard.closeLeaveDialog();
+    navigate(nextPath);
+  };
+
   const handleSave = () => {
     // PROTOTYPE: persist locally by returning to the list — replace with create customer API.
+    markUnsavedCustomerResolved();
+    leaveGuard.allowNextNavigation();
+    setRemindToSave(false);
     navigate(PRODUCT_SHELL_ROUTES.customers);
   };
 
@@ -152,7 +189,6 @@ export default function NewCustomerPage() {
                     label="Number"
                     value={phoneNumber}
                     onChange={(event) => setPhoneNumber(event.target.value)}
-                    placeholder="Phone number"
                   />
                 </div>
               </div>
@@ -165,9 +201,6 @@ export default function NewCustomerPage() {
                 Addresses
               </Typography>
             </h2>
-            <p className="new-customer-section__subtitle">
-              The primary address of this customer.
-            </p>
             <div className="new-customer-card">
               <div className="new-customer-card__body">
                 <Textbox
@@ -213,6 +246,14 @@ export default function NewCustomerPage() {
           </section>
         </div>
       </div>
+
+      <UnsavedCustomerLeaveDialog
+        open={leaveGuard.leaveDialogOpen}
+        customerName={customerName}
+        onStay={leaveGuard.closeLeaveDialog}
+        onDiscard={leaveWithoutSaving}
+        onSave={handleSave}
+      />
     </div>
   );
 }

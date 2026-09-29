@@ -1,4 +1,3 @@
-import { ASK_SAGE_CHAT_HISTORY } from "../../data/askSageCopilotData";
 import { PRODUCT_SHELL_BUSINESS_FEED } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 
@@ -11,8 +10,8 @@ type GlobalNavigationV2ChatsSectionProps = {
 export default function GlobalNavigationV2ChatsSection({
   disabled = false,
 }: GlobalNavigationV2ChatsSectionProps) {
-  const { selectedId, openExistingChat } = useAskSageCopilot();
-  const recentChats = ASK_SAGE_CHAT_HISTORY.slice(0, RECENT_CHATS_LIMIT);
+  const { selectedId, openExistingChat, recentChats } = useAskSageCopilot();
+  const chats = recentChats.slice(0, RECENT_CHATS_LIMIT);
 
   return (
     <section
@@ -23,7 +22,7 @@ export default function GlobalNavigationV2ChatsSection({
         Recent chats and tasks
       </p>
       <ul className="global-navigation-v2__chats-list">
-        {recentChats.map((item) => (
+        {chats.map((item) => (
           <li key={item.id}>
             <button
               type="button"

@@ -17,7 +17,7 @@
   /* Legacy aliases — default reading column is Large */
   --product-shell-copilot-page-max-width: var(--product-shell-content-width-lg);
   --product-shell-page-max-width: var(--product-shell-content-width-lg);
-  --product-shell-page-canvas: var(--colorsUtilityMajor010);
+  --product-shell-page-canvas: var(--colorsUtilityYang100);
   --product-shell-page-padding-block-start: var(--spacing800);
   --product-shell-page-padding-block-end: var(--spacing800);
   --product-shell-page-padding-inline: var(--product-shell-canvas-padding-inline);
@@ -79,8 +79,8 @@
   --product-shell-header-search-bg-hover: var(--product-shell-hover);
   --product-shell-header-kbd-border: var(--colorsGray750);
 
-  /* Content canvas — slightly deeper grey than light mode (Major025 ≈ #f2f5f6) */
-  --product-shell-page-canvas: var(--colorsUtilityMajor025);
+  /* Content canvas — white surface in both themes */
+  --product-shell-page-canvas: var(--colorsUtilityYang100);
   --product-shell-surface: var(--colorsUtilityYang100);
   --product-shell-ink: var(--colorsUtilityYin090);
   --product-shell-ink-muted: var(--colorsUtilityYin065);
@@ -243,8 +243,10 @@
   margin-top: var(--spacing050, 4px);
   margin-bottom: var(--spacing100, 8px);
   margin-inline: 0;
-  border: none;
-  border-radius: var(--borderRadius100, 8px) var(--borderRadius100, 8px) 0 0;
+  /* Same surrounding stroke as the docked Copilot page canvas */
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadius100);
+  box-shadow: var(--boxShadow010);
   overflow: hidden;
   background: var(--product-shell-page-canvas);
 }

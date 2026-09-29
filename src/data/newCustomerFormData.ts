@@ -38,6 +38,10 @@ export type NewCustomerAddress = {
 export type NewCustomerDraft = {
   firstName: string;
   lastName: string;
+  email: string;
+  phoneCountry: string;
+  phoneNumber: string;
+  language: string;
   address: NewCustomerAddress;
   /** Lines shown under the Address group in the Copilot summary card. */
   addressDisplayLines: string[];
@@ -55,9 +59,175 @@ export function formatNewCustomerAddress(address: NewCustomerAddress): string {
     .join(", ");
 }
 
+export function formatNewCustomerDisplayName(draft: NewCustomerDraft): string {
+  const name = [draft.firstName, draft.lastName].filter(Boolean).join(" ").trim();
+  if (name) return name;
+  if (draft.email) return draft.email;
+  if (draft.phoneNumber) return draft.phoneNumber;
+  return "This customer";
+}
+
+export function newCustomerDraftHasAddress(draft: NewCustomerDraft): boolean {
+  return Boolean(
+    draft.address.line1 ||
+      draft.address.line2 ||
+      draft.address.city ||
+      draft.address.county ||
+      draft.address.postcode,
+  );
+}
+
+const EMPTY_ADDRESS: NewCustomerAddress = {
+  line1: "",
+  line2: "",
+  city: "",
+  county: "",
+  postcode: "",
+  country: "GB",
+};
+
+const LANGUAGE_ALIASES: Record<string, string> = {
+  english: "en-GB",
+  "english uk": "en-GB",
+  "english us": "en-US",
+  welsh: "cy-GB",
+  french: "fr-FR",
+  german: "de-DE",
+  spanish: "es-ES",
+};
+
+const COUNTRY_ALIASES: Record<string, string> = {
+  gb: "GB",
+  uk: "GB",
+  "united kingdom": "GB",
+  england: "GB",
+  ie: "IE",
+  ireland: "IE",
+  us: "US",
+  usa: "US",
+  "united states": "US",
+  fr: "FR",
+  france: "FR",
+  de: "DE",
+  germany: "DE",
+};
+
+function parseName(content: string): { firstName: string; lastName: string } {
+  const nameMatch = content.match(
+    /create\s+a?\s*customers?\s+(?:call(?:ed)?|named|for)?\s+([A-Za-z]+)\s+([A-Za-z]+)/i,
+  );
+  if (nameMatch) {
+    return { firstName: nameMatch[1], lastName: nameMatch[2] };
+  }
+
+  const singleNameMatch = content.match(
+    /create\s+a?\s*customers?\s+(?:call(?:ed)?|named|for)?\s+([A-Za-z]+)\b/i,
+  );
+  if (singleNameMatch) {
+    return { firstName: singleNameMatch[1], lastName: "" };
+  }
+
+  return { firstName: "", lastName: "" };
+}
+
+function parseEmail(content: string): string {
+  const labeled = content.match(
+    /(?:e-?mail(?:\s+address)?|email)\s*(?:is|:)?\s*([^\s,]+@[^\s,]+)/i,
+  );
+  if (labeled) return labeled[1];
+
+  const bare = content.match(/\b([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})\b/i);
+  return bare?.[1] ?? "";
+}
+
+function parsePhone(content: string): { phoneCountry: string; phoneNumber: string } {
+  const labeled = content.match(
+    /(?:phone(?:\s+number)?|mobile(?:\s+number)?|tel(?:ephone)?)\s*(?:is|:)?\s*(\+?[\d\s()-]{7,})/i,
+  );
+  const raw = (labeled?.[1] ?? "").trim();
+  if (!raw) {
+    return { phoneCountry: NEW_CUSTOMER_PHONE_COUNTRIES[0].value, phoneNumber: "" };
+  }
+
+  const digits = raw.replace(/[^\d+]/g, "");
+  const matchedDial = NEW_CUSTOMER_PHONE_COUNTRIES.find((option) =>
+    digits.startsWith(option.dialCode),
+  );
+  if (matchedDial) {
+    return {
+      phoneCountry: matchedDial.value,
+      phoneNumber: digits.slice(matchedDial.dialCode.length).replace(/\D/g, ""),
+    };
+  }
+
+  return {
+    phoneCountry: NEW_CUSTOMER_PHONE_COUNTRIES[0].value,
+    phoneNumber: digits.replace(/^\+/, "").replace(/\D/g, ""),
+  };
+}
+
+function parseLanguage(content: string): string {
+  const labeled = content.match(/language\s*(?:is|:)?\s*([A-Za-z][A-Za-z\s]+)/i);
+  if (!labeled) return NEW_CUSTOMER_LANGUAGES[0].value;
+  const key = labeled[1].trim().toLowerCase().replace(/\s+/g, " ");
+  return LANGUAGE_ALIASES[key] ?? NEW_CUSTOMER_LANGUAGES[0].value;
+}
+
+function parseAddress(content: string): NewCustomerAddress {
+  const addressMatch = content.match(
+    /(?:(?:delivery|billing|shipping)\s+)?address\s*(?:is|:)\s*(.+?)(?:\.?\s*(?:Their|His|Her|Email|Phone|Mobile|Language)\b|$)/i,
+  );
+  const livesAtMatch = content.match(
+    /(?:lives|based|located)\s+at\s+(.+?)(?:\.?\s*(?:Their|His|Her|Email|Phone|Mobile|Language)\b|$)/i,
+  );
+  const raw = (addressMatch?.[1] ?? livesAtMatch?.[1] ?? "").trim().replace(/[.;]+$/, "");
+  if (!raw) {
+    return { ...EMPTY_ADDRESS };
+  }
+
+  const parts = raw
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  let country = "GB";
+  const lastPart = parts[parts.length - 1]?.toLowerCase() ?? "";
+  if (COUNTRY_ALIASES[lastPart]) {
+    country = COUNTRY_ALIASES[lastPart];
+    parts.pop();
+  }
+
+  let postcode = "";
+  const postcodeCandidate = parts[parts.length - 1] ?? "";
+  if (/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i.test(postcodeCandidate)) {
+    postcode = postcodeCandidate.toUpperCase();
+    parts.pop();
+  }
+
+  const line1 = parts[0] ?? "";
+  const city = parts[1] ?? "";
+  const county = parts[2] ?? "";
+
+  // Prefer simple street / city / county when we have up to three place parts.
+  if (parts.length <= 3) {
+    return { line1, line2: "", city, county, postcode, country };
+  }
+
+  return {
+    line1,
+    line2: parts.slice(1, -1).join(", "),
+    city: parts[parts.length - 1] ?? "",
+    county: "",
+    postcode,
+    country,
+  };
+}
+
 /**
- * PROTOTYPE: parse a natural-language create-customer prompt.
- * Example: "Create a customers called John Smith. His delivery address is 123 Newbury Road, South Shields, NE33 6DE"
+ * PROTOTYPE: parse a natural-language create-customer prompt into form fields.
+ * Examples:
+ * - "Create a customer called John Smith. His delivery address is 123 Newbury Road, South Shields, NE33 6DE"
+ * - "Create a customer named Kyle Mayne, email kyle@example.com, phone +44 7700 900123"
  */
 export function parseCreateCustomerPrompt(content: string): NewCustomerDraft | null {
   const trimmed = content.trim();
@@ -65,49 +235,45 @@ export function parseCreateCustomerPrompt(content: string): NewCustomerDraft | n
     return null;
   }
 
-  const nameMatch = trimmed.match(
-    /create\s+a?\s*customers?\s+(?:call(?:ed)?|named)?\s+([A-Za-z]+)\s+([A-Za-z]+)/i,
+  const { firstName, lastName } = parseName(trimmed);
+  const email = parseEmail(trimmed);
+  const { phoneCountry, phoneNumber } = parsePhone(trimmed);
+  const language = parseLanguage(trimmed);
+  const address = parseAddress(trimmed);
+  const hasAddress = Boolean(
+    address.line1 || address.line2 || address.city || address.county || address.postcode,
   );
-  if (!nameMatch) {
-    return null;
-  }
-
-  const firstName = nameMatch[1];
-  const lastName = nameMatch[2];
-
-  let line1 = "";
-  let city = "";
-  let postcode = "";
-  const addressMatch = trimmed.match(/(?:delivery\s+)?address\s+is\s+(.+?)\s*$/i);
-  if (addressMatch) {
-    const parts = addressMatch[1]
-      .split(",")
-      .map((part) => part.trim())
-      .filter(Boolean);
-    line1 = parts[0] ?? "";
-    city = parts[1] ?? "";
-    postcode = parts[2] ?? "";
-  }
-
-  const country = "GB";
-  const address: NewCustomerAddress = {
-    line1,
-    line2: "",
-    city,
-    county: "",
-    postcode,
-    country,
-  };
 
   return {
     firstName,
     lastName,
+    email,
+    phoneCountry,
+    phoneNumber,
+    language,
     address,
-    // Street / city / postcode / country only — name is already listed above.
-    addressDisplayLines: [line1, city, postcode, country].filter(Boolean),
+    addressDisplayLines: hasAddress
+      ? [
+          address.line1,
+          address.line2,
+          address.city,
+          address.county,
+          address.postcode,
+          address.country,
+        ].filter(Boolean)
+      : [],
   };
 }
 
 export function buildCreateCustomerAssistantContent(draft: NewCustomerDraft): string {
-  return `I'll prepare ${draft.firstName} ${draft.lastName}'s customer record with that delivery address for you to review and save.`;
+  const displayName = formatNewCustomerDisplayName(draft);
+  const hasAddress = newCustomerDraftHasAddress(draft);
+  const who =
+    displayName === "This customer" ? "a new customer record" : `${displayName}'s customer record`;
+
+  if (hasAddress) {
+    return `I'll prepare ${who} with that delivery address for you to review and save.`;
+  }
+
+  return `I'll prepare ${who} for you to review and save.`;
 }

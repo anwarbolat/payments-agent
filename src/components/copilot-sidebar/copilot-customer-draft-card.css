@@ -96,6 +96,7 @@
   border-radius: var(--borderRadius100);
   background: var(--colorsUtilityMajor025);
   color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-body-regular-s);
 }
 
 .sage-copilot-message--assistant-bubble:has(.sage-copilot-customer-draft) .sage-copilot-message__body {

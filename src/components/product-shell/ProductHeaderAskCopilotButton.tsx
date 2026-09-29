@@ -3,8 +3,18 @@ import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import ShellIcon from "./ShellIcon";
 
 export default function ProductHeaderAskCopilotButton() {
-  const { view, openNewChat, closeChat, setCopilotPresentation } = useAskSageCopilot();
+  const {
+    view,
+    taskName,
+    chat,
+    openNewChat,
+    reopenChat,
+    closeChat,
+    setCopilotPresentation,
+  } = useAskSageCopilot();
   const isOpen = view === "chat";
+  // Soft-close keeps the thread in memory — reopen it instead of starting blank.
+  const hasPersistedSession = taskName != null || chat.messages.length > 0;
 
   return (
     <button
@@ -20,6 +30,10 @@ export default function ProductHeaderAskCopilotButton() {
         }
         // Dock beside the current screen; leave product nav in place.
         setCopilotPresentation("docked");
+        if (hasPersistedSession) {
+          reopenChat();
+          return;
+        }
         openNewChat();
       }}
     >

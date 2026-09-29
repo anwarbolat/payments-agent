@@ -69,6 +69,11 @@ type ChoicePickerProps = {
   demoHoverOptionId?: string;
   /** Primary chevron submit buttons: icon after label (e.g. Copilot sidebar). Default `before`. */
   primaryIconPosition?: "before" | "after";
+  /**
+   * When true, height follows the options instead of the fixed demo shell height.
+   * Useful for short Copilot picks (e.g. two leave options).
+   */
+  autoHeight?: boolean;
 };
 
 function clampIndex(idx: number, size: number) {
@@ -114,6 +119,7 @@ export function ChoicePicker({
   onDismiss,
   demoHoverOptionId,
   primaryIconPosition = "before",
+  autoHeight = false,
 }: ChoicePickerProps) {
   const dismissOrSkip = onDismiss ?? onSkip;
   const enabledOptions = useMemo(() => options, [options]);
@@ -244,7 +250,9 @@ export function ChoicePicker({
 
   return (
     <div
-      className={mode === "multi" ? "choicePicker choicePicker--autoHeight" : "choicePicker"}
+      className={
+        mode === "multi" || autoHeight ? "choicePicker choicePicker--autoHeight" : "choicePicker"
+      }
       onKeyDown={handleKeyDown}
     >
       <div className="choicePicker__header">

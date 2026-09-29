@@ -91,6 +91,38 @@ export function CopilotQuickPickOverlay({
     return <ChaseOverdueQuickPick onExchange={onExchange} />;
   }
 
+  // Unsaved Copilot customer — pass option ids so chat can save vs discard.
+  if (
+    quickPickConfig?.id === "unsaved-customer-leave" &&
+    quickPickConfig.prompt &&
+    quickPickConfig.options
+  ) {
+    return (
+      <div
+        className="sage-copilot-quick-pick sage-copilot-quick-pick--compact"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Quick pick — respond to continue chatting"
+      >
+        <ChoicePicker
+          prompt={quickPickConfig.prompt}
+          options={quickPickConfig.options}
+          mode="single"
+          locked={false}
+          autoHeight
+          selectedIds={singlePickSelectedIds}
+          onChangeSelectedIds={setSinglePickSelectedIds}
+          primaryIconPosition="after"
+          onConfirm={(payload) => {
+            if (!payload || payload.mode !== "single") return;
+            onExchange(payload.optionId, payload.value);
+          }}
+          onDismiss={() => onExchange("dismiss", "dismiss")}
+        />
+      </div>
+    );
+  }
+
   if (quickPickConfig?.prompt && quickPickConfig.options) {
     return (
       <div

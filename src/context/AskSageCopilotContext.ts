@@ -1,6 +1,7 @@
 import { createContext } from "react";
 import type { useCopilotChat } from "../components/copilot-sidebar/useCopilotChat";
 import type { AgentHubTask, AgentHubTaskSection } from "../data/agentHubData";
+import type { AskSageChatItem } from "../data/askSageCopilotData";
 import type { CopilotChatScenario } from "../components/copilot-sidebar/types";
 import type { VatAskPriyaStatus } from "../data/vatAskPriyaHandoff";
 
@@ -36,6 +37,18 @@ export type AskSageCopilotContextValue = {
   runCopilotAction: (actionId: string, prompt: string) => void;
   /** Open a fresh, blank full-page Copilot chat. */
   openNewChat: () => void;
+  /**
+   * Re-show the Copilot panel without clearing the thread.
+   * Used when reopening after a soft close (header toggle / Close).
+   */
+  reopenChat: () => void;
+  /**
+   * Live recents list (seed history + chats archived via New chat).
+   * Used by the header Recents menu and Copilot nav.
+   */
+  recentChats: AskSageChatItem[];
+  /** Rename a chat in recents (and the open header title when that chat is active). */
+  renameRecentChat: (chatId: string, title: string) => void;
   /** Open a seeded Copilot chat-and-canvas workspace without changing route. */
   openChatScenario: (scenario: CopilotChatScenario, title?: string) => void;
   /**

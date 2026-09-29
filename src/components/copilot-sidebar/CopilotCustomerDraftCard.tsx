@@ -2,11 +2,19 @@ import { useId, useState } from "react";
 import Typography from "carbon-react/lib/components/typography";
 import { IconChevronDown, IconUser } from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
-import type { NewCustomerDraft } from "../../data/newCustomerFormData";
+import {
+  newCustomerDraftHasAddress,
+  type NewCustomerDraft,
+} from "../../data/newCustomerFormData";
 import "./copilot-customer-draft-card.css";
 
 type CopilotCustomerDraftCardProps = {
   draft: NewCustomerDraft;
+};
+
+type DraftRow = {
+  label: string;
+  value: string;
 };
 
 /** Inline Copilot summary of a customer draft — click the header to expand or collapse details. */
@@ -14,6 +22,14 @@ export function CopilotCustomerDraftCard({ draft }: CopilotCustomerDraftCardProp
   // Start collapsed so the chat shows a compact pod; click to reveal the draft fields.
   const [isExpanded, setIsExpanded] = useState(false);
   const panelId = useId();
+  const hasAddress = newCustomerDraftHasAddress(draft);
+
+  const overviewRows: DraftRow[] = [
+    draft.firstName ? { label: "First name", value: draft.firstName } : null,
+    draft.lastName ? { label: "Last name", value: draft.lastName } : null,
+    draft.email ? { label: "Email", value: draft.email } : null,
+    draft.phoneNumber ? { label: "Phone", value: draft.phoneNumber } : null,
+  ].filter((row): row is DraftRow => row != null);
 
   return (
     <div className={`sage-copilot-customer-draft${isExpanded ? " sage-copilot-customer-draft--expanded" : ""}`}>
@@ -27,7 +43,7 @@ export function CopilotCustomerDraftCard({ draft }: CopilotCustomerDraftCardProp
         <span className="sage-copilot-customer-draft__header-leading">
           <ShellIcon icon={IconUser} size={18} />
           <Typography variant="b" m={0}>
-            Edited customer
+            Created customer
           </Typography>
         </span>
         <span
@@ -40,35 +56,35 @@ export function CopilotCustomerDraftCard({ draft }: CopilotCustomerDraftCardProp
 
       {isExpanded ? (
         <div id={panelId} className="sage-copilot-customer-draft__body">
-          <ul className="sage-copilot-customer-draft__list">
-            <li className="sage-copilot-customer-draft__row">
-              <span className="sage-copilot-customer-draft__bullet" aria-hidden="true" />
-              <span>
-                <strong>First name:</strong> {draft.firstName}
-              </span>
-            </li>
-            <li className="sage-copilot-customer-draft__row">
-              <span className="sage-copilot-customer-draft__bullet" aria-hidden="true" />
-              <span>
-                <strong>Last name:</strong> {draft.lastName}
-              </span>
-            </li>
-          </ul>
+          {overviewRows.length > 0 ? (
+            <ul className="sage-copilot-customer-draft__list">
+              {overviewRows.map((row) => (
+                <li key={row.label} className="sage-copilot-customer-draft__row">
+                  <span className="sage-copilot-customer-draft__bullet" aria-hidden="true" />
+                  <span>
+                    <strong>{row.label}:</strong> {row.value}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
 
-          <div className="sage-copilot-customer-draft__section">
-            <Typography variant="b" m={0}>
-              Address
-            </Typography>
-          </div>
+          {hasAddress ? (
+            <>
+              <div className="sage-copilot-customer-draft__section">
+                <strong>Address</strong>
+              </div>
 
-          <ul className="sage-copilot-customer-draft__list sage-copilot-customer-draft__list--nested">
-            {draft.addressDisplayLines.map((line, index) => (
-              <li key={`${line}-${index}`} className="sage-copilot-customer-draft__row">
-                <span className="sage-copilot-customer-draft__bullet" aria-hidden="true" />
-                <span>{line}</span>
-              </li>
-            ))}
-          </ul>
+              <ul className="sage-copilot-customer-draft__list sage-copilot-customer-draft__list--nested">
+                {draft.addressDisplayLines.map((line, index) => (
+                  <li key={`${line}-${index}`} className="sage-copilot-customer-draft__row">
+                    <span className="sage-copilot-customer-draft__bullet" aria-hidden="true" />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
         </div>
       ) : null}
     </div>

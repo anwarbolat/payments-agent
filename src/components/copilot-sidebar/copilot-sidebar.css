@@ -1366,6 +1366,12 @@
   flex-shrink: 0;
 }
 
+/* Short leave / two-option picks — hug content instead of the full demo shell. */
+.sage-copilot-chat-footer--quickPick .sage-copilot-quick-pick--compact {
+  width: fit-content;
+  max-width: 100%;
+}
+
 .sage-copilot-quick-pick .choicePicker {
   width: 100%;
   max-width: none;
@@ -1373,6 +1379,13 @@
   box-shadow:
     0 var(--spacing025) var(--spacing050) color-mix(in srgb, var(--colorsUtilityYin100) 4%, transparent),
     0 var(--spacing050) var(--spacing300) color-mix(in srgb, var(--colorsUtilityYin100) 6%, transparent);
+}
+
+.sage-copilot-quick-pick--compact .choicePicker {
+  width: max-content;
+  max-width: min(100%, 22rem);
+  height: auto;
+  padding-block: var(--spacing200);
 }
 
 /*

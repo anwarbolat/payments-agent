@@ -27,9 +27,22 @@ import { formatTodayTime } from "../../utils/mockDates";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import {
   buildCreateCustomerAssistantContent,
+  formatNewCustomerDisplayName,
   NEW_CUSTOMER_DRAFT_LOCATION_STATE_KEY,
   parseCreateCustomerPrompt,
 } from "../../data/newCustomerFormData";
+import {
+  buildUnsavedCustomerLeaveOptions,
+  parseOpenAreaPrompt,
+  UNSAVED_CUSTOMER_LEAVE_DISCARD_OPTION_ID,
+  UNSAVED_CUSTOMER_LEAVE_QUICK_PICK_ID,
+  UNSAVED_CUSTOMER_LEAVE_STAY_OPTION_ID,
+  type CopilotOpenArea,
+} from "../../data/copilotNavigationPrompts";
+import {
+  allowNextUnsavedCustomerNavigation,
+  UNSAVED_CUSTOMER_RESOLVED_EVENT,
+} from "../../pages/spend/customers/useUnsavedCustomerLeaveGuard";
 import { requestCopilotPageOpen } from "../../utils/copilotPageNavigation";
 import type { ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import type { ActiveWorkflowState, CopilotChatScenario, CopilotMessage, CopilotQuickPickConfig, CopilotSendOptions, OpenCanvasIndex } from "./types";
@@ -160,6 +173,18 @@ export function useCopilotChat(
   const barclaysFlowTimersRef = useRef<number[]>([]);
   /** Bumped on undo so in-flight simulated replies are ignored. */
   const sendGenerationRef = useRef(0);
+  /** Copilot has opened a new customer that has not been saved or discarded yet. */
+  const unsavedCustomerRef = useRef<{ name: string; firstName: string } | null>(null);
+  const pendingOpenAreaRef = useRef<CopilotOpenArea | null>(null);
+
+  useEffect(() => {
+    const clearUnsavedCustomer = () => {
+      unsavedCustomerRef.current = null;
+      pendingOpenAreaRef.current = null;
+    };
+    window.addEventListener(UNSAVED_CUSTOMER_RESOLVED_EVENT, clearUnsavedCustomer);
+    return () => window.removeEventListener(UNSAVED_CUSTOMER_RESOLVED_EVENT, clearUnsavedCustomer);
+  }, []);
 
   const clearBarclaysFlowTimers = () => {
     barclaysFlowTimersRef.current.forEach((timer) => window.clearTimeout(timer));
@@ -1161,29 +1186,40 @@ export function useCopilotChat(
         return;
       }
 
-      // PROTOTYPE: "go to …" prompts return a navigation pod for that product area
-      const normalizedPrompt = content.trim().toLowerCase();
-      const navigationPodByPrompt: Record<string, { title: string; path: string }> = {
-        "go to invoices": {
-          title: "Invoices",
-          path: PRODUCT_SHELL_ROUTES.invoices,
-        },
-        "go to customers": {
-          title: "Customers",
-          path: PRODUCT_SHELL_ROUTES.customers,
-        },
-      };
-      const navigationPod = navigationPodByPrompt[normalizedPrompt];
-      if (navigationPod) {
+      // PROTOTYPE: "Open {area}" / "Go to {area}" (and Please … variants).
+      // Quick Pick only while a Copilot customer is unsaved; otherwise open the page.
+      const openArea = parseOpenAreaPrompt(content);
+      if (openArea) {
+        const unsavedCustomer = unsavedCustomerRef.current;
+        if (unsavedCustomer) {
+          pendingOpenAreaRef.current = openArea;
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: "assistant",
+              content: `${unsavedCustomer.name} hasn't been saved yet. Choose what to do before I open ${openArea.title}.`,
+            },
+          ]);
+          setActiveQuickPick({
+            id: UNSAVED_CUSTOMER_LEAVE_QUICK_PICK_ID,
+            prompt: `What should I do with ${unsavedCustomer.firstName || unsavedCustomer.name}?`,
+            options: [...buildUnsavedCustomerLeaveOptions(openArea.title)],
+          });
+          setQuickPickOpen(true);
+          setIsWaitingForResponse(false);
+          return;
+        }
+
         setMessages((prev) => [
           ...prev,
           {
             role: "assistant",
-            content: "",
-            navigationLink: navigationPod,
+            content: `Opening ${openArea.title}.`,
+            navigationLink: { title: openArea.title, path: openArea.path },
           },
         ]);
         setIsWaitingForResponse(false);
+        requestCopilotPageOpen(openArea.path);
         return;
       }
 
@@ -1202,6 +1238,10 @@ export function useCopilotChat(
         requestCopilotPageOpen(PRODUCT_SHELL_ROUTES.customersNew, {
           state: { [NEW_CUSTOMER_DRAFT_LOCATION_STATE_KEY]: customerDraft },
         });
+        unsavedCustomerRef.current = {
+          name: formatNewCustomerDisplayName(customerDraft),
+          firstName: customerDraft.firstName,
+        };
         return;
       }
 
@@ -1240,6 +1280,52 @@ export function useCopilotChat(
   };
 
   const handleQuickPickExchange = (userBlock: string, defaultAssistantReply: string) => {
+    if (activeQuickPick?.id === UNSAVED_CUSTOMER_LEAVE_QUICK_PICK_ID) {
+      const destination = pendingOpenAreaRef.current;
+      const customerName = unsavedCustomerRef.current?.name ?? "This customer";
+      const destinationTitle = destination?.title ?? "that page";
+
+      if (userBlock === UNSAVED_CUSTOMER_LEAVE_DISCARD_OPTION_ID && destination) {
+        unsavedCustomerRef.current = null;
+        pendingOpenAreaRef.current = null;
+        allowNextUnsavedCustomerNavigation();
+        setMessages((prev) => [
+          ...prev,
+          { role: "user", content: `Discard and go to ${destinationTitle}` },
+          {
+            role: "assistant",
+            content: `I've discarded ${customerName} and opened ${destinationTitle}.`,
+          },
+        ]);
+        requestCopilotPageOpen(destination.path);
+      } else if (userBlock === UNSAVED_CUSTOMER_LEAVE_STAY_OPTION_ID) {
+        pendingOpenAreaRef.current = null;
+        setMessages((prev) => [
+          ...prev,
+          { role: "user", content: "Stay on this page" },
+          {
+            role: "assistant",
+            content: `Finish making any changes, then save ${customerName} when you're done.`,
+          },
+        ]);
+      } else {
+        pendingOpenAreaRef.current = null;
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: `Finish making any changes, then save ${customerName} when you're done.`,
+          },
+        ]);
+      }
+
+      setQuickPickOpen(false);
+      setActiveQuickPick(null);
+      setQuestion("");
+      window.setTimeout(focusCopilotTextarea, 0);
+      return;
+    }
+
     const isInvoiceDiscount = activeQuickPick?.id === "invoice-discount";
     const isChaseOverdueQuestions = activeQuickPick?.id === "chase-overdue-questions";
 

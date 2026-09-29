@@ -28,7 +28,8 @@ import {
   type AgentHubTask,
 } from "../../data/agentHubData";
 import { AGENT_HUB_RECONCILE_AUTOCATEGORISED_SINCE_LOGIN_SKILL_ID } from "../../data/agentHubComposerSkills";
-import { ASK_SAGE_CHAT_HISTORY } from "../../data/askSageCopilotData";
+import { ASK_SAGE_CHAT_HISTORY, initialsFromChatTitle, renameRecentChatItem } from "../../data/askSageCopilotData";
+import type { AskSageChatItem } from "../../data/askSageCopilotData";
 import { generateTaskNameFromPrompt } from "../../utils/generateTaskName";
 import { registerCopilotPageOpener } from "../../utils/copilotPageNavigation";
 import { formatClockTime } from "../../utils/mockDates";
@@ -81,6 +82,12 @@ export function AskSageCopilotProvider({
   const prevActiveRef = useRef(false);
   const [taskName, setTaskName] = useState<string | null>(null);
   const [chatScenario, setChatScenario] = useState<CopilotChatScenario | null>(null);
+  /** Seed history plus chats archived when starting a new conversation. */
+  const [recentChats, setRecentChats] = useState<AskSageChatItem[]>(() => [
+    ...ASK_SAGE_CHAT_HISTORY,
+  ]);
+  const recentChatsRef = useRef(recentChats);
+  recentChatsRef.current = recentChats;
   const [vatPriorityStage, setVatPriorityStage] = useState<
     AskSageCopilotContextValue["vatPriorityStage"]
   >("outstanding");
@@ -235,9 +242,62 @@ export function AskSageCopilotProvider({
     });
   }, [chat.activeWorkflow, chat.messages, chat.openCanvasIndex, vatAskPriyaStatus]);
 
+  /**
+   * Move the current thread into Recents so New chat / switching chats
+   * doesn't lose work. No-op when the composer is still blank.
+   */
+  const archiveCurrentChatToRecents = useCallback(() => {
+    if (chat.messages.length === 0) {
+      return;
+    }
+
+    const firstUserMessage = chat.messages.find((message) => message.role === "user");
+    const title =
+      taskName && taskName !== "New chat"
+        ? taskName
+        : generateTaskNameFromPrompt(firstUserMessage?.content ?? "Chat");
+    const id = selectedId ?? `session-${Date.now()}`;
+    const canvasMessageIndex =
+      typeof chat.openCanvasIndex === "number" ? chat.openCanvasIndex : undefined;
+
+    const entry: AskSageChatItem = {
+      id,
+      title,
+      meta: "Today",
+      initials: initialsFromChatTitle(title),
+      prompt: firstUserMessage?.content ?? title,
+      seededState: {
+        messages: [...chat.messages],
+        activeWorkflow:
+          chat.activeWorkflow ?? inferActiveWorkflowFromMessages(chat.messages) ?? undefined,
+        ...(typeof canvasMessageIndex === "number" ? { canvasMessageIndex } : {}),
+      },
+    };
+
+    setRecentChats((previous) => [entry, ...previous.filter((item) => item.id !== entry.id)]);
+  }, [
+    chat.activeWorkflow,
+    chat.messages,
+    chat.openCanvasIndex,
+    selectedId,
+    taskName,
+  ]);
+
   const toggleAgentHubTaskPin = useCallback((taskId: string) => {
     setTaskSections((previous) => toggleTaskPinInSections(previous, taskId));
   }, []);
+
+  /** Same inline-rename behaviour as client folders — trim, reject blank, update list. */
+  const renameRecentChat = useCallback(
+    (chatId: string, title: string) => {
+      const trimmed = title.trim();
+      setRecentChats((previous) => renameRecentChatItem(previous, chatId, title) ?? previous);
+      if (trimmed && selectedId === chatId) {
+        setTaskName(trimmed);
+      }
+    },
+    [selectedId],
+  );
 
   const applyPrompt = useCallback(
     (prompt: string, id?: string) => {
@@ -249,7 +309,7 @@ export function AskSageCopilotProvider({
 
   const resolveTaskName = useCallback((prompt: string, historyId?: string) => {
     if (historyId) {
-      const historyItem = ASK_SAGE_CHAT_HISTORY.find((item) => item.id === historyId);
+      const historyItem = recentChatsRef.current.find((item) => item.id === historyId);
       if (historyItem) return historyItem.title;
     }
 
@@ -258,6 +318,7 @@ export function AskSageCopilotProvider({
 
   const openNewChatNow = useCallback(() => {
     saveActiveTaskChatSnapshot();
+    archiveCurrentChatToRecents();
     completePendingTask();
     returnPathAfterCloseRef.current = null;
     clearChat();
@@ -268,7 +329,7 @@ export function AskSageCopilotProvider({
     openTaskBaselineRef.current = 0;
     setTaskName("New chat");
     setView("chat");
-  }, [clearChat, completePendingTask, saveActiveTaskChatSnapshot]);
+  }, [archiveCurrentChatToRecents, clearChat, completePendingTask, saveActiveTaskChatSnapshot]);
 
   const openNewChat = useCallback(() => {
     if (active) {
@@ -279,9 +340,15 @@ export function AskSageCopilotProvider({
     pendingNewChatRef.current = true;
   }, [active, openNewChatNow]);
 
+  /** Reopen the panel with the current thread intact (after soft close). */
+  const reopenChat = useCallback(() => {
+    setView("chat");
+  }, []);
+
   const openChatScenario = useCallback(
     (scenario: CopilotChatScenario, title?: string) => {
       saveActiveTaskChatSnapshot();
+      archiveCurrentChatToRecents();
       completePendingTask();
       returnPathAfterCloseRef.current = null;
       clearChat();
@@ -296,7 +363,7 @@ export function AskSageCopilotProvider({
       });
       setView("chat");
     },
-    [clearChat, completePendingTask, saveActiveTaskChatSnapshot],
+    [archiveCurrentChatToRecents, clearChat, completePendingTask, saveActiveTaskChatSnapshot],
   );
 
   const sendPrompt = useCallback(
@@ -336,12 +403,17 @@ export function AskSageCopilotProvider({
 
   const openExistingChatNow = useCallback(
     (historyId: string) => {
-      const historyItem = ASK_SAGE_CHAT_HISTORY.find((item) => item.id === historyId);
+      const historyItem = recentChatsRef.current.find((item) => item.id === historyId);
       if (!historyItem) return;
 
-      const seededState = historyItem.seededWorkflowId
-        ? buildSeededChatForWorkflow(historyItem.seededWorkflowId)
-        : null;
+      saveActiveTaskChatSnapshot();
+      archiveCurrentChatToRecents();
+
+      const seededState =
+        historyItem.seededState ??
+        (historyItem.seededWorkflowId
+          ? buildSeededChatForWorkflow(historyItem.seededWorkflowId)
+          : null);
 
       clearChat();
       setSelectedId(historyItem.id);
@@ -353,7 +425,7 @@ export function AskSageCopilotProvider({
 
       if (seededState) {
         setChatScenario({
-          id: `history-${historyItem.id}`,
+          id: `history-${historyItem.id}-${Date.now()}`,
           title: historyItem.title,
           intro: "",
           starterQuestion: historyItem.prompt,
@@ -365,7 +437,7 @@ export function AskSageCopilotProvider({
       setChatScenario(null);
       handleSend(historyItem.prompt);
     },
-    [clearChat, handleSend],
+    [archiveCurrentChatToRecents, clearChat, handleSend, saveActiveTaskChatSnapshot],
   );
 
   const openExistingChat = useCallback(
@@ -625,17 +697,29 @@ export function AskSageCopilotProvider({
     };
   }, [active, openOutstandingVatActionsChatNow]);
 
+  /**
+   * Hide Copilot but keep the in-memory thread so reopening restores it.
+   * New chat is what archives + clears; Close only dismisses the panel.
+   */
   const closeChat = useCallback(() => {
     const returnPath = returnPathAfterCloseRef.current;
     returnPathAfterCloseRef.current = null;
+    saveActiveTaskChatSnapshot();
+    markVatAskPriyaSeenIfNeeded();
+    completePendingTask();
     setCopilotNavOpen(false);
     setCopilotPresentation("docked");
     setCopilotDockMaximized(false);
-    resetChatToHub();
+    setView("hub");
     if (returnPath) {
       navigate(returnPath);
     }
-  }, [navigate, resetChatToHub]);
+  }, [
+    completePendingTask,
+    markVatAskPriyaSeenIfNeeded,
+    navigate,
+    saveActiveTaskChatSnapshot,
+  ]);
 
   /**
    * Open a product route beside Copilot. From fullscreen chat we land the dock
@@ -835,6 +919,9 @@ export function AskSageCopilotProvider({
       sendPrompt,
       runCopilotAction,
       openNewChat,
+      reopenChat,
+      recentChats,
+      renameRecentChat,
       openChatScenario,
       openExistingChat,
       startAgentHubTask,
@@ -868,6 +955,9 @@ export function AskSageCopilotProvider({
       sendPrompt,
       runCopilotAction,
       openNewChat,
+      reopenChat,
+      recentChats,
+      renameRecentChat,
       openChatScenario,
       openExistingChat,
       startAgentHubTask,

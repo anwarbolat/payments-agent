@@ -1,4 +1,7 @@
-import type { CopilotWorkflowId } from "../components/copilot-sidebar/types";
+import type {
+  CopilotChatSeededState,
+  CopilotWorkflowId,
+} from "../components/copilot-sidebar/types";
 
 export type AskSageChatItem = {
   id: string;
@@ -12,7 +15,42 @@ export type AskSageChatItem = {
    * already open — same pattern as Business feed tasks.
    */
   seededWorkflowId?: CopilotWorkflowId;
+  /**
+   * Full thread snapshot when a live chat is archived to Recents
+   * (e.g. via New chat). Preferred over replaying `prompt` / `seededWorkflowId`.
+   */
+  seededState?: CopilotChatSeededState;
 };
+
+/** Build short initials for a chat title shown in recents / search. */
+export function initialsFromChatTitle(title: string): string {
+  const parts = title.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
+  }
+  return title.trim().slice(0, 2).toUpperCase() || "CH";
+}
+
+/**
+ * Rename a chat in the recents list. Returns null when the name is blank
+ * or the id is missing — same pattern as client-folder rename.
+ */
+export function renameRecentChatItem(
+  chats: readonly AskSageChatItem[],
+  chatId: string,
+  title: string,
+): AskSageChatItem[] | null {
+  const trimmed = title.trim();
+  if (!trimmed || !chats.some((chat) => chat.id === chatId)) {
+    return null;
+  }
+
+  return chats.map((chat) =>
+    chat.id === chatId
+      ? { ...chat, title: trimmed, initials: initialsFromChatTitle(trimmed) }
+      : chat,
+  );
+}
 
 /** Recent chat history for the Copilot secondary nav / Universal search. */
 export const ASK_SAGE_CHAT_HISTORY: AskSageChatItem[] = [
@@ -39,65 +77,5 @@ export const ASK_SAGE_CHAT_HISTORY: AskSageChatItem[] = [
     initials: "BF",
     prompt: "Show me today’s business health brief",
     seededWorkflowId: "daily-health-brief",
-  },
-  {
-    id: "hist-2",
-    title: "Draft invoice for Canny Cakes",
-    meta: "2 days ago",
-    initials: "CC",
-    prompt: "Create an invoice to Canny Cakes",
-    seededWorkflowId: "create-invoice-canny-cakes",
-  },
-  {
-    id: "hist-3",
-    title: "Review VAT return",
-    meta: "Last week",
-    initials: "VAT",
-    prompt: "Help me review and submit this VAT return",
-    seededWorkflowId: "review-vat-return",
-  },
-  {
-    id: "hist-4",
-    title: "Who owes Rose & Rye money?",
-    meta: "Last week",
-    initials: "AR",
-    prompt: "Who owes me money?",
-  },
-  {
-    id: "hist-5",
-    title: "Outstanding invoices last month",
-    meta: "Last week",
-    initials: "INV",
-    prompt: "Show outstanding invoices from last month",
-  },
-  {
-    id: "hist-6",
-    title: "Reconcile Starling account for March",
-    meta: "Last week",
-    initials: "ST",
-    prompt: "Help me reconcile my Starling account for March",
-    seededWorkflowId: "bank-transactions-review",
-  },
-  {
-    id: "hist-7",
-    title: "Chase overdue payment from Northbridge Ltd",
-    meta: "2 weeks ago",
-    initials: "CH",
-    prompt: "Draft a chase email for the overdue Northbridge Ltd invoice",
-  },
-  {
-    id: "hist-8",
-    title: "Prepare month-end P&L summary",
-    meta: "2 weeks ago",
-    initials: "PL",
-    prompt: "Summarise this month's profit and loss",
-    seededWorkflowId: "daily-health-brief",
-  },
-  {
-    id: "hist-9",
-    title: "Upload receipts from last week's expenses",
-    meta: "3 weeks ago",
-    initials: "RC",
-    prompt: "Help me match and upload receipts for last week's expenses",
   },
 ];

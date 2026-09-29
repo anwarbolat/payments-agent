@@ -262,6 +262,11 @@
   color: var(--colorsUtilityYin090);
 }
 
+/* Keep the history icon at full size when a long title ellipsises. */
+.ask-sage__task-header-action--labeled > svg {
+  flex-shrink: 0;
+}
+
 .ask-sage__task-header-close:hover,
 .ask-sage__task-header-action:hover {
   background: var(--colorsUtilityMajor025);
@@ -278,7 +283,7 @@
   color: var(--colorsUtilityYin090);
 }
 
-/* Recent chats popover */
+/* Recents trigger — opens full Conversations history in the panel */
 .ask-sage__recents {
   position: relative;
   display: inline-flex;
@@ -300,80 +305,167 @@
   color: inherit;
 }
 
-.ask-sage__recents-menu {
-  position: absolute;
-  top: calc(100% + var(--spacing050));
-  left: 0;
-  z-index: 20;
-  width: 280px;
-  max-width: calc(100vw - var(--spacing400));
-  padding: var(--spacing100);
-  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
-  border-radius: var(--borderRadius100);
-  background: var(--ask-sage-surface);
-  box-shadow:
-    0 var(--spacing100) var(--spacing300)
-      color-mix(in srgb, var(--colorsUtilityYin090) 14%, transparent);
+/* Full-panel Conversations history */
+.ask-sage__conversations {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--ask-sage-surface, var(--colorsUtilityYang100));
 }
 
-.ask-sage__recents-menu-label {
-  margin: 0;
-  padding: var(--spacing050) var(--spacing100) var(--spacing075);
-  font-size: var(--fontSizes025);
-  font-weight: 600;
+.ask-sage__conversations-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--spacing200) var(--spacing300) var(--spacing400);
+}
+
+.ask-sage__conversations-empty {
+  margin: var(--spacing200) 0 0;
+  font: var(--global-font-static-body-regular-s);
   color: var(--colorsUtilityYin065);
 }
 
-.ask-sage__recents-list {
+.ask-sage__conversations-group + .ask-sage__conversations-group {
+  margin-top: var(--spacing400);
+}
+
+.ask-sage__conversations-group-label {
+  margin: 0 0 var(--spacing150);
+  font: var(--global-font-static-body-regular-s);
+  font-weight: var(--fontWeights500, 500);
+  color: var(--colorsUtilityYin065);
+}
+
+.ask-sage__conversations-list {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing025);
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.ask-sage__recents-item {
+/* Row shell — hover fill + ⋯ overflow. Titles align with the “Today” label;
+   hover grey bleeds 12px past on the left; ⋯ sits 2px from the right edge. */
+.ask-sage__conversations-row {
   display: flex;
-  flex-direction: column;
-  gap: var(--spacing025);
-  width: 100%;
-  padding: var(--spacing075) var(--spacing100);
-  border: none;
-  border-radius: var(--borderRadius050);
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
+  align-items: center;
+  gap: var(--spacing050);
+  min-width: 0;
+  margin-inline: calc(-1 * var(--spacing150));
+  padding-inline: var(--spacing150) var(--spacing025);
+  border-radius: var(--borderRadius100);
   transition: background-color 150ms ease-out;
 }
 
-.ask-sage__recents-item:hover {
+.ask-sage__conversations-row:hover,
+.ask-sage__conversations-row--menu-open,
+.ask-sage__conversations-row--editing,
+.ask-sage__conversations-row:focus-within {
   background: var(--colorsUtilityMajor025);
 }
 
-.ask-sage__recents-item:focus-visible {
+.ask-sage__conversations-rename-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: var(--spacing100) 0;
+  border: none;
+  border-radius: var(--borderRadius050);
+  background: transparent;
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-body-regular-m, inherit);
+  font-weight: var(--fontWeights500, 500);
+}
+
+.ask-sage__conversations-rename-input:focus-visible {
   outline: transparent var(--borderWidth300) solid;
   box-shadow: var(--focus-shadow-default);
 }
 
-.ask-sage__recents-item--active {
-  background: var(--colorsUtilityMajor050);
+.ask-sage__conversations-rename-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--spacing025);
 }
 
-.ask-sage__recents-item-title {
-  font-size: var(--fontSizes100);
-  font-weight: 500;
-  line-height: var(--lineHeights400);
+.ask-sage__conversations-item {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: var(--spacing100) 0;
+  border: none;
+  border-radius: var(--borderRadius100);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: var(--global-font-static-body-regular-m, inherit);
+  font-weight: var(--fontWeights500, 500);
   color: var(--colorsUtilityYin090);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.ask-sage__recents-item-meta {
-  font-size: var(--fontSizes025);
-  line-height: var(--lineHeights300);
+.ask-sage__conversations-item:hover,
+.ask-sage__conversations-item:focus-visible {
+  color: var(--colorsUtilityYin090);
+}
+
+.ask-sage__conversations-item:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: var(--focus-shadow-default);
+}
+
+/* ⋯ only when the row is hovered, focused, or its menu is open */
+.ask-sage__conversations-row-menu {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ask-sage__conversations-row:hover .ask-sage__conversations-row-menu,
+.ask-sage__conversations-row--menu-open .ask-sage__conversations-row-menu,
+.ask-sage__conversations-row:focus-within .ask-sage__conversations-row-menu {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ask-sage__conversations-row-menu .action-popover-wrapper,
+.ask-sage__conversations-row-menu [data-component="action-popover-wrapper"] {
+  margin: 0 !important;
+  width: fit-content;
+}
+
+.ask-sage__conversations-menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing400);
+  height: var(--spacing400);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--borderRadius100);
+  background: transparent;
   color: var(--colorsUtilityYin065);
+  cursor: pointer;
+}
+
+.ask-sage__conversations-menu-button:hover {
+  background: var(--colorsUtilityMajor050);
+  color: var(--colorsUtilityYin090);
+}
+
+.ask-sage__conversations-menu-button:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: var(--focus-shadow-default);
 }
 
 .ask-sage__agent-hub {

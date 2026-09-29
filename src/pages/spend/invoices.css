@@ -305,15 +305,12 @@
   box-sizing: border-box;
 }
 
-.list-page-table--invoices tbody tr:hover td[data-role="invoice-action-column"] {
-  background-color: var(--colorsUtilityMajor025) !important;
-}
-
+.list-page-table--invoices tbody tr:hover td[data-role="invoice-action-column"],
 .list-page-table--invoices
   tbody
   tr[data-element="list-page-row-clickable"]:hover
   td[data-role="invoice-action-column"] {
-  background-color: var(--colorsUtilityMajor050) !important;
+  background-color: var(--colorsUtilityMajor025) !important;
 }
 
 .list-page-table--invoices
@@ -334,6 +331,16 @@
   border-radius: var(--borderRadius400);
   background: var(--colorsUtilityYang100);
   white-space: nowrap;
+}
+
+/* Let the row hover wash through the action pill so the column matches */
+.list-page-table--invoices tbody tr:hover .invoice-table__row-actions,
+.list-page-table--invoices
+  tbody
+  tr[data-element="list-page-row-clickable"]:hover
+  .invoice-table__row-actions,
+.list-page-table--invoices tbody tr[data-selected="true"] .invoice-table__row-actions {
+  background: transparent;
 }
 
 .invoice-table__row-actions [data-component="action-popover-wrapper"] {

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   IconBuildingBank,
@@ -73,6 +73,9 @@ const CopilotInvoiceTemplateCanvas = lazy(async () => {
 });
 
 const CopilotRecentsMenu = lazy(() => import("../../components/copilot-sidebar/CopilotRecentsMenu"));
+const CopilotConversationsHistory = lazy(
+  () => import("../../components/copilot-sidebar/CopilotConversationsHistory"),
+);
 const BarclaysConnectBrowserMock = lazy(
   () => import("../../components/copilot-sidebar/BarclaysConnectBrowserMock"),
 );
@@ -100,12 +103,14 @@ export default function AskSageChatView({
     runCopilotAction,
     vatAskPriyaStatus,
     openNewChat,
+    openExistingChat,
     sendPrompt,
     copilotPresentation,
     setCopilotPresentation,
     copilotDockMaximized,
     setCopilotDockMaximized,
   } = useAskSageCopilot();
+  const [showConversationsHistory, setShowConversationsHistory] = useState(false);
   const useHomepageComposer = taskTitle === "New chat";
   const isFullscreenChat = copilotPresentation === "fullscreen";
   const isCompactSizeAction = isFullscreenChat || copilotDockMaximized;
@@ -277,21 +282,40 @@ export default function AskSageChatView({
       if (event.key !== "Escape") return;
 
       // Nested menus and modals close themselves on Escape.
-      if (document.querySelector(".ask-sage__recents-menu")) return;
       if (document.querySelector(".barclays-connect-mock")) return;
       if (document.querySelector(".product-shell-card-dialog__overlay")) return;
       if (chat.quickPickOpen) return;
 
       event.preventDefault();
+      if (showConversationsHistory) {
+        setShowConversationsHistory(false);
+        return;
+      }
       onCloseChat();
     };
 
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [chat.quickPickOpen, onCloseChat]);
+  }, [chat.quickPickOpen, onCloseChat, showConversationsHistory]);
 
   return (
     <div className="ask-sage__chat-panel">
+      {showConversationsHistory ? (
+        <Suspense fallback={<RouteFallback />}>
+          <CopilotConversationsHistory
+            onBack={() => setShowConversationsHistory(false)}
+            onNewChat={() => {
+              setShowConversationsHistory(false);
+              openNewChat();
+            }}
+            onSelectChat={(id) => {
+              setShowConversationsHistory(false);
+              openExistingChat(id);
+            }}
+          />
+        </Suspense>
+      ) : (
+        <>
       {taskTitle ? (
         <header className="ask-sage__task-header">
           <div className="ask-sage__task-header-leading">
@@ -305,6 +329,7 @@ export default function AskSageChatView({
               >
                 <CopilotRecentsMenu
                   label={taskTitle === "New chat" ? "Recents" : taskTitle}
+                  onOpenHistory={() => setShowConversationsHistory(true)}
                 />
               </Suspense>
             ) : (
@@ -589,6 +614,8 @@ export default function AskSageChatView({
           />
         </Suspense>
       ) : null}
+        </>
+      )}
     </div>
   );
 }
