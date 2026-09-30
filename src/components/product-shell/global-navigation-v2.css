@@ -58,7 +58,7 @@
 }
 
 .global-navigation-v2__flat-brand:hover {
-  background: var(--product-shell-nav-hover);
+  background: var(--product-shell-hover);
 }
 
 .global-navigation-v2__flat-brand:focus-visible {

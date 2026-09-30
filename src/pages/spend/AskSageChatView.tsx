@@ -362,6 +362,7 @@ export default function AskSageChatView({
               type="button"
               className="ask-sage__task-header-action"
               aria-label="New chat"
+              data-compact-label="New chat"
               onClick={handleNewChat}
             >
               <ShellIcon icon={IconEdit} size={18} />
@@ -375,6 +376,13 @@ export default function AskSageChatView({
                   : copilotDockMaximized
                     ? "Restore Copilot size"
                     : "Maximise Copilot"
+              }
+              data-compact-label={
+                isFullscreenChat
+                  ? "Minimise"
+                  : copilotDockMaximized
+                    ? "Restore size"
+                    : "Maximise"
               }
               aria-pressed={isCompactSizeAction}
               onClick={() => {
@@ -396,6 +404,7 @@ export default function AskSageChatView({
               type="button"
               className="ask-sage__task-header-close"
               aria-label="Close Copilot"
+              data-compact-label="Close"
               onClick={onCloseChat}
             >
               <ShellIcon icon={IconX} size={18} />

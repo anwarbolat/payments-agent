@@ -521,8 +521,10 @@ export default function BusinessFeedV2() {
             <AgentHubComposerProvider>
               <AiOrbBackdrop
                 showOrbs
-                enableOrbMotion={false}
-                showConstellationGrid={false}
+                showConstellationGrid
+                constellationGridClassName="constellation-grid--feed-v2-hero"
+                constellationGridVisibility="strong"
+                motionProfile="organic"
                 className={[
                   "agent-hub-page",
                   "agent-hub-page--feed-v3",

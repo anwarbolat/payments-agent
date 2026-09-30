@@ -31,9 +31,9 @@
   --bf-v2-pod-span-2-width: calc(var(--bf-v2-card-width) * 2 + var(--bf-v2-gap-group));
   /* For you horizontal cards — 80% solid surface over the orb wash */
   --bf-v2-for-you-pod-surface: 80%;
-  /* Wash stays solid through hero + composer, then fades mid–For you items */
-  --bf-v2-gradient-wash-height: calc(var(--spacing800) * 9 + var(--spacing400));
-  --bf-v2-gradient-wash-fade: var(--spacing800);
+  /* Wash ends just under Create / Chase quick actions */
+  --bf-v2-gradient-wash-height: calc(var(--spacing800) * 5 + var(--spacing200));
+  --bf-v2-gradient-wash-fade: var(--spacing500);
 }
 
 /* —— Page canvas —— */
@@ -106,9 +106,16 @@
   container-name: bf-v2-main;
 }
 
-/* Constellation grid stays off on the feed canvas */
+/* Interactive dot grid — top half only; behind hero content (ai-accounting) */
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas.ai-orb-backdrop > .constellation-grid {
-  display: none;
+  inset: 0 0 auto 0;
+  z-index: 2;
+  /* Keep the grid within the wash so dots don’t hang under Business feed */
+  height: calc(
+    var(--bf-v2-gradient-wash-height) + var(--bf-v2-gradient-wash-fade)
+  );
+  opacity: 1;
+  pointer-events: none;
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas.ai-orb-backdrop .ai-orb-backdrop__content {
@@ -116,12 +123,12 @@
   z-index: 3;
 }
 
-/* Soft fade to canvas colour — starts mid–For you items */
+/* Fade wash to flat canvas colour below the hero */
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas.ai-orb-backdrop::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 0;
   pointer-events: none;
   background: linear-gradient(
     to bottom,
@@ -132,52 +139,49 @@
   );
 }
 
-/* Soft wash — lighter orbs clustered in the upper page (above the fade) */
+/* Hero wash — overlapping orbs, heavier blur for one blended field (ai-accounting) */
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--green {
-  top: -28%;
-  left: -18%;
-  width: 76%;
+  top: -30%;
+  left: -16%;
+  width: 72%;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--ai-orb-green) 12%, transparent) 0%,
-    color-mix(in srgb, var(--ai-orb-green) 6%, transparent) 45%,
-    color-mix(in srgb, var(--ai-orb-green) 2%, transparent) 68%,
-    transparent 82%
+    color-mix(in srgb, var(--ai-orb-green) 40%, transparent) 0%,
+    color-mix(in srgb, var(--ai-orb-green) 21%, transparent) 42%,
+    color-mix(in srgb, var(--ai-orb-green) 6%, transparent) 62%,
+    transparent 76%
   );
-  filter: blur(var(--spacing250)) saturate(1.2);
-  transform: none;
+  filter: blur(var(--spacing200)) saturate(1.55);
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--violet {
-  top: -8%;
-  right: -16%;
+  top: -24%;
+  right: -14%;
   left: auto;
-  width: 70%;
+  width: 68%;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--ai-orb-violet) 10%, transparent) 0%,
-    color-mix(in srgb, var(--ai-orb-violet) 5%, transparent) 48%,
-    color-mix(in srgb, var(--ai-orb-violet) 1.5%, transparent) 70%,
-    transparent 84%
+    color-mix(in srgb, var(--ai-orb-violet) 36%, transparent) 0%,
+    color-mix(in srgb, var(--ai-orb-violet) 19%, transparent) 44%,
+    color-mix(in srgb, var(--ai-orb-violet) 6%, transparent) 64%,
+    transparent 78%
   );
-  filter: blur(var(--spacing250)) saturate(1.25);
-  transform: none;
+  filter: blur(var(--spacing200)) saturate(1.6);
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--teal {
-  top: 18%;
+  top: -16%;
   bottom: auto;
-  left: 8%;
-  width: 62%;
+  left: 20%;
+  width: 52%;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--ai-orb-teal) 9%, transparent) 0%,
-    color-mix(in srgb, var(--ai-orb-teal) 4%, transparent) 50%,
-    color-mix(in srgb, var(--ai-orb-teal) 1%, transparent) 72%,
-    transparent 86%
+    color-mix(in srgb, var(--ai-orb-teal) 31%, transparent) 0%,
+    color-mix(in srgb, var(--ai-orb-teal) 14%, transparent) 46%,
+    color-mix(in srgb, var(--ai-orb-teal) 5%, transparent) 66%,
+    transparent 76%
   );
-  filter: blur(var(--spacing250)) saturate(1.2);
-  transform: none;
+  filter: blur(var(--spacing200)) saturate(1.55);
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas-controls {

@@ -218,6 +218,7 @@ export default function BankTransactionMatchWorkspace({
                 aria-label={variant === "split"
                   ? "Close split transaction workspace"
                   : "Close matching workspace"}
+                data-compact-label="Close"
                 onClick={onCancel}
               >
                 <ShellIcon icon={IconX} size={18} />

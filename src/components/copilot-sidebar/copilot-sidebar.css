@@ -304,6 +304,70 @@
   margin: 0;
 }
 
+/* Empty chat — centre the greeting in the scroll area above the composer */
+.sage-copilot-chat-log__inner:has(.sage-copilot-chat-empty) {
+  justify-content: center;
+}
+
+.sage-copilot-chat-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing300);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--product-shell-content-width-sm);
+  margin-inline: auto;
+  padding: var(--spacing400) var(--spacing200);
+  text-align: center;
+  animation: sage-copilot-chat-empty-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sage-copilot-chat-empty__logo {
+  display: block;
+  width: calc(var(--spacing800) - var(--spacing200));
+  height: calc(var(--spacing800) - var(--spacing200));
+  object-fit: contain;
+}
+
+.sage-copilot-chat-empty__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing050);
+  min-width: 0;
+}
+
+.sage-copilot-chat-empty__greeting[data-component="typography"],
+.sage-copilot-chat-empty__prompt[data-component="typography"] {
+  margin: 0;
+  color: var(--product-shell-ink, var(--colorsUtilityYin090));
+  font-weight: var(--fontWeights500);
+  letter-spacing: -0.02em;
+}
+
+.sage-copilot-chat-empty__prompt[data-component="typography"] {
+  color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
+  font-weight: var(--fontWeights400);
+}
+
+@keyframes sage-copilot-chat-empty-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--spacing100));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sage-copilot-chat-empty {
+    animation: none;
+  }
+}
+
 /* —— Welcome screen —— */
 .sage-copilot-welcome {
   padding: var(--global-space-layout-xs, 24px);

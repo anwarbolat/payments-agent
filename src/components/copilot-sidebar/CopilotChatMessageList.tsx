@@ -1196,6 +1196,35 @@ export function CopilotChatMessageList({
         aria-label="Chat messages"
       >
         <div className="sage-copilot-chat-log__inner">
+          {messages.length === 0 && !isWaitingForResponse ? (
+            <div className="sage-copilot-chat-empty" role="status">
+              <img
+                className="sage-copilot-chat-empty__logo"
+                src="/copilot-logo.svg"
+                alt=""
+                width={48}
+                height={48}
+              />
+              <div className="sage-copilot-chat-empty__copy">
+                <Typography
+                  className="sage-copilot-chat-empty__greeting"
+                  variant="h2"
+                  as="p"
+                  mb={0}
+                >
+                  Hi {PRODUCT_SHELL_USER.name.split(" ")[0] ?? "there"}
+                </Typography>
+                <Typography
+                  className="sage-copilot-chat-empty__prompt"
+                  variant="h2"
+                  as="p"
+                  mb={0}
+                >
+                  What can I help with?
+                </Typography>
+              </div>
+            </div>
+          ) : null}
           {messages.map((msg, i) => {
             const isCanvasOpen =
               (typeof openCanvasIndex === "number" && openCanvasIndex === i) ||

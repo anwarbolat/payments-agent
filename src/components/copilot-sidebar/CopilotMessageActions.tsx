@@ -5,6 +5,7 @@ import {
   IconThumbDown,
   IconThumbUp,
 } from "@tabler/icons-react";
+import CompactHoverLabel from "../product-shell/CompactHoverLabel";
 import ShellIcon from "../product-shell/ShellIcon";
 import type { CopilotMessage } from "./types";
 import {
@@ -59,6 +60,7 @@ function getCopyText(message: CopilotMessage): string {
 /**
  * Compact message actions under every Copilot reply (copy + feedback).
  * Sits above suggested follow-up chips; left-aligned.
+ * Hover labels match the product nav / header compact tooltip.
  */
 export function CopilotMessageActions({ message }: CopilotMessageActionsProps) {
   const [feedback, setFeedback] = useState<Feedback>(null);
@@ -100,49 +102,55 @@ export function CopilotMessageActions({ message }: CopilotMessageActionsProps) {
       role="group"
       aria-label="Message actions"
     >
-      <button
-        type="button"
-        className={`sage-copilot-message-actions__btn${
-          copied ? " sage-copilot-message-actions__btn--copied" : ""
-        }`}
-        aria-label={copied ? "Copied" : "Copy response"}
-        onClick={handleCopy}
-      >
-        <span
-          key={copied ? "check" : "clipboard"}
-          className={`sage-copilot-message-actions__icon${
-            copied ? " sage-copilot-message-actions__icon--confirm" : ""
+      <CompactHoverLabel label={copied ? "Copied" : "Copy"} placement="top">
+        <button
+          type="button"
+          className={`sage-copilot-message-actions__btn${
+            copied ? " sage-copilot-message-actions__btn--copied" : ""
           }`}
-          aria-hidden="true"
+          aria-label={copied ? "Copied" : "Copy response"}
+          onClick={handleCopy}
         >
-          <ShellIcon icon={copied ? IconCheck : IconClipboard} size={18} />
-        </span>
-      </button>
+          <span
+            key={copied ? "check" : "clipboard"}
+            className={`sage-copilot-message-actions__icon${
+              copied ? " sage-copilot-message-actions__icon--confirm" : ""
+            }`}
+            aria-hidden="true"
+          >
+            <ShellIcon icon={copied ? IconCheck : IconClipboard} size={18} />
+          </span>
+        </button>
+      </CompactHoverLabel>
       <span className="sage-copilot-message-actions__status" aria-live="polite">
         {copied ? "Copied to clipboard" : ""}
       </span>
-      <button
-        type="button"
-        className={`sage-copilot-message-actions__btn${
-          feedback === "up" ? " sage-copilot-message-actions__btn--active" : ""
-        }`}
-        aria-label="Good response"
-        aria-pressed={feedback === "up"}
-        onClick={() => setFeedback((current) => (current === "up" ? null : "up"))}
-      >
-        <ShellIcon icon={IconThumbUp} size={18} />
-      </button>
-      <button
-        type="button"
-        className={`sage-copilot-message-actions__btn${
-          feedback === "down" ? " sage-copilot-message-actions__btn--active" : ""
-        }`}
-        aria-label="Poor response"
-        aria-pressed={feedback === "down"}
-        onClick={() => setFeedback((current) => (current === "down" ? null : "down"))}
-      >
-        <ShellIcon icon={IconThumbDown} size={18} />
-      </button>
+      <CompactHoverLabel label="Good response" placement="top">
+        <button
+          type="button"
+          className={`sage-copilot-message-actions__btn${
+            feedback === "up" ? " sage-copilot-message-actions__btn--active" : ""
+          }`}
+          aria-label="Good response"
+          aria-pressed={feedback === "up"}
+          onClick={() => setFeedback((current) => (current === "up" ? null : "up"))}
+        >
+          <ShellIcon icon={IconThumbUp} size={18} />
+        </button>
+      </CompactHoverLabel>
+      <CompactHoverLabel label="Poor response" placement="top">
+        <button
+          type="button"
+          className={`sage-copilot-message-actions__btn${
+            feedback === "down" ? " sage-copilot-message-actions__btn--active" : ""
+          }`}
+          aria-label="Poor response"
+          aria-pressed={feedback === "down"}
+          onClick={() => setFeedback((current) => (current === "down" ? null : "down"))}
+        >
+          <ShellIcon icon={IconThumbDown} size={18} />
+        </button>
+      </CompactHoverLabel>
     </div>
   );
 }
