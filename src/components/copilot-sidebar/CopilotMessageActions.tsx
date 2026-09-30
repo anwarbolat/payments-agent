@@ -1,5 +1,10 @@
-import { useState } from "react";
-import { IconClipboard, IconThumbDown, IconThumbUp } from "@tabler/icons-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  IconCheck,
+  IconClipboard,
+  IconThumbDown,
+  IconThumbUp,
+} from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
 import type { CopilotMessage } from "./types";
 import {
@@ -12,6 +17,9 @@ type Feedback = "up" | "down" | null;
 type CopilotMessageActionsProps = {
   message: CopilotMessage;
 };
+
+/** How long the tick stays before the clipboard returns. */
+const COPIED_FEEDBACK_MS = 1600;
 
 /** Plain-text fallback when the bubble is structured (e.g. profit trend) rather than a string. */
 function getCopyText(message: CopilotMessage): string {
@@ -55,6 +63,15 @@ function getCopyText(message: CopilotMessage): string {
 export function CopilotMessageActions({ message }: CopilotMessageActionsProps) {
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [copied, setCopied] = useState(false);
+  const copiedResetRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copiedResetRef.current !== null) {
+        window.clearTimeout(copiedResetRef.current);
+      }
+    };
+  }, []);
 
   const handleCopy = async () => {
     const text = getCopyText(message);
@@ -64,8 +81,14 @@ export function CopilotMessageActions({ message }: CopilotMessageActionsProps) {
 
     try {
       await navigator.clipboard.writeText(text);
+      if (copiedResetRef.current !== null) {
+        window.clearTimeout(copiedResetRef.current);
+      }
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
+      copiedResetRef.current = window.setTimeout(() => {
+        setCopied(false);
+        copiedResetRef.current = null;
+      }, COPIED_FEEDBACK_MS);
     } catch {
       // PROTOTYPE: clipboard may be blocked in some preview contexts
     }
@@ -79,12 +102,25 @@ export function CopilotMessageActions({ message }: CopilotMessageActionsProps) {
     >
       <button
         type="button"
-        className="sage-copilot-message-actions__btn"
+        className={`sage-copilot-message-actions__btn${
+          copied ? " sage-copilot-message-actions__btn--copied" : ""
+        }`}
         aria-label={copied ? "Copied" : "Copy response"}
         onClick={handleCopy}
       >
-        <ShellIcon icon={IconClipboard} size={18} />
+        <span
+          key={copied ? "check" : "clipboard"}
+          className={`sage-copilot-message-actions__icon${
+            copied ? " sage-copilot-message-actions__icon--confirm" : ""
+          }`}
+          aria-hidden="true"
+        >
+          <ShellIcon icon={copied ? IconCheck : IconClipboard} size={18} />
+        </span>
       </button>
+      <span className="sage-copilot-message-actions__status" aria-live="polite">
+        {copied ? "Copied to clipboard" : ""}
+      </span>
       <button
         type="button"
         className={`sage-copilot-message-actions__btn${
