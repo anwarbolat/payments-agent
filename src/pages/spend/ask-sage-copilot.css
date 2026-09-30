@@ -1596,6 +1596,12 @@ html:has(.product-shell__main--ask-sage) body {
   padding: var(--spacing500) var(--product-shell-canvas-padding-inline) var(--spacing600);
 }
 
+/* v2 rail Overview — full-bleed canvas (controls / For you / snapshot ignore the 1260 wrapper) */
+.ask-sage--feed-v2-rail.ask-sage--feed-v4 .agent-hub-page--feed-v4.business-feed-v2-layout__canvas {
+  max-width: none;
+  margin-inline: 0;
+}
+
 /* Accountant home — narrower reading column than the SMB business feed */
 .ask-sage--feed-v4 .agent-hub-page--accountant-home {
   --agent-hub-feed-v4-layout-max: var(--product-shell-content-width-lg);

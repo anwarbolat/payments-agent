@@ -9,6 +9,7 @@ import { AgentHubComposer } from "../../components/agent-hub/AgentHubComposer";
 import { AgentHubComposerProvider } from "../../components/agent-hub/agentHubComposerContext";
 import { AgentHubFeedForYouSkeleton } from "../../components/agent-hub/AgentHubFeedV3Skeleton";
 import { AgentHubPriorityPod } from "../../components/agent-hub/AgentHubPriorityPod";
+import { COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX } from "../../components/copilot-sidebar/constants";
 import BusinessSnapshotPanel from "../../components/business-snapshot/BusinessSnapshotPanel";
 import FeedCustomizeAddMenu, {
   type FeedCustomizeAddOption,
@@ -396,6 +397,7 @@ export default function BusinessFeedV2() {
             variant="feed-v3"
             composerPillsPlacement="cards"
             placeholder="Message Sage Copilot"
+            textareaMinHeightPx={COPILOT_COMPOSER_TEXTAREA_MIN_HEIGHT_PX + 16}
             typewriterPlaceholderExamples={
               customizeMode ? undefined : AGENT_HUB_COMPOSER_PLACEHOLDER_EXAMPLES_V2
             }
@@ -518,10 +520,9 @@ export default function BusinessFeedV2() {
         <div className="ask-sage__hub ask-sage__hub--loaded">
             <AgentHubComposerProvider>
               <AiOrbBackdrop
-                showConstellationGrid
-                constellationGridClassName="constellation-grid--feed-v2-hero"
-                constellationGridVisibility="strong"
-                motionProfile="organic"
+                showOrbs
+                enableOrbMotion={false}
+                showConstellationGrid={false}
                 className={[
                   "agent-hub-page",
                   "agent-hub-page--feed-v3",

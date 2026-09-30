@@ -34,10 +34,15 @@ const MOTION_TUNING: Record<WelcomeOrbMotionProfile, MotionTuning> = {
 export default function useWelcomeOrbMotion(
   surfaceRef: RefObject<HTMLElement | null>,
   profile: WelcomeOrbMotionProfile = "default",
+  enabled = true,
 ) {
   useEffect(() => {
     const surface = surfaceRef.current;
-    if (!surface || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      !enabled ||
+      !surface ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
 
@@ -131,5 +136,5 @@ export default function useWelcomeOrbMotion(
       surface.removeEventListener("pointerleave", resetOrbPosition);
       if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
     };
-  }, [profile, surfaceRef]);
+  }, [enabled, profile, surfaceRef]);
 }

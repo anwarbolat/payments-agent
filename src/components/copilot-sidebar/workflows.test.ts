@@ -281,8 +281,8 @@ describe("profit trend 6-month workflow", () => {
     expect(workflow?.id).toBe("profit-trend-6-months");
 
     const started = startWorkflow(workflow!, PROFIT_TREND_USER_PROMPT);
-    expect(started.opensCanvas).toBe(false);
-    expect(started.assistantMessage).toMatchObject({
+    expect(started?.opensCanvas).toBe(false);
+    expect(started?.assistantMessage).toMatchObject({
       workflowStepId: "show-profit-trend",
       profitTrend: { variant: "initial" },
     });

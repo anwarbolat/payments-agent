@@ -9,7 +9,11 @@ type AiOrbBackdropProps = {
   children: ReactNode;
   className?: string;
   contentClassName?: string;
-  /** Interactive dot grid — off on Business feed v2 where only the colour wash is needed */
+  /** Soft colour orbs behind content — off for flat canvases */
+  showOrbs?: boolean;
+  /** Pointer / idle orb motion — independent of whether orbs are painted */
+  enableOrbMotion?: boolean;
+  /** Interactive dot grid — off when only a flat canvas is needed */
   showConstellationGrid?: boolean;
   constellationGridClassName?: string;
   constellationGridVisibility?: "default" | "strong" | "hero";
@@ -27,6 +31,8 @@ export default function AiOrbBackdrop({
   children,
   className,
   contentClassName,
+  showOrbs = true,
+  enableOrbMotion = true,
   showConstellationGrid = true,
   constellationGridClassName,
   constellationGridVisibility = "default",
@@ -34,16 +40,20 @@ export default function AiOrbBackdrop({
   motionProfile = "default",
 }: AiOrbBackdropProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
-  useWelcomeOrbMotion(surfaceRef, motionProfile);
+  useWelcomeOrbMotion(surfaceRef, motionProfile, showOrbs && enableOrbMotion);
 
   return (
     <div
       ref={surfaceRef}
       className={["ai-orb-backdrop", className].filter(Boolean).join(" ")}
     >
-      <span className="ai-orb-backdrop__orb ai-orb-backdrop__orb--green" aria-hidden />
-      <span className="ai-orb-backdrop__orb ai-orb-backdrop__orb--violet" aria-hidden />
-      <span className="ai-orb-backdrop__orb ai-orb-backdrop__orb--teal" aria-hidden />
+      {showOrbs ? (
+        <>
+          <span className="ai-orb-backdrop__orb ai-orb-backdrop__orb--green" aria-hidden />
+          <span className="ai-orb-backdrop__orb ai-orb-backdrop__orb--violet" aria-hidden />
+          <span className="ai-orb-backdrop__orb ai-orb-backdrop__orb--teal" aria-hidden />
+        </>
+      ) : null}
       {showConstellationGrid && !constellationGridOnTop ? (
         <ConstellationGrid
           className={constellationGridClassName}

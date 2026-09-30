@@ -74,6 +74,8 @@ type AgentHubComposerProps = {
    * (e.g. New chat in the docked Copilot rail).
    */
   defaultMultilineLayout?: boolean;
+  /** Override empty-field textarea height in px (feed Overview uses a taller start). */
+  textareaMinHeightPx?: number;
   /**
    * How “Add to Copilot” context renders inside the ask box.
    * Defaults to inline pills when context is enabled; v4 uses attachment cards.
@@ -100,6 +102,7 @@ export function AgentHubComposer({
   isCanvasLoading = false,
   variant = "default",
   defaultMultilineLayout,
+  textareaMinHeightPx,
   composerPillsPlacement = "inline",
   placeholder = "Ask Copilot to create an invoice, chase a payment, or review your books",
   ariaLabel = AGENT_HUB_COMPOSER_ARIA_LABEL,
@@ -572,6 +575,7 @@ export function AgentHubComposer({
                 multilineActionsPlacement: "inline" as const,
                 sendAlwaysEnabled: true,
                 focusAtEndRequest: combinedFocusAtEndRequest,
+                ...(textareaMinHeightPx != null ? { textareaMinHeightPx } : {}),
               }
             : {})}
         />

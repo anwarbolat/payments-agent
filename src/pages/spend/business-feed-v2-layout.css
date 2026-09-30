@@ -31,8 +31,8 @@
   --bf-v2-pod-span-2-width: calc(var(--bf-v2-card-width) * 2 + var(--bf-v2-gap-group));
   /* For you horizontal cards — 80% solid surface over the orb wash */
   --bf-v2-for-you-pod-surface: 80%;
-  /* AI wash fades out below the hero — rest of Overview uses flat canvas */
-  --bf-v2-gradient-wash-height: calc(var(--spacing800) * 7 + var(--spacing500));
+  /* Wash stays solid through hero + composer, then fades mid–For you items */
+  --bf-v2-gradient-wash-height: calc(var(--spacing800) * 9 + var(--spacing400));
   --bf-v2-gradient-wash-fade: var(--spacing800);
 }
 
@@ -41,8 +41,11 @@
   max-width: none;
 }
 
-/* Full-bleed orb wash — content column capped at --agent-hub-feed-v4-layout-max; v2 rail spans the shell main */
-.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas.ai-orb-backdrop.agent-hub-page {
+/* Full-bleed canvas — override feed-v4’s 1260px agent-hub-page cap */
+.ask-sage--feed-v2-rail.ask-sage--feed-v4
+  .business-feed-v2-layout__canvas.ai-orb-backdrop.agent-hub-page.agent-hub-page--feed-v4,
+.ask-sage--feed-v2-rail
+  .business-feed-v2-layout__canvas.ai-orb-backdrop.agent-hub-page {
   max-width: none;
   width: 100%;
   margin-inline: 0;
@@ -69,15 +72,26 @@
   gap: var(--bf-v2-gap-page);
   box-sizing: border-box;
   width: 100%;
-  max-width: min(var(--agent-hub-feed-v4-layout-max), 100%);
+  /* Full canvas width — For you + snapshot break beyond the 1260 wrapper.
+     Copilot hero/composer keep their own max-width. */
+  max-width: none;
   min-width: 0;
-  margin-inline: auto;
+  margin-inline: 0;
   margin-block-start: calc(-1 * var(--spacing200));
   padding-inline: 0;
 }
 
+/* Keep Copilot (greeting + composer) on the centred reading column */
+.ask-sage--feed-v2-rail
+  .business-feed-v2-layout__customize-section:has(.business-feed-v2-layout__copilot-stack) {
+  width: 100%;
+  max-width: min(var(--agent-hub-feed-v4-layout-max), 100%);
+  margin-inline: auto;
+}
+
 @media (max-width: 900px) {
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__content {
+  .ask-sage--feed-v2-rail
+    .business-feed-v2-layout__customize-section:has(.business-feed-v2-layout__copilot-stack) {
     max-width: 100%;
   }
 }
@@ -88,13 +102,9 @@
   min-width: 0;
 }
 
-/* Interactive dot grid — top half only; behind hero content (not over the composer) */
+/* Constellation grid stays off on the feed canvas */
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas.ai-orb-backdrop > .constellation-grid {
-  inset: 0 0 auto 0;
-  z-index: 2;
-  height: min(50vh, calc(var(--spacing800) * 6));
-  opacity: 1;
-  pointer-events: none;
+  display: none;
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas.ai-orb-backdrop .ai-orb-backdrop__content {
@@ -102,11 +112,12 @@
   z-index: 3;
 }
 
+/* Soft fade to canvas colour — starts mid–For you items */
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas.ai-orb-backdrop::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
   background: linear-gradient(
     to bottom,
@@ -117,6 +128,54 @@
   );
 }
 
+/* Soft wash — lighter orbs clustered in the upper page (above the fade) */
+.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--green {
+  top: -28%;
+  left: -18%;
+  width: 76%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ai-orb-green) 12%, transparent) 0%,
+    color-mix(in srgb, var(--ai-orb-green) 6%, transparent) 45%,
+    color-mix(in srgb, var(--ai-orb-green) 2%, transparent) 68%,
+    transparent 82%
+  );
+  filter: blur(var(--spacing250)) saturate(1.2);
+  transform: none;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--violet {
+  top: -8%;
+  right: -16%;
+  left: auto;
+  width: 70%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ai-orb-violet) 10%, transparent) 0%,
+    color-mix(in srgb, var(--ai-orb-violet) 5%, transparent) 48%,
+    color-mix(in srgb, var(--ai-orb-violet) 1.5%, transparent) 70%,
+    transparent 84%
+  );
+  filter: blur(var(--spacing250)) saturate(1.25);
+  transform: none;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--teal {
+  top: 18%;
+  bottom: auto;
+  left: 8%;
+  width: 62%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ai-orb-teal) 9%, transparent) 0%,
+    color-mix(in srgb, var(--ai-orb-teal) 4%, transparent) 50%,
+    color-mix(in srgb, var(--ai-orb-teal) 1%, transparent) 72%,
+    transparent 86%
+  );
+  filter: blur(var(--spacing250)) saturate(1.2);
+  transform: none;
+}
+
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas-controls {
   display: flex;
   align-items: center;
@@ -124,6 +183,7 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   width: 100%;
+  max-width: none;
   min-height: calc(var(--bf-v2-gap-section) * 2);
   box-sizing: border-box;
   flex-shrink: 0;
@@ -132,51 +192,6 @@
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas-controls [data-component="button"] {
   white-space: nowrap;
-}
-
-/* Hero wash — overlapping orbs, heavier blur for one blended field */
-.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--green {
-  top: -30%;
-  left: -16%;
-  width: 72%;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--ai-orb-green) 40%, transparent) 0%,
-    color-mix(in srgb, var(--ai-orb-green) 21%, transparent) 42%,
-    color-mix(in srgb, var(--ai-orb-green) 6%, transparent) 62%,
-    transparent 76%
-  );
-  filter: blur(var(--spacing200)) saturate(1.55);
-}
-
-.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--violet {
-  top: -24%;
-  right: -14%;
-  left: auto;
-  width: 68%;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--ai-orb-violet) 36%, transparent) 0%,
-    color-mix(in srgb, var(--ai-orb-violet) 19%, transparent) 44%,
-    color-mix(in srgb, var(--ai-orb-violet) 6%, transparent) 64%,
-    transparent 78%
-  );
-  filter: blur(var(--spacing200)) saturate(1.6);
-}
-
-.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--teal {
-  top: -16%;
-  bottom: auto;
-  left: 20%;
-  width: 52%;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--ai-orb-teal) 31%, transparent) 0%,
-    color-mix(in srgb, var(--ai-orb-teal) 14%, transparent) 46%,
-    color-mix(in srgb, var(--ai-orb-teal) 5%, transparent) 66%,
-    transparent 76%
-  );
-  filter: blur(var(--spacing200)) saturate(1.55);
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__zone {
@@ -202,10 +217,6 @@
   gap: var(--bf-v2-gap-group);
   width: 100%;
   min-width: 0;
-}
-
-.ask-sage--feed-v2-rail .business-feed-v2-layout__zone--for-you {
-  margin-top: var(--bf-v2-gap-section);
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__connectors-cta {
@@ -274,6 +285,41 @@
   );
 }
 
+/* Stretch the field stack so the textarea fills the taller start height */
+.ask-sage--feed-v2-rail
+  .business-feed-v2-layout__composer
+  .sage-copilot-chat-composer--feed-v3.sage-copilot-chat-composer--multiline-inline-actions
+  .sage-copilot-chat-composer__field,
+.ask-sage--feed-v2-rail
+  .business-feed-v2-layout__composer
+  .sage-copilot-chat-composer--feed-v3.sage-copilot-chat-composer--multiline-inline-actions
+  .sage-copilot-chat-composer__field-inner,
+.ask-sage--feed-v2-rail
+  .business-feed-v2-layout__composer
+  .sage-copilot-chat-composer--feed-v3.sage-copilot-chat-composer--multiline-inline-actions
+  .sage-copilot-chat-composer__textarea-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.ask-sage--feed-v2-rail
+  .business-feed-v2-layout__composer
+  .sage-copilot-chat-composer--feed-v3.sage-copilot-chat-composer--multiline-inline-actions
+  .sage-copilot-chat-composer__textarea-wrap
+  > div[data-component="textarea"],
+.ask-sage--feed-v2-rail
+  .business-feed-v2-layout__composer
+  .sage-copilot-chat-composer--feed-v3.sage-copilot-chat-composer--multiline-inline-actions
+  .sage-copilot-chat-composer__textarea-wrap
+  [role="presentation"] {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
 .ask-sage--feed-v2-rail .business-feed-v2-layout__composer .agent-hub-composer-quick-actions {
   gap: var(--bf-v2-gap-tight);
   justify-content: center;
@@ -308,8 +354,9 @@
   max-width: var(--product-shell-content-width-sm);
 }
 
-/* —— For you horizontal rail —— */
+/* —— For you rail — same 4-column track as business snapshot —— */
 .ask-sage--feed-v2-rail .business-feed-v2-layout__rail {
+  --bf-v2-rail-columns: 4;
   display: flex;
   gap: var(--bf-v2-gap-group);
   min-width: 0;
@@ -332,9 +379,19 @@
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__rail > .agent-hub-priority-pod,
 .ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod.agent-hub-feed-v3-skeleton__pod {
-  flex: 0 0 min(100%, var(--bf-v2-card-width));
+  /* One snapshot column wide: (rail − gaps between columns) ÷ column count */
+  flex: 0 0
+    calc(
+      (100% - (var(--bf-v2-rail-columns) - 1) * var(--bf-v2-gap-group)) /
+        var(--bf-v2-rail-columns)
+    );
+  max-width: calc(
+    (100% - (var(--bf-v2-rail-columns) - 1) * var(--bf-v2-gap-group)) /
+      var(--bf-v2-rail-columns)
+  );
   scroll-snap-align: start;
   align-self: stretch;
+  min-width: 0;
   min-height: var(--bf-v2-card-min-height);
   margin-block: 0;
   display: flex;
@@ -348,6 +405,7 @@
     var(--colorsUtilityYang100) var(--bf-v2-for-you-pod-surface),
     transparent
   );
+  box-sizing: border-box;
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__heading {
@@ -698,6 +756,51 @@
   outline-offset: var(--spacing050);
 }
 
+@media (max-width: 1100px) {
+  /* For you — switch from multi-column rail to full-width list before copy wraps hard */
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__rail {
+    --bf-v2-rail-columns: 1;
+    flex-direction: column;
+    overflow-x: visible;
+    overflow-y: visible;
+    scroll-snap-type: none;
+    scroll-padding-inline: 0;
+    padding-block-end: 0;
+  }
+
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__rail > .agent-hub-priority-pod,
+  .ask-sage--feed-v2-rail
+    .business-feed-v2-layout__rail
+    .agent-hub-priority-pod.agent-hub-feed-v3-skeleton__pod {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    scroll-snap-align: none;
+  }
+
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__subtitle,
+  .ask-sage--feed-v2-rail
+    .business-feed-v2-layout__rail
+    .agent-hub-priority-pod__subtitle-line-label {
+    display: block;
+    -webkit-line-clamp: unset;
+    -webkit-box-orient: unset;
+    overflow: visible;
+  }
+
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__footer {
+    margin-top: var(--bf-v2-gap-tight);
+  }
+
+  .ask-sage--feed-v2-rail
+    .business-feed-v2-layout__rail
+    .agent-hub-priority-pod__footer
+    [data-component="button"] {
+    width: auto;
+  }
+}
+
 @media (max-width: 768px) {
   .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__content {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -721,6 +824,13 @@
 
   .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__metrics {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ask-sage--feed-v2-rail
+    .business-feed-v2-layout__rail
+    .agent-hub-priority-pod__footer
+    [data-component="button"] {
+    width: 100%;
   }
 }
 
