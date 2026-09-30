@@ -8,7 +8,7 @@ import { useLocation } from "react-router-dom";
 import ShellIcon from "../product-shell/ShellIcon";
 import sparkleIcon from "../../assets/sparkle-loading.png";
 import { getAskBankTransactionFollowUpActions } from "../../data/bankTransactionAskCopilot";
-import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_STEP_LABELS, DAILY_HEALTH_BRIEF_ACTION_MESSAGE_STEPS, REVIEW_PENDING_TRANSACTIONS_LABEL, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS, OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS, PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS, REVERSE_CHARGE_VAT_ACTION_FOLLOW_UP_ACTIONS, ACCOUNTANT_REPLY_REVERSE_CHARGE_FOLLOW_UP_ACTIONS, LOG_AS_NEW_INCOME_VAT_ACTION_LABEL, VAT_SCHEME_COMPARISON_FOLLOW_UP_ACTIONS, REVIEW_VAT_SCHEME_CHANGE_LABEL, KEEP_CURRENT_SCHEME_AND_FLAG_LABEL, CHASE_OVERDUE_FOLLOW_UP_ACTIONS, CHASE_PERSONALISED_FOLLOW_UP_ACTIONS, ASK_PRIYA_AWAITING_FOLLOW_UP_ACTIONS, PRIYA_RECOMMEND_VAT_ACTION_FOLLOW_UP_ACTIONS } from "./constants";
+import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_STEP_LABELS, DAILY_HEALTH_BRIEF_ACTION_MESSAGE_STEPS, REVIEW_PENDING_TRANSACTIONS_LABEL, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS, OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS, PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS, REVERSE_CHARGE_VAT_ACTION_FOLLOW_UP_ACTIONS, ACCOUNTANT_REPLY_REVERSE_CHARGE_FOLLOW_UP_ACTIONS, LOG_AS_NEW_INCOME_VAT_ACTION_LABEL, VAT_SCHEME_COMPARISON_FOLLOW_UP_ACTIONS, REVIEW_VAT_SCHEME_CHANGE_LABEL, KEEP_CURRENT_SCHEME_AND_FLAG_LABEL, CHASE_OVERDUE_FOLLOW_UP_ACTIONS, CHASE_PERSONALISED_FOLLOW_UP_ACTIONS, ASK_PRIYA_AWAITING_FOLLOW_UP_ACTIONS, PRIYA_RECOMMEND_VAT_ACTION_FOLLOW_UP_ACTIONS, PROFIT_TREND_FOLLOW_UP_ACTIONS, PROFIT_TREND_CUSTOMERS_FOLLOW_UP_ACTIONS } from "./constants";
 import { isViewingAsAccountant, PRODUCT_SHELL_USER } from "../../data/productShellNav";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
@@ -22,6 +22,8 @@ import { CopilotMessageSources } from "./CopilotMessageSources";
 import { CopilotSuggestedBankCard } from "./CopilotSuggestedBankCard";
 import { CopilotCustomerDraftCard } from "./CopilotCustomerDraftCard";
 import { CopilotInvoiceDraftCard } from "./CopilotInvoiceDraftCard";
+import { ProfitTrendResponse } from "./ProfitTrendResponse";
+import { CopilotMessageActions } from "./CopilotMessageActions";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import { CopilotQuickPickOverlay } from "./CopilotQuickPickOverlay";
 import { linkifyMessageContent } from "./linkifyMessageContent";
@@ -831,6 +833,59 @@ function MessageFollowUpActions({
     );
   }
 
+  if (msg.workflowStepId === "show-profit-trend") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Profit trend follow-up"
+      >
+        {PROFIT_TREND_FOLLOW_UP_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            className="sage-copilot-follow-up-action"
+            onClick={() => onSend(label)}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
+  if (msg.workflowStepId === "explain-profit-increase") {
+    return (
+      <Box
+        className="sage-copilot-invoice-follow-up-actions"
+        display="flex"
+        flexWrap="wrap"
+        role="group"
+        aria-label="Profit trend next suggestions"
+      >
+        {PROFIT_TREND_CUSTOMERS_FOLLOW_UP_ACTIONS.map((label) => (
+          <ButtonNext
+            key={label}
+            variant="default"
+            variantType="secondary"
+            size="small"
+            className="sage-copilot-follow-up-action"
+            // PROTOTYPE: visual suggestion only — no hardcoded reply behind this chip
+            onClick={() => undefined}
+            aria-label={label}
+          >
+            {label}
+          </ButtonNext>
+        ))}
+      </Box>
+    );
+  }
+
   if (msg.workflowStepId === "show-overdue-invoices") {
     return (
       <Box
@@ -1278,7 +1333,9 @@ export function CopilotChatMessageList({
                 >
                   <MessageSpeakerLabel speaker={msg.speaker} />
                   <div className="sage-copilot-message--assistant-bubble">
-                    {msg.content ? (
+                    {msg.profitTrend ? (
+                      <ProfitTrendResponse profitTrend={msg.profitTrend} />
+                    ) : msg.content ? (
                       <Typography
                         variant="p"
                         margin={0}
@@ -1315,6 +1372,7 @@ export function CopilotChatMessageList({
                   {msg.messageSources?.length ? (
                     <CopilotMessageSources sources={msg.messageSources} />
                   ) : null}
+                  <CopilotMessageActions message={msg} />
                   <MessageFollowUpActions
                     msg={msg}
                     messages={messages}
@@ -1345,7 +1403,9 @@ export function CopilotChatMessageList({
                   <MessageSpeakerLabel speaker={msg.speaker ?? COPILOT_SPEAKER} />
                 ) : null}
                 <div className="sage-copilot-message--assistant-bubble">
-                  {msg.content || msg.workflowStepId === "email-invoice-draft" ? (
+                  {msg.profitTrend ? (
+                    <ProfitTrendResponse profitTrend={msg.profitTrend} />
+                  ) : msg.content || msg.workflowStepId === "email-invoice-draft" ? (
                     <Typography
                       variant="p"
                       margin={0}
@@ -1388,6 +1448,7 @@ export function CopilotChatMessageList({
                 !hasVatAskPriyaResponse(vatAskPriyaStatus) ? (
                   <AwaitingAccountantTile />
                 ) : null}
+                <CopilotMessageActions message={msg} />
                 <MessageFollowUpActions
                   msg={msg}
                   messages={messages}

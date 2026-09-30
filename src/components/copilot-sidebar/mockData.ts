@@ -10,6 +10,7 @@ import {
 } from "../../utils/mockDates";
 
 export const WELCOME_PROMPT_OPTIONS = [
+  "Show me how my profit has changed over the last 6 months.",
   "How has revenue, costs & profit changed?",
   "Current cash balance",
   "Who owes me money?",

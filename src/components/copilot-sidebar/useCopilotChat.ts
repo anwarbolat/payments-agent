@@ -1228,25 +1228,16 @@ export function useCopilotChat(
         return;
       }
 
-      if (workflowAtSend) {
-        cancelWorkflowCanvasTransition();
-        setActiveWorkflow(null);
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: "assistant",
-            content:
-              "I couldn't match that to the current task. Use one of the suggested actions to continue.",
-          },
-        ]);
-        setIsWaitingForResponse(false);
-        return;
-      }
-
       // PROTOTYPE: "Open {area}" / "Go to {area}" (and Please … variants).
+      // Runs even when a workflow is mid-flight so navigation is not trapped
+      // behind "couldn't match that to the current task".
       // Quick Pick only while a Copilot customer is unsaved; otherwise open the page.
       const openArea = parseOpenAreaPrompt(content);
       if (openArea) {
+        if (workflowAtSend) {
+          cancelWorkflowCanvasTransition();
+          setActiveWorkflow(null);
+        }
         const unsavedCustomer = unsavedCustomerRef.current;
         if (unsavedCustomer) {
           pendingOpenAreaRef.current = openArea;
@@ -1277,6 +1268,21 @@ export function useCopilotChat(
         ]);
         setIsWaitingForResponse(false);
         requestCopilotPageOpen(openArea.path);
+        return;
+      }
+
+      if (workflowAtSend) {
+        cancelWorkflowCanvasTransition();
+        setActiveWorkflow(null);
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content:
+              "I couldn't match that to the current task. Use one of the suggested actions to continue.",
+          },
+        ]);
+        setIsWaitingForResponse(false);
         return;
       }
 

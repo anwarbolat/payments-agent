@@ -35,7 +35,8 @@ export type CopilotWorkflowId =
   | "vat-registration-threshold"
   | "belmont-quote-follow-up"
   | "draft-invoice-si-2851"
-  | "chase-overdue-invoices";
+  | "chase-overdue-invoices"
+  | "profit-trend-6-months";
 
 export type ActiveWorkflowState = {
   workflowId: CopilotWorkflowId;
@@ -156,6 +157,7 @@ import type {
   CompanyVerificationSource,
   SuggestedBusinessBankAccount,
 } from "../../data/companiesHouseData";
+import type { ProfitTrendPayload } from "../../data/profitTrendMockData";
 
 /** Attribution for multi-person threads (e.g. Rose / Priya on a VAT review) */
 export type CopilotMessageSpeaker = {
@@ -187,6 +189,8 @@ export type CopilotMessage = {
   invoices?: InvoiceRow[];
   totalRecords?: number;
   profitChartData?: ProfitChartSeries;
+  /** Inline 6-month profit trend answer (summary + chart + insight). */
+  profitTrend?: ProfitTrendPayload;
   invoiceDocument?: InvoiceDocument;
   /** Personalised invoice template preview shown on the Copilot canvas (welcome onboarding). */
   invoiceTemplatePreview?: boolean;

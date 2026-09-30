@@ -15,7 +15,9 @@ import {
   RECOMMEND_LOGGING_AS_INCOME_VAT_ACTION_LABEL,
   REVIEW_VAT_SCHEME_CHANGE_LABEL,
   ASK_ACCOUNTANT_VAT_SCHEME_LABEL,
+  PROFIT_TREND_WHY_LABEL,
 } from "./constants";
+import { PROFIT_TREND_USER_PROMPT } from "../../data/profitTrendMockData";
 
 describe("guided create invoice workflow", () => {
   it("no longer matches generic create-invoice prompts (form flow handles them)", () => {
@@ -270,5 +272,32 @@ describe("chase overdue invoices workflow", () => {
       stepIndex: 0,
     });
     expect(chaseStep?.assistantMessage?.workflowStepId).toBe("show-overdue-invoices");
+  });
+});
+
+describe("profit trend 6-month workflow", () => {
+  it("matches the hardcoded profit question and returns an inline chart answer", () => {
+    const workflow = findWorkflowForMessage(PROFIT_TREND_USER_PROMPT);
+    expect(workflow?.id).toBe("profit-trend-6-months");
+
+    const started = startWorkflow(workflow!, PROFIT_TREND_USER_PROMPT);
+    expect(started.opensCanvas).toBe(false);
+    expect(started.assistantMessage).toMatchObject({
+      workflowStepId: "show-profit-trend",
+      profitTrend: { variant: "initial" },
+    });
+  });
+
+  it("returns the income/expense breakdown for the why follow-up", () => {
+    const followUp = resolveWorkflowStep(
+      { workflowId: "profit-trend-6-months", stepIndex: 0 },
+      PROFIT_TREND_WHY_LABEL,
+    );
+
+    expect(followUp?.opensCanvas).toBe(false);
+    expect(followUp?.assistantMessage).toMatchObject({
+      workflowStepId: "explain-profit-increase",
+      profitTrend: { variant: "follow-up" },
+    });
   });
 });

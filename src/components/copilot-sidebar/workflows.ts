@@ -50,7 +50,11 @@ import {
   NOT_BUSINESS_RELATED_VAT_ACTION_LABEL,
   RECOMMEND_LOGGING_AS_INCOME_VAT_ACTION_LABEL,
   REVIEW_VAT_SCHEME_CHANGE_LABEL,
+  PROFIT_TREND_WHY_LABEL,
 } from "./constants";
+import {
+  PROFIT_TREND_USER_PROMPT,
+} from "../../data/profitTrendMockData";
 import {
   BANK_REVIEW_AUTO_PROCESSED_COUNT,
   BANK_REVIEW_AUTO_PROCESSED_TOTAL_IN,
@@ -136,6 +140,7 @@ const OAK_CO_ACCOUNTANTS_SPEAKER: CopilotMessageSpeaker = {
 export const FEATURED_WORKFLOW_PROMPTS = [
   "Show outstanding invoices from last month",
   "Create an invoice to Canny Cakes",
+  "Show me how my profit has changed over the last 6 months.",
 ] as const;
 
 const cannyCakesIssueDate = mockDayInMonth(MOCK_MONTH.current, 2);
@@ -1137,6 +1142,28 @@ function matchesBelmontApplySweetener(text: string) {
     normalized.includes("sweetener") ||
     normalized.includes("sweetner")
   );
+}
+
+function matchesProfitTrendPrompt(text: string) {
+  const normalized = normalizeMessage(text);
+  const hasProfit = normalized.includes("profit");
+  const hasChange =
+    normalized.includes("changed") ||
+    normalized.includes("change") ||
+    normalized.includes("trend");
+  const hasPeriod =
+    normalized.includes("6 month") ||
+    normalized.includes("six month") ||
+    normalized.includes("last 6") ||
+    normalized.includes("last six");
+  return (
+    normalized === normalizeMessage(PROFIT_TREND_USER_PROMPT) ||
+    (hasProfit && hasChange && hasPeriod)
+  );
+}
+
+function matchesProfitTrendWhy(text: string) {
+  return matchesExactAction(text, PROFIT_TREND_WHY_LABEL);
 }
 
 export function shouldPostBankReviewTransaction(text: string) {
@@ -2178,6 +2205,35 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
             workflowStepId: "show-draft-invoice-si-2851",
           };
         },
+      },
+    ],
+  },
+  {
+    id: "profit-trend-6-months",
+    label: PROFIT_TREND_USER_PROMPT,
+    matchUserMessage: matchesProfitTrendPrompt,
+    steps: [
+      {
+        id: "show-profit-trend",
+        // Inline chart in chat — no side canvas
+        buildAssistantMessage: () => ({
+          content: "",
+          speaker: COPILOT_SPEAKER,
+          profitTrend: { variant: "initial" },
+          workflowId: "profit-trend-6-months",
+          workflowStepId: "show-profit-trend",
+        }),
+      },
+      {
+        id: "explain-profit-increase",
+        matchUserMessage: matchesProfitTrendWhy,
+        buildAssistantMessage: () => ({
+          content: "",
+          speaker: COPILOT_SPEAKER,
+          profitTrend: { variant: "follow-up" },
+          workflowId: "profit-trend-6-months",
+          workflowStepId: "explain-profit-increase",
+        }),
       },
     ],
   },

@@ -557,6 +557,121 @@
   margin-bottom: var(--global-space-comp-m);
 }
 
+/* Inline profit-trend Copilot answer (summary → chart → insight) */
+.sage-copilot-profit-trend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-m, 12px);
+  width: 100%;
+  min-width: 0;
+}
+
+.sage-copilot-profit-trend__headline {
+  margin-bottom: 0;
+}
+
+.sage-copilot-profit-trend__section-title {
+  margin-top: var(--global-space-comp-xs, 4px);
+}
+
+.sage-copilot-profit-trend__list {
+  margin: 0;
+  padding-left: var(--global-space-comp-l, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-xs, 4px);
+}
+
+.sage-copilot-profit-trend__list li::marker {
+  color: var(--product-shell-ink-subtle, var(--colorsYin075));
+}
+
+.sage-copilot-profit-trend__chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-s, 8px);
+  margin: var(--global-space-comp-xs, 4px) 0;
+  padding: var(--global-space-comp-m, 12px);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--global-radius-container-m, 12px);
+  background: var(--colorsUtilityYang100);
+  min-width: 0;
+  overflow: visible;
+}
+
+.sage-copilot-profit-trend__chart-title {
+  font: var(--global-font-static-comp-medium-m, var(--global-font-static-body-regular-m));
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090));
+}
+
+.sage-copilot-profit-trend__chart-plot {
+  width: 100%;
+  height: 280px;
+  min-width: 0;
+  overflow: visible;
+}
+
+/* Nivo tooltip — keep intrinsic width so chat word-break doesn't crush it */
+.sage-copilot-profit-trend__chart-tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-xs, 4px);
+  width: max-content;
+  max-width: none;
+  padding: 10px 14px;
+  border: 1px solid var(--colorsUtilityMajor100);
+  border-radius: var(--borderRadius050);
+  background: var(--colorsUtilityYang100);
+  box-shadow: var(--global-depth-lvl1);
+  font: var(--global-font-static-comp-regular-m);
+  color: var(--container-standard-txt-default, var(--colorsUtilityYin090));
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.sage-copilot-profit-trend__chart-tooltip-month {
+  color: var(--product-shell-ink-subtle, var(--colorsUtilityYin065));
+}
+
+.sage-copilot-profit-trend__chart-tooltip-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Copy / thumbs — under every assistant reply, before follow-up chips */
+.sage-copilot-message-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.sage-copilot-message-actions__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: none;
+  border-radius: var(--borderRadius050, 4px);
+  background: transparent;
+  color: var(--product-shell-ink-subtle, var(--colorsUtilityYin065));
+  cursor: pointer;
+  line-height: 0;
+}
+
+.sage-copilot-message-actions__btn:focus-visible {
+  outline: var(--borderWidth200) solid var(--colorsSemanticFocus500);
+  outline-offset: var(--borderWidth100);
+}
+
+.sage-copilot-message-actions__btn--active {
+  color: var(--colorsActionMajor500);
+}
+
 .sage-copilot-company-profile {
   overflow: hidden;
   border: var(--borderWidth100) solid var(--colorsUtilityMajor100);

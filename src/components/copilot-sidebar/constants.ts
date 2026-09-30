@@ -198,6 +198,17 @@ export const BELMONT_QUOTE_FOLLOW_UP_ACTIONS = [
   BELMONT_APPLY_SWEETENER_LABEL,
 ] as const;
 
+/** Profit trend walkthrough — suggested chips under the inline chart answer */
+export const PROFIT_TREND_WHY_LABEL = "Why did my profit increase?";
+export const PROFIT_TREND_CUSTOMERS_LABEL =
+  "Show me which customers contributed most";
+
+export const PROFIT_TREND_FOLLOW_UP_ACTIONS = [PROFIT_TREND_WHY_LABEL] as const;
+
+export const PROFIT_TREND_CUSTOMERS_FOLLOW_UP_ACTIONS = [
+  PROFIT_TREND_CUSTOMERS_LABEL,
+] as const;
+
 export const DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS = [
   REVIEW_PENDING_TRANSACTIONS_LABEL,
   CHASE_OVERDUE_INVOICES_LABEL,
