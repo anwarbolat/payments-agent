@@ -439,7 +439,7 @@ export default function BusinessFeedV2() {
         <div className="agent-hub-feed-section__actions">
           <ButtonNext
             variantType="subtle"
-            size="small"
+            size="medium"
             onClick={() => navigate(PRODUCT_SHELL_ROUTES.businessFeedFull)}
           >
             {BUSINESS_FEED_V2_VIEW_FEED_LABEL}

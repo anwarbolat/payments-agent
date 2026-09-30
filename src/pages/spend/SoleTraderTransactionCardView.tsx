@@ -1507,14 +1507,7 @@ export default function SoleTraderTransactionCardView({
                           <Pill
                             pillRole="status"
                             size="S"
-                            colorVariant={
-                              transaction.pill === "Refund"
-                                ? isCredit
-                                  ? "positive"
-                                  : "warning"
-                                : "information"
-                            }
-                            fill
+                            colorVariant="neutral"
                           >
                             {transaction.pill}
                           </Pill>

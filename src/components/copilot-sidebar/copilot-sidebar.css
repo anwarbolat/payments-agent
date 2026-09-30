@@ -1539,10 +1539,10 @@
   flex-shrink: 0;
 }
 
-/* Short leave / two-option picks — hug content instead of the full demo shell. */
+/* Compact leave picks still span the same width as the composer in this view. */
 .sage-copilot-chat-footer--quickPick .sage-copilot-quick-pick--compact {
-  width: fit-content;
-  max-width: 100%;
+  width: 100%;
+  max-width: none;
 }
 
 .sage-copilot-quick-pick .choicePicker {
@@ -1555,8 +1555,8 @@
 }
 
 .sage-copilot-quick-pick--compact .choicePicker {
-  width: max-content;
-  max-width: min(100%, 22rem);
+  width: 100%;
+  max-width: none;
   height: auto;
   padding-block: var(--spacing200);
 }
