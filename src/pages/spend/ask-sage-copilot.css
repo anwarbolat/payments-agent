@@ -1866,6 +1866,13 @@ html:has(.product-shell__main--ask-sage) body {
     flex-wrap: wrap;
   }
 
+  /* v2 rail cards keep CTA + menu on one row even at the smallest widths */
+  .ask-sage--feed-v2-rail.ask-sage--feed-v4
+    .business-feed-v2-layout__rail
+    .agent-hub-priority-pod__footer-actions {
+    flex-wrap: nowrap;
+  }
+
   .ask-sage--feed-v4 .agent-hub-composer-quick-actions--v4 {
     flex-wrap: wrap;
     overflow-x: visible;

@@ -29,6 +29,8 @@ import { playMicButtonSound } from "./utils";
 import type { CopilotChatComposerProps } from "./types";
 import "./copilot-sidebar.css";
 
+const COMPOSER_RESIZE_MS = 180;
+
 export function CopilotChatComposer({
   question,
   setQuestion,
@@ -109,10 +111,10 @@ export function CopilotChatComposer({
     const twoLinePx = pt + pb + lineHeight * defaultTextareaLines;
     const multilineBaselinePx = textareaMinHeightPxOverride ?? twoLinePx;
     const maxScrollPx = pt + pb + lineHeight * MAX_TEXTAREA_LINES;
-
-    setIsMultilineLayout(usesMultilineLayout);
+    const sectionMax = multilineSectionMaxPx - 12;
 
     if (question.length === 0) {
+      setIsMultilineLayout(usesMultilineLayout);
       el.style.height = usesMultilineLayout
         ? `${multilineBaselinePx}px`
         : `${lineHeight}px`;
@@ -121,45 +123,69 @@ export function CopilotChatComposer({
 
     el.style.height = "auto";
     const scrollHeight = el.scrollHeight;
-    const exceedsTwoLines = scrollHeight > twoLinePx + 1;
-    const exceedsMultilineBaseline = scrollHeight > multilineBaselinePx + 1;
 
     if (usesMultilineLayout) {
-      if (!exceedsMultilineBaseline) {
-        el.style.height = `${multilineBaselinePx}px`;
-        return;
-      }
-      const sectionMax = multilineSectionMaxPx - 12;
-      const next = Math.min(
-        Math.max(scrollHeight, multilineBaselinePx),
-        Math.min(maxScrollPx, sectionMax)
-      );
-      el.style.height = `${next}px`;
+      setIsMultilineLayout(true);
+      const exceedsMultilineBaseline = scrollHeight > multilineBaselinePx + 1;
+      el.style.height = exceedsMultilineBaseline
+        ? `${Math.min(scrollHeight, Math.min(maxScrollPx, sectionMax))}px`
+        : `${multilineBaselinePx}px`;
       return;
     }
 
-    setIsMultilineLayout(exceedsTwoLines);
-
-    if (!exceedsTwoLines) {
-      el.style.height = `${Math.min(Math.max(scrollHeight, lineHeight), twoLinePx)}px`;
-      return;
+    // Compact composer: move actions below the field as soon as text wraps, and
+    // stay stacked until the field is cleared. Flipping back and forth while
+    // typing re-wraps the text and makes the shell jump.
+    const wrapsPastOneLine = scrollHeight > pt + pb + lineHeight + 1;
+    if (!isMultilineLayout && wrapsPastOneLine) {
+      setIsMultilineLayout(true);
     }
-
-    const sectionMax = multilineSectionMaxPx - 12;
-    const next = Math.min(
+    el.style.height = `${Math.min(
       Math.max(scrollHeight, lineHeight),
-      Math.min(maxScrollPx, sectionMax)
-    );
-    el.style.height = `${next}px`;
+      Math.min(maxScrollPx, sectionMax),
+    )}px`;
   }, [
     question,
     isWaitingForResponse,
+    isMultilineLayout,
     usesMultilineLayout,
     defaultTextareaLines,
     multilineSectionMaxPx,
     textareaMinHeightPxOverride,
     composerPills.length,
   ]);
+
+  // Ease the shell between heights as the text grows or the layout stacks,
+  // instead of snapping. Starts from whatever height is currently on screen.
+  const shellRef = useRef<HTMLDivElement>(null);
+  const settledShellHeightRef = useRef<number | null>(null);
+  const shellHeightAnimationRef = useRef<Animation | null>(null);
+  useLayoutEffect(() => {
+    const shell = shellRef.current;
+    if (!shell || typeof shell.animate !== "function") return;
+    const running = shellHeightAnimationRef.current;
+    const fromHeight =
+      running && running.playState === "running"
+        ? shell.getBoundingClientRect().height
+        : settledShellHeightRef.current;
+    running?.cancel();
+    const toHeight = shell.getBoundingClientRect().height;
+    settledShellHeightRef.current = toHeight;
+    if (
+      fromHeight == null ||
+      Math.abs(toHeight - fromHeight) < 1 ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    shellHeightAnimationRef.current = shell.animate(
+      [
+        { height: `${fromHeight}px`, overflow: "hidden" },
+        { height: `${toHeight}px`, overflow: "hidden" },
+      ],
+      { duration: COMPOSER_RESIZE_MS, easing: "cubic-bezier(0.2, 0, 0, 1)" },
+    );
+  });
 
   useLayoutEffect(() => {
     if (!focusAtEndRequest) return;
@@ -446,8 +472,8 @@ export function CopilotChatComposer({
             inlineMultilineActions ? " sage-copilot-chat-composer--multiline-inline-actions" : ""
           }${pillsInline ? " sage-copilot-chat-composer--inline-pills" : ""}${
             contextCardsLayout ? " sage-copilot-chat-composer--context-cards" : ""
-          }${preserveContextCardHeight ? " sage-copilot-chat-composer--context-cards-persisted" : ""}
-          }`}
+          }${preserveContextCardHeight ? " sage-copilot-chat-composer--context-cards-persisted" : ""}`}
+          ref={shellRef}
         >
           <div className="sage-copilot-chat-composer__input-section">
             {/* Compact / inline-multiline: field first when upload is on the end */}
