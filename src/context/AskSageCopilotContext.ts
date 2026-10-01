@@ -43,10 +43,15 @@ export type AskSageCopilotContextValue = {
    */
   reopenChat: () => void;
   /**
-   * Live recents list (seed history + chats archived via New chat).
+   * Live recents list (seed history + chats from this session).
    * Used by the header Recents menu and Copilot nav.
    */
   recentChats: AskSageChatItem[];
+  /**
+   * Upsert the open thread into Recents (e.g. before showing the chat list).
+   * No-op when the composer is still blank / untitled.
+   */
+  syncCurrentChatToRecents: () => void;
   /** Rename a chat in recents (and the open header title when that chat is active). */
   renameRecentChat: (chatId: string, title: string) => void;
   /** Open a seeded Copilot chat-and-canvas workspace without changing route. */

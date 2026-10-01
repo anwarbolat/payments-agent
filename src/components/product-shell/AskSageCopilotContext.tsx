@@ -88,6 +88,8 @@ export function AskSageCopilotProvider({
   ]);
   const recentChatsRef = useRef(recentChats);
   recentChatsRef.current = recentChats;
+  /** Stable id for an untitled in-progress chat so sync/archive don't spawn duplicates. */
+  const sessionChatIdRef = useRef<string | null>(null);
   const [vatPriorityStage, setVatPriorityStage] = useState<
     AskSageCopilotContextValue["vatPriorityStage"]
   >("outstanding");
@@ -243,10 +245,10 @@ export function AskSageCopilotProvider({
   }, [chat.activeWorkflow, chat.messages, chat.openCanvasIndex, vatAskPriyaStatus]);
 
   /**
-   * Move the current thread into Recents so New chat / switching chats
-   * doesn't lose work. No-op when the composer is still blank.
+   * Upsert the current thread into Recents so the chat list / New chat /
+   * switching chats don't lose work. No-op when there's nothing to name yet.
    */
-  const archiveCurrentChatToRecents = useCallback(() => {
+  const syncCurrentChatToRecents = useCallback(() => {
     if (chat.messages.length === 0) {
       return;
     }
@@ -255,8 +257,28 @@ export function AskSageCopilotProvider({
     const title =
       taskName && taskName !== "New chat"
         ? taskName
-        : generateTaskNameFromPrompt(firstUserMessage?.content ?? "Chat");
-    const id = selectedId ?? `session-${Date.now()}`;
+        : firstUserMessage?.content
+          ? generateTaskNameFromPrompt(firstUserMessage.content)
+          : null;
+
+    // Still a blank "New chat" with no user turn — nothing to list yet.
+    if (!title) {
+      return;
+    }
+
+    const id =
+      selectedId ??
+      activeTaskIdRef.current ??
+      sessionChatIdRef.current ??
+      `session-${Date.now()}`;
+    sessionChatIdRef.current = id;
+    if (selectedId !== id) {
+      setSelectedId(id);
+    }
+    if (!taskName || taskName === "New chat") {
+      setTaskName(title);
+    }
+
     const canvasMessageIndex =
       typeof chat.openCanvasIndex === "number" ? chat.openCanvasIndex : undefined;
 
@@ -282,6 +304,9 @@ export function AskSageCopilotProvider({
     selectedId,
     taskName,
   ]);
+
+  /** Alias used when leaving the thread (New chat / switch) — same upsert. */
+  const archiveCurrentChatToRecents = syncCurrentChatToRecents;
 
   const toggleAgentHubTaskPin = useCallback((taskId: string) => {
     setTaskSections((previous) => toggleTaskPinInSections(previous, taskId));
@@ -329,6 +354,7 @@ export function AskSageCopilotProvider({
     clearChat();
     setChatScenario(null);
     setSelectedId(null);
+    sessionChatIdRef.current = null;
     activeTaskIdRef.current = null;
     setActiveTaskId(null);
     openTaskBaselineRef.current = 0;
@@ -424,6 +450,7 @@ export function AskSageCopilotProvider({
 
       clearChat();
       setSelectedId(historyItem.id);
+      sessionChatIdRef.current = historyItem.id;
       // Universal-search history chat — not a feed task.
       activeTaskIdRef.current = null;
       setActiveTaskId(null);
@@ -493,6 +520,7 @@ export function AskSageCopilotProvider({
 
       clearChat();
       setSelectedId(null);
+      sessionChatIdRef.current = null;
       setTaskName(task.title);
       setView("chat");
 
@@ -864,6 +892,19 @@ export function AskSageCopilotProvider({
     startAgentHubTaskNow,
   ]);
 
+  // PROTOTYPE: once the first user message lands, replace "New chat" with a
+  // generated title so the header and conversation list have a real name.
+  useEffect(() => {
+    if (taskName && taskName !== "New chat") {
+      return;
+    }
+    const firstUserMessage = chat.messages.find((message) => message.role === "user");
+    if (!firstUserMessage?.content?.trim()) {
+      return;
+    }
+    setTaskName(generateTaskNameFromPrompt(firstUserMessage.content));
+  }, [chat.messages, taskName]);
+
   // Mirror the open task's live chat back onto its feed row: the preview always
   // shows the latest line spoken, and any new message bubbles the task to the
   // top of Today with a "now" timestamp.
@@ -928,6 +969,7 @@ export function AskSageCopilotProvider({
       openNewChat,
       reopenChat,
       recentChats,
+      syncCurrentChatToRecents,
       renameRecentChat,
       openChatScenario,
       openExistingChat,
@@ -964,6 +1006,7 @@ export function AskSageCopilotProvider({
       openNewChat,
       reopenChat,
       recentChats,
+      syncCurrentChatToRecents,
       renameRecentChat,
       openChatScenario,
       openExistingChat,

@@ -6,7 +6,7 @@ import SoleTraderTransactionsPage from "./SoleTraderTransactionsPage";
 
 /** Routes `/bank/transactions` to sole-trader UI or the ai-accounting banking screen. */
 export default function BankTransactionsRoute() {
-  // Review transactions (and similar) open this page first, then slide Copilot in.
+  // Some CTAs open this page first, then optionally slide Copilot in via location state.
   useDeferredCopilotOpenFromLocation();
 
   const { persona, selectedClientId } = useNavigationPreferences();

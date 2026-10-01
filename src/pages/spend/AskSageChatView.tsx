@@ -106,6 +106,7 @@ export default function AskSageChatView({
     openNewChat,
     openExistingChat,
     sendPrompt,
+    syncCurrentChatToRecents,
     copilotPresentation,
     setCopilotPresentation,
     copilotDockMaximized,
@@ -348,7 +349,11 @@ export default function AskSageChatView({
               >
                 <CopilotRecentsMenu
                   label={headerTitle === "New chat" ? "Recents" : headerTitle}
-                  onOpenHistory={() => setShowConversationsHistory(true)}
+                  onOpenHistory={() => {
+                    // Persist the open named thread so it shows under Today.
+                    syncCurrentChatToRecents();
+                    setShowConversationsHistory(true);
+                  }}
                 />
               </Suspense>
             ) : (

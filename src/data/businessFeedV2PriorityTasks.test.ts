@@ -5,6 +5,10 @@ import {
   getBusinessFeedV2OverviewRailTasks,
   getBusinessFeedV2PriorityTasks,
 } from "./businessFeedV2PriorityTasks";
+import {
+  COPILOT_REVIEWED_THIS_WEEK_TRANSACTION_IDS,
+  TRANSACTIONS,
+} from "./transactionsPageData";
 
 describe("business feed v2 priority tasks", () => {
   it("lists feed priority tasks — Urgent pill on reconnect only", () => {
@@ -28,10 +32,9 @@ describe("business feed v2 priority tasks", () => {
     expect(tasks[1]?.pod.ctaLabel).toBe("Review transactions");
     expect(tasks[1]?.routePath).toContain("tab=posted");
     expect(tasks[1]?.routePath).toContain("status=completed");
-    expect(tasks[1]?.openCopilot).toBe(true);
-    expect(tasks[1]?.seededState?.messages[0]?.content).toContain(
-      `${BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT} transactions were reviewed this week`,
-    );
+    expect(tasks[1]?.routePath).toContain("review=copilot-week");
+    expect(tasks[1]?.openCopilot).toBeUndefined();
+    expect(tasks[1]?.seededState).toBeUndefined();
 
     expect(tasks[2]?.pod.title).toBe("Send payment reminder");
     expect(tasks[2]?.pod.showEyebrow).toBe(false);
@@ -67,5 +70,16 @@ describe("business feed v2 priority tasks", () => {
       "Send payment reminder",
       "MTD update",
     ]);
+  });
+
+  it("Review transactions deep-link matches five Copilot-completed rows", () => {
+    expect(COPILOT_REVIEWED_THIS_WEEK_TRANSACTION_IDS).toHaveLength(
+      BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT,
+    );
+    for (const id of COPILOT_REVIEWED_THIS_WEEK_TRANSACTION_IDS) {
+      const transaction = TRANSACTIONS.find((row) => row.id === id);
+      expect(transaction?.status).toBe("completed");
+      expect(transaction?.categorySetByAI).toBe(true);
+    }
   });
 });

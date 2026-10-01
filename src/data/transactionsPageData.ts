@@ -497,6 +497,29 @@ export const TRANSACTIONS: Transaction[] = [
   },
 ];
 
+/**
+ * PROTOTYPE: the five Completed transactions Copilot categorised this week —
+ * what “Review transactions” on the Business feed opens. Keep in sync with
+ * BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT.
+ */
+export const COPILOT_REVIEWED_THIS_WEEK_TRANSACTION_IDS = [
+  "txn-1",
+  "txn-2",
+  "txn-5",
+  "txn-12",
+  "txn-20",
+] as const;
+
+export const COPILOT_WEEK_REVIEW_QUERY_VALUE = "copilot-week";
+
+const COPILOT_REVIEWED_THIS_WEEK_ID_SET = new Set<string>(
+  COPILOT_REVIEWED_THIS_WEEK_TRANSACTION_IDS,
+);
+
+export function isCopilotReviewedThisWeekTransaction(transactionId: string) {
+  return COPILOT_REVIEWED_THIS_WEEK_ID_SET.has(transactionId);
+}
+
 export function formatTransactionAmount(amount: number) {
   const formatted = new Intl.NumberFormat("en-GB", {
     style: "currency",

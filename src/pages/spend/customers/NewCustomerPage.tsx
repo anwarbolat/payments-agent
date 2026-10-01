@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { Option, Select } from "carbon-react/lib/components/select";
@@ -19,6 +19,7 @@ import useUnsavedFormLeaveGuard, {
 } from "../../../components/unsaved-form/useUnsavedFormLeaveGuard";
 import PrototypeFormBanner from "../../../components/prototype/PrototypeFormBanner";
 import UnsavedFormLeaveDialog from "../../../components/unsaved-form/UnsavedFormLeaveDialog";
+import { COPILOT_CUSTOMER_DRAFT_EVENT } from "../../../utils/copilotFormDraftEvents";
 import "./new-customer.css";
 
 const EMPTY_ADDRESS: NewCustomerAddress = {
@@ -56,10 +57,32 @@ function readDraftFromLocationState(state: unknown): NewCustomerDraft | null {
   };
 }
 
+function applyDraftToFormState(
+  draft: NewCustomerDraft,
+  setters: {
+    setFirstName: (value: string) => void;
+    setLastName: (value: string) => void;
+    setLanguage: (value: string) => void;
+    setEmail: (value: string) => void;
+    setPhoneCountry: (value: string) => void;
+    setPhoneNumber: (value: string) => void;
+    setAddress: (value: NewCustomerAddress) => void;
+  },
+) {
+  setters.setFirstName(draft.firstName);
+  setters.setLastName(draft.lastName);
+  setters.setLanguage(draft.language);
+  setters.setEmail(draft.email);
+  setters.setPhoneCountry(draft.phoneCountry);
+  setters.setPhoneNumber(draft.phoneNumber);
+  setters.setAddress(draft.address);
+}
+
 /**
  * Create-customer form for Sales → Customers.
  * Single-column form: customer overview and default address.
- * Prefills from Copilot when opened with location state.
+ * Prefills from Copilot when opened with location state — and again if Copilot
+ * replaces the draft while this page is already open (e.g. discard → create another).
  */
 export default function NewCustomerPage() {
   const navigate = useNavigate();
@@ -80,7 +103,40 @@ export default function NewCustomerPage() {
     draftFromCopilot?.address ?? EMPTY_ADDRESS,
   );
 
-  // Leave guard only when the form has data worth saving (not for a blank Copilot-opened form).
+  // Copilot may apply a new draft while this form is already open (discard → create another).
+  // Location state covers first open; the custom event covers same-page replacements.
+  useEffect(() => {
+    const draft = readDraftFromLocationState(location.state);
+    if (!draft) return;
+    applyDraftToFormState(draft, {
+      setFirstName,
+      setLastName,
+      setLanguage,
+      setEmail,
+      setPhoneCountry,
+      setPhoneNumber,
+      setAddress,
+    });
+  }, [location.key, location.state]);
+
+  useEffect(() => {
+    const onDraft = (event: Event) => {
+      const draft = (event as CustomEvent<NewCustomerDraft>).detail;
+      if (!draft || typeof draft !== "object") return;
+      applyDraftToFormState(draft, {
+        setFirstName,
+        setLastName,
+        setLanguage,
+        setEmail,
+        setPhoneCountry,
+        setPhoneNumber,
+        setAddress,
+      });
+    };
+    window.addEventListener(COPILOT_CUSTOMER_DRAFT_EVENT, onDraft);
+    return () => window.removeEventListener(COPILOT_CUSTOMER_DRAFT_EVENT, onDraft);
+  }, []);
+
   const formHasEnteredData = useMemo(
     () =>
       newCustomerDraftHasEnteredData({
@@ -92,7 +148,12 @@ export default function NewCustomerPage() {
       }),
     [firstName, lastName, email, phoneNumber, address],
   );
-  const leaveGuard = useUnsavedFormLeaveGuard(formHasEnteredData);
+  const customerLabel =
+    [firstName, lastName].map((part) => part.trim()).filter(Boolean).join(" ") || "This customer";
+  const leaveGuard = useUnsavedFormLeaveGuard(formHasEnteredData, {
+    label: customerLabel,
+    shortLabel: firstName.trim() || customerLabel,
+  });
 
   const updateAddress = <Key extends keyof NewCustomerAddress>(
     key: Key,

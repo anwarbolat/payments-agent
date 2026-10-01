@@ -3378,6 +3378,41 @@ button.bank-accounts-page__institution-logo {
   }
 }
 
+.product-shell__route-content:has(> .bank-match-workspace) {
+  position: relative;
+  isolation: isolate;
+  align-self: stretch;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+  border-radius: var(--borderRadius100);
+  overflow: hidden;
+}
+
+.product-shell__route-content:has(> .bank-match-workspace) > :not(.bank-match-workspace) {
+  position: relative;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Keep the page canvas and docked Copilot the same height while Split is open. */
+.product-shell__route-layer:has(.bank-match-workspace) {
+  align-items: stretch;
+}
+
+.product-shell__route-layer:has(.bank-match-workspace)
+  > .ask-sage--external.ask-sage--docked:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen):not(
+    .ask-sage--dock-maximized
+  ) {
+  align-self: stretch;
+  height: auto;
+  max-height: none;
+  min-height: 0;
+}
+
+/* Fallback when the shell has no route-content wrapper (older layouts). */
 .product-shell__panel:has(> .bank-match-workspace) {
   position: relative;
   isolation: isolate;
@@ -3400,16 +3435,34 @@ button.bank-accounts-page__institution-logo {
   position: absolute;
   inset: 0;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
   width: auto;
   max-width: none;
-  height: auto;
-  max-height: none;
+  /* Fill the route-content box (same height as the Copilot rail beside it). */
+  height: 100%;
+  max-height: 100%;
   min-height: 0;
   overflow: hidden;
   box-sizing: border-box;
-  border-radius: var(--borderRadius100);
+  border-radius: inherit;
   background: var(--colorsUtilityYang100);
   animation: none;
+}
+
+.ask-sage.ask-sage--feed-v2.bank-match-workspace > .ask-sage__workspace,
+.ask-sage.ask-sage--feed-v2.bank-match-workspace .ask-sage__chat-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+}
+
+.ask-sage.ask-sage--feed-v2.bank-match-workspace .bank-match-workspace__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  max-height: none;
 }
 
 html:has(.bank-match-workspace),
@@ -3964,6 +4017,11 @@ html:has(.bank-match-workspace) body {
   gap: var(--spacing500);
   padding-block: var(--spacing200);
   padding-inline: var(--bank-match-workspace-inline-padding);
+}
+
+/* No stroke between the Split/Match title bar and the transaction summary. */
+.bank-match-workspace .ask-sage__task-header {
+  border-bottom: none;
 }
 
 .bank-match-workspace__transaction .bank-match-dialog__transaction-amount {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import Typography from "carbon-react/lib/components/typography";
 import {
   ButtonToggle,
@@ -32,6 +32,7 @@ import Badge from "carbon-react/lib/components/badge";
 import {
   IconAlertCircle,
   IconArrowUp,
+  IconArrowsExchange,
   IconArrowsSplit2,
   IconChecks,
   IconCircleCheck,
@@ -42,9 +43,13 @@ import {
   IconMessage,
   IconMicrophone,
   IconPaperclip,
+  IconPencil,
   IconPlus,
+  IconReceiptRefund,
   IconSparkles,
+  IconTrash,
   IconX,
+  type Icon as TablerIcon,
 } from "@tabler/icons-react";
 import { Tile, TileContent, TileFooter } from "carbon-react/lib/components/tile";
 import {
@@ -53,6 +58,8 @@ import {
   MONEY_IN_CATEGORIES,
   MONEY_OUT_CATEGORIES,
   TRANSACTIONS,
+  COPILOT_WEEK_REVIEW_QUERY_VALUE,
+  isCopilotReviewedThisWeekTransaction,
   type Transaction,
   type TransactionDateGroup,
   formatCurrency,
@@ -69,12 +76,22 @@ import {
   formatSyncedNow,
   type TransactionStatus,
 } from "../../data/transactionsPageData";
+import BankTransactionMatchWorkspace from "../../components/bank-account/BankTransactionMatchWorkspace";
+import type { BankTransactionSplitPost } from "../../components/bank-account/BankTransactionSplitWorkspace";
+import type { BankAccountTransaction } from "../../data/bankAccountsData";
 import BankAccountHeaderLogoStack from "../../components/bank-account/BankAccountHeaderLogoStack";
 import { CopilotDisclaimer } from "../../components/copilot-sidebar/CopilotDisclaimer";
 import ListPageStatusControl from "../../components/list-page/ListPageStatusControl";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import {
+  OPEN_SPLIT_LOCATION_STATE_KEY,
+  OPEN_SPLIT_WORKSPACE_EVENT,
+  readOpenSplitTransactionId,
+  type OpenSplitWorkspaceDetail,
+} from "../../utils/openSplitWorkspace";
 import "../../components/list-page/list-page.css";
+import "./bank-accounts.css";
 import "./transactions.css";
 
 const NON_SPLIT_ACTIONS = [
@@ -200,6 +217,56 @@ function isTransactionStatus(value: string | null): value is TransactionStatus {
   return value === "draft" || value === "completed";
 }
 
+/** Carbon types ActionPopoverItem children as `string`. Tabler icons keep labels aligned. */
+function menuItemLabel(icon: TablerIcon, label: string) {
+  return (
+    <span className="transactions-page__menu-item">
+      <span className="transactions-page__menu-item-icon" aria-hidden>
+        <ShellIcon icon={icon} size={16} />
+      </span>
+      <span className="transactions-page__menu-item-label">{label}</span>
+    </span>
+  ) as unknown as string;
+}
+
+/**
+ * PROTOTYPE: map a sole-trader card transaction into the shared banking split
+ * workspace shape from ai-accounting (BankTransactionMatchWorkspace / Split).
+ */
+function toBankTransactionForSplit(
+  transaction: Transaction,
+  categoryValue: string,
+): BankAccountTransaction {
+  const description = transaction.description.trim();
+  const lowerDescription = description.toLowerCase();
+  const merchantDomain = lowerDescription.includes("toolstation")
+    ? "toolstation.com"
+    : lowerDescription.includes("screwfix")
+      ? "screwfix.com"
+      : undefined;
+  const merchantName = merchantDomain === "toolstation.com"
+    ? "Toolstation"
+    : merchantDomain === "screwfix.com"
+      ? "Screwfix"
+      : description || transaction.avatar.label;
+
+  return {
+    id: transaction.id,
+    date: transaction.date,
+    description,
+    merchantName,
+    merchantType: "Merchant",
+    merchantDomain,
+    amount: transaction.amount,
+    status: "unprocessed",
+    category: getCategoryLabel(categoryValue) || categoryValue,
+    contact: merchantName,
+    sourceAccountName: transaction.account,
+    vatRate: "Standard 20%",
+    attachmentCount: transaction.attachmentCount,
+  };
+}
+
 /** Card (tile) layout — ported from sole-trader-updates. */
 export default function SoleTraderTransactionCardView({
   embedded = false,
@@ -210,6 +277,8 @@ export default function SoleTraderTransactionCardView({
   const { chat, reopenChat, openNewChat, view, taskName } = useAskSageCopilot();
   const [searchParams, setSearchParams] = useSearchParams();
   const statusFromUrl = searchParams.get("status");
+  const reviewFromUrl = searchParams.get("review");
+  const isCopilotWeekReview = reviewFromUrl === COPILOT_WEEK_REVIEW_QUERY_VALUE;
   const [status, setStatus] = useState<TransactionStatus>(() =>
     isTransactionStatus(statusFromUrl) ? statusFromUrl : "completed",
   );
@@ -249,6 +318,8 @@ export default function SoleTraderTransactionCardView({
         (previous) => {
           const next = new URLSearchParams(previous);
           next.set("status", nextStatus);
+          // Leaving the deep-link restores the normal Completed/Draft lists.
+          next.delete("review");
           return next;
         },
         { replace: true },
@@ -259,6 +330,14 @@ export default function SoleTraderTransactionCardView({
   const [categoryByTransaction, setCategoryByTransaction] = useState<Record<string, string>>(
     () => Object.fromEntries(TRANSACTIONS.map((t) => [t.id, t.category])),
   );
+  /** Local split counts so posting from the shared workspace updates the card. */
+  const [splitCountByTransaction, setSplitCountByTransaction] = useState<
+    Record<string, number | undefined>
+  >(() =>
+    Object.fromEntries(TRANSACTIONS.map((transaction) => [transaction.id, transaction.splitCount])),
+  );
+  /** Transaction currently open in the Split workspace (null when closed). */
+  const [splittingTransactionId, setSplittingTransactionId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState(DEFAULT_DATE_RANGE);
   const [sortBy, setSortBy] = useState("newest");
@@ -541,10 +620,14 @@ export default function SoleTraderTransactionCardView({
   );
 
   const transactions = useMemo(() => {
-    const filtered = TRANSACTIONS.filter(
-      (transaction) =>
-        transaction.status === status && isTransactionInRange(transaction, dateBounds),
-    );
+    const filtered = TRANSACTIONS.filter((transaction) => {
+      if (transaction.status !== status) return false;
+      // PROTOTYPE: For you “Review transactions” → only Copilot’s five this week.
+      if (isCopilotWeekReview) {
+        return isCopilotReviewedThisWeekTransaction(transaction.id);
+      }
+      return isTransactionInRange(transaction, dateBounds);
+    });
     return [...filtered].sort((a, b) => {
       switch (sortBy) {
         case "oldest":
@@ -558,7 +641,7 @@ export default function SoleTraderTransactionCardView({
           return transactionDateValue(b.date) - transactionDateValue(a.date);
       }
     });
-  }, [status, sortBy, dateBounds]);
+  }, [status, sortBy, dateBounds, isCopilotWeekReview]);
 
   // Two selectable sets: what the date range and search have left on screen,
   // and every transaction in the current Draft/Completed tab. "All items"
@@ -663,6 +746,105 @@ export default function SoleTraderTransactionCardView({
     setSaveStatus((previous) => ({ ...previous, [transactionId]: "saving" }));
     saveTimers.current[transactionId] = [savingTimer];
   };
+
+  const openSplitWorkspace = useCallback((transactionId: string) => {
+    setSplittingTransactionId(transactionId);
+  }, []);
+
+  const resolveSplitTransactionId = useCallback((requested?: string | null) => {
+    if (requested && requested !== "auto") {
+      const match = TRANSACTIONS.find((transaction) => transaction.id === requested);
+      if (match) return match.id;
+    }
+    // Prefer a money-out completed line so Split opens on a realistic payment.
+    return (
+      TRANSACTIONS.find(
+        (transaction) => transaction.status === "completed" && transaction.amount < 0,
+      )?.id ?? TRANSACTIONS[0]?.id ?? null
+    );
+  }, []);
+
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const onOpenSplit = (event: Event) => {
+      const detail = (event as CustomEvent<OpenSplitWorkspaceDetail>).detail;
+      const transactionId = resolveSplitTransactionId(detail?.transactionId);
+      if (transactionId) openSplitWorkspace(transactionId);
+    };
+    window.addEventListener(OPEN_SPLIT_WORKSPACE_EVENT, onOpenSplit);
+    return () => window.removeEventListener(OPEN_SPLIT_WORKSPACE_EVENT, onOpenSplit);
+  }, [openSplitWorkspace, resolveSplitTransactionId]);
+
+  useEffect(() => {
+    const requestedId = readOpenSplitTransactionId(location.state);
+    if (!requestedId) return;
+    const transactionId = resolveSplitTransactionId(requestedId);
+    if (transactionId) openSplitWorkspace(transactionId);
+
+    // Clear the one-shot so refresh / back doesn't reopen Split.
+    const nextState =
+      location.state && typeof location.state === "object"
+        ? { ...(location.state as Record<string, unknown>) }
+        : {};
+    delete nextState[OPEN_SPLIT_LOCATION_STATE_KEY];
+    navigate(`${location.pathname}${location.search}`, {
+      replace: true,
+      state: Object.keys(nextState).length > 0 ? nextState : null,
+    });
+  }, [
+    location.pathname,
+    location.search,
+    location.state,
+    navigate,
+    openSplitWorkspace,
+    resolveSplitTransactionId,
+  ]);
+
+  const closeSplitWorkspace = () => {
+    setSplittingTransactionId(null);
+  };
+
+  const postSplitWorkspace = (split: BankTransactionSplitPost) => {
+    if (!splittingTransactionId) return;
+    const transactionId = splittingTransactionId;
+    const primaryLine = split.lines[0];
+
+    setSplitCountByTransaction((previous) => ({
+      ...previous,
+      [transactionId]: Math.max(split.lines.length, 2),
+    }));
+
+    // PROTOTYPE: store the primary split line's category label on the card.
+    // Sole-trader selects use HMRC values; after a split the dropdown is hidden.
+    if (primaryLine?.category) {
+      setCategoryByTransaction((previous) => ({
+        ...previous,
+        [transactionId]: primaryLine.category,
+      }));
+      setSaveStatus((previous) => ({ ...previous, [transactionId]: "saved" }));
+      window.setTimeout(() => {
+        setSaveStatus((previous) => {
+          const next = { ...previous };
+          delete next[transactionId];
+          return next;
+        });
+      }, SAVED_VISIBLE_MS);
+    }
+
+    setSplittingTransactionId(null);
+  };
+
+  const splittingTransaction = useMemo(() => {
+    if (!splittingTransactionId) return null;
+    const transaction = TRANSACTIONS.find((entry) => entry.id === splittingTransactionId);
+    if (!transaction) return null;
+    return toBankTransactionForSplit(
+      transaction,
+      categoryByTransaction[transaction.id] ?? transaction.category,
+    );
+  }, [categoryByTransaction, splittingTransactionId]);
 
   const bankStatusStack = (
     <BankAccountHeaderLogoStack
@@ -942,7 +1124,19 @@ export default function SoleTraderTransactionCardView({
               listWidth={dateRangeWidth}
               listMaxHeight={320}
               value={dateRange}
-              onChange={(event) => setDateRange(String(event.target.value))}
+              onChange={(event) => {
+                setDateRange(String(event.target.value));
+                // Changing the range leaves the Copilot-week deep-link filter.
+                if (!isCopilotWeekReview) return;
+                setSearchParams(
+                  (previous) => {
+                    const next = new URLSearchParams(previous);
+                    next.delete("review");
+                    return next;
+                  },
+                  { replace: true },
+                );
+              }}
             >
               {toolbarDateRangeOptions.map((option) => (
                 <Option key={option.value} value={option.value} text={option.text} />
@@ -1275,7 +1469,9 @@ export default function SoleTraderTransactionCardView({
               const showAiBadge =
                 transaction.categorySetByAI && currentCategory === transaction.category;
               const categorySaveStatus = saveStatus[transaction.id];
-              const isSplit = Boolean(transaction.splitCount && transaction.splitCount >= 2);
+              const splitCount =
+                splitCountByTransaction[transaction.id] ?? transaction.splitCount;
+              const isSplit = Boolean(splitCount && splitCount >= 2);
               // Transfers have exactly one valid category (see
               // TRANSFER_CATEGORY) — show it, but with nothing to pick from
               // there's no choice to offer, so the select is read-only.
@@ -1311,19 +1507,6 @@ export default function SoleTraderTransactionCardView({
                       );
                     })}
 
-                    <span data-tile-action="ask-copilot">
-                      <ButtonNext
-                        size="xs"
-                        variantType="subtle"
-                        onClick={() => askCopilotAboutTransaction(transaction)}
-                      >
-                        <span className="transactions-page__button-with-icon transactions-page__button-with-icon--compact">
-                          <ShellIcon icon={IconSparkles} size={14} />
-                          Ask Copilot
-                        </span>
-                      </ButtonNext>
-                    </span>
-
                     <span data-tile-action="actions">
                       <ActionPopover
                         aria-label="Transaction actions"
@@ -1336,15 +1519,27 @@ export default function SoleTraderTransactionCardView({
                           </ButtonNext>
                         )}
                       >
-                        <ActionPopoverItem onClick={() => undefined}>Edit</ActionPopoverItem>
-                        <ActionPopoverItem onClick={() => undefined}>Record as refund</ActionPopoverItem>
-                        <ActionPopoverItem onClick={() => undefined}>Record as transfer</ActionPopoverItem>
-                        {/* The divider is also the styling hook for the destructive
-                            item — Carbon exposes no per-item class or data attribute,
-                            so "the item after a divider" is what transactions.css
-                            targets. Matches the table view's menu. */}
+                        <ActionPopoverItem onClick={() => undefined}>
+                          {menuItemLabel(IconPencil, "Edit")}
+                        </ActionPopoverItem>
+                        <ActionPopoverItem onClick={() => undefined}>
+                          {menuItemLabel(IconReceiptRefund, "Record as refund")}
+                        </ActionPopoverItem>
+                        <ActionPopoverItem onClick={() => undefined}>
+                          {menuItemLabel(IconArrowsExchange, "Record as transfer")}
+                        </ActionPopoverItem>
                         <ActionPopoverDivider />
-                        <ActionPopoverItem onClick={() => undefined}>Delete</ActionPopoverItem>
+                        <ActionPopoverItem
+                          onClick={() => askCopilotAboutTransaction(transaction)}
+                        >
+                          {menuItemLabel(IconSparkles, "Ask Copilot")}
+                        </ActionPopoverItem>
+                        {/* Last item after a divider is styled destructive in
+                            transactions.css — keep Delete last. */}
+                        <ActionPopoverDivider />
+                        <ActionPopoverItem onClick={() => undefined}>
+                          {menuItemLabel(IconTrash, "Delete")}
+                        </ActionPopoverItem>
                       </ActionPopover>
                     </span>
                   </div>
@@ -1462,12 +1657,21 @@ export default function SoleTraderTransactionCardView({
                               width so the indicator popping in/out doesn't
                               reflow Split next to it. */}
                           <span className="transactions-page__split-row">
-                            <ButtonNext size="xs" variantType="subtle">
+                            <ButtonNext
+                              size="xs"
+                              variantType="subtle"
+                              onClick={() => openSplitWorkspace(transaction.id)}
+                              aria-label={
+                                isSplit
+                                  ? `Edit split for ${transaction.description}`
+                                  : `Split ${transaction.description}`
+                              }
+                            >
                               <span className="transactions-page__button-with-icon transactions-page__button-with-icon--compact">
                                 <ShellIcon icon={IconArrowsSplit2} size={14} />
                                 {isSplit ? (
                                   <span className="transactions-page__inline-badge-label">
-                                    <Badge counter={transaction.splitCount} variant="subtle" />
+                                    <Badge counter={splitCount} variant="subtle" />
                                     categories
                                   </span>
                                 ) : (
@@ -1817,6 +2021,15 @@ export default function SoleTraderTransactionCardView({
           ) : null}
         </div>
       </Sidebar>
+
+      {splittingTransaction ? (
+        <BankTransactionMatchWorkspace
+          transaction={splittingTransaction}
+          variant="split"
+          onCancel={closeSplitWorkspace}
+          onSplitPost={postSplitWorkspace}
+        />
+      ) : null}
     </div>
   );
 

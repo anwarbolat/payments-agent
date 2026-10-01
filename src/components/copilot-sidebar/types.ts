@@ -171,9 +171,35 @@ export type CopilotMessageSpeaker = {
 export type CopilotMessage = {
   role: "user" | "assistant" | "participant";
   content: string;
+  /** Structured Help and Support summary rendered with hierarchy in the chat. */
+  helpSummary?: {
+    title: string;
+    introduction: string;
+    steps: string[];
+    note?: string;
+    /** Optional in-chat action — e.g. open the Split transaction workspace. */
+    primaryAction?: {
+      label: string;
+      actionId: "open-split-workspace";
+      transactionId?: string;
+    };
+  };
+  helpSource?: {
+    title: string;
+    url: string;
+    domain: string;
+  };
   /** When set, chat shows a named speaker (portrait + name) instead of a plain bubble */
   speaker?: CopilotMessageSpeaker;
   attachmentNames?: string[];
+  /** Composer context cards carried into the thread above the user turn. */
+  referenceAttachments?: {
+    label: string;
+    subtitle?: string;
+    path?: string;
+    /** When the card came from a page transaction pill. */
+    transactionId?: string;
+  }[];
   cardTitle?: string;
   cardTimestamp?: string;
   canvasTitle?: string;

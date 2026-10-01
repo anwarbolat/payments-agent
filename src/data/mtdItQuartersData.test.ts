@@ -3,6 +3,7 @@ import {
   getCurrentMtdItQuarter,
   getMtdItQuarterById,
   getMtdItQuarters,
+  getNextMtdItQuarterlyReturn,
   getTaxYearStartYear,
   isValueInMtdItQuarter,
 } from "./mtdItQuartersData";
@@ -44,6 +45,21 @@ describe("MTD IT quarters", () => {
       "7 Feb 2027",
       "7 May 2027",
     ]);
+  });
+
+  it("finds the next upcoming quarterly update after earlier deadlines have passed", () => {
+    const next = getNextMtdItQuarterlyReturn(SEPTEMBER_2026);
+    expect(next?.quarter.shortLabel).toBe("Q2");
+    expect(next?.quarter.dueLabel).toBe("7 Nov 2026");
+    expect(next?.daysUntilDue).toBe(59);
+  });
+
+  it("uses the still-open Q1 deadline while that update is upcoming", () => {
+    const midJuly = new Date(2026, 6, 20);
+    const next = getNextMtdItQuarterlyReturn(midJuly);
+    expect(next?.quarter.shortLabel).toBe("Q1");
+    expect(next?.quarter.dueLabel).toBe("7 Aug 2026");
+    expect(next?.daysUntilDue).toBe(18);
   });
 
   it("opens on the quarter today falls inside", () => {

@@ -8,7 +8,7 @@ import {
   SEND_INVOICE_REMINDERS_LABEL,
   CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX,
 } from "./constants";
-import { CANVAS_VIEWS, WELCOME_PROMPT_OPTIONS } from "./mockData";
+import { WELCOME_PROMPT_OPTIONS } from "./mockData";
 import {
   FEATURED_WORKFLOW_PROMPTS,
   applyDiscountToInvoiceDocument,
@@ -24,6 +24,21 @@ import {
 } from "./workflows";
 import { QUICK_PICK_SCENARIO_IDS } from "./CopilotQuickPickOverlay";
 import { pickRandom, focusCopilotTextarea, scrollChatLogToBottomAfterLayout } from "./utils";
+
+/** Detects split / allowable / personal-use help prompts (from copilot-help-experimentation). */
+function isTransactionHelpPrompt(prompt: string): boolean {
+  const normalized = prompt.toLowerCase();
+  // Avoid colliding with chase "personalised" workflow choices
+  if (normalized.includes("personalised") || normalized.includes("personalized")) {
+    return false;
+  }
+  return (
+    normalized.includes("split") ||
+    normalized.includes("allowable") ||
+    normalized.includes("personal use") ||
+    normalized.includes("personal")
+  );
+}
 import { formatTodayTime } from "../../utils/mockDates";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import {
@@ -32,11 +47,14 @@ import {
   NEW_CUSTOMER_DRAFT_LOCATION_STATE_KEY,
   newCustomerDraftHasEnteredData,
   parseCreateCustomerPrompt,
+  type NewCustomerDraft,
 } from "../../data/newCustomerFormData";
 import {
   buildCreateInvoiceAssistantContent,
   NEW_INVOICE_DRAFT_LOCATION_STATE_KEY,
+  newInvoiceDraftHasEnteredData,
   parseCreateInvoicePrompt,
+  type NewInvoiceDraft,
 } from "../../data/newInvoiceFormData";
 import {
   buildUnsavedCustomerLeaveOptions,
@@ -48,9 +66,23 @@ import {
 } from "../../data/copilotNavigationPrompts";
 import {
   allowNextUnsavedFormNavigation,
+  getActiveUnsavedForm,
+  isSameFormPath,
+  setActiveUnsavedForm,
   UNSAVED_FORM_RESOLVED_EVENT,
+  type ActiveUnsavedForm,
 } from "../../components/unsaved-form/useUnsavedFormLeaveGuard";
+import {
+  buildNextQuarterlyReturnDueContent,
+  getNextQuarterlyReturnNavigationLink,
+  isNextQuarterlyReturnDuePrompt,
+} from "../../data/copilotMtdItPrompts";
+import { getNextMtdItQuarterlyReturn } from "../../data/mtdItQuartersData";
 import { requestCopilotPageOpen } from "../../utils/copilotPageNavigation";
+import {
+  publishCopilotCustomerDraft,
+  publishCopilotInvoiceDraft,
+} from "../../utils/copilotFormDraftEvents";
 import type { ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import type { ActiveWorkflowState, CopilotChatScenario, CopilotComposerPill, CopilotMessage, CopilotQuickPickConfig, CopilotSendOptions, OpenCanvasIndex } from "./types";
 import {
@@ -183,18 +215,64 @@ export function useCopilotChat(
   const barclaysFlowTimersRef = useRef<number[]>([]);
   /** Bumped on undo so in-flight simulated replies are ignored. */
   const sendGenerationRef = useRef(0);
-  /** Copilot has opened a new customer that has not been saved or discarded yet. */
-  const unsavedCustomerRef = useRef<{ name: string; firstName: string } | null>(null);
   const pendingOpenAreaRef = useRef<CopilotOpenArea | null>(null);
+  /** Snapshot of the dirty form when the leave Quick Pick opens (registry may clear on discard). */
+  const pendingUnsavedFormRef = useRef<ActiveUnsavedForm | null>(null);
+  /** When create-customer is blocked by a dirty form, hold the new draft here. */
+  const pendingCustomerDraftRef = useRef<NewCustomerDraft | null>(null);
+  /** When create-invoice is blocked by a dirty form, hold the new draft here. */
+  const pendingInvoiceDraftRef = useRef<NewInvoiceDraft | null>(null);
 
   useEffect(() => {
-    const clearUnsavedCustomer = () => {
-      unsavedCustomerRef.current = null;
+    const clearPendingLeave = () => {
       pendingOpenAreaRef.current = null;
+      pendingUnsavedFormRef.current = null;
+      pendingCustomerDraftRef.current = null;
+      pendingInvoiceDraftRef.current = null;
     };
-    window.addEventListener(UNSAVED_FORM_RESOLVED_EVENT, clearUnsavedCustomer);
-    return () => window.removeEventListener(UNSAVED_FORM_RESOLVED_EVENT, clearUnsavedCustomer);
+    window.addEventListener(UNSAVED_FORM_RESOLVED_EVENT, clearPendingLeave);
+    return () => window.removeEventListener(UNSAVED_FORM_RESOLVED_EVENT, clearPendingLeave);
   }, []);
+
+  /**
+   * Returns the dirty left-hand form when Copilot should not navigate away yet.
+   * Same-page opens are allowed unless forceSamePage (e.g. create another customer).
+   */
+  const getBlockingUnsavedForm = (
+    destinationPath: string,
+    options?: { forceSamePage?: boolean },
+  ) => {
+    const unsaved = getActiveUnsavedForm();
+    if (!unsaved) return null;
+    if (!options?.forceSamePage && isSameFormPath(unsaved.formPath, destinationPath)) {
+      return null;
+    }
+    return unsaved;
+  };
+
+  /** Show Stay / Discard Quick Pick before leaving a dirty form. */
+  const promptUnsavedFormLeave = (
+    unsaved: ActiveUnsavedForm,
+    destination: CopilotOpenArea,
+    content: string,
+  ) => {
+    pendingOpenAreaRef.current = destination;
+    pendingUnsavedFormRef.current = unsaved;
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "assistant",
+        content,
+      },
+    ]);
+    setActiveQuickPick({
+      id: UNSAVED_CUSTOMER_LEAVE_QUICK_PICK_ID,
+      prompt: `What should I do with ${unsaved.shortLabel || unsaved.label}?`,
+      options: [...buildUnsavedCustomerLeaveOptions(destination.title)],
+    });
+    setQuickPickOpen(true);
+    setIsWaitingForResponse(false);
+  };
 
   const clearBarclaysFlowTimers = () => {
     barclaysFlowTimersRef.current.forEach((timer) => window.clearTimeout(timer));
@@ -673,6 +751,56 @@ export function useCopilotChat(
     });
   };
 
+  /** Open New customer with a Copilot draft and register dirty state when fields are filled. */
+  const applyCreateCustomerDraft = (customerDraft: NewCustomerDraft) => {
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "assistant",
+        content: buildCreateCustomerAssistantContent(customerDraft),
+        customerDraft,
+      },
+    ]);
+    allowNextUnsavedFormNavigation();
+    requestCopilotPageOpen(PRODUCT_SHELL_ROUTES.customersNew, {
+      state: { [NEW_CUSTOMER_DRAFT_LOCATION_STATE_KEY]: customerDraft },
+    });
+    publishCopilotCustomerDraft(customerDraft);
+    if (newCustomerDraftHasEnteredData(customerDraft)) {
+      const name = formatNewCustomerDisplayName(customerDraft);
+      setActiveUnsavedForm({
+        label: name,
+        shortLabel: customerDraft.firstName.trim() || name,
+        formPath: PRODUCT_SHELL_ROUTES.customersNew,
+      });
+    }
+  };
+
+  /** Open New invoice with a Copilot draft and register dirty state when fields are filled. */
+  const applyCreateInvoiceDraft = (invoiceDraft: NewInvoiceDraft) => {
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "assistant",
+        content: buildCreateInvoiceAssistantContent(invoiceDraft),
+        invoiceDraft,
+      },
+    ]);
+    allowNextUnsavedFormNavigation();
+    requestCopilotPageOpen(PRODUCT_SHELL_ROUTES.invoicesNew, {
+      state: { [NEW_INVOICE_DRAFT_LOCATION_STATE_KEY]: invoiceDraft },
+    });
+    publishCopilotInvoiceDraft(invoiceDraft);
+    if (newInvoiceDraftHasEnteredData(invoiceDraft)) {
+      const label = invoiceDraft.customerName.trim() || "This invoice";
+      setActiveUnsavedForm({
+        label,
+        shortLabel: label,
+        formPath: PRODUCT_SHELL_ROUTES.invoicesNew,
+      });
+    }
+  };
+
   const handleSend = (messageOverride?: string, sendOptions?: CopilotSendOptions) => {
     const fromSuggestion = typeof messageOverride === "string";
     const text = fromSuggestion ? messageOverride : question;
@@ -683,12 +811,24 @@ export function useCopilotChat(
       (transaction) => transaction.label,
     );
     const attachment = composerAttachment;
+    const referenceAttachments =
+      attachedComposerPills.length > 0
+        ? attachedComposerPills.map((pill) => ({
+            label: pill.label,
+            subtitle: pill.subtitle ?? "Transaction",
+            path: PRODUCT_SHELL_ROUTES.bankTransactions + "?status=completed",
+            transactionId: pill.id.startsWith("page-transaction:")
+              ? pill.id.slice("page-transaction:".length)
+              : undefined,
+          }))
+        : undefined;
 
     if (
       !trimmed
       && selectedIds.length === 0
       && selectedTransactionLabels.length === 0
       && !attachment
+      && !referenceAttachments?.length
     ) return;
 
     const transactionContext = selectedTransactionLabels.length > 0
@@ -703,6 +843,8 @@ export function useCopilotChat(
         :
       (attachment
         ? `Review the attached file: ${attachment.name}`
+        : referenceAttachments?.length
+        ? ""
         : selectedTransactionLabels.length > 0
         ? `Match to: ${selectedTransactionLabels.join(", ")}`
         : selectedIds.length === REMINDER_INVOICE_IDS.length &&
@@ -776,6 +918,7 @@ export function useCopilotChat(
         {
           role: "user" as const,
           content,
+          ...(referenceAttachments?.length ? { referenceAttachments } : {}),
           ...(attachment ? { attachmentNames: [attachment.name] } : {}),
         },
       ];
@@ -1068,18 +1211,76 @@ export function useCopilotChat(
       // Runs before workflows so it is not captured by create-invoice-guided.
       const invoiceDraft = parseCreateInvoicePrompt(content);
       if (invoiceDraft) {
+        const blockingForm = getBlockingUnsavedForm(PRODUCT_SHELL_ROUTES.invoicesNew, {
+          forceSamePage: true,
+        });
+        if (blockingForm) {
+          const destinationTitle =
+            invoiceDraft.customerName.trim() || "New invoice";
+          pendingCustomerDraftRef.current = null;
+          pendingInvoiceDraftRef.current = invoiceDraft;
+          promptUnsavedFormLeave(
+            blockingForm,
+            {
+              title: destinationTitle,
+              path: PRODUCT_SHELL_ROUTES.invoicesNew,
+              aliases: [],
+            },
+            `${blockingForm.label} hasn't been saved yet. Choose what to do before I create ${destinationTitle}.`,
+          );
+          return;
+        }
+
+        applyCreateInvoiceDraft(invoiceDraft);
+        setIsWaitingForResponse(false);
+        return;
+      }
+
+      // PROTOTYPE: canned Help & Support reply for split / allowable / personal-use questions
+      if (
+        isTransactionHelpPrompt(content) &&
+        !(
+          workflowAtSend &&
+          workflowHasMoreSteps(workflowAtSend.workflowId, workflowAtSend.stepIndex)
+        )
+      ) {
+        const contextTransactionId = referenceAttachments?.find(
+          (reference) => reference.transactionId,
+        )?.transactionId;
+
         setMessages((prev) => [
           ...prev,
           {
             role: "assistant",
-            content: buildCreateInvoiceAssistantContent(invoiceDraft),
-            invoiceDraft,
+            content:
+              "Here’s how to split a transaction in the Split transaction workspace when one payment needs more than one category.",
+            helpSummary: {
+              title: "Split the transaction",
+              introduction:
+                "Use Split when one payment needs to be recorded across more than one category — for example business and personal spend on the same card payment.",
+              steps: [
+                "Select Split on the transaction you’re processing, or open the Split transaction workspace from here.",
+                "Confirm or change the Contact shared across every split line.",
+                "For each line, enter a Description, Category, VAT rate, and Amount.",
+                "Select Add lines if you need more parts. The Split amount must match the Original amount so the Difference is £0.00.",
+                "Optionally upload a receipt, then select Post.",
+              ],
+              note:
+                "If part of the payment was for personal use or is not allowable, keep that part on its own line and assign it to the appropriate non-business or non-allowable category.",
+              primaryAction: {
+                label: "Open Split transaction",
+                actionId: "open-split-workspace",
+                transactionId: contextTransactionId,
+              },
+            },
+            helpSource: {
+              title: "Split transactions",
+              domain: "gb-kb.sage.com",
+              url: "https://gb-kb.sage.com/portal/app/portlets/results/viewsolution.jsp?solutionid=230315134620310",
+            },
           },
         ]);
         setIsWaitingForResponse(false);
-        requestCopilotPageOpen(PRODUCT_SHELL_ROUTES.invoicesNew, {
-          state: { [NEW_INVOICE_DRAFT_LOCATION_STATE_KEY]: invoiceDraft },
-        });
         return;
       }
 
@@ -1231,30 +1432,22 @@ export function useCopilotChat(
       // PROTOTYPE: "Open {area}" / "Go to {area}" (and Please … variants).
       // Runs even when a workflow is mid-flight so navigation is not trapped
       // behind "couldn't match that to the current task".
-      // Quick Pick only while a Copilot customer is unsaved; otherwise open the page.
+      // Quick Pick while any dirty form is on the left and this would leave that page.
       const openArea = parseOpenAreaPrompt(content);
       if (openArea) {
         if (workflowAtSend) {
           cancelWorkflowCanvasTransition();
           setActiveWorkflow(null);
         }
-        const unsavedCustomer = unsavedCustomerRef.current;
-        if (unsavedCustomer) {
-          pendingOpenAreaRef.current = openArea;
-          setMessages((prev) => [
-            ...prev,
-            {
-              role: "assistant",
-              content: `${unsavedCustomer.name} hasn't been saved yet. Choose what to do before I open ${openArea.title}.`,
-            },
-          ]);
-          setActiveQuickPick({
-            id: UNSAVED_CUSTOMER_LEAVE_QUICK_PICK_ID,
-            prompt: `What should I do with ${unsavedCustomer.firstName || unsavedCustomer.name}?`,
-            options: [...buildUnsavedCustomerLeaveOptions(openArea.title)],
-          });
-          setQuickPickOpen(true);
-          setIsWaitingForResponse(false);
+        const blockingForm = getBlockingUnsavedForm(openArea.path);
+        if (blockingForm) {
+          pendingCustomerDraftRef.current = null;
+          pendingInvoiceDraftRef.current = null;
+          promptUnsavedFormLeave(
+            blockingForm,
+            openArea,
+            `${blockingForm.label} hasn't been saved yet. Choose what to do before I open ${openArea.title}.`,
+          );
           return;
         }
 
@@ -1289,51 +1482,56 @@ export function useCopilotChat(
       // PROTOTYPE: create-customer prompt opens New customer prefilled + summary card
       const customerDraft = parseCreateCustomerPrompt(content);
       if (customerDraft) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: "assistant",
-            content: buildCreateCustomerAssistantContent(customerDraft),
-            customerDraft,
-          },
-        ]);
-        setIsWaitingForResponse(false);
-        requestCopilotPageOpen(PRODUCT_SHELL_ROUTES.customersNew, {
-          state: { [NEW_CUSTOMER_DRAFT_LOCATION_STATE_KEY]: customerDraft },
+        const blockingForm = getBlockingUnsavedForm(PRODUCT_SHELL_ROUTES.customersNew, {
+          forceSamePage: true,
         });
-        if (newCustomerDraftHasEnteredData(customerDraft)) {
-          unsavedCustomerRef.current = {
-            name: formatNewCustomerDisplayName(customerDraft),
-            firstName: customerDraft.firstName,
-          };
+        if (blockingForm) {
+          const destinationTitle =
+            formatNewCustomerDisplayName(customerDraft) || "New customer";
+          pendingCustomerDraftRef.current = customerDraft;
+          pendingInvoiceDraftRef.current = null;
+          promptUnsavedFormLeave(
+            blockingForm,
+            {
+              title: destinationTitle,
+              path: PRODUCT_SHELL_ROUTES.customersNew,
+              aliases: [],
+            },
+            `${blockingForm.label} hasn't been saved yet. Choose what to do before I create ${destinationTitle}.`,
+          );
+          return;
         }
+
+        applyCreateCustomerDraft(customerDraft);
+        setIsWaitingForResponse(false);
         return;
       }
 
-      const dataResponseCount = messages.filter(
-        (m) => m.role === "assistant" && (m.invoices != null || m.profitChartData != null)
-      ).length;
-      const viewIndex = dataResponseCount % CANVAS_VIEWS.length;
-      const view = CANVAS_VIEWS[viewIndex];
+      // PROTOTYPE: next MTD Income Tax quarterly return due date + link pod (no auto-nav).
+      if (isNextQuarterlyReturnDuePrompt(content)) {
+        const nextReturn = getNextMtdItQuarterlyReturn();
+        if (nextReturn) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: "assistant",
+              content: buildNextQuarterlyReturnDueContent(nextReturn),
+              navigationLink: { ...getNextQuarterlyReturnNavigationLink() },
+            },
+          ]);
+          setIsWaitingForResponse(false);
+          return;
+        }
+      }
 
-      setMessages((prev) => {
-        const newMessage: CopilotMessage = {
+      // PROTOTYPE: unmatched free-text prompts — no workflow / canned reply.
+      setMessages((prev) => [
+        ...prev,
+        {
           role: "assistant",
-          content: view.text,
-          cardTitle: view.cardTitle,
-          cardTimestamp: view.cardTimestamp,
-          canvasTitle: view.canvasTitle,
-          invoices: "invoices" in view ? view.invoices : undefined,
-          totalRecords: "totalRecords" in view ? view.totalRecords : undefined,
-          profitChartData: "profitChartData" in view ? view.profitChartData : undefined,
-        };
-        const next = [...prev, newMessage];
-        const newCanvasIndex = next.length - 1;
-        window.setTimeout(() => {
-          openCanvasWithLoading(newCanvasIndex);
-        }, 0);
-        return next;
-      });
+          content: "This action isn't supported by Copilot",
+        },
+      ]);
       setIsWaitingForResponse(false);
     }, 3000);
   };
@@ -1347,39 +1545,71 @@ export function useCopilotChat(
   const handleQuickPickExchange = (userBlock: string, defaultAssistantReply: string) => {
     if (activeQuickPick?.id === UNSAVED_CUSTOMER_LEAVE_QUICK_PICK_ID) {
       const destination = pendingOpenAreaRef.current;
-      const customerName = unsavedCustomerRef.current?.name ?? "This customer";
+      const pendingDraft = pendingCustomerDraftRef.current;
+      const pendingInvoice = pendingInvoiceDraftRef.current;
+      const formLabel =
+        pendingUnsavedFormRef.current?.label ??
+        getActiveUnsavedForm()?.label ??
+        "Your changes";
       const destinationTitle = destination?.title ?? "that page";
 
-      if (userBlock === UNSAVED_CUSTOMER_LEAVE_DISCARD_OPTION_ID && destination) {
-        unsavedCustomerRef.current = null;
+      if (
+        userBlock === UNSAVED_CUSTOMER_LEAVE_DISCARD_OPTION_ID &&
+        (destination || pendingDraft || pendingInvoice)
+      ) {
         pendingOpenAreaRef.current = null;
+        pendingUnsavedFormRef.current = null;
+        pendingCustomerDraftRef.current = null;
+        pendingInvoiceDraftRef.current = null;
+        setActiveUnsavedForm(null);
         allowNextUnsavedFormNavigation();
-        setMessages((prev) => [
-          ...prev,
-          { role: "user", content: `Discard and go to ${destinationTitle}` },
-          {
-            role: "assistant",
-            content: `I've discarded ${customerName} and opened ${destinationTitle}.`,
-          },
-        ]);
-        requestCopilotPageOpen(destination.path);
+
+        if (pendingDraft) {
+          setMessages((prev) => [
+            ...prev,
+            { role: "user", content: `Discard and go to ${destinationTitle}` },
+          ]);
+          applyCreateCustomerDraft(pendingDraft);
+        } else if (pendingInvoice) {
+          setMessages((prev) => [
+            ...prev,
+            { role: "user", content: `Discard and go to ${destinationTitle}` },
+          ]);
+          applyCreateInvoiceDraft(pendingInvoice);
+        } else if (destination) {
+          setMessages((prev) => [
+            ...prev,
+            { role: "user", content: `Discard and go to ${destinationTitle}` },
+            {
+              role: "assistant",
+              content: `I've discarded ${formLabel} and opened ${destinationTitle}.`,
+            },
+          ]);
+          requestCopilotPageOpen(destination.path);
+        }
       } else if (userBlock === UNSAVED_CUSTOMER_LEAVE_STAY_OPTION_ID) {
         pendingOpenAreaRef.current = null;
+        pendingUnsavedFormRef.current = null;
+        pendingCustomerDraftRef.current = null;
+        pendingInvoiceDraftRef.current = null;
         setMessages((prev) => [
           ...prev,
           { role: "user", content: "Stay on this page" },
           {
             role: "assistant",
-            content: `Finish making any changes, then save ${customerName} when you're done.`,
+            content: `Finish making any changes, then save ${formLabel} when you're done.`,
           },
         ]);
       } else {
         pendingOpenAreaRef.current = null;
+        pendingUnsavedFormRef.current = null;
+        pendingCustomerDraftRef.current = null;
+        pendingInvoiceDraftRef.current = null;
         setMessages((prev) => [
           ...prev,
           {
             role: "assistant",
-            content: `Finish making any changes, then save ${customerName} when you're done.`,
+            content: `Finish making any changes, then save ${formLabel} when you're done.`,
           },
         ]);
       }

@@ -64,6 +64,8 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-10-01 — Review transactions opens Completed filtered to the five Copilot-categorised transactions from this week (no Copilot chat).
+- 2026-10-01 — Review transactions navigates to the Completed transactions list only — no Copilot chat or seeded reply.
 - 2026-09-29 — Review transactions opens the Transactions page first, then slides Copilot in after the page has settled.
 - 2026-09-29 — Removed the card/table view toggle from Transactions (card layout only).
 - 2026-09-29 — Removed the Auto categorisation status line from Transactions.

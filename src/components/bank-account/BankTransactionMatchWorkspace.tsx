@@ -190,9 +190,11 @@ export default function BankTransactionMatchWorkspace({
       : [...currentIds, candidateId]);
   };
   const moneyReceived = transaction.amount >= 0;
+  // Cover the product page canvas only — leave the docked Copilot rail free.
   const workspaceHost = typeof document === "undefined"
     ? null
-    : document.querySelector<HTMLElement>(".product-shell__panel");
+    : document.querySelector<HTMLElement>(".product-shell__route-content")
+      ?? document.querySelector<HTMLElement>(".product-shell__panel");
 
   if (!workspaceHost) return null;
 

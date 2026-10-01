@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { Option, Select } from "carbon-react/lib/components/select";
@@ -18,6 +18,7 @@ import {
   newInvoiceDraftHasEnteredData,
   type NewInvoiceDraft,
 } from "../../../data/newInvoiceFormData";
+import { COPILOT_INVOICE_DRAFT_EVENT } from "../../../utils/copilotFormDraftEvents";
 import "./new-invoice.css";
 
 function readDraftFromLocationState(state: unknown): NewInvoiceDraft | null {
@@ -57,7 +58,8 @@ function readDraftFromLocationState(state: unknown): NewInvoiceDraft | null {
 /**
  * Create-invoice form for Sales → Invoices.
  * Prototype screen with the main fields Copilot asks for when starting an invoice.
- * Prefills from Copilot when opened with location state.
+ * Prefills from Copilot when opened with location state — and again if Copilot
+ * replaces the draft while this page is already open (e.g. discard → create another).
  */
 export default function NewInvoicePage() {
   const navigate = useNavigate();
@@ -67,6 +69,23 @@ export default function NewInvoicePage() {
     () => draftFromCopilot ?? emptyNewInvoiceDraft(),
   );
 
+  // Copilot may apply a new draft while this form is already open (discard → create another).
+  useEffect(() => {
+    const draft = readDraftFromLocationState(location.state);
+    if (!draft) return;
+    setForm(draft);
+  }, [location.key, location.state]);
+
+  useEffect(() => {
+    const onDraft = (event: Event) => {
+      const draft = (event as CustomEvent<NewInvoiceDraft>).detail;
+      if (!draft || typeof draft !== "object") return;
+      setForm(draft);
+    };
+    window.addEventListener(COPILOT_INVOICE_DRAFT_EVENT, onDraft);
+    return () => window.removeEventListener(COPILOT_INVOICE_DRAFT_EVENT, onDraft);
+  }, []);
+
   const updateField = <Key extends keyof NewInvoiceDraft>(key: Key, value: NewInvoiceDraft[Key]) => {
     setForm((current) => ({ ...current, [key]: value }));
   };
@@ -75,7 +94,11 @@ export default function NewInvoicePage() {
     () => newInvoiceDraftHasEnteredData(form),
     [form],
   );
-  const leaveGuard = useUnsavedFormLeaveGuard(formHasEnteredData);
+  const invoiceLabel = form.customerName.trim() || "This invoice";
+  const leaveGuard = useUnsavedFormLeaveGuard(formHasEnteredData, {
+    label: invoiceLabel,
+    shortLabel: invoiceLabel,
+  });
 
   const leaveWithoutSaving = () => {
     const nextPath = leaveGuard.pendingPathRef.current ?? PRODUCT_SHELL_ROUTES.invoices;

@@ -123,6 +123,52 @@ export function getCurrentMtdItQuarter(reference: Date = mockNow()): MtdItQuarte
   );
 }
 
+/**
+ * Quarterly update deadline for a period — one month and seven days after the
+ * period ends (matches dueLabel on {@link getMtdItQuartersByStartYear}).
+ */
+export function getMtdItQuarterDueDate(quarter: MtdItQuarter): Date {
+  const end = new Date(quarter.endValue);
+  return new Date(end.getFullYear(), end.getMonth() + 1, end.getDate() + 2);
+}
+
+export type NextMtdItQuarterlyReturn = {
+  quarter: MtdItQuarter;
+  dueDate: Date;
+  /** Whole days from the reference date until the due date (0 = due today). */
+  daysUntilDue: number;
+};
+
+/**
+ * Next upcoming MTD for Income Tax quarterly update for the reference date.
+ * Looks at this tax year and the next, so the answer stays valid near year end.
+ */
+export function getNextMtdItQuarterlyReturn(
+  reference: Date = mockNow(),
+): NextMtdItQuarterlyReturn | null {
+  const startYear = getTaxYearStartYear(reference);
+  const candidates = [
+    ...getMtdItQuartersByStartYear(startYear),
+    ...getMtdItQuartersByStartYear(startYear + 1),
+  ];
+
+  const today = new Date(reference);
+  today.setHours(0, 0, 0, 0);
+
+  for (const quarter of candidates) {
+    const dueDate = getMtdItQuarterDueDate(quarter);
+    dueDate.setHours(0, 0, 0, 0);
+    const daysUntilDue = Math.round(
+      (dueDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
+    );
+    if (daysUntilDue >= 0) {
+      return { quarter, dueDate, daysUntilDue };
+    }
+  }
+
+  return null;
+}
+
 export function getMtdItQuarterById(
   id: string,
   reference: Date = mockNow(),

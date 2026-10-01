@@ -4,14 +4,18 @@ import Portrait from "carbon-react/lib/components/portrait";
 import Typography from "carbon-react/lib/components/typography";
 import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import { IconArrowBackUp, IconChevronRight, IconLink } from "@tabler/icons-react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import ShellIcon from "../product-shell/ShellIcon";
 import sparkleIcon from "../../assets/sparkle-loading.png";
 import { getAskBankTransactionFollowUpActions } from "../../data/bankTransactionAskCopilot";
 import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_STEP_LABELS, DAILY_HEALTH_BRIEF_ACTION_MESSAGE_STEPS, REVIEW_PENDING_TRANSACTIONS_LABEL, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS, OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS, PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS, REVERSE_CHARGE_VAT_ACTION_FOLLOW_UP_ACTIONS, ACCOUNTANT_REPLY_REVERSE_CHARGE_FOLLOW_UP_ACTIONS, LOG_AS_NEW_INCOME_VAT_ACTION_LABEL, VAT_SCHEME_COMPARISON_FOLLOW_UP_ACTIONS, REVIEW_VAT_SCHEME_CHANGE_LABEL, KEEP_CURRENT_SCHEME_AND_FLAG_LABEL, CHASE_OVERDUE_FOLLOW_UP_ACTIONS, CHASE_PERSONALISED_FOLLOW_UP_ACTIONS, ASK_PRIYA_AWAITING_FOLLOW_UP_ACTIONS, PRIYA_RECOMMEND_VAT_ACTION_FOLLOW_UP_ACTIONS, PROFIT_TREND_FOLLOW_UP_ACTIONS, PROFIT_TREND_CUSTOMERS_FOLLOW_UP_ACTIONS } from "./constants";
-import { isViewingAsAccountant, PRODUCT_SHELL_USER } from "../../data/productShellNav";
+import { isViewingAsAccountant, PRODUCT_SHELL_ROUTES, PRODUCT_SHELL_USER } from "../../data/productShellNav";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import {
+  OPEN_SPLIT_LOCATION_STATE_KEY,
+  requestOpenSplitWorkspace,
+} from "../../utils/openSplitWorkspace";
 import { hasVatAskPriyaResponse } from "../../data/vatAskPriyaHandoff";
 import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
@@ -24,6 +28,7 @@ import { CopilotCustomerDraftCard } from "./CopilotCustomerDraftCard";
 import { CopilotInvoiceDraftCard } from "./CopilotInvoiceDraftCard";
 import { ProfitTrendResponse } from "./ProfitTrendResponse";
 import { CopilotMessageActions } from "./CopilotMessageActions";
+import { CopilotHelpSource } from "./CopilotHelpSource";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import { CopilotQuickPickOverlay } from "./CopilotQuickPickOverlay";
 import { linkifyMessageContent } from "./linkifyMessageContent";
@@ -41,6 +46,84 @@ import { DEFAULT_INVOICE_TEMPLATE_ACCENT_HEX } from "../../data/invoiceTemplateT
 import { InvoiceTemplateStyleControls } from "./InvoiceTemplateStyleControls";
 import "./copilot-form-draft-pod.css";
 import "./copilot-sidebar.css";
+
+function CopilotHelpSummary({
+  summary,
+}: {
+  summary: NonNullable<CopilotMessage["helpSummary"]>;
+}) {
+  const { openPageFromCopilot } = useAskSageCopilot();
+
+  const handlePrimaryAction = () => {
+    if (summary.primaryAction?.actionId !== "open-split-workspace") return;
+
+    const transactionId = summary.primaryAction.transactionId;
+    openPageFromCopilot(`${PRODUCT_SHELL_ROUTES.bankTransactions}?status=completed`, {
+      state: {
+        [OPEN_SPLIT_LOCATION_STATE_KEY]: transactionId ?? "auto",
+      },
+    });
+    // If Transactions is already open, the page listener picks this up immediately.
+    window.setTimeout(() => {
+      requestOpenSplitWorkspace({ transactionId });
+    }, 0);
+  };
+
+  return (
+    <Box className="sage-copilot-help-summary" marginTop="12px">
+      <Typography variant="strong" as="h3" margin={0}>
+        {summary.title}
+      </Typography>
+      <Typography variant="p" margin={{ mt: 1, mb: 0 }}>
+        {summary.introduction}
+      </Typography>
+      {summary.primaryAction ? (
+        <Box marginTop="12px">
+          <ButtonNext
+            size="small"
+            variantType="secondary"
+            onClick={handlePrimaryAction}
+            aria-label={summary.primaryAction.label}
+          >
+            {summary.primaryAction.label}
+          </ButtonNext>
+        </Box>
+      ) : null}
+      <Typography variant="strong" as="h4" margin={{ mt: 2, mb: 1 }}>
+        What to do
+      </Typography>
+      <ul className="sage-copilot-help-summary__steps">
+        {summary.steps.map((step) => (
+          <li key={step}>
+            <Typography variant="p" margin={0}>
+              {step}
+            </Typography>
+          </li>
+        ))}
+      </ul>
+      {summary.note ? (
+        <Box marginTop="12px">
+          <Typography variant="strong" as="p" margin={0}>
+            For this transaction:{" "}
+          </Typography>
+          <Typography variant="p" margin={0}>
+            {summary.note}
+          </Typography>
+        </Box>
+      ) : null}
+    </Box>
+  );
+}
+
+/** Copy / feedback actions + optional Help source chip on one row. */
+function CopilotMessageFooter({ message }: { message: CopilotMessage }) {
+  return (
+    <div className="sage-copilot-message-footer">
+      <CopilotMessageActions message={message} />
+      {message.helpSource ? <CopilotHelpSource {...message.helpSource} /> : null}
+    </div>
+  );
+}
 
 function BankConnectionStatusForMessage({
   workflowStepId,
@@ -1145,6 +1228,7 @@ export function CopilotChatMessageList({
   }, [messages]);
 
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const { mode, audience } = useNavigationPreferences();
   const { vatAskPriyaStatus } = useAskSageCopilot();
   const viewingAsAccountant = isViewingAsAccountant({ mode, audience, pathname });
@@ -1247,9 +1331,42 @@ export function CopilotChatMessageList({
                       isLastUserMessage && onUndoLastUserTurn
                         ? " sage-copilot-message--user-wrap--undoable"
                         : ""
+                    }${
+                      msg.referenceAttachments?.length
+                        ? " sage-copilot-message--user-wrap--with-reference"
+                        : ""
                     }`}
                   >
-                    {isLastUserMessage && onUndoLastUserTurn ? (
+                    {msg.referenceAttachments?.length ? (
+                      <div
+                        className="sage-copilot-message-references"
+                        role="list"
+                        aria-label="Referenced items"
+                      >
+                        {msg.referenceAttachments.map((reference) => (
+                          <button
+                            key={`${reference.label}-${reference.subtitle ?? ""}`}
+                            type="button"
+                            className="sage-copilot-message-reference"
+                            role="listitem"
+                            aria-label={`Referenced ${reference.label}`}
+                            onClick={() => {
+                              if (reference.path) navigate(reference.path);
+                            }}
+                          >
+                            <span className="sage-copilot-message-reference__label">
+                              {reference.label}
+                            </span>
+                            <span className="sage-copilot-message-reference__subtitle">
+                              {reference.subtitle ?? "Transaction"}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                    {isLastUserMessage &&
+                    onUndoLastUserTurn &&
+                    !msg.referenceAttachments?.length ? (
                       <button
                         type="button"
                         className="sage-copilot-message__undo-btn"
@@ -1259,35 +1376,41 @@ export function CopilotChatMessageList({
                         <ShellIcon icon={IconArrowBackUp} size={18} />
                       </button>
                     ) : null}
-                    <div className="sage-copilot-message--user">
-                      {msg.content ? (
-                        <Typography variant="p" margin={0} className="sage-copilot-message__body">
-                          {linkifyMessageContent(msg.content)}
-                        </Typography>
-                      ) : null}
-                      {msg.attachmentNames && msg.attachmentNames.length > 0 ? (
-                        <Box
-                          marginTop={msg.content ? "8px" : 0}
-                          display="flex"
-                          flexWrap="wrap"
-                          gap="6px"
-                          role="list"
-                          aria-label="Attachments"
-                        >
-                          {msg.attachmentNames.map((name, ai) => (
-                            <Box
-                              key={`${name}-${ai}`}
-                              role="listitem"
-                              className="sage-copilot-message-attachment-chip"
-                            >
-                              <Typography variant="small" color="var(--colorsUtilityYin065)" margin={0}>
-                                {name}
-                              </Typography>
-                            </Box>
-                          ))}
-                        </Box>
-                      ) : null}
-                    </div>
+                    {msg.content || (msg.attachmentNames && msg.attachmentNames.length > 0) ? (
+                      <div className="sage-copilot-message--user">
+                        {msg.content ? (
+                          <Typography variant="p" margin={0} className="sage-copilot-message__body">
+                            {linkifyMessageContent(msg.content)}
+                          </Typography>
+                        ) : null}
+                        {msg.attachmentNames && msg.attachmentNames.length > 0 ? (
+                          <Box
+                            marginTop={msg.content ? "8px" : 0}
+                            display="flex"
+                            flexWrap="wrap"
+                            gap="6px"
+                            role="list"
+                            aria-label="Attachments"
+                          >
+                            {msg.attachmentNames.map((name, ai) => (
+                              <Box
+                                key={`${name}-${ai}`}
+                                role="listitem"
+                                className="sage-copilot-message-attachment-chip"
+                              >
+                                <Typography
+                                  variant="small"
+                                  color="var(--colorsUtilityYin065)"
+                                  margin={0}
+                                >
+                                  {name}
+                                </Typography>
+                              </Box>
+                            ))}
+                          </Box>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
                   <MessageFollowUpActions
                     msg={msg}
@@ -1373,6 +1496,9 @@ export function CopilotChatMessageList({
                         {linkifyMessageContent(msg.content)}
                       </Typography>
                     ) : null}
+                    {msg.helpSummary ? (
+                      <CopilotHelpSummary summary={msg.helpSummary} />
+                    ) : null}
                     {msg.companiesHouseProfile ? (
                       <CopilotCompanyProfileCard profile={msg.companiesHouseProfile} />
                     ) : null}
@@ -1401,7 +1527,7 @@ export function CopilotChatMessageList({
                   {msg.messageSources?.length ? (
                     <CopilotMessageSources sources={msg.messageSources} />
                   ) : null}
-                  <CopilotMessageActions message={msg} />
+                  <CopilotMessageFooter message={msg} />
                   <MessageFollowUpActions
                     msg={msg}
                     messages={messages}
@@ -1443,6 +1569,9 @@ export function CopilotChatMessageList({
                       {linkifyMessageContent(msg.content)}
                     </Typography>
                   ) : null}
+                  {msg.helpSummary ? (
+                    <CopilotHelpSummary summary={msg.helpSummary} />
+                  ) : null}
                   {msg.workflowStepId === "email-invoice-draft" ? (
                     <CopilotEmailDraftCard messages={messages} onSend={onSend} />
                   ) : null}
@@ -1477,7 +1606,7 @@ export function CopilotChatMessageList({
                 !hasVatAskPriyaResponse(vatAskPriyaStatus) ? (
                   <AwaitingAccountantTile />
                 ) : null}
-                <CopilotMessageActions message={msg} />
+                <CopilotMessageFooter message={msg} />
                 <MessageFollowUpActions
                   msg={msg}
                   messages={messages}

@@ -9,20 +9,8 @@ import { BANK_REVIEW_WORKFLOW_PROMPT } from "../components/copilot-sidebar/const
 /** PRD — transactions awaiting category review on the home feed. */
 export const BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT = 5;
 
-/** Deep-link: Completed (sole trader) / Posted (banking) with Copilot open. */
-export const BUSINESS_FEED_V2_REVIEW_TRANSACTIONS_PATH = `${PRODUCT_SHELL_ROUTES.bankTransactions}?tab=posted&status=completed`;
-
-/** Copilot reply when opening Review transactions from the For you rail. */
-export function buildReviewTransactionsSinceLoginSeededState(): CopilotChatSeededState {
-  return {
-    messages: [
-      {
-        role: "assistant",
-        content: `${BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT} transactions were reviewed this week. You're on the completed list now. Say if anything looks off.`,
-      },
-    ],
-  };
-}
+/** Deep-link: Completed list filtered to Copilot’s five this-week reviews — no Copilot chat. */
+export const BUSINESS_FEED_V2_REVIEW_TRANSACTIONS_PATH = `${PRODUCT_SHELL_ROUTES.bankTransactions}?tab=posted&status=completed&review=copilot-week`;
 
 /** Overview home rail shows the first N tasks; full list on `/feed`. */
 export const BUSINESS_FEED_V2_OVERVIEW_RAIL_MAX = 4;
@@ -91,8 +79,6 @@ export function getBusinessFeedV2PriorityTasks(): BusinessFeedV2PriorityTask[] {
         ctaPrompt: BANK_REVIEW_WORKFLOW_PROMPT,
       }),
       routePath: BUSINESS_FEED_V2_REVIEW_TRANSACTIONS_PATH,
-      openCopilot: true,
-      seededState: buildReviewTransactionsSinceLoginSeededState(),
     },
     {
       pod: railTaskPod({

@@ -1,5 +1,4 @@
 import {
-  IconHelpCircle,
   IconLayoutSidebarLeftCollapse,
   IconLayoutSidebarLeftExpand,
   IconMenu2,
@@ -74,14 +73,6 @@ export default function ProductHeader({
       <div className="product-shell-header__actions">
         <ProductGlobalCreateMenu />
         <ProductHeaderAskCopilotButton />
-        <button
-          type="button"
-          className="product-shell-header__icon-btn"
-          aria-label="Help"
-          data-compact-label="Help"
-        >
-          <ShellIcon icon={IconHelpCircle} size={18} />
-        </button>
         <ProductNotificationsMenu />
         <ProductProfileMenu />
       </div>

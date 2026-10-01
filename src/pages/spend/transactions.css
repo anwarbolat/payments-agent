@@ -862,15 +862,41 @@
 /* Destructive action-popover items. The menu portals to the end of the
    document and Carbon exposes no per-item class or data attribute, so the
    hook is structural: the divider renders as an <li> with no button inside,
-   and the destructive item is the one that follows it. Menus without a
-   divider (the bank account menus) are untouched. */
-[data-component="action-popover"] li:not(:has(button)) + li > button {
+   and Delete is the last item after a divider. Menus without a trailing
+   destructive row are untouched; a mid-menu item after a divider (e.g. Ask
+   Copilot) stays the default colour. */
+[data-component="action-popover"] li:not(:has(button)) + li:last-child > button {
   color: var(--colorsSemanticNegative500);
 }
 
-[data-component="action-popover"] li:not(:has(button)) + li > button:hover,
-[data-component="action-popover"] li:not(:has(button)) + li > button:focus {
+[data-component="action-popover"] li:not(:has(button)) + li:last-child > button:hover,
+[data-component="action-popover"] li:not(:has(button)) + li:last-child > button:focus {
   color: var(--colorsSemanticNegative600);
+}
+
+/* Tabler icons in the transaction Actions menu — fixed slot keeps labels aligned */
+.transactions-page__menu-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+}
+
+.transactions-page__menu-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--spacing200);
+  color: currentColor;
+}
+
+.transactions-page__menu-item-label {
+  min-width: 0;
+}
+
+[data-element="action-popover-menu-item-inner-text"]:has(.transactions-page__menu-item) {
+  display: flex;
+  align-items: center;
 }
 
 /* ---- Status line ------------------------------------------------------

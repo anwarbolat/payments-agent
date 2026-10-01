@@ -14,6 +14,16 @@
   transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 10001 !important;
 }
+
+.sage-copilot-help-summary__steps {
+  margin: var(--global-space-comp-s, 8px) 0 0;
+  padding-left: var(--global-space-comp-xl, 24px);
+}
+
+.sage-copilot-help-summary__steps li + li {
+  margin-top: var(--global-space-comp-xs, 4px);
+}
+
 .sage-copilot-sidebar.sage-copilot-sidebar--fullscreen,
 .sage-copilot-sidebar.sage-copilot-sidebar--mobile-full {
   border-radius: 0 !important;
@@ -416,6 +426,54 @@
   justify-content: flex-start;
 }
 
+.sage-copilot-message--user-wrap--with-reference {
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.sage-copilot-message-references {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--global-space-comp-s, 8px);
+  width: 100%;
+}
+
+.sage-copilot-message-reference {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: fit-content;
+  max-width: min(100%, 18rem);
+  padding: var(--global-space-comp-l, 16px);
+  border: 1px solid var(--colorsUtilityMajor100);
+  border-radius: var(--global-radius-action-l, 16px);
+  background: var(--colorsUtilityMajor005);
+  color: var(--colorsUtilityYin090);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sage-copilot-message-reference:hover {
+  background: var(--colorsUtilityMajor010);
+}
+
+.sage-copilot-message-reference:focus-visible {
+  outline: var(--borderWidth200) solid var(--colorsSemanticFocus500);
+  outline-offset: var(--borderWidth100);
+}
+
+.sage-copilot-message-reference__label {
+  font-size: var(--fontSizes075, 12px);
+  font-weight: 500;
+}
+
+.sage-copilot-message-reference__subtitle {
+  margin-top: var(--global-space-comp-xs, 4px);
+  font-size: var(--fontSizes075, 12px);
+  color: var(--colorsUtilityYin065);
+}
+
 .sage-copilot-message--outgoing {
   margin-inline-start: auto;
 }
@@ -513,6 +571,11 @@
 
 .sage-copilot-message--participant {
   max-width: 85%;
+}
+
+/* Stretch so footer can pin actions left and source right */
+.sage-copilot-message--participant:has(.sage-copilot-message-footer) {
+  width: 100%;
 }
 
 .sage-copilot-message--assistant-bubble {
@@ -711,6 +774,17 @@
   margin: 0;
   padding: 0;
   position: relative;
+}
+
+/* Actions left + Help source chip right, full width under the bubble */
+.sage-copilot-message-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing100);
+  width: 100%;
+  min-width: 0;
+  align-self: stretch;
 }
 
 .sage-copilot-message-actions__btn {
@@ -1055,6 +1129,85 @@
 .sage-copilot-sources__item-logo[src*="experian.co.uk"],
 .sage-copilot-sources__item-logo[src*="roseryebakery.co.uk"] {
   object-fit: cover;
+}
+
+.sage-copilot-help-source {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  width: fit-content;
+  margin: 0;
+}
+
+.sage-copilot-help-source__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+  padding: var(--spacing050) var(--spacing100);
+  border: 0;
+  border-radius: var(--borderRadius100, 4px);
+  background: transparent;
+  color: var(--colorsUtilityYin065);
+  cursor: pointer;
+}
+
+.sage-copilot-help-source__trigger:hover,
+.sage-copilot-help-source__trigger--open {
+  background: var(--colorsUtilityMajor025);
+  color: var(--colorsUtilityYin090);
+}
+
+.sage-copilot-help-source__preview-favicon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: var(--colorsUtilityYin100);
+}
+
+.sage-copilot-help-source__menu {
+  position: fixed;
+  top: auto;
+  right: auto;
+  z-index: 10000;
+  min-width: 280px;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: var(--global-space-comp-s, 8px);
+  border: var(--borderWidth100, 1px) solid var(--colorsUtilityMajor100);
+  border-radius: var(--global-radius-container-m, 8px);
+  background: var(--colorsUtilityYang100);
+  box-shadow: var(--boxShadow300, 0 4px 16px rgb(0 0 0 / 18%));
+  transform-origin: bottom right;
+}
+
+.sage-copilot-help-source__link {
+  display: flex;
+  align-items: center;
+  gap: var(--global-space-comp-s, 8px);
+  padding: var(--global-space-comp-s, 8px);
+  border-radius: var(--borderRadius100, 4px);
+  color: inherit;
+  text-decoration: none;
+}
+
+.sage-copilot-help-source__link:hover {
+  background: var(--colorsUtilityMajor025);
+}
+
+.sage-copilot-help-source__copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sage-copilot-help-source__title {
+  font-weight: 600;
+}
+
+.sage-copilot-help-source__domain {
+  margin-top: var(--spacing025);
+  color: var(--colorsUtilityYin065);
+  font-size: var(--fontSizes075, 12px);
 }
 
 /* Suggested bank account — bank accounts heading layout + priority-pod title */
