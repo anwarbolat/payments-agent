@@ -64,6 +64,7 @@ export default function ProductShellCopilotWorkspace() {
   const dockRef = useRef<HTMLDivElement>(null);
   const prevMaximizedRef = useRef(copilotDockMaximized);
   const lastHandledRevealNonceRef = useRef(0);
+  const wasNarrowViewportRef = useRef(false);
   // Keep the last title while the exit slide plays (chat may already have closed).
   const lastTaskTitleRef = useRef<string | null>(null);
 
@@ -71,6 +72,29 @@ export default function ProductShellCopilotWorkspace() {
     !isWelcomeFocusRoute(pathname) &&
     view === "chat" &&
     copilotPresentation === "docked";
+
+  // The dock and route cannot share horizontal space below 960px. Keep the
+  // Copilot maximised while narrow, then restore the side-by-side rail when
+  // the viewport grows again.
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 959px)");
+    const syncPresentationToViewport = () => {
+      const isNarrow = mediaQuery.matches;
+      if (isNarrow) {
+        wasNarrowViewportRef.current = true;
+        setCopilotDockMaximized(true);
+        return;
+      }
+      if (wasNarrowViewportRef.current) {
+        wasNarrowViewportRef.current = false;
+        setCopilotDockMaximized(false);
+      }
+    };
+
+    syncPresentationToViewport();
+    mediaQuery.addEventListener("change", syncPresentationToViewport);
+    return () => mediaQuery.removeEventListener("change", syncPresentationToViewport);
+  }, [setCopilotDockMaximized, shouldShow]);
 
   const clearRouteFreeze = useCallback(() => {
     const layerEl = dockRef.current?.parentElement;

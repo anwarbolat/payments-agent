@@ -33,6 +33,8 @@ export default function DailyBriefingWorkspace({
 }: DailyBriefingWorkspaceProps) {
   const headingId = useId();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const briefingSpeechScript = useMemo(
     () => buildBriefingSpeechScript(health),
     [health],
@@ -40,6 +42,8 @@ export default function DailyBriefingWorkspace({
   const { isSupported: isSpeechSupported, isPlaying, isPaused, togglePlayback } =
     useCopilotSpeechSynthesis(briefingSpeechScript);
 
+  // Inert the page behind the briefing once on open. Do not re-focus Close when
+  // the parent re-renders after a Copilot reply — that steals keyboard focus.
   useEffect(() => {
     const workspace = closeButtonRef.current?.closest<HTMLElement>(".bank-match-workspace");
     const workspaceHost = workspace?.parentElement;
@@ -54,12 +58,11 @@ export default function DailyBriefingWorkspace({
     backgroundChildren.forEach((child) => {
       child.inert = true;
     });
-    closeButtonRef.current?.focus();
 
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
-      onClose();
+      onCloseRef.current();
     };
 
     window.addEventListener("keydown", closeOnEscape);
@@ -69,7 +72,7 @@ export default function DailyBriefingWorkspace({
         child.inert = previousInertStates[index];
       });
     };
-  }, [onClose]);
+  }, []);
 
   const workspaceHost =
     typeof document === "undefined"

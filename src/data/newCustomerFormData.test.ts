@@ -37,6 +37,18 @@ describe("parseCreateCustomerPrompt", () => {
     expect(draft?.addressDisplayLines).toEqual([]);
     expect(newCustomerDraftHasEnteredData(draft!)).toBe(false);
   });
+
+  it("parses a name without called/named and capitalises it", () => {
+    const draft = parseCreateCustomerPrompt("Create customer john smith");
+    expect(draft?.firstName).toBe("John");
+    expect(draft?.lastName).toBe("Smith");
+  });
+
+  it("does not read a following keyword as the surname", () => {
+    const draft = parseCreateCustomerPrompt("Create customer Priya with email priya@example.co.uk");
+    expect(draft?.firstName).toBe("Priya");
+    expect(draft?.lastName).toBe("");
+  });
 });
 
 describe("newCustomerDraftHasEnteredData", () => {

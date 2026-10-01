@@ -265,6 +265,10 @@ export function CopilotChatSidebar({
                   ? "cards"
                   : "drawer"
               }
+              preserveContextCardHeight={
+                chat.selectedBankTransactionContexts.length > 0
+                || chat.attachedComposerPills.length > 0
+              }
               focusAtEndRequest={chat.focusComposerRequest}
               onFileSelect={chat.handleComposerFileSelect}
               chatColumnWidthPx={chat.chatColumnWidthPx}

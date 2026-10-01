@@ -23,7 +23,8 @@ import {
   workflowHasMoreSteps,
 } from "./workflows";
 import { QUICK_PICK_SCENARIO_IDS } from "./CopilotQuickPickOverlay";
-import { pickRandom, focusCopilotTextarea, scrollChatLogToBottomAfterLayout } from "./utils";
+import { pickRandom, focusCopilotTextarea, scrollChatLogToMessageTopAfterLayout } from "./utils";
+import { getStreamDelayMs, toStreamWords } from "./StreamingText";
 import { requestOpenDailyBriefing } from "../../utils/openDailyBriefing";
 import {
   buildTransactionHelpReply,
@@ -419,7 +420,6 @@ export function useCopilotChat(
   }, [chatSidebarOpen, chatScenario, isQuickPickScenario]);
 
   useLayoutEffect(() => {
-    const el = chatScrollRef.current;
     const scenarioId = chatScenario?.id ?? null;
     const scenarioChanged = scenarioId !== prevChatScenarioIdRef.current;
     prevChatScenarioIdRef.current = scenarioId;
@@ -431,13 +431,10 @@ export function useCopilotChat(
       return;
     }
 
-    const isAtBottom = el
-      ? el.scrollHeight - el.scrollTop - el.clientHeight <= 2
-      : true;
-
-    // New thread or new messages: show latest at bottom; respect manual scroll-up in the same thread
-    if (scenarioChanged || countIncreased || isWaitingForResponse || isAtBottom) {
-      scrollChatLogToBottomAfterLayout(() => chatScrollRef.current);
+    // The message list positions the newest message at the top with a small
+    // reading inset. Keep the scroll-state flag in sync without forcing the
+    // viewport back to the bottom.
+    if (scenarioChanged || countIncreased || isWaitingForResponse) {
       setChatScrolled(false);
     }
   }, [messages.length, isWaitingForResponse, chatScenario?.id]);
@@ -917,6 +914,9 @@ export function useCopilotChat(
     setComposerAttachment(null);
     setAttachedComposerPills([]);
     setSelectedBankTransactionIds(new Set());
+    if (!sendOptions?.asParticipant) {
+      scrollChatLogToMessageTopAfterLayout(() => chatScrollRef.current, messages.length, 16);
+    }
 
     setIsWaitingForResponse(true);
     setLoadingPhase(0);
@@ -1227,23 +1227,90 @@ export function useCopilotChat(
       }
 
       // PROTOTYPE: Help & Support reply for split / personal-use questions.
-      // Tailored to the ask and any attached transaction card.
+      // Tailored to the ask and any attached transaction card — revealed as one
+      // progressive stream (soft clip reveal, overlapping sections).
       if (isTransactionHelpPrompt(content)) {
         const contextReference = referenceAttachments?.find(
           (reference) => reference.transactionId || reference.label,
         );
         const helpReply = buildTransactionHelpReply(content, contextReference);
+        const helpResponseSummary = helpReply.helpSummary;
+        const helpResponseSource = helpReply.helpSource;
 
         setMessages((prev) => [
           ...prev,
           {
             role: "assistant",
-            content: helpReply.content,
-            helpSummary: helpReply.helpSummary,
-            helpSource: helpReply.helpSource,
+            content: "",
+            streaming: true,
+            helpSummary: {
+              title: "",
+              introduction: "",
+              steps: [],
+            },
           },
         ]);
         setIsWaitingForResponse(false);
+
+        // PROTOTYPE: simulated token stream — reveals the whole reply word by
+        // word, in reading order, so it fills in line by line.
+        const segments = [
+          helpReply.content,
+          helpResponseSummary.title,
+          helpResponseSummary.introduction,
+          ...helpResponseSummary.steps,
+          helpResponseSummary.note ?? "",
+        ].map(toStreamWords);
+        const allWords = segments.flat();
+        const totalWords = allWords.length;
+        let revealedWords = 0;
+
+        const partialText = (segmentIndex: number) => {
+          let wordsBefore = 0;
+          for (let index = 0; index < segmentIndex; index += 1) {
+            wordsBefore += segments[index].length;
+          }
+          const visible = Math.max(0, Math.min(segments[segmentIndex].length, revealedWords - wordsBefore));
+          return segments[segmentIndex].slice(0, visible).join("").trimEnd();
+        };
+
+        const streamHelpResponse = () => {
+          if (sendGeneration !== sendGenerationRef.current) return;
+          revealedWords = Math.min(revealedWords + 1, totalWords);
+          const isComplete = revealedWords >= totalWords;
+          const stepCount = helpResponseSummary.steps.length;
+          const streamedSteps = helpResponseSummary.steps
+            .map((_, index) => partialText(3 + index))
+            .filter(Boolean);
+          const streamedNote = partialText(3 + stepCount);
+
+          setMessages((previous) => {
+            const next = [...previous];
+            const lastMessage = next[next.length - 1];
+            if (lastMessage?.role === "assistant") {
+              next[next.length - 1] = {
+                ...lastMessage,
+                content: partialText(0),
+                streaming: !isComplete,
+                helpSummary: {
+                  title: partialText(1),
+                  introduction: partialText(2),
+                  steps: streamedSteps,
+                  ...(streamedNote ? { note: streamedNote } : {}),
+                  ...(isComplete && helpResponseSummary.primaryAction
+                    ? { primaryAction: helpResponseSummary.primaryAction }
+                    : {}),
+                },
+                ...(isComplete ? { helpSource: helpResponseSource } : {}),
+              };
+            }
+            return next;
+          });
+          if (!isComplete) {
+            window.setTimeout(streamHelpResponse, getStreamDelayMs(allWords[revealedWords - 1]));
+          }
+        };
+        streamHelpResponse();
         return;
       }
 

@@ -24,6 +24,26 @@
   margin-top: var(--global-space-comp-xs, 4px);
 }
 
+/* Streamed reply — each newly appended word fades in, so text fills line by line */
+.sage-copilot-stream-word {
+  animation: sage-copilot-stream-word-in 400ms ease-out both;
+}
+
+@keyframes sage-copilot-stream-word-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sage-copilot-stream-word {
+    animation: none;
+  }
+}
+
 .sage-copilot-help-summary + .sage-copilot-nav-link-pod {
   margin-top: var(--global-space-comp-m, 12px);
 }
@@ -300,13 +320,23 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  overflow-anchor: none;
   padding: var(--global-space-layout-xs, 24px);
-  padding-bottom: var(--global-space-comp-s, 8px);
+  /* Bottom inset = overlaid composer height + 16px breathing room above it */
+  padding-bottom: calc(
+    var(--sage-copilot-composer-overlap, 0px) + var(--global-space-comp-l, 16px)
+  );
+}
+
+.sage-copilot-chat-log--anchored {
+  padding-top: var(--global-space-comp-l, 16px);
 }
 
 .sage-copilot-chat-log[data-mobile="true"] {
   padding: var(--global-space-comp-l, 16px);
-  padding-bottom: var(--global-space-comp-l, 16px);
+  padding-bottom: calc(
+    var(--sage-copilot-composer-overlap, 0px) + var(--global-space-comp-l, 16px)
+  );
 }
 
 .sage-copilot-chat-log__inner {
@@ -316,6 +346,75 @@
   justify-content: flex-end;
   gap: var(--global-space-layout-xs, 32px);
   margin: 0;
+}
+
+.sage-copilot-chat-log__inner--anchored {
+  justify-content: flex-start;
+}
+
+/* Sized in JS: fills the space under the latest turn so its prompt can sit at the top.
+   Negative margin cancels the flex gap so it adds nothing when empty. */
+.sage-copilot-chat-log__turn-spacer {
+  flex: 0 0 auto;
+  height: var(--sage-copilot-turn-spacer-height, 0px);
+  margin-top: calc(-1 * var(--global-space-layout-xs, 32px));
+  pointer-events: none;
+}
+
+/*
+ * Composer sits over the bottom of the chat log so streaming text can continue
+ * underneath it.
+ */
+.sage-copilot-chat-footer-region {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.sage-copilot-chat-footer-region > * {
+  pointer-events: auto;
+}
+
+.sage-copilot-jump-to-latest {
+  position: absolute;
+  left: 50%;
+  right: auto;
+  bottom: calc(100% + var(--global-space-comp-s, 8px));
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--colorsUtilityMajor100);
+  border-radius: 50%;
+  background: var(--colorsUtilityYang100);
+  color: var(--colorsUtilityYin090);
+  box-shadow: var(--boxShadow100, 0 2px 8px rgb(0 0 0 / 16%));
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+
+.sage-copilot-jump-to-latest:hover {
+  background: var(--colorsUtilityMajor025);
+}
+
+.sage-copilot-jump-to-latest__loader {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--colorsUtilityMajor100);
+  border-top-color: var(--colorsUtilityYin090);
+  border-radius: 50%;
+  animation: sage-copilot-jump-loader 800ms linear infinite;
+}
+
+@keyframes sage-copilot-jump-loader {
+  to { transform: rotate(360deg); }
 }
 
 /* Empty chat — centre the greeting in the scroll area above the composer */
@@ -1793,14 +1892,17 @@
   flex-shrink: 0;
   min-width: 0;
   box-sizing: border-box;
-  padding: var(--global-space-comp-l);
+  padding: 0 var(--global-space-comp-l) var(--global-space-comp-l);
   background-color: var(--mode-color-generic-bg-faint);
-  transition: box-shadow 0.2s ease-out;
 }
 
-/* Subtle top edge when message list is scrolled (matches previous prototype spec) */
+/* Empty-state footer still sits in normal flow and needs a top inset */
+.sage-copilot-chat-column > .sage-copilot-chat-footer {
+  padding-top: var(--global-space-comp-l);
+}
+
 .sage-copilot-chat-footer--scrolled {
-  box-shadow: 0 calc(var(--spacing050) * -1) var(--spacing300) color-mix(in srgb, var(--colorsUtilityYin100) 6%, transparent);
+  box-shadow: none;
 }
 
 /*
@@ -2163,6 +2265,11 @@
   )
   .sage-copilot-chat-composer__input-section {
   padding-inline-start: var(--spacing200);
+}
+
+/* Taller shell only while a context card is attached in the composer. */
+.sage-copilot-chat-composer--context-cards-persisted {
+  min-height: 116px;
 }
 
 .sage-copilot-chat-composer--landing.sage-copilot-chat-composer--multiline

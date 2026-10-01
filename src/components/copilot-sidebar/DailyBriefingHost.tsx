@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import DailyBriefingWorkspace from "./DailyBriefingWorkspace";
 import { OPEN_DAILY_BRIEFING_EVENT } from "../../utils/openDailyBriefing";
@@ -14,6 +14,7 @@ export default function DailyBriefingHost() {
   const { pathname } = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const openedOnPathRef = useRef<string | null>(null);
+  const handleClose = useCallback(() => setIsOpen(false), []);
 
   useEffect(() => {
     const onOpen = () => {
@@ -34,5 +35,5 @@ export default function DailyBriefingHost() {
 
   if (!isOpen) return null;
 
-  return <DailyBriefingWorkspace onClose={() => setIsOpen(false)} />;
+  return <DailyBriefingWorkspace onClose={handleClose} />;
 }

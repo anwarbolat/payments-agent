@@ -127,22 +127,41 @@ const COUNTRY_ALIASES: Record<string, string> = {
   germany: "DE",
 };
 
+/** Words that follow a name in a prompt and must not be read as a surname. */
+const NAME_STOP_WORDS = new Set([
+  "with",
+  "and",
+  "at",
+  "email",
+  "phone",
+  "mobile",
+  "who",
+  "living",
+  "address",
+  "in",
+  "from",
+  "speaks",
+  "language",
+  "called",
+  "named",
+  "for",
+]);
+
+const toNameCase = (value: string) =>
+  value ? value.charAt(0).toUpperCase() + value.slice(1).toLowerCase() : "";
+
 function parseName(content: string): { firstName: string; lastName: string } {
+  // "called" / "named" / "for" are optional — "Create customer John Smith" works too.
   const nameMatch = content.match(
-    /create\s+a?\s*customers?\s+(?:call(?:ed)?|named|for)?\s+([A-Za-z]+)\s+([A-Za-z]+)/i,
+    /create\s+a?\s*customers?\s+(?:(?:call(?:ed)?|named|for)\s+)?([A-Za-z][A-Za-z'-]*)(?:\s+([A-Za-z][A-Za-z'-]*))?/i,
   );
-  if (nameMatch) {
-    return { firstName: nameMatch[1], lastName: nameMatch[2] };
+  if (!nameMatch || NAME_STOP_WORDS.has(nameMatch[1].toLowerCase())) {
+    return { firstName: "", lastName: "" };
   }
 
-  const singleNameMatch = content.match(
-    /create\s+a?\s*customers?\s+(?:call(?:ed)?|named|for)?\s+([A-Za-z]+)\b/i,
-  );
-  if (singleNameMatch) {
-    return { firstName: singleNameMatch[1], lastName: "" };
-  }
-
-  return { firstName: "", lastName: "" };
+  const lastName =
+    nameMatch[2] && !NAME_STOP_WORDS.has(nameMatch[2].toLowerCase()) ? nameMatch[2] : "";
+  return { firstName: toNameCase(nameMatch[1]), lastName: toNameCase(lastName) };
 }
 
 function parseEmail(content: string): string {

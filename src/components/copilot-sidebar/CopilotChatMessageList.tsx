@@ -1,9 +1,9 @@
-import { useLayoutEffect, useMemo, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import Box from "carbon-react/lib/components/box";
 import Portrait from "carbon-react/lib/components/portrait";
 import Typography from "carbon-react/lib/components/typography";
 import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/button/__next__";
-import { IconArrowBackUp, IconChevronRight, IconLink } from "@tabler/icons-react";
+import { IconArrowBackUp, IconChevronDown, IconChevronRight, IconLink } from "@tabler/icons-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ShellIcon from "../product-shell/ShellIcon";
 import sparkleIcon from "../../assets/sparkle-loading.png";
@@ -32,7 +32,9 @@ import { CopilotHelpSource } from "./CopilotHelpSource";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import { CopilotQuickPickOverlay } from "./CopilotQuickPickOverlay";
 import { linkifyMessageContent } from "./linkifyMessageContent";
-import { scrollChatLogToBottomAfterLayout } from "./utils";
+import { findChatMessageElement, scrollChatLogToMessageTopAfterLayout } from "./utils";
+import { useStreamedReplies } from "./useStreamedReplies";
+import { StreamingText } from "./StreamingText";
 import type { CopilotChatScenario, CopilotComposerPill, CopilotMessage, CopilotMessageSpeaker, CopilotQuickPickConfig, CopilotSendOptions, OpenCanvasIndex } from "./types";
 import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
 import {
@@ -110,41 +112,58 @@ function OpenSplitLinkPod({
 
 function CopilotHelpSummary({
   summary,
+  streaming = false,
 }: {
   summary: NonNullable<CopilotMessage["helpSummary"]>;
+  streaming?: boolean;
 }) {
+  if (!summary.title) return null;
   return (
     <Box className="sage-copilot-help-summary" marginTop="12px">
       <Typography variant="strong" as="h3" margin={0}>
-        {summary.title}
+        <StreamingText text={summary.title} streaming={streaming} />
       </Typography>
-      <Typography variant="p" margin={{ mt: 1, mb: 0 }}>
-        {summary.introduction}
-      </Typography>
-      <Typography variant="strong" as="h4" margin={{ mt: 2, mb: 1 }}>
-        What to do
-      </Typography>
-      <ul className="sage-copilot-help-summary__steps">
-        {summary.steps.map((step) => (
-          <li key={step}>
-            <Typography variant="p" margin={0}>
-              {step}
-            </Typography>
-          </li>
-        ))}
-      </ul>
+      {summary.introduction ? (
+        <Typography variant="p" margin={{ mt: 1, mb: 0 }}>
+          <StreamingText text={summary.introduction} streaming={streaming} />
+        </Typography>
+      ) : null}
+      {summary.steps.length > 0 ? (
+        <>
+          <Typography variant="strong" as="h4" margin={{ mt: 2, mb: 1 }}>
+            What to do
+          </Typography>
+          <ul className="sage-copilot-help-summary__steps">
+            {summary.steps.map((step, index) => (
+              <li key={index}>
+                <Typography variant="p" margin={0}>
+                  <StreamingText text={step} streaming={streaming} />
+                </Typography>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
       {summary.note ? (
         <Box marginTop="12px">
           <Typography variant="strong" as="p" margin={0}>
             For this transaction:{" "}
           </Typography>
           <Typography variant="p" margin={0}>
-            {summary.note}
+            <StreamingText text={summary.note} streaming={streaming} />
           </Typography>
         </Box>
       ) : null}
     </Box>
   );
+}
+
+function CopilotMessageBody({ message }: { message: CopilotMessage }) {
+  if (!message.content) return null;
+  if (!message.streaming) {
+    return <>{linkifyMessageContent(message.content)}</>;
+  }
+  return <StreamingText text={message.content} streaming />;
 }
 
 /** Copy / feedback actions + optional Help source chip on one row. */
@@ -464,7 +483,7 @@ function MessageFollowUpActions({
   isWaitingForResponse: boolean;
   viewingAsAccountant: boolean;
 }) {
-  if (isWaitingForResponse || messageIndex !== messages.length - 1) {
+  if (msg.streaming || isWaitingForResponse || messageIndex !== messages.length - 1) {
     return null;
   }
 
@@ -1132,6 +1151,8 @@ type CopilotChatMessageListProps = {
   composerPills?: CopilotComposerPill[];
   onRemoveComposerPill?: (pillId: string) => void;
   composerPillsPlacement?: "drawer" | "inline" | "cards";
+  /** Keep the context-cards composer shell height after the reference is sent. */
+  preserveContextCardHeight?: boolean;
   onFileSelect?: (file: File) => void;
   /** Increment to focus the composer field after adding context. */
   focusAtEndRequest?: number;
@@ -1149,7 +1170,7 @@ type CopilotChatMessageListProps = {
 };
 
 export function CopilotChatMessageList({
-  messages,
+  messages: sourceMessages,
   openCanvasIndex,
   isWaitingForResponse,
   loadingPhase,
@@ -1173,6 +1194,7 @@ export function CopilotChatMessageList({
   composerPills = [],
   onRemoveComposerPill,
   composerPillsPlacement = "drawer",
+  preserveContextCardHeight = false,
   onFileSelect,
   focusAtEndRequest = 0,
   footerComposer,
@@ -1184,6 +1206,11 @@ export function CopilotChatMessageList({
   onInvoiceTemplateAccentHexChange,
   onUndoLastUserTurn,
 }: CopilotChatMessageListProps) {
+  const messages = useStreamedReplies(sourceMessages, chatScenario?.id);
+  const [showJumpToLatest, setShowJumpToLatest] = useState(false);
+  const isStreaming = messages.some((message) => message.streaming);
+  const lastScrollAnchorKeyRef = useRef<string | null>(null);
+  const footerRegionRef = useRef<HTMLDivElement>(null);
   const keepChatVisibleForEmailDraft = hasPendingEmailDraft(messages);
   const lastUserMessageIndex = useMemo(() => {
     for (let index = messages.length - 1; index >= 0; index -= 1) {
@@ -1212,13 +1239,150 @@ export function CopilotChatMessageList({
       (m.speaker != null && m.speaker.id !== "copilot"),
   );
 
-  // Business feed lazy-loads this list after seeded messages exist — scroll once the log mounts
+  const updateJumpToLatestVisibility = useCallback(() => {
+    const container = chatScrollRef.current;
+    if (!container) return;
+    const hasContentBelow =
+      container.scrollHeight - container.scrollTop - container.clientHeight > 16;
+    setShowJumpToLatest(hasContentBelow);
+  }, [chatScrollRef]);
+
+  // Reserve space under the latest turn so the newest prompt can always scroll
+  // to the top of the log, even before (or while) the reply streams in below it.
+  // The spacer shrinks as the reply grows, so the prompt stays put.
+  const turnSpacerRef = useRef<HTMLDivElement>(null);
+  // True while the newest prompt should stay pinned to the top. Content swaps
+  // during streaming can briefly shorten the log, which makes the browser clamp
+  // the scroll and reveal earlier messages — pinning re-aligns after each change.
+  // Cleared as soon as the user scrolls themselves.
+  const pinnedToLatestPromptRef = useRef(false);
+  const updateTurnSpacer = useCallback(() => {
+    const container = chatScrollRef.current;
+    const spacer = turnSpacerRef.current;
+    if (!container || !spacer) return;
+    const outgoingMessages = container.querySelectorAll<HTMLElement>(
+      ".sage-copilot-message--outgoing",
+    );
+    const anchor =
+      findChatMessageElement(container, lastUserMessageIndex) ??
+      (lastUserMessageIndex >= 0 ? outgoingMessages[outgoingMessages.length - 1] : null);
+    if (!anchor) {
+      spacer.style.setProperty("--sage-copilot-turn-spacer-height", "0px");
+      return;
+    }
+    const styles = window.getComputedStyle(container);
+    const paddingTop = parseFloat(styles.paddingTop);
+    const visibleHeight =
+      container.clientHeight - paddingTop - parseFloat(styles.paddingBottom);
+    const turnHeight = spacer.getBoundingClientRect().top - anchor.getBoundingClientRect().top;
+    const spacerHeight = Math.max(0, Math.floor(visibleHeight - turnHeight));
+    spacer.style.setProperty("--sage-copilot-turn-spacer-height", `${spacerHeight}px`);
+
+    if (pinnedToLatestPromptRef.current) {
+      const anchorOffset =
+        anchor.getBoundingClientRect().top - container.getBoundingClientRect().top;
+      const drift = anchorOffset - paddingTop;
+      if (Math.abs(drift) > 1) {
+        container.scrollTop += drift;
+      }
+    }
+  }, [chatScrollRef, lastUserMessageIndex]);
+
+  // Any user-driven scroll releases the pin so reading back up isn't fought.
+  useLayoutEffect(() => {
+    const container = chatScrollRef.current;
+    if (!container) return;
+    const releasePin = () => {
+      pinnedToLatestPromptRef.current = false;
+    };
+    const releasePinOnScrollKey = (event: KeyboardEvent) => {
+      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) {
+        releasePin();
+      }
+    };
+    container.addEventListener("wheel", releasePin, { passive: true });
+    container.addEventListener("touchmove", releasePin, { passive: true });
+    container.addEventListener("pointerdown", releasePin);
+    container.addEventListener("keydown", releasePinOnScrollKey);
+    return () => {
+      container.removeEventListener("wheel", releasePin);
+      container.removeEventListener("touchmove", releasePin);
+      container.removeEventListener("pointerdown", releasePin);
+      container.removeEventListener("keydown", releasePinOnScrollKey);
+    };
+  }, [chatScrollRef]);
+
+  useLayoutEffect(() => {
+    updateTurnSpacer();
+  }, [messages, isWaitingForResponse, updateTurnSpacer]);
+
+  // Keep the chat log’s bottom inset matched to the overlaid composer so text
+  // can scroll under the input without leaving a hard gap above it.
+  useLayoutEffect(() => {
+    const container = chatScrollRef.current;
+    const footerRegion = footerRegionRef.current;
+    if (!container) return;
+    if (!footerRegion) {
+      container.style.removeProperty("--sage-copilot-composer-overlap");
+      return;
+    }
+    const syncOverlap = () => {
+      const overlap = Math.ceil(footerRegion.getBoundingClientRect().height);
+      container.style.setProperty("--sage-copilot-composer-overlap", `${overlap}px`);
+      updateTurnSpacer();
+    };
+    syncOverlap();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(syncOverlap);
+    observer.observe(footerRegion);
+    return () => {
+      observer.disconnect();
+      container.style.removeProperty("--sage-copilot-composer-overlap");
+    };
+  }, [chatScrollRef, messages.length, isWaitingForResponse, quickPickOpen, updateTurnSpacer]);
+
+  useLayoutEffect(() => {
+    const container = chatScrollRef.current;
+    const inner = container?.firstElementChild;
+    if (!container || !inner || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => updateTurnSpacer());
+    observer.observe(container);
+    observer.observe(inner);
+    return () => observer.disconnect();
+  }, [chatScrollRef, updateTurnSpacer]);
+
+  // Anchor each new user prompt at the top of the viewport with a 16px inset.
   useLayoutEffect(() => {
     if (messages.length === 0) {
       return;
     }
-    scrollChatLogToBottomAfterLayout(() => chatScrollRef.current);
-  }, [messages, isWaitingForResponse, chatScenario?.id, chatScrollRef]);
+    const latestMessageIsUser = messages[messages.length - 1]?.role === "user";
+    const scrollAnchorKey = `${chatScenario?.id ?? "default"}:${lastUserMessageIndex}`;
+    if (!latestMessageIsUser && lastScrollAnchorKeyRef.current === scrollAnchorKey) {
+      return;
+    }
+    lastScrollAnchorKeyRef.current = scrollAnchorKey;
+    pinnedToLatestPromptRef.current = true;
+    scrollChatLogToMessageTopAfterLayout(() => chatScrollRef.current, lastUserMessageIndex, 16);
+  }, [messages.length, chatScenario?.id, chatScrollRef, lastUserMessageIndex]);
+
+  useLayoutEffect(() => {
+    const frame = window.requestAnimationFrame(updateJumpToLatestVisibility);
+    return () => window.cancelAnimationFrame(frame);
+  }, [messages, isStreaming, updateJumpToLatestVisibility]);
+
+  const handleChatScroll = useCallback(() => {
+    onChatScroll();
+    updateJumpToLatestVisibility();
+  }, [onChatScroll, updateJumpToLatestVisibility]);
+
+  const jumpToLatestResponse = () => {
+    const container = chatScrollRef.current;
+    if (!container) return;
+    pinnedToLatestPromptRef.current = false;
+    container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+    window.setTimeout(updateJumpToLatestVisibility, 250);
+  };
 
   if (((canvasOpen && isMobile) || isFullScreen) && !keepChatVisibleForEmailDraft) {
     return null;
@@ -1237,16 +1401,17 @@ export function CopilotChatMessageList({
         ref={chatScrollRef}
         className={
           quickPickOpen
-            ? "sage-copilot-chat-log sage-copilot-chat-log--aboveQuickPick"
-            : "sage-copilot-chat-log"
+            ? `sage-copilot-chat-log sage-copilot-chat-log--aboveQuickPick${lastUserMessageIndex >= 0 ? " sage-copilot-chat-log--anchored" : ""}`
+            : `sage-copilot-chat-log${lastUserMessageIndex >= 0 ? " sage-copilot-chat-log--anchored" : ""}`
         }
         data-mobile={isMobile ? "true" : "false"}
-        onScroll={onChatScroll}
+        onScroll={handleChatScroll}
         role="log"
         aria-live="polite"
+        aria-busy={isStreaming}
         aria-label="Chat messages"
       >
-        <div className="sage-copilot-chat-log__inner">
+        <div className={`sage-copilot-chat-log__inner${lastUserMessageIndex >= 0 ? " sage-copilot-chat-log__inner--anchored" : ""}`}>
           {messages.length === 0 && !isWaitingForResponse ? (
             <div className="sage-copilot-chat-empty" role="status">
               <img
@@ -1287,6 +1452,7 @@ export function CopilotChatMessageList({
               return (
                 <Box
                   key={i}
+                  data-element={`copilot-message-${i}`}
                   display="flex"
                   flexDirection="column"
                   alignItems="flex-end"
@@ -1400,6 +1566,7 @@ export function CopilotChatMessageList({
               return (
                 <Box
                   key={i}
+                  data-element={`copilot-message-${i}`}
                   display="flex"
                   flexDirection="column"
                   alignItems="flex-start"
@@ -1422,6 +1589,7 @@ export function CopilotChatMessageList({
               return (
                 <Box
                   key={i}
+                  data-element={`copilot-message-${i}`}
                   display="flex"
                   flexDirection="column"
                   alignItems="flex-end"
@@ -1431,7 +1599,7 @@ export function CopilotChatMessageList({
                   <div className="sage-copilot-message--user">
                     {msg.content ? (
                       <Typography variant="p" margin={0} className="sage-copilot-message__body">
-                        {linkifyMessageContent(msg.content)}
+                        <CopilotMessageBody message={msg} />
                       </Typography>
                     ) : null}
                   </div>
@@ -1444,6 +1612,7 @@ export function CopilotChatMessageList({
               return (
                 <Box
                   key={i}
+                  data-element={`copilot-message-${i}`}
                   display="flex"
                   flexDirection="column"
                   alignItems="flex-start"
@@ -1453,19 +1622,22 @@ export function CopilotChatMessageList({
                   <MessageSpeakerLabel speaker={msg.speaker} />
                   <div className="sage-copilot-message--assistant-bubble">
                     {msg.profitTrend ? (
-                      <ProfitTrendResponse profitTrend={msg.profitTrend} />
+                      <ProfitTrendResponse
+                        profitTrend={msg.profitTrend}
+                        revealedWords={msg.streamedWordCount}
+                      />
                     ) : msg.content ? (
                       <Typography
                         variant="p"
                         margin={0}
                         className="sage-copilot-message__body"
                       >
-                        {linkifyMessageContent(msg.content)}
+                        <CopilotMessageBody message={msg} />
                       </Typography>
                     ) : null}
                     {msg.helpSummary ? (
                       <>
-                        <CopilotHelpSummary summary={msg.helpSummary} />
+                        <CopilotHelpSummary summary={msg.helpSummary} streaming={msg.streaming} />
                         {msg.helpSummary.primaryAction?.actionId === "open-split-workspace" ? (
                           <OpenSplitLinkPod
                             label={msg.helpSummary.primaryAction.label}
@@ -1502,7 +1674,7 @@ export function CopilotChatMessageList({
                   {msg.messageSources?.length ? (
                     <CopilotMessageSources sources={msg.messageSources} />
                   ) : null}
-                  <CopilotMessageFooter message={msg} />
+                  {!msg.streaming ? <CopilotMessageFooter message={msg} /> : null}
                   <MessageFollowUpActions
                     msg={msg}
                     messages={messages}
@@ -1523,6 +1695,7 @@ export function CopilotChatMessageList({
             return (
               <Box
                 key={i}
+                data-element={`copilot-message-${i}`}
                 display="flex"
                 flexDirection="column"
                 alignItems="flex-start"
@@ -1534,19 +1707,22 @@ export function CopilotChatMessageList({
                 ) : null}
                 <div className="sage-copilot-message--assistant-bubble">
                   {msg.profitTrend ? (
-                    <ProfitTrendResponse profitTrend={msg.profitTrend} />
+                    <ProfitTrendResponse
+                      profitTrend={msg.profitTrend}
+                      revealedWords={msg.streamedWordCount}
+                    />
                   ) : msg.content || msg.workflowStepId === "email-invoice-draft" ? (
                     <Typography
                       variant="p"
                       margin={0}
                       className="sage-copilot-message__body"
                     >
-                      {linkifyMessageContent(msg.content)}
+                      <CopilotMessageBody message={msg} />
                     </Typography>
                   ) : null}
                   {msg.helpSummary ? (
                     <>
-                      <CopilotHelpSummary summary={msg.helpSummary} />
+                      <CopilotHelpSummary summary={msg.helpSummary} streaming={msg.streaming} />
                       {msg.helpSummary.primaryAction?.actionId === "open-split-workspace" ? (
                         <OpenSplitLinkPod
                           label={msg.helpSummary.primaryAction.label}
@@ -1589,7 +1765,7 @@ export function CopilotChatMessageList({
                 !hasVatAskPriyaResponse(vatAskPriyaStatus) ? (
                   <AwaitingAccountantTile />
                 ) : null}
-                <CopilotMessageFooter message={msg} />
+                {!msg.streaming ? <CopilotMessageFooter message={msg} /> : null}
                 <MessageFollowUpActions
                   msg={msg}
                   messages={messages}
@@ -1627,6 +1803,7 @@ export function CopilotChatMessageList({
               </Typography>
             </Box>
           )}
+          <div ref={turnSpacerRef} className="sage-copilot-chat-log__turn-spacer" aria-hidden="true" />
         </div>
       </div>
 
@@ -1648,6 +1825,7 @@ export function CopilotChatMessageList({
                 composerPills={composerPills}
                 onRemoveComposerPill={onRemoveComposerPill}
                 composerPillsPlacement={composerPillsPlacement}
+                preserveContextCardHeight={preserveContextCardHeight}
                 focusAtEndRequest={focusAtEndRequest}
               />
             )}
@@ -1673,34 +1851,51 @@ export function CopilotChatMessageList({
       ) : null}
 
       {!quickPickOpen && (messages.length > 0 || isWaitingForResponse) && (
-        <div
-          className={`sage-copilot-chat-footer${
-            chatScrolled ? " sage-copilot-chat-footer--scrolled" : ""
-          }`}
-        >
-          <Box display="flex" flexDirection="column" gap="var(--global-space-comp-s)" minWidth={0}>
-            {footerComposer ?? (
-              <CopilotChatComposer
-                question={question}
-                setQuestion={setQuestion}
-                onSend={() => onSend()}
-                isWaitingForResponse={isWaitingForResponse}
-                isCanvasLoading={isCanvasLoading}
-                textareaId={COPILOT_TEXTAREA_ID}
-                ariaLabel="Work with Copilot"
-                placeholder="Work with Copilot"
-                showFileUpload={!!onFileSelect}
-                onFileSelect={onFileSelect}
-                composerPills={composerPills}
-                onRemoveComposerPill={onRemoveComposerPill}
-                composerPillsPlacement={composerPillsPlacement}
-                focusAtEndRequest={focusAtEndRequest}
-              />
-            )}
-            <Box className="sage-copilot-chat-footer__disclaimer">
-              <CopilotDisclaimer />
+        <div ref={footerRegionRef} className="sage-copilot-chat-footer-region">
+          {showJumpToLatest ? (
+            <button
+              type="button"
+              className="sage-copilot-jump-to-latest"
+              aria-label={isStreaming ? "Copilot is still responding" : "Jump to latest response"}
+              onClick={jumpToLatestResponse}
+            >
+              {isStreaming ? (
+                <span className="sage-copilot-jump-to-latest__loader" aria-hidden="true" />
+              ) : (
+                <ShellIcon icon={IconChevronDown} size={18} />
+              )}
+            </button>
+          ) : null}
+          <div
+            className={`sage-copilot-chat-footer${
+              chatScrolled ? " sage-copilot-chat-footer--scrolled" : ""
+            }`}
+          >
+            <Box display="flex" flexDirection="column" gap="var(--global-space-comp-s)" minWidth={0}>
+              {footerComposer ?? (
+                <CopilotChatComposer
+                  question={question}
+                  setQuestion={setQuestion}
+                  onSend={() => onSend()}
+                  isWaitingForResponse={isWaitingForResponse}
+                  isCanvasLoading={isCanvasLoading}
+                  textareaId={COPILOT_TEXTAREA_ID}
+                  ariaLabel="Work with Copilot"
+                  placeholder="Work with Copilot"
+                  showFileUpload={!!onFileSelect}
+                  onFileSelect={onFileSelect}
+                  composerPills={composerPills}
+                  onRemoveComposerPill={onRemoveComposerPill}
+                  composerPillsPlacement={composerPillsPlacement}
+                  preserveContextCardHeight={preserveContextCardHeight}
+                  focusAtEndRequest={focusAtEndRequest}
+                />
+              )}
+              <Box className="sage-copilot-chat-footer__disclaimer">
+                <CopilotDisclaimer />
+              </Box>
             </Box>
-          </Box>
+          </div>
         </div>
       )}
     </div>

@@ -51,6 +51,7 @@ export function CopilotChatComposer({
   onRemoveComposerPill,
   composerPillsLabel = "Invoice",
   composerPillsPlacement = "drawer",
+  preserveContextCardHeight = false,
   sendAlwaysEnabled = false,
   showSendAction = true,
   submitOnEnter = true,
@@ -229,6 +230,7 @@ export function CopilotChatComposer({
   const pillsInDrawer = hasPills && composerPillsPlacement === "drawer";
   const pillsInline = hasPills && composerPillsPlacement === "inline";
   const pillsAsCards = hasPills && composerPillsPlacement === "cards";
+  const contextCardsLayout = composerPillsPlacement === "cards";
   const pillsInsideComposer = pillsInline || pillsAsCards;
 
   const canSend =
@@ -403,7 +405,10 @@ export function CopilotChatComposer({
 
   // Context cards use the same hierarchy as workflow context in Ask Copilot:
   // card first, message field beneath it, then actions in the footer.
-  const showMultilineLayout = isMultilineLayout || inlineMultilineActions || pillsAsCards;
+  // Only switch into that taller layout when cards are actually present (or
+  // the typed text wraps) — an empty composer stays a single line.
+  const showMultilineLayout =
+    isMultilineLayout || inlineMultilineActions || pillsAsCards;
   const showActionsInInputRow = !showMultilineLayout || inlineMultilineActions;
   const showActionsFooter = showMultilineLayout && !inlineMultilineActions;
 
@@ -440,7 +445,8 @@ export function CopilotChatComposer({
           }${isLarge ? " sage-copilot-chat-composer--large" : ""}${
             inlineMultilineActions ? " sage-copilot-chat-composer--multiline-inline-actions" : ""
           }${pillsInline ? " sage-copilot-chat-composer--inline-pills" : ""}${
-            pillsAsCards ? " sage-copilot-chat-composer--context-cards" : ""
+            contextCardsLayout ? " sage-copilot-chat-composer--context-cards" : ""
+          }${preserveContextCardHeight ? " sage-copilot-chat-composer--context-cards-persisted" : ""}
           }`}
         >
           <div className="sage-copilot-chat-composer__input-section">

@@ -171,6 +171,13 @@ export type CopilotMessageSpeaker = {
 export type CopilotMessage = {
   role: "user" | "assistant" | "participant";
   content: string;
+  /** Indicates that the message is being revealed progressively. */
+  streaming?: boolean;
+  /**
+   * Display-only: words revealed so far for structured replies (e.g. profit
+   * trend) whose copy lives in the renderer rather than `content`.
+   */
+  streamedWordCount?: number;
   /** Structured Help and Support summary rendered with hierarchy in the chat. */
   helpSummary?: {
     title: string;
@@ -312,6 +319,11 @@ export type CopilotChatComposerProps = {
    * `cards` = attachment-style cards inside the composer (feed v4).
    */
   composerPillsPlacement?: "drawer" | "inline" | "cards";
+  /**
+   * Keep the composer shell at 116px while a context card is attached.
+   * Empty composers stay single-line and only grow when text is typed.
+   */
+  preserveContextCardHeight?: boolean;
   /** Keep send as an enabled primary control when the field is empty (Enter still requires text). */
   sendAlwaysEnabled?: boolean;
   /** Hide the chat-style send control when an enclosing form owns submission. */

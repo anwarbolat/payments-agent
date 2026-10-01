@@ -456,6 +456,7 @@ export default function AskSageChatView({
               composerPills={composerPills}
               onRemoveComposerPill={chat.removeComposerPill}
               composerPillsPlacement="cards"
+              preserveContextCardHeight={composerPills.length > 0}
               focusAtEndRequest={chat.focusComposerRequest}
               onFileSelect={chat.handleComposerFileSelect}
               chatColumnWidthPx={chat.chatColumnWidthPx}

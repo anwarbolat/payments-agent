@@ -50,3 +50,43 @@ export function scrollChatLogToBottomAfterLayout(
     requestAnimationFrame(() => scrollChatLogToBottom(getContainer()));
   });
 }
+
+/**
+ * Find a rendered chat message by its index. Uses `data-element` because Carbon
+ * `Box` only forwards `data-element` / `data-role`, not arbitrary data attributes.
+ */
+export function findChatMessageElement(
+  container: HTMLElement,
+  messageIndex: number,
+): HTMLElement | null {
+  if (messageIndex < 0) return null;
+  return container.querySelector<HTMLElement>(`[data-element="copilot-message-${messageIndex}"]`);
+}
+
+/** Position the newest message at the top of the visible chat area. */
+export function scrollChatLogToMessageTopAfterLayout(
+  getContainer: () => HTMLDivElement | null,
+  messageIndex: number,
+  padding = 16,
+): void {
+  const scrollToMessage = () => {
+    const container = getContainer();
+    if (!container) return;
+    const outgoingMessages = container.querySelectorAll<HTMLElement>(
+      ".sage-copilot-message--outgoing",
+    );
+    const message =
+      findChatMessageElement(container, messageIndex) ??
+      outgoingMessages[outgoingMessages.length - 1];
+    if (!message) return;
+    message.scrollIntoView({ block: "start", inline: "nearest", behavior: "auto" });
+    const offset = message.getBoundingClientRect().top - container.getBoundingClientRect().top;
+    container.scrollTop = Math.max(0, container.scrollTop + offset - padding);
+  };
+
+  scrollToMessage();
+  requestAnimationFrame(() => {
+    scrollToMessage();
+    requestAnimationFrame(scrollToMessage);
+  });
+}
