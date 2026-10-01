@@ -1,5 +1,5 @@
-import type { NewCustomerDraft } from "../../data/newCustomerFormData";
-import type { NewInvoiceDraft } from "../../data/newInvoiceFormData";
+import type { NewCustomerDraft } from "../data/newCustomerFormData";
+import type { NewInvoiceDraft } from "../data/newInvoiceFormData";
 
 /**
  * PROTOTYPE: when Copilot applies a new create draft while the form page is
