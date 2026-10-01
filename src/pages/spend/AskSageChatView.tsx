@@ -440,7 +440,13 @@ export default function AskSageChatView({
               onSend={handleChatSend}
               onChatScroll={chat.handleChatScroll}
               onOpenCanvas={
-                COPILOT_CANVAS_ENABLED ? chat.openCanvasForMessage : undefined
+                COPILOT_CANVAS_ENABLED
+                  ? chat.openCanvasForMessage
+                  : (messageIndex) => {
+                      if (chat.messages[messageIndex]?.businessHealth) {
+                        chat.openCanvasForMessage(messageIndex);
+                      }
+                    }
               }
               chatScenario={chat.chatScenario}
               quickPickOpen={chat.quickPickOpen}

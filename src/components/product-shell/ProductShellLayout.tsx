@@ -13,6 +13,7 @@ import ProductKeyboardShortcutHandler from "./ProductKeyboardShortcutHandler";
 import ProductHeader from "./ProductHeader";
 import ProductSidebar from "./ProductSidebar";
 import ProductShellCopilotWorkspace from "./ProductShellCopilotWorkspace";
+import DailyBriefingHost from "../copilot-sidebar/DailyBriefingHost";
 import {
   isAccountantGlobalV2Home,
   isAccountantPracticeOnSettingsRoute,
@@ -255,6 +256,8 @@ export default function ProductShellLayout() {
                       onToggleFocus: toggleFocus,
                     }}
                   />
+                  {/* Daily briefing overlays route content beside Copilot (Split pattern). */}
+                  <DailyBriefingHost />
                 </div>
                 <ProductShellCopilotWorkspace />
               </div>

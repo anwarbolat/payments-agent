@@ -1908,6 +1908,15 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
     label: `Show me the daily business brief for ${ROSE_AND_RYE_BUSINESS_HEALTH.briefDateShort}`,
     matchUserMessage: (text) => {
       const normalised = text.trim().toLowerCase();
+      // Catch "Show my daily briefing" and related business-health prompts.
+      if (
+        normalised.includes("daily briefing") ||
+        normalised.includes("daily brief") ||
+        normalised.includes("business briefing") ||
+        normalised.includes("business brief")
+      ) {
+        return true;
+      }
       return (
         (normalised.includes("business") || normalised.includes("brief")) &&
         (normalised.includes("brief") ||
@@ -1919,26 +1928,24 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
       {
         id: "show-health-brief",
         opensCanvas: true,
-        buildAssistantMessage: () => ({
-          content: [
-            ROSE_AND_RYE_BUSINESS_HEALTH.summary,
-            "",
-            "Highlights",
-            `• Cash position ${ROSE_AND_RYE_BUSINESS_HEALTH.totalCash}`,
-            `• ${BANK_REVIEW_PENDING_COUNT} incoming bank transactions to review`,
-            `• Today's turnover ${ROSE_AND_RYE_BUSINESS_HEALTH.todayTurnover}`,
-            `• ${ROSE_AND_RYE_BUSINESS_HEALTH.customersToChase.length} overdue invoices to chase ${ROSE_AND_RYE_BUSINESS_HEALTH.totalOverdue}`,
-            `• Bills due this week ${ROSE_AND_RYE_BUSINESS_HEALTH.totalPayablesDueSoon}`,
-            `• VAT return ${ROSE_AND_RYE_BUSINESS_HEALTH.vatStatus.toLowerCase()} ${ROSE_AND_RYE_BUSINESS_HEALTH.vatNetDue} due ${ROSE_AND_RYE_BUSINESS_HEALTH.vatDueDate}`,
-          ].join("\n"),
-          speaker: COPILOT_SPEAKER,
-          cardTitle: BUSINESS_HEALTH_BRIEFING_TITLE,
-          cardTimestamp: formatTodayTime(8, 15),
-          canvasTitle: BUSINESS_HEALTH_BRIEFING_TITLE,
-          businessHealth: ROSE_AND_RYE_BUSINESS_HEALTH,
-          workflowId: "daily-health-brief",
-          workflowStepId: "show-health-brief",
-        }),
+        buildAssistantMessage: () => {
+          const health = ROSE_AND_RYE_BUSINESS_HEALTH;
+          return {
+            // Chat answers the ask; detail lives in the open briefing + card.
+            content: [
+              `Here's your daily briefing for ${health.briefDateShort}.`,
+              "",
+              `${BANK_REVIEW_PENDING_COUNT} bank transactions need review, cash is at ${health.totalCash}, and there are overdue invoices, bills due this week, and a VAT return still to submit.`,
+            ].join("\n"),
+            speaker: COPILOT_SPEAKER,
+            cardTitle: BUSINESS_HEALTH_BRIEFING_TITLE,
+            cardTimestamp: formatTodayTime(8, 15),
+            canvasTitle: BUSINESS_HEALTH_BRIEFING_TITLE,
+            businessHealth: health,
+            workflowId: "daily-health-brief",
+            workflowStepId: "show-health-brief",
+          };
+        },
       },
       {
         id: "review-pending-transactions",
@@ -2586,12 +2593,15 @@ export function buildSeededChatForWorkflow(
     }
 
     return {
-      messages: [{ role: "assistant", ...assistantPayload }],
+      messages: [
+        { role: "user", content: workflow.label },
+        { role: "assistant", ...assistantPayload },
+      ],
       activeWorkflow: {
         workflowId,
         stepIndex: 0,
       },
-      canvasMessageIndex: 0,
+      canvasMessageIndex: 1,
     };
   }
 

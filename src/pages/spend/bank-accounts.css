@@ -3465,6 +3465,19 @@ button.bank-accounts-page__institution-logo {
   max-height: none;
 }
 
+.bank-match-workspace__body--briefing {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bank-match-workspace__briefing-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--colorsUtilityYang100);
+}
+
 html:has(.bank-match-workspace),
 html:has(.bank-match-workspace) body {
   height: 100%;

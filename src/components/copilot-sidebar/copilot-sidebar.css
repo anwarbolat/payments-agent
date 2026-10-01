@@ -636,6 +636,15 @@
   background: var(--colorsUtilityMajor025, rgba(0, 0, 0, 0.025));
 }
 
+.sage-copilot-nav-link-pod:disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.sage-copilot-nav-link-pod:disabled:hover {
+  background: transparent;
+}
+
 .sage-copilot-nav-link-pod:focus-visible {
   outline: var(--borderWidth200) solid var(--colorsSemanticFocus500);
   outline-offset: var(--borderWidth100);

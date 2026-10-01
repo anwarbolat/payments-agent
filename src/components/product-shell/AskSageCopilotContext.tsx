@@ -508,7 +508,6 @@ export function AskSageCopilotProvider({
       // messages added beyond it bubble the task to the top of Today.
       activeTaskIdRef.current = task.id;
       setActiveTaskId(task.id);
-      openTaskBaselineRef.current = seededState ? seededState.messages.length : 0;
 
       if (task.mentionIndicator === "unread") {
         setTaskSections((previous) => markAgentHubTaskMentionRead(previous, task.id));
@@ -525,19 +524,39 @@ export function AskSageCopilotProvider({
       setView("chat");
 
       if (seededState) {
+        // Daily briefing should show the ask in chat (typed prompt or pod CTA),
+        // not only the assistant reply.
+        let nextSeeded = seededState;
+        if (task.seededWorkflowId === "daily-health-brief") {
+          const replyMessages =
+            seededState.messages[0]?.role === "user"
+              ? seededState.messages.slice(1)
+              : seededState.messages;
+          nextSeeded = {
+            ...seededState,
+            messages: [
+              { role: "user", content: starterQuestion },
+              ...replyMessages,
+            ],
+            canvasMessageIndex: 1,
+          };
+        }
+
+        openTaskBaselineRef.current = nextSeeded.messages.length;
         setChatScenario({
           id: `agent-hub-task-${task.id}`,
           title: task.title,
           intro: "",
           starterQuestion,
-          seededState,
-          ...(hasWelcomeInvoiceStyleFlow(seededState.messages)
+          seededState: nextSeeded,
+          ...(hasWelcomeInvoiceStyleFlow(nextSeeded.messages)
             ? { responsePreset: WELCOME_ONBOARDING_RESPONSE_PRESET }
             : {}),
         });
         return;
       }
 
+      openTaskBaselineRef.current = 0;
       // Completed and review tasks open chat immediately — do not rely on autoSend.
       setChatScenario(null);
       handleSend(starterQuestion);

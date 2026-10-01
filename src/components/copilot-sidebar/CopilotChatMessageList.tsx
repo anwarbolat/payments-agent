@@ -8,7 +8,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import ShellIcon from "../product-shell/ShellIcon";
 import sparkleIcon from "../../assets/sparkle-loading.png";
 import { getAskBankTransactionFollowUpActions } from "../../data/bankTransactionAskCopilot";
-import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS, DAILY_HEALTH_BRIEF_FOLLOW_UP_STEP_LABELS, DAILY_HEALTH_BRIEF_ACTION_MESSAGE_STEPS, REVIEW_PENDING_TRANSACTIONS_LABEL, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS, OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS, PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS, REVERSE_CHARGE_VAT_ACTION_FOLLOW_UP_ACTIONS, ACCOUNTANT_REPLY_REVERSE_CHARGE_FOLLOW_UP_ACTIONS, LOG_AS_NEW_INCOME_VAT_ACTION_LABEL, VAT_SCHEME_COMPARISON_FOLLOW_UP_ACTIONS, REVIEW_VAT_SCHEME_CHANGE_LABEL, KEEP_CURRENT_SCHEME_AND_FLAG_LABEL, CHASE_OVERDUE_FOLLOW_UP_ACTIONS, CHASE_PERSONALISED_FOLLOW_UP_ACTIONS, ASK_PRIYA_AWAITING_FOLLOW_UP_ACTIONS, PRIYA_RECOMMEND_VAT_ACTION_FOLLOW_UP_ACTIONS, PROFIT_TREND_FOLLOW_UP_ACTIONS, PROFIT_TREND_CUSTOMERS_FOLLOW_UP_ACTIONS } from "./constants";
+import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, COPILOT_CANVAS_ENABLED, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS, OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS, PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS, REVERSE_CHARGE_VAT_ACTION_FOLLOW_UP_ACTIONS, ACCOUNTANT_REPLY_REVERSE_CHARGE_FOLLOW_UP_ACTIONS, LOG_AS_NEW_INCOME_VAT_ACTION_LABEL, VAT_SCHEME_COMPARISON_FOLLOW_UP_ACTIONS, REVIEW_VAT_SCHEME_CHANGE_LABEL, KEEP_CURRENT_SCHEME_AND_FLAG_LABEL, CHASE_OVERDUE_FOLLOW_UP_ACTIONS, CHASE_PERSONALISED_FOLLOW_UP_ACTIONS, ASK_PRIYA_AWAITING_FOLLOW_UP_ACTIONS, PRIYA_RECOMMEND_VAT_ACTION_FOLLOW_UP_ACTIONS, PROFIT_TREND_FOLLOW_UP_ACTIONS, PROFIT_TREND_CUSTOMERS_FOLLOW_UP_ACTIONS } from "./constants";
 import { isViewingAsAccountant, PRODUCT_SHELL_ROUTES, PRODUCT_SHELL_USER } from "../../data/productShellNav";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
@@ -311,6 +311,32 @@ function CanvasPreviewCard({
     return null;
   }
 
+  // Daily briefing uses the same link-pod pattern as navigation links in chat.
+  const canOpenBriefing =
+    Boolean(msg.businessHealth) &&
+    Boolean(msg.canvasTitle) &&
+    !isCanvasOpen &&
+    Boolean(onOpenCanvas);
+  if (msg.businessHealth) {
+    return (
+      <button
+        type="button"
+        className="sage-copilot-nav-link-pod"
+        onClick={() => onOpenCanvas?.(messageIndex, msg.canvasTitle)}
+        aria-label={`Open ${msg.cardTitle}`}
+        disabled={!canOpenBriefing}
+      >
+        <span className="sage-copilot-nav-link-pod__leading">
+          <ShellIcon icon={IconLink} size={18} />
+          <Typography variant="b" display="block" className="sage-copilot-nav-link-pod__title">
+            {msg.cardTitle}
+          </Typography>
+        </span>
+        <ShellIcon icon={IconChevronRight} size={18} />
+      </button>
+    );
+  }
+
   return (
     <div className="sage-copilot-canvas-preview">
       <div className="sage-copilot-canvas-preview__copy">
@@ -321,7 +347,7 @@ function CanvasPreviewCard({
           {msg.cardTimestamp}
         </Typography>
       </div>
-      {msg.canvasTitle && !isCanvasOpen && onOpenCanvas ? (
+      {msg.canvasTitle && !isCanvasOpen && onOpenCanvas && COPILOT_CANVAS_ENABLED ? (
         <ButtonNext
           ref={isLastMessage ? latestOpenBtnRef : undefined}
           variant="default"
@@ -335,34 +361,6 @@ function CanvasPreviewCard({
       ) : null}
     </div>
   );
-}
-
-function getRemainingDailyHealthBriefActions(messages: CopilotMessage[]): string[] {
-  const completed = new Set<string>();
-  const hasStartedBankReview = messages.some(
-    (message) =>
-      message.role === "assistant" && message.workflowStepId === "bank-review-summary",
-  );
-
-  for (const message of messages) {
-    if (message.role !== "assistant" || message.workflowId !== "daily-health-brief") {
-      continue;
-    }
-    const label =
-      message.workflowStepId != null
-        ? DAILY_HEALTH_BRIEF_FOLLOW_UP_STEP_LABELS[message.workflowStepId]
-        : undefined;
-    if (label) {
-      completed.add(label);
-    }
-  }
-
-  return DAILY_HEALTH_BRIEF_FOLLOW_UP_ACTIONS.filter((label) => {
-    if (label === REVIEW_PENDING_TRANSACTIONS_LABEL && hasStartedBankReview) {
-      return false;
-    }
-    return !completed.has(label);
-  });
 }
 
 function hasSubmittedVatInThread(messages: CopilotMessage[]): boolean {
@@ -799,9 +797,6 @@ function MessageFollowUpActions({
     if (!hasSubmittedVatInThread(messages)) {
       actions.push(SUBMIT_VAT_LABEL);
     }
-    if (msg.workflowId === "daily-health-brief") {
-      actions.push(...getRemainingDailyHealthBriefActions(messages));
-    }
     if (actions.length === 0) {
       return null;
     }
@@ -815,41 +810,6 @@ function MessageFollowUpActions({
         aria-label="VAT return actions"
       >
         {actions.map((label) => (
-          <ButtonNext
-            key={label}
-            variant="default"
-            variantType="secondary"
-            size="small"
-            className="sage-copilot-follow-up-action"
-            onClick={() => onSend(label)}
-            aria-label={label}
-          >
-            {label}
-          </ButtonNext>
-        ))}
-      </Box>
-    );
-  }
-
-  if (
-    msg.workflowId === "daily-health-brief" &&
-    msg.workflowStepId != null &&
-    DAILY_HEALTH_BRIEF_ACTION_MESSAGE_STEPS.has(msg.workflowStepId)
-  ) {
-    const remainingActions = getRemainingDailyHealthBriefActions(messages);
-    if (remainingActions.length === 0) {
-      return null;
-    }
-
-    return (
-      <Box
-        className="sage-copilot-invoice-follow-up-actions"
-        display="flex"
-        flexWrap="wrap"
-        role="group"
-        aria-label="Daily business brief actions"
-      >
-        {remainingActions.map((label) => (
           <ButtonNext
             key={label}
             variant="default"

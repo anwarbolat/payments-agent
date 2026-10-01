@@ -24,6 +24,7 @@ import {
 } from "./workflows";
 import { QUICK_PICK_SCENARIO_IDS } from "./CopilotQuickPickOverlay";
 import { pickRandom, focusCopilotTextarea, scrollChatLogToBottomAfterLayout } from "./utils";
+import { requestOpenDailyBriefing } from "../../utils/openDailyBriefing";
 
 /** Detects split / allowable / personal-use help prompts (from copilot-help-experimentation). */
 function isTransactionHelpPrompt(prompt: string): boolean {
@@ -1285,15 +1286,19 @@ export function useCopilotChat(
       }
 
       const matchedWorkflow = findWorkflowForMessage(content);
-      const workflowResult =
+      // Prefer continuing the open workflow when the message matches a follow-up.
+      // If it doesn't, still allow starting a newly matched workflow (e.g. re-ask
+      // for the daily briefing while the previous brief thread is still open).
+      let workflowResult =
         workflowAtSend &&
         workflowHasMoreSteps(workflowAtSend.workflowId, workflowAtSend.stepIndex)
           ? resolveWorkflowStep(workflowAtSend, content, {
               selectedInvoiceIds: selectedIds,
             })
-          : matchedWorkflow
-          ? startWorkflow(matchedWorkflow, content)
           : null;
+      if (!workflowResult && matchedWorkflow) {
+        workflowResult = startWorkflow(matchedWorkflow, content);
+      }
 
       if (workflowResult) {
         if (workflowAtSend) {
@@ -1377,13 +1382,21 @@ export function useCopilotChat(
                 newMessage.bankReview != null)
             ) {
               const newCanvasIndex = next.length - 1;
-              window.setTimeout(() => {
-                if (pendingWorkflowCanvasTransitionRef.current) {
-                  finishWorkflowCanvasTransition(newCanvasIndex);
-                } else {
-                  openCanvasWithLoading(newCanvasIndex);
-                }
-              }, 0);
+              // With side canvases off, daily briefing opens as a page overlay
+              // (same route-content pattern as Split), while the chat card still shows.
+              if (!COPILOT_CANVAS_ENABLED && newMessage.businessHealth != null) {
+                window.setTimeout(() => {
+                  requestOpenDailyBriefing();
+                }, 0);
+              } else {
+                window.setTimeout(() => {
+                  if (pendingWorkflowCanvasTransitionRef.current) {
+                    finishWorkflowCanvasTransition(newCanvasIndex);
+                  } else {
+                    openCanvasWithLoading(newCanvasIndex);
+                  }
+                }, 0);
+              }
             }
 
             return next;
@@ -1464,6 +1477,24 @@ export function useCopilotChat(
         return;
       }
 
+      // PROTOTYPE: next MTD Income Tax quarterly return due date + link pod (no auto-nav).
+      // Same as open-area — answer even while another workflow (e.g. daily briefing) is open.
+      if (isNextQuarterlyReturnDuePrompt(content)) {
+        const nextReturn = getNextMtdItQuarterlyReturn();
+        if (nextReturn) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: "assistant",
+              content: buildNextQuarterlyReturnDueContent(nextReturn),
+              navigationLink: { ...getNextQuarterlyReturnNavigationLink() },
+            },
+          ]);
+          setIsWaitingForResponse(false);
+          return;
+        }
+      }
+
       if (workflowAtSend) {
         cancelWorkflowCanvasTransition();
         setActiveWorkflow(null);
@@ -1507,23 +1538,6 @@ export function useCopilotChat(
         return;
       }
 
-      // PROTOTYPE: next MTD Income Tax quarterly return due date + link pod (no auto-nav).
-      if (isNextQuarterlyReturnDuePrompt(content)) {
-        const nextReturn = getNextMtdItQuarterlyReturn();
-        if (nextReturn) {
-          setMessages((prev) => [
-            ...prev,
-            {
-              role: "assistant",
-              content: buildNextQuarterlyReturnDueContent(nextReturn),
-              navigationLink: { ...getNextQuarterlyReturnNavigationLink() },
-            },
-          ]);
-          setIsWaitingForResponse(false);
-          return;
-        }
-      }
-
       // PROTOTYPE: unmatched free-text prompts — no workflow / canned reply.
       setMessages((prev) => [
         ...prev,
@@ -1537,6 +1551,12 @@ export function useCopilotChat(
   };
 
   const openCanvasForMessage = (messageIndex: number, canvasTitle?: string) => {
+    const message = messages[messageIndex];
+    // Side canvases are off — reopen daily briefing as the page overlay instead.
+    if (!COPILOT_CANVAS_ENABLED && message?.businessHealth) {
+      requestOpenDailyBriefing();
+      return;
+    }
     setIsCanvasExpanded(false);
     const isGettingStartedMessage = canvasTitle === GETTING_STARTED_CANVAS_TITLE;
     openCanvasWithLoading(isGettingStartedMessage ? "getting-started" : messageIndex);
@@ -1774,7 +1794,17 @@ export function useCopilotChat(
 
     if (typeof seeded.canvasMessageIndex === "number") {
       setIsCanvasExpanded(false);
-      openCanvasWithLoading(seeded.canvasMessageIndex);
+      const seededMessage = seeded.messages[seeded.canvasMessageIndex];
+      if (!COPILOT_CANVAS_ENABLED && seededMessage?.businessHealth) {
+        clearCanvasLoadingTimeout();
+        setOpenCanvasIndex(null);
+        setIsCanvasLoading(false);
+        window.setTimeout(() => {
+          requestOpenDailyBriefing();
+        }, 0);
+      } else {
+        openCanvasWithLoading(seeded.canvasMessageIndex);
+      }
     } else {
       clearCanvasLoadingTimeout();
       setOpenCanvasIndex(null);

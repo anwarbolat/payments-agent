@@ -184,7 +184,7 @@ export const ROSE_AND_RYE_BUSINESS_HEALTH: BusinessHealthDocument = {
   briefDate: BUSINESS_HEALTH_BRIEF_DATE_LONG,
   briefDateShort: BUSINESS_HEALTH_BRIEF_DATE_SHORT,
   summary:
-    `${BANK_REVIEW_PENDING_COUNT} incoming bank transactions need review across Barclays, Starling, and Amex while combined cash sits at ${TOTAL_CASH}. Three overdue invoices, ${TOTAL_PAYABLES_DUE_SOON} of bills due this week, and the VAT return still need your approval.`,
+    `${BANK_REVIEW_PENDING_COUNT} bank transactions need review across Barclays, Starling, and Amex. Combined cash is ${TOTAL_CASH}. You also have three overdue invoices, ${TOTAL_PAYABLES_DUE_SOON} in bills due this week, and a VAT return still to submit.`,
   kpis: [
     {
       id: "cash",

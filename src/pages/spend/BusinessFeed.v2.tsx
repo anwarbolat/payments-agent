@@ -47,6 +47,7 @@ import { useBusinessSnapshotLayout } from "../../hooks/useBusinessSnapshotLayout
 import { BUSINESS_FEED_NAV_LABEL_V2 } from "../../data/businessFeedNavLabel";
 import { formatClockTime } from "../../utils/mockDates";
 import { buildDeferredCopilotOpenLocationState } from "../../utils/deferredCopilotOpen";
+import { findWorkflowForMessage } from "../../components/copilot-sidebar/workflows";
 import "../../components/agent-hub/agent-hub.css";
 import "./ask-sage-copilot.css";
 import "./business-feed-v2-layout.css";
@@ -173,7 +174,25 @@ export default function BusinessFeedV2() {
 
   const sendComposerPrompt = useCallback(
     (prompt: string, metadata?: AgentHubComposerSendMetadata) => {
-      // Full-screen Copilot chat (replaces the hub); product nav stays put.
+      // Daily briefing stays on the feed: open the briefing over the page and
+      // dock Copilot on the right (same shape as Split + chat).
+      if (findWorkflowForMessage(prompt)?.id === "daily-health-brief") {
+        const now = new Date();
+        setCopilotPresentation("docked");
+        startAgentHubTask({
+          id: `composer-daily-briefing-${now.getTime()}`,
+          title: "Daily briefing",
+          timestamp: formatClockTime(now.getHours(), now.getMinutes()),
+          daysAgo: 0,
+          lastMessage: prompt,
+          status: "attention",
+          workflowPrompt: prompt,
+          seededWorkflowId: "daily-health-brief",
+        });
+        return;
+      }
+
+      // Other composer prompts still open full-screen Copilot chat.
       setCopilotPresentation("fullscreen");
       if (metadata?.actionId) {
         runCopilotAction(metadata.actionId, prompt);
@@ -181,7 +200,7 @@ export default function BusinessFeedV2() {
       }
       sendPrompt(prompt);
     },
-    [runCopilotAction, sendPrompt, setCopilotPresentation],
+    [runCopilotAction, sendPrompt, setCopilotPresentation, startAgentHubTask],
   );
 
   const pageTitle = useMemo(() => {
