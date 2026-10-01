@@ -25,21 +25,10 @@ import {
 import { QUICK_PICK_SCENARIO_IDS } from "./CopilotQuickPickOverlay";
 import { pickRandom, focusCopilotTextarea, scrollChatLogToBottomAfterLayout } from "./utils";
 import { requestOpenDailyBriefing } from "../../utils/openDailyBriefing";
-
-/** Detects split / allowable / personal-use help prompts (from copilot-help-experimentation). */
-function isTransactionHelpPrompt(prompt: string): boolean {
-  const normalized = prompt.toLowerCase();
-  // Avoid colliding with chase "personalised" workflow choices
-  if (normalized.includes("personalised") || normalized.includes("personalized")) {
-    return false;
-  }
-  return (
-    normalized.includes("split") ||
-    normalized.includes("allowable") ||
-    normalized.includes("personal use") ||
-    normalized.includes("personal")
-  );
-}
+import {
+  buildTransactionHelpReply,
+  isTransactionHelpPrompt,
+} from "../../data/copilotTransactionHelpPrompts";
 import { formatTodayTime } from "../../utils/mockDates";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import {
@@ -1237,48 +1226,21 @@ export function useCopilotChat(
         return;
       }
 
-      // PROTOTYPE: canned Help & Support reply for split / allowable / personal-use questions
-      if (
-        isTransactionHelpPrompt(content) &&
-        !(
-          workflowAtSend &&
-          workflowHasMoreSteps(workflowAtSend.workflowId, workflowAtSend.stepIndex)
-        )
-      ) {
-        const contextTransactionId = referenceAttachments?.find(
-          (reference) => reference.transactionId,
-        )?.transactionId;
+      // PROTOTYPE: Help & Support reply for split / personal-use questions.
+      // Tailored to the ask and any attached transaction card.
+      if (isTransactionHelpPrompt(content)) {
+        const contextReference = referenceAttachments?.find(
+          (reference) => reference.transactionId || reference.label,
+        );
+        const helpReply = buildTransactionHelpReply(content, contextReference);
 
         setMessages((prev) => [
           ...prev,
           {
             role: "assistant",
-            content:
-              "Here’s how to split a transaction in the Split transaction workspace when one payment needs more than one category.",
-            helpSummary: {
-              title: "Split the transaction",
-              introduction:
-                "Use Split when one payment needs to be recorded across more than one category — for example business and personal spend on the same card payment.",
-              steps: [
-                "Select Split on the transaction you’re processing, or open the Split transaction workspace from here.",
-                "Confirm or change the Contact shared across every split line.",
-                "For each line, enter a Description, Category, VAT rate, and Amount.",
-                "Select Add lines if you need more parts. The Split amount must match the Original amount so the Difference is £0.00.",
-                "Optionally upload a receipt, then select Post.",
-              ],
-              note:
-                "If part of the payment was for personal use or is not allowable, keep that part on its own line and assign it to the appropriate non-business or non-allowable category.",
-              primaryAction: {
-                label: "Open Split transaction",
-                actionId: "open-split-workspace",
-                transactionId: contextTransactionId,
-              },
-            },
-            helpSource: {
-              title: "Split transactions",
-              domain: "gb-kb.sage.com",
-              url: "https://gb-kb.sage.com/portal/app/portlets/results/viewsolution.jsp?solutionid=230315134620310",
-            },
+            content: helpReply.content,
+            helpSummary: helpReply.helpSummary,
+            helpSource: helpReply.helpSource,
           },
         ]);
         setIsWaitingForResponse(false);

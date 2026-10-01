@@ -38,6 +38,25 @@ export const MOCK_PROFIT_CHART_SERIES = [
   },
 ] as const;
 
+/** Data providers shown under the profit-trend chart (display only). */
+export const PROFIT_TREND_SOURCES = [
+  {
+    id: "sage",
+    name: "Sage Accounting",
+    logoDomain: "sage.com",
+  },
+  {
+    id: "barclays",
+    name: "Barclays",
+    logoDomain: "barclays.co.uk",
+  },
+  {
+    id: "starling",
+    name: "Starling",
+    logoDomain: "starlingbank.com",
+  },
+] as const;
+
 export type ProfitTrendVariant = "initial" | "follow-up";
 
 export type ProfitTrendPayload = {

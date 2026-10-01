@@ -1507,6 +1507,19 @@ export default function SoleTraderTransactionCardView({
                       );
                     })}
 
+                    <span data-tile-action="ask-copilot">
+                      <ButtonNext
+                        size="xs"
+                        variantType="subtle"
+                        onClick={() => askCopilotAboutTransaction(transaction)}
+                      >
+                        <span className="transactions-page__button-with-icon transactions-page__button-with-icon--compact">
+                          <ShellIcon icon={IconSparkles} size={14} />
+                          Ask Copilot
+                        </span>
+                      </ButtonNext>
+                    </span>
+
                     <span data-tile-action="actions">
                       <ActionPopover
                         aria-label="Transaction actions"
@@ -1527,12 +1540,6 @@ export default function SoleTraderTransactionCardView({
                         </ActionPopoverItem>
                         <ActionPopoverItem onClick={() => undefined}>
                           {menuItemLabel(IconArrowsExchange, "Record as transfer")}
-                        </ActionPopoverItem>
-                        <ActionPopoverDivider />
-                        <ActionPopoverItem
-                          onClick={() => askCopilotAboutTransaction(transaction)}
-                        >
-                          {menuItemLabel(IconSparkles, "Ask Copilot")}
                         </ActionPopoverItem>
                         {/* Last item after a divider is styled destructive in
                             transactions.css — keep Delete last. */}

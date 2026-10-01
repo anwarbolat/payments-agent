@@ -6,13 +6,21 @@ import { getLogoKitUrl } from "../../utils/logoKit";
 
 type CopilotMessageSourcesProps = {
   sources: CompanyVerificationSource[];
+  /** When false, render a static chip with no menu (default true). */
+  interactive?: boolean;
+  /** When false, hide the stacked logo icons (default true). */
+  showIcons?: boolean;
 };
 
 /**
  * Compact “N sources” chip (same visual language as VAT “N accounts”) that
  * opens a profile-menu-style preview of the external data providers used.
  */
-export function CopilotMessageSources({ sources }: CopilotMessageSourcesProps) {
+export function CopilotMessageSources({
+  sources,
+  interactive = true,
+  showIcons = true,
+}: CopilotMessageSourcesProps) {
   const menuId = useId();
   const {
     isMenuMounted,
@@ -26,7 +34,44 @@ export function CopilotMessageSources({ sources }: CopilotMessageSourcesProps) {
   if (sources.length === 0) return null;
 
   const countLabel = `${sources.length} source${sources.length === 1 ? "" : "s"}`;
-  const sourceNames = sources.map((source) => source.name).join(" and ");
+  const sourceNames = sources.map((source) => source.name).join(", ");
+
+  const icons = (
+    <span className="sage-copilot-sources__icons" aria-hidden="true">
+      {sources.map((source) => (
+        <span key={source.id} className="sage-copilot-sources__icon">
+          <img
+            className="sage-copilot-sources__logo"
+            src={getLogoKitUrl(source.logoDomain) ?? undefined}
+            alt=""
+          />
+        </span>
+      ))}
+    </span>
+  );
+
+  const count = (
+    <Typography
+      className="sage-copilot-sources__count"
+      variant="small"
+      as="span"
+      m={0}
+    >
+      {countLabel}
+    </Typography>
+  );
+
+  if (!interactive) {
+    return (
+      <div
+        className="sage-copilot-sources sage-copilot-sources--static"
+        aria-label={`${countLabel}: ${sourceNames}`}
+      >
+        {showIcons ? icons : null}
+        {count}
+      </div>
+    );
+  }
 
   const menuClassName = [
     "product-shell-sidebar__org-menu",
@@ -52,25 +97,8 @@ export function CopilotMessageSources({ sources }: CopilotMessageSourcesProps) {
         aria-controls={isMenuMounted ? menuId : undefined}
         onClick={toggleMenu}
       >
-        <span className="sage-copilot-sources__icons" aria-hidden="true">
-          {sources.map((source) => (
-            <span key={source.id} className="sage-copilot-sources__icon">
-              <img
-                className="sage-copilot-sources__logo"
-                src={getLogoKitUrl(source.logoDomain) ?? undefined}
-                alt=""
-              />
-            </span>
-          ))}
-        </span>
-        <Typography
-          className="sage-copilot-sources__count"
-          variant="small"
-          as="span"
-          m={0}
-        >
-          {countLabel}
-        </Typography>
+        {icons}
+        {count}
       </button>
 
       {isMenuMounted ? (

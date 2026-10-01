@@ -24,6 +24,10 @@
   margin-top: var(--global-space-comp-xs, 4px);
 }
 
+.sage-copilot-help-summary + .sage-copilot-nav-link-pod {
+  margin-top: var(--global-space-comp-m, 12px);
+}
+
 .sage-copilot-sidebar.sage-copilot-sidebar--fullscreen,
 .sage-copilot-sidebar.sage-copilot-sidebar--mobile-full {
   border-radius: 0 !important;
@@ -576,6 +580,7 @@
 /* Stretch so footer can pin actions left and source right */
 .sage-copilot-message--participant:has(.sage-copilot-message-footer) {
   width: 100%;
+  overflow: visible;
 }
 
 .sage-copilot-message--assistant-bubble {
@@ -726,13 +731,21 @@
   display: flex;
   flex-direction: column;
   gap: var(--global-space-comp-s, 8px);
-  margin: var(--global-space-comp-xs, 4px) 0;
+  margin: 0;
   padding: var(--global-space-comp-m, 12px);
   border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
   border-radius: var(--global-radius-container-m, 12px);
   background: var(--colorsUtilityYang100);
   min-width: 0;
   overflow: visible;
+}
+
+.sage-copilot-profit-trend__chart-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--global-space-comp-s, 8px);
+  margin: var(--global-space-comp-xs, 4px) 0;
+  min-width: 0;
 }
 
 .sage-copilot-profit-trend__chart-title {
@@ -774,6 +787,20 @@
   font-variant-numeric: tabular-nums;
 }
 
+.sage-copilot-profit-trend__chart-sources {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.sage-copilot-sources--static {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+  pointer-events: none;
+  user-select: none;
+}
+
 /* Copy / thumbs — under every assistant reply, before follow-up chips */
 .sage-copilot-message-actions {
   display: flex;
@@ -794,6 +821,7 @@
   width: 100%;
   min-width: 0;
   align-self: stretch;
+  overflow: visible;
 }
 
 .sage-copilot-message-actions__btn {
@@ -1174,11 +1202,11 @@
   background: var(--colorsUtilityYin100);
 }
 
+/* Portaled to body — fixed, opens above the trigger, never clipped by chat scroll */
 .sage-copilot-help-source__menu {
   position: fixed;
-  top: auto;
-  right: auto;
   z-index: 10000;
+  box-sizing: border-box;
   min-width: 280px;
   max-width: min(320px, calc(100vw - 16px));
   padding: var(--global-space-comp-s, 8px);
@@ -1187,6 +1215,43 @@
   background: var(--colorsUtilityYang100);
   box-shadow: var(--boxShadow300, 0 4px 16px rgb(0 0 0 / 18%));
   transform-origin: bottom right;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.94) translate3d(0, var(--spacing050), 0);
+}
+
+.sage-copilot-help-source__menu--open {
+  animation: sage-copilot-help-source-menu-pop 280ms cubic-bezier(0.34, 1.18, 0.64, 1) forwards;
+  pointer-events: auto;
+}
+
+.sage-copilot-help-source__menu--closing {
+  animation: sage-copilot-help-source-menu-out 200ms cubic-bezier(0.4, 0, 0.85, 0.2) forwards;
+  pointer-events: none;
+}
+
+@keyframes sage-copilot-help-source-menu-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translate3d(0, var(--spacing050), 0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sage-copilot-help-source-menu-out {
+  from {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.94) translate3d(0, var(--spacing050), 0);
+  }
 }
 
 .sage-copilot-help-source__link {

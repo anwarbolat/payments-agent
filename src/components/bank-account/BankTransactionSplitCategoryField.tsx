@@ -122,11 +122,6 @@ export default function BankTransactionSplitCategoryField({
         size="small"
         placeholder="Select category"
         value={value}
-        leftChildren={(
-          <span className="bank-transaction-row__ai-select-icon" aria-hidden="true">
-            <SageAiSparkle size={16} />
-          </span>
-        )}
         listActionButton={suggestCategoryEnabled ? (
           <Button
             buttonType="tertiary"

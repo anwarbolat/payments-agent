@@ -47,28 +47,72 @@ import { InvoiceTemplateStyleControls } from "./InvoiceTemplateStyleControls";
 import "./copilot-form-draft-pod.css";
 import "./copilot-sidebar.css";
 
+function NavigationLinkPod({
+  navigationLink,
+}: {
+  navigationLink: NonNullable<CopilotMessage["navigationLink"]>;
+}) {
+  const { openPageFromCopilot } = useAskSageCopilot();
+
+  return (
+    <button
+      type="button"
+      className="sage-copilot-nav-link-pod"
+      onClick={() => openPageFromCopilot(navigationLink.path)}
+      aria-label={`Open ${navigationLink.title}`}
+    >
+      <span className="sage-copilot-nav-link-pod__leading">
+        <ShellIcon icon={IconLink} size={18} />
+        <Typography variant="b" display="block" className="sage-copilot-nav-link-pod__title">
+          {navigationLink.title}
+        </Typography>
+      </span>
+      <ShellIcon icon={IconChevronRight} size={18} />
+    </button>
+  );
+}
+
+function OpenSplitLinkPod({
+  label,
+  transactionId,
+}: {
+  label: string;
+  transactionId?: string;
+}) {
+  const { openPageFromCopilot } = useAskSageCopilot();
+
+  return (
+    <button
+      type="button"
+      className="sage-copilot-nav-link-pod"
+      onClick={() => {
+        openPageFromCopilot(`${PRODUCT_SHELL_ROUTES.bankTransactions}?status=completed`, {
+          state: {
+            [OPEN_SPLIT_LOCATION_STATE_KEY]: transactionId ?? "auto",
+          },
+        });
+        window.setTimeout(() => {
+          requestOpenSplitWorkspace({ transactionId });
+        }, 0);
+      }}
+      aria-label={label}
+    >
+      <span className="sage-copilot-nav-link-pod__leading">
+        <ShellIcon icon={IconLink} size={18} />
+        <Typography variant="b" display="block" className="sage-copilot-nav-link-pod__title">
+          {label}
+        </Typography>
+      </span>
+      <ShellIcon icon={IconChevronRight} size={18} />
+    </button>
+  );
+}
+
 function CopilotHelpSummary({
   summary,
 }: {
   summary: NonNullable<CopilotMessage["helpSummary"]>;
 }) {
-  const { openPageFromCopilot } = useAskSageCopilot();
-
-  const handlePrimaryAction = () => {
-    if (summary.primaryAction?.actionId !== "open-split-workspace") return;
-
-    const transactionId = summary.primaryAction.transactionId;
-    openPageFromCopilot(`${PRODUCT_SHELL_ROUTES.bankTransactions}?status=completed`, {
-      state: {
-        [OPEN_SPLIT_LOCATION_STATE_KEY]: transactionId ?? "auto",
-      },
-    });
-    // If Transactions is already open, the page listener picks this up immediately.
-    window.setTimeout(() => {
-      requestOpenSplitWorkspace({ transactionId });
-    }, 0);
-  };
-
   return (
     <Box className="sage-copilot-help-summary" marginTop="12px">
       <Typography variant="strong" as="h3" margin={0}>
@@ -77,18 +121,6 @@ function CopilotHelpSummary({
       <Typography variant="p" margin={{ mt: 1, mb: 0 }}>
         {summary.introduction}
       </Typography>
-      {summary.primaryAction ? (
-        <Box marginTop="12px">
-          <ButtonNext
-            size="small"
-            variantType="secondary"
-            onClick={handlePrimaryAction}
-            aria-label={summary.primaryAction.label}
-          >
-            {summary.primaryAction.label}
-          </ButtonNext>
-        </Box>
-      ) : null}
       <Typography variant="strong" as="h4" margin={{ mt: 2, mb: 1 }}>
         What to do
       </Typography>
@@ -252,31 +284,6 @@ function MessageSpeakerLabel({ speaker }: { speaker: CopilotMessageSpeaker }) {
         </Typography>
       </div>
     </div>
-  );
-}
-
-function NavigationLinkPod({
-  navigationLink,
-}: {
-  navigationLink: NonNullable<CopilotMessage["navigationLink"]>;
-}) {
-  const { openPageFromCopilot } = useAskSageCopilot();
-
-  return (
-    <button
-      type="button"
-      className="sage-copilot-nav-link-pod"
-      onClick={() => openPageFromCopilot(navigationLink.path)}
-      aria-label={`Open ${navigationLink.title}`}
-    >
-      <span className="sage-copilot-nav-link-pod__leading">
-        <ShellIcon icon={IconLink} size={18} />
-        <Typography variant="b" display="block" className="sage-copilot-nav-link-pod__title">
-          {navigationLink.title}
-        </Typography>
-      </span>
-      <ShellIcon icon={IconChevronRight} size={18} />
-    </button>
   );
 }
 
@@ -1457,7 +1464,15 @@ export function CopilotChatMessageList({
                       </Typography>
                     ) : null}
                     {msg.helpSummary ? (
-                      <CopilotHelpSummary summary={msg.helpSummary} />
+                      <>
+                        <CopilotHelpSummary summary={msg.helpSummary} />
+                        {msg.helpSummary.primaryAction?.actionId === "open-split-workspace" ? (
+                          <OpenSplitLinkPod
+                            label={msg.helpSummary.primaryAction.label}
+                            transactionId={msg.helpSummary.primaryAction.transactionId}
+                          />
+                        ) : null}
+                      </>
                     ) : null}
                     {msg.companiesHouseProfile ? (
                       <CopilotCompanyProfileCard profile={msg.companiesHouseProfile} />
@@ -1530,7 +1545,15 @@ export function CopilotChatMessageList({
                     </Typography>
                   ) : null}
                   {msg.helpSummary ? (
-                    <CopilotHelpSummary summary={msg.helpSummary} />
+                    <>
+                      <CopilotHelpSummary summary={msg.helpSummary} />
+                      {msg.helpSummary.primaryAction?.actionId === "open-split-workspace" ? (
+                        <OpenSplitLinkPod
+                          label={msg.helpSummary.primaryAction.label}
+                          transactionId={msg.helpSummary.primaryAction.transactionId}
+                        />
+                      ) : null}
+                    </>
                   ) : null}
                   {msg.workflowStepId === "email-invoice-draft" ? (
                     <CopilotEmailDraftCard messages={messages} onSend={onSend} />

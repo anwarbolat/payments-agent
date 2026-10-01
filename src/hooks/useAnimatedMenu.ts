@@ -1,12 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 
 const MENU_ANIM_MS = 280;
 
 export type MenuMotion = "closed" | "entering" | "open" | "closing";
 
-export function useAnimatedMenu() {
+type UseAnimatedMenuOptions = {
+  /**
+   * Optional portal/content root. Outside-click ignores this node so menus
+   * rendered with createPortal(document.body) stay open when interacted with.
+   */
+  contentRef?: RefObject<HTMLElement | null>;
+};
+
+export function useAnimatedMenu(options: UseAnimatedMenuOptions = {}) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const contentRef = options.contentRef;
   const closeTimerRef = useRef<number | null>(null);
   const [menuMotion, setMenuMotion] = useState<MenuMotion>("closed");
 
@@ -56,7 +71,10 @@ export function useAnimatedMenu() {
     if (!isMenuOpen) return;
 
     const onPointerDown = (event: MouseEvent) => {
-      if (!wrapRef.current?.contains(event.target as Node)) closeMenu();
+      const target = event.target as Node;
+      if (wrapRef.current?.contains(target)) return;
+      if (contentRef?.current?.contains(target)) return;
+      closeMenu();
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -73,7 +91,7 @@ export function useAnimatedMenu() {
       document.removeEventListener("mousedown", onPointerDown);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [isMenuOpen, closeMenu]);
+  }, [isMenuOpen, closeMenu, contentRef]);
 
   useEffect(() => () => clearCloseTimer(), [clearCloseTimer]);
 

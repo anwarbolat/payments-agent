@@ -14,67 +14,75 @@ type CopilotHelpSourceProps = {
 
 type MenuPosition = {
   left: number;
-  bottom: number;
+  top: number;
 };
 
 const VIEWPORT_PAD = 8;
 const MENU_MIN_WIDTH = 280;
 const MENU_GAP = 8;
 
-/** Citation chip + menu for Help & Support articles referenced in a Copilot reply. */
+/**
+ * Citation chip for Help & Support articles. Menu portals to document.body
+ * and opens above the trigger so the chat scroll area cannot clip it.
+ */
 export function CopilotHelpSource({ title, url, domain }: CopilotHelpSourceProps) {
   const menuId = useId();
-  const { isMenuMounted, isMenuOpen, menuMotion, toggleMenu, triggerRef, wrapRef } =
-    useAnimatedMenu();
   const menuRef = useRef<HTMLDivElement>(null);
+  const {
+    isMenuMounted,
+    isMenuOpen,
+    menuMotion,
+    toggleMenu,
+    triggerRef,
+    wrapRef,
+  } = useAnimatedMenu({ contentRef: menuRef });
   const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
 
   useLayoutEffect(() => {
-    if (!isMenuOpen || !triggerRef.current) return;
+    if (!isMenuMounted || !triggerRef.current) return;
 
     const placeMenu = () => {
       const trigger = triggerRef.current;
+      const menu = menuRef.current;
       if (!trigger) return;
 
       const rect = trigger.getBoundingClientRect();
-      const menuWidth = Math.max(
-        menuRef.current?.offsetWidth ?? MENU_MIN_WIDTH,
-        MENU_MIN_WIDTH,
-      );
-      const menuHeight = menuRef.current?.offsetHeight ?? 68;
-      const maxLeft = window.innerWidth - menuWidth - VIEWPORT_PAD;
-      // Prefer right-aligning to the trigger so the panel grows into the chat column
+      const menuWidth = Math.max(menu?.offsetWidth ?? MENU_MIN_WIDTH, MENU_MIN_WIDTH);
+      const menuHeight = menu?.offsetHeight ?? 72;
+
+      // Right-align to the trigger; clamp so the panel stays in the viewport
       const preferredLeft = rect.right - menuWidth;
+      const maxLeft = window.innerWidth - menuWidth - VIEWPORT_PAD;
       const left = Math.max(VIEWPORT_PAD, Math.min(preferredLeft, maxLeft));
 
-      const spaceAbove = rect.top - VIEWPORT_PAD;
-      const openAbove = spaceAbove >= menuHeight + MENU_GAP;
-      const bottom = openAbove
-        ? window.innerHeight - rect.top + MENU_GAP
-        : Math.max(
-            VIEWPORT_PAD,
-            window.innerHeight - rect.bottom - menuHeight - MENU_GAP,
-          );
+      // Prefer opening above the trigger
+      const topAbove = rect.top - menuHeight - MENU_GAP;
+      const topBelow = rect.bottom + MENU_GAP;
+      const fitsAbove = topAbove >= VIEWPORT_PAD;
+      const top = fitsAbove
+        ? topAbove
+        : Math.min(topBelow, window.innerHeight - menuHeight - VIEWPORT_PAD);
 
-      setMenuPosition({ left, bottom });
+      setMenuPosition({ left, top });
     };
 
     placeMenu();
-    // Re-measure after paint so real menu size clamps correctly
     const frame = window.requestAnimationFrame(placeMenu);
     window.addEventListener("resize", placeMenu);
+    window.addEventListener("scroll", placeMenu, true);
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", placeMenu);
+      window.removeEventListener("scroll", placeMenu, true);
     };
-  }, [isMenuOpen, triggerRef]);
+  }, [isMenuMounted, menuMotion, triggerRef]);
 
   const menuClassName = [
-    "product-shell-sidebar__org-menu",
     "sage-copilot-help-source__menu",
-    menuMotion === "entering" ? "product-shell-sidebar__org-menu--entering" : "",
-    menuMotion === "open" ? "product-shell-sidebar__org-menu--open" : "",
-    menuMotion === "closing" ? "product-shell-sidebar__org-menu--closing" : "",
+    menuMotion === "entering" || menuMotion === "open"
+      ? "sage-copilot-help-source__menu--open"
+      : "",
+    menuMotion === "closing" ? "sage-copilot-help-source__menu--closing" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -103,10 +111,9 @@ export function CopilotHelpSource({ title, url, domain }: CopilotHelpSourceProps
               className={menuClassName}
               role="dialog"
               aria-label="Copilot source"
-              onMouseDown={(event) => event.stopPropagation()}
               style={{
                 left: menuPosition?.left ?? VIEWPORT_PAD,
-                bottom: menuPosition?.bottom ?? VIEWPORT_PAD,
+                top: menuPosition?.top ?? VIEWPORT_PAD,
               }}
             >
               <a

@@ -3618,7 +3618,7 @@ html:has(.bank-match-workspace) body {
 }
 
 .bank-split-workspace__table .bank-transaction-row__ai-select input {
-  padding-inline-start: var(--spacing400);
+  padding-inline-start: var(--spacing100);
 }
 
 .bank-split-workspace__table tr[data-role="bank-split-category-follow-up"] td {
