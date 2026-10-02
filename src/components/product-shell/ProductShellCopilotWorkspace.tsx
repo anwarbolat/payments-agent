@@ -171,7 +171,13 @@ export default function ProductShellCopilotWorkspace() {
     setIsMounted((mounted) => {
       if (!mounted) return mounted;
 
-      // Closing — clear maximise chrome so the exit slide can play.
+      // Covering the page (maximised / small screen) — dismiss instantly.
+      // Side-docked Copilot still slides out.
+      const coveringPage =
+        copilotDockMaximized ||
+        railExpanded ||
+        window.matchMedia("(max-width: 959px)").matches;
+
       const currentWidth = dockRef.current
         ? Math.round(dockRef.current.getBoundingClientRect().width)
         : rememberedDockWidthPx || COPILOT_DOCK_WIDTH_DEFAULT_PX;
@@ -179,9 +185,15 @@ export default function ProductShellCopilotWorkspace() {
       setRailMotion(null);
       setIsPageReveal(false);
       clearRouteFreeze();
-      setRailWidthPx(currentWidth > 0 ? currentWidth : COPILOT_DOCK_WIDTH_DEFAULT_PX);
+      setRailWidthPx(
+        coveringPage
+          ? rememberedDockWidthPx || COPILOT_DOCK_WIDTH_DEFAULT_PX
+          : currentWidth > 0
+            ? currentWidth
+            : COPILOT_DOCK_WIDTH_DEFAULT_PX,
+      );
 
-      if (prefersReducedMotion()) {
+      if (coveringPage || prefersReducedMotion()) {
         setMotion(null);
         return false;
       }
@@ -189,7 +201,7 @@ export default function ProductShellCopilotWorkspace() {
       setMotion("exit");
       return mounted;
     });
-  }, [shouldShow, clearRouteFreeze]);
+  }, [shouldShow, clearRouteFreeze, copilotDockMaximized, railExpanded]);
 
   // Fullscreen → dock page reveal: freeze at docked page width, then restore.
   useLayoutEffect(() => {
