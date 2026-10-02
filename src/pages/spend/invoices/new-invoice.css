@@ -32,12 +32,6 @@
   color: var(--colorsUtilityYin090);
 }
 
-.new-invoice-page__subtitle {
-  margin: 0;
-  font: var(--global-font-static-body-m);
-  color: var(--colorsUtilityYin065);
-}
-
 .new-invoice-page__actions {
   display: flex;
   flex-wrap: wrap;

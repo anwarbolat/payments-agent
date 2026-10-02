@@ -140,11 +140,6 @@ export default function NewInvoicePage() {
               New invoice
             </Typography>
           </h1>
-          <p className="new-invoice-page__subtitle">
-            {form.duplicatedFromInvoiceNumber
-              ? `Copied from ${form.duplicatedFromInvoiceNumber}. Check the details before you save.`
-              : "Create, send and track a sales invoice until it is paid."}
-          </p>
         </div>
         <div className="new-invoice-page__actions">
           <ButtonNext

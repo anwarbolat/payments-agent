@@ -766,7 +766,8 @@ body.product-shell-copilot-dock-resizing iframe {
 .product-shell__route-layer
   > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen):not(.ask-sage--dock-maximized) {
   border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
-  box-shadow: var(--boxShadow010);
+  /* No boxShadow010 — that token is an inset bottom hairline and doubles the border. */
+  box-shadow: none;
 }
 
 .product-shell__main--ask-sage {
