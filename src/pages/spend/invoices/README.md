@@ -24,6 +24,8 @@ Kyle Mayne — 22 Jul 2026
 - Row click opens a desktop split preview. Expand and mobile open the full-page document.
 - Detail and preview reuse the Copilot invoice document template.
 - Copilot create-invoice skill opens `/invoices/new` and lists the fields still needed in the docked chat (customer, address, line items, dates, notes). Any details in the prompt (name, address, items, due date) are prefilled on the form.
+- "Duplicate my last invoice for Greenfield Café" copies the customer's previous invoice (SI-2866) into New invoice: same customer details, goods, prices and notes, with the due date re-based on today using the same payment terms. Customers with no earlier invoice get a new invoice with just their name.
+- New invoice supports several line items, each with a calculated amount, plus a running subtotal. Amounts are right-aligned.
 - Invoice settings goes to `/settings/invoicing`.
 
 ## Known limitations
@@ -32,8 +34,10 @@ Kyle Mayne — 22 Jul 2026
 - Recurring invoices is a short list, not a full scheduler.
 - Compare versions is display-only.
 - New invoice form is a dummy field layout — Save invoice returns to the list without persisting.
+- Only Greenfield Café has a "last invoice" in mock data (`src/data/previousInvoicesData.ts`). SI-2866 is not yet listed on the Invoices page. VAT is not shown on New invoice.
 
 ## Change log
+- 02 Oct 2026 — Added a Copilot "duplicate my last invoice" flow: New invoice opens prefilled with Greenfield Café's previous goods. New invoice now has multiple line items with amounts and a subtotal, replacing the single item field (multi-item prompts used to be squashed into one description).
 - 29 Sep 2026 — Copilot create-invoice opens New invoice (`/invoices/new`) and lists required fields in chat instead of the guided canvas workflow. Header New invoice navigates to the same form.
 - 25 Sep 2026 — New invoice no longer launches Copilot / Business feed; button is a stub until a local create flow exists.
 - 28 Aug 2026 — Invoicing settings at `/settings/invoicing` now hosts the invoice template editor in-page (layout, colour, defaults, and live preview) instead of the Copilot canvas.

@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   buildCreateInvoiceAssistantContent,
+  buildDuplicateInvoiceAssistantContent,
   emptyNewInvoiceDraft,
   getNewInvoiceDraftDisplayRows,
+  getNewInvoiceDraftLineItemLines,
+  getNewInvoiceSubtotal,
   newInvoiceDraftHasEnteredData,
   parseCreateInvoicePrompt,
+  parseDuplicateLastInvoicePrompt,
 } from "./newInvoiceFormData";
+import { LAST_INVOICES_BY_CUSTOMER } from "./previousInvoicesData";
 
 describe("parseCreateInvoicePrompt", () => {
   it("matches the create-invoice skill prompt and opens an empty draft", () => {
@@ -31,9 +36,7 @@ describe("parseCreateInvoicePrompt", () => {
 
     expect(draft).toMatchObject({
       customerName: "Greenfield Café",
-      itemDescription: "Croissants",
-      quantity: "24",
-      unitPrice: "2.75",
+      lineItems: [{ description: "Croissants", quantity: "24", unitPrice: "2.75" }],
       dueDate: "25 Apr 2026",
     });
   });
@@ -53,15 +56,17 @@ describe("parseCreateInvoicePrompt", () => {
     });
   });
 
-  it("combines multiple line items into the description field", () => {
+  it("gives each requested product its own line item", () => {
     const draft = parseCreateInvoicePrompt(
       "Create an invoice for Greenfield Café for 24 croissants and 12 sourdough loaves",
     );
 
     expect(draft?.customerName).toBe("Greenfield Café");
-    expect(draft?.itemDescription).toContain("Croissants");
-    expect(draft?.itemDescription).toContain("Sourdough Loaves");
-    expect(draft?.quantity).toBe("1");
+    expect(draft?.lineItems).toEqual([
+      { description: "Croissants", quantity: "24", unitPrice: "2.75" },
+      { description: "Sourdough Loaves", quantity: "12", unitPrice: "4.50" },
+    ]);
+    expect(getNewInvoiceSubtotal(draft!)).toBe(120);
   });
 
   it("prefills Canny Cakes when selling a quantity of items", () => {
@@ -71,8 +76,7 @@ describe("parseCreateInvoicePrompt", () => {
 
     expect(draft).toMatchObject({
       customerName: "Canny Cakes",
-      itemDescription: "Cakes",
-      quantity: "12",
+      lineItems: [{ description: "Cakes", quantity: "12" }],
     });
   });
 
@@ -93,6 +97,90 @@ describe("parseCreateInvoicePrompt", () => {
         { label: "Due date", value: "25 Apr 2026" },
       ]),
     );
+  });
+});
+
+describe("parseDuplicateLastInvoicePrompt", () => {
+  const greenfieldLastInvoice = LAST_INVOICES_BY_CUSTOMER.find(
+    (invoice) => invoice.customerName === "Greenfield Café",
+  )!;
+
+  it("copies every line from Greenfield Café's last invoice", () => {
+    const request = parseDuplicateLastInvoicePrompt(
+      "Duplicate my last invoice for Greenfield Café",
+    );
+
+    expect(request?.sourceInvoice?.invoiceNumber).toBe("SI-2866");
+    expect(request?.draft).toMatchObject({
+      customerName: "Greenfield Café",
+      customerEmail: "accounts@greenfieldcafe.co.uk",
+      billingAddressLine1: "27 Fossgate",
+      billingCity: "York",
+      billingPostcode: "YO1 9TA",
+      duplicatedFromInvoiceNumber: "SI-2866",
+    });
+    expect(request?.draft.lineItems).toHaveLength(greenfieldLastInvoice.lineItems.length);
+    expect(request?.draft.lineItems[0]).toEqual({
+      description: "Butter croissants",
+      quantity: "48",
+      unitPrice: "2.75",
+    });
+  });
+
+  it("keeps the copied subtotal equal to the original invoice", () => {
+    const request = parseDuplicateLastInvoicePrompt(
+      "Duplicate my last invoice for Greenfield Café",
+    );
+    const originalTotal = greenfieldLastInvoice.lineItems.reduce(
+      (total, item) => total + Math.round(item.quantity * item.unitPrice * 100),
+      0,
+    ) / 100;
+
+    expect(originalTotal).toBe(367.4);
+    expect(getNewInvoiceSubtotal(request!.draft)).toBe(367.4);
+    expect(getNewInvoiceDraftLineItemLines(request!.draft)).toContain("Subtotal £367.40");
+  });
+
+  it("matches other phrasings and an unaccented customer name", () => {
+    for (const prompt of [
+      "Copy the last invoice I sent to Greenfield Cafe",
+      "Create an invoice for Greenfield Café, same as last time",
+      "Repeat the previous invoice for greenfield café",
+    ]) {
+      expect(parseDuplicateLastInvoicePrompt(prompt)?.sourceInvoice?.invoiceNumber).toBe(
+        "SI-2866",
+      );
+    }
+  });
+
+  it("leaves normal create-invoice prompts alone", () => {
+    expect(
+      parseDuplicateLastInvoicePrompt(
+        "Create an invoice for Greenfield Café for 24 croissants and 12 sourdough loaves",
+      ),
+    ).toBeNull();
+  });
+
+  it("opens an invoice with just the name when there is no earlier invoice", () => {
+    const request = parseDuplicateLastInvoicePrompt("Duplicate my last invoice for Harbour Deli");
+
+    expect(request?.sourceInvoice).toBeNull();
+    expect(request?.draft.customerName).toBe("Harbour Deli");
+    expect(buildDuplicateInvoiceAssistantContent(request!)).toContain(
+      "couldn't find an earlier invoice for Harbour Deli",
+    );
+  });
+
+  it("summarises what was copied in the Copilot reply", () => {
+    const request = parseDuplicateLastInvoicePrompt(
+      "Duplicate my last invoice for Greenfield Café",
+    );
+    const content = buildDuplicateInvoiceAssistantContent(request!);
+
+    expect(content).toContain("SI-2866");
+    expect(content).toContain("5 line items");
+    expect(content).toContain("£367.40");
+    expect(content).toContain("14-day terms");
   });
 });
 

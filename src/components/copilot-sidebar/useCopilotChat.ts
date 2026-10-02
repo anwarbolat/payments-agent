@@ -42,9 +42,11 @@ import {
 } from "../../data/newCustomerFormData";
 import {
   buildCreateInvoiceAssistantContent,
+  buildDuplicateInvoiceAssistantContent,
   NEW_INVOICE_DRAFT_LOCATION_STATE_KEY,
   newInvoiceDraftHasEnteredData,
   parseCreateInvoicePrompt,
+  parseDuplicateLastInvoicePrompt,
   type NewInvoiceDraft,
 } from "../../data/newInvoiceFormData";
 import {
@@ -212,7 +214,10 @@ export function useCopilotChat(
   /** When create-customer is blocked by a dirty form, hold the new draft here. */
   const pendingCustomerDraftRef = useRef<NewCustomerDraft | null>(null);
   /** When create-invoice is blocked by a dirty form, hold the new draft here. */
-  const pendingInvoiceDraftRef = useRef<NewInvoiceDraft | null>(null);
+  const pendingInvoiceDraftRef = useRef<{
+    draft: NewInvoiceDraft;
+    assistantContent?: string;
+  } | null>(null);
 
   useEffect(() => {
     const clearPendingLeave = () => {
@@ -764,12 +769,12 @@ export function useCopilotChat(
   };
 
   /** Open New invoice with a Copilot draft and register dirty state when fields are filled. */
-  const applyCreateInvoiceDraft = (invoiceDraft: NewInvoiceDraft) => {
+  const applyCreateInvoiceDraft = (invoiceDraft: NewInvoiceDraft, assistantContent?: string) => {
     setMessages((prev) => [
       ...prev,
       {
         role: "assistant",
-        content: buildCreateInvoiceAssistantContent(invoiceDraft),
+        content: assistantContent ?? buildCreateInvoiceAssistantContent(invoiceDraft),
         invoiceDraft,
       },
     ]);
@@ -1198,8 +1203,13 @@ export function useCopilotChat(
       if (sendGeneration !== sendGenerationRef.current) return;
 
       // PROTOTYPE: create-invoice prompt opens New invoice + lists needed fields.
+      // "Duplicate my last invoice for …" copies that customer's previous goods.
       // Runs before workflows so it is not captured by create-invoice-guided.
-      const invoiceDraft = parseCreateInvoicePrompt(content);
+      const duplicateRequest = parseDuplicateLastInvoicePrompt(content);
+      const invoiceDraft = duplicateRequest?.draft ?? parseCreateInvoicePrompt(content);
+      const invoiceAssistantContent = duplicateRequest
+        ? buildDuplicateInvoiceAssistantContent(duplicateRequest)
+        : undefined;
       if (invoiceDraft) {
         const blockingForm = getBlockingUnsavedForm(PRODUCT_SHELL_ROUTES.invoicesNew, {
           forceSamePage: true,
@@ -1208,7 +1218,10 @@ export function useCopilotChat(
           const destinationTitle =
             invoiceDraft.customerName.trim() || "New invoice";
           pendingCustomerDraftRef.current = null;
-          pendingInvoiceDraftRef.current = invoiceDraft;
+          pendingInvoiceDraftRef.current = {
+            draft: invoiceDraft,
+            assistantContent: invoiceAssistantContent,
+          };
           promptUnsavedFormLeave(
             blockingForm,
             {
@@ -1221,7 +1234,7 @@ export function useCopilotChat(
           return;
         }
 
-        applyCreateInvoiceDraft(invoiceDraft);
+        applyCreateInvoiceDraft(invoiceDraft, invoiceAssistantContent);
         setIsWaitingForResponse(false);
         return;
       }
@@ -1622,7 +1635,7 @@ export function useCopilotChat(
             ...prev,
             { role: "user", content: `Discard and go to ${destinationTitle}` },
           ]);
-          applyCreateInvoiceDraft(pendingInvoice);
+          applyCreateInvoiceDraft(pendingInvoice.draft, pendingInvoice.assistantContent);
         } else if (destination) {
           setMessages((prev) => [
             ...prev,

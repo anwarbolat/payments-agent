@@ -1,5 +1,15 @@
 // MOCK DATA — replace with real API responses
 
+import { formatDDMMMYYYY, mockAddDays, mockNow } from "../utils/mockDates";
+import { findLastInvoiceForCustomer, type PreviousInvoice } from "./previousInvoicesData";
+
+/** One editable row on the New invoice form. Strings so the form fields stay controlled. */
+export type NewInvoiceLineItem = {
+  description: string;
+  quantity: string;
+  unitPrice: string;
+};
+
 /** Prefill payload for `/invoices/new` from Copilot (or other entry points). */
 export type NewInvoiceDraft = {
   customerName: string;
@@ -8,11 +18,11 @@ export type NewInvoiceDraft = {
   billingCity: string;
   billingPostcode: string;
   billingCountry: string;
-  itemDescription: string;
-  quantity: string;
-  unitPrice: string;
+  lineItems: NewInvoiceLineItem[];
   dueDate: string;
   notes: string;
+  /** Set when Copilot copied this draft from an earlier invoice (e.g. "SI-2866"). */
+  duplicatedFromInvoiceNumber?: string;
 };
 
 export const NEW_INVOICE_DRAFT_LOCATION_STATE_KEY = "newInvoiceDraft";
@@ -49,6 +59,10 @@ const KNOWN_UNIT_PRICES: ReadonlyArray<{ match: string; unitPrice: string }> = [
   { match: "delivery", unitPrice: "12.00" },
 ];
 
+export function emptyNewInvoiceLineItem(): NewInvoiceLineItem {
+  return { description: "", quantity: "1", unitPrice: "" };
+}
+
 export function emptyNewInvoiceDraft(): NewInvoiceDraft {
   return {
     customerName: "",
@@ -57,12 +71,23 @@ export function emptyNewInvoiceDraft(): NewInvoiceDraft {
     billingCity: "",
     billingPostcode: "",
     billingCountry: "GB",
-    itemDescription: "",
-    quantity: "1",
-    unitPrice: "",
+    lineItems: [emptyNewInvoiceLineItem()],
     dueDate: "",
     notes: "",
   };
+}
+
+function lineItemHasEnteredData(item: NewInvoiceLineItem): boolean {
+  return Boolean(
+    item.description.trim() ||
+      item.unitPrice.trim() ||
+      (item.quantity.trim() !== "" && item.quantity.trim() !== "1"),
+  );
+}
+
+/** Line items with something typed in — blank placeholder rows are ignored. */
+export function getFilledLineItems(draft: NewInvoiceDraft): NewInvoiceLineItem[] {
+  return draft.lineItems.filter(lineItemHasEnteredData);
 }
 
 export function newInvoiceDraftHasEnteredData(draft: NewInvoiceDraft): boolean {
@@ -72,12 +97,38 @@ export function newInvoiceDraftHasEnteredData(draft: NewInvoiceDraft): boolean {
       draft.billingAddressLine1.trim() ||
       draft.billingCity.trim() ||
       draft.billingPostcode.trim() ||
-      draft.itemDescription.trim() ||
-      draft.unitPrice.trim() ||
+      getFilledLineItems(draft).length > 0 ||
       draft.dueDate.trim() ||
-      draft.notes.trim() ||
-      (draft.quantity.trim() !== "" && draft.quantity.trim() !== "1"),
+      draft.notes.trim(),
   );
+}
+
+function parseAmount(value: string): number {
+  const amount = Number(value.replace(/[£,\s]/g, ""));
+  return Number.isFinite(amount) ? amount : 0;
+}
+
+/** Quantity × unit price, in pounds. Blank or invalid fields count as zero. */
+export function getLineItemTotal(item: NewInvoiceLineItem): number {
+  return Math.round(parseAmount(item.quantity) * parseAmount(item.unitPrice) * 100) / 100;
+}
+
+export function getNewInvoiceSubtotal(draft: NewInvoiceDraft): number {
+  const pence = draft.lineItems.reduce(
+    (total, item) => total + Math.round(getLineItemTotal(item) * 100),
+    0,
+  );
+  return pence / 100;
+}
+
+const GBP = new Intl.NumberFormat("en-GB", {
+  style: "currency",
+  currency: "GBP",
+  minimumFractionDigits: 2,
+});
+
+export function formatInvoiceGbp(amount: number): string {
+  return GBP.format(amount);
 }
 
 export type NewInvoiceDraftDisplayRow = {
@@ -85,10 +136,33 @@ export type NewInvoiceDraftDisplayRow = {
   value: string;
 };
 
+function formatLineItemSummary(item: NewInvoiceLineItem): string {
+  const quantity =
+    item.quantity.trim() && item.quantity.trim() !== "1" ? `${item.quantity.trim()} × ` : "";
+  const unitPrice = item.unitPrice.trim() ? ` at £${item.unitPrice.trim()}` : "";
+  return `${quantity}${item.description.trim()}${unitPrice}`;
+}
+
+/**
+ * Line items for the Copilot pod when there are several — one line each, plus
+ * the subtotal so the numbers can be checked at a glance.
+ */
+export function getNewInvoiceDraftLineItemLines(draft: NewInvoiceDraft): string[] {
+  const items = getFilledLineItems(draft).filter((item) => item.description.trim());
+  if (items.length < 2) return [];
+  return [
+    ...items.map(formatLineItemSummary),
+    `Subtotal ${formatInvoiceGbp(getNewInvoiceSubtotal(draft))}`,
+  ];
+}
+
 /** Rows for the Copilot expandable invoice pod — only fields that were prefilled. */
 export function getNewInvoiceDraftDisplayRows(draft: NewInvoiceDraft): NewInvoiceDraftDisplayRow[] {
   const rows: NewInvoiceDraftDisplayRow[] = [];
 
+  if (draft.duplicatedFromInvoiceNumber) {
+    rows.push({ label: "Copied from", value: draft.duplicatedFromInvoiceNumber });
+  }
   if (draft.customerName.trim()) {
     rows.push({ label: "Customer name", value: draft.customerName.trim() });
   }
@@ -106,14 +180,9 @@ export function getNewInvoiceDraftDisplayRows(draft: NewInvoiceDraft): NewInvoic
     rows.push({ label: "Billing address", value: addressParts.join(", ") });
   }
 
-  if (draft.itemDescription.trim()) {
-    const quantity =
-      draft.quantity.trim() && draft.quantity.trim() !== "1" ? `${draft.quantity.trim()} × ` : "";
-    const unitPrice = draft.unitPrice.trim() ? ` at £${draft.unitPrice.trim()}` : "";
-    rows.push({
-      label: "Line items",
-      value: `${quantity}${draft.itemDescription.trim()}${unitPrice}`,
-    });
+  const describedItems = getFilledLineItems(draft).filter((item) => item.description.trim());
+  if (describedItems.length === 1) {
+    rows.push({ label: "Line items", value: formatLineItemSummary(describedItems[0]) });
   }
 
   if (draft.dueDate.trim()) {
@@ -273,13 +342,7 @@ function parseNotes(content: string): string {
   return match?.[1]?.trim().replace(/[.;]+$/, "") ?? "";
 }
 
-type ParsedLineItem = {
-  itemDescription: string;
-  quantity: string;
-  unitPrice: string;
-};
-
-function parseLineItems(content: string): ParsedLineItem {
+function parseLineItems(content: string): NewInvoiceLineItem[] {
   // "for 24 croissants and 12 sourdough loaves" / "with 3 consultations at £95"
   const itemPattern =
     /(\d+)\s+([A-Za-z][A-Za-z\s/-]*?)(?:\s+at\s+£?\s*([\d,.]+))?(?=(?:\s+and\s+|\s*,\s*)\d+\s+|$|[.;]|\s+due\b|\s+address\b|\s+email\b|\s+notes?\b)/gi;
@@ -332,33 +395,24 @@ function parseLineItems(content: string): ParsedLineItem {
     if (single?.[1]) {
       const description = single[1].trim().replace(/[.,]$/, "");
       if (description && description.toLowerCase() !== "a customer") {
-        return {
-          itemDescription: capitaliseWords(description),
-          quantity: "1",
-          unitPrice: single[2]?.replace(/,/g, "") ?? "",
-        };
+        return [
+          {
+            description: capitaliseWords(description),
+            quantity: "1",
+            unitPrice: single[2]?.replace(/,/g, "") ?? "",
+          },
+        ];
       }
     }
 
-    return { itemDescription: "", quantity: "1", unitPrice: "" };
+    return [emptyNewInvoiceLineItem()];
   }
 
-  // Form currently supports one line — combine multiple descriptions, keep first qty/price.
-  if (items.length === 1) {
-    return {
-      itemDescription: items[0].description,
-      quantity: String(items[0].quantity),
-      unitPrice: items[0].unitPrice,
-    };
-  }
-
-  return {
-    itemDescription: items
-      .map((item) => `${item.quantity} × ${item.description}`)
-      .join("; "),
-    quantity: "1",
-    unitPrice: items[0].unitPrice,
-  };
+  return items.map((item) => ({
+    description: item.description,
+    quantity: String(item.quantity),
+    unitPrice: item.unitPrice,
+  }));
 }
 
 /**
@@ -407,7 +461,7 @@ export function parseCreateInvoicePrompt(content: string): NewInvoiceDraft | nul
   const address = parseBillingAddress(working);
   const dueDate = parseDueDate(working);
   const notes = parseNotes(working);
-  const lineItem = parseLineItems(working);
+  const lineItems = parseLineItems(working);
 
   return {
     ...emptyNewInvoiceDraft(),
@@ -416,10 +470,112 @@ export function parseCreateInvoicePrompt(content: string): NewInvoiceDraft | nul
     ...address,
     dueDate,
     notes,
-    itemDescription: lineItem.itemDescription,
-    quantity: lineItem.quantity,
-    unitPrice: lineItem.unitPrice,
+    lineItems,
   };
+}
+
+export type DuplicateLastInvoiceRequest = {
+  customerName: string;
+  draft: NewInvoiceDraft;
+  /** Null when no customer was named, or they have no earlier invoice in the mock data. */
+  sourceInvoice: PreviousInvoice | null;
+};
+
+/**
+ * PROTOTYPE: detect "duplicate my last invoice for <customer>" style asks.
+ *
+ * Examples:
+ * - "Duplicate my last invoice for Greenfield Café"
+ * - "Copy the last invoice I sent to Greenfield Cafe"
+ * - "Create an invoice for Greenfield Café, same as last time"
+ */
+export function parseDuplicateLastInvoicePrompt(
+  content: string,
+): DuplicateLastInvoiceRequest | null {
+  const working = stripCreateInvoicePrefix(content.trim());
+  const normalized = working.toLowerCase().replace(/\s+/g, " ");
+
+  const asksToDuplicate =
+    /\b(duplicate|copy|repeat|reuse|re-use|clone)\b/.test(normalized) &&
+    /\binvoice\b/.test(normalized) &&
+    /\b(last|previous|latest|most recent)\b/.test(normalized);
+  const asksSameAsLastTime =
+    /\binvoice\b/.test(normalized) &&
+    /\b(same as|like) (last time|the last one|before|last week)\b/.test(normalized);
+
+  if (!asksToDuplicate && !asksSameAsLastTime) {
+    return null;
+  }
+
+  const customerMatch = working.match(
+    /\b(?:for|to)\s+(?!me\b|the\s+same\b)(.+?)(?=\s*(?:,|\.|;|\bsame as\b|\blike\b|\band\b|$))/i,
+  );
+  const customerName = capitaliseWords(customerMatch?.[1]?.trim() ?? "");
+  const sourceInvoice = customerName ? findLastInvoiceForCustomer(customerName) : null;
+
+  if (!sourceInvoice) {
+    return {
+      customerName,
+      sourceInvoice: null,
+      draft: { ...emptyNewInvoiceDraft(), customerName },
+    };
+  }
+
+  return {
+    customerName: sourceInvoice.customerName,
+    sourceInvoice,
+    draft: buildDraftFromPreviousInvoice(sourceInvoice),
+  };
+}
+
+/** Copy goods, customer and notes from an earlier invoice; dates are re-based on today. */
+export function buildDraftFromPreviousInvoice(invoice: PreviousInvoice): NewInvoiceDraft {
+  return {
+    customerName: invoice.customerName,
+    customerEmail: invoice.customerEmail,
+    billingAddressLine1: invoice.billingAddressLine1,
+    billingCity: invoice.billingCity,
+    billingPostcode: invoice.billingPostcode,
+    billingCountry: invoice.billingCountry,
+    lineItems: invoice.lineItems.map((item) => ({
+      description: item.description,
+      quantity: String(item.quantity),
+      unitPrice: item.unitPrice.toFixed(2),
+    })),
+    dueDate: formatDDMMMYYYY(mockAddDays(mockNow(), invoice.paymentTermsDays)),
+    notes: invoice.notes,
+    duplicatedFromInvoiceNumber: invoice.invoiceNumber,
+  };
+}
+
+/** Copilot reply after opening New invoice from a duplicate-last-invoice ask. */
+export function buildDuplicateInvoiceAssistantContent(request: DuplicateLastInvoiceRequest): string {
+  const { sourceInvoice, draft, customerName } = request;
+
+  if (!sourceInvoice && !customerName) {
+    return [
+      "I've opened a blank invoice.",
+      "",
+      "Which customer is it for? Tell me and I'll copy the goods from their last invoice.",
+    ].join("\n");
+  }
+
+  if (!sourceInvoice) {
+    return [
+      `I couldn't find an earlier invoice for ${customerName}, so I've opened a new one with just the customer name.`,
+      "",
+      "Tell me what you're selling, or add the line items on the form.",
+    ].join("\n");
+  }
+
+  const itemCount = draft.lineItems.length;
+  const subtotal = formatInvoiceGbp(getNewInvoiceSubtotal(draft));
+
+  return [
+    `I've copied ${sourceInvoice.invoiceNumber} from ${sourceInvoice.issueDate} into a new invoice for ${sourceInvoice.customerName}: ${itemCount} line items, ${subtotal} in total.`,
+    "",
+    `The due date is now ${draft.dueDate}, on the same ${sourceInvoice.paymentTermsDays}-day terms. Check the quantities before you save.`,
+  ].join("\n");
 }
 
 type MissingInvoiceField = {
@@ -431,7 +587,7 @@ function missingInvoiceFields(draft: NewInvoiceDraft): MissingInvoiceField[] {
   const hasAddress = Boolean(
     draft.billingAddressLine1.trim() || draft.billingCity.trim() || draft.billingPostcode.trim(),
   );
-  const hasItems = Boolean(draft.itemDescription.trim());
+  const hasItems = getFilledLineItems(draft).some((item) => item.description.trim());
 
   return [
     { label: "Customer name", filled: Boolean(draft.customerName.trim()) },
@@ -476,12 +632,17 @@ export function buildCreateInvoiceAssistantContent(draft: NewInvoiceDraft): stri
   if (draft.customerName.trim()) {
     summaryParts.push(draft.customerName.trim());
   }
-  if (draft.itemDescription.trim()) {
-    const qty =
-      draft.quantity.trim() && draft.quantity.trim() !== "1"
-        ? `${draft.quantity.trim()} × `
-        : "";
-    summaryParts.push(`${qty}${draft.itemDescription.trim()}`);
+  const describedItems = getFilledLineItems(draft).filter((item) => item.description.trim());
+  if (describedItems.length > 0) {
+    summaryParts.push(
+      describedItems
+        .map((item) =>
+          item.quantity.trim() && item.quantity.trim() !== "1"
+            ? `${item.quantity.trim()} × ${item.description.trim()}`
+            : item.description.trim(),
+        )
+        .join(" and "),
+    );
   }
   if (draft.dueDate.trim()) {
     summaryParts.push(`due ${draft.dueDate.trim()}`);

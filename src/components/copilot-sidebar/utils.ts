@@ -79,7 +79,8 @@ export function scrollChatLogToMessageTopAfterLayout(
       findChatMessageElement(container, messageIndex) ??
       outgoingMessages[outgoingMessages.length - 1];
     if (!message) return;
-    message.scrollIntoView({ block: "start", inline: "nearest", behavior: "auto" });
+    // Scroll only the chat log. scrollIntoView would also scroll the shell's
+    // overflow:hidden ancestors, lifting the page and Copilot off the bottom.
     const offset = message.getBoundingClientRect().top - container.getBoundingClientRect().top;
     container.scrollTop = Math.max(0, container.scrollTop + offset - padding);
   };

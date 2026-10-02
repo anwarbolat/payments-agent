@@ -13,13 +13,28 @@ import useUnsavedFormLeaveGuard, {
 import { PRODUCT_SHELL_ROUTES } from "../../../data/productShellNav";
 import {
   emptyNewInvoiceDraft,
+  getNewInvoiceSubtotal,
   NEW_INVOICE_ADDRESS_COUNTRIES,
   NEW_INVOICE_DRAFT_LOCATION_STATE_KEY,
   newInvoiceDraftHasEnteredData,
   type NewInvoiceDraft,
+  type NewInvoiceLineItem,
 } from "../../../data/newInvoiceFormData";
 import { COPILOT_INVOICE_DRAFT_EVENT } from "../../../utils/copilotFormDraftEvents";
+import NewInvoiceLineItems from "./NewInvoiceLineItems";
 import "./new-invoice.css";
+
+function readLineItems(value: unknown, fallback: NewInvoiceLineItem[]): NewInvoiceLineItem[] {
+  if (!Array.isArray(value) || value.length === 0) return fallback;
+  return value.map((raw) => {
+    const item = (raw ?? {}) as Partial<NewInvoiceLineItem>;
+    return {
+      description: typeof item.description === "string" ? item.description : "",
+      quantity: typeof item.quantity === "string" ? item.quantity : "1",
+      unitPrice: typeof item.unitPrice === "string" ? item.unitPrice : "",
+    };
+  });
+}
 
 function readDraftFromLocationState(state: unknown): NewInvoiceDraft | null {
   if (!state || typeof state !== "object") return null;
@@ -28,6 +43,10 @@ function readDraftFromLocationState(state: unknown): NewInvoiceDraft | null {
   const candidate = draft as Partial<NewInvoiceDraft>;
   const empty = emptyNewInvoiceDraft();
   return {
+    duplicatedFromInvoiceNumber:
+      typeof candidate.duplicatedFromInvoiceNumber === "string"
+        ? candidate.duplicatedFromInvoiceNumber
+        : undefined,
     customerName: typeof candidate.customerName === "string" ? candidate.customerName : empty.customerName,
     customerEmail:
       typeof candidate.customerEmail === "string" ? candidate.customerEmail : empty.customerEmail,
@@ -44,12 +63,7 @@ function readDraftFromLocationState(state: unknown): NewInvoiceDraft | null {
       typeof candidate.billingCountry === "string"
         ? candidate.billingCountry
         : empty.billingCountry,
-    itemDescription:
-      typeof candidate.itemDescription === "string"
-        ? candidate.itemDescription
-        : empty.itemDescription,
-    quantity: typeof candidate.quantity === "string" ? candidate.quantity : empty.quantity,
-    unitPrice: typeof candidate.unitPrice === "string" ? candidate.unitPrice : empty.unitPrice,
+    lineItems: readLineItems(candidate.lineItems, empty.lineItems),
     dueDate: typeof candidate.dueDate === "string" ? candidate.dueDate : empty.dueDate,
     notes: typeof candidate.notes === "string" ? candidate.notes : empty.notes,
   };
@@ -94,6 +108,7 @@ export default function NewInvoicePage() {
     () => newInvoiceDraftHasEnteredData(form),
     [form],
   );
+  const subtotal = useMemo(() => getNewInvoiceSubtotal(form), [form]);
   const invoiceLabel = form.customerName.trim() || "This invoice";
   const leaveGuard = useUnsavedFormLeaveGuard(formHasEnteredData, {
     label: invoiceLabel,
@@ -126,7 +141,9 @@ export default function NewInvoicePage() {
             </Typography>
           </h1>
           <p className="new-invoice-page__subtitle">
-            Create, send and track a sales invoice until it is paid.
+            {form.duplicatedFromInvoiceNumber
+              ? `Copied from ${form.duplicatedFromInvoiceNumber}. Check the details before you save.`
+              : "Create, send and track a sales invoice until it is paid."}
           </p>
         </div>
         <div className="new-invoice-page__actions">
@@ -203,25 +220,11 @@ export default function NewInvoicePage() {
               What you are selling, with quantity and price.
             </p>
             <div className="new-invoice-card">
-              <div className="new-invoice-card__body">
-                <Textbox
-                  label="Item description"
-                  value={form.itemDescription}
-                  onChange={(event) => updateField("itemDescription", event.target.value)}
-                />
-                <div className="new-invoice-card__row">
-                  <Textbox
-                    label="Quantity"
-                    value={form.quantity}
-                    onChange={(event) => updateField("quantity", event.target.value)}
-                  />
-                  <Textbox
-                    label="Unit price (£)"
-                    value={form.unitPrice}
-                    onChange={(event) => updateField("unitPrice", event.target.value)}
-                  />
-                </div>
-              </div>
+              <NewInvoiceLineItems
+                lineItems={form.lineItems}
+                subtotal={subtotal}
+                onChange={(lineItems) => updateField("lineItems", lineItems)}
+              />
             </div>
           </section>
 
