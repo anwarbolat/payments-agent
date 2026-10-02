@@ -2305,11 +2305,12 @@ body.product-shell-copilot-dock-resizing iframe {
     width: 100%;
     max-width: 100%;
     margin-left: 0;
-    padding-inline: 0;
+    /* Match the panel’s bottom inset (spacing100 / 8px) on small screens. */
+    padding-inline: var(--spacing100, 8px);
   }
 
   .product-shell--focus:not(:has(.ask-sage--fullscreen)) .product-shell__column {
-    padding-inline: 0;
+    padding-inline: var(--spacing100, 8px);
   }
 
   .product-shell {

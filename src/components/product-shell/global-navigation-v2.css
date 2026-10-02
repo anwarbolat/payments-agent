@@ -1320,9 +1320,24 @@
     overflow: hidden;
   }
 
+  /* Keep the drawer open and unclipped so the business menu (min-width 240px)
+     can extend over the page — the flat panel is narrower than the menu. */
   .product-shell--nav-open .global-navigation-v2--flat.product-shell-sidebar {
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow: visible;
+  }
+
+  .product-shell--nav-open.product-shell--global-navigation-v2-flat
+    .global-navigation-v2__flat-header,
+  .product-shell--nav-open.product-shell--global-navigation-v2-flat
+    .global-navigation-v2__identity,
+  .product-shell--nav-open.product-shell--global-navigation-v2-flat
+    .global-navigation-v2__business-wrap {
+    overflow: visible;
+  }
+
+  .product-shell--nav-open.product-shell--global-navigation-v2-flat
+    .product-shell-sidebar__org-menu.global-navigation-v2__business-menu {
+    z-index: 50;
   }
 
   .product-shell--nav-open.product-shell--global-navigation-v2-flat
