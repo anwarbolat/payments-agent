@@ -305,9 +305,10 @@ export default function AskSageChatView({
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
 
-      // Nested menus and modals close themselves on Escape.
+      // Nested menus, modals, and the page-level daily briefing close themselves.
       if (document.querySelector(".barclays-connect-mock")) return;
       if (document.querySelector(".product-shell-card-dialog__overlay")) return;
+      if (document.querySelector(".bank-match-workspace--briefing")) return;
       if (chat.quickPickOpen) return;
 
       event.preventDefault();

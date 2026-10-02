@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import DailyBriefingWorkspace from "./DailyBriefingWorkspace";
-import { OPEN_DAILY_BRIEFING_EVENT } from "../../utils/openDailyBriefing";
+import {
+  cancelDailyBriefingOpen,
+  OPEN_DAILY_BRIEFING_EVENT,
+} from "../../utils/openDailyBriefing";
 
 /**
  * Listens for Copilot "open daily briefing" requests and mounts the
@@ -14,7 +17,13 @@ export default function DailyBriefingHost() {
   const { pathname } = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const openedOnPathRef = useRef<string | null>(null);
-  const handleClose = useCallback(() => setIsOpen(false), []);
+
+  const handleClose = useCallback(() => {
+    // Drop any deferred open so a leftover timer cannot reopen this overlay.
+    cancelDailyBriefingOpen();
+    openedOnPathRef.current = null;
+    setIsOpen(false);
+  }, []);
 
   useEffect(() => {
     const onOpen = () => {
@@ -30,6 +39,7 @@ export default function DailyBriefingHost() {
     if (!isOpen || openedOnPathRef.current == null) return;
     if (pathname === openedOnPathRef.current) return;
     openedOnPathRef.current = null;
+    cancelDailyBriefingOpen();
     setIsOpen(false);
   }, [pathname, isOpen]);
 

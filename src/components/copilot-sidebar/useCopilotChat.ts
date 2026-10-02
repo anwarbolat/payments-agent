@@ -1414,9 +1414,7 @@ export function useCopilotChat(
               // With side canvases off, daily briefing opens as a page overlay
               // (same route-content pattern as Split), while the chat card still shows.
               if (!COPILOT_CANVAS_ENABLED && newMessage.businessHealth != null) {
-                window.setTimeout(() => {
-                  requestOpenDailyBriefing();
-                }, 0);
+                requestOpenDailyBriefing();
               } else {
                 window.setTimeout(() => {
                   if (pendingWorkflowCanvasTransitionRef.current) {
@@ -1828,9 +1826,7 @@ export function useCopilotChat(
         clearCanvasLoadingTimeout();
         setOpenCanvasIndex(null);
         setIsCanvasLoading(false);
-        window.setTimeout(() => {
-          requestOpenDailyBriefing();
-        }, 0);
+        requestOpenDailyBriefing();
       } else {
         openCanvasWithLoading(seeded.canvasMessageIndex);
       }

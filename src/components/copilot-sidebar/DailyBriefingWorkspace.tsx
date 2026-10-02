@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { IconPlayerPause, IconPlayerPlay, IconX } from "@tabler/icons-react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
@@ -39,8 +39,17 @@ export default function DailyBriefingWorkspace({
     () => buildBriefingSpeechScript(health),
     [health],
   );
-  const { isSupported: isSpeechSupported, isPlaying, isPaused, togglePlayback } =
+  const { isSupported: isSpeechSupported, isPlaying, isPaused, togglePlayback, stop } =
     useCopilotSpeechSynthesis(briefingSpeechScript);
+  const stopRef = useRef(stop);
+  stopRef.current = stop;
+
+  const handleCloseClick = useCallback((event: MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    stopRef.current();
+    onCloseRef.current();
+  }, []);
 
   // Inert the page behind the briefing once on open. Do not re-focus Close when
   // the parent re-renders after a Copilot reply — that steals keyboard focus.
@@ -62,15 +71,19 @@ export default function DailyBriefingWorkspace({
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
+      event.stopPropagation();
+      stopRef.current();
       onCloseRef.current();
     };
 
-    window.addEventListener("keydown", closeOnEscape);
+    // Capture so the briefing closes before docked Copilot handles Escape.
+    window.addEventListener("keydown", closeOnEscape, true);
     return () => {
-      window.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("keydown", closeOnEscape, true);
       backgroundChildren.forEach((child, index) => {
         child.inert = previousInertStates[index];
       });
+      stopRef.current();
     };
   }, []);
 
@@ -121,7 +134,7 @@ export default function DailyBriefingWorkspace({
                 className="ask-sage__task-header-close"
                 aria-label="Close daily briefing"
                 data-compact-label="Close"
-                onClick={onClose}
+                onClick={handleCloseClick}
               >
                 <ShellIcon icon={IconX} size={18} />
               </button>

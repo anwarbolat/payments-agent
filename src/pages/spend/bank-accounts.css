@@ -3435,6 +3435,9 @@ button.bank-accounts-page__institution-logo {
   position: absolute;
   inset: 0;
   z-index: 1;
+  /* Keep the overlay clickable even when the route canvas is pointer-events:none
+     during Copilot maximise / restore — otherwise Close silently does nothing. */
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
   width: auto;
@@ -3448,6 +3451,13 @@ button.bank-accounts-page__institution-logo {
   border-radius: inherit;
   background: var(--colorsUtilityYang100);
   animation: none;
+}
+
+/* Keep the briefing title bar above the Copilot dock resize handle so Close
+   stays clickable along the right edge of the overlay. */
+.bank-match-workspace--briefing .ask-sage__task-header {
+  position: relative;
+  z-index: 5;
 }
 
 .ask-sage.ask-sage--feed-v2.bank-match-workspace > .ask-sage__workspace,
