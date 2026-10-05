@@ -231,6 +231,7 @@ export function CopilotChatSidebar({
               openCanvasIndex={chat.openCanvasIndex}
               isWaitingForResponse={chat.isWaitingForResponse}
               loadingPhase={chat.loadingPhase}
+              loadingKind={chat.loadingKind}
               isMobile={chat.isMobile}
               canvasOpen={chat.canvasOpen}
               isFullScreen={chat.isFullScreen}

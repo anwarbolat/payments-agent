@@ -1496,7 +1496,9 @@ export default function SoleTraderTransactionCardView({
                               {hasAttachments ? (
                                 <span className="transactions-page__inline-badge-label">
                                   <Badge counter={transaction.attachmentCount} variant="subtle" />
-                                  attachments
+                                  {(transaction.attachmentCount ?? 0) === 1
+                                    ? "Attachment"
+                                    : "Attachments"}
                                 </span>
                               ) : (
                                 action.label

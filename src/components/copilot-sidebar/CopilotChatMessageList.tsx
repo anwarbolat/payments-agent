@@ -6,12 +6,13 @@ import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/butto
 import { IconArrowBackUp, IconChevronDown, IconChevronRight, IconLink } from "@tabler/icons-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ShellIcon from "../product-shell/ShellIcon";
-import sparkleIcon from "../../assets/sparkle-loading.png";
 import { getAskBankTransactionFollowUpActions } from "../../data/bankTransactionAskCopilot";
-import { GETTING_STARTED_CANVAS_TITLE, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, COPILOT_CANVAS_ENABLED, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS, OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS, PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS, REVERSE_CHARGE_VAT_ACTION_FOLLOW_UP_ACTIONS, ACCOUNTANT_REPLY_REVERSE_CHARGE_FOLLOW_UP_ACTIONS, LOG_AS_NEW_INCOME_VAT_ACTION_LABEL, VAT_SCHEME_COMPARISON_FOLLOW_UP_ACTIONS, REVIEW_VAT_SCHEME_CHANGE_LABEL, KEEP_CURRENT_SCHEME_AND_FLAG_LABEL, CHASE_OVERDUE_FOLLOW_UP_ACTIONS, CHASE_PERSONALISED_FOLLOW_UP_ACTIONS, ASK_PRIYA_AWAITING_FOLLOW_UP_ACTIONS, PRIYA_RECOMMEND_VAT_ACTION_FOLLOW_UP_ACTIONS, PROFIT_TREND_FOLLOW_UP_ACTIONS, PROFIT_TREND_CUSTOMERS_FOLLOW_UP_ACTIONS } from "./constants";
+import { GETTING_STARTED_CANVAS_TITLE, LOADING_NAVIGATE_LABEL, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, COPILOT_CANVAS_ENABLED, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS, OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS, PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS, REVERSE_CHARGE_VAT_ACTION_FOLLOW_UP_ACTIONS, ACCOUNTANT_REPLY_REVERSE_CHARGE_FOLLOW_UP_ACTIONS, LOG_AS_NEW_INCOME_VAT_ACTION_LABEL, VAT_SCHEME_COMPARISON_FOLLOW_UP_ACTIONS, REVIEW_VAT_SCHEME_CHANGE_LABEL, KEEP_CURRENT_SCHEME_AND_FLAG_LABEL, CHASE_OVERDUE_FOLLOW_UP_ACTIONS, CHASE_PERSONALISED_FOLLOW_UP_ACTIONS, ASK_PRIYA_AWAITING_FOLLOW_UP_ACTIONS, PRIYA_RECOMMEND_VAT_ACTION_FOLLOW_UP_ACTIONS, PROFIT_TREND_FOLLOW_UP_ACTIONS, PROFIT_TREND_CUSTOMERS_FOLLOW_UP_ACTIONS, type CopilotLoadingKind } from "./constants";
 import { isViewingAsAccountant, PRODUCT_SHELL_ROUTES, PRODUCT_SHELL_USER } from "../../data/productShellNav";
+import { useCopilotResponseLoaderStyle } from "../../hooks/useCopilotResponseLoaderStyle";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import CopilotWaitIndicator from "./CopilotWaitIndicator";
 import {
   OPEN_SPLIT_LOCATION_STATE_KEY,
   requestOpenSplitWorkspace,
@@ -1131,6 +1132,8 @@ type CopilotChatMessageListProps = {
   openCanvasIndex: OpenCanvasIndex;
   isWaitingForResponse: boolean;
   loadingPhase: number;
+  /** reply = three-phase wait · navigate = single “Taking you there…” */
+  loadingKind?: CopilotLoadingKind;
   isMobile: boolean;
   canvasOpen: boolean;
   isFullScreen: boolean;
@@ -1174,6 +1177,7 @@ export function CopilotChatMessageList({
   openCanvasIndex,
   isWaitingForResponse,
   loadingPhase,
+  loadingKind = "reply",
   isMobile,
   canvasOpen,
   isFullScreen,
@@ -1208,6 +1212,7 @@ export function CopilotChatMessageList({
 }: CopilotChatMessageListProps) {
   const messages = useStreamedReplies(sourceMessages, chatScenario?.id);
   const [showJumpToLatest, setShowJumpToLatest] = useState(false);
+  const [loaderStyle] = useCopilotResponseLoaderStyle("gif");
   const isStreaming = messages.some((message) => message.streaming);
   const lastScrollAnchorKeyRef = useRef<string | null>(null);
   const footerRegionRef = useRef<HTMLDivElement>(null);
@@ -1790,16 +1795,21 @@ export function CopilotChatMessageList({
               gap="8px"
               role="status"
               aria-live="polite"
-              aria-label={LOADING_PHASE_LABELS[loadingPhase]}
+              aria-label={
+                loadingKind === "navigate"
+                  ? LOADING_NAVIGATE_LABEL
+                  : LOADING_PHASE_LABELS[loadingPhase]
+              }
             >
-              <img
-                src={sparkleIcon}
-                alt=""
-                className="sparkle-loading-icon"
-                style={{ width: "40px", height: "40px", objectFit: "contain" }}
+              <CopilotWaitIndicator
+                style={loaderStyle}
+                phase={loadingPhase}
+                kind={loadingKind}
               />
               <Typography variant="p" margin={0}>
-                {LOADING_PHASE_LABELS[loadingPhase]}
+                {loadingKind === "navigate"
+                  ? LOADING_NAVIGATE_LABEL
+                  : LOADING_PHASE_LABELS[loadingPhase]}
               </Typography>
             </Box>
           )}

@@ -429,6 +429,7 @@ export default function AskSageChatView({
               openCanvasIndex={chat.openCanvasIndex}
               isWaitingForResponse={chat.isWaitingForResponse}
               loadingPhase={chat.loadingPhase}
+              loadingKind={chat.loadingKind}
               isMobile={chat.isMobile}
               canvasOpen={chat.canvasOpen}
               isFullScreen={chat.isFullScreen}

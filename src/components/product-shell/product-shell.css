@@ -499,7 +499,8 @@ body.product-shell-copilot-dock-resizing iframe {
 }
 
 /*
- * Maximise / restore — one shared keyframe animation; restore plays it in reverse.
+ * Maximise / restore — separate forward keyframes so both ease out into
+ * their end state (reverse-of-expand felt like a hard landing into the dock).
  * Page content is clipped at its frozen width (not squashed).
  */
 @keyframes product-shell-copilot-rail-maximize {
@@ -516,6 +517,20 @@ body.product-shell-copilot-dock-resizing iframe {
   }
 }
 
+@keyframes product-shell-copilot-rail-restore {
+  from {
+    flex-basis: 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  to {
+    flex-basis: var(--product-shell-copilot-dock-width, 320px);
+    width: var(--product-shell-copilot-dock-width, 320px);
+    max-width: var(--product-shell-copilot-dock-width, 320px);
+  }
+}
+
 .product-shell__route-layer > .ask-sage--external.ask-sage--docked.ask-sage--dock-rail-expand,
 .product-shell__route-layer > .ask-sage--external.ask-sage--docked.ask-sage--dock-rail-restore {
   /* Disable width transitions so keyframes own the morph. */
@@ -529,9 +544,10 @@ body.product-shell-copilot-dock-resizing iframe {
 }
 
 .product-shell__route-layer > .ask-sage--external.ask-sage--docked.ask-sage--dock-rail-restore {
-  /* Exact reverse of expand — same curve and duration, played backwards. */
-  animation: product-shell-copilot-rail-maximize
-    var(--product-shell-copilot-rail-duration, 420ms) cubic-bezier(0.32, 0.72, 0, 1) reverse both;
+  /* Own ease-out — snappier than expand, soft landing into the dock. */
+  animation: product-shell-copilot-rail-restore
+    var(--product-shell-copilot-rail-restore-duration, 320ms) cubic-bezier(0.32, 0.72, 0, 1)
+    both;
 }
 
 .product-shell__route-layer > .ask-sage--external.ask-sage--dock-maximized,
@@ -559,8 +575,12 @@ body.product-shell-copilot-dock-resizing iframe {
   max-width: min(var(--product-shell-copilot-rail-width, 100%), 100%);
 }
 
-/* Enter keyframes would otherwise pin width while maximised. Exit must still run. */
-.product-shell__route-layer > .ask-sage--external.ask-sage--dock-maximized.ask-sage--dock-enter {
+/* Enter keyframes would otherwise pin width while maximised. Don’t kill
+   maximise / restore morphs (restore used to get stuck when dock-enter lingered). */
+.product-shell__route-layer
+  > .ask-sage--external.ask-sage--dock-maximized.ask-sage--dock-enter:not(
+    .ask-sage--dock-rail-expand
+  ):not(.ask-sage--dock-rail-restore) {
   animation: none !important;
 }
 
@@ -579,6 +599,7 @@ body.product-shell-copilot-dock-resizing iframe {
 /* Restore keeps the 4px gutter so the page and chat stay two canvases. */
 .product-shell__route-layer:has(> .ask-sage--external.ask-sage--dock-rail-restore) {
   gap: var(--spacing050);
+  transition-duration: var(--product-shell-copilot-rail-restore-duration, 320ms);
 }
 
 .product-shell__route-layer:has(> .ask-sage--external.ask-sage--canvas-open) > .product-shell__route-content,
@@ -590,7 +611,8 @@ body.product-shell-copilot-dock-resizing iframe {
 /*
  * While Copilot expands/shrinks, clip the page at its pre-expand width.
  * Children keep that width so the layout collapses away instead of reflowing.
- * Keep the page canvas fill so dark mode never flashes the chrome behind.
+ * Keep the page canvas fill + real border so the stroke does not flash away
+ * when `dock-maximized` turns on (box-shadow on the child was not a seamless swap).
  */
 .product-shell__route-layer:has(> .ask-sage--external.ask-sage--dock-maximized)
   > .product-shell__route-content {
@@ -600,6 +622,8 @@ body.product-shell-copilot-dock-resizing iframe {
   pointer-events: none;
   background: var(--product-shell-page-canvas);
   border-radius: var(--borderRadius100);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  box-shadow: none;
 }
 
 .product-shell__route-layer:has(> .ask-sage--external.ask-sage--dock-maximized)
@@ -610,6 +634,28 @@ body.product-shell-copilot-dock-resizing iframe {
   max-width: none;
   flex-shrink: 0;
   box-sizing: border-box;
+}
+
+/*
+ * Expand only — keep the bordered page visible, then fade it before the flex
+ * item collapses into a 1px strip on Copilot’s left edge.
+ */
+@keyframes product-shell-page-rail-expand-fade {
+  0%,
+  70% {
+    opacity: 1;
+  }
+
+  88%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.product-shell__route-layer:has(> .ask-sage--external.ask-sage--dock-rail-expand)
+  > .product-shell__route-content {
+  animation: product-shell-page-rail-expand-fade
+    var(--product-shell-copilot-rail-duration, 420ms) cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 /* Banking surfaces stay on the surface token while the rail morphs. */
@@ -641,14 +687,9 @@ body.product-shell-copilot-dock-resizing iframe {
   visibility: visible;
 }
 
+/* Route layer never scrolls — page roots (e.g. .invoices-page) own overflow-y. */
 .product-shell__panel > .product-shell__route-layer {
   overflow: hidden;
-}
-
-.product-shell__panel > :only-child:not(.ask-sage) {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
 }
 
 /* Shared Carbon tab chrome used by Ask Copilot and product-area pages. */
@@ -760,13 +801,25 @@ body.product-shell-copilot-dock-resizing iframe {
   box-shadow: none;
 }
 
+/*
+ * Page canvas stroke while Copilot is beside it (settled dock).
+ * Maximise keeps the same border on route-content (see morph rules above) so
+ * the stroke does not disappear when `dock-maximized` is applied.
+ */
 .product-shell__route-layer:has(
-  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen):not(.ask-sage--dock-maximized)
-) > .product-shell__route-content,
+  > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen):not(
+      .ask-sage--dock-maximized
+    )
+) > .product-shell__route-content {
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  /* No boxShadow010 — that token is an inset bottom hairline and doubles the border. */
+  box-shadow: none;
+}
+
+/* Copilot dock canvas stroke (settled dock only — maximised uses its own rule). */
 .product-shell__route-layer
   > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen):not(.ask-sage--dock-maximized) {
   border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
-  /* No boxShadow010 — that token is an inset bottom hairline and doubles the border. */
   box-shadow: none;
 }
 
@@ -2171,12 +2224,17 @@ body.product-shell-copilot-dock-resizing iframe {
   max-width: none;
 }
 
+/* Page roots own vertical scroll — never the shell route-layer / route-content. */
 .product-shell-page {
   width: 100%;
   max-width: none;
+  height: 100%;
   min-height: 0;
   box-sizing: border-box;
   overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   background: transparent;
   padding-block: var(--product-shell-page-padding-block-start)
     var(--product-shell-page-padding-block-end);
@@ -2400,7 +2458,9 @@ body.product-shell-copilot-dock-resizing iframe {
       > .ask-sage--external:not(.ask-sage--canvas-open):not(.ask-sage--fullscreen)
     )
     > .product-shell__route-content,
-  .product-shell__route-layer:has(> .ask-sage--external.ask-sage--dock-maximized) {
+  .product-shell__route-layer:has(> .ask-sage--external.ask-sage--dock-maximized),
+  .product-shell__route-layer:has(> .ask-sage--external.ask-sage--dock-rail-expand)
+    > .product-shell__route-content {
     transition: none;
     animation: none !important;
     transform: none !important;

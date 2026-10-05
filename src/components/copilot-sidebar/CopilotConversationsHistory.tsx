@@ -3,13 +3,23 @@ import {
   ActionPopover,
   ActionPopoverItem,
 } from "carbon-react/lib/components/action-popover";
-import { IconCheck, IconChevronLeft, IconDots, IconEdit, IconX } from "@tabler/icons-react";
+import {
+  IconCheck,
+  IconChevronLeft,
+  IconDots,
+  IconEdit,
+  IconSettings,
+  IconX,
+} from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
 import type { AskSageChatItem } from "../../data/askSageCopilotData";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import CopilotConversationsSettings from "./CopilotConversationsSettings";
 
 /** Prefer a fuller list here than the old popover’s five-item cap. */
 const HISTORY_LIMIT = 20;
+
+type ConversationsPanel = "history" | "settings";
 
 type CopilotConversationsHistoryProps = {
   onBack: () => void;
@@ -171,6 +181,7 @@ export default function CopilotConversationsHistory({
   onSelectChat,
 }: CopilotConversationsHistoryProps) {
   const { recentChats, renameRecentChat } = useAskSageCopilot();
+  const [panel, setPanel] = useState<ConversationsPanel>("history");
   const [renameDraft, setRenameDraft] = useState<RenameDraft | null>(null);
   const renameDraftRef = useRef<RenameDraft | null>(null);
   const renameInputRef = useRef<HTMLInputElement>(null);
@@ -183,6 +194,10 @@ export default function CopilotConversationsHistory({
         .slice(0, HISTORY_LIMIT),
     [recentChats],
   );
+
+  if (panel === "settings") {
+    return <CopilotConversationsSettings onBack={() => setPanel("history")} />;
+  }
 
   const startRename = (item: AskSageChatItem) => {
     const nextDraft = { id: item.id, name: item.title };
@@ -236,7 +251,17 @@ export default function CopilotConversationsHistory({
           <button
             type="button"
             className="ask-sage__task-header-action"
+            aria-label="Settings"
+            data-compact-label="Settings"
+            onClick={() => setPanel("settings")}
+          >
+            <ShellIcon icon={IconSettings} size={18} />
+          </button>
+          <button
+            type="button"
+            className="ask-sage__task-header-action"
             aria-label="New chat"
+            data-compact-label="New chat"
             onClick={onNewChat}
           >
             <ShellIcon icon={IconEdit} size={18} />

@@ -173,12 +173,136 @@
 
 /* Sparkle loading icon pulse animation */
 .sparkle-loading-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  flex-shrink: 0;
   animation: sparkle-pulse 1.2s ease-in-out infinite;
   mix-blend-mode: multiply;
 }
+
+.sparkle-loading-icon--preview {
+  width: 32px;
+  height: 32px;
+}
+
+.sage-copilot-wait-indicator__orb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  /* Orb fills with currentColor — phase tints use Copilot AI stops */
+  color: var(--sage-ai-stop-1);
+  transition: color 220ms ease-out;
+}
+
+/* Analysing → green · fetching → teal · preparing → violet */
+.sage-copilot-wait-indicator__orb--analysing {
+  color: var(--sage-ai-stop-1);
+}
+
+.sage-copilot-wait-indicator__orb--fetching {
+  color: var(--sage-ai-stop-2);
+}
+
+.sage-copilot-wait-indicator__orb--preparing {
+  color: var(--sage-ai-stop-3);
+}
+
+/* Open / Go to — single wait; teal, distinct from the green→teal→violet reply cycle */
+.sage-copilot-wait-indicator__orb--navigate {
+  color: var(--sage-ai-stop-2);
+}
+
 @keyframes sparkle-pulse {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.5; transform: scale(0.9); }
+}
+
+/* Dot-circle Copilot response loader — monochrome dots, phase-specific motion */
+.sage-copilot-response-loader {
+  /* Ink that flips with light / dark theme */
+  --copilot-loader-ink: var(--colorsUtilityYin090);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sage-copilot-response-loader__svg {
+  display: block;
+}
+
+.sage-copilot-response-loader__dot {
+  fill: var(--copilot-loader-ink);
+  opacity: 0.22;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Analysing — left → right scanning glow across the circle */
+.sage-copilot-response-loader--analysing .sage-copilot-response-loader__dot {
+  animation: sage-copilot-loader-scan 1.2s ease-in-out infinite;
+  animation-delay: calc(var(--copilot-loader-column, 0) * 180ms);
+}
+
+/* Fetching — outer ring inward to the centre (radar proximity) */
+.sage-copilot-response-loader--fetching .sage-copilot-response-loader__dot {
+  animation: sage-copilot-loader-radar 1.5s ease-in-out infinite;
+  animation-delay: calc(var(--copilot-loader-ring, 0) * 420ms);
+}
+
+/* Preparing — clockwise from top, then centre (writing / generating) */
+.sage-copilot-response-loader--preparing .sage-copilot-response-loader__dot {
+  animation: sage-copilot-loader-write 1.6s ease-in-out infinite;
+  animation-delay: calc(var(--copilot-loader-write-index, 0) * 110ms);
+}
+
+@keyframes sage-copilot-loader-scan {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: scale(0.9);
+  }
+  35%,
+  55% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes sage-copilot-loader-radar {
+  0%,
+  100% {
+    opacity: 0.16;
+    transform: scale(0.88);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes sage-copilot-loader-write {
+  0%,
+  12%,
+  100% {
+    opacity: 0.16;
+    transform: scale(0.88);
+  }
+  28%,
+  48% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sage-copilot-response-loader__dot {
+    animation: none !important;
+    opacity: 0.7;
+    transform: none;
+  }
 }
 
 /* Canvas panel entrance animation */
