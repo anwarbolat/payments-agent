@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BUSINESS_FEED_V2_OVERVIEW_RAIL_MAX,
+  BUSINESS_FEED_V2_TRANSACTION_REVIEW_TASK_ID,
   BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT,
   getBusinessFeedV2OverviewRailTasks,
   getBusinessFeedV2PriorityTasks,
@@ -40,19 +41,31 @@ describe("business feed v2 priority tasks", () => {
     expect(tasks[5]?.pod.title).toBe("Send draft invoice");
     expect(tasks[5]?.routePath).toBe("/invoices");
 
-    expect(tasks[6]?.pod.title).toBe("Check VAT return");
-    expect(tasks[6]?.pod.subtitle).toContain("£4,218.40");
+    expect(tasks[6]?.pod.title).toBe("VAT return due");
+    expect(tasks[6]?.pod.titleStatusPill).toBe("Review");
+    expect(tasks[6]?.pod.subtitle).toContain("1 July – 30 September");
     expect(tasks[6]?.routePath).toBe("/vat");
   });
 
-  it("limits Overview home rail to the first four tasks", () => {
+  it("fills the Overview Home rail with transaction review followed by two VAT tiles", () => {
     const rail = getBusinessFeedV2OverviewRailTasks();
     expect(rail).toHaveLength(BUSINESS_FEED_V2_OVERVIEW_RAIL_MAX);
     expect(rail.map((entry) => entry.pod.title)).toEqual([
-      "Reconnect HSBC",
-      "Send payment reminder",
-      "MTD update",
-      "Review bank transactions",
+      "Transaction review",
+      "VAT Return due in 14 days",
+      "MTD Income Tax quarterly update due in 7 days",
     ]);
+    expect(rail.map((entry) => entry.pod.id)).toEqual([
+      BUSINESS_FEED_V2_TRANSACTION_REVIEW_TASK_ID,
+      "feed-vat-return-check-2",
+      "feed-vat-return-check-3",
+    ]);
+    expect(rail[0]?.pod.titleStatusPill).toBe("Needs review");
+    expect(rail[0]?.pod.ctaLabel).toBe("Yes, review transactions");
+    expect(rail[0]?.routePath).toBe("/bank/transactions");
+    expect(rail[1]?.pod.titleStatusPill).toBe("Needs review");
+    expect(rail[1]?.pod.ctaLabel).toBe("Yes, review transactions");
+    expect(rail[2]?.pod.titleStatusPill).toBe("Needs review");
+    expect(rail[2]?.pod.subtitle).toContain("6 April – 5 July");
   });
 });

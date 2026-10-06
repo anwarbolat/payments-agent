@@ -14,6 +14,8 @@ import FeedCustomizeAddMenu, {
   type FeedCustomizeAddOption,
 } from "../../components/business-feed/FeedCustomizeAddMenu";
 import FeedCustomizeChrome from "../../components/business-feed/FeedCustomizeChrome";
+import BusinessFeedVatTaskCard from "../../components/business-feed/BusinessFeedVatTaskCard";
+import BusinessFeedTransactionReviewCard from "../../components/business-feed/BusinessFeedTransactionReviewCard";
 import RouteFallback from "../../components/RouteFallback";
 import AiOrbBackdrop from "../../components/ui/AiOrbBackdrop";
 import ShellIcon from "../../components/product-shell/ShellIcon";
@@ -30,7 +32,11 @@ import {
   isAgentHubFeedItemVisibleForThemes,
 } from "../../data/agentHubFeedTaskThemes";
 import type { AgentHubPriorityPod as AgentHubPriorityPodData } from "../../data/agentHubPriorityPodData";
-import { getBusinessFeedV2OverviewRailTasks } from "../../data/businessFeedV2PriorityTasks";
+import {
+  getBusinessFeedV2OverviewRailTasks,
+  isBusinessFeedV2TransactionReviewTaskId,
+  isBusinessFeedV2VatTaskId,
+} from "../../data/businessFeedV2PriorityTasks";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { isAccountantGlobalV2Home } from "../../data/globalNavigation";
@@ -263,7 +269,29 @@ export default function BusinessFeedV2() {
 
     return (
       <>
-        {forYouEntries.map(({ pod, onContinue }) => renderPriorityPod(pod, onContinue))}
+        {forYouEntries.map(({ pod, onContinue }) =>
+          isBusinessFeedV2TransactionReviewTaskId(pod.id) ? (
+            <BusinessFeedTransactionReviewCard
+              key={pod.id}
+              pod={pod}
+              onOpenTransactions={() => {
+                dismissChatIfOpen();
+                navigate(PRODUCT_SHELL_ROUTES.bankTransactions);
+              }}
+            />
+          ) : isBusinessFeedV2VatTaskId(pod.id) ? (
+            <BusinessFeedVatTaskCard
+              key={pod.id}
+              pod={pod}
+              onStartVatReturn={() => {
+                dismissChatIfOpen();
+                navigate(PRODUCT_SHELL_ROUTES.vat);
+              }}
+            />
+          ) : (
+            renderPriorityPod(pod, onContinue)
+          ),
+        )}
       </>
     );
   }, [
@@ -271,6 +299,8 @@ export default function BusinessFeedV2() {
     pinnedPodIds,
     priorityPods,
     allForYouThemeIds,
+    dismissChatIfOpen,
+    navigate,
     renderPriorityPod,
     snoozedPodReturnTimes,
   ]);
@@ -424,7 +454,7 @@ export default function BusinessFeedV2() {
         </div>
       ) : forYouLead ? (
         <div
-          className="business-feed-v2-layout__rail"
+          className="business-feed-v2-layout__rail business-feed-v2-layout__rail--vat-triptych"
           role="list"
           aria-label={BUSINESS_FEED_V2_PRIORITY_RAIL_ARIA}
         >
