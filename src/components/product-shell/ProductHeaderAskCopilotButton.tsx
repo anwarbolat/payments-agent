@@ -1,8 +1,10 @@
 import { IconSparkles } from "@tabler/icons-react";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import ShellIcon from "./ShellIcon";
 
 export default function ProductHeaderAskCopilotButton() {
+  const { copilotAppearance } = useNavigationPreferences();
   const {
     view,
     taskName,
@@ -15,6 +17,8 @@ export default function ProductHeaderAskCopilotButton() {
   const isOpen = view === "chat";
   // Soft-close keeps the thread in memory — reopen it instead of starting blank.
   const hasPersistedSession = taskName != null || chat.messages.length > 0;
+
+  if (copilotAppearance === "hover-menu") return null;
 
   return (
     <button

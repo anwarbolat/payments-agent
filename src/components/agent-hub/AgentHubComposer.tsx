@@ -61,6 +61,8 @@ export type AgentHubComposerSendMetadata = {
 };
 
 type AgentHubComposerProps = {
+  /** Draft carried into a newly mounted composer, without submitting it. */
+  initialPrompt?: string;
   onSend?: (prompt: string, metadata?: AgentHubComposerSendMetadata) => void;
   /** Disable the shared ask box while the active chat is responding. */
   isWaitingForResponse?: boolean;
@@ -94,9 +96,13 @@ type AgentHubComposerProps = {
   showMySkillsQuickAction?: boolean;
   /** Show the Create / Report / Chase action row beneath feed-style composers. */
   showQuickActions?: boolean;
+  showVoiceInput?: boolean;
+  showCopilotIcon?: boolean;
+  onExpandSidebar?: (draft: string) => void;
 };
 
 export function AgentHubComposer({
+  initialPrompt = "",
   onSend,
   isWaitingForResponse = false,
   isCanvasLoading = false,
@@ -109,8 +115,11 @@ export function AgentHubComposer({
   typewriterPlaceholderExamples,
   showMySkillsQuickAction = false,
   showQuickActions = true,
+  showVoiceInput = true,
+  showCopilotIcon = false,
+  onExpandSidebar,
 }: AgentHubComposerProps) {
-  const [taskPrompt, setTaskPrompt] = useState("");
+  const [taskPrompt, setTaskPrompt] = useState(initialPrompt);
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
   const [isStuck, setIsStuck] = useState(false);
   const [openSkillPickerActionId, setOpenSkillPickerActionId] = useState<string | null>(null);
@@ -557,7 +566,10 @@ export function AgentHubComposer({
           textareaId={AGENT_HUB_COMPOSER_TEXTAREA_ID}
           ariaLabel={ariaLabel}
           placeholder={effectivePlaceholder}
-          showFileUpload
+          showVoiceInput={showVoiceInput}
+          onExpandSidebar={onExpandSidebar ? () => onExpandSidebar(taskPrompt) : undefined}
+          showFileUpload={!showCopilotIcon}
+          showCopilotIcon={showCopilotIcon}
           onFileSelect={setAttachedFile}
           composerPills={composerPills}
           onRemoveComposerPill={handleRemoveComposerPill}

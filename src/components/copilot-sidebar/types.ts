@@ -303,6 +303,8 @@ export type CopilotChatComposerProps = {
   placeholder?: string;
   /** Shows an attachment picker in the composer action row. */
   showFileUpload?: boolean;
+  /** Show the Sage Copilot mark in place of the file upload control. */
+  showCopilotIcon?: boolean;
   /** Where the file control sits when actions are inline with the field */
   fileUploadPlacement?: "start" | "end";
   /** PROTOTYPE: receives the locally selected file; replace with upload API handling. */
@@ -328,6 +330,10 @@ export type CopilotChatComposerProps = {
   sendAlwaysEnabled?: boolean;
   /** Hide the chat-style send control when an enclosing form owns submission. */
   showSendAction?: boolean;
+  /** Hide voice controls for entry points that only support typed prompts. */
+  showVoiceInput?: boolean;
+  /** Optional trailing control to move an entry-point composer into the sidebar. */
+  onExpandSidebar?: () => void;
   /** Submit on unmodified Enter; disable for form-style multiline input. */
   submitOnEnter?: boolean;
   /** Increment to focus the field and place the caret at the end (after the value has updated). */

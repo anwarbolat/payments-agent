@@ -470,6 +470,7 @@ export default function AskSageChatView({
               footerComposer={useHomepageComposer ? (
                 <div className="ask-sage__new-chat-composer">
                   <AgentHubComposer
+                    initialPrompt={chat.question}
                     onSend={handleHomepageComposerSend}
                     isWaitingForResponse={chat.isWaitingForResponse}
                     isCanvasLoading={chat.isCanvasLoading}

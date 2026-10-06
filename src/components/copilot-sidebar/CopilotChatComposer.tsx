@@ -11,7 +11,7 @@ import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Pill from "carbon-react/lib/components/pill";
 import Textarea from "carbon-react/lib/components/textarea";
 import Tooltip from "carbon-react/lib/components/tooltip";
-import { IconArrowUp, IconClipboardList, IconMicrophone, IconPlus, IconX } from "@tabler/icons-react";
+import { IconArrowUp, IconClipboardList, IconMicrophone, IconPlus, IconX, IconLayoutSidebarRightExpand } from "@tabler/icons-react";
 import { useCopilotSpeechRecognition } from "../../hooks/useCopilotSpeechRecognition";
 import ShellIcon from "../product-shell/ShellIcon";
 import {
@@ -47,6 +47,7 @@ export function CopilotChatComposer({
   textareaMinHeightPx: textareaMinHeightPxOverride,
   placeholder = "Ask Copilot a question",
   showFileUpload = false,
+  showCopilotIcon = false,
   fileUploadPlacement = "start",
   onFileSelect,
   composerPills = [],
@@ -56,6 +57,8 @@ export function CopilotChatComposer({
   preserveContextCardHeight = false,
   sendAlwaysEnabled = false,
   showSendAction = true,
+  showVoiceInput = true,
+  onExpandSidebar,
   submitOnEnter = true,
   focusAtEndRequest = 0,
 }: CopilotChatComposerProps) {
@@ -356,7 +359,11 @@ export function CopilotChatComposer({
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const fileUploadControl = showFileUpload ? (
+  const fileUploadControl = showCopilotIcon ? (
+    <div className="sage-copilot-chat-composer__actions-start" aria-hidden="true">
+      <img className="sage-copilot-chat-composer__copilot-mark" src="/copilot-logo.svg" alt="" width={26} height={26} />
+    </div>
+  ) : showFileUpload ? (
     <div className="sage-copilot-chat-composer__actions-start">
       <input
         ref={fileInputRef}
@@ -382,7 +389,7 @@ export function CopilotChatComposer({
 
   const endActions = (
     <div className="sage-copilot-chat-composer__actions-end">
-      {!isSpeechSupported ? (
+      {showVoiceInput ? (!isSpeechSupported ? (
         <Tooltip message={SPEECH_RECOGNITION_UNSUPPORTED_TOOLTIP}>
           <span className="sage-copilot-chat-composer__tooltip-target">
             <ButtonNext
@@ -412,7 +419,7 @@ export function CopilotChatComposer({
         >
           <ShellIcon icon={IconMicrophone} size={16} />
         </ButtonNext>
-      )}
+      )) : null}
       {showSendAction ? (
         <ButtonNext
           className="sage-copilot-chat-composer__send"
@@ -424,6 +431,20 @@ export function CopilotChatComposer({
           aria-label="Send message"
         >
           <ShellIcon icon={IconArrowUp} size={16} />
+        </ButtonNext>
+      ) : null}
+      {onExpandSidebar ? (
+        <ButtonNext
+          className="sage-copilot-chat-composer__expand-sidebar"
+          variant="default"
+          variantType="subtle"
+          size="small"
+          onClick={onExpandSidebar}
+          disabled={inputLocked}
+          aria-label="Expand Copilot sidebar"
+          aria-expanded={false}
+        >
+          <ShellIcon icon={IconLayoutSidebarRightExpand} size={16} />
         </ButtonNext>
       ) : null}
     </div>

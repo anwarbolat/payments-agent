@@ -26,6 +26,7 @@ import {
 import { reorderList } from "../utils/reorderList";
 
 type NavigationPreferences = {
+  copilotAppearance: "hover-menu" | "sidebar-only";
   mode: NavigationMode;
   audience: NavigationAudience;
   selectedAppId: string | null;
@@ -41,10 +42,11 @@ type NavigationPreferences = {
 };
 
 // Bumped so browsers holding an older saved choice pick up the new defaults
-// (Rose & Rye Bakery business owner) on their next visit.
-export const NAVIGATION_PREFERENCES_STORAGE_KEY = "sage-navigation-preferences-v5";
+// (Copilot appearance: sidebar) on their next visit.
+export const NAVIGATION_PREFERENCES_STORAGE_KEY = "sage-navigation-preferences-v6";
 
 const DEFAULT_PREFERENCES: NavigationPreferences = {
+  copilotAppearance: "sidebar-only",
   mode: DEFAULT_NAVIGATION_MODE,
   audience: DEFAULT_NAVIGATION_AUDIENCE,
   selectedAppId: null,
@@ -75,6 +77,7 @@ function readPreferences(): NavigationPreferences {
       flatNavTabVisibility?: unknown;
     };
     return {
+      copilotAppearance: parsed.copilotAppearance === "hover-menu" ? "hover-menu" : "sidebar-only",
       mode: isNavigationMode(parsed.mode) ? parsed.mode : DEFAULT_NAVIGATION_MODE,
       audience: isNavigationAudience(parsed.audience)
         ? parsed.audience
@@ -186,6 +189,10 @@ export function useNavigationPreferences() {
     updatePreferences({ navTabAppearance });
   }, []);
 
+  const setCopilotAppearance = useCallback((copilotAppearance: NavigationPreferences["copilotAppearance"]) => {
+    updatePreferences({ copilotAppearance });
+  }, []);
+
   const setFlatNavTabVisible = useCallback((tabId: FlatNavTabId, visible: boolean) => {
     if (isLockedFlatNavTabId(tabId) && !visible) return;
 
@@ -227,6 +234,7 @@ export function useNavigationPreferences() {
 
   return {
     ...preferences,
+    setCopilotAppearance,
     setMode,
     setAudience,
     setSelectedAppId,

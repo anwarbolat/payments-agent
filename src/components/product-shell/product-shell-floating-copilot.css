@@ -1,0 +1,118 @@
+/* Compact Copilot input adapted from the Business snapshot exploration. */
+.product-shell__route-layer > .product-shell-floating-copilot {
+  --floating-copilot-focus-gutter: var(--spacing100);
+  --floating-copilot-bottom-gap: var(--spacing200);
+
+  position: absolute;
+  right: max(
+    0px,
+    calc(var(--product-shell-canvas-padding-inline) - var(--floating-copilot-focus-gutter))
+  );
+  bottom: calc(var(--floating-copilot-bottom-gap) - var(--floating-copilot-focus-gutter));
+  left: max(
+    0px,
+    calc(var(--product-shell-canvas-padding-inline) - var(--floating-copilot-focus-gutter))
+  );
+  z-index: 5;
+  box-sizing: border-box;
+  padding: var(--floating-copilot-focus-gutter);
+  pointer-events: none;
+}
+
+.product-shell-floating-copilot__inner {
+  width: 100%;
+  max-width: 20rem;
+  min-width: 0;
+  margin-inline: auto;
+  overflow: visible;
+  pointer-events: auto;
+  background: transparent;
+}
+
+/* Keep a small entry point until the user starts working with it. Retain the
+ * expanded size while a draft is present, even after focus leaves the field. */
+.product-shell-floating-copilot__inner:has(textarea:focus),
+.product-shell-floating-copilot__inner:has(textarea:not(:placeholder-shown)) {
+  max-width: 40rem;
+}
+
+.product-shell-floating-copilot .sage-copilot-chat-composer__expand-sidebar {
+  flex-shrink: 0;
+  width: var(--spacing400);
+  min-width: var(--spacing400);
+  height: var(--spacing400);
+  padding: 0;
+  border-radius: 50%;
+}
+
+.product-shell-floating-copilot .sage-copilot-chat-composer__copilot-mark {
+  display: block;
+  flex-shrink: 0;
+  margin-inline: var(--spacing025);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .product-shell-floating-copilot__inner {
+    transition: max-width 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: floating-copilot-enter 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes floating-copilot-enter {
+    from {
+      opacity: 0;
+      transform: translateY(calc(100% + var(--spacing400)));
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+}
+
+.product-shell-floating-copilot .agent-hub-composer,
+.product-shell-floating-copilot .sage-copilot-chat-composer-stack,
+.product-shell-floating-copilot .sage-copilot-chat-composer {
+  overflow: visible;
+}
+
+.product-shell-floating-copilot .agent-hub-composer-sentinel {
+  display: none;
+}
+
+.product-shell-floating-copilot .agent-hub-composer {
+  padding-top: 0;
+}
+
+.product-shell-floating-copilot .sage-copilot-chat-composer,
+.product-shell-floating-copilot
+  .sage-copilot-chat-composer.sage-copilot-chat-composer--feed-v3 {
+  border-radius: var(--spacing300);
+  box-shadow: none;
+}
+
+.product-shell-floating-copilot .sage-copilot-chat-composer:focus-within,
+.product-shell-floating-copilot
+  .sage-copilot-chat-composer.sage-copilot-chat-composer--feed-v3:focus-within {
+  box-shadow: var(--focus-shadow-default);
+}
+
+.product-shell-floating-copilot
+  .sage-copilot-chat-composer--feed-v3:not(.sage-copilot-chat-composer--multiline)
+  .sage-copilot-chat-composer__input-section {
+  /* Reuse the sidebar's 48px row, plus the shared 1px shell border. */
+  padding-block: 0;
+}
+
+@media (max-width: 43.75rem) {
+  .product-shell__route-layer > .product-shell-floating-copilot {
+    --floating-copilot-bottom-gap: var(--spacing100);
+
+    position: fixed;
+    right: var(--spacing100);
+    bottom: var(--floating-copilot-bottom-gap);
+    left: var(--spacing100);
+    z-index: 20;
+    padding-inline: 0;
+  }
+}

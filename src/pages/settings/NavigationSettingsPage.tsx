@@ -13,6 +13,7 @@ import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import NavigationBehaviourSummary from "./NavigationBehaviourSummary";
 import NavigationTabAppearanceSettings from "./NavigationTabAppearanceSettings";
+import CopilotAppearanceSettings from "./CopilotAppearanceSettings";
 import "./navigation-settings.css";
 import "./settings-page.css";
 
@@ -133,6 +134,7 @@ export default function NavigationSettingsPage() {
         ) : null}
 
         <NavigationTabAppearanceSettings />
+        <CopilotAppearanceSettings />
 
         <NavigationBehaviourSummary mode={mode} />
       </div>
