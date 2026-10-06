@@ -64,11 +64,6 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
-- 2026-10-06 — Refined Business Feed Home tile 2 with per-step responsibility and status pills across its VAT review states, while leaving tiles 1 and 3 unchanged.
-- 2026-10-06 — Business Feed Home tile 1 now presents a two-step Transaction review journey: request Copilot review, observe processing, review three suggestions, then continue to reconciliation. Tiles 2 and 3 retain the VAT return flow.
-- 2026-10-06 — Replaced the remaining Home For you tiles with two independent duplicates of the open VAT task tile; the three tiles now form equal desktop columns and retain horizontal scrolling on narrower screens.
-- 2026-10-05 — Added an expandable Home Business Feed VAT task that moves from Copilot transaction review through suggestions to an unlocked Start VAT Return action, matching the supplied five-state card reference while reusing Carbon and the existing VAT route.
-
 - 2026-09-14 — Full-page **Business Feed** (`/feed`) right rail is a single **Copilot agents** pod (same stroke and title sizing as feed items) listing **Briefing agent** plus Sage-built agents with catalogue artwork, running/ready/off pills, and **View all agents** → `/agents`.
 - 2026-09-14 — Business feed **v2** full-page **Feed** at `/feed` uses **AgentHubPriorityPod** workflow cards (description, checklist, time estimate, CTA). Overview For you keeps compact cards; Feed shows the full queue with extra items. Nav is v2-only after Overview.
 - 2026-09-14 — Business feed **v2** renames the Home nav destination and tab title from **Feed** to **Overview** (v1 unchanged).

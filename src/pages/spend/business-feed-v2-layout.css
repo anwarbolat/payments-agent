@@ -334,8 +334,7 @@
 .ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod.agent-hub-feed-v3-skeleton__pod {
   flex: 0 0 min(100%, var(--bf-v2-card-width));
   scroll-snap-align: start;
-  /* Each card keeps its own height when the VAT task expands. */
-  align-self: flex-start;
+  align-self: stretch;
   min-height: var(--bf-v2-card-min-height);
   margin-block: 0;
   display: flex;
@@ -349,27 +348,6 @@
     var(--colorsUtilityYang100) var(--bf-v2-for-you-pod-surface),
     transparent
   );
-}
-
-@media (min-width: 901px) {
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__rail--vat-triptych {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 100%;
-    padding-inline: 0;
-    overflow-x: hidden;
-    scroll-snap-type: none;
-  }
-
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__rail--vat-triptych
-    > .business-feed-vat-task-card {
-    width: auto;
-    max-width: 100%;
-    min-width: 0;
-  }
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__heading {

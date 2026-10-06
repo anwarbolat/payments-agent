@@ -9,22 +9,8 @@ import { BANK_REVIEW_WORKFLOW_PROMPT } from "../components/copilot-sidebar/const
 /** PRD — transactions awaiting category review on the home feed. */
 export const BUSINESS_FEED_V2_TRANSACTIONS_REVIEW_COUNT = 28;
 
-/** Home card with the expandable Copilot-assisted VAT review journey. */
-export const BUSINESS_FEED_V2_VAT_TASK_ID = "feed-vat-return-check";
-
-/** First Home tile with the two-step Copilot transaction-review journey. */
-export const BUSINESS_FEED_V2_TRANSACTION_REVIEW_TASK_ID = "feed-transaction-review";
-
-/** Overview Home rail uses three independent copies of the VAT task tile. */
-export const BUSINESS_FEED_V2_OVERVIEW_RAIL_MAX = 3;
-
-export function isBusinessFeedV2VatTaskId(podId: string | undefined): boolean {
-  return podId?.startsWith(BUSINESS_FEED_V2_VAT_TASK_ID) ?? false;
-}
-
-export function isBusinessFeedV2TransactionReviewTaskId(podId: string | undefined): boolean {
-  return podId === BUSINESS_FEED_V2_TRANSACTION_REVIEW_TASK_ID;
-}
+/** Overview home rail shows the first N tasks; full list on `/feed`. */
+export const BUSINESS_FEED_V2_OVERVIEW_RAIL_MAX = 4;
 
 const JENNIFER_HALL_INVOICE_REF = "INV-1184";
 const JENNIFER_HALL_AMOUNT_GBP = "£640.00";
@@ -57,6 +43,7 @@ function railTaskPod(patch: RailTaskPodInput): AgentHubPriorityPod {
 }
 
 const SUPPLIER_BILL_DUE_DATE = formatDDMMMYYYY(new Date(2026, 8, 22));
+const VAT_RETURN_DUE_DATE = formatDDMMMYYYY(new Date(2026, 9, 7));
 
 /** Priority tasks on Business feed v2 (Overview rail subset and full `/feed`). */
 export function getBusinessFeedV2PriorityTasks(): BusinessFeedV2PriorityTask[] {
@@ -130,69 +117,21 @@ export function getBusinessFeedV2PriorityTasks(): BusinessFeedV2PriorityTask[] {
     },
     {
       pod: railTaskPod({
-        id: BUSINESS_FEED_V2_VAT_TASK_ID,
-        title: "VAT return due",
-        titleStatusPill: "Review",
-        subtitle:
-          "Your VAT Return for the period 1 July – 30 September is due on 7 October. Copilot can review your transactions before you start.",
-        ctaLabel: "Yes",
+        id: "feed-vat-return-check",
+        title: "Check VAT return",
+        subtitle: `Your Jul–Sep 2026 VAT return shows £4,218.40 due to HMRC on ${VAT_RETURN_DUE_DATE}.`,
+        ctaLabel: "Review return",
         ctaPrompt:
-          "Review my transactions before I start the VAT Return for 1 July – 30 September.",
+          "Walk me through my current VAT return figures and anything I should check before filing with HMRC.",
       }),
       routePath: PRODUCT_SHELL_ROUTES.vat,
     },
   ];
 }
 
-/** Three independent VAT task instances shown across the Overview Home rail. */
+/** First tasks shown on the Overview “For you” rail (see View feed for the rest). */
 export function getBusinessFeedV2OverviewRailTasks(): BusinessFeedV2PriorityTask[] {
-  const tasks = getBusinessFeedV2PriorityTasks();
-  const vatTask = tasks.find((entry) => entry.pod.id === BUSINESS_FEED_V2_VAT_TASK_ID);
-  if (!vatTask) return [];
-
-  return Array.from({ length: BUSINESS_FEED_V2_OVERVIEW_RAIL_MAX }, (_, index) => {
-    if (index === 0) {
-      return {
-        ...vatTask,
-        routePath: PRODUCT_SHELL_ROUTES.bankTransactions,
-        pod: {
-          ...vatTask.pod,
-          id: BUSINESS_FEED_V2_TRANSACTION_REVIEW_TASK_ID,
-          title: "Transaction review",
-          titleStatusPill: "Needs review",
-          subtitle:
-            "Copilot has completed this weeks daily processing, week ending 27 September and prepared the transactions that still need your attention.",
-          ctaLabel: "Yes, review transactions",
-          ctaPrompt: "Review the transactions that still need my attention.",
-        },
-      };
-    }
-
-    if (index === 1) {
-      return {
-        ...vatTask,
-        pod: {
-          ...vatTask.pod,
-          id: `${BUSINESS_FEED_V2_VAT_TASK_ID}-${index + 1}`,
-          title: "VAT Return due in 14 days",
-          titleStatusPill: "Needs review",
-          ctaLabel: "Yes, review transactions",
-        },
-      };
-    }
-
-    return {
-      ...vatTask,
-      pod: {
-        ...vatTask.pod,
-        id: `${BUSINESS_FEED_V2_VAT_TASK_ID}-${index + 1}`,
-        title: "MTD Income Tax quarterly update due in 7 days",
-        titleStatusPill: "Needs review",
-        subtitle:
-          "Your VAT Return for the period 6 April – 5 July is due on 7 October. Copilot can review your transactions before you start.",
-      },
-    };
-  });
+  return getBusinessFeedV2PriorityTasks().slice(0, BUSINESS_FEED_V2_OVERVIEW_RAIL_MAX);
 }
 
 /** Full feed list — same tasks (checklists stay hidden on the home rail). */
