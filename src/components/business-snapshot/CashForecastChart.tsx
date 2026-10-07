@@ -192,6 +192,20 @@ export default function CashForecastChart({
         pointColor="var(--colorsUtilityYang100)"
         pointBorderWidth={chartPointBorderWidth}
         pointBorderColor="var(--colorsUtilityYin090)"
+        /* Default Nivo order paints markers under the area fill — bring the
+           risk floor (and its label) above the fill so it stays visible. */
+        layers={[
+          "grid",
+          "axes",
+          "areas",
+          "crosshair",
+          "lines",
+          "points",
+          "markers",
+          "slices",
+          "mesh",
+          "legends",
+        ]}
         enableCrosshair
         crosshairType="x"
         useMesh

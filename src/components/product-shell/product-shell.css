@@ -277,6 +277,7 @@
 }
 
 .product-shell__route-content {
+  position: relative;
   display: flex;
   flex: 1;
   min-width: 0;
@@ -284,10 +285,300 @@
   overflow: hidden;
 }
 
-.product-shell__route-content > * {
+.product-shell__route-content > *:not(.product-shell-copilot-float) {
   flex: 1;
   min-width: 0;
   min-height: 0;
+}
+
+/* Floating Copilot pill — bottom centre of the page canvas (not the full viewport) */
+.product-shell-copilot-float {
+  --copilot-float-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --copilot-float-duration: 320ms;
+  /* Resting hover: slower, softer so label/chrome don’t snap in */
+  --copilot-float-resting-ease: cubic-bezier(0.33, 0, 0.2, 1);
+  --copilot-float-resting-duration: 520ms;
+  --copilot-float-resting-label-delay: 80ms;
+  --copilot-float-resting-size: var(--spacing500, 40px);
+  /* Soft layered lift — reads as floating above the page, not a hard drop shadow */
+  --copilot-float-shadow:
+    0 var(--spacing050) var(--spacing200)
+      color-mix(in srgb, var(--colorsUtilityYin090) 8%, transparent),
+    0 var(--spacing100) var(--spacing400)
+      color-mix(in srgb, var(--colorsUtilityYin090) 10%, transparent);
+  --copilot-float-shadow-hover:
+    0 var(--spacing075) var(--spacing250)
+      color-mix(in srgb, var(--colorsUtilityYin090) 10%, transparent),
+    0 var(--spacing150) var(--spacing500)
+      color-mix(in srgb, var(--colorsUtilityYin090) 14%, transparent);
+
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: var(--spacing400);
+  display: flex;
+  justify-content: center;
+  width: max-content;
+  max-width: min(36rem, calc(100% - var(--spacing500)));
+  margin: 0;
+  padding: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition:
+    width var(--copilot-float-duration) var(--copilot-float-ease),
+    max-width var(--copilot-float-duration) var(--copilot-float-ease);
+}
+
+.product-shell-copilot-float--compose {
+  /* Match homepage feed composer width more closely than the resting pill */
+  width: min(53rem, calc(100% - var(--spacing500)));
+  max-width: min(53rem, calc(100% - var(--spacing500)));
+}
+
+.product-shell-copilot-float__shell {
+  position: relative;
+  pointer-events: auto;
+  width: 100%;
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: 999px;
+  background: var(--colorsUtilityYang100);
+  box-shadow: var(--copilot-float-shadow);
+  overflow: hidden;
+  transform-origin: center bottom;
+  transition:
+    border-radius var(--copilot-float-duration) var(--copilot-float-ease),
+    box-shadow var(--copilot-float-duration) var(--copilot-float-ease),
+    border-color var(--copilot-float-duration) var(--copilot-float-ease),
+    background-color var(--copilot-float-duration) var(--copilot-float-ease),
+    transform var(--copilot-float-duration) var(--copilot-float-ease);
+}
+
+.product-shell-copilot-float--resting .product-shell-copilot-float__shell {
+  --copilot-float-glow-inset: var(--spacing150);
+  /* Transparent host so the aura can sit behind the solid button face */
+  overflow: visible;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transition:
+    transform var(--copilot-float-resting-duration) var(--copilot-float-resting-ease);
+}
+
+/*
+ * Soft Copilot aura — use ai-alt stops (against-dark / brighter set).
+ * Stylistic glow only; no contrast requirement, so the vivid set reads better.
+ */
+.product-shell-copilot-float--resting .product-shell-copilot-float__shell::before {
+  --copilot-float-glow-1: var(--mode-color-ai-alt-stop-1);
+  --copilot-float-glow-2: var(--mode-color-ai-alt-stop-2);
+  --copilot-float-glow-3: var(--mode-color-ai-alt-stop-3);
+
+  content: "";
+  position: absolute;
+  inset: calc(var(--copilot-float-glow-inset) * -1);
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle 3.75rem at
+      calc(var(--copilot-float-mouse-x, 50%) + var(--copilot-float-glow-inset))
+      calc(var(--copilot-float-mouse-y, 50%) + var(--copilot-float-glow-inset)),
+    color-mix(in srgb, var(--copilot-float-glow-1) 95%, transparent) 0%,
+    color-mix(in srgb, var(--copilot-float-glow-2) 80%, transparent) 34%,
+    color-mix(in srgb, var(--copilot-float-glow-3) 70%, transparent) 60%,
+    transparent 80%
+  );
+  opacity: 0;
+  filter: blur(var(--spacing150));
+  pointer-events: none;
+  transition: opacity var(--copilot-float-resting-duration) var(--copilot-float-resting-ease);
+}
+
+.product-shell-copilot-float--resting .product-shell-copilot-float__shell:hover::before,
+.product-shell-copilot-float--resting .product-shell-copilot-float__shell:focus-within::before {
+  opacity: 1;
+}
+
+.product-shell-copilot-float--resting .product-shell-copilot-float__shell:hover,
+.product-shell-copilot-float--resting .product-shell-copilot-float__shell:focus-within {
+  transform: translateY(calc(var(--spacing025, 2px) * -1));
+}
+
+/* Compose: shell becomes a transparent host — feed-v3 composer owns the chrome */
+.product-shell-copilot-float--compose .product-shell-copilot-float__shell {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  animation: product-shell-copilot-float-expand var(--copilot-float-duration)
+    var(--copilot-float-ease) both;
+}
+
+@keyframes product-shell-copilot-float-expand {
+  from {
+    opacity: 0.92;
+    transform: translateY(var(--spacing100)) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.product-shell-copilot-float__resting {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  width: var(--copilot-float-resting-size);
+  min-width: var(--copilot-float-resting-size);
+  height: var(--copilot-float-resting-size);
+  min-height: var(--copilot-float-resting-size);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: inherit;
+  background: var(--colorsUtilityYang100);
+  box-shadow: var(--copilot-float-shadow);
+  color: var(--colorsUtilityYin090);
+  cursor: pointer;
+  /* Float uses translateX(-50%) so width growth stays centred left + right */
+  transition:
+    width var(--copilot-float-resting-duration) var(--copilot-float-resting-ease),
+    min-width var(--copilot-float-resting-duration) var(--copilot-float-resting-ease),
+    padding var(--copilot-float-resting-duration) var(--copilot-float-resting-ease),
+    box-shadow var(--copilot-float-resting-duration) var(--copilot-float-resting-ease),
+    border-color var(--copilot-float-resting-duration) var(--copilot-float-resting-ease);
+}
+
+.product-shell-copilot-float__resting:hover,
+.product-shell-copilot-float__resting:focus-visible,
+.product-shell-copilot-float--resting .product-shell-copilot-float__shell:hover
+  .product-shell-copilot-float__resting,
+.product-shell-copilot-float--resting .product-shell-copilot-float__shell:focus-within
+  .product-shell-copilot-float__resting {
+  width: auto;
+  min-width: var(--copilot-float-resting-size);
+  /* Horizontal only — keep resting left inset; grow out to the right for the label */
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  padding-right: var(--spacing200);
+  border-color: var(--colorsUtilityMajor150, var(--colorsUtilityMajor100));
+  box-shadow: var(--copilot-float-shadow-hover);
+}
+
+.product-shell-copilot-float__resting-label {
+  display: inline-block;
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  font: var(--global-font-static-body-regular-s);
+  font-weight: var(--fontWeights400, 400);
+  /* Same duration as width so label + pill don’t fight on leave */
+  transition:
+    max-width var(--copilot-float-resting-duration) var(--copilot-float-resting-ease),
+    margin-left var(--copilot-float-resting-duration) var(--copilot-float-resting-ease),
+    opacity 240ms var(--copilot-float-resting-ease);
+}
+
+.product-shell-copilot-float__resting:hover .product-shell-copilot-float__resting-label,
+.product-shell-copilot-float__resting:focus-visible .product-shell-copilot-float__resting-label,
+.product-shell-copilot-float--resting .product-shell-copilot-float__shell:hover
+  .product-shell-copilot-float__resting-label,
+.product-shell-copilot-float--resting .product-shell-copilot-float__shell:focus-within
+  .product-shell-copilot-float__resting-label {
+  max-width: 8rem;
+  margin-left: var(--spacing100);
+  opacity: 1;
+  transition:
+    max-width var(--copilot-float-resting-duration) var(--copilot-float-resting-ease)
+      var(--copilot-float-resting-label-delay),
+    margin-left var(--copilot-float-resting-duration) var(--copilot-float-resting-ease)
+      var(--copilot-float-resting-label-delay),
+    opacity var(--copilot-float-resting-duration) var(--copilot-float-resting-ease)
+      var(--copilot-float-resting-label-delay);
+}
+
+.product-shell-copilot-float__resting:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: var(--focus-shadow-default);
+}
+
+.product-shell-copilot-float__resting-icon {
+  /* Fixed column = resting pill width (minus borders) so sparkles stay centred in the square */
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 calc(var(--copilot-float-resting-size) - (var(--borderWidth100) * 2));
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--copilot-float-resting-size) - (var(--borderWidth100) * 2));
+  min-height: calc(var(--copilot-float-resting-size) - (var(--borderWidth100) * 2));
+  color: var(--colorsUtilityYin090);
+}
+
+.product-shell-copilot-float__compose {
+  width: 100%;
+  animation: product-shell-copilot-float-compose-in 240ms var(--copilot-float-ease) both;
+}
+
+/* Soft float lift on the shared homepage composer shell */
+.product-shell-copilot-float__compose .sage-copilot-chat-composer {
+  box-shadow: var(--copilot-float-shadow-hover);
+}
+
+.product-shell-copilot-float__compose .sage-copilot-chat-composer:focus-within {
+  box-shadow: var(--focus-shadow-default);
+}
+
+@keyframes product-shell-copilot-float-compose-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--spacing050));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-shell-copilot-float,
+  .product-shell-copilot-float__shell,
+  .product-shell-copilot-float__resting,
+  .product-shell-copilot-float__resting-label {
+    transition: none;
+  }
+
+  .product-shell-copilot-float--resting .product-shell-copilot-float__shell::before {
+    transition: none;
+    /* Static lighter Copilot aura instead of mouse-tracking when motion is reduced */
+    background: radial-gradient(
+      circle at 50% 100%,
+      color-mix(in srgb, var(--copilot-float-glow-1) 55%, transparent),
+      color-mix(in srgb, var(--copilot-float-glow-2) 45%, transparent),
+      color-mix(in srgb, var(--copilot-float-glow-3) 35%, transparent),
+      transparent 70%
+    );
+  }
+
+  .product-shell-copilot-float--compose .product-shell-copilot-float__shell,
+  .product-shell-copilot-float__compose {
+    animation: none;
+  }
+
+  .product-shell-copilot-float--resting .product-shell-copilot-float__shell:hover,
+  .product-shell-copilot-float--resting .product-shell-copilot-float__shell:focus-within {
+    transform: none;
+  }
 }
 
 .product-shell__route-layer > .ask-sage--external.ask-sage--docked {

@@ -8,6 +8,7 @@ import Switch from "carbon-react/lib/components/switch";
 import Typography from "carbon-react/lib/components/typography";
 import { useCopilotLoadingWaitMultiplier } from "../../hooks/useCopilotLoadingWaitMultiplier";
 import { useCopilotResponseLoaderStyle } from "../../hooks/useCopilotResponseLoaderStyle";
+import { useCopilotShowMode } from "../../hooks/useCopilotShowMode";
 import {
   COPILOT_LOADING_WAIT_MULTIPLIERS,
   isCopilotLoadingWaitMultiplier,
@@ -17,6 +18,7 @@ import {
   copilotResponseLoaderStyleLabel,
   type CopilotResponseLoaderStyle,
 } from "../../utils/copilotResponseLoaderStyle";
+import type { CopilotShowMode } from "../../utils/copilotShowMode";
 import ShellIcon from "../product-shell/ShellIcon";
 import CopilotWaitIndicator from "./CopilotWaitIndicator";
 
@@ -24,7 +26,7 @@ type CopilotConversationsSettingsProps = {
   onBack: () => void;
 };
 
-type CopilotPresentationChoice = "sidebar" | "floating";
+type CopilotPresentationChoice = CopilotShowMode;
 
 type PlaceholderSetting = {
   id: string;
@@ -215,12 +217,10 @@ export default function CopilotConversationsSettings({
   const presentationName = useId();
   const howToShowHeadingId = useId();
 
-  // PROTOTYPE: ON = Yes (default), OFF = No — same switch pattern as the rows below.
   const [alwaysShow, setAlwaysShow] = useState(true);
   const [loaderStyle, setLoaderStyle] = useCopilotResponseLoaderStyle("gif");
   const [waitMultiplier, setWaitMultiplier] = useCopilotLoadingWaitMultiplier(1);
-  const [presentation, setPresentation] =
-    useState<CopilotPresentationChoice>("sidebar");
+  const [presentation, setPresentation] = useCopilotShowMode("sidebar");
   const [checkedById, setCheckedById] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(
       PLACEHOLDER_SETTINGS.map((setting) => [setting.id, setting.defaultChecked]),
@@ -297,7 +297,8 @@ export default function CopilotConversationsSettings({
             How to show Copilot
           </h3>
           <p className="ask-sage__conversations-settings-help">
-            Choose how Copilot sits alongside your work.
+            Sidebar keeps Copilot beside your work. Floating uses a pill on the
+            page — send opens the chat sidebar when you need it.
           </p>
 
           <div
