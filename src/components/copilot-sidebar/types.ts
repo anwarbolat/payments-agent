@@ -303,6 +303,8 @@ export type CopilotChatComposerProps = {
   placeholder?: string;
   /** Shows an attachment picker in the composer action row. */
   showFileUpload?: boolean;
+  /** Show the Sage Copilot mark in place of the file upload control (floating entry). */
+  showCopilotIcon?: boolean;
   /** Mic control in the end-actions row. Defaults on; turn off for compact entry points. */
   showVoiceInput?: boolean;
   /** Where the file control sits when actions are inline with the field */
@@ -335,8 +337,8 @@ export type CopilotChatComposerProps = {
   /** Increment to focus the field and place the caret at the end (after the value has updated). */
   focusAtEndRequest?: number;
   /**
-   * Optional control (left of send visually) that opens the docked Copilot sidebar.
-   * When set, Tab order is still: field → send → open sidebar.
+   * Optional control after send that opens the docked Copilot sidebar.
+   * Tab order: field → send → open sidebar.
    */
   onOpenSidebar?: () => void;
 };

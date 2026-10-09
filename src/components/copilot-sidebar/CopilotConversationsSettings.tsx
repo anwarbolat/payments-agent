@@ -221,7 +221,7 @@ export default function CopilotConversationsSettings({
   const [loaderStyle, setLoaderStyle] = useCopilotResponseLoaderStyle("dots");
   const [waitMultiplier, setWaitMultiplier] = useCopilotLoadingWaitMultiplier(1);
   const [presentation, setPresentation] = useCopilotShowMode("sidebar");
-  const [alwaysShowInput, setAlwaysShowInput] = useCopilotFloatingAlwaysShowInput(false);
+  const [alwaysShowInput, setAlwaysShowInput] = useCopilotFloatingAlwaysShowInput(true);
   const [checkedById, setCheckedById] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(
       PLACEHOLDER_SETTINGS.map((setting) => [setting.id, setting.defaultChecked]),
@@ -315,7 +315,7 @@ export default function CopilotConversationsSettings({
               <Switch
                 id={alwaysShowInputId}
                 name="copilot-setting-always-show-input"
-                label="Always show input"
+                label="Show input on the page"
                 labelInline
                 labelWidth={70}
                 size="small"
@@ -323,8 +323,9 @@ export default function CopilotConversationsSettings({
                 onChange={() => setAlwaysShowInput(!alwaysShowInput)}
               />
               <p className="ask-sage__conversations-settings-help">
-                Keep the Ask Copilot field at the bottom of the page. Scroll down
-                to shrink it to the icon; scroll up to expand it again.
+                Shows the Copilot input at the bottom of every screen, ready to
+                type. Turn off to use a small icon you click when you want to
+                ask something.
               </p>
             </li>
           </ul>
@@ -338,15 +339,7 @@ export default function CopilotConversationsSettings({
             Response loader
           </h3>
           <p className="ask-sage__conversations-settings-help">
-            Choose what appears while Copilot prepares a reply. Orb uses{" "}
-            <a
-              href="https://www.thinkingorbs.com"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Thinking Orbs
-            </a>
-            .
+            Choose what appears while Copilot prepares a reply.
           </p>
           <div
             className="ask-sage__copilot-loader-options"

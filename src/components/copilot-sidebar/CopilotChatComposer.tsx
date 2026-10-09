@@ -54,6 +54,7 @@ export function CopilotChatComposer({
   textareaMinHeightPx: textareaMinHeightPxOverride,
   placeholder = "Ask Copilot a question",
   showFileUpload = false,
+  showCopilotIcon = false,
   showVoiceInput = true,
   fileUploadPlacement = "start",
   onFileSelect,
@@ -340,12 +341,20 @@ export function CopilotChatComposer({
       return;
     }
 
-    // Keep Tab inside the composer end-actions (avoids focus leaving the float shell).
-    // DOM order is send → open-sidebar; voice sits first when present.
+    // Keep Tab inside the composer: field → send → open-sidebar (DOM order).
     if (e.key === "Tab" && !e.shiftKey) {
-      const actionsEnd = textareaRef.current
-        ?.closest(".sage-copilot-chat-composer")
-        ?.querySelector(".sage-copilot-chat-composer__actions-end");
+      const composer = textareaRef.current?.closest(".sage-copilot-chat-composer");
+      const sendButton = composer?.querySelector<HTMLElement>(
+        ".sage-copilot-chat-composer__send:not(:disabled)",
+      );
+      if (sendButton) {
+        e.preventDefault();
+        sendButton.focus();
+        return;
+      }
+      const actionsEnd = composer?.querySelector(
+        ".sage-copilot-chat-composer__actions-end",
+      );
       const next = actionsEnd?.querySelector<HTMLElement>(
         "button:not(:disabled), [href], input:not(:disabled)",
       );
@@ -380,7 +389,17 @@ export function CopilotChatComposer({
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const fileUploadControl = showFileUpload ? (
+  const fileUploadControl = showCopilotIcon ? (
+    <div className="sage-copilot-chat-composer__actions-start" aria-hidden="true">
+      <img
+        className="sage-copilot-chat-composer__copilot-mark"
+        src="/copilot-logo.svg"
+        alt=""
+        width={26}
+        height={26}
+      />
+    </div>
+  ) : showFileUpload ? (
     <div className="sage-copilot-chat-composer__actions-start">
       <input
         ref={fileInputRef}
@@ -439,15 +458,9 @@ export function CopilotChatComposer({
   ) : null;
 
   const endActions = (
-    <div
-      className={`sage-copilot-chat-composer__actions-end${
-        onOpenSidebar ? " sage-copilot-chat-composer__actions-end--open-sidebar" : ""
-      }`}
-    >
+    <div className="sage-copilot-chat-composer__actions-end">
       {voiceControl}
-      {/*
-        Focus order: send → open sidebar. CSS order puts the open control left of send.
-      */}
+      {/* Order: [Send] then [Sidebar]; Tab from field jumps to send first. */}
       {showSendAction ? (
         <ButtonNext
           className="sage-copilot-chat-composer__send"
@@ -462,17 +475,26 @@ export function CopilotChatComposer({
         </ButtonNext>
       ) : null}
       {onOpenSidebar ? (
-        <ButtonNext
+        // Native control: open on pointerdown so a floating width transition
+        // can’t steal the click. preventDefault keeps the textarea focused.
+        <button
+          type="button"
           className="sage-copilot-chat-composer__open-sidebar"
-          variant="default"
-          variantType="subtle"
-          size="small"
-          onClick={onOpenSidebar}
           disabled={inputLocked}
           aria-label="Open Copilot sidebar"
+          onPointerDown={(event) => {
+            if (event.button !== 0 || inputLocked) return;
+            event.preventDefault();
+            onOpenSidebar();
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            onOpenSidebar();
+          }}
         >
           <ShellIcon icon={IconLayoutSidebarRightExpand} size={16} />
-        </ButtonNext>
+        </button>
       ) : null}
     </div>
   );

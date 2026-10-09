@@ -259,9 +259,9 @@ export default function ProductShellLayout() {
                   />
                   {/* Daily briefing overlays route content beside Copilot (Split pattern). */}
                   <DailyBriefingHost />
-                  {/* Floating show-mode: resting / compose pill on the page canvas. */}
-                  <CopilotFloatingPill />
                 </div>
+                {/* Floating: always-visible input, or click-icon pill (sibling of page content). */}
+                <CopilotFloatingPill />
                 <ProductShellCopilotWorkspace />
               </div>
             </div>

@@ -5,12 +5,9 @@ import {
   writeCopilotFloatingAlwaysShowInput,
 } from "../utils/copilotFloatingAlwaysShowInput";
 
-/**
- * Floating Copilot preference: keep the ask field open by default.
- * Scroll down collapses to the icon; scroll up expands it again.
- */
+/** Floating Copilot preference: keep the ask field visible (on by default). */
 export function useCopilotFloatingAlwaysShowInput(
-  defaultEnabled = false,
+  defaultEnabled = true,
 ) {
   const [enabled, setEnabledState] = useState(() =>
     typeof window === "undefined"

@@ -1,7 +1,7 @@
 /** How Copilot shows the wait indicator before a reply. */
-export type CopilotResponseLoaderStyle = "gif" | "dots" | "orb";
+export type CopilotResponseLoaderStyle = "gif" | "dots";
 
-export const COPILOT_RESPONSE_LOADER_STYLES = ["gif", "dots", "orb"] as const;
+export const COPILOT_RESPONSE_LOADER_STYLES = ["gif", "dots"] as const;
 
 const STORAGE_KEY = "sage-copilot-response-loader-style";
 /** Legacy boolean toggle from the first experimental loader experiment. */
@@ -12,7 +12,7 @@ export const COPILOT_RESPONSE_LOADER_STYLE_CHANGE_EVENT =
 export function isCopilotResponseLoaderStyle(
   value: unknown,
 ): value is CopilotResponseLoaderStyle {
-  return value === "gif" || value === "dots" || value === "orb";
+  return value === "gif" || value === "dots";
 }
 
 function migrateLegacyPreference(): CopilotResponseLoaderStyle | null {
@@ -30,6 +30,11 @@ export function readCopilotResponseLoaderStyle(
 ): CopilotResponseLoaderStyle {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
+    // Retired “orb” preference maps to the default dots loader.
+    if (raw === "orb") {
+      writeCopilotResponseLoaderStyle("dots");
+      return "dots";
+    }
     if (raw !== null && isCopilotResponseLoaderStyle(raw)) {
       return raw;
     }
@@ -67,7 +72,5 @@ export function copilotResponseLoaderStyleLabel(
       return "Sparkle";
     case "dots":
       return "Dot circle";
-    case "orb":
-      return "Orb";
   }
 }

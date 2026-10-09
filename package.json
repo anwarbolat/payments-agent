@@ -25,7 +25,6 @@
     "@sage/design-tokens": "^4.35.0",
     "@sage/design-tokens-fusion": "npm:@sage/design-tokens@^18.5.0",
     "@tabler/icons-react": "^3.45.0",
-    "@yogesharc/thinking-orbs": "^0.1.1",
     "carbon-react": "^159.16.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

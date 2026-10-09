@@ -285,7 +285,7 @@
   overflow: hidden;
 }
 
-.product-shell__route-content > *:not(.product-shell-copilot-float) {
+.product-shell__route-content > * {
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -330,62 +330,13 @@
 }
 
 .product-shell-copilot-float--compose {
-  /* Compact bar — closer to the docked sidebar field than the homepage ask box */
-  width: min(28rem, calc(100% - var(--spacing500)));
-  max-width: min(28rem, calc(100% - var(--spacing500)));
-}
-
-/* Always-show scroll morph: width snaps; WAAPI scale on the shell does the visual work */
-.product-shell-copilot-float--always-show.product-shell-copilot-float--morphing {
-  transition: none;
-}
-
-.product-shell-copilot-float--always-show .product-shell-copilot-float__shell {
-  /* Don’t let CSS transform transitions fight the WAAPI scale morph */
-  transform-origin: center center;
-  transition: none;
-  will-change: transform;
-}
-
-.product-shell-copilot-float--always-show.product-shell-copilot-float--resting
-  .product-shell-copilot-float__shell:hover,
-.product-shell-copilot-float--always-show.product-shell-copilot-float--resting
-  .product-shell-copilot-float__shell:focus-within {
-  /* Hover opens the field — skip the resting lift so scale starts clean */
-  transform: none;
-}
-
-.product-shell-copilot-float--always-show.product-shell-copilot-float--compose
-  .product-shell-copilot-float__shell,
-.product-shell-copilot-float--always-show .product-shell-copilot-float__compose {
-  animation: none;
-}
-
-/* Freeze composer chrome while scaling — focus ring mid-morph reads as a hitch */
-.product-shell-copilot-float--morphing .product-shell-copilot-float__compose
-  .sage-copilot-chat-composer,
-.product-shell-copilot-float--morphing .product-shell-copilot-float__compose
-  .sage-copilot-chat-composer:focus-within {
-  box-shadow: var(--copilot-float-shadow-hover);
-  transition: none;
-}
-
-.product-shell-copilot-float--morphing .product-shell-copilot-float__shell {
-  pointer-events: none;
-}
-
-/* Always-show resting: stay a circle — hover opens the input, not the label pill */
-.product-shell-copilot-float--always-show.product-shell-copilot-float--resting
-  .product-shell-copilot-float__resting:hover,
-.product-shell-copilot-float--always-show.product-shell-copilot-float--resting
-  .product-shell-copilot-float__resting:focus-visible,
-.product-shell-copilot-float--always-show.product-shell-copilot-float--resting
-  .product-shell-copilot-float__shell:hover .product-shell-copilot-float__resting,
-.product-shell-copilot-float--always-show.product-shell-copilot-float--resting
-  .product-shell-copilot-float__shell:focus-within .product-shell-copilot-float__resting {
-  width: var(--copilot-float-resting-size);
-  min-width: var(--copilot-float-resting-size);
-  padding-right: 0;
+  /*
+   * Keep a stable expanded width while compose is open. Growing/shrinking on
+   * textarea:focus alone steals clicks from Send / Open sidebar (blur →
+   * layout shift before mouseup).
+   */
+  width: min(40rem, calc(100% - var(--spacing500)));
+  max-width: min(40rem, calc(100% - var(--spacing500)));
 }
 
 .product-shell-copilot-float__shell {
@@ -455,27 +406,14 @@
   transform: translateY(calc(var(--spacing025, 2px) * -1));
 }
 
-/* Compose: shell becomes a transparent host — feed-v3 composer owns the chrome */
+/* Compose: shell becomes a transparent host — feed-v3 composer owns the chrome.
+   Enter/exit motion is the WAAPI circle↔field morph (not CSS keyframes). */
 .product-shell-copilot-float--compose .product-shell-copilot-float__shell {
   border: none;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
   overflow: visible;
-  animation: product-shell-copilot-float-expand var(--copilot-float-duration)
-    var(--copilot-float-ease) both;
-}
-
-@keyframes product-shell-copilot-float-expand {
-  from {
-    opacity: 0.92;
-    transform: translateY(var(--spacing100)) scale(0.96);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
 }
 
 .product-shell-copilot-float__resting {
@@ -578,28 +516,41 @@
 
 .product-shell-copilot-float__compose {
   width: 100%;
-  animation: product-shell-copilot-float-compose-in 240ms var(--copilot-float-ease) both;
 }
 
-/* Soft float lift on the shared homepage composer shell */
+/* Floating field chrome — feed-v3 shell with Copilot mark (alt input from copilot branch) */
+.product-shell-copilot-float__compose .sage-copilot-chat-composer-stack,
 .product-shell-copilot-float__compose .sage-copilot-chat-composer {
-  box-shadow: var(--copilot-float-shadow-hover);
+  overflow: visible;
 }
 
-.product-shell-copilot-float__compose .sage-copilot-chat-composer:focus-within {
+.product-shell-copilot-float__compose .sage-copilot-chat-composer,
+.product-shell-copilot-float__compose
+  .sage-copilot-chat-composer.sage-copilot-chat-composer--feed-v3 {
+  border-radius: var(--spacing300);
+  box-shadow: none;
+}
+
+.product-shell-copilot-float__compose .sage-copilot-chat-composer:focus-within,
+.product-shell-copilot-float__compose
+  .sage-copilot-chat-composer.sage-copilot-chat-composer--feed-v3:focus-within {
   box-shadow: var(--focus-shadow-default);
 }
 
-@keyframes product-shell-copilot-float-compose-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--spacing050));
-  }
+.product-shell-copilot-float__compose .sage-copilot-chat-composer__open-sidebar {
+  border-radius: 50%;
+}
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.product-shell-copilot-float__compose .sage-copilot-chat-composer__copilot-mark {
+  display: block;
+  flex-shrink: 0;
+  margin-inline: var(--spacing025);
+}
+
+.product-shell-copilot-float__compose
+  .sage-copilot-chat-composer--feed-v3:not(.sage-copilot-chat-composer--multiline)
+  .sage-copilot-chat-composer__input-section {
+  padding-block: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -625,10 +576,6 @@
   .product-shell-copilot-float--compose .product-shell-copilot-float__shell,
   .product-shell-copilot-float__compose {
     animation: none;
-  }
-
-  .product-shell-copilot-float--always-show .product-shell-copilot-float__shell {
-    transform-origin: center bottom;
   }
 
   .product-shell-copilot-float--resting .product-shell-copilot-float__shell:hover,

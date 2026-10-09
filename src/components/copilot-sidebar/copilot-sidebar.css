@@ -186,34 +186,6 @@
   height: 32px;
 }
 
-.sage-copilot-wait-indicator__orb {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  /* Orb fills with currentColor — phase tints use Copilot AI stops */
-  color: var(--sage-ai-stop-1);
-  transition: color 220ms ease-out;
-}
-
-/* Analysing → green · fetching → teal · preparing → violet */
-.sage-copilot-wait-indicator__orb--analysing {
-  color: var(--sage-ai-stop-1);
-}
-
-.sage-copilot-wait-indicator__orb--fetching {
-  color: var(--sage-ai-stop-2);
-}
-
-.sage-copilot-wait-indicator__orb--preparing {
-  color: var(--sage-ai-stop-3);
-}
-
-/* Open / Go to — single wait; teal, distinct from the green→teal→violet reply cycle */
-.sage-copilot-wait-indicator__orb--navigate {
-  color: var(--sage-ai-stop-2);
-}
-
 @keyframes sparkle-pulse {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.5; transform: scale(0.9); }
@@ -2743,11 +2715,6 @@
   margin-left: auto;
 }
 
-/* Visual: open-sidebar left of send; DOM/focus order stays send → open-sidebar */
-.sage-copilot-chat-composer__actions-end--open-sidebar .sage-copilot-chat-composer__open-sidebar {
-  order: -1;
-}
-
 .sage-copilot-chat-composer--multiline .sage-copilot-chat-composer__actions {
   min-height: 40px;
   padding: var(--global-space-comp-s, 8px) var(--global-space-comp-m, 12px)
@@ -2765,11 +2732,47 @@
   padding: 0 !important;
 }
 
+/* Native open-sidebar control (not ButtonNext) — match subtle icon actions */
+.sage-copilot-chat-composer__open-sidebar {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--colorsUtilityYin090);
+  cursor: pointer;
+}
+
+.sage-copilot-chat-composer__open-sidebar:hover:not(:disabled) {
+  background: var(--colorsUtilityMajor025);
+}
+
+.sage-copilot-chat-composer__open-sidebar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sage-copilot-chat-composer__open-sidebar:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: var(--focus-shadow-default);
+}
+
 .sage-copilot-chat-composer__send svg,
 .sage-copilot-chat-composer__voice svg,
 .sage-copilot-chat-composer__file svg,
 .sage-copilot-chat-composer__open-sidebar svg {
   display: block;
+}
+
+.sage-copilot-chat-composer__copilot-mark {
+  display: block;
+  flex-shrink: 0;
+  margin-inline: var(--spacing025);
+  width: 26px;
+  height: 26px;
 }
 
 .sage-copilot-chat-composer__file-input {

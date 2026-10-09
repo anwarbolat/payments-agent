@@ -1,4 +1,4 @@
-/** Floating mode — keep the ask field open by default, collapse on scroll down. */
+/** Floating mode — keep the ask field visible at the bottom of the page. */
 export type CopilotFloatingAlwaysShowInput = boolean;
 
 const STORAGE_KEY = "sage-copilot-floating-always-show-input";
@@ -6,7 +6,7 @@ export const COPILOT_FLOATING_ALWAYS_SHOW_INPUT_CHANGE_EVENT =
   "sage-copilot-floating-always-show-input-change";
 
 export function readCopilotFloatingAlwaysShowInput(
-  fallback: CopilotFloatingAlwaysShowInput = false,
+  fallback: CopilotFloatingAlwaysShowInput = true,
 ): CopilotFloatingAlwaysShowInput {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
