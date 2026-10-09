@@ -369,6 +369,16 @@
   background: var(--ask-sage-surface, var(--colorsUtilityYang100));
 }
 
+/* Settings shares the same shell — clip here so the body is the scrollport */
+.ask-sage__conversations--settings {
+  overflow: hidden;
+}
+
+.ask-sage__conversations-settings-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 /* Persistent Recents column — left inner side of the maximised Copilot shell */
 .ask-sage__conversations--rail {
   display: flex;

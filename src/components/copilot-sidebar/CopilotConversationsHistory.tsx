@@ -212,12 +212,16 @@ export default function CopilotConversationsHistory({
   );
 
   if (panel === "settings") {
-    // Settings reuses the conversations shell; keep the rail width when maximised.
-    return (
-      <div className={isRail ? "ask-sage__conversations--rail" : undefined}>
-        <CopilotConversationsSettings onBack={() => setPanel("history")} />
-      </div>
-    );
+    // Settings owns the conversations flex shell. Avoid an unstyled wrapper —
+    // that broke min-height:0 and stopped the settings body from scrolling.
+    if (isRail) {
+      return (
+        <div className="ask-sage__conversations--rail">
+          <CopilotConversationsSettings onBack={() => setPanel("history")} />
+        </div>
+      );
+    }
+    return <CopilotConversationsSettings onBack={() => setPanel("history")} />;
   }
 
   const startRename = (item: AskSageChatItem) => {
