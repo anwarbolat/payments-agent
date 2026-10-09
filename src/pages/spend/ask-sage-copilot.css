@@ -184,7 +184,22 @@
   background: var(--ask-sage-surface);
 }
 
-.ask-sage__chat-panel .ask-sage__chat-row {
+/* Maximised: Recents list as a left inner rail; chat stays in the remaining space */
+.ask-sage__chat-panel--with-recents-rail {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.ask-sage__chat-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ask-sage__chat-panel .ask-sage__chat-row,
+.ask-sage__chat-main .ask-sage__chat-row {
   flex: 1;
   min-height: 0;
 }
@@ -354,6 +369,41 @@
   background: var(--ask-sage-surface, var(--colorsUtilityYang100));
 }
 
+/* Persistent Recents column — left inner side of the maximised Copilot shell */
+.ask-sage__conversations--rail {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 17.5rem;
+  width: 17.5rem;
+  max-width: min(17.5rem, 40%);
+  min-height: 0;
+  border-right: var(--borderWidth100) solid var(--colorsUtilityMajor050);
+  background: var(--ask-sage-surface, var(--colorsUtilityYang100));
+}
+
+.ask-sage__conversations--rail.ask-sage__conversations,
+.ask-sage__conversations--rail > .ask-sage__conversations {
+  flex: 1;
+  width: 100%;
+  max-width: none;
+}
+
+/* Nested settings shell shouldn’t double the divider — keep it on the rail edge only */
+.ask-sage__conversations--rail > .ask-sage__conversations {
+  border-right: none;
+}
+
+.ask-sage__conversations--rail .ask-sage__conversations-body {
+  /* Always visible beside chat — no enter animation */
+  animation: none;
+  padding-inline: var(--spacing200);
+}
+
+.ask-sage__conversations--rail .ask-sage__conversations-header {
+  padding-inline: var(--spacing200);
+  border-bottom: none;
+}
+
 .ask-sage__conversations-body {
   flex: 1;
   min-height: 0;
@@ -422,6 +472,7 @@
 .ask-sage__conversations-row:hover,
 .ask-sage__conversations-row--menu-open,
 .ask-sage__conversations-row--editing,
+.ask-sage__conversations-row--selected,
 .ask-sage__conversations-row:focus-within {
   background: var(--colorsUtilityMajor025);
 }
@@ -1281,11 +1332,23 @@
 
 .ask-sage--docked.ask-sage--dock-maximized .ask-sage__workspace,
 .ask-sage--docked.ask-sage--dock-maximized .ask-sage__chat-panel,
+.ask-sage--docked.ask-sage--dock-maximized .ask-sage__chat-main,
 .ask-sage--docked.ask-sage--dock-maximized .ask-sage__chat-row {
   flex: 1;
   min-height: 0;
   min-width: 0;
   width: 100%;
+}
+
+.ask-sage--docked.ask-sage--dock-maximized .ask-sage__chat-panel--with-recents-rail {
+  width: 100%;
+}
+
+.ask-sage--docked.ask-sage--dock-maximized
+  .ask-sage__chat-panel--with-recents-rail
+  .ask-sage__conversations--rail {
+  width: 17.5rem;
+  max-width: 17.5rem;
 }
 
 .ask-sage--docked.ask-sage--dock-maximized .ask-sage__chat-row:not(.ask-sage__chat-row--with-canvas) {

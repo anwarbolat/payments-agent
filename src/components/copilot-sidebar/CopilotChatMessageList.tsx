@@ -1212,7 +1212,7 @@ export function CopilotChatMessageList({
 }: CopilotChatMessageListProps) {
   const messages = useStreamedReplies(sourceMessages, chatScenario?.id);
   const [showJumpToLatest, setShowJumpToLatest] = useState(false);
-  const [loaderStyle] = useCopilotResponseLoaderStyle("gif");
+  const [loaderStyle] = useCopilotResponseLoaderStyle("dots");
   const isStreaming = messages.some((message) => message.streaming);
   const lastScrollAnchorKeyRef = useRef<string | null>(null);
   const footerRegionRef = useRef<HTMLDivElement>(null);

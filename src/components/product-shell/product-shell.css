@@ -330,9 +330,62 @@
 }
 
 .product-shell-copilot-float--compose {
-  /* Match homepage feed composer width more closely than the resting pill */
-  width: min(53rem, calc(100% - var(--spacing500)));
-  max-width: min(53rem, calc(100% - var(--spacing500)));
+  /* Compact bar — closer to the docked sidebar field than the homepage ask box */
+  width: min(28rem, calc(100% - var(--spacing500)));
+  max-width: min(28rem, calc(100% - var(--spacing500)));
+}
+
+/* Always-show scroll morph: width snaps; WAAPI scale on the shell does the visual work */
+.product-shell-copilot-float--always-show.product-shell-copilot-float--morphing {
+  transition: none;
+}
+
+.product-shell-copilot-float--always-show .product-shell-copilot-float__shell {
+  /* Don’t let CSS transform transitions fight the WAAPI scale morph */
+  transform-origin: center center;
+  transition: none;
+  will-change: transform;
+}
+
+.product-shell-copilot-float--always-show.product-shell-copilot-float--resting
+  .product-shell-copilot-float__shell:hover,
+.product-shell-copilot-float--always-show.product-shell-copilot-float--resting
+  .product-shell-copilot-float__shell:focus-within {
+  /* Hover opens the field — skip the resting lift so scale starts clean */
+  transform: none;
+}
+
+.product-shell-copilot-float--always-show.product-shell-copilot-float--compose
+  .product-shell-copilot-float__shell,
+.product-shell-copilot-float--always-show .product-shell-copilot-float__compose {
+  animation: none;
+}
+
+/* Freeze composer chrome while scaling — focus ring mid-morph reads as a hitch */
+.product-shell-copilot-float--morphing .product-shell-copilot-float__compose
+  .sage-copilot-chat-composer,
+.product-shell-copilot-float--morphing .product-shell-copilot-float__compose
+  .sage-copilot-chat-composer:focus-within {
+  box-shadow: var(--copilot-float-shadow-hover);
+  transition: none;
+}
+
+.product-shell-copilot-float--morphing .product-shell-copilot-float__shell {
+  pointer-events: none;
+}
+
+/* Always-show resting: stay a circle — hover opens the input, not the label pill */
+.product-shell-copilot-float--always-show.product-shell-copilot-float--resting
+  .product-shell-copilot-float__resting:hover,
+.product-shell-copilot-float--always-show.product-shell-copilot-float--resting
+  .product-shell-copilot-float__resting:focus-visible,
+.product-shell-copilot-float--always-show.product-shell-copilot-float--resting
+  .product-shell-copilot-float__shell:hover .product-shell-copilot-float__resting,
+.product-shell-copilot-float--always-show.product-shell-copilot-float--resting
+  .product-shell-copilot-float__shell:focus-within .product-shell-copilot-float__resting {
+  width: var(--copilot-float-resting-size);
+  min-width: var(--copilot-float-resting-size);
+  padding-right: 0;
 }
 
 .product-shell-copilot-float__shell {
@@ -365,8 +418,7 @@
 }
 
 /*
- * Soft Copilot aura — use ai-alt stops (against-dark / brighter set).
- * Stylistic glow only; no contrast requirement, so the vivid set reads better.
+ * Soft Copilot aura — ai-alt stops at low mix so the edge light stays subtle.
  */
 .product-shell-copilot-float--resting .product-shell-copilot-float__shell::before {
   --copilot-float-glow-1: var(--mode-color-ai-alt-stop-1);
@@ -379,23 +431,23 @@
   z-index: 0;
   border-radius: inherit;
   background: radial-gradient(
-    circle 3.75rem at
+    circle 3rem at
       calc(var(--copilot-float-mouse-x, 50%) + var(--copilot-float-glow-inset))
       calc(var(--copilot-float-mouse-y, 50%) + var(--copilot-float-glow-inset)),
-    color-mix(in srgb, var(--copilot-float-glow-1) 95%, transparent) 0%,
-    color-mix(in srgb, var(--copilot-float-glow-2) 80%, transparent) 34%,
-    color-mix(in srgb, var(--copilot-float-glow-3) 70%, transparent) 60%,
-    transparent 80%
+    color-mix(in srgb, var(--copilot-float-glow-1) 28%, transparent) 0%,
+    color-mix(in srgb, var(--copilot-float-glow-2) 20%, transparent) 36%,
+    color-mix(in srgb, var(--copilot-float-glow-3) 14%, transparent) 62%,
+    transparent 82%
   );
   opacity: 0;
-  filter: blur(var(--spacing150));
+  filter: blur(var(--spacing200));
   pointer-events: none;
   transition: opacity var(--copilot-float-resting-duration) var(--copilot-float-resting-ease);
 }
 
 .product-shell-copilot-float--resting .product-shell-copilot-float__shell:hover::before,
 .product-shell-copilot-float--resting .product-shell-copilot-float__shell:focus-within::before {
-  opacity: 1;
+  opacity: 0.55;
 }
 
 .product-shell-copilot-float--resting .product-shell-copilot-float__shell:hover,
@@ -560,12 +612,12 @@
 
   .product-shell-copilot-float--resting .product-shell-copilot-float__shell::before {
     transition: none;
-    /* Static lighter Copilot aura instead of mouse-tracking when motion is reduced */
+    /* Static subtle Copilot aura instead of mouse-tracking when motion is reduced */
     background: radial-gradient(
       circle at 50% 100%,
-      color-mix(in srgb, var(--copilot-float-glow-1) 55%, transparent),
-      color-mix(in srgb, var(--copilot-float-glow-2) 45%, transparent),
-      color-mix(in srgb, var(--copilot-float-glow-3) 35%, transparent),
+      color-mix(in srgb, var(--copilot-float-glow-1) 22%, transparent),
+      color-mix(in srgb, var(--copilot-float-glow-2) 16%, transparent),
+      color-mix(in srgb, var(--copilot-float-glow-3) 12%, transparent),
       transparent 70%
     );
   }
@@ -573,6 +625,10 @@
   .product-shell-copilot-float--compose .product-shell-copilot-float__shell,
   .product-shell-copilot-float__compose {
     animation: none;
+  }
+
+  .product-shell-copilot-float--always-show .product-shell-copilot-float__shell {
+    transform-origin: center bottom;
   }
 
   .product-shell-copilot-float--resting .product-shell-copilot-float__shell:hover,

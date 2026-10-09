@@ -6,6 +6,7 @@ import {
 } from "carbon-react/lib/components/radio-button";
 import Switch from "carbon-react/lib/components/switch";
 import Typography from "carbon-react/lib/components/typography";
+import { useCopilotFloatingAlwaysShowInput } from "../../hooks/useCopilotFloatingAlwaysShowInput";
 import { useCopilotLoadingWaitMultiplier } from "../../hooks/useCopilotLoadingWaitMultiplier";
 import { useCopilotResponseLoaderStyle } from "../../hooks/useCopilotResponseLoaderStyle";
 import { useCopilotShowMode } from "../../hooks/useCopilotShowMode";
@@ -211,16 +212,16 @@ export default function CopilotConversationsSettings({
   onBack,
 }: CopilotConversationsSettingsProps) {
   const switchIdPrefix = useId();
-  const alwaysShowId = useId();
+  const alwaysShowInputId = useId();
   const loaderStyleHeadingId = useId();
   const waitMultiplierName = useId();
   const presentationName = useId();
   const howToShowHeadingId = useId();
 
-  const [alwaysShow, setAlwaysShow] = useState(true);
-  const [loaderStyle, setLoaderStyle] = useCopilotResponseLoaderStyle("gif");
+  const [loaderStyle, setLoaderStyle] = useCopilotResponseLoaderStyle("dots");
   const [waitMultiplier, setWaitMultiplier] = useCopilotLoadingWaitMultiplier(1);
   const [presentation, setPresentation] = useCopilotShowMode("sidebar");
+  const [alwaysShowInput, setAlwaysShowInput] = useCopilotFloatingAlwaysShowInput(false);
   const [checkedById, setCheckedById] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(
       PLACEHOLDER_SETTINGS.map((setting) => [setting.id, setting.defaultChecked]),
@@ -266,29 +267,11 @@ export default function CopilotConversationsSettings({
           Copilot settings
         </Typography>
         <p className="ask-sage__conversations-settings-intro">
-          Placeholder preferences for this prototype — nothing here is saved yet.
+          Choose how Copilot appears while you work. Some options below are
+          placeholders for this prototype.
         </p>
 
-        <ul className="ask-sage__conversations-settings-list">
-          <li className="ask-sage__conversations-settings-item">
-            {/* PROTOTYPE: not wired to shell visibility yet */}
-            <Switch
-              id={alwaysShowId}
-              name="copilot-setting-always-show"
-              label="Always show Copilot"
-              labelInline
-              labelWidth={70}
-              size="small"
-              checked={alwaysShow}
-              onChange={() => setAlwaysShow((previous) => !previous)}
-            />
-            <p className="ask-sage__conversations-settings-help">
-              Keep Copilot visible while you work in the product.
-            </p>
-          </li>
-        </ul>
-
-        {/* Layout applies whenever Copilot opens — independent of Always show */}
+        {/* 1 — How Copilot appears in the product */}
         <section className="ask-sage__conversations-settings-section ask-sage__conversations-settings-section--presentation">
           <h3
             id={howToShowHeadingId}
@@ -324,6 +307,28 @@ export default function CopilotConversationsSettings({
             />
           </div>
         </section>
+
+        {/* 2 — Floating-only: keep the ask field open vs click-to-open pill */}
+        {presentation === "floating" ? (
+          <ul className="ask-sage__conversations-settings-list">
+            <li className="ask-sage__conversations-settings-item">
+              <Switch
+                id={alwaysShowInputId}
+                name="copilot-setting-always-show-input"
+                label="Always show input"
+                labelInline
+                labelWidth={70}
+                size="small"
+                checked={alwaysShowInput}
+                onChange={() => setAlwaysShowInput(!alwaysShowInput)}
+              />
+              <p className="ask-sage__conversations-settings-help">
+                Keep the Ask Copilot field at the bottom of the page. Scroll down
+                to shrink it to the icon; scroll up to expand it again.
+              </p>
+            </li>
+          </ul>
+        ) : null}
 
         <section className="ask-sage__conversations-settings-section">
           <h3

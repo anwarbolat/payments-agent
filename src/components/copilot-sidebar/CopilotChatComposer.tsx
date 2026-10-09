@@ -11,7 +11,14 @@ import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Pill from "carbon-react/lib/components/pill";
 import Textarea from "carbon-react/lib/components/textarea";
 import Tooltip from "carbon-react/lib/components/tooltip";
-import { IconArrowUp, IconClipboardList, IconMicrophone, IconPlus, IconX } from "@tabler/icons-react";
+import {
+  IconArrowUp,
+  IconClipboardList,
+  IconLayoutSidebarRightExpand,
+  IconMicrophone,
+  IconPlus,
+  IconX,
+} from "@tabler/icons-react";
 import { useCopilotSpeechRecognition } from "../../hooks/useCopilotSpeechRecognition";
 import ShellIcon from "../product-shell/ShellIcon";
 import {
@@ -47,6 +54,7 @@ export function CopilotChatComposer({
   textareaMinHeightPx: textareaMinHeightPxOverride,
   placeholder = "Ask Copilot a question",
   showFileUpload = false,
+  showVoiceInput = true,
   fileUploadPlacement = "start",
   onFileSelect,
   composerPills = [],
@@ -58,6 +66,7 @@ export function CopilotChatComposer({
   showSendAction = true,
   submitOnEnter = true,
   focusAtEndRequest = 0,
+  onOpenSidebar,
 }: CopilotChatComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -328,6 +337,21 @@ export function CopilotChatComposer({
       if (canSend) {
         onSend();
       }
+      return;
+    }
+
+    // Keep Tab inside the composer end-actions (avoids focus leaving the float shell).
+    // DOM order is send → open-sidebar; voice sits first when present.
+    if (e.key === "Tab" && !e.shiftKey) {
+      const actionsEnd = textareaRef.current
+        ?.closest(".sage-copilot-chat-composer")
+        ?.querySelector(".sage-copilot-chat-composer__actions-end");
+      const next = actionsEnd?.querySelector<HTMLElement>(
+        "button:not(:disabled), [href], input:not(:disabled)",
+      );
+      if (!next) return;
+      e.preventDefault();
+      next.focus();
     }
   };
 
@@ -380,39 +404,50 @@ export function CopilotChatComposer({
     </div>
   ) : null;
 
+  const voiceControl = showVoiceInput ? (
+    !isSpeechSupported ? (
+      <Tooltip message={SPEECH_RECOGNITION_UNSUPPORTED_TOOLTIP}>
+        <span className="sage-copilot-chat-composer__tooltip-target">
+          <ButtonNext
+            className="sage-copilot-chat-composer__voice"
+            variant="default"
+            variantType="subtle"
+            size="small"
+            disabled
+            aria-label="Voice input unavailable in this browser"
+          >
+            <ShellIcon icon={IconMicrophone} size={16} />
+          </ButtonNext>
+        </span>
+      </Tooltip>
+    ) : (
+      <ButtonNext
+        className={`sage-copilot-chat-composer__voice${
+          isListening ? " sage-copilot-chat-composer__voice--listening" : ""
+        }`}
+        variant="default"
+        variantType="subtle"
+        size="small"
+        onClick={handleMicClick}
+        disabled={inputLocked}
+        aria-pressed={isListening}
+        aria-label={isListening ? "Stop voice input" : "Voice input"}
+      >
+        <ShellIcon icon={IconMicrophone} size={16} />
+      </ButtonNext>
+    )
+  ) : null;
+
   const endActions = (
-    <div className="sage-copilot-chat-composer__actions-end">
-      {!isSpeechSupported ? (
-        <Tooltip message={SPEECH_RECOGNITION_UNSUPPORTED_TOOLTIP}>
-          <span className="sage-copilot-chat-composer__tooltip-target">
-            <ButtonNext
-              className="sage-copilot-chat-composer__voice"
-              variant="default"
-              variantType="subtle"
-              size="small"
-              disabled
-              aria-label="Voice input unavailable in this browser"
-            >
-              <ShellIcon icon={IconMicrophone} size={16} />
-            </ButtonNext>
-          </span>
-        </Tooltip>
-      ) : (
-        <ButtonNext
-          className={`sage-copilot-chat-composer__voice${
-            isListening ? " sage-copilot-chat-composer__voice--listening" : ""
-          }`}
-          variant="default"
-          variantType="subtle"
-          size="small"
-          onClick={handleMicClick}
-          disabled={inputLocked}
-          aria-pressed={isListening}
-          aria-label={isListening ? "Stop voice input" : "Voice input"}
-        >
-          <ShellIcon icon={IconMicrophone} size={16} />
-        </ButtonNext>
-      )}
+    <div
+      className={`sage-copilot-chat-composer__actions-end${
+        onOpenSidebar ? " sage-copilot-chat-composer__actions-end--open-sidebar" : ""
+      }`}
+    >
+      {voiceControl}
+      {/*
+        Focus order: send → open sidebar. CSS order puts the open control left of send.
+      */}
       {showSendAction ? (
         <ButtonNext
           className="sage-copilot-chat-composer__send"
@@ -424,6 +459,19 @@ export function CopilotChatComposer({
           aria-label="Send message"
         >
           <ShellIcon icon={IconArrowUp} size={16} />
+        </ButtonNext>
+      ) : null}
+      {onOpenSidebar ? (
+        <ButtonNext
+          className="sage-copilot-chat-composer__open-sidebar"
+          variant="default"
+          variantType="subtle"
+          size="small"
+          onClick={onOpenSidebar}
+          disabled={inputLocked}
+          aria-label="Open Copilot sidebar"
+        >
+          <ShellIcon icon={IconLayoutSidebarRightExpand} size={16} />
         </ButtonNext>
       ) : null}
     </div>

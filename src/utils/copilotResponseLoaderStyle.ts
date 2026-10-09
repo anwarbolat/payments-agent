@@ -26,7 +26,7 @@ function migrateLegacyPreference(): CopilotResponseLoaderStyle | null {
 }
 
 export function readCopilotResponseLoaderStyle(
-  fallback: CopilotResponseLoaderStyle = "gif",
+  fallback: CopilotResponseLoaderStyle = "dots",
 ): CopilotResponseLoaderStyle {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);

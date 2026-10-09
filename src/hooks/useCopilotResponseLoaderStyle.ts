@@ -12,7 +12,7 @@ import {
  * Persists so Settings and the chat wait UI stay in sync.
  */
 export function useCopilotResponseLoaderStyle(
-  defaultStyle: CopilotResponseLoaderStyle = "gif",
+  defaultStyle: CopilotResponseLoaderStyle = "dots",
 ) {
   const [style, setStyleState] = useState<CopilotResponseLoaderStyle>(() =>
     typeof window === "undefined"
