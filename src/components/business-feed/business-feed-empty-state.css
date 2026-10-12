@@ -1,0 +1,13 @@
+.business-feed-empty-state {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--spacing300);
+  text-align: center;
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor050);
+  border-radius: var(--borderRadius200);
+  background: var(--colorsUtilityYang100);
+}
+
+.business-feed-empty-state [data-component="typography"]:last-child {
+  color: var(--colorsUtilityYin065);
+}

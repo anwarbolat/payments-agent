@@ -8,29 +8,28 @@ import type { AgentHubComposerSendMetadata } from "../../components/agent-hub/Ag
 import { AgentHubComposer } from "../../components/agent-hub/AgentHubComposer";
 import { AgentHubComposerProvider } from "../../components/agent-hub/agentHubComposerContext";
 import { AgentHubFeedForYouSkeleton } from "../../components/agent-hub/AgentHubFeedV3Skeleton";
-import { AgentHubPriorityPod } from "../../components/agent-hub/AgentHubPriorityPod";
 import BusinessSnapshotPanel from "../../components/business-snapshot/BusinessSnapshotPanel";
 import FeedCustomizeAddMenu, {
   type FeedCustomizeAddOption,
 } from "../../components/business-feed/FeedCustomizeAddMenu";
 import FeedCustomizeChrome from "../../components/business-feed/FeedCustomizeChrome";
+import BusinessFeedEmptyState from "../../components/business-feed/BusinessFeedEmptyState";
+import BusinessFeedTaskList from "../../components/business-feed/BusinessFeedTaskList";
 import RouteFallback from "../../components/RouteFallback";
 import AiOrbBackdrop from "../../components/ui/AiOrbBackdrop";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import {
   BUSINESS_FEED_V2_PRIORITY_LOADING_ARIA,
   BUSINESS_FEED_V2_PRIORITY_RAIL_ARIA,
-  BUSINESS_FEED_V2_PRIORITY_SECTION_EMPTY,
   BUSINESS_FEED_V2_PRIORITY_SECTION_LEAD,
   BUSINESS_FEED_V2_PRIORITY_SECTION_TITLE,
   BUSINESS_FEED_V2_VIEW_FEED_LABEL,
 } from "../../data/businessFeedV2Layout";
 import {
-  AGENT_HUB_FEED_TASK_THEMES,
-  isAgentHubFeedItemVisibleForThemes,
-} from "../../data/agentHubFeedTaskThemes";
-import type { AgentHubPriorityPod as AgentHubPriorityPodData } from "../../data/agentHubPriorityPodData";
-import { getBusinessFeedV2OverviewRailTasks } from "../../data/businessFeedV2PriorityTasks";
+  BUSINESS_FEED_HOME_PRIORITY_TASK,
+  BUSINESS_FEED_OVERVIEW_TASKS,
+  type BusinessFeedOverviewTask,
+} from "../../data/businessFeedOverviewTasks";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { isAccountantGlobalV2Home } from "../../data/globalNavigation";
@@ -44,26 +43,12 @@ import { BUSINESS_SNAPSHOT_SECTIONS, type BusinessSnapshotSectionId } from "../.
 import { useBusinessFeedV2Layout } from "../../hooks/useBusinessFeedV2Layout";
 import { useBusinessSnapshotLayout } from "../../hooks/useBusinessSnapshotLayout";
 import { BUSINESS_FEED_NAV_LABEL_V2 } from "../../data/businessFeedNavLabel";
-import { formatClockTime } from "../../utils/mockDates";
 import "../../components/agent-hub/agent-hub.css";
 import "./ask-sage-copilot.css";
 import "./business-feed-v2-layout.css";
 
 const AskSageChatView = lazy(() => import("./AskSageChatView"));
 
-/** v2 rail — shorter copy so cards share one height in the horizontal strip */
-function compactPriorityPod(pod: AgentHubPriorityPodData): AgentHubPriorityPodData {
-  return {
-    ...pod,
-    subtitleLines: undefined,
-    showSteps: false,
-    showProgress: false,
-    showTimeEstimate: false,
-    showEyebrow: pod.showEyebrow === true,
-  };
-}
-
-/** v2 rail — filter themes only; task tiles omitted from this layout */
 const FEED_V2_DEFERRED_SECTIONS_MS = 450;
 const FEED_SECTION_DRAG_GROUP = "feed-section";
 
@@ -86,10 +71,8 @@ export default function BusinessFeedV2() {
     dismissChatIfOpen,
   } = useAskSageCopilot();
   const [isDeferredSectionsLoading, setIsDeferredSectionsLoading] = useState(true);
-  const [pinnedPodIds, setPinnedPodIds] = useState<ReadonlySet<string>>(() => new Set());
-  const [snoozedPodReturnTimes, setSnoozedPodReturnTimes] = useState<ReadonlyMap<string, Date>>(
-    () => new Map(),
-  );
+  const [isHomePriorityTaskDismissed, setIsHomePriorityTaskDismissed] = useState(false);
+  const [dismissedTaskIds, setDismissedTaskIds] = useState<ReadonlySet<string>>(() => new Set());
   const [hideMoneyValues, setHideMoneyValues] = useState(false);
   const [customizeMode, setCustomizeMode] = useState(false);
   const [feedDraggingId, setFeedDraggingId] = useState<BusinessFeedV2SectionId | null>(null);
@@ -99,42 +82,6 @@ export default function BusinessFeedV2() {
 
   const togglePrivacyMode = useCallback(() => {
     setHideMoneyValues((previous) => !previous);
-  }, []);
-
-  const unsnoozePriorityPod = useCallback((podId: string) => {
-    setSnoozedPodReturnTimes((previous) => {
-      if (!previous.has(podId)) return previous;
-      const next = new Map(previous);
-      next.delete(podId);
-      return next;
-    });
-  }, []);
-
-  // Pinned and snoozed are mutually exclusive: pinning brings an item back to hand
-  const togglePriorityPodPin = useCallback(
-    (podId: string) => {
-      setPinnedPodIds((previous) => {
-        const next = new Set(previous);
-        if (next.has(podId)) {
-          next.delete(podId);
-        } else {
-          next.add(podId);
-        }
-        return next;
-      });
-      unsnoozePriorityPod(podId);
-    },
-    [unsnoozePriorityPod],
-  );
-
-  const snoozePriorityPod = useCallback((podId: string, returnsAt: Date) => {
-    setSnoozedPodReturnTimes((previous) => new Map(previous).set(podId, returnsAt));
-    setPinnedPodIds((previous) => {
-      if (!previous.has(podId)) return previous;
-      const next = new Set(previous);
-      next.delete(podId);
-      return next;
-    });
   }, []);
 
   useEffect(() => {
@@ -178,102 +125,42 @@ export default function BusinessFeedV2() {
   const showChatView = view === "chat";
   const taskTitle = taskName ?? chat.chatScenario?.title ?? null;
 
-  const renderPriorityPod = useCallback(
-    (pod: AgentHubPriorityPodData, onContinue: () => void) => {
-      const podId = pod.id ?? pod.title;
-      return (
-        <AgentHubPriorityPod
-          key={podId}
-          titleAs="h3"
-          showActionsMenu
-          actionsMenuPlacement="footer"
-          showAddToCopilot
-          pod={{ ...compactPriorityPod(pod), showProgress: false }}
-          pinned={pinnedPodIds.has(podId)}
-          onTogglePin={() => togglePriorityPodPin(podId)}
-          snoozedUntil={snoozedPodReturnTimes.get(podId) ?? null}
-          onSnooze={(returnsAt) => snoozePriorityPod(podId, returnsAt)}
-          onUnsnooze={() => unsnoozePriorityPod(podId)}
-          onContinue={onContinue}
-        />
-      );
+  const visibleOverviewTasks = useMemo(() => {
+    if (!isHomePriorityTaskDismissed) return [BUSINESS_FEED_HOME_PRIORITY_TASK];
+    return BUSINESS_FEED_OVERVIEW_TASKS.filter((task) => !dismissedTaskIds.has(task.id));
+  }, [dismissedTaskIds, isHomePriorityTaskDismissed]);
+
+  const handleTaskDetails = useCallback(
+    (task: BusinessFeedOverviewTask) => {
+      if (task.detailsPath) navigate(task.detailsPath);
     },
-    [
-      pinnedPodIds,
-      snoozePriorityPod,
-      snoozedPodReturnTimes,
-      togglePriorityPodPin,
-      unsnoozePriorityPod,
-    ],
+    [navigate],
   );
 
-  const priorityPods = useMemo(
-    () =>
-      getBusinessFeedV2OverviewRailTasks().map((entry) => ({
-        pod: compactPriorityPod(entry.pod),
-        onContinue: () => {
-          dismissChatIfOpen();
-          if (entry.routePath) {
-            navigate(entry.routePath);
-            return;
-          }
-          const pod = entry.pod;
-          startAgentHubTask({
-            id: pod.id ?? pod.title,
-            title: pod.title,
-            timestamp: formatClockTime(9, 0),
-            daysAgo: 0,
-            lastMessage: pod.subtitle,
-            status: "attention",
-            workflowPrompt: pod.ctaPrompt,
-            seededWorkflowId: entry.seededWorkflowId,
-          });
-        },
-      })),
-    [dismissChatIfOpen, navigate, startAgentHubTask],
+  const handleTaskPrimaryAction = useCallback(
+    (task: BusinessFeedOverviewTask) => {
+      dismissChatIfOpen();
+      startAgentHubTask({
+        id: task.id,
+        title: task.title,
+        timestamp: "9:00 am",
+        daysAgo: 0,
+        lastMessage: `${task.summaryBeforeEmphasis}${task.summaryEmphasis}${task.summaryAfterEmphasis}`,
+        status: "attention",
+        workflowPrompt: task.workflowPrompt,
+        seededWorkflowId: task.seededWorkflowId,
+      });
+    },
+    [dismissChatIfOpen, startAgentHubTask],
   );
 
-  const allForYouThemeIds = useMemo(
-    () => new Set(AGENT_HUB_FEED_TASK_THEMES.map((theme) => theme.id)),
-    [],
-  );
-
-  const forYouLead = useMemo(() => {
-    if (isDeferredSectionsLoading) {
-      return (
-        <AgentHubFeedForYouSkeleton
-          actionsMenuPlacement="footer"
-          hideEyebrowPills
-        />
-      );
+  const handleTaskDismiss = useCallback((task: BusinessFeedOverviewTask) => {
+    if (task.id === BUSINESS_FEED_HOME_PRIORITY_TASK.id) {
+      setIsHomePriorityTaskDismissed(true);
+      return;
     }
-
-    const forYouEntries = priorityPods.filter(({ pod }) => {
-      const podId = pod.id ?? pod.title;
-      return (
-        !snoozedPodReturnTimes.has(podId) &&
-        !pinnedPodIds.has(podId) &&
-        isAgentHubFeedItemVisibleForThemes(podId, allForYouThemeIds)
-      );
-    });
-
-    if (forYouEntries.length === 0) {
-      return null;
-    }
-
-    return (
-      <>
-        {forYouEntries.map(({ pod, onContinue }) => renderPriorityPod(pod, onContinue))}
-      </>
-    );
-  }, [
-    isDeferredSectionsLoading,
-    pinnedPodIds,
-    priorityPods,
-    allForYouThemeIds,
-    renderPriorityPod,
-    snoozedPodReturnTimes,
-  ]);
+    setDismissedTaskIds((previous) => new Set(previous).add(task.id));
+  }, []);
 
   const handleFeedDragEnd = useCallback(() => {
     setFeedDraggingId(null);
@@ -422,24 +309,17 @@ export default function BusinessFeedV2() {
             loadingAriaLabel={BUSINESS_FEED_V2_PRIORITY_LOADING_ARIA}
           />
         </div>
-      ) : forYouLead ? (
-        <div
-          className="business-feed-v2-layout__rail"
-          role="list"
-          aria-label={BUSINESS_FEED_V2_PRIORITY_RAIL_ARIA}
-        >
-          {forYouLead}
+      ) : visibleOverviewTasks.length > 0 ? (
+        <div aria-label={BUSINESS_FEED_V2_PRIORITY_RAIL_ARIA}>
+          <BusinessFeedTaskList
+            tasks={visibleOverviewTasks}
+            onDetails={handleTaskDetails}
+            onPrimaryAction={handleTaskPrimaryAction}
+            onDismiss={handleTaskDismiss}
+          />
         </div>
       ) : (
-        <Typography
-          variant="p"
-          as="p"
-          className="business-feed-v2-layout__empty"
-          mb={0}
-          color="blackOpacity65"
-        >
-          {BUSINESS_FEED_V2_PRIORITY_SECTION_EMPTY}
-        </Typography>
+        <BusinessFeedEmptyState />
       )}
     </section>
   );

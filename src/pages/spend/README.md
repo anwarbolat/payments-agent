@@ -64,6 +64,10 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-10-12 — Reused the Work queue’s “You’re all caught up” surface on Home when every visible Business Feed task has been dismissed or completed.
+- 2026-10-12 — Added a Home priority-interruption rule: the overdue confirmation statement is the only Business Feed task on load; dismissing it reveals the standard three Home tasks without changing `/feed`.
+- 2026-10-12 — Rebuilt `/feed` as the Work queue reference: app-native To do/Activity segmented tabs, shared task pills and overflow menus, an expanded workflow task, a Create menu, and the existing Carbon list-page pager.
+- 2026-10-12 — Replaced the Home Business Feed horizontal card rail with the Figma feed-framework pattern: three compact divided task rows with status pills, Details actions, Copilot review CTAs, and accessible overflow menus.
 - 2026-09-14 — Full-page **Business Feed** (`/feed`) right rail is a single **Copilot agents** pod (same stroke and title sizing as feed items) listing **Briefing agent** plus Sage-built agents with catalogue artwork, running/ready/off pills, and **View all agents** → `/agents`.
 - 2026-09-14 — Business feed **v2** full-page **Feed** at `/feed` uses **AgentHubPriorityPod** workflow cards (description, checklist, time estimate, CTA). Overview For you keeps compact cards; Feed shows the full queue with extra items. Nav is v2-only after Overview.
 - 2026-09-14 — Business feed **v2** renames the Home nav destination and tab title from **Feed** to **Overview** (v1 unchanged).
