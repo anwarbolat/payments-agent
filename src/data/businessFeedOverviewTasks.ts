@@ -20,6 +20,13 @@ export type BusinessFeedOverviewTask = {
   seededWorkflowId?: CopilotWorkflowId;
 };
 
+/** Home summary linking completed Copilot work to the Work queue Activity view. */
+export const BUSINESS_FEED_HOME_ACTIVITY_SUMMARY = {
+  title: "Sage completed 1 task",
+  description: "42 bank transactions categorised by Copilot +3 more",
+  actionLabel: "View activity",
+} as const;
+
 /** Home-only interruption shown ahead of the standard three-task summary. */
 export const BUSINESS_FEED_HOME_PRIORITY_TASK: BusinessFeedOverviewTask = {
   id: "home-confirmation-statement-overdue",

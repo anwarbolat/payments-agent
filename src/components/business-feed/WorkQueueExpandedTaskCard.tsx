@@ -101,13 +101,11 @@ export default function WorkQueueExpandedTaskCard({
             title="Review Transactions with Copilot"
             description="You asked Copilot to review your transactions"
             state="complete"
-            pills={["Copilot"]}
           />
           <WorkQueueStep
             title="Reviewing transactions"
             description="Copilot prepared 3 transactions for review"
             state="complete"
-            pills={["Copilot"]}
           />
           <WorkQueueStep
             title="Review transaction suggestions"

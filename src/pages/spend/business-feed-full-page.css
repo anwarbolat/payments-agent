@@ -25,6 +25,16 @@
   padding-inline: var(--product-shell-canvas-padding-inline);
 }
 
+.business-feed-full-page__breadcrumbs a,
+.business-feed-full-page__breadcrumbs [aria-current="page"],
+.business-feed-full-page__breadcrumbs [data-role="crumb-divider"] {
+  color: var(--colorsUtilityYin065);
+}
+
+.business-feed-full-page__breadcrumbs a:hover {
+  color: var(--colorsUtilityYin090);
+}
+
 .business-feed-full-page__header {
   display: flex;
   align-items: flex-end;

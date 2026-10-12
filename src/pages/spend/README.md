@@ -65,6 +65,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 ## Change log
 
 - 2026-10-12 — Reused the Work queue’s “You’re all caught up” surface on Home when every visible Business Feed task has been dismissed or completed.
+- 2026-10-12 — Added a persistent completed-work summary beneath Home’s For you tasks; its View activity action opens the Work queue with the Activity tab selected.
 - 2026-10-12 — Added a Home priority-interruption rule: the overdue confirmation statement is the only Business Feed task on load; dismissing it reveals the standard three Home tasks without changing `/feed`.
 - 2026-10-12 — Rebuilt `/feed` as the Work queue reference: app-native To do/Activity segmented tabs, shared task pills and overflow menus, an expanded workflow task, a Create menu, and the existing Carbon list-page pager.
 - 2026-10-12 — Replaced the Home Business Feed horizontal card rail with the Figma feed-framework pattern: three compact divided task rows with status pills, Details actions, Copilot review CTAs, and accessible overflow menus.

@@ -4,12 +4,12 @@ export type BusinessFeedV2SectionId = (typeof BUSINESS_FEED_V2_SECTION_IDS)[numb
 
 export type BusinessFeedV2SectionVisibility = Record<BusinessFeedV2SectionId, boolean>;
 
-/** Overview — horizontal priority rail (subset of the full feed at `/feed`). */
-export const BUSINESS_FEED_V2_PRIORITY_SECTION_TITLE = "Business feed";
+/** Overview — priority tasks selected for the user (subset of the full feed at `/feed`). */
+export const BUSINESS_FEED_V2_PRIORITY_SECTION_TITLE = "For you";
 
-/** Shown under the Business feed heading on Overview (v2). */
+/** Shown under the For you heading on Overview (v2). */
 export const BUSINESS_FEED_V2_PRIORITY_SECTION_LEAD =
-  "The most important tasks Sage Copilot suggests you work on next.";
+  "Important deadlines and work that need your attention.";
 
 export const BUSINESS_FEED_V2_SNAPSHOT_SECTION_TITLE = "Business snapshot";
 
@@ -23,7 +23,7 @@ export const BUSINESS_FEED_V2_PRIORITY_SECTION_EMPTY =
 export const BUSINESS_FEED_V2_PRIORITY_RAIL_ARIA =
   "Priority items from your business feed";
 
-export const BUSINESS_FEED_V2_VIEW_FEED_LABEL = "View feed";
+export const BUSINESS_FEED_V2_VIEW_FEED_LABEL = "View work queue";
 
 export const BUSINESS_FEED_V2_PRIORITY_LOADING_ARIA =
   "Loading business feed priorities";

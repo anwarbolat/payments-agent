@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Breadcrumbs, Crumb } from "carbon-react/lib/components/breadcrumbs";
 import Pager from "carbon-react/lib/components/pager";
 import Typography from "carbon-react/lib/components/typography";
@@ -42,8 +42,9 @@ function taskSummary(task: BusinessFeedOverviewTask) {
 /** Full Business Feed page, composed from the app's existing task patterns. */
 export default function BusinessFeedFullPage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { startAgentHubTask, dismissChatIfOpen, sendPrompt } = useAskSageCopilot();
-  const [activeView, setActiveView] = useState<WorkQueueView>("todo");
+  const activeView: WorkQueueView = searchParams.get("view") === "activity" ? "activity" : "todo";
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [dismissedTaskIds, setDismissedTaskIds] = useState<ReadonlySet<string>>(
@@ -118,7 +119,13 @@ export default function BusinessFeedFullPage() {
   );
 
   const handleViewChange = (nextView: WorkQueueView) => {
-    setActiveView(nextView);
+    const nextSearchParams = new URLSearchParams(searchParams);
+    if (nextView === "activity") {
+      nextSearchParams.set("view", "activity");
+    } else {
+      nextSearchParams.delete("view");
+    }
+    setSearchParams(nextSearchParams);
     setPage(1);
   };
 
@@ -128,12 +135,14 @@ export default function BusinessFeedFullPage() {
     <AgentHubComposerProvider>
       <div className="business-feed-full-page" aria-label={BUSINESS_FEED_FULL_PAGE.title}>
         <main className="business-feed-full-page__wrapper">
-          <Breadcrumbs>
-            <Crumb href={PRODUCT_SHELL_ROUTES.home}>Home</Crumb>
-            <Crumb href={PRODUCT_SHELL_ROUTES.businessFeedFull} isCurrent>
-              Work queue
-            </Crumb>
-          </Breadcrumbs>
+          <div className="business-feed-full-page__breadcrumbs">
+            <Breadcrumbs>
+              <Crumb href={PRODUCT_SHELL_ROUTES.home}>Home</Crumb>
+              <Crumb href={PRODUCT_SHELL_ROUTES.businessFeedFull} isCurrent>
+                Work queue
+              </Crumb>
+            </Breadcrumbs>
+          </div>
 
           <header className="business-feed-full-page__header">
             <div className="business-feed-full-page__heading">

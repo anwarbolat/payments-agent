@@ -26,6 +26,7 @@ import {
   BUSINESS_FEED_V2_VIEW_FEED_LABEL,
 } from "../../data/businessFeedV2Layout";
 import {
+  BUSINESS_FEED_HOME_ACTIVITY_SUMMARY,
   BUSINESS_FEED_HOME_PRIORITY_TASK,
   BUSINESS_FEED_OVERVIEW_TASKS,
   type BusinessFeedOverviewTask,
@@ -301,26 +302,60 @@ export default function BusinessFeedV2() {
         </div>
       </header>
 
-      {isDeferredSectionsLoading ? (
-        <div className="business-feed-v2-layout__rail" aria-busy="true">
-          <AgentHubFeedForYouSkeleton
-            actionsMenuPlacement="footer"
-            hideEyebrowPills
-            loadingAriaLabel={BUSINESS_FEED_V2_PRIORITY_LOADING_ARIA}
-          />
-        </div>
-      ) : visibleOverviewTasks.length > 0 ? (
-        <div aria-label={BUSINESS_FEED_V2_PRIORITY_RAIL_ARIA}>
-          <BusinessFeedTaskList
-            tasks={visibleOverviewTasks}
-            onDetails={handleTaskDetails}
-            onPrimaryAction={handleTaskPrimaryAction}
-            onDismiss={handleTaskDismiss}
-          />
-        </div>
-      ) : (
-        <BusinessFeedEmptyState />
-      )}
+      <div className="business-feed-v2-layout__for-you-content">
+        {isDeferredSectionsLoading ? (
+          <div className="business-feed-v2-layout__rail" aria-busy="true">
+            <AgentHubFeedForYouSkeleton
+              actionsMenuPlacement="footer"
+              hideEyebrowPills
+              loadingAriaLabel={BUSINESS_FEED_V2_PRIORITY_LOADING_ARIA}
+            />
+          </div>
+        ) : visibleOverviewTasks.length > 0 ? (
+          <div aria-label={BUSINESS_FEED_V2_PRIORITY_RAIL_ARIA}>
+            <BusinessFeedTaskList
+              tasks={visibleOverviewTasks}
+              onDetails={handleTaskDetails}
+              onPrimaryAction={handleTaskPrimaryAction}
+              onDismiss={handleTaskDismiss}
+            />
+          </div>
+        ) : (
+          <BusinessFeedEmptyState />
+        )}
+
+        {!isDeferredSectionsLoading ? (
+          <section
+            className="business-feed-v2-layout__activity-summary"
+            aria-label="Completed Sage activity summary"
+          >
+            <Typography
+              className="business-feed-v2-layout__activity-summary-title"
+              variant="p"
+              as="p"
+              mb={0}
+            >
+              {BUSINESS_FEED_HOME_ACTIVITY_SUMMARY.title}
+            </Typography>
+            <Typography
+              className="business-feed-v2-layout__activity-summary-description"
+              variant="p"
+              as="p"
+              mb={0}
+            >
+              {BUSINESS_FEED_HOME_ACTIVITY_SUMMARY.description}
+            </Typography>
+            <ButtonNext
+              variantType="subtle"
+              size="small"
+              onClick={() => navigate(`${PRODUCT_SHELL_ROUTES.businessFeedFull}?view=activity`)}
+            >
+              {BUSINESS_FEED_HOME_ACTIVITY_SUMMARY.actionLabel}
+              <ShellIcon icon={IconChevronRight} size={16} aria-hidden />
+            </ButtonNext>
+          </section>
+        ) : null}
+      </div>
     </section>
   );
 
