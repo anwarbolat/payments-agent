@@ -17,7 +17,6 @@ import {
 import useUnsavedFormLeaveGuard, {
   markUnsavedFormResolved,
 } from "../../../components/unsaved-form/useUnsavedFormLeaveGuard";
-import PrototypeFormBanner from "../../../components/prototype/PrototypeFormBanner";
 import UnsavedFormLeaveDialog from "../../../components/unsaved-form/UnsavedFormLeaveDialog";
 import { COPILOT_CUSTOMER_DRAFT_EVENT } from "../../../utils/copilotFormDraftEvents";
 import "./new-customer.css";
@@ -179,7 +178,6 @@ export default function NewCustomerPage() {
 
   return (
     <div className="product-shell-page--full-width new-customer-page" aria-label="New customer">
-      <PrototypeFormBanner />
       <header className="new-customer-page__header">
         <div className="new-customer-page__heading">
           <h1 className="new-customer-page__title">

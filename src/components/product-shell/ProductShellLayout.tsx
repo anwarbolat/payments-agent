@@ -28,9 +28,7 @@ import "./global-navigation-v2.css";
 import "./welcome-post-personalisation-reveal.css";
 import "./navigation-tab-appearance.css";
 import { PageBreadcrumbsProvider } from "../../context/PageBreadcrumbsContext";
-import { PagePrototypeBannerProvider } from "../../context/PagePrototypeBannerContext";
 import ProductShellBreadcrumbs from "../page-breadcrumbs/ProductShellBreadcrumbs";
-import ProductShellPrototypeBanner from "../prototype/ProductShellPrototypeBanner";
 import "../page-breadcrumbs/page-breadcrumbs.css";
 
 const AI_ACCOUNTING_MOBILE_NAV_QUERY = "(max-width: 900px)";
@@ -253,11 +251,9 @@ export default function ProductShellLayout() {
               <div className="product-shell__route-layer">
                 <div className="product-shell__route-content">
                   <PageBreadcrumbsProvider>
-                    <PagePrototypeBannerProvider>
-                      <div className="product-shell__route-stack">
-                        <ProductShellPrototypeBanner />
-                        <ProductShellBreadcrumbs />
-                        <Outlet
+                    <div className="product-shell__route-stack">
+                      <ProductShellBreadcrumbs />
+                      <Outlet
                         context={{
                           isMobileNav,
                           navOpen,
@@ -266,9 +262,8 @@ export default function ProductShellLayout() {
                           focusMode,
                           onToggleFocus: toggleFocus,
                         }}
-                        />
-                      </div>
-                    </PagePrototypeBannerProvider>
+                      />
+                    </div>
                   </PageBreadcrumbsProvider>
                   {/* Daily briefing overlays route content beside Copilot (Split pattern). */}
                   <DailyBriefingHost />

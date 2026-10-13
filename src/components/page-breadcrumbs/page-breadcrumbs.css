@@ -36,11 +36,6 @@
   box-sizing: border-box;
 }
 
-/* Prototype disclaimer is the first row — breadcrumbs stay tight to the page H1. */
-.product-shell__route-stack:has(> .prototype-form-banner) > .product-shell-page-breadcrumbs {
-  padding-top: var(--spacing200);
-}
-
 /* Centred .product-shell-page rhythm (Settings, bank management, etc.). */
 .product-shell__route-stack:has(
     > .product-shell-page-breadcrumbs + .product-shell-page:not(.product-shell-page--full-width)

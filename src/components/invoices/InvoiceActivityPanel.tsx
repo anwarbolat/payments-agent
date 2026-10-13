@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { getInvoiceActivity } from "../../data/invoiceActivityData";
 import type { InvoiceListItem } from "../../data/invoicesPageData";
+import { sortActivityNewestFirst } from "../../utils/mockDates";
 import { useInvoiceWorkspace } from "./InvoiceWorkspaceContext";
 import RailActivityPanel, { type RailActivityItem } from "./RailActivityPanel";
 
@@ -33,7 +34,7 @@ export default function InvoiceActivityPanel({
         compareVersions: item.compareVersions,
       }),
     );
-    return [...comments, ...seeded];
+    return sortActivityNewestFirst([...comments, ...seeded]);
   }, [invoice, commentsByInvoiceId]);
 
   const submitComment = () => {

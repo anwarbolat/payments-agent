@@ -187,7 +187,7 @@ export function formatClockTimeMinutesBefore(
  * Returns null when the stamp isn’t a clock time (dates, relative labels, etc.).
  */
 export function parseClockTimeToMinutes(timestamp: string): number | null {
-  const match = timestamp.trim().match(/^(\d{1,2}):(\d{2})\s*(a\.?m|p\.?m)$/i);
+  const match = timestamp.trim().match(/^(\d{1,2}):(\d{2})\s*(a\.?m|p\.?m)\.?$/i);
   if (!match) {
     return null;
   }
@@ -204,6 +204,25 @@ export function parseClockTimeToMinutes(timestamp: string): number | null {
   }
 
   return hours * 60 + minutes;
+}
+
+export type ActivitySortable = {
+  id: string;
+  timestamp: string;
+  time?: string;
+};
+
+/** Sort key matching activity UI: DD MMM YYYY date + clock (explicit or derived from id). */
+export function activitySortTimestampMs(item: ActivitySortable): number {
+  const date = parseDDMMMYYYY(item.timestamp);
+  const dayStart = date ? date.getTime() : 0;
+  const clock = item.time ?? activityTimeFromId(item.id);
+  const minutes = parseClockTimeToMinutes(clock) ?? 0;
+  return dayStart + minutes * 60_000;
+}
+
+export function sortActivityNewestFirst<T extends ActivitySortable>(items: readonly T[]): T[] {
+  return [...items].sort((left, right) => activitySortTimestampMs(right) - activitySortTimestampMs(left));
 }
 
 /** Today, 4:49 pm */

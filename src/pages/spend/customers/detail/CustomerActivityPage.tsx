@@ -27,10 +27,10 @@ export default function CustomerActivityPage() {
   }
 
   return (
-    <div className="product-shell-page--full-width customer-detail customer-activity-page" aria-label={`${customer.name} activity`}>
+    <div className="product-shell-page--full-width customer-detail customer-activity-page" aria-label={`${customer.name} transactions`}>
       <header className="customer-detail__header customer-activity-page__header">
         <div className="customer-detail__identity">
-          <h1 className="customer-detail__title">Activity</h1>
+          <h1 className="customer-detail__title">Transactions</h1>
           <p className="customer-detail__meta">
             <span>{customer.name}</span>
             <span>{customer.reference}</span>

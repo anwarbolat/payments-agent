@@ -4,7 +4,12 @@ import RailActivityPanel, {
 } from "../../../../components/invoices/RailActivityPanel";
 import { getCustomerActivity } from "../../../../data/customerActivityData";
 import type { CustomerRecord } from "../../../../data/customerDetailData";
-import { formatClockTime, formatDDMMMYYYY, mockNow } from "../../../../utils/mockDates";
+import {
+  formatClockTime,
+  formatDDMMMYYYY,
+  mockNow,
+  sortActivityNewestFirst,
+} from "../../../../utils/mockDates";
 import "../../invoices.css";
 
 type CustomerActivityPanelProps = {
@@ -17,7 +22,7 @@ export default function CustomerActivityPanel({ customer }: CustomerActivityPane
 
   const items = useMemo(() => {
     const seeded = getCustomerActivity(customer);
-    return [...notes, ...seeded];
+    return sortActivityNewestFirst([...notes, ...seeded]);
   }, [customer, notes]);
 
   const submitComment = () => {

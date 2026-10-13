@@ -5,7 +5,6 @@ import {
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { IconChevronDown } from "@tabler/icons-react";
 import BankTransactionsClientChrome from "../../components/bank-account/BankTransactionsClientChrome";
-import PrototypeFormBanner from "../../components/prototype/PrototypeFormBanner";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import SoleTraderTransactionCardView from "./SoleTraderTransactionCardView";
 import "./bank-accounts.css";
@@ -58,7 +57,6 @@ export default function SoleTraderTransactionsPage() {
       className="product-shell-page product-shell-page--full-width sole-trader-transactions-page bank-accounts-page--v1"
       aria-label="Transactions"
     >
-      <PrototypeFormBanner />
       <div className="sole-trader-transactions-page__content">
         <BankTransactionsClientChrome
           title="Transactions"

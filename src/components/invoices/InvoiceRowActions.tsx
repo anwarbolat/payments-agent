@@ -144,17 +144,27 @@ export function InvoiceHeaderActions({ invoice, onAction }: InvoiceRowActionsPro
         <ActionPopover
           aria-label={`More actions for ${invoice.number}`}
           rightAlignMenu
-          renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => (
-            <button
-              type="button"
-              className="entity-list-page__menu-button"
-              tabIndex={tabIndex}
-              data-element={dataElement}
-              {...ariaAttributes}
-            >
-              <ShellIcon icon={IconDotsVertical} size={16} />
-            </button>
-          )}
+          renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
+            const {
+              "aria-expanded": ariaExpanded,
+              "aria-haspopup": ariaHasPopup,
+              ...restAria
+            } = ariaAttributes;
+
+            return (
+              <button
+                type="button"
+                className="entity-list-page__menu-button"
+                tabIndex={tabIndex}
+                data-element={dataElement}
+                aria-haspopup={ariaHasPopup as "true"}
+                aria-expanded={ariaExpanded === "true"}
+                {...restAria}
+              >
+                <ShellIcon icon={IconDotsVertical} size={16} />
+              </button>
+            );
+          }}
         >
           {menu.map((item) => (
             <ActionPopoverItem key={item.id} onClick={() => onAction(item.id, invoice)}>

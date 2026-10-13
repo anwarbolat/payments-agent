@@ -5,7 +5,6 @@ import { Option, Select } from "carbon-react/lib/components/select";
 import Textarea from "carbon-react/lib/components/textarea";
 import Textbox from "carbon-react/lib/components/textbox";
 import Typography from "carbon-react/lib/components/typography";
-import PrototypeFormBanner from "../../../components/prototype/PrototypeFormBanner";
 import UnsavedFormLeaveDialog from "../../../components/unsaved-form/UnsavedFormLeaveDialog";
 import useUnsavedFormLeaveGuard, {
   markUnsavedFormResolved,
@@ -132,7 +131,6 @@ export default function NewInvoicePage() {
 
   return (
     <div className="product-shell-page--full-width new-invoice-page" aria-label="New invoice">
-      <PrototypeFormBanner />
       <header className="new-invoice-page__header">
         <div className="new-invoice-page__heading">
           <h1 className="new-invoice-page__title">

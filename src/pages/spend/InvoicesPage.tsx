@@ -161,17 +161,27 @@ export default function InvoicesPage() {
           <span className="invoices-page__menu-host">
             <ActionPopover
               aria-label="More invoice actions"
-              renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => (
-                <button
-                  type="button"
-                  className="entity-list-page__menu-button"
-                  tabIndex={tabIndex}
-                  data-element={dataElement}
-                  {...ariaAttributes}
-                >
-                  <ShellIcon icon={IconDotsVertical} size={16} />
-                </button>
-              )}
+              renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
+                const {
+                  "aria-expanded": ariaExpanded,
+                  "aria-haspopup": ariaHasPopup,
+                  ...restAria
+                } = ariaAttributes;
+
+                return (
+                  <button
+                    type="button"
+                    className="entity-list-page__menu-button"
+                    tabIndex={tabIndex}
+                    data-element={dataElement}
+                    aria-haspopup={ariaHasPopup as "true"}
+                    aria-expanded={ariaExpanded === "true"}
+                    {...restAria}
+                  >
+                    <ShellIcon icon={IconDotsVertical} size={16} />
+                  </button>
+                );
+              }}
             >
               <ActionPopoverItem onClick={() => openDialog({ type: "credit-note" })}>
                 Create credit note

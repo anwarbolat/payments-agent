@@ -231,12 +231,8 @@
   font: var(--global-font-static-heading-s);
 }
 
-.customer-ledger__controls .list-page__tabs-bar {
+.customer-ledger__controls {
   margin-bottom: var(--spacing200);
-}
-
-.customer-ledger__controls .list-page-status-control {
-  margin-bottom: 0;
 }
 
 .customer-ledger__table table {
@@ -414,11 +410,6 @@
 
   .customer-ageing__schedule {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .customer-ledger__controls .list-page-status-control {
-    overflow-x: auto;
-    scrollbar-width: none;
   }
 
   /* Phones keep the money in view: invoice, status, and outstanding only. */

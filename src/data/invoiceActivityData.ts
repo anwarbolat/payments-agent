@@ -1,6 +1,6 @@
 // MOCK DATA — replace with real API responses
 
-import { formatDDMMMYYYY, mockDaysAgo, parseDDMMMYYYY } from "../utils/mockDates";
+import { formatDDMMMYYYY, mockDaysAgo, sortActivityNewestFirst } from "../utils/mockDates";
 import { formatInvoiceGbp, type InvoiceListItem } from "./invoicesPageData";
 
 export type InvoiceActivityType = "email" | "reminder" | "payment" | "edited" | "comment" | "other";
@@ -99,11 +99,7 @@ function activityFor(invoice: InvoiceListItem): InvoiceActivityItem[] {
     });
   }
 
-  // Newest first; same-day events keep their natural order reversed (viewed → sent → created).
-  return items
-    .map((item, index) => ({ item, index, time: parseDDMMMYYYY(item.timestamp)?.getTime() ?? 0 }))
-    .sort((left, right) => right.time - left.time || right.index - left.index)
-    .map(({ item }) => item);
+  return sortActivityNewestFirst(items);
 }
 
 const ACTIVITY_BY_INVOICE_ID: Record<string, InvoiceActivityItem[]> = {};

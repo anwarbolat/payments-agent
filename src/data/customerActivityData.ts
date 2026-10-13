@@ -1,6 +1,6 @@
 // MOCK DATA — replace with real API responses
 
-import { formatDDMMMYYYY, mockDaysAgo, parseDDMMMYYYY } from "../utils/mockDates";
+import { formatDDMMMYYYY, mockDaysAgo, sortActivityNewestFirst } from "../utils/mockDates";
 import { formatPence, type CustomerRecord } from "./customerDetailData";
 import { getInvoiceActivity, type InvoiceActivityItem } from "./invoiceActivityData";
 import { INVOICE_LIST } from "./invoicesPageData";
@@ -8,13 +8,6 @@ import { INVOICE_LIST } from "./invoicesPageData";
 export type CustomerActivityItem = InvoiceActivityItem;
 
 const MAX_RAIL_ITEMS = 8;
-
-function sortNewestFirst(items: CustomerActivityItem[]): CustomerActivityItem[] {
-  return items
-    .map((item, index) => ({ item, index, time: parseDDMMMYYYY(item.timestamp)?.getTime() ?? 0 }))
-    .sort((left, right) => right.time - left.time || right.index - left.index)
-    .map(({ item }) => item);
-}
 
 /** Customer-level activity trail for the detail rail (newest first, capped for the sidebar). */
 export function getCustomerActivity(customer: CustomerRecord): CustomerActivityItem[] {
@@ -70,5 +63,5 @@ export function getCustomerActivity(customer: CustomerRecord): CustomerActivityI
     return true;
   });
 
-  return sortNewestFirst(deduped).slice(0, MAX_RAIL_ITEMS);
+  return sortActivityNewestFirst(deduped).slice(0, MAX_RAIL_ITEMS);
 }

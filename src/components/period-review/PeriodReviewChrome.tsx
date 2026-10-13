@@ -130,7 +130,6 @@ export default function PeriodReviewChrome({
             searchQuery={searchQuery}
             onSearchChange={onSearchChange}
             searchAriaLabel="Search period review transactions"
-            searchExpandDirection="right"
             filterAriaLabel={receiptsOnly ? "Show all transactions" : "Show transactions with receipts"}
             settingsAriaLabel="Period review table settings"
             filterPressed={receiptsOnly}
