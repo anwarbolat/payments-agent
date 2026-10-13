@@ -215,6 +215,15 @@
   min-width: 0;
 }
 
+/* Match Business Snapshot tile chrome (inset, hairline, radius). */
+.ask-sage--feed-v2-rail .business-feed-task-list--surface {
+  box-sizing: border-box;
+  padding: var(--bf-v2-inset);
+  border: var(--bf-v2-stroke);
+  border-radius: var(--bf-v2-radius);
+  background: var(--colorsUtilityYang100);
+}
+
 .ask-sage--feed-v2-rail .business-feed-v2-layout__activity-summary {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

@@ -567,7 +567,7 @@ export function AgentHubComposer({
           ariaLabel={ariaLabel}
           placeholder={effectivePlaceholder}
           showVoiceInput={showVoiceInput}
-          onExpandSidebar={onExpandSidebar ? () => onExpandSidebar(taskPrompt) : undefined}
+          onOpenSidebar={onExpandSidebar ? () => onExpandSidebar(taskPrompt) : undefined}
           showFileUpload={!showCopilotIcon}
           showCopilotIcon={showCopilotIcon}
           onFileSelect={setAttachedFile}
