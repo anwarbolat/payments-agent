@@ -1,45 +1,31 @@
-// MOCK DATA — replace with real API responses
+// MOCK DATA — replace with real API responses.
 
 import type { AgentHubPriorityPod } from "./agentHubPriorityPodData";
 import { getBusinessFeedV2PriorityTasks } from "./businessFeedV2PriorityTasks";
 
 export const BUSINESS_FEED_FULL_PAGE = {
-  title: "Business feed",
-  intro:
-    "Your Sage agents surface what matters first. Open an item to review or complete it.",
-  backLinkLabel: "Back",
+  title: "Work queue",
+  intro: "Review and complete the work that needs your attention.",
 } as const;
 
+/**
+ * Kept as a compatibility boundary for live Vite sessions that loaded the
+ * previous full-feed module before the Work queue redesign.
+ */
 export type BusinessFeedFullPodEntry = {
   pod: AgentHubPriorityPod;
-  /** When true, the primary CTA does nothing. */
-  ctaInert?: boolean;
-  /** When set, the primary CTA navigates instead of opening Copilot */
   routePath?: string;
-  /** When true with routePath, also open Copilot on that page. */
-  openCopilot?: boolean;
   seededWorkflowId?: ReturnType<typeof getBusinessFeedV2PriorityTasks>[number]["seededWorkflowId"];
-  seededState?: ReturnType<typeof getBusinessFeedV2PriorityTasks>[number]["seededState"];
 };
 
-/** Full-page feed — same four priority tasks as the Overview rail. */
-function forFullFeedPod(pod: AgentHubPriorityPod): AgentHubPriorityPod {
-  return {
-    ...pod,
-    showProgress: false,
-    showEyebrow: pod.showEyebrow === true,
-  };
-}
-
-export function buildBusinessFeedFullPodEntries(
-  _briefingTitle?: string,
-): BusinessFeedFullPodEntry[] {
+export function buildBusinessFeedFullPodEntries(): BusinessFeedFullPodEntry[] {
   return getBusinessFeedV2PriorityTasks().map((entry) => ({
-    pod: forFullFeedPod(entry.pod),
-    ctaInert: entry.ctaInert,
+    pod: {
+      ...entry.pod,
+      showProgress: false,
+      showEyebrow: entry.pod.showEyebrow === true,
+    },
     routePath: entry.routePath,
-    openCopilot: entry.openCopilot,
     seededWorkflowId: entry.seededWorkflowId,
-    seededState: entry.seededState,
   }));
 }

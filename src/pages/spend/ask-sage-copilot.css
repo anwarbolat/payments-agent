@@ -1630,7 +1630,14 @@ html:has(.product-shell__main--ask-sage) body {
 /* Carbon Pill hardcodes 2px + 0.7px letter-spacing — match pod stroke, reset tracking */
 .ask-sage--feed-v3
   .agent-hub-priority-pod
-  [data-role="agent-hub-priority-pill"][data-component="pill"] {
+  [data-role="agent-hub-priority-pill"][data-component="pill"],
+.ask-sage--feed-v3
+  .business-feed-task-list
+  [data-role="agent-hub-priority-pill"][data-component="pill"]:not(
+    [data-visual-tone="warning"]
+  ):not(
+    [data-visual-tone^="negative"]
+  ) {
   border-width: var(--borderWidth100) !important;
   border-color: var(--agent-hub-feed-v3-stroke) !important;
   letter-spacing: 0.4px !important;

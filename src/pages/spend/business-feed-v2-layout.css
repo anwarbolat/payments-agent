@@ -31,9 +31,9 @@
   --bf-v2-pod-span-2-width: calc(var(--bf-v2-card-width) * 2 + var(--bf-v2-gap-group));
   /* For you horizontal cards — 80% solid surface over the orb wash */
   --bf-v2-for-you-pod-surface: 80%;
-  /* Wash ends just under Create / Chase quick actions */
-  --bf-v2-gradient-wash-height: calc(var(--spacing800) * 5 + var(--spacing200));
-  --bf-v2-gradient-wash-fade: var(--spacing500);
+  /* AI wash fades out below the hero — rest of Overview uses flat canvas */
+  --bf-v2-gradient-wash-height: calc(var(--spacing800) * 7 + var(--spacing500));
+  --bf-v2-gradient-wash-fade: var(--spacing800);
 }
 
 /* —— Page canvas —— */
@@ -41,11 +41,8 @@
   max-width: none;
 }
 
-/* Full-bleed canvas — override feed-v4’s 1260px agent-hub-page cap */
-.ask-sage--feed-v2-rail.ask-sage--feed-v4
-  .business-feed-v2-layout__canvas.ai-orb-backdrop.agent-hub-page.agent-hub-page--feed-v4,
-.ask-sage--feed-v2-rail
-  .business-feed-v2-layout__canvas.ai-orb-backdrop.agent-hub-page {
+/* Full-bleed orb wash — content column capped at --agent-hub-feed-v4-layout-max; v2 rail spans the shell main */
+.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas.ai-orb-backdrop.agent-hub-page {
   max-width: none;
   width: 100%;
   margin-inline: 0;
@@ -72,27 +69,15 @@
   gap: var(--bf-v2-gap-page);
   box-sizing: border-box;
   width: 100%;
-  /* Full canvas width — For you + snapshot break beyond the 1260 wrapper.
-     Copilot hero/composer keep their own max-width. */
-  max-width: none;
+  max-width: min(var(--agent-hub-feed-v4-layout-max), 100%);
   min-width: 0;
-  margin-inline: 0;
+  margin-inline: auto;
   margin-block-start: calc(-1 * var(--spacing200));
   padding-inline: 0;
-  --bf-v2-rail-columns: 4;
-}
-
-/* Keep Copilot (greeting + composer) on the centred reading column */
-.ask-sage--feed-v2-rail
-  .business-feed-v2-layout__customize-section:has(.business-feed-v2-layout__copilot-stack) {
-  width: 100%;
-  max-width: min(var(--agent-hub-feed-v4-layout-max), 100%);
-  margin-inline: auto;
 }
 
 @media (max-width: 900px) {
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__customize-section:has(.business-feed-v2-layout__copilot-stack) {
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__content {
     max-width: 100%;
   }
 }
@@ -101,19 +86,13 @@
   position: relative;
   width: 100%;
   min-width: 0;
-  /* Measure available main-column width (shrinks when Copilot docks) */
-  container-type: inline-size;
-  container-name: bf-v2-main;
 }
 
-/* Interactive dot grid — top half only; behind hero content (ai-accounting) */
+/* Interactive dot grid — top half only; behind hero content (not over the composer) */
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas.ai-orb-backdrop > .constellation-grid {
   inset: 0 0 auto 0;
   z-index: 2;
-  /* Keep the grid within the wash so dots don’t hang under Business feed */
-  height: calc(
-    var(--bf-v2-gradient-wash-height) + var(--bf-v2-gradient-wash-fade)
-  );
+  height: min(50vh, calc(var(--spacing800) * 6));
   opacity: 1;
   pointer-events: none;
 }
@@ -123,7 +102,6 @@
   z-index: 3;
 }
 
-/* Fade wash to flat canvas colour below the hero */
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas.ai-orb-backdrop::after {
   content: "";
   position: absolute;
@@ -139,7 +117,24 @@
   );
 }
 
-/* Hero wash — overlapping orbs, heavier blur for one blended field (ai-accounting) */
+.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing100);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: calc(var(--bf-v2-gap-section) * 2);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  z-index: 2;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas-controls [data-component="button"] {
+  white-space: nowrap;
+}
+
+/* Hero wash — overlapping orbs, heavier blur for one blended field */
 .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--green {
   top: -30%;
   left: -16%;
@@ -184,46 +179,6 @@
   filter: blur(var(--spacing200)) saturate(1.55);
 }
 
-/* Wrapped feed sections make the canvas taller; keep the hero wash anchored to
-   the orbs' own size instead of moving it above the canvas with page-height offsets. */
-@container bf-v2-main (max-width: 1100px) {
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb {
-    top: 0;
-  }
-
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--green {
-    width: max(72%, var(--bf-v2-gradient-wash-height));
-    translate: 0 -30%;
-  }
-
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--violet {
-    width: max(68%, var(--bf-v2-gradient-wash-height));
-    translate: 0 -25%;
-  }
-
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__canvas .ai-orb-backdrop__orb--teal {
-    translate: 0 -10%;
-  }
-}
-
-.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas-controls {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing100);
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  width: 100%;
-  max-width: none;
-  min-height: calc(var(--bf-v2-gap-section) * 2);
-  box-sizing: border-box;
-  flex-shrink: 0;
-  z-index: 2;
-}
-
-.ask-sage--feed-v2-rail .business-feed-v2-layout__canvas-controls [data-component="button"] {
-  white-space: nowrap;
-}
-
 .ask-sage--feed-v2-rail .business-feed-v2-layout__zone {
   display: flex;
   flex-direction: column;
@@ -247,6 +202,52 @@
   gap: var(--bf-v2-gap-group);
   width: 100%;
   min-width: 0;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__zone--for-you {
+  margin-top: var(--bf-v2-gap-section);
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__for-you-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+  min-width: 0;
+}
+
+.ask-sage--feed-v2-rail .business-feed-v2-layout__activity-summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--spacing300);
+  align-items: center;
+  min-width: 0;
+  min-height: var(--spacing400);
+  padding-inline: var(--spacing300);
+}
+
+.ask-sage--feed-v2-rail
+  .business-feed-v2-layout__activity-summary-title[data-component="typography"] {
+  font-weight: var(--fontWeights500);
+  white-space: nowrap;
+}
+
+.ask-sage--feed-v2-rail
+  .business-feed-v2-layout__activity-summary-description[data-component="typography"] {
+  min-width: 0;
+  color: var(--colorsUtilityYin090);
+}
+
+@media (max-width: 700px) {
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__activity-summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--spacing100) var(--spacing200);
+    padding-inline: var(--spacing200);
+  }
+
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__activity-summary-description {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__connectors-cta {
@@ -315,41 +316,6 @@
   );
 }
 
-/* Stretch the field stack so the textarea fills the taller start height */
-.ask-sage--feed-v2-rail
-  .business-feed-v2-layout__composer
-  .sage-copilot-chat-composer--feed-v3.sage-copilot-chat-composer--multiline-inline-actions
-  .sage-copilot-chat-composer__field,
-.ask-sage--feed-v2-rail
-  .business-feed-v2-layout__composer
-  .sage-copilot-chat-composer--feed-v3.sage-copilot-chat-composer--multiline-inline-actions
-  .sage-copilot-chat-composer__field-inner,
-.ask-sage--feed-v2-rail
-  .business-feed-v2-layout__composer
-  .sage-copilot-chat-composer--feed-v3.sage-copilot-chat-composer--multiline-inline-actions
-  .sage-copilot-chat-composer__textarea-wrap {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-  height: 100%;
-}
-
-.ask-sage--feed-v2-rail
-  .business-feed-v2-layout__composer
-  .sage-copilot-chat-composer--feed-v3.sage-copilot-chat-composer--multiline-inline-actions
-  .sage-copilot-chat-composer__textarea-wrap
-  > div[data-component="textarea"],
-.ask-sage--feed-v2-rail
-  .business-feed-v2-layout__composer
-  .sage-copilot-chat-composer--feed-v3.sage-copilot-chat-composer--multiline-inline-actions
-  .sage-copilot-chat-composer__textarea-wrap
-  [role="presentation"] {
-  flex: 1 1 auto;
-  min-height: 0;
-  height: 100%;
-}
-
 .ask-sage--feed-v2-rail .business-feed-v2-layout__composer .agent-hub-composer-quick-actions {
   gap: var(--bf-v2-gap-tight);
   justify-content: center;
@@ -384,15 +350,18 @@
   max-width: var(--product-shell-content-width-sm);
 }
 
-/* —— For you rail — same column track as business snapshot; wraps instead of scrolling —— */
+/* —— For you horizontal rail —— */
 .ask-sage--feed-v2-rail .business-feed-v2-layout__rail {
-  display: grid;
-  grid-template-columns: repeat(var(--bf-v2-rail-columns), minmax(0, 1fr));
+  display: flex;
   gap: var(--bf-v2-gap-group);
   min-width: 0;
-  overflow: visible;
-  padding-block-end: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block-end: var(--bf-v2-gap-tight);
   padding-inline: var(--bf-v2-gap-tight);
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--bf-v2-gap-tight);
+  -webkit-overflow-scrolling: touch;
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__rail:focus-within {
@@ -405,9 +374,9 @@
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__rail > .agent-hub-priority-pod,
 .ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod.agent-hub-feed-v3-skeleton__pod {
-  width: auto;
-  max-width: none;
-  min-width: 0;
+  flex: 0 0 min(100%, var(--bf-v2-card-width));
+  scroll-snap-align: start;
+  align-self: stretch;
   min-height: var(--bf-v2-card-min-height);
   margin-block: 0;
   display: flex;
@@ -421,7 +390,6 @@
     var(--colorsUtilityYang100) var(--bf-v2-for-you-pod-surface),
     transparent
   );
-  box-sizing: border-box;
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__heading {
@@ -450,30 +418,12 @@
   gap: var(--bf-v2-gap-tight);
 }
 
-/* CTA + ⋮ always share one row, even on the narrowest cards */
 .ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__footer-actions {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: var(--bf-v2-gap-tight);
   width: 100%;
-  min-width: 0;
 }
 
-.ask-sage--feed-v2-rail
-  .business-feed-v2-layout__rail
-  .agent-hub-priority-pod__footer-actions
-  > [data-component="button"] {
-  flex: 1 1 auto;
-  width: auto;
-  min-width: 0;
-}
-
-.ask-sage--feed-v2-rail
-  .business-feed-v2-layout__rail
-  .agent-hub-priority-pod__footer-actions
-  .agent-hub-priority-pod__menu {
-  flex: 0 0 auto;
+.ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__footer [data-component="button"] {
+  width: 100%;
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__empty {
@@ -512,8 +462,8 @@
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__content {
   display: grid;
-  /* Shares --bf-v2-rail-columns with For you so both densify in lockstep */
-  grid-template-columns: repeat(var(--bf-v2-rail-columns), minmax(0, 1fr));
+  /* Four columns — aligns with the For you pod rail (2 + 1 + 1 on row one). */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--bf-v2-gap-group);
   min-width: 0;
   padding-inline: var(--bf-v2-gap-tight);
@@ -790,194 +740,34 @@
   outline-offset: var(--spacing050);
 }
 
-/*
- * Responsive densify — driven by main-column width (container), so opening the
- * Copilot dock reflows the same way as narrowing the browser.
- *
- * Steps: 4 tracks → 2 tracks → 1 full-width column.
- * Selectors keep .ask-sage--feed-v2-rail so they beat the base rules (specificity).
- */
-@container bf-v2-main (max-width: 1100px) {
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__rail,
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__snapshot
-    .business-snapshot-panel__content {
-    --bf-v2-rail-columns: 2;
-  }
-
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__snapshot
-    .business-snapshot-panel__section[aria-labelledby="business-snapshot-cash-title"],
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__snapshot
-    .business-snapshot-panel__section[aria-labelledby="business-snapshot-cash-in-out-title"],
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__widget,
-  .ask-sage--feed-v2-rail
-    .business-snapshot-panel--customize
-    .business-snapshot-panel__customize-tile--span-2 {
-    grid-column: span 2;
+@media (max-width: 768px) {
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@container bf-v2-main (max-width: 720px) {
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__rail,
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__snapshot
-    .business-snapshot-panel__content {
-    --bf-v2-rail-columns: 1;
-  }
-
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__section-header {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__section-header > [data-component="button"],
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__section-header
-    .agent-hub-feed-section__actions {
-    width: 100%;
-  }
-
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__section-header
-    .agent-hub-feed-section__actions
-    [data-component="button"] {
-    width: 100%;
-  }
-
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__rail > .agent-hub-priority-pod,
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__rail
-    .agent-hub-priority-pod.agent-hub-feed-v3-skeleton__pod {
-    min-height: 0;
-  }
-
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__subtitle,
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__rail
-    .agent-hub-priority-pod__subtitle-line-label {
-    display: block;
-    -webkit-line-clamp: unset;
-    -webkit-box-orient: unset;
-    overflow: visible;
-  }
-
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__footer {
-    margin-top: var(--bf-v2-gap-tight);
-  }
-
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__rail
-    .agent-hub-priority-pod__footer-actions
-    > [data-component="button"] {
-    flex: 1 1 auto;
-    width: auto;
-    min-width: 0;
-  }
-
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__section,
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__widget,
-  .ask-sage--feed-v2-rail
-    .business-snapshot-panel--customize
-    .business-snapshot-panel__customize-tile,
-  .ask-sage--feed-v2-rail
-    .business-snapshot-panel--customize
-    .business-snapshot-panel__customize-tile--span-2 {
-    grid-column: 1 / -1;
-  }
-
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__metrics {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/*
- * Viewport fallback — same densify steps when the window itself is narrow
- * (covers hard refresh / environments where the container query didn’t apply).
- */
-@media (max-width: 1100px) {
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__rail,
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__snapshot
-    .business-snapshot-panel__content {
-    --bf-v2-rail-columns: 2;
-  }
-
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__snapshot
-    .business-snapshot-panel__section[aria-labelledby="business-snapshot-cash-title"],
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__snapshot
-    .business-snapshot-panel__section[aria-labelledby="business-snapshot-cash-in-out-title"],
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__widget {
-    grid-column: span 2;
-  }
-}
-
-@media (max-width: 720px) {
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__rail,
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__snapshot
-    .business-snapshot-panel__content {
-    --bf-v2-rail-columns: 1;
-  }
-
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__section-header {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__section-header
-    .agent-hub-feed-section__actions,
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__section-header
-    .agent-hub-feed-section__actions
-    [data-component="button"] {
-    width: 100%;
-  }
-
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__rail > .agent-hub-priority-pod,
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__rail
-    .agent-hub-priority-pod.agent-hub-feed-v3-skeleton__pod {
-    min-height: 0;
-  }
-
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__rail .agent-hub-priority-pod__subtitle,
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__rail
-    .agent-hub-priority-pod__subtitle-line-label {
-    display: block;
-    -webkit-line-clamp: unset;
-    -webkit-box-orient: unset;
-    overflow: visible;
-  }
-
-  .ask-sage--feed-v2-rail
-    .business-feed-v2-layout__rail
-    .agent-hub-priority-pod__footer-actions
-    > [data-component="button"] {
-    flex: 1 1 auto;
-    width: auto;
-    min-width: 0;
-  }
-
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__section,
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__widget {
-    grid-column: 1 / -1;
-  }
-
-  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__metrics {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Page-level spacing when the whole window is narrow */
 @media (max-width: 640px) {
   .ask-sage--feed-v2-rail {
     --bf-v2-card-width: calc(var(--bf-v2-unit) * 33);
     --bf-v2-gap-page: calc(var(--bf-v2-unit) * 4);
+  }
+
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__section,
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__widget {
+    grid-column: 1 / -1;
+  }
+
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-sage--feed-v2-rail .business-feed-v2-layout__rail {
+    scroll-snap-type: none;
   }
 }
