@@ -24,10 +24,12 @@ const AskSageChatView = lazy(() => import("../../pages/spend/AskSageChatView"));
 let rememberedDockWidthPx = COPILOT_DOCK_WIDTH_DEFAULT_PX;
 
 type DockMotion = "enter" | "exit" | null;
-/** Maximise uses the shared keyframes; restore plays the same animation in reverse. */
+/** Maximise and restore each use their own ease-out keyframes. */
 type RailMotion = "expand" | "restore" | null;
 
 const MAXIMIZE_EASE_MS = 420;
+/** Slightly snappier than expand — still eases out into the dock. */
+const RESTORE_EASE_MS = 320;
 /** Matches product-shell docked gutter (`--spacing050`). */
 const DOCK_PAGE_GAP_PX = 4;
 
@@ -153,20 +155,33 @@ export default function ProductShellCopilotWorkspace() {
     }
   }, [shouldShow, copilotDockMaximized, railMotion]);
 
-  // Maximising must not keep the enter animation class (it pins width at 320px).
+  // Enter pins dock width at 320px — drop it for maximise / restore morphs.
   useEffect(() => {
-    if (copilotDockMaximized && motion === "enter") {
+    if (motion !== "enter") return;
+    if (copilotDockMaximized || railMotion != null) {
       setMotion(null);
     }
-  }, [copilotDockMaximized, motion]);
+  }, [copilotDockMaximized, motion, railMotion]);
+
+  // Track open/close separately from maximise toggles (those share this effect’s deps).
+  const prevShouldShowRef = useRef(false);
 
   // Mount before paint so fullscreen → dock does not flash an empty frame.
   useLayoutEffect(() => {
     if (shouldShow) {
+      const justOpened = !prevShouldShowRef.current;
+      prevShouldShowRef.current = true;
       setIsMounted(true);
-      setMotion((current) => (current === "exit" || current == null ? "enter" : current));
+      // Only slide the rail in when Copilot actually opens — not when maximise /
+      // restore re-runs this effect (that used to re-add dock-enter mid-restore,
+      // which CSS then killed the restore animation and left a stuck shadow).
+      if (justOpened) {
+        setMotion((current) => (current === "exit" || current == null ? "enter" : current));
+      }
       return;
     }
+
+    prevShouldShowRef.current = false;
 
     setIsMounted((mounted) => {
       if (!mounted) return mounted;
@@ -380,7 +395,10 @@ export default function ProductShellCopilotWorkspace() {
       if (event.target !== event.currentTarget) return;
 
       const name = event.animationName;
-      if (name.includes("product-shell-copilot-rail-maximize")) {
+      if (
+        name.includes("product-shell-copilot-rail-maximize") ||
+        name.includes("product-shell-copilot-rail-restore")
+      ) {
         const ended = railMotionRef.current;
         if (ended === "expand" || ended === "restore") {
           finishRailMotion(ended);
@@ -448,6 +466,7 @@ export default function ProductShellCopilotWorkspace() {
           "--product-shell-copilot-dock-width": `${dockWidthPx}px`,
           "--product-shell-copilot-rail-width": `${railWidthPx}px`,
           "--product-shell-copilot-rail-duration": `${MAXIMIZE_EASE_MS}ms`,
+          "--product-shell-copilot-rail-restore-duration": `${RESTORE_EASE_MS}ms`,
         } as CSSProperties
       }
       onAnimationEnd={handleAnimationEnd}

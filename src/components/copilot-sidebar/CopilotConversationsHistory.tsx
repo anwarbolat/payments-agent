@@ -3,16 +3,33 @@ import {
   ActionPopover,
   ActionPopoverItem,
 } from "carbon-react/lib/components/action-popover";
-import { IconCheck, IconChevronLeft, IconDots, IconEdit, IconX } from "@tabler/icons-react";
+import {
+  IconAdjustmentsHorizontal,
+  IconCheck,
+  IconChevronLeft,
+  IconDots,
+  IconEdit,
+  IconX,
+} from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
 import type { AskSageChatItem } from "../../data/askSageCopilotData";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import CopilotConversationsSettings from "./CopilotConversationsSettings";
 
 /** Prefer a fuller list here than the old popover’s five-item cap. */
 const HISTORY_LIMIT = 20;
 
+type ConversationsPanel = "history" | "settings";
+
 type CopilotConversationsHistoryProps = {
-  onBack: () => void;
+  /**
+   * `panel` — full-width replacement opened from the Recents button (docked sidebar).
+   * `rail` — persistent left list beside chat when Copilot is maximised.
+   */
+  layout?: "panel" | "rail";
+  /** Highlight the open conversation in the list (rail layout). */
+  selectedChatId?: string | null;
+  onBack?: () => void;
   onNewChat: () => void;
   onSelectChat: (id: string) => void;
 };
@@ -24,6 +41,7 @@ type RenameDraft = {
 
 type ConversationRowProps = {
   item: AskSageChatItem;
+  isSelected?: boolean;
   onSelect: () => void;
   onRename: () => void;
 };
@@ -108,18 +126,23 @@ function ConversationRenameInput({
  * One history row: title opens the chat; hover reveals a ⋯ ActionPopover.
  * Think of it like a Figma list item with an overflow menu that only shows on hover.
  */
-function ConversationRow({ item, onSelect, onRename }: ConversationRowProps) {
+function ConversationRow({ item, isSelected = false, onSelect, onRename }: ConversationRowProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
     <div
-      className={`ask-sage__conversations-row${
-        isMenuOpen ? " ask-sage__conversations-row--menu-open" : ""
-      }`}
+      className={[
+        "ask-sage__conversations-row",
+        isSelected ? "ask-sage__conversations-row--selected" : "",
+        isMenuOpen ? "ask-sage__conversations-row--menu-open" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
       <button
         type="button"
         className="ask-sage__conversations-item"
+        aria-current={isSelected ? "true" : undefined}
         onClick={onSelect}
       >
         {item.title}
@@ -162,18 +185,22 @@ function ConversationRow({ item, onSelect, onRename }: ConversationRowProps) {
 }
 
 /**
- * Full-panel conversation history — back, title, new chat, and today’s list.
- * Selecting a row always opens that chat in place.
+ * Conversation history — either a full-panel overlay (docked Recents button)
+ * or a persistent left rail beside chat when Copilot is maximised.
  */
 export default function CopilotConversationsHistory({
+  layout = "panel",
+  selectedChatId = null,
   onBack,
   onNewChat,
   onSelectChat,
 }: CopilotConversationsHistoryProps) {
   const { recentChats, renameRecentChat } = useAskSageCopilot();
+  const [panel, setPanel] = useState<ConversationsPanel>("history");
   const [renameDraft, setRenameDraft] = useState<RenameDraft | null>(null);
   const renameDraftRef = useRef<RenameDraft | null>(null);
   const renameInputRef = useRef<HTMLInputElement>(null);
+  const isRail = layout === "rail";
 
   // Prototype: keep the history panel to a single “Today” bucket.
   const todayChats = useMemo(
@@ -183,6 +210,19 @@ export default function CopilotConversationsHistory({
         .slice(0, HISTORY_LIMIT),
     [recentChats],
   );
+
+  if (panel === "settings") {
+    // Settings owns the conversations flex shell. Avoid an unstyled wrapper —
+    // that broke min-height:0 and stopped the settings body from scrolling.
+    if (isRail) {
+      return (
+        <div className="ask-sage__conversations--rail">
+          <CopilotConversationsSettings onBack={() => setPanel("history")} />
+        </div>
+      );
+    }
+    return <CopilotConversationsSettings onBack={() => setPanel("history")} />;
+  }
 
   const startRename = (item: AskSageChatItem) => {
     const nextDraft = { id: item.id, name: item.title };
@@ -218,25 +258,42 @@ export default function CopilotConversationsHistory({
   };
 
   return (
-    <div className="ask-sage__conversations">
+    <div
+      className={`ask-sage__conversations${isRail ? " ask-sage__conversations--rail" : ""}`}
+      aria-label={isRail ? "Recent chats" : undefined}
+    >
       <header className="ask-sage__task-header ask-sage__conversations-header">
         <div className="ask-sage__task-header-leading">
-          {/* Same labeled-action pattern as Recents: icon + title as one control */}
-          <button
-            type="button"
-            className="ask-sage__task-header-action ask-sage__task-header-action--labeled"
-            title="Back to chat"
-            onClick={onBack}
-          >
-            <ShellIcon icon={IconChevronLeft} size={18} />
-            <span className="ask-sage__recents-trigger-label">Copilot chat</span>
-          </button>
+          {isRail ? (
+            <h2 className="ask-sage__task-header-title">Recents</h2>
+          ) : (
+            /* Same labeled-action pattern as Recents: icon + title as one control */
+            <button
+              type="button"
+              className="ask-sage__task-header-action ask-sage__task-header-action--labeled"
+              title="Back to chat"
+              onClick={onBack}
+            >
+              <ShellIcon icon={IconChevronLeft} size={18} />
+              <span className="ask-sage__recents-trigger-label">Copilot chat</span>
+            </button>
+          )}
         </div>
         <div className="ask-sage__task-header-actions">
           <button
             type="button"
             className="ask-sage__task-header-action"
+            aria-label="Settings"
+            data-compact-label="Settings"
+            onClick={() => setPanel("settings")}
+          >
+            <ShellIcon icon={IconAdjustmentsHorizontal} size={18} />
+          </button>
+          <button
+            type="button"
+            className="ask-sage__task-header-action"
             aria-label="New chat"
+            data-compact-label="New chat"
             onClick={onNewChat}
           >
             <ShellIcon icon={IconEdit} size={18} />
@@ -272,6 +329,7 @@ export default function CopilotConversationsHistory({
                   ) : (
                     <ConversationRow
                       item={item}
+                      isSelected={selectedChatId === item.id}
                       onSelect={() => onSelectChat(item.id)}
                       onRename={() => startRename(item)}
                     />

@@ -118,6 +118,13 @@ import {
   hasWelcomeInvoiceStyleFlow,
   WELCOME_ONBOARDING_RESPONSE_PRESET,
 } from "./welcomeOnboardingChat";
+import {
+  COPILOT_LOADING_PHASE_1_MS,
+  COPILOT_LOADING_PHASE_2_MS,
+  COPILOT_NAVIGATE_WAIT_MS,
+  COPILOT_RESPONSE_WAIT_MS,
+  scaleCopilotLoadingMs,
+} from "../../utils/copilotLoadingWait";
 
 /** PROTOTYPE: simulated canvas fetch — keep in sync across open paths */
 const CANVAS_LOADING_MS = 2000;
@@ -178,6 +185,7 @@ export function useCopilotChat(
   const [pagerPage, setPagerPage] = useState(1);
   const [isWaitingForResponse, setIsWaitingForResponse] = useState(false);
   const [loadingPhase, setLoadingPhase] = useState(0);
+  const [loadingKind, setLoadingKind] = useState<"reply" | "navigate">("reply");
   const [welcomeSuggestionsKey, setWelcomeSuggestionsKey] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const [chatPosition, setChatPosition] = useState<"left" | "right">("left");
@@ -687,6 +695,7 @@ export function useCopilotChat(
     setBarclaysConnectOpen(false);
     setIsWaitingForResponse(false);
     setLoadingPhase(0);
+    setLoadingKind("reply");
     setIsCanvasLoading(false);
 
     setMessages((previous) => {
@@ -925,15 +934,27 @@ export function useCopilotChat(
 
     setIsWaitingForResponse(true);
     setLoadingPhase(0);
+    // Open / Go to uses a single “Taking you there…” wait — no analysing→preparing cycle.
+    const isNavigateWait = Boolean(parseOpenAreaPrompt(content));
+    setLoadingKind(isNavigateWait ? "navigate" : "reply");
     const sendGeneration = ++sendGenerationRef.current;
-    window.setTimeout(() => {
-      if (sendGeneration !== sendGenerationRef.current) return;
-      setLoadingPhase(1);
-    }, 1000);
-    window.setTimeout(() => {
-      if (sendGeneration !== sendGenerationRef.current) return;
-      setLoadingPhase(2);
-    }, 2000);
+    // PROTOTYPE: Settings can stretch wait (1× / 2× / 3×) to study loading UI.
+    const phase1Ms = scaleCopilotLoadingMs(COPILOT_LOADING_PHASE_1_MS);
+    const phase2Ms = scaleCopilotLoadingMs(COPILOT_LOADING_PHASE_2_MS);
+    // Navigate waits are one step — ⅓ the three-phase reply duration (still respects Settings 1×/2×/3×).
+    const responseWaitMs = scaleCopilotLoadingMs(
+      isNavigateWait ? COPILOT_NAVIGATE_WAIT_MS : COPILOT_RESPONSE_WAIT_MS,
+    );
+    if (!isNavigateWait) {
+      window.setTimeout(() => {
+        if (sendGeneration !== sendGenerationRef.current) return;
+        setLoadingPhase(1);
+      }, phase1Ms);
+      window.setTimeout(() => {
+        if (sendGeneration !== sendGenerationRef.current) return;
+        setLoadingPhase(2);
+      }, phase2Ms);
+    }
 
     const askBankTransactionActionLabels = new Set([
       FIND_MATCHES_LABEL,
@@ -991,7 +1012,7 @@ export function useCopilotChat(
           setActiveWorkflow(null);
           setSelectedBankTransactionIds(new Set());
           setIsWaitingForResponse(false);
-        }, 3000);
+        }, responseWaitMs);
         return;
       }
     }
@@ -1036,7 +1057,7 @@ export function useCopilotChat(
             setActiveWorkflow(null);
             setSelectedBankTransactionIds(new Set());
             setIsWaitingForResponse(false);
-          }, 3000);
+          }, responseWaitMs);
           return;
         }
 
@@ -1063,7 +1084,7 @@ export function useCopilotChat(
           setActiveWorkflow(null);
           setSelectedBankTransactionIds(new Set());
           setIsWaitingForResponse(false);
-        }, 3000);
+        }, responseWaitMs);
         return;
       }
     }
@@ -1128,7 +1149,7 @@ export function useCopilotChat(
         setActiveWorkflow(null);
         setSelectedBankTransactionIds(new Set());
         setIsWaitingForResponse(false);
-      }, 3000);
+      }, responseWaitMs);
       return;
     }
 
@@ -1150,7 +1171,7 @@ export function useCopilotChat(
           if (sendGeneration !== sendGenerationRef.current) return;
           openCanvasWithLoading("getting-started");
         }, 0);
-      }, 3000);
+      }, responseWaitMs);
       return;
     }
 
@@ -1192,7 +1213,7 @@ export function useCopilotChat(
             }, BANK_WAITING_BEFORE_POPOVER_MS);
             barclaysFlowTimersRef.current.push(openTimer);
           }
-        }, isBankWaiting ? 900 : 3000);
+        }, isBankWaiting ? scaleCopilotLoadingMs(900) : responseWaitMs);
         return;
       }
     }
@@ -1587,7 +1608,7 @@ export function useCopilotChat(
         },
       ]);
       setIsWaitingForResponse(false);
-    }, 3000);
+    }, responseWaitMs);
   };
 
   const openCanvasForMessage = (messageIndex: number, canvasTitle?: string) => {
@@ -1943,6 +1964,7 @@ export function useCopilotChat(
     setPagerPage,
     isWaitingForResponse,
     loadingPhase,
+    loadingKind,
     isMobile,
     chatPosition,
     setChatPosition,

@@ -107,6 +107,7 @@ export default function AskSageChatView({
     openExistingChat,
     sendPrompt,
     syncCurrentChatToRecents,
+    selectedId,
     copilotPresentation,
     setCopilotPresentation,
     copilotDockMaximized,
@@ -300,6 +301,15 @@ export default function AskSageChatView({
   // First-time onboarding: no prior chats exist, so hide the recents switcher.
   const showRecentsMenu =
     chat.chatScenario?.responsePreset !== WELCOME_ONBOARDING_RESPONSE_PRESET;
+  const showRecentsRail = copilotDockMaximized && showRecentsMenu;
+  const showRecentsButton = showRecentsMenu && !showRecentsRail;
+
+  // When maximising, drop the overlay history and keep Recents in the left rail.
+  useEffect(() => {
+    if (!copilotDockMaximized) return;
+    setShowConversationsHistory(false);
+    syncCurrentChatToRecents();
+  }, [copilotDockMaximized, syncCurrentChatToRecents]);
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -324,8 +334,28 @@ export default function AskSageChatView({
   }, [chat.quickPickOpen, onCloseChat, showConversationsHistory]);
 
   return (
-    <div className="ask-sage__chat-panel">
-      {showConversationsHistory ? (
+    <div
+      className={[
+        "ask-sage__chat-panel",
+        showRecentsRail ? "ask-sage__chat-panel--with-recents-rail" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {showRecentsRail ? (
+        <Suspense fallback={<RouteFallback />}>
+          <CopilotConversationsHistory
+            layout="rail"
+            selectedChatId={selectedId}
+            onNewChat={handleNewChat}
+            onSelectChat={(id) => {
+              openExistingChat(id);
+            }}
+          />
+        </Suspense>
+      ) : null}
+
+      {showConversationsHistory && !showRecentsRail ? (
         <Suspense fallback={<RouteFallback />}>
           <CopilotConversationsHistory
             onBack={() => setShowConversationsHistory(false)}
@@ -337,10 +367,10 @@ export default function AskSageChatView({
           />
         </Suspense>
       ) : (
-        <>
+        <div className="ask-sage__chat-main">
       <header className="ask-sage__task-header">
           <div className="ask-sage__task-header-leading">
-            {showRecentsMenu ? (
+            {showRecentsButton ? (
               <Suspense
                 fallback={
                   <h2 className="ask-sage__task-header-title" title={headerTitle}>
@@ -429,6 +459,7 @@ export default function AskSageChatView({
               openCanvasIndex={chat.openCanvasIndex}
               isWaitingForResponse={chat.isWaitingForResponse}
               loadingPhase={chat.loadingPhase}
+              loadingKind={chat.loadingKind}
               isMobile={chat.isMobile}
               canvasOpen={chat.canvasOpen}
               isFullScreen={chat.isFullScreen}
@@ -660,7 +691,7 @@ export default function AskSageChatView({
           />
         </Suspense>
       ) : null}
-        </>
+        </div>
       )}
     </div>
   );

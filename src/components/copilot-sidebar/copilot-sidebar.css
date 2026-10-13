@@ -173,12 +173,108 @@
 
 /* Sparkle loading icon pulse animation */
 .sparkle-loading-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  flex-shrink: 0;
   animation: sparkle-pulse 1.2s ease-in-out infinite;
   mix-blend-mode: multiply;
 }
+
+.sparkle-loading-icon--preview {
+  width: 32px;
+  height: 32px;
+}
+
 @keyframes sparkle-pulse {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.5; transform: scale(0.9); }
+}
+
+/* Dot-circle Copilot response loader — monochrome dots, phase-specific motion */
+.sage-copilot-response-loader {
+  /* Ink that flips with light / dark theme */
+  --copilot-loader-ink: var(--colorsUtilityYin090);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sage-copilot-response-loader__svg {
+  display: block;
+}
+
+.sage-copilot-response-loader__dot {
+  fill: var(--copilot-loader-ink);
+  opacity: 0.22;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Analysing — left → right scanning glow across the circle */
+.sage-copilot-response-loader--analysing .sage-copilot-response-loader__dot {
+  animation: sage-copilot-loader-scan 1.2s ease-in-out infinite;
+  animation-delay: calc(var(--copilot-loader-column, 0) * 180ms);
+}
+
+/* Fetching — outer ring inward to the centre (radar proximity) */
+.sage-copilot-response-loader--fetching .sage-copilot-response-loader__dot {
+  animation: sage-copilot-loader-radar 1.5s ease-in-out infinite;
+  animation-delay: calc(var(--copilot-loader-ring, 0) * 420ms);
+}
+
+/* Preparing — clockwise from top, then centre (writing / generating) */
+.sage-copilot-response-loader--preparing .sage-copilot-response-loader__dot {
+  animation: sage-copilot-loader-write 1.6s ease-in-out infinite;
+  animation-delay: calc(var(--copilot-loader-write-index, 0) * 110ms);
+}
+
+@keyframes sage-copilot-loader-scan {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: scale(0.9);
+  }
+  35%,
+  55% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes sage-copilot-loader-radar {
+  0%,
+  100% {
+    opacity: 0.16;
+    transform: scale(0.88);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes sage-copilot-loader-write {
+  0%,
+  12%,
+  100% {
+    opacity: 0.16;
+    transform: scale(0.88);
+  }
+  28%,
+  48% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sage-copilot-response-loader__dot {
+    animation: none !important;
+    opacity: 0.7;
+    transform: none;
+  }
 }
 
 /* Canvas panel entrance animation */
@@ -2627,7 +2723,8 @@
 
 .sage-copilot-chat-composer__send,
 .sage-copilot-chat-composer__voice,
-.sage-copilot-chat-composer__file {
+.sage-copilot-chat-composer__file,
+.sage-copilot-chat-composer__open-sidebar {
   flex-shrink: 0;
   width: var(--spacing400);
   min-width: var(--spacing400);
@@ -2635,10 +2732,47 @@
   padding: 0 !important;
 }
 
+/* Native open-sidebar control (not ButtonNext) — match subtle icon actions */
+.sage-copilot-chat-composer__open-sidebar {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--colorsUtilityYin090);
+  cursor: pointer;
+}
+
+.sage-copilot-chat-composer__open-sidebar:hover:not(:disabled) {
+  background: var(--colorsUtilityMajor025);
+}
+
+.sage-copilot-chat-composer__open-sidebar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sage-copilot-chat-composer__open-sidebar:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: var(--focus-shadow-default);
+}
+
 .sage-copilot-chat-composer__send svg,
 .sage-copilot-chat-composer__voice svg,
-.sage-copilot-chat-composer__file svg {
+.sage-copilot-chat-composer__file svg,
+.sage-copilot-chat-composer__open-sidebar svg {
   display: block;
+}
+
+.sage-copilot-chat-composer__copilot-mark {
+  display: block;
+  flex-shrink: 0;
+  margin-inline: var(--spacing025);
+  width: 26px;
+  height: 26px;
 }
 
 .sage-copilot-chat-composer__file-input {

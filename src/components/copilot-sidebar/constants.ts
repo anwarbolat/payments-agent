@@ -44,6 +44,11 @@ export const LOADING_PHASE_LABELS = [
   "Preparing response..",
 ];
 
+/** Single wait copy for Open / Go to navigation prompts (no analysing → preparing cycle). */
+export const LOADING_NAVIGATE_LABEL = "Taking you there...";
+
+export type CopilotLoadingKind = "reply" | "navigate";
+
 export const GETTING_STARTED_CANVAS_TITLE = "Sage Copilot is your AI finance agent";
 
 export const COPILOT_TEXTAREA_ID = "copilot-question-textarea";

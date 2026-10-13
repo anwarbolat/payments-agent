@@ -29,14 +29,17 @@
   background: transparent;
 }
 
-/* Keep a small entry point until the user starts working with it. Retain the
- * expanded size while a draft is present, even after focus leaves the field. */
+/*
+ * Expand when typing or the field is focused — not when action buttons take
+ * focus (that width jump steals the Open sidebar click).
+ */
 .product-shell-floating-copilot__inner:has(textarea:focus),
-.product-shell-floating-copilot__inner:has(textarea:not(:placeholder-shown)) {
+.product-shell-floating-copilot__inner:has(textarea:not(:placeholder-shown)),
+.product-shell-floating-copilot__inner:has(.sage-copilot-chat-composer__context-card) {
   max-width: 40rem;
 }
 
-.product-shell-floating-copilot .sage-copilot-chat-composer__expand-sidebar {
+.product-shell-floating-copilot .sage-copilot-chat-composer__open-sidebar {
   flex-shrink: 0;
   width: var(--spacing400);
   min-width: var(--spacing400);

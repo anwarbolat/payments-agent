@@ -64,6 +64,8 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-10-06 — Copilot Settings Floating mode: page-bottom pill (resting → compose) with Add to Copilot chips; send opens the docked chat sidebar. Hidden on Business feed / home.
+- 2026-10-05 — Copilot Settings: Response loader is a three-way preview picker (Sparkle, Dot circle, Orb via Thinking Orbs) instead of an on/off toggle; choice persists and drives the chat wait indicator.
 - 2026-10-01 — Review transactions opens Completed filtered to the five Copilot-categorised transactions from this week (no Copilot chat).
 - 2026-10-01 — Review transactions navigates to the Completed transactions list only — no Copilot chat or seeded reply.
 - 2026-09-29 — Review transactions opens the Transactions page first, then slides Copilot in after the page has settled.

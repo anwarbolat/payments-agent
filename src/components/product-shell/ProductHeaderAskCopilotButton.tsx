@@ -1,10 +1,10 @@
 import { IconSparkles } from "@tabler/icons-react";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
-import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
+import { useCopilotShowMode } from "../../hooks/useCopilotShowMode";
 import ShellIcon from "./ShellIcon";
 
 export default function ProductHeaderAskCopilotButton() {
-  const { copilotAppearance } = useNavigationPreferences();
+  const [showMode] = useCopilotShowMode("sidebar");
   const {
     view,
     taskName,
@@ -18,7 +18,10 @@ export default function ProductHeaderAskCopilotButton() {
   // Soft-close keeps the thread in memory — reopen it instead of starting blank.
   const hasPersistedSession = taskName != null || chat.messages.length > 0;
 
-  if (copilotAppearance === "hover-menu") return null;
+  // Floating mode uses the on-page pill — hide the header entry point.
+  if (showMode === "floating") {
+    return null;
+  }
 
   return (
     <button

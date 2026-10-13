@@ -23,7 +23,6 @@ import AccountingSettingsSpikeDialogs, {
 } from "./accounting-settings-spike/AccountingSettingsSpikeDialogs";
 import SettingsPlanPromoVisual from "./accounting-settings-spike/SettingsPlanPromoVisual";
 import NavigationTabAppearanceSettings from "./NavigationTabAppearanceSettings";
-import CopilotAppearanceSettings from "./CopilotAppearanceSettings";
 import NavigationTabsConfigureSettings from "./NavigationTabsConfigureSettings";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import "../spend/bank-accounts.css";
@@ -425,7 +424,6 @@ export default function AccountingSettingsSpikePage() {
             heading="Navigation tab experience"
             headingLevel="subsection"
           />
-          <CopilotAppearanceSettings headingLevel="subsection" />
         </section>
       </div>
 

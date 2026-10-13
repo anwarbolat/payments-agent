@@ -11,7 +11,14 @@ import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Pill from "carbon-react/lib/components/pill";
 import Textarea from "carbon-react/lib/components/textarea";
 import Tooltip from "carbon-react/lib/components/tooltip";
-import { IconArrowUp, IconClipboardList, IconMicrophone, IconPlus, IconX, IconLayoutSidebarRightExpand } from "@tabler/icons-react";
+import {
+  IconArrowUp,
+  IconClipboardList,
+  IconLayoutSidebarRightExpand,
+  IconMicrophone,
+  IconPlus,
+  IconX,
+} from "@tabler/icons-react";
 import { useCopilotSpeechRecognition } from "../../hooks/useCopilotSpeechRecognition";
 import ShellIcon from "../product-shell/ShellIcon";
 import {
@@ -48,6 +55,7 @@ export function CopilotChatComposer({
   placeholder = "Ask Copilot a question",
   showFileUpload = false,
   showCopilotIcon = false,
+  showVoiceInput = true,
   fileUploadPlacement = "start",
   onFileSelect,
   composerPills = [],
@@ -57,10 +65,9 @@ export function CopilotChatComposer({
   preserveContextCardHeight = false,
   sendAlwaysEnabled = false,
   showSendAction = true,
-  showVoiceInput = true,
-  onExpandSidebar,
   submitOnEnter = true,
   focusAtEndRequest = 0,
+  onOpenSidebar,
 }: CopilotChatComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -331,6 +338,29 @@ export function CopilotChatComposer({
       if (canSend) {
         onSend();
       }
+      return;
+    }
+
+    // Keep Tab inside the composer: field → send → open-sidebar (DOM order).
+    if (e.key === "Tab" && !e.shiftKey) {
+      const composer = textareaRef.current?.closest(".sage-copilot-chat-composer");
+      const sendButton = composer?.querySelector<HTMLElement>(
+        ".sage-copilot-chat-composer__send:not(:disabled)",
+      );
+      if (sendButton) {
+        e.preventDefault();
+        sendButton.focus();
+        return;
+      }
+      const actionsEnd = composer?.querySelector(
+        ".sage-copilot-chat-composer__actions-end",
+      );
+      const next = actionsEnd?.querySelector<HTMLElement>(
+        "button:not(:disabled), [href], input:not(:disabled)",
+      );
+      if (!next) return;
+      e.preventDefault();
+      next.focus();
     }
   };
 
@@ -361,7 +391,13 @@ export function CopilotChatComposer({
 
   const fileUploadControl = showCopilotIcon ? (
     <div className="sage-copilot-chat-composer__actions-start" aria-hidden="true">
-      <img className="sage-copilot-chat-composer__copilot-mark" src="/copilot-logo.svg" alt="" width={26} height={26} />
+      <img
+        className="sage-copilot-chat-composer__copilot-mark"
+        src="/copilot-logo.svg"
+        alt=""
+        width={26}
+        height={26}
+      />
     </div>
   ) : showFileUpload ? (
     <div className="sage-copilot-chat-composer__actions-start">
@@ -387,39 +423,44 @@ export function CopilotChatComposer({
     </div>
   ) : null;
 
+  const voiceControl = showVoiceInput ? (
+    !isSpeechSupported ? (
+      <Tooltip message={SPEECH_RECOGNITION_UNSUPPORTED_TOOLTIP}>
+        <span className="sage-copilot-chat-composer__tooltip-target">
+          <ButtonNext
+            className="sage-copilot-chat-composer__voice"
+            variant="default"
+            variantType="subtle"
+            size="small"
+            disabled
+            aria-label="Voice input unavailable in this browser"
+          >
+            <ShellIcon icon={IconMicrophone} size={16} />
+          </ButtonNext>
+        </span>
+      </Tooltip>
+    ) : (
+      <ButtonNext
+        className={`sage-copilot-chat-composer__voice${
+          isListening ? " sage-copilot-chat-composer__voice--listening" : ""
+        }`}
+        variant="default"
+        variantType="subtle"
+        size="small"
+        onClick={handleMicClick}
+        disabled={inputLocked}
+        aria-pressed={isListening}
+        aria-label={isListening ? "Stop voice input" : "Voice input"}
+      >
+        <ShellIcon icon={IconMicrophone} size={16} />
+      </ButtonNext>
+    )
+  ) : null;
+
   const endActions = (
     <div className="sage-copilot-chat-composer__actions-end">
-      {showVoiceInput ? (!isSpeechSupported ? (
-        <Tooltip message={SPEECH_RECOGNITION_UNSUPPORTED_TOOLTIP}>
-          <span className="sage-copilot-chat-composer__tooltip-target">
-            <ButtonNext
-              className="sage-copilot-chat-composer__voice"
-              variant="default"
-              variantType="subtle"
-              size="small"
-              disabled
-              aria-label="Voice input unavailable in this browser"
-            >
-              <ShellIcon icon={IconMicrophone} size={16} />
-            </ButtonNext>
-          </span>
-        </Tooltip>
-      ) : (
-        <ButtonNext
-          className={`sage-copilot-chat-composer__voice${
-            isListening ? " sage-copilot-chat-composer__voice--listening" : ""
-          }`}
-          variant="default"
-          variantType="subtle"
-          size="small"
-          onClick={handleMicClick}
-          disabled={inputLocked}
-          aria-pressed={isListening}
-          aria-label={isListening ? "Stop voice input" : "Voice input"}
-        >
-          <ShellIcon icon={IconMicrophone} size={16} />
-        </ButtonNext>
-      )) : null}
+      {voiceControl}
+      {/* Order: [Send] then [Sidebar]; Tab from field jumps to send first. */}
       {showSendAction ? (
         <ButtonNext
           className="sage-copilot-chat-composer__send"
@@ -433,19 +474,27 @@ export function CopilotChatComposer({
           <ShellIcon icon={IconArrowUp} size={16} />
         </ButtonNext>
       ) : null}
-      {onExpandSidebar ? (
-        <ButtonNext
-          className="sage-copilot-chat-composer__expand-sidebar"
-          variant="default"
-          variantType="subtle"
-          size="small"
-          onClick={onExpandSidebar}
+      {onOpenSidebar ? (
+        // Native control: open on pointerdown so a floating width transition
+        // can’t steal the click. preventDefault keeps the textarea focused.
+        <button
+          type="button"
+          className="sage-copilot-chat-composer__open-sidebar"
           disabled={inputLocked}
-          aria-label="Expand Copilot sidebar"
-          aria-expanded={false}
+          aria-label="Open Copilot sidebar"
+          onPointerDown={(event) => {
+            if (event.button !== 0 || inputLocked) return;
+            event.preventDefault();
+            onOpenSidebar();
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            onOpenSidebar();
+          }}
         >
           <ShellIcon icon={IconLayoutSidebarRightExpand} size={16} />
-        </ButtonNext>
+        </button>
       ) : null}
     </div>
   );

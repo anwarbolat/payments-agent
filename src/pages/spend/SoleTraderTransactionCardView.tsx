@@ -84,6 +84,7 @@ import { CopilotDisclaimer } from "../../components/copilot-sidebar/CopilotDiscl
 import ListPageStatusControl from "../../components/list-page/ListPageStatusControl";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
+import { useCopilotShowMode } from "../../hooks/useCopilotShowMode";
 import {
   OPEN_SPLIT_LOCATION_STATE_KEY,
   OPEN_SPLIT_WORKSPACE_EVENT,
@@ -275,6 +276,7 @@ export default function SoleTraderTransactionCardView({
   embedded?: boolean;
 }) {
   const { chat, reopenChat, openNewChat, view, taskName } = useAskSageCopilot();
+  const [copilotShowMode] = useCopilotShowMode("sidebar");
   const [searchParams, setSearchParams] = useSearchParams();
   const statusFromUrl = searchParams.get("status");
   const reviewFromUrl = searchParams.get("review");
@@ -285,6 +287,20 @@ export default function SoleTraderTransactionCardView({
 
   const askCopilotAboutTransaction = useCallback(
     (transaction: Transaction) => {
+      // Attach context first so the floating pill can expand and show the chip.
+      chat.addComposerContextPill({
+        id: `page-transaction:${transaction.id}`,
+        label: transaction.description,
+        subtitle: `${formatTransactionAmount(transaction.amount)} · ${transaction.date}`,
+        icon: IconSparkles,
+      });
+
+      // Floating mode: stay on the page — the pill opens compose with the chip.
+      // Sidebar mode: open the docked chat so the chip lands in that composer.
+      if (copilotShowMode === "floating") {
+        return;
+      }
+
       // Cold open needs New chat chrome (recents / expand / close). Soft reopen
       // keeps an existing thread and its title bar.
       if (view !== "chat") {
@@ -294,14 +310,8 @@ export default function SoleTraderTransactionCardView({
           openNewChat();
         }
       }
-      chat.addComposerContextPill({
-        id: `page-transaction:${transaction.id}`,
-        label: transaction.description,
-        subtitle: `${formatTransactionAmount(transaction.amount)} · ${transaction.date}`,
-        icon: IconSparkles,
-      });
     },
-    [chat, openNewChat, reopenChat, taskName, view],
+    [chat, copilotShowMode, openNewChat, reopenChat, taskName, view],
   );
 
   useEffect(() => {
@@ -1496,7 +1506,9 @@ export default function SoleTraderTransactionCardView({
                               {hasAttachments ? (
                                 <span className="transactions-page__inline-badge-label">
                                   <Badge counter={transaction.attachmentCount} variant="subtle" />
-                                  attachments
+                                  {(transaction.attachmentCount ?? 0) === 1
+                                    ? "Attachment"
+                                    : "Attachments"}
                                 </span>
                               ) : (
                                 action.label
