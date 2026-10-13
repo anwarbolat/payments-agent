@@ -1,6 +1,11 @@
 .prototype-form-banner {
   flex-shrink: 0;
   width: 100%;
+  box-sizing: border-box;
+}
+
+.product-shell__route-stack > .prototype-form-banner {
+  margin: 0;
 }
 
 /* Carbon Message defaults to max-width: 720px — stretch across the page content. */

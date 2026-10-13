@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Impeccable — local design workflow cache (review screenshots, mocks, live sessions)
+.impeccable/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

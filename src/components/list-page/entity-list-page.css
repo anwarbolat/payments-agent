@@ -43,6 +43,31 @@
   align-items: center;
 }
 
+.entity-list-page__menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  width: var(--spacing400);
+  height: var(--spacing400);
+  border: none;
+  border-radius: var(--borderRadius050);
+  background: transparent;
+  color: var(--colorsUtilityYin090);
+  cursor: pointer;
+  line-height: 0;
+}
+
+.entity-list-page__menu-button:hover {
+  color: var(--colorsUtilityYin100);
+}
+
+.entity-list-page__menu-button:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: var(--focus-shadow-default);
+}
+
 .entity-list-page__title {
   margin: 0;
   color: var(--colorsUtilityYin090);

@@ -2,6 +2,13 @@
 
 import { ACCOUNTING_NAV_PAGE_SUBTITLES } from "./accountingNavPagesData";
 import { formatDDMMMYYYY, mockDaysAgo } from "../utils/mockDates";
+import {
+  CUSTOMER_RECORDS,
+  formatDaysAgo,
+  formatPence,
+  type CustomerRecord,
+} from "./customerDetailData";
+import { getCustomerPortfolioTabIds } from "./customerListSummary";
 
 export type EntityListTab = {
   id: string;
@@ -55,6 +62,9 @@ export type EntityListPageConfig = {
   searchAriaLabel: string;
   filterAriaLabel: string;
   settingsAriaLabel: string;
+  /** When set, shows an export icon on the list toolbar (with compact tooltip). */
+  exportTooltipLabel?: string;
+  exportAriaLabel?: string;
   emptyTitle: string;
   emptyBody: string;
 };
@@ -113,6 +123,24 @@ function tabs(primary: string, ...additional: string[]): string[] {
   return ["all", primary, ...additional];
 }
 
+function customerListRow(customer: CustomerRecord): EntityListRow {
+  const tabIds = ["all", ...getCustomerPortfolioTabIds(customer)];
+  return {
+    id: customer.id,
+    tabIds,
+    clickable: true,
+    cells: {
+      customer: customer.name,
+      contact: customer.contactName,
+      lastInvoice:
+        customer.lastInvoiceDaysAgo === undefined ? "—" : formatDaysAgo(customer.lastInvoiceDaysAgo),
+      openInvoices: String(customer.openInvoiceCount),
+      outstanding: formatPence(customer.outstandingPence),
+      totalSales: formatPence(customer.lifetimeSalesPence),
+    },
+  };
+}
+
 export const CUSTOMERS_PAGE_CONFIG: EntityListPageConfig = {
   ariaLabel: "Customers",
   sectionLabel: "Sales",
@@ -120,10 +148,12 @@ export const CUSTOMERS_PAGE_CONFIG: EntityListPageConfig = {
   subtitle: ACCOUNTING_NAV_PAGE_SUBTITLES["/customers"],
   defaultTabId: "all",
   tabs: [
-    { id: "all", label: "All", panelId: "customers-panel-all" },
-    { id: "active", label: "Active", panelId: "customers-panel-active" },
+    { id: "all", label: "All customers", panelId: "customers-panel-all" },
+    { id: "quotes", label: "Quotes", panelId: "customers-panel-quotes" },
+    { id: "drafts", label: "Draft invoices", panelId: "customers-panel-drafts" },
+    { id: "outstanding", label: "Outstanding", panelId: "customers-panel-outstanding" },
     { id: "overdue", label: "Overdue", panelId: "customers-panel-overdue" },
-    { id: "archived", label: "Archived", panelId: "customers-panel-archived" },
+    { id: "recently-paid", label: "Recently paid", panelId: "customers-panel-recently-paid" },
   ],
   columns: [
     { id: "customer", label: "Customer" },
@@ -133,24 +163,7 @@ export const CUSTOMERS_PAGE_CONFIG: EntityListPageConfig = {
     { id: "outstanding", label: "Outstanding", align: "right" },
     { id: "totalSales", label: "Total sales", align: "right" },
   ],
-  rows: [
-    { id: "cus-01", tabIds: tabs("active", "overdue"), cells: { customer: "Canny Cakes Ltd", contact: "Mia Collins", lastInvoice: date(5), openInvoices: "2", outstanding: money(523.14), totalSales: money(8940.64) } },
-    { id: "cus-02", tabIds: tabs("active"), cells: { customer: "Greenfield Café", contact: "Amira Khan", lastInvoice: date(8), openInvoices: "1", outstanding: money(367.4), totalSales: money(7215.9) } },
-    { id: "cus-03", tabIds: tabs("active"), cells: { customer: "Riverside Bistro", contact: "Oscar Webb", lastInvoice: date(6), openInvoices: "1", outstanding: money(890), totalSales: money(12480.25) } },
-    { id: "cus-04", tabIds: tabs("active"), cells: { customer: "Harvest Kitchen", contact: "Leah Morgan", lastInvoice: date(7), openInvoices: "1", outstanding: money(412.5), totalSales: money(9364.8) } },
-    { id: "cus-05", tabIds: tabs("active"), cells: { customer: "Flour Power Ltd", contact: "Theo Grant", lastInvoice: date(8), openInvoices: "1", outstanding: money(275), totalSales: money(5840.15) } },
-    { id: "cus-06", tabIds: tabs("active"), cells: { customer: "Southbank Coffee Co", contact: "Priya Shah", lastInvoice: date(9), openInvoices: "1", outstanding: money(156.75), totalSales: money(4328.6) } },
-    { id: "cus-07", tabIds: tabs("active"), cells: { customer: "Peckham Provisions", contact: "Jacob Bell", lastInvoice: date(10), openInvoices: "1", outstanding: money(640.2), totalSales: money(10520.2) } },
-    { id: "cus-08", tabIds: tabs("active"), cells: { customer: "Battersea Brunch House", contact: "Holly Reed", lastInvoice: date(11), openInvoices: "1", outstanding: money(198), totalSales: money(3789.45) } },
-    { id: "cus-09", tabIds: tabs("active"), cells: { customer: "Clapham Common Café", contact: "Daniel Wu", lastInvoice: date(12), openInvoices: "1", outstanding: money(334.6), totalSales: money(6642.1) } },
-    { id: "cus-10", tabIds: tabs("active"), cells: { customer: "Canary Wharf Catering & Events Group", contact: "Sofia Clarke", lastInvoice: date(14), openInvoices: "1", outstanding: money(1240), totalSales: money(18426) } },
-    { id: "cus-11", tabIds: tabs("active", "overdue"), cells: { customer: "Whisk & Whip", contact: "Ellie Turner", lastInvoice: date(30), openInvoices: "1", outstanding: money(200.5), totalSales: money(3188.75) } },
-    { id: "cus-12", tabIds: tabs("active", "overdue"), cells: { customer: "The Cookie Jar", contact: "Noah Evans", lastInvoice: date(27), openInvoices: "1", outstanding: money(175.25), totalSales: money(2745.3) } },
-    { id: "cus-13", tabIds: tabs("active"), cells: { customer: "Savory Sweets", contact: "Ava Roberts", lastInvoice: date(18), openInvoices: "0", outstanding: money(0), totalSales: money(4960) } },
-    { id: "cus-14", tabIds: tabs("active"), cells: { customer: "Belmont Kitchens", contact: "Jamie Patel", lastInvoice: date(42), openInvoices: "0", outstanding: money(0), totalSales: money(7395.5) } },
-    { id: "cus-15", tabIds: tabs("archived"), cells: { customer: "Camden Pantry", contact: "Grace Foster", lastInvoice: date(188), openInvoices: "0", outstanding: money(0), totalSales: money(1840.2) } },
-    { id: "cus-16", tabIds: tabs("archived"), cells: { customer: "Soho Supper Club", contact: "Ethan Cooper", lastInvoice: date(254), openInvoices: "0", outstanding: money(0), totalSales: money(920.75) } },
-  ],
+  rows: CUSTOMER_RECORDS.map(customerListRow),
   primaryActionLabel: "New customer",
   secondaryActionLabel: "Customer statements",
   menuAriaLabel: "More customer actions",
@@ -158,6 +171,8 @@ export const CUSTOMERS_PAGE_CONFIG: EntityListPageConfig = {
   searchAriaLabel: "Search customers",
   filterAriaLabel: "Filter customers",
   settingsAriaLabel: "Customer table settings",
+  exportTooltipLabel: "Export customers",
+  exportAriaLabel: "Export customers",
   emptyTitle: "No customers here",
   emptyBody: "Customers matching this view will appear here.",
 };

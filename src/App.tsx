@@ -48,6 +48,8 @@ const BillsPage = lazy(() => import("./pages/spend/BillsPage"));
 const InvoicesPage = lazy(() => import("./pages/spend/InvoicesPage"));
 const CustomersPage = lazy(() => import("./pages/spend/CustomersPage"));
 const NewCustomerPage = lazy(() => import("./pages/spend/customers/NewCustomerPage"));
+const CustomerDetailPage = lazy(() => import("./pages/spend/customers/detail/CustomerDetailPage"));
+const CustomerActivityPage = lazy(() => import("./pages/spend/customers/detail/CustomerActivityPage"));
 const NewInvoicePage = lazy(() => import("./pages/spend/invoices/NewInvoicePage"));
 const ExpensesPage = lazy(() => import("./pages/spend/ExpensesPage"));
 const SuppliersPage = lazy(() => import("./pages/spend/SuppliersPage"));
@@ -526,6 +528,22 @@ export default function App() {
               element={
                 <LazyPage>
                   <NewCustomerPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="customers/:customerId/activity"
+              element={
+                <LazyPage>
+                  <CustomerActivityPage />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="customers/:customerId"
+              element={
+                <LazyPage>
+                  <CustomerDetailPage />
                 </LazyPage>
               }
             />

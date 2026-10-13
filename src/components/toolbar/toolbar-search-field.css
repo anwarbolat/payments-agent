@@ -1,0 +1,30 @@
+/* Carbon Search with Tabler icon — list toolbars and other always-visible search fields */
+
+.toolbar-search-field {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.toolbar-search-field__field [data-component="search"],
+.toolbar-search-field__field .search {
+  width: 100%;
+  min-width: 0;
+}
+
+.toolbar-search-field--has-custom-icon .search-button [data-component="icon"],
+.toolbar-search-field--has-custom-icon .search-button > span[type="search"] {
+  display: none;
+}
+
+.toolbar-search-field__button-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  color: var(--colorsUtilityYin090);
+}
+
+.toolbar-search-field__button-icon svg {
+  display: block;
+}

@@ -66,6 +66,17 @@ export function formatDDMMMYYYY(date: Date): string {
   return `${day} ${MONTH_NAMES_SHORT[date.getMonth()]} ${date.getFullYear()}`;
 }
 
+/** Parse DD MMM YYYY — e.g. 06 Jul 2026 → Date at local midnight. */
+export function parseDDMMMYYYY(label: string): Date | null {
+  const match = label.trim().match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/);
+  if (!match) return null;
+  const monthIndex = MONTH_NAMES_SHORT.findIndex(
+    (name) => name.toLowerCase() === match[2].toLowerCase(),
+  );
+  if (monthIndex < 0) return null;
+  return new Date(Number(match[3]), monthIndex, Number(match[1]));
+}
+
 /** DD MMM YY — e.g. 06 Jul 26 */
 export function formatDDMMMYY(date: Date): string {
   const day = date.getDate().toString().padStart(2, "0");
@@ -149,6 +160,17 @@ export function formatClockTime(hours: number, minutes: number): string {
   const hour12 = hours % 12 || 12;
   const minuteLabel = minutes.toString().padStart(2, "0");
   return `${hour12}:${minuteLabel} ${period}`;
+}
+
+/** Stable mock clock time for activity rows (business hours) when API data has date only. */
+export function activityTimeFromId(id: string): string {
+  let hash = 0;
+  for (let i = 0; i < id.length; i += 1) {
+    hash = (Math.imul(31, hash) + id.charCodeAt(i)) | 0;
+  }
+  const hours = 8 + (Math.abs(hash) % 9);
+  const minutes = Math.abs(hash >> 3) % 60;
+  return formatClockTime(hours, minutes);
 }
 
 /** Clock time N minutes before a reference instant (default: now). */

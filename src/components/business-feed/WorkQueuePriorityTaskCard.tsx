@@ -1,8 +1,10 @@
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Pill from "carbon-react/lib/components/pill";
 import Typography from "carbon-react/lib/components/typography";
+import { BUSINESS_FEED_COPILOT_COMPLETED_WORK_HEADING } from "../../data/businessFeedOverviewTasks";
 import type { WorkQueuePriorityTask } from "../../data/businessFeedWorkQueueData";
 import BusinessFeedTaskMenu from "./BusinessFeedTaskMenu";
+import "./business-feed-task-list.css";
 
 type WorkQueuePriorityTaskCardProps = {
   task: WorkQueuePriorityTask;
@@ -23,17 +25,16 @@ export default function WorkQueuePriorityTaskCard({
             {task.title}
           </Typography>
           {task.statusLabels.map((label) => {
-            const isOverdue = label === "Overdue";
+            const colorVariant = label === "Overdue" ? "negative" : "neutral";
 
             return (
               <Pill
                 key={label}
                 data-role="agent-hub-priority-pill"
-                data-visual-tone={isOverdue ? "negative-fill" : "neutral"}
+                data-visual-tone={colorVariant}
                 pillRole="status"
                 size="S"
-                colorVariant={isOverdue ? "negative" : "neutral"}
-                fill={isOverdue}
+                colorVariant={colorVariant}
               >
                 {label}
               </Pill>
@@ -44,8 +45,13 @@ export default function WorkQueuePriorityTaskCard({
           {task.summary}
         </Typography>
         <div className="work-queue-priority-task__completed-work">
-          <Typography variant="strong" as="h4" mb={0}>
-            What Sage has done
+          <Typography
+            className="business-feed-task-list__completed-work-heading"
+            variant="strong"
+            as="h4"
+            mb={0}
+          >
+            {BUSINESS_FEED_COPILOT_COMPLETED_WORK_HEADING}
           </Typography>
           <ul>
             {task.completedWork.map((item) => (

@@ -1,71 +1,108 @@
 import { IconFilter2, IconSettings } from "@tabler/icons-react";
 import type { ReactNode } from "react";
-import ExpandableToolbarSearch from "../toolbar/ExpandableToolbarSearch";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
 import ShellIcon from "../product-shell/ShellIcon";
+import ListPageToolbarIconActions from "./ListPageToolbarIconActions";
+import ToolbarSearchField from "../toolbar/ToolbarSearchField";
 
 type ListPageToolbarProps = {
   searchQuery: string;
   onSearchChange: (value: string) => void;
   searchAriaLabel?: string;
-  searchExpandDirection?: "left" | "right";
+  filterLabel?: string;
   /** Optional callback lets a page wire its own filter behavior. */
   filterAriaLabel?: string;
   settingsAriaLabel?: string;
   filterPressed?: boolean;
   onFilterClick?: () => void;
+  exportTooltipLabel?: string;
+  exportAriaLabel?: string;
+  onExportClick?: () => void;
   /** When set, replaces the inert settings button (e.g. column hide/show). */
   settings?: ReactNode;
 };
 
 /**
- * Search + icon actions row — matches bank transaction toolbar layout.
- * Filter renders as an inert icon button until a panel is wired.
+ * Search + filter + settings row — search and filter on the left, settings on the right.
  */
 export default function ListPageToolbar({
   searchQuery,
   onSearchChange,
   searchAriaLabel = "Search list",
-  searchExpandDirection = "left",
+  filterLabel = "Filter",
   filterAriaLabel = "Filter list",
   settingsAriaLabel = "List settings",
   filterPressed,
   onFilterClick,
+  exportTooltipLabel,
+  exportAriaLabel,
+  onExportClick,
   settings,
 }: ListPageToolbarProps) {
+  const showExport =
+    exportTooltipLabel && exportAriaLabel && onExportClick;
   return (
     <div className="list-page-toolbar" role="toolbar" aria-label="List controls">
-      <ExpandableToolbarSearch
-        value={searchQuery}
-        onChange={onSearchChange}
-        ariaLabel={searchAriaLabel}
-        expandDirection={searchExpandDirection}
-      />
-
-      <div className="list-page-toolbar__icon-action">
-        <button
-          type="button"
-          className="list-page-toolbar__icon-button"
-          aria-label={filterAriaLabel}
-          aria-pressed={filterPressed}
-          // PROTOTYPE: pages without a callback keep the placeholder filter action
-          onClick={onFilterClick ?? (() => undefined)}
-        >
-          <ShellIcon icon={IconFilter2} size={16} />
-        </button>
+      <div className="list-page-toolbar__search">
+        <ToolbarSearchField
+          value={searchQuery}
+          onChange={onSearchChange}
+          ariaLabel={searchAriaLabel}
+        />
       </div>
 
-      {settings ?? (
-        <div className="list-page-toolbar__icon-action">
-          <button
-            type="button"
-            className="list-page-toolbar__icon-button"
-            aria-label={settingsAriaLabel}
-            // PROTOTYPE: table settings not implemented on this page
-            onClick={() => undefined}
-          >
-            <ShellIcon icon={IconSettings} size={16} />
-          </button>
-        </div>
+      <div className="list-page-toolbar__filter">
+        <ButtonNext
+          variantType="secondary"
+          size="small"
+          mb={0}
+          aria-label={filterAriaLabel}
+          aria-pressed={filterPressed}
+          onClick={onFilterClick ?? (() => undefined)}
+        >
+          <span className="list-page-toolbar__filter-icon" aria-hidden="true">
+            <ShellIcon icon={IconFilter2} size={16} />
+          </span>
+          {filterLabel}
+        </ButtonNext>
+      </div>
+
+      {showExport ? (
+        <ListPageToolbarIconActions
+          exportTooltipLabel={exportTooltipLabel}
+          exportAriaLabel={exportAriaLabel}
+          onExportClick={onExportClick}
+          settings={
+            settings ?? (
+              <div className="list-page-toolbar__icon-action">
+                <button
+                  type="button"
+                  className="list-page-toolbar__icon-button"
+                  aria-label={settingsAriaLabel}
+                  onClick={() => undefined}
+                >
+                  <ShellIcon icon={IconSettings} size={16} />
+                </button>
+              </div>
+            )
+          }
+        />
+      ) : (
+        <>
+          <div className="list-page-toolbar__spacer" aria-hidden="true" />
+          {settings ?? (
+            <div className="list-page-toolbar__icon-action">
+              <button
+                type="button"
+                className="list-page-toolbar__icon-button"
+                aria-label={settingsAriaLabel}
+                onClick={() => undefined}
+              >
+                <ShellIcon icon={IconSettings} size={16} />
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

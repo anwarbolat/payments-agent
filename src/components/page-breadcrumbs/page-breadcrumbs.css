@@ -1,0 +1,107 @@
+.page-breadcrumbs {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.page-breadcrumbs [data-component="breadcrumbs"] {
+  margin: 0;
+}
+
+.product-shell__route-stack {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.product-shell__route-stack > :last-child {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Default: align with full-width list/detail pages (flat canvas inset, no centre column). */
+.product-shell-page-breadcrumbs {
+  flex-shrink: 0;
+  margin-bottom: var(--spacing050);
+  padding-top: var(--product-shell-list-page-padding-top, var(--spacing500));
+  padding-bottom: 0;
+  padding-inline: var(
+    --product-shell-list-page-padding-inline,
+    var(--product-shell-canvas-padding-inline)
+  );
+  box-sizing: border-box;
+}
+
+/* Prototype disclaimer is the first row — breadcrumbs stay tight to the page H1. */
+.product-shell__route-stack:has(> .prototype-form-banner) > .product-shell-page-breadcrumbs {
+  padding-top: var(--spacing200);
+}
+
+/* Centred .product-shell-page rhythm (Settings, bank management, etc.). */
+.product-shell__route-stack:has(
+    > .product-shell-page-breadcrumbs + .product-shell-page:not(.product-shell-page--full-width)
+  )
+  > .product-shell-page-breadcrumbs {
+  padding-inline: max(
+    var(--product-shell-page-padding-inline),
+    calc(
+      (100% - var(--product-shell-page-max-width)) / 2 +
+        var(--product-shell-page-padding-inline)
+    )
+  );
+}
+
+/* Business feed — same centred wrapper as .business-feed-full-page__wrapper. */
+.product-shell__route-stack:has(> .product-shell-page-breadcrumbs + .business-feed-full-page)
+  > .product-shell-page-breadcrumbs {
+  padding-inline: max(
+    var(--product-shell-canvas-padding-inline),
+    calc(
+      (100% - var(--product-shell-content-width-lg)) / 2 +
+        var(--product-shell-canvas-padding-inline)
+    )
+  );
+}
+
+.product-shell__route-stack:has(.product-shell-page-breadcrumbs) {
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.product-shell__route-stack:has(.product-shell-page-breadcrumbs) > :last-child {
+  --product-shell-list-page-padding-top: 0;
+  padding-top: 0;
+  flex: 0 0 auto;
+  min-height: auto;
+  height: auto;
+  overflow: visible;
+}
+
+/* Avoid nested scroll viewports (clipping + jitter) when breadcrumbs split the stack. */
+.product-shell__route-stack:has(.product-shell-page-breadcrumbs) > :last-child:is(
+    .customer-detail,
+    .invoice-detail,
+    .entity-list-page,
+    .invoices-page,
+    .new-customer-page,
+    .new-invoice-page,
+    .business-feed-full-page,
+    .product-shell-page
+  ) {
+  height: auto;
+  max-height: none;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+@media (max-width: 64rem) {
+  .product-shell-page-breadcrumbs {
+    padding-top: var(--product-shell-list-page-padding-top, var(--spacing400));
+  }
+}

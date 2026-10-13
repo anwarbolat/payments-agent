@@ -27,6 +27,11 @@ import "./global-navigation.css";
 import "./global-navigation-v2.css";
 import "./welcome-post-personalisation-reveal.css";
 import "./navigation-tab-appearance.css";
+import { PageBreadcrumbsProvider } from "../../context/PageBreadcrumbsContext";
+import { PagePrototypeBannerProvider } from "../../context/PagePrototypeBannerContext";
+import ProductShellBreadcrumbs from "../page-breadcrumbs/ProductShellBreadcrumbs";
+import ProductShellPrototypeBanner from "../prototype/ProductShellPrototypeBanner";
+import "../page-breadcrumbs/page-breadcrumbs.css";
 
 const AI_ACCOUNTING_MOBILE_NAV_QUERY = "(max-width: 900px)";
 const GLOBAL_MOBILE_NAV_QUERY = "(max-width: 700px)";
@@ -247,16 +252,24 @@ export default function ProductShellLayout() {
             <div className="product-shell__panel">
               <div className="product-shell__route-layer">
                 <div className="product-shell__route-content">
-                  <Outlet
-                    context={{
-                      isMobileNav,
-                      navOpen,
-                      navId,
-                      onToggleNav: toggleNav,
-                      focusMode,
-                      onToggleFocus: toggleFocus,
-                    }}
-                  />
+                  <PageBreadcrumbsProvider>
+                    <PagePrototypeBannerProvider>
+                      <div className="product-shell__route-stack">
+                        <ProductShellPrototypeBanner />
+                        <ProductShellBreadcrumbs />
+                        <Outlet
+                        context={{
+                          isMobileNav,
+                          navOpen,
+                          navId,
+                          onToggleNav: toggleNav,
+                          focusMode,
+                          onToggleFocus: toggleFocus,
+                        }}
+                        />
+                      </div>
+                    </PagePrototypeBannerProvider>
+                  </PageBreadcrumbsProvider>
                   {/* Daily briefing overlays route content beside Copilot (Split pattern). */}
                   <DailyBriefingHost />
                 </div>

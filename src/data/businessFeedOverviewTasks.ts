@@ -20,10 +20,13 @@ export type BusinessFeedOverviewTask = {
   seededWorkflowId?: CopilotWorkflowId;
 };
 
+/** Heading for agent-completed steps on feed and work queue priority tasks. */
+export const BUSINESS_FEED_COPILOT_COMPLETED_WORK_HEADING = "Prepared by Copilot";
+
 /** Home summary linking completed Copilot work to the Work queue Activity view. */
 export const BUSINESS_FEED_HOME_ACTIVITY_SUMMARY = {
-  title: "Sage completed 1 task",
-  description: "42 bank transactions categorised by Copilot +3 more",
+  title: "Copilot completed 1 task",
+  description: "42 bank transactions categorised · 3 more updates in Activity",
   actionLabel: "View activity",
 } as const;
 
@@ -33,15 +36,14 @@ export const BUSINESS_FEED_HOME_PRIORITY_TASK: BusinessFeedOverviewTask = {
   title: "Confirmation statement overdue",
   statusLabel: "High priority",
   secondaryStatusLabel: "Overdue",
-  filledStatusLabels: ["Overdue"],
   summaryBeforeEmphasis: "Northbridge Design’s confirmation statement was ",
   summaryEmphasis: "due on 11 October",
   summaryAfterEmphasis: " and needs your approval before filing.",
   primaryActionLabel: "Review statement",
   completedWork: [
-    "Checked the registered office and company details",
-    "Prepared the shareholder information for review",
-    "Flagged one director detail that needs confirmation",
+    "Verified registered office and company details against Companies House",
+    "Drafted shareholder information ready for your review",
+    "Flagged one director detail that still needs your confirmation",
   ],
   workflowPrompt:
     "Help me review the overdue Northbridge Design confirmation statement before filing.",

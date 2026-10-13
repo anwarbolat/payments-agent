@@ -57,6 +57,8 @@ export type InvoiceListItem = InvoiceListSeed & {
   addressLines: string[];
   shippingAddressLines: string[];
   shippingSameAsInvoice: boolean;
+  /** Set when a payment is recorded in-session (DD MMM YYYY). */
+  lastPaymentDate?: string;
 };
 
 export const INVOICE_PAGE_SIZE_OPTIONS = [10, 25, 50, 100].map((size) => ({

@@ -21,10 +21,13 @@ import {
   IconReceipt,
   IconArrowBackUp,
   IconChevronDown,
+  IconDotsVertical,
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
+import "../list-page/entity-list-page.css";
 import {
+  detailHeaderActions,
   lifecycleLeadingAction,
   lifecycleMenuActions,
   type InvoiceActionId,
@@ -128,28 +131,31 @@ export default function InvoiceRowActions({ invoice, onAction }: InvoiceRowActio
   );
 }
 
-export function InvoiceHeaderActions({
-  invoice,
-  onAction,
-  includeExpand = false,
-}: InvoiceRowActionsProps & { includeExpand?: boolean }) {
-  const leading = lifecycleLeadingAction(invoice.lifecycleStatus);
-  const menu = lifecycleMenuActions(invoice, { includeExpand }).filter(
-    (item) => item.id !== leading?.id,
-  );
+/**
+ * Detail page header — overflow, then one secondary and one primary action,
+ * in the same order as the Customer record header.
+ */
+export function InvoiceHeaderActions({ invoice, onAction }: InvoiceRowActionsProps) {
+  const { primary, secondary, menu } = detailHeaderActions(invoice);
 
   return (
     <div className="invoice-header-actions">
-      {leading ? (
-        <ButtonNext variantType="primary" size="medium" onClick={() => onAction(leading.id, invoice)}>
-          <span className="invoice-detail-page__action-label">
-            <ShellIcon icon={ACTION_ICONS[leading.id]} size={16} />
-            {leading.label}
-          </span>
-        </ButtonNext>
-      ) : null}
-      <span className="invoice-detail-page__more">
-        <ActionPopover aria-label={`More actions for ${invoice.number}`}>
+      <span className="invoice-header-actions__menu-host">
+        <ActionPopover
+          aria-label={`More actions for ${invoice.number}`}
+          rightAlignMenu
+          renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => (
+            <button
+              type="button"
+              className="entity-list-page__menu-button"
+              tabIndex={tabIndex}
+              data-element={dataElement}
+              {...ariaAttributes}
+            >
+              <ShellIcon icon={IconDotsVertical} size={16} />
+            </button>
+          )}
+        >
           {menu.map((item) => (
             <ActionPopoverItem key={item.id} onClick={() => onAction(item.id, invoice)}>
               {menuItemLabel(ACTION_ICONS[item.id], item.label)}
@@ -157,6 +163,16 @@ export function InvoiceHeaderActions({
           ))}
         </ActionPopover>
       </span>
+      {secondary ? (
+        <ButtonNext variantType="secondary" size="medium" onClick={() => onAction(secondary.id, invoice)}>
+          {secondary.label}
+        </ButtonNext>
+      ) : null}
+      {primary ? (
+        <ButtonNext variantType="primary" size="medium" onClick={() => onAction(primary.id, invoice)}>
+          {primary.label}
+        </ButtonNext>
+      ) : null}
     </div>
   );
 }

@@ -74,7 +74,8 @@
   --product-shell-header-hover: var(--product-shell-hover);
   --product-shell-header-ink: var(--colorsUtilityYang100);
   --product-shell-header-ink-muted: var(--colorsUtilityYang080);
-  --product-shell-header-icon: var(--colorsUtilityYang080);
+  --product-shell-header-icon: var(--colorsUtilityYang100);
+  --product-shell-ink-subtle: var(--colorsUtilityYang065);
   --product-shell-header-search-bg: var(--colorsGray900);
   --product-shell-header-search-bg-hover: var(--product-shell-hover);
   --product-shell-header-kbd-border: var(--colorsGray750);
@@ -1339,6 +1340,7 @@ body.product-shell-copilot-dock-resizing iframe {
   left: auto;
   transform-origin: top right;
   z-index: calc(var(--product-shell-header-z-index) + 50);
+  color: var(--product-shell-sidebar-ink);
 }
 
 .product-shell-global-create__trigger--open,

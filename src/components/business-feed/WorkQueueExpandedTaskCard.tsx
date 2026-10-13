@@ -9,6 +9,7 @@ import {
 import type { BusinessFeedOverviewTask } from "../../data/businessFeedOverviewTasks";
 import ShellIcon from "../product-shell/ShellIcon";
 import BusinessFeedTaskMenu from "./BusinessFeedTaskMenu";
+import "./business-feed-task-list.css";
 
 type WorkQueueExpandedTaskCardProps = {
   task: BusinessFeedOverviewTask;
@@ -72,16 +73,17 @@ export default function WorkQueueExpandedTaskCard({
           {[task.statusLabel, task.secondaryStatusLabel]
             .filter((label): label is string => Boolean(label))
             .map((label) => {
-              const isDueSoon = label === "Due soon";
+              const colorVariant =
+                label === "Overdue" ? "negative" : label === "Due soon" ? "warning" : "neutral";
 
               return (
                 <Pill
                   key={label}
                   data-role="agent-hub-priority-pill"
-                  data-visual-tone={isDueSoon ? "warning" : "neutral"}
+                  data-visual-tone={colorVariant}
                   pillRole="status"
                   size="S"
-                  colorVariant={isDueSoon ? "warning" : "neutral"}
+                  colorVariant={colorVariant}
                 >
                   {label}
                 </Pill>

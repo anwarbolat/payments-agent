@@ -4,6 +4,7 @@ import PopoverContainer from "carbon-react/lib/components/popover-container";
 import Switch from "carbon-react/lib/components/switch";
 import Typography from "carbon-react/lib/components/typography";
 import type { EntityListColumn } from "../../data/entityListPagesData";
+import CompactHoverLabel from "../product-shell/CompactHoverLabel";
 import ShellIcon from "../product-shell/ShellIcon";
 
 function assignPopoverButtonRef(
@@ -18,6 +19,8 @@ type ListPageColumnSettingsProps = {
   hiddenColumnIds: ReadonlySet<string>;
   onHiddenColumnIdsChange: (hiddenColumnIds: ReadonlySet<string>) => void;
   settingsAriaLabel: string;
+  /** Nav-style compact tooltip (defaults to “Table settings”). */
+  settingsTooltipLabel?: string;
   lockedColumnLabels: readonly string[];
 };
 
@@ -29,6 +32,7 @@ export default function ListPageColumnSettings({
   hiddenColumnIds,
   onHiddenColumnIdsChange,
   settingsAriaLabel,
+  settingsTooltipLabel = "Table settings",
   lockedColumnLabels,
 }: ListPageColumnSettingsProps) {
   const headingId = useId();
@@ -68,7 +72,7 @@ export default function ListPageColumnSettings({
         openButtonAriaLabel={
           hiddenCount > 0 ? `${settingsAriaLabel}, ${hiddenCount} hidden` : settingsAriaLabel
         }
-        containerAriaLabel="Table columns"
+        containerAriaLabel="Table settings"
         p={0}
         borderRadius="borderRadius200"
         renderOpenComponent={({
@@ -81,27 +85,29 @@ export default function ListPageColumnSettings({
           "data-element": dataElement,
           id,
         }) => (
-          <button
-            type="button"
-            className="list-page-toolbar__icon-button"
-            ref={(node) => assignPopoverButtonRef(node, ref)}
-            tabIndex={tabIndex}
-            onClick={onClick}
-            id={id}
-            data-element={dataElement}
-            aria-label={ariaLabel}
-            aria-expanded={ariaExpanded}
-            aria-haspopup={ariaHasPopup}
-          >
-            <ShellIcon icon={IconSettings} size={16} />
-          </button>
+          <CompactHoverLabel label={settingsTooltipLabel} placement="bottom">
+            <button
+              type="button"
+              className="list-page-toolbar__icon-button"
+              ref={(node) => assignPopoverButtonRef(node, ref)}
+              tabIndex={tabIndex}
+              onClick={onClick}
+              id={id}
+              data-element={dataElement}
+              aria-label={ariaLabel}
+              aria-expanded={ariaExpanded}
+              aria-haspopup={ariaHasPopup}
+            >
+              <ShellIcon icon={IconSettings} size={16} />
+            </button>
+          </CompactHoverLabel>
         )}
         renderCloseComponent={() => <span className="list-page-toolbar__columns-close-slot" />}
       >
         <div className="list-page-toolbar__columns-panel" role="dialog" aria-labelledby={headingId}>
           <header className="list-page-toolbar__columns-header">
             <Typography id={headingId} variant="strong" as="h3" mb={0}>
-              Table columns
+              Table settings
             </Typography>
           </header>
           <div className="list-page-toolbar__columns-content">

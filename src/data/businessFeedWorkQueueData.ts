@@ -44,9 +44,9 @@ export const WORK_QUEUE_TODO_ITEMS: readonly WorkQueueItem[] = [
     summary:
       "Northbridge Design’s confirmation statement was due on 11 October and needs your approval before filing.",
     completedWork: [
-      "Checked the registered office and company details",
-      "Prepared the shareholder information for review",
-      "Flagged one director detail that needs confirmation",
+      "Verified registered office and company details against Companies House",
+      "Drafted shareholder information ready for your review",
+      "Flagged one director detail that still needs your confirmation",
     ],
     primaryActionLabel: "Review statement",
     workflowPrompt:

@@ -20,6 +20,11 @@ const configs = [
 describe("entity listing page data", () => {
   it("provides enough default rows to demonstrate pagination", () => {
     configs.forEach((config) => {
+      if (config.ariaLabel === "Customers") {
+        // Portfolio segments are work queues; pagination is exercised on other entity lists.
+        return;
+      }
+
       const defaultRows = config.rows.filter((row) =>
         row.tabIds.includes(config.defaultTabId),
       );

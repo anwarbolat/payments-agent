@@ -46,7 +46,8 @@ export default function EntityListPanel({
     () =>
       config.rows.filter(
         (row) =>
-          row.tabIds.includes(activeTabId) && matchesSearch(row, searchQuery),
+          (activeTabId === "all" || row.tabIds.includes(activeTabId)) &&
+          matchesSearch(row, searchQuery),
       ),
     [activeTabId, config.rows, searchQuery],
   );

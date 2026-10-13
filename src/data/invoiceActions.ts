@@ -48,6 +48,53 @@ export function lifecycleLeadingAction(
   }
 }
 
+type DetailActions = {
+  primary: InvoiceActionItem | null;
+  secondary: InvoiceActionItem | null;
+};
+
+/**
+ * Detail page header — the job the user most likely came to do is primary.
+ * Not-yet-due invoices lead with recording payment; overdue ones lead with chasing.
+ */
+const DETAIL_ACTIONS: Record<InvoiceLifecycleStatus, DetailActions> = {
+  draft: {
+    primary: { id: "convert", label: "Convert invoice" },
+    secondary: { id: "email", label: "Email invoice" },
+  },
+  sent: {
+    primary: { id: "record-payment", label: "Record payment" },
+    secondary: { id: "reminder", label: "Send reminder" },
+  },
+  viewed: {
+    primary: { id: "record-payment", label: "Record payment" },
+    secondary: { id: "reminder", label: "Send reminder" },
+  },
+  "part-paid": {
+    primary: { id: "record-payment", label: "Record payment" },
+    secondary: { id: "reminder", label: "Send reminder" },
+  },
+  overdue: {
+    primary: { id: "reminder", label: "Send reminder" },
+    secondary: { id: "record-payment", label: "Record payment" },
+  },
+  paid: {
+    primary: { id: "send-receipt", label: "Send receipt" },
+    secondary: { id: "download", label: "Download PDF" },
+  },
+  voided: {
+    primary: { id: "duplicate", label: "Duplicate" },
+    secondary: null,
+  },
+};
+
+export function detailHeaderActions(invoice: InvoiceListItem) {
+  const { primary, secondary } = DETAIL_ACTIONS[invoice.lifecycleStatus];
+  const shown = new Set([primary?.id, secondary?.id]);
+  const menu = lifecycleMenuActions(invoice).filter((item) => !shown.has(item.id));
+  return { primary, secondary, menu };
+}
+
 export function lifecycleMenuActions(
   invoice: InvoiceListItem,
   options?: { includeView?: boolean; includeExpand?: boolean },

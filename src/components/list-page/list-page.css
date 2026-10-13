@@ -164,12 +164,92 @@
   flex-wrap: wrap;
 }
 
+.list-page__tabs-bar--toolbar-only {
+  justify-content: flex-start;
+}
+
+/* Portfolio strip + search/filter row — shared by Customers and Invoices lists */
+.list-page__sticky-controls {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: var(--spacing200);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.list-page__sticky-controls > .portfolio-summary {
+  flex: 1 1 100%;
+  width: 100%;
+}
+
+.list-page__sticky-controls .list-page__tabs-bar {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+}
+
+@media (max-width: 64rem) {
+  .list-page__sticky-controls {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding-block: var(--spacing100);
+    background: var(
+      --product-shell-page-canvas,
+      var(--colorsUtilityMajor010)
+    );
+  }
+}
+
 .list-page-toolbar {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--spacing200);
-  margin-left: auto;
+  width: 100%;
   min-width: 0;
+}
+
+.list-page-toolbar__spacer {
+  flex: 1 1 auto;
+  min-width: var(--spacing200);
+}
+
+.list-page-toolbar__search {
+  flex: 0 1 auto;
+  width: min(calc(var(--spacing800) * 3.5), 100%);
+  min-width: calc(var(--spacing800) * 2);
+}
+
+.list-page-toolbar__filter {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.list-page-toolbar__filter-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-end: var(--spacing100);
+  line-height: 0;
+}
+
+.list-page-toolbar__icon-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing100) * 2);
+  flex: 0 0 auto;
+}
+
+.list-page-toolbar__icon-actions > .list-page-toolbar__icon-action {
+  flex: 0 0 var(--spacing400);
+  width: var(--spacing400);
+  max-width: var(--spacing400);
+  justify-content: center;
+}
+
+.list-page-toolbar__icon-actions .list-page-toolbar__columns-close-slot {
+  display: none;
 }
 
 .list-page-toolbar__icon-action {
@@ -328,10 +408,10 @@
   height: var(--spacing800);
 }
 
-/* Clients list — shorter rows (ClientsPage tableVariant="minimal" only). */
+/* Compact lists (e.g. Customers) — 48px row height. */
 .list-page-table.list-page-table--minimal tbody tr,
 .list-page-table.list-page-table--minimal tbody td {
-  height: auto;
+  height: var(--spacing600);
   min-height: var(--spacing600);
 }
 
@@ -499,8 +579,6 @@
   }
 
   .list-page-toolbar {
-    width: 100%;
-    margin-left: 0;
-    justify-content: flex-end;
+    flex-wrap: wrap;
   }
 }

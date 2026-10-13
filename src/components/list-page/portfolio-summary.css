@@ -1,0 +1,233 @@
+/* Portfolio summary strip — Customers and Invoices lists. */
+
+.portfolio-summary {
+  margin-bottom: var(--spacing400);
+}
+
+.portfolio-summary__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--portfolio-segment-count, 5), minmax(0, 1fr));
+  gap: var(--spacing200);
+  margin-bottom: var(--spacing100);
+}
+
+.portfolio-summary__segment {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing050);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.portfolio-summary__segment:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: var(--focus-shadow-default);
+  border-radius: var(--borderRadius100);
+}
+
+.portfolio-summary__amount {
+  font: var(--global-font-static-body-medium-l);
+  font-weight: var(--fontWeights500);
+  font-variant-numeric: tabular-nums;
+  color: var(--colorsUtilityYin090);
+}
+
+.portfolio-summary__caption-row {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--spacing075);
+}
+
+.portfolio-summary__caption {
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+}
+
+.portfolio-summary__clear {
+  color: var(--colorsActionMajor500);
+  font: var(--global-font-static-body-s);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.portfolio-summary__bar {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: calc(var(--spacing200) + var(--spacing050));
+  overflow: visible;
+  border-radius: var(--borderRadius050);
+}
+
+.portfolio-summary__bar-chunk {
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--spacing200);
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: var(--portfolio-colour);
+  opacity: 0.45;
+  cursor: pointer;
+  transform-origin: bottom center;
+  transition:
+    transform 0.2s cubic-bezier(0.33, 1, 0.68, 1),
+    opacity 0.15s ease;
+}
+
+.portfolio-summary__bar-chunk--quotes:is(:hover, :focus-visible),
+.portfolio-summary:has(.portfolio-summary__segment--quotes:is(:hover, :focus-visible))
+  .portfolio-summary__bar-chunk--quotes,
+.portfolio-summary__bar-chunk--drafts:is(:hover, :focus-visible),
+.portfolio-summary:has(.portfolio-summary__segment--drafts:is(:hover, :focus-visible))
+  .portfolio-summary__bar-chunk--drafts,
+.portfolio-summary__bar-chunk--outstanding:is(:hover, :focus-visible),
+.portfolio-summary:has(.portfolio-summary__segment--outstanding:is(:hover, :focus-visible))
+  .portfolio-summary__bar-chunk--outstanding,
+.portfolio-summary__bar-chunk--overdue:is(:hover, :focus-visible),
+.portfolio-summary:has(.portfolio-summary__segment--overdue:is(:hover, :focus-visible))
+  .portfolio-summary__bar-chunk--overdue,
+.portfolio-summary__bar-chunk--recently-paid:is(:hover, :focus-visible),
+.portfolio-summary:has(.portfolio-summary__segment--recently-paid:is(:hover, :focus-visible))
+  .portfolio-summary__bar-chunk--recently-paid,
+.portfolio-summary__bar-chunk--paid:is(:hover, :focus-visible),
+.portfolio-summary:has(.portfolio-summary__segment--paid:is(:hover, :focus-visible))
+  .portfolio-summary__bar-chunk--paid,
+.portfolio-summary__bar-chunk--voided:is(:hover, :focus-visible),
+.portfolio-summary:has(.portfolio-summary__segment--voided:is(:hover, :focus-visible))
+  .portfolio-summary__bar-chunk--voided {
+  transform: scaleY(1.25);
+  opacity: 1;
+  border-radius: var(--borderRadius050) var(--borderRadius050) 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-summary__bar-chunk {
+    transition: opacity 0.15s ease;
+  }
+
+  .portfolio-summary__bar-chunk--quotes:is(:hover, :focus-visible),
+  .portfolio-summary:has(.portfolio-summary__segment--quotes:is(:hover, :focus-visible))
+    .portfolio-summary__bar-chunk--quotes,
+  .portfolio-summary__bar-chunk--drafts:is(:hover, :focus-visible),
+  .portfolio-summary:has(.portfolio-summary__segment--drafts:is(:hover, :focus-visible))
+    .portfolio-summary__bar-chunk--drafts,
+  .portfolio-summary__bar-chunk--outstanding:is(:hover, :focus-visible),
+  .portfolio-summary:has(.portfolio-summary__segment--outstanding:is(:hover, :focus-visible))
+    .portfolio-summary__bar-chunk--outstanding,
+  .portfolio-summary__bar-chunk--overdue:is(:hover, :focus-visible),
+  .portfolio-summary:has(.portfolio-summary__segment--overdue:is(:hover, :focus-visible))
+    .portfolio-summary__bar-chunk--overdue,
+  .portfolio-summary__bar-chunk--recently-paid:is(:hover, :focus-visible),
+  .portfolio-summary:has(.portfolio-summary__segment--recently-paid:is(:hover, :focus-visible))
+    .portfolio-summary__bar-chunk--recently-paid,
+  .portfolio-summary__bar-chunk--paid:is(:hover, :focus-visible),
+  .portfolio-summary:has(.portfolio-summary__segment--paid:is(:hover, :focus-visible))
+    .portfolio-summary__bar-chunk--paid,
+  .portfolio-summary__bar-chunk--voided:is(:hover, :focus-visible),
+  .portfolio-summary:has(.portfolio-summary__segment--voided:is(:hover, :focus-visible))
+    .portfolio-summary__bar-chunk--voided {
+    transform: none;
+  }
+}
+
+.portfolio-summary__bar-chunk:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: var(--focus-shadow-default);
+  z-index: 1;
+}
+
+.portfolio-summary__bar-chunk--selected {
+  opacity: 1;
+  transform: scaleY(1.25);
+  z-index: 1;
+  border-radius: var(--borderRadius050) var(--borderRadius050) 0 0;
+}
+
+.portfolio-summary__segment--selected .portfolio-summary__amount {
+  color: var(--colorsUtilityYin100);
+}
+
+.portfolio-summary__segment--selected .portfolio-summary__caption {
+  color: var(--colorsUtilityYin090);
+}
+
+.portfolio-summary__segment--selected .portfolio-summary__clear {
+  color: var(--colorsActionMajor500);
+}
+
+.portfolio-summary__segment--quotes,
+.portfolio-summary__bar-chunk--quotes {
+  --portfolio-colour: var(--colorsUtilityMajor200);
+}
+
+.portfolio-summary__segment--drafts,
+.portfolio-summary__bar-chunk--drafts {
+  --portfolio-colour: var(--colorsUtilityMajor300);
+}
+
+.portfolio-summary__segment--outstanding,
+.portfolio-summary__bar-chunk--outstanding {
+  --portfolio-colour: var(--colorsUtilityMajor400);
+}
+
+.portfolio-summary__segment--overdue,
+.portfolio-summary__bar-chunk--overdue {
+  --portfolio-colour: var(--colorsSemanticNegative500);
+}
+
+.portfolio-summary__segment--recently-paid,
+.portfolio-summary__bar-chunk--recently-paid,
+.portfolio-summary__segment--paid,
+.portfolio-summary__bar-chunk--paid {
+  --portfolio-colour: var(--colorsSemanticPositive500);
+}
+
+.portfolio-summary__segment--voided,
+.portfolio-summary__bar-chunk--voided {
+  --portfolio-colour: var(--colorsUtilityMajor500);
+}
+
+.portfolio-summary__segment--overdue .portfolio-summary__amount {
+  color: var(--colorsSemanticNegative500);
+}
+
+.portfolio-summary__segment--overdue.portfolio-summary__segment--selected .portfolio-summary__amount {
+  color: var(--colorsSemanticNegative600);
+}
+
+.portfolio-summary__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 900px) {
+  .portfolio-summary {
+    overflow-x: auto;
+    padding-bottom: var(--spacing050);
+  }
+
+  .portfolio-summary__grid {
+    grid-template-columns: repeat(
+      var(--portfolio-segment-count, 5),
+      minmax(calc(var(--spacing500) * 3), 1fr)
+    );
+    min-width: 100%;
+  }
+}

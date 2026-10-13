@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Breadcrumbs, Crumb } from "carbon-react/lib/components/breadcrumbs";
 import Pager from "carbon-react/lib/components/pager";
 import Typography from "carbon-react/lib/components/typography";
 import { AgentHubComposerProvider } from "../../components/agent-hub/agentHubComposerContext";
@@ -135,15 +134,6 @@ export default function BusinessFeedFullPage() {
     <AgentHubComposerProvider>
       <div className="business-feed-full-page" aria-label={BUSINESS_FEED_FULL_PAGE.title}>
         <main className="business-feed-full-page__wrapper">
-          <div className="business-feed-full-page__breadcrumbs">
-            <Breadcrumbs>
-              <Crumb href={PRODUCT_SHELL_ROUTES.home}>Home</Crumb>
-              <Crumb href={PRODUCT_SHELL_ROUTES.businessFeedFull} isCurrent>
-                Work queue
-              </Crumb>
-            </Breadcrumbs>
-          </div>
-
           <header className="business-feed-full-page__header">
             <div className="business-feed-full-page__heading">
               <Typography variant="h1" as="h1" mb={0}>

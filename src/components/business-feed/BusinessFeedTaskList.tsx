@@ -1,7 +1,10 @@
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Pill from "carbon-react/lib/components/pill";
 import Typography from "carbon-react/lib/components/typography";
-import type { BusinessFeedOverviewTask } from "../../data/businessFeedOverviewTasks";
+import {
+  BUSINESS_FEED_COPILOT_COMPLETED_WORK_HEADING,
+  type BusinessFeedOverviewTask,
+} from "../../data/businessFeedOverviewTasks";
 import BusinessFeedTaskMenu from "./BusinessFeedTaskMenu";
 import "./business-feed-task-list.css";
 
@@ -76,8 +79,13 @@ function BusinessFeedTaskRow({
         </Typography>
         {task.completedWork ? (
           <div className="business-feed-task-list__completed-work">
-            <Typography variant="strong" as="h4" mb={0}>
-              What Sage has done
+            <Typography
+              className="business-feed-task-list__completed-work-heading"
+              variant="strong"
+              as="h4"
+              mb={0}
+            >
+              {BUSINESS_FEED_COPILOT_COMPLETED_WORK_HEADING}
             </Typography>
             <ul>
               {task.completedWork.map((item) => (
