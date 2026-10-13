@@ -864,9 +864,10 @@ body.product-shell-copilot-dock-resizing iframe {
   > .ask-sage--external.ask-sage--dock-maximized:not(.ask-sage--dock-rail-expand):not(
     .ask-sage--dock-rail-restore
   ):not(.ask-sage--dock-enter):not(.ask-sage--dock-exit) {
-  flex: 0 0 var(--product-shell-copilot-rail-width, 100%);
-  width: var(--product-shell-copilot-rail-width, 100%);
-  max-width: min(var(--product-shell-copilot-rail-width, 100%), 100%);
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Enter keyframes would otherwise pin width while maximised. Don’t kill
@@ -966,13 +967,28 @@ body.product-shell-copilot-dock-resizing iframe {
   background: var(--product-shell-surface);
 }
 
+/*
+ * Settled maximise — drop the page flex item entirely. visibility:hidden still
+ * left its 1px side borders (~2px) in the row, so a rail sized to the full layer
+ * width overflowed and the panel clipped Copilot’s right stroke.
+ */
 .product-shell__route-layer:has(
   > .ask-sage--external.ask-sage--dock-maximized:not(.ask-sage--dock-rail-animating):not(
       .ask-sage--dock-page-reveal
     )
 )
   > .product-shell__route-content {
+  flex: 0 0 0;
+  width: 0;
+  min-width: 0;
+  max-width: 0;
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
   visibility: hidden;
+  pointer-events: none;
 }
 
 /* Page-reveal: keep the destination page painted (clipped) so restore can slide it open. */
