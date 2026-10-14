@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Navigate, useParams, useSearchParams } from "react-router-dom";
-import { Breadcrumbs, Crumb } from "carbon-react/lib/components/breadcrumbs";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Pill from "carbon-react/lib/components/pill";
 import Typography from "carbon-react/lib/components/typography";
@@ -8,7 +7,7 @@ import BusinessFeedTaskDetailsPanel from "../../components/business-feed/Busines
 import BusinessFeedTaskHistoryPanel from "../../components/business-feed/BusinessFeedTaskHistoryPanel";
 import SegmentedPageTabList from "../../components/product-tabs/SegmentedPageTabList";
 import { getBusinessFeedTaskPageData } from "../../data/businessFeedTaskPageData";
-import { getBusinessFeedTaskPath, PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
+import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { formatClockTime } from "../../utils/mockDates";
 import "./business-feed-task-page.css";
@@ -66,14 +65,6 @@ export default function BusinessFeedTaskPage() {
   return (
     <div className="business-feed-task-page" aria-label={task.title}>
       <main className="business-feed-task-page__wrapper">
-        <Breadcrumbs>
-          <Crumb href={PRODUCT_SHELL_ROUTES.home}>Home</Crumb>
-          <Crumb href={PRODUCT_SHELL_ROUTES.businessFeedFull}>Business Feed</Crumb>
-          <Crumb href={getBusinessFeedTaskPath(task.id)} isCurrent>
-            {task.title}
-          </Crumb>
-        </Breadcrumbs>
-
         <header className="business-feed-task-page__header">
           <Typography variant="h1" as="h1" mb={0}>
             {task.title}
@@ -112,11 +103,11 @@ export default function BusinessFeedTaskPage() {
                     <Pill
                       key={label}
                       data-role="agent-hub-priority-pill"
-                      data-visual-tone={isOverdue ? "negative-fill" : colorVariant}
+                      data-visual-tone={colorVariant}
                       pillRole="status"
                       size="S"
                       colorVariant={colorVariant}
-                      fill={isOverdue}
+                      fill={false}
                     >
                       {label}
                     </Pill>

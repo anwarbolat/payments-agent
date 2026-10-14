@@ -51,8 +51,7 @@ function BusinessFeedTaskRow({
           {statusLabels.map((label) => {
             const colorVariant =
               label === "Overdue" ? "negative" : label === "Due soon" ? "warning" : "neutral";
-            const isFilled =
-              label === "Overdue" || task.filledStatusLabels?.includes(label) === true;
+            const isFilled = task.filledStatusLabels?.includes(label) === true;
             const visualTone = isFilled ? `${colorVariant}-fill` : colorVariant;
 
             return (

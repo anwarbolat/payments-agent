@@ -52,7 +52,6 @@ export const BUSINESS_FEED_HOME_PRIORITY_TASK: BusinessFeedOverviewTask = {
   id: "home-priority-mtd-income-tax-update",
   statusLabel: "",
   secondaryStatusLabel: "Overdue",
-  filledStatusLabels: ["Overdue"],
   primaryActionLabel: "Review 3 transactions",
   primaryActionVariant: "primary",
   showTransactionReviewSteps: true,
@@ -63,19 +62,6 @@ export const BUSINESS_FEED_HOME_PRIORITY_TASK: BusinessFeedOverviewTask = {
 /** Home Business Feed rows shown in the Figma feed framework. */
 export const BUSINESS_FEED_OVERVIEW_TASKS: readonly BusinessFeedOverviewTask[] = [
   BUSINESS_FEED_MTD_INCOME_TAX_TASK,
-  {
-    id: "feed-vat-return-due",
-    title: "VAT Return due submission",
-    statusLabel: "Due soon",
-    summaryBeforeEmphasis:
-      "Your VAT Return for the period 1 July - 30 September is ",
-    summaryEmphasis: "due on 7 October",
-    summaryAfterEmphasis: ". Copilot can review your transactions before you start.",
-    primaryActionLabel: "Yes, review transactions",
-    workflowPrompt: "Review my transactions before I start my VAT Return.",
-    detailsPath: PRODUCT_SHELL_ROUTES.vat,
-    hideDetailsAction: true,
-  },
   {
     id: "feed-transactions-need-review",
     title: "3 transactions need your review",

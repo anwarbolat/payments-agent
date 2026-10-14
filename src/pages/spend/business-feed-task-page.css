@@ -6,7 +6,8 @@
   box-sizing: border-box;
   width: 100%;
   min-height: 100%;
-  padding-block: var(--spacing500) var(--spacing600);
+  /* Top spacing comes from shell breadcrumbs — keep flush to the page h1. */
+  padding-block: 0 var(--spacing600);
   overflow-x: clip;
   color: var(--colorsUtilityYin090);
   background: var(--product-shell-page-canvas, var(--colorsUtilityMajor010));
@@ -21,16 +22,6 @@
   max-width: min(var(--product-shell-content-width-lg), 100%);
   margin-inline: auto;
   padding-inline: var(--product-shell-canvas-padding-inline);
-}
-
-.business-feed-task-page a,
-.business-feed-task-page [aria-current="page"],
-.business-feed-task-page [data-role="crumb-divider"] {
-  color: var(--colorsUtilityYin065);
-}
-
-.business-feed-task-page a:hover {
-  color: var(--colorsUtilityYin090);
 }
 
 .business-feed-task-page__header {

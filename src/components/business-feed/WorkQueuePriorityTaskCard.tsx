@@ -35,11 +35,11 @@ export default function WorkQueuePriorityTaskCard({
               <Pill
                 key={label}
                 data-role="agent-hub-priority-pill"
-                data-visual-tone={isOverdue ? "negative-fill" : "neutral"}
+                data-visual-tone={isOverdue ? "negative" : "neutral"}
                 pillRole="status"
                 size="S"
                 colorVariant={isOverdue ? "negative" : "neutral"}
-                fill={isOverdue}
+                fill={false}
               >
                 {label}
               </Pill>

@@ -37,6 +37,13 @@ describe("resolvePageBreadcrumbs", () => {
     expect(resolvePageBreadcrumbs("/feed")).toEqual([{ label: "Home", to: "/" }]);
   });
 
+  it("shows Home and Business Feed on task detail routes", () => {
+    expect(resolvePageBreadcrumbs("/feed/tasks/mtd-income-tax-quarterly-update")).toEqual([
+      { label: "Home", to: "/" },
+      { label: "Business Feed", to: "/feed" },
+    ]);
+  });
+
   it("returns null for Taxes section routes", () => {
     expect(resolvePageBreadcrumbs("/tax")).toBeNull();
     expect(resolvePageBreadcrumbs("/tax/income-tax")).toBeNull();

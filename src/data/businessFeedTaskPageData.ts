@@ -92,11 +92,6 @@ const GENERIC_TASK_METADATA: Readonly<Record<string, GenericTaskMetadata>> = {
     associatedProduct: "Invoicing",
     createdOn: "12 Oct 2026",
   },
-  "feed-vat-return-due": {
-    dueDate: "7 Oct 2026",
-    associatedProduct: "VAT",
-    createdOn: "1 Oct 2026",
-  },
   "feed-hsbc-reconnect": {
     dueDate: "14 Oct 2026",
     associatedProduct: "Banking",

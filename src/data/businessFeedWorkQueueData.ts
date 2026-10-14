@@ -29,8 +29,7 @@ export type WorkQueueItem =
   | WorkQueueCompactTask;
 
 const mtdTask = BUSINESS_FEED_OVERVIEW_TASKS[0];
-const vatTask = BUSINESS_FEED_OVERVIEW_TASKS[1];
-const transactionReviewTask = BUSINESS_FEED_OVERVIEW_TASKS[2];
+const transactionReviewTask = BUSINESS_FEED_OVERVIEW_TASKS[1];
 
 export const WORK_QUEUE_TODO_ITEMS: readonly WorkQueueItem[] = [
   {
@@ -58,14 +57,6 @@ export const WORK_QUEUE_TODO_ITEMS: readonly WorkQueueItem[] = [
       workflowPrompt:
         "Draft a friendly payment reminder for Jennifer Hall about invoice INV-1184.",
       detailsPath: getBusinessFeedTaskPath("feed-jennifer-hall-reminder"),
-    },
-  },
-  {
-    kind: "compact",
-    id: vatTask.id,
-    task: {
-      ...vatTask,
-      detailsPath: getBusinessFeedTaskPath(vatTask.id),
     },
   },
   {

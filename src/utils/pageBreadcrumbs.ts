@@ -97,6 +97,13 @@ export function resolvePageBreadcrumbs(pathname: string): PageBreadcrumbItem[] |
     return parentLink("Home", PRODUCT_SHELL_ROUTES.home);
   }
 
+  if (pathname.match(/^\/feed\/tasks\/[^/]+$/)) {
+    return ancestorLinks(
+      { label: "Home", to: PRODUCT_SHELL_ROUTES.home },
+      { label: "Business Feed", to: PRODUCT_SHELL_ROUTES.businessFeedFull },
+    );
+  }
+
   if (pathname === "/tax" || pathname.startsWith("/tax/")) {
     return null;
   }

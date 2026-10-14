@@ -9,6 +9,15 @@ import { IconDotsVertical } from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
 import { useAgentHubComposerContext } from "../agent-hub/agentHubComposerContext";
 
+/** Main menu + Snooze flyout — flip upward when the list would run past the viewport. */
+const MENU_SPACE_BELOW_PX = 480;
+
+function resolveMenuPlacement(trigger: HTMLElement | null): "top" | "bottom" {
+  if (!trigger) return "bottom";
+  const spaceBelow = window.innerHeight - trigger.getBoundingClientRect().bottom;
+  return spaceBelow < MENU_SPACE_BELOW_PX ? "top" : "bottom";
+}
+
 /** Carbon drops inner-text padding only for an only-child; submenu rows need the same reset. */
 function snoozeMenuLabel() {
   return (
@@ -51,7 +60,12 @@ export default function BusinessFeedTaskMenu({
 }: BusinessFeedTaskMenuProps) {
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [menuPlacement, setMenuPlacement] = useState<"top" | "bottom">("bottom");
   const composerContext = useAgentHubComposerContext();
+
+  const refreshMenuPlacement = () => {
+    setMenuPlacement(resolveMenuPlacement(menuTriggerRef.current));
+  };
 
   const addToCopilot = () => {
     composerContext?.addContextPill({
@@ -65,9 +79,12 @@ export default function BusinessFeedTaskMenu({
     <ActionPopover
       aria-label={`More actions for ${title}`}
       rightAlignMenu
-      placement="bottom"
-      submenuPosition="right"
-      onOpen={() => setIsMenuOpen(true)}
+      placement={menuPlacement}
+      submenuPosition="left"
+      onOpen={() => {
+        refreshMenuPlacement();
+        setIsMenuOpen(true);
+      }}
       onClose={() => setIsMenuOpen(false)}
       renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
         const {
@@ -88,6 +105,8 @@ export default function BusinessFeedTaskMenu({
             aria-label={`More actions for ${title}`}
             aria-haspopup={ariaHasPopup as "true"}
             aria-expanded={ariaExpanded === "true"}
+            onPointerEnter={refreshMenuPlacement}
+            onFocus={refreshMenuPlacement}
             {...restAria}
           >
             <ShellIcon icon={IconDotsVertical} size={20} />

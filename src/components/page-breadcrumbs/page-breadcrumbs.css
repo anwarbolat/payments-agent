@@ -51,7 +51,8 @@
 }
 
 /* Business feed — same centred wrapper as .business-feed-full-page__wrapper. */
-.product-shell__route-stack:has(> .product-shell-page-breadcrumbs + .business-feed-full-page)
+.product-shell__route-stack:has(> .product-shell-page-breadcrumbs + .business-feed-full-page),
+.product-shell__route-stack:has(> .product-shell-page-breadcrumbs + .business-feed-task-page)
   > .product-shell-page-breadcrumbs {
   margin-bottom: 0;
   padding-inline: max(
@@ -88,6 +89,7 @@
     .new-customer-page,
     .new-invoice-page,
     .business-feed-full-page,
+    .business-feed-task-page,
     .product-shell-page
   ) {
   height: auto;

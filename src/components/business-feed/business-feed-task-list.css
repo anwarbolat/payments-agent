@@ -143,6 +143,18 @@
   box-sizing: border-box;
 }
 
+/*
+ * Snooze flyout is nested inside the portaled menu. Global agent-hub rules cap nested
+ * menus with overflow-y: auto, which can clip the flyout at the viewport edge when
+ * submenuPosition opens toward the screen edge. Open left via props; keep the flyout
+ * fully visible for this short preset list.
+ */
+[data-component="action-popover"]:has(.business-feed-task-menu__submenu-label)
+  [data-component="action-popover"] {
+  max-height: none;
+  overflow: visible;
+}
+
 .business-feed-task-list__menu-button:focus-visible {
   outline: var(--borderWidth200) solid var(--colorsActionMajor500);
   outline-offset: var(--borderWidth100);
