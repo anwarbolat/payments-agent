@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import DailyBriefingWorkspace from "./DailyBriefingWorkspace";
 import {
   cancelDailyBriefingOpen,
+  CLOSE_DAILY_BRIEFING_EVENT,
   OPEN_DAILY_BRIEFING_EVENT,
 } from "../../utils/openDailyBriefing";
 
@@ -10,8 +11,9 @@ import {
  * Listens for Copilot "open daily briefing" requests and mounts the
  * page-level overlay (same pattern as Split on transactions).
  *
- * Navigating to another product area closes the briefing; docked Copilot
- * stays open (dismissChatIfOpen already leaves the docked rail alone).
+ * Navigating to another product area closes the briefing; switching to a
+ * non-briefing chat also closes it (see requestCloseDailyBriefing).
+ * Docked Copilot stays open (dismissChatIfOpen already leaves the rail alone).
  */
 export default function DailyBriefingHost() {
   const { pathname } = useLocation();
@@ -30,8 +32,16 @@ export default function DailyBriefingHost() {
       openedOnPathRef.current = pathname;
       setIsOpen(true);
     };
+    const onClose = () => {
+      openedOnPathRef.current = null;
+      setIsOpen(false);
+    };
     window.addEventListener(OPEN_DAILY_BRIEFING_EVENT, onOpen);
-    return () => window.removeEventListener(OPEN_DAILY_BRIEFING_EVENT, onOpen);
+    window.addEventListener(CLOSE_DAILY_BRIEFING_EVENT, onClose);
+    return () => {
+      window.removeEventListener(OPEN_DAILY_BRIEFING_EVENT, onOpen);
+      window.removeEventListener(CLOSE_DAILY_BRIEFING_EVENT, onClose);
+    };
   }, [pathname]);
 
   // Leave the briefing when the user moves to another product area.

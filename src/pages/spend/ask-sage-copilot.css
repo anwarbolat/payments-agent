@@ -333,7 +333,8 @@
   box-shadow: var(--focus-shadow-default);
 }
 
-.ask-sage__task-header-action[aria-expanded="true"] {
+.ask-sage__task-header-action[aria-expanded="true"],
+.ask-sage__task-header-action[aria-pressed="true"] {
   background: var(--colorsUtilityMajor025);
   color: var(--colorsUtilityYin090);
 }

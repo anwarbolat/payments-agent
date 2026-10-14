@@ -29,6 +29,9 @@ const ExamplePage2 = lazy(() => import("./pages/ExamplePage2"));
 const ExamplePage3 = lazy(() => import("./pages/ExamplePage3"));
 const ExamplePage4 = lazy(() => import("./pages/ExamplePage4"));
 const ExamplePage5 = lazy(() => import("./pages/ExamplePage5"));
+const StatusControlContrastPage = lazy(
+  () => import("./pages/status-control-contrast/StatusControlContrastPage"),
+);
 const ChatDrivenActionsPage = lazy(() => import("./pages/chat-driven-actions/ChatDrivenActionsPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const SpendPlaceholderPage = lazy(() => import("./pages/spend/SpendPlaceholderPage"));
@@ -92,6 +95,7 @@ export const ROUTES = {
   carbonComponents: "/carbon-components",
   choicePicker: "/choice-picker",
   chatDrivenActions: "/chat-driven-actions",
+  statusControlContrast: "/status-control-contrast",
   getStarted: GET_STARTED_ROUTE,
   welcome: "/welcome",
   spendVendors: PRODUCT_SHELL_ROUTES.suppliers,
@@ -150,6 +154,7 @@ function isDesignPlaygroundRoute(pathname: string) {
     pathname === ROUTES.carbonComponents ||
     pathname === ROUTES.choicePicker ||
     pathname === ROUTES.chatDrivenActions ||
+    pathname === ROUTES.statusControlContrast ||
     pathname.startsWith("/example-page-")
   );
 }
@@ -868,6 +873,12 @@ export default function App() {
                   active={pathname === ROUTES.example(5)}
                   onClick={() => navigate(ROUTES.example(5))}
                 />
+                <VerticalMenuItem
+                  title="Status contrast"
+                  iconType="page"
+                  active={pathname === ROUTES.statusControlContrast}
+                  onClick={() => navigate(ROUTES.statusControlContrast)}
+                />
               </VerticalMenu>
             </Box>
             <Box as="main" flex={1} className="mainContent">
@@ -935,6 +946,16 @@ export default function App() {
                   element={
                     <LazyPage>
                       <ExamplePage5 />
+                    </LazyPage>
+                  }
+                />
+                <Route
+                  path={ROUTES.statusControlContrast}
+                  element={
+                    <LazyPage>
+                      <RouteErrorBoundary>
+                        <StatusControlContrastPage />
+                      </RouteErrorBoundary>
                     </LazyPage>
                   }
                 />

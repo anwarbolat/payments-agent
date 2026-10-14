@@ -1161,6 +1161,8 @@ type CopilotChatMessageListProps = {
   focusAtEndRequest?: number;
   /** Optional shared composer rendered in the chat footer instead of the default composer. */
   footerComposer?: ReactNode;
+  /** Page-aware ask-field copy (falls back to “Work with Copilot”). */
+  composerPlaceholder?: string;
   /** Chat column width when canvas is open — driven by the canvas resize handle */
   chatColumnWidthPx?: number;
   selectedVatTreatment?: string;
@@ -1202,6 +1204,7 @@ export function CopilotChatMessageList({
   onFileSelect,
   focusAtEndRequest = 0,
   footerComposer,
+  composerPlaceholder = "Work with Copilot",
   chatColumnWidthPx = CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX,
   selectedVatTreatment = "",
   invoiceTemplateLayout = "cream",
@@ -1828,8 +1831,8 @@ export function CopilotChatMessageList({
                 isWaitingForResponse={isWaitingForResponse}
                 isCanvasLoading={isCanvasLoading}
                 textareaId={COPILOT_TEXTAREA_ID}
-                ariaLabel="Work with Copilot"
-                placeholder="Work with Copilot"
+                ariaLabel={composerPlaceholder}
+                placeholder={composerPlaceholder}
                 showFileUpload={!!onFileSelect}
                 onFileSelect={onFileSelect}
                 composerPills={composerPills}
@@ -1890,8 +1893,8 @@ export function CopilotChatMessageList({
                   isWaitingForResponse={isWaitingForResponse}
                   isCanvasLoading={isCanvasLoading}
                   textareaId={COPILOT_TEXTAREA_ID}
-                  ariaLabel="Work with Copilot"
-                  placeholder="Work with Copilot"
+                  ariaLabel={composerPlaceholder}
+                  placeholder={composerPlaceholder}
                   showFileUpload={!!onFileSelect}
                   onFileSelect={onFileSelect}
                   composerPills={composerPills}

@@ -1,0 +1,189 @@
+/* TEMP — contrast exploration for list-page status control. Do not reuse in product. */
+
+.scc-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing400);
+  min-width: 0;
+  max-width: 56rem;
+  padding: var(--spacing400);
+  box-sizing: border-box;
+}
+
+.scc-page__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+}
+
+.scc-page__meta {
+  color: var(--colorsUtilityYin065);
+}
+
+.scc-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing300);
+}
+
+.scc-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+  min-width: 0;
+  padding: var(--spacing300);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityYang100);
+  box-sizing: border-box;
+}
+
+.scc-card__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing050);
+}
+
+.scc-card__title {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-body-m);
+  font-weight: var(--fontWeights700, 700);
+}
+
+.scc-card__body {
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+}
+
+.scc-card__tag {
+  width: fit-content;
+  padding: var(--spacing025) var(--spacing100);
+  border-radius: var(--borderRadius050);
+  background: var(--colorsUtilityMajor025);
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-xs-bold, var(--global-font-static-body-xs));
+}
+
+/* Fake page surface so each option is judged in context */
+.scc-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+  min-width: 0;
+  padding: var(--spacing300);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityYang100);
+  box-sizing: border-box;
+}
+
+.scc-canvas--soft {
+  background: var(--colorsUtilityMajor010);
+}
+
+.scc-canvas__hint {
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-xs);
+}
+
+.scc-canvas__band {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: calc(var(--spacing200) * -1) calc(var(--spacing300) * -1) 0;
+  padding: var(--spacing200) var(--spacing300);
+  background: var(--colorsUtilityMajor010);
+  box-sizing: border-box;
+}
+
+.scc-canvas__placeholder {
+  height: var(--spacing700);
+  border-radius: var(--borderRadius100);
+  background: var(--colorsUtilityMajor025);
+}
+
+/* --- Option overrides (scoped to this page only) --- */
+
+.scc-canvas .list-page-status-control,
+.scc-canvas__band .list-page-status-control {
+  margin-bottom: 0;
+}
+
+/* 1. Darker track */
+.scc-option--darker-track .list-page-status-control {
+  background: var(--colorsUtilityMajor100);
+}
+
+/* 2. Stronger thumb chrome */
+.scc-option--stronger-thumb .list-page-status-control::before {
+  box-shadow: var(--boxShadow100);
+  outline: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+}
+
+/* 1+2 combined (practical pick) */
+.scc-option--darker-track-stronger-thumb .list-page-status-control {
+  background: var(--colorsUtilityMajor100);
+}
+
+.scc-option--darker-track-stronger-thumb .list-page-status-control::before {
+  box-shadow: var(--boxShadow100);
+  outline: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+}
+
+/* 3. Inverted / tinted active thumb */
+.scc-option--tinted-thumb .list-page-status-control::before {
+  background: var(--colorsUtilityMajor025);
+  box-shadow: none;
+  outline: var(--borderWidth100) solid var(--colorsUtilityMajor075);
+}
+
+.scc-option--tinted-thumb .list-page-status-control button[aria-pressed="true"] {
+  color: var(--colorsUtilityYin090);
+}
+
+/* 4. Underline / text selected — not the white-pill metaphor */
+.scc-underline {
+  display: inline-flex;
+  gap: var(--spacing050);
+  min-width: 0;
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+}
+
+.scc-underline__button {
+  position: relative;
+  margin: 0;
+  padding: var(--spacing100) var(--spacing150);
+  border: 0;
+  background: transparent;
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+  font-weight: var(--fontWeights500, 500);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.scc-underline__button:hover {
+  color: var(--colorsUtilityYin090);
+}
+
+.scc-underline__button[aria-pressed="true"] {
+  color: var(--colorsUtilityYin090);
+  font-weight: var(--fontWeights700, 700);
+}
+
+.scc-underline__button[aria-pressed="true"]::after {
+  position: absolute;
+  right: var(--spacing100);
+  bottom: calc(var(--borderWidth100) * -1);
+  left: var(--spacing100);
+  height: var(--borderWidth200);
+  background: var(--colorsUtilityYin090);
+  content: "";
+}
+
+.scc-underline__button:focus-visible {
+  outline: var(--borderWidth300) solid var(--colorsSemanticFocus500);
+  outline-offset: calc(var(--borderWidth300) * -1);
+}

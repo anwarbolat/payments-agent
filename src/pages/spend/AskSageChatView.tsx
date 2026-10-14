@@ -1,9 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
+  IconAdjustmentsHorizontal,
   IconBuildingBank,
   IconEdit,
   IconFileInvoice,
+  IconHistory,
   IconMaximize,
   IconMinimize,
   IconPaperclip,
@@ -24,6 +26,7 @@ import {
   getPriyaFeedMember,
   OUTSTANDING_VAT_ASK_PRIYA_CHAT_TITLE,
 } from "../../data/vatAskPriyaHandoff";
+import { getCopilotContextualPlaceholder } from "../../data/copilotContextualPlaceholder";
 import { isViewingAsAccountant } from "../../data/productShellNav";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { WELCOME_ONBOARDING_RESPONSE_PRESET } from "../../components/copilot-sidebar/welcomeOnboardingChat";
@@ -114,7 +117,12 @@ export default function AskSageChatView({
     setCopilotDockMaximized,
   } = useAskSageCopilot();
   const [showConversationsHistory, setShowConversationsHistory] = useState(false);
+  /** Maximised: Recents rail starts collapsed — expand from the chat header. */
+  const [recentsRailOpen, setRecentsRailOpen] = useState(false);
+  /** When true, expanding the rail lands on Settings (gear from chat header). */
+  const [recentsRailOpenToSettings, setRecentsRailOpenToSettings] = useState(false);
   const headerTitle = taskTitle ?? "New chat";
+  const contextualPlaceholder = getCopilotContextualPlaceholder(pathname);
   // Homepage ask box has no product-context cards. When Ask Copilot attaches a
   // transaction, use the standard chat composer so the card shows above the field.
   const useHomepageComposer =
@@ -301,15 +309,50 @@ export default function AskSageChatView({
   // First-time onboarding: no prior chats exist, so hide the recents switcher.
   const showRecentsMenu =
     chat.chatScenario?.responsePreset !== WELCOME_ONBOARDING_RESPONSE_PRESET;
-  const showRecentsRail = copilotDockMaximized && showRecentsMenu;
-  const showRecentsButton = showRecentsMenu && !showRecentsRail;
+  const showRecentsRail = copilotDockMaximized && showRecentsMenu && recentsRailOpen;
+  // Docked: Recents opens the overlay panel. Maximised: fixed left cluster (Recents + Settings).
+  const showDockedRecentsButton = showRecentsMenu && !copilotDockMaximized;
+  const showMaximisedChrome = showRecentsMenu && copilotDockMaximized;
+  // Active chrome: only one of Recents / Settings is pressed at a time.
+  const isRecentsPanelActive = recentsRailOpen && !recentsRailOpenToSettings;
+  const isSettingsPanelActive = recentsRailOpen && recentsRailOpenToSettings;
 
-  // When maximising, drop the overlay history and keep Recents in the left rail.
+  // When maximising, drop the overlay history; Recents stays collapsed until asked for.
   useEffect(() => {
-    if (!copilotDockMaximized) return;
+    if (!copilotDockMaximized) {
+      setRecentsRailOpen(false);
+      setRecentsRailOpenToSettings(false);
+      return;
+    }
     setShowConversationsHistory(false);
     syncCurrentChatToRecents();
   }, [copilotDockMaximized, syncCurrentChatToRecents]);
+
+  const openRecentsRail = (toSettings = false) => {
+    syncCurrentChatToRecents();
+    setRecentsRailOpenToSettings(toSettings);
+    setRecentsRailOpen(true);
+  };
+
+  const toggleRecentsRail = () => {
+    // Already on the list — close. On settings — switch to the list. Closed — open list.
+    if (isRecentsPanelActive) {
+      setRecentsRailOpen(false);
+      setRecentsRailOpenToSettings(false);
+      return;
+    }
+    openRecentsRail(false);
+  };
+
+  const toggleMaximisedSettings = () => {
+    // Already on settings — close. Otherwise open the rail on the settings panel.
+    if (isSettingsPanelActive) {
+      setRecentsRailOpen(false);
+      setRecentsRailOpenToSettings(false);
+      return;
+    }
+    openRecentsRail(true);
+  };
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -326,12 +369,17 @@ export default function AskSageChatView({
         setShowConversationsHistory(false);
         return;
       }
+      if (recentsRailOpen) {
+        setRecentsRailOpen(false);
+        setRecentsRailOpenToSettings(false);
+        return;
+      }
       onCloseChat();
     };
 
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [chat.quickPickOpen, onCloseChat, showConversationsHistory]);
+  }, [chat.quickPickOpen, onCloseChat, recentsRailOpen, showConversationsHistory]);
 
   return (
     <div
@@ -345,8 +393,11 @@ export default function AskSageChatView({
       {showRecentsRail ? (
         <Suspense fallback={<RouteFallback />}>
           <CopilotConversationsHistory
+            key={recentsRailOpenToSettings ? "rail-settings" : "rail-history"}
             layout="rail"
             selectedChatId={selectedId}
+            initialPanel={recentsRailOpenToSettings ? "settings" : "history"}
+            onLeaveSettings={() => setRecentsRailOpenToSettings(false)}
             onNewChat={handleNewChat}
             onSelectChat={(id) => {
               openExistingChat(id);
@@ -370,7 +421,7 @@ export default function AskSageChatView({
         <div className="ask-sage__chat-main">
       <header className="ask-sage__task-header">
           <div className="ask-sage__task-header-leading">
-            {showRecentsButton ? (
+            {showDockedRecentsButton ? (
               <Suspense
                 fallback={
                   <h2 className="ask-sage__task-header-title" title={headerTitle}>
@@ -388,12 +439,41 @@ export default function AskSageChatView({
                 />
               </Suspense>
             ) : (
+              /* Maximised (and fallback): title alone on the left — actions stay on the right. */
               <h2 className="ask-sage__task-header-title" title={headerTitle}>
                 {headerTitle}
               </h2>
             )}
           </div>
           <div className="ask-sage__task-header-actions">
+            {showMaximisedChrome ? (
+              <>
+                <button
+                  type="button"
+                  className="ask-sage__task-header-action"
+                  aria-label={
+                    isRecentsPanelActive ? "Hide recent chats" : "Show recent chats"
+                  }
+                  data-compact-label="Recents"
+                  aria-expanded={isRecentsPanelActive}
+                  aria-pressed={isRecentsPanelActive}
+                  onClick={toggleRecentsRail}
+                >
+                  <ShellIcon icon={IconHistory} size={18} />
+                </button>
+                <button
+                  type="button"
+                  className="ask-sage__task-header-action"
+                  aria-label={isSettingsPanelActive ? "Close settings" : "Settings"}
+                  data-compact-label="Settings"
+                  aria-expanded={isSettingsPanelActive}
+                  aria-pressed={isSettingsPanelActive}
+                  onClick={toggleMaximisedSettings}
+                >
+                  <ShellIcon icon={IconAdjustmentsHorizontal} size={18} />
+                </button>
+              </>
+            ) : null}
             <button
               type="button"
               className="ask-sage__task-header-action"
@@ -498,6 +578,7 @@ export default function AskSageChatView({
               onInvoiceTemplateLayoutChange={chat.setInvoiceTemplateLayout}
               onInvoiceTemplateAccentHexChange={chat.setInvoiceTemplateAccentHex}
               onUndoLastUserTurn={onUndoLastUserTurn ?? chat.undoLastUserTurn}
+              composerPlaceholder={contextualPlaceholder}
               footerComposer={useHomepageComposer ? (
                 <div className="ask-sage__new-chat-composer">
                   <AgentHubComposer
@@ -508,8 +589,8 @@ export default function AskSageChatView({
                     variant="feed-v3"
                     defaultMultilineLayout={false}
                     composerPillsPlacement="cards"
-                    placeholder="Work with Copilot"
-                    ariaLabel="Work with Copilot"
+                    placeholder={contextualPlaceholder}
+                    ariaLabel={contextualPlaceholder}
                     showQuickActions={false}
                   />
                 </div>

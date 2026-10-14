@@ -25,7 +25,10 @@ import {
 import { QUICK_PICK_SCENARIO_IDS } from "./CopilotQuickPickOverlay";
 import { pickRandom, focusCopilotTextarea, scrollChatLogToMessageTopAfterLayout } from "./utils";
 import { getStreamDelayMs, toStreamWords } from "./StreamingText";
-import { requestOpenDailyBriefing } from "../../utils/openDailyBriefing";
+import {
+  requestCloseDailyBriefing,
+  requestOpenDailyBriefing,
+} from "../../utils/openDailyBriefing";
 import {
   buildTransactionHelpReply,
   isTransactionHelpPrompt,
@@ -1826,12 +1829,14 @@ export function useCopilotChat(
       autoSentScenarioRef.current = false;
       appliedSeededScenarioIdRef.current = null;
       pendingWorkflowCanvasTransitionRef.current = false;
+      requestCloseDailyBriefing();
       return;
     }
 
     const seeded = chatScenario?.seededState;
     if (!seeded) {
       appliedSeededScenarioIdRef.current = null;
+      requestCloseDailyBriefing();
       return;
     }
     if (appliedSeededScenarioIdRef.current === chatScenario.id) {
@@ -1862,9 +1867,12 @@ export function useCopilotChat(
         setIsCanvasLoading(false);
         requestOpenDailyBriefing();
       } else {
+        // Leaving a briefing thread — don't leave the page overlay stuck open.
+        requestCloseDailyBriefing();
         openCanvasWithLoading(seeded.canvasMessageIndex);
       }
     } else {
+      requestCloseDailyBriefing();
       clearCanvasLoadingTimeout();
       setOpenCanvasIndex(null);
       setIsCanvasExpanded(false);

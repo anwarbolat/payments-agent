@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { IconSparkles } from "@tabler/icons-react";
 import { useLocation } from "react-router-dom";
+import { getCopilotContextualPlaceholder } from "../../data/copilotContextualPlaceholder";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useCopilotFloatingAlwaysShowInput } from "../../hooks/useCopilotFloatingAlwaysShowInput";
@@ -262,6 +263,9 @@ export default function CopilotFloatingPill() {
     }
   };
 
+  // Page-aware prompt — e.g. Customers → “Talk through my customers”.
+  const contextualPlaceholder = getCopilotContextualPlaceholder(pathname);
+
   const composer = (
     <CopilotChatComposer
       question={draft}
@@ -270,8 +274,8 @@ export default function CopilotFloatingPill() {
       isWaitingForResponse={chat.isWaitingForResponse}
       variant="feed-v3"
       textareaId={FLOATING_COMPOSER_TEXTAREA_ID}
-      ariaLabel="Work with Copilot"
-      placeholder="Work with Copilot"
+      ariaLabel={contextualPlaceholder}
+      placeholder={contextualPlaceholder}
       showFileUpload={false}
       showCopilotIcon
       showVoiceInput={false}

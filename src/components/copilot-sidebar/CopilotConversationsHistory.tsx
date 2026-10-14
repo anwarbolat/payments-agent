@@ -29,6 +29,10 @@ type CopilotConversationsHistoryProps = {
   layout?: "panel" | "rail";
   /** Highlight the open conversation in the list (rail layout). */
   selectedChatId?: string | null;
+  /** Open on settings when the rail is revealed from a header Settings control. */
+  initialPanel?: ConversationsPanel;
+  /** Keep the maximised header Settings active state in sync when leaving settings. */
+  onLeaveSettings?: () => void;
   onBack?: () => void;
   onNewChat: () => void;
   onSelectChat: (id: string) => void;
@@ -191,16 +195,23 @@ function ConversationRow({ item, isSelected = false, onSelect, onRename }: Conve
 export default function CopilotConversationsHistory({
   layout = "panel",
   selectedChatId = null,
+  initialPanel = "history",
+  onLeaveSettings,
   onBack,
   onNewChat,
   onSelectChat,
 }: CopilotConversationsHistoryProps) {
   const { recentChats, renameRecentChat } = useAskSageCopilot();
-  const [panel, setPanel] = useState<ConversationsPanel>("history");
+  const [panel, setPanel] = useState<ConversationsPanel>(initialPanel);
   const [renameDraft, setRenameDraft] = useState<RenameDraft | null>(null);
   const renameDraftRef = useRef<RenameDraft | null>(null);
   const renameInputRef = useRef<HTMLInputElement>(null);
   const isRail = layout === "rail";
+
+  const leaveSettings = () => {
+    setPanel("history");
+    onLeaveSettings?.();
+  };
 
   // Prototype: keep the history panel to a single “Today” bucket.
   const todayChats = useMemo(
@@ -217,11 +228,11 @@ export default function CopilotConversationsHistory({
     if (isRail) {
       return (
         <div className="ask-sage__conversations--rail">
-          <CopilotConversationsSettings onBack={() => setPanel("history")} />
+          <CopilotConversationsSettings onBack={leaveSettings} />
         </div>
       );
     }
-    return <CopilotConversationsSettings onBack={() => setPanel("history")} />;
+    return <CopilotConversationsSettings onBack={leaveSettings} />;
   }
 
   const startRename = (item: AskSageChatItem) => {
@@ -265,6 +276,7 @@ export default function CopilotConversationsHistory({
       <header className="ask-sage__task-header ask-sage__conversations-header">
         <div className="ask-sage__task-header-leading">
           {isRail ? (
+            /* Maximised rail — Recents / Settings / New chat live on the chat header so they don’t jump. */
             <h2 className="ask-sage__task-header-title">Recents</h2>
           ) : (
             /* Same labeled-action pattern as Recents: icon + title as one control */
@@ -279,26 +291,28 @@ export default function CopilotConversationsHistory({
             </button>
           )}
         </div>
-        <div className="ask-sage__task-header-actions">
-          <button
-            type="button"
-            className="ask-sage__task-header-action"
-            aria-label="Settings"
-            data-compact-label="Settings"
-            onClick={() => setPanel("settings")}
-          >
-            <ShellIcon icon={IconAdjustmentsHorizontal} size={18} />
-          </button>
-          <button
-            type="button"
-            className="ask-sage__task-header-action"
-            aria-label="New chat"
-            data-compact-label="New chat"
-            onClick={onNewChat}
-          >
-            <ShellIcon icon={IconEdit} size={18} />
-          </button>
-        </div>
+        {isRail ? null : (
+          <div className="ask-sage__task-header-actions">
+            <button
+              type="button"
+              className="ask-sage__task-header-action"
+              aria-label="Settings"
+              data-compact-label="Settings"
+              onClick={() => setPanel("settings")}
+            >
+              <ShellIcon icon={IconAdjustmentsHorizontal} size={18} />
+            </button>
+            <button
+              type="button"
+              className="ask-sage__task-header-action"
+              aria-label="New chat"
+              data-compact-label="New chat"
+              onClick={onNewChat}
+            >
+              <ShellIcon icon={IconEdit} size={18} />
+            </button>
+          </div>
+        )}
       </header>
 
       <div className="ask-sage__conversations-body">

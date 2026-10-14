@@ -32,6 +32,7 @@ import { ASK_SAGE_CHAT_HISTORY, initialsFromChatTitle, renameRecentChatItem } fr
 import type { AskSageChatItem } from "../../data/askSageCopilotData";
 import { generateTaskNameFromPrompt } from "../../utils/generateTaskName";
 import { registerCopilotPageOpener } from "../../utils/copilotPageNavigation";
+import { requestCloseDailyBriefing } from "../../utils/openDailyBriefing";
 import { formatClockTime } from "../../utils/mockDates";
 import {
   buildOutstandingVatHandoffSeededState,
@@ -360,6 +361,8 @@ export function AskSageCopilotProvider({
     openTaskBaselineRef.current = 0;
     setTaskName("New chat");
     setView("chat");
+    // Blank thread — drop any page-level daily briefing left from the prior chat.
+    requestCloseDailyBriefing();
     // Do not change copilotPresentation or copilotDockMaximized — New chat
     // stays in the sidebar or full-width view the user already has open.
   }, [archiveCurrentChatToRecents, clearChat, completePendingTask, saveActiveTaskChatSnapshot]);
