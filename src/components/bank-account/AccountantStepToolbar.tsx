@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { IconFilter2 } from "@tabler/icons-react";
 import Button from "carbon-react/lib/components/button";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Icon from "carbon-react/lib/components/icon";
@@ -6,6 +7,7 @@ import IconButton from "carbon-react/lib/components/icon-button";
 import MultiActionButton from "carbon-react/lib/components/multi-action-button";
 import Textbox from "carbon-react/lib/components/textbox";
 import { Tile } from "carbon-react/lib/components/tile";
+import ShellIcon from "../product-shell/ShellIcon";
 
 export const ACCOUNTANT_STEP_SORT_OPTIONS = [
   { value: "date-desc", text: "Date (newest first)" },
@@ -169,11 +171,12 @@ export default function AccountantStepToolbar({
               <ButtonNext
                 variantType="secondary"
                 size="small"
-                iconType="filter_new"
-                iconPosition="before"
                 mb={0}
                 onClick={onOpenFilters}
               >
+                <span className="list-page-toolbar__filter-icon" aria-hidden="true">
+                  <ShellIcon icon={IconFilter2} size={16} />
+                </span>
                 {activeFilterCount > 0 ? `Filters (${activeFilterCount})` : "Filters"}
               </ButtonNext>
             </span>

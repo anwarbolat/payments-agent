@@ -270,13 +270,13 @@
   border-top: none;
 }
 
-/* Top stroke inset 4px each side (8px shorter than full width). */
+/* Top stroke inset 16px each side. */
 .global-navigation-v2__panel-footer::before {
   content: "";
   position: absolute;
   top: 0;
-  right: var(--spacing050);
-  left: var(--spacing050);
+  right: var(--spacing200);
+  left: var(--spacing200);
   border-top: var(--borderWidth100) solid var(--colorsUtilityMajor050);
 }
 

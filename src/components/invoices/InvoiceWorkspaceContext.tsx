@@ -13,7 +13,7 @@ import {
   type InvoiceLifecycleStatus,
   type InvoiceTabId,
 } from "../../data/invoicesPageData";
-import { formatDDMMMYYYY, mockNow } from "../../utils/mockDates";
+import { formatClockTime, formatDDMMMYYYY, mockNow } from "../../utils/mockDates";
 
 export type InvoiceDialogType =
   | "email"
@@ -112,12 +112,14 @@ export function InvoiceWorkspaceProvider({ children }: { children: ReactNode }) 
   const addComment = useCallback((invoiceId: string, text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
+    const now = mockNow();
     const item: InvoiceActivityItem = {
       id: `${invoiceId}-comment-${Date.now()}`,
       type: "comment",
       title: "Comment added",
       actor: "You",
-      timestamp: formatDDMMMYYYY(mockNow()),
+      timestamp: formatDDMMMYYYY(now),
+      time: formatClockTime(now.getHours(), now.getMinutes()),
       preview: trimmed,
     };
     setCommentsByInvoiceId((current) => ({
@@ -218,6 +220,7 @@ export function InvoiceWorkspaceProvider({ children }: { children: ReactNode }) 
           lifecycleStatus,
           status: nextOutstanding === 0 ? "paid" : status,
           paidDate: nextOutstanding === 0 ? formatDDMMMYYYY(mockNow()) : invoice.paidDate,
+          lastPaymentDate: formatDDMMMYYYY(mockNow()),
           daysOverdue: nextOutstanding === 0 ? undefined : invoice.daysOverdue,
         };
       });

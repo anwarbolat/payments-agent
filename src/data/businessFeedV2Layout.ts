@@ -5,7 +5,7 @@ export type BusinessFeedV2SectionId = (typeof BUSINESS_FEED_V2_SECTION_IDS)[numb
 export type BusinessFeedV2SectionVisibility = Record<BusinessFeedV2SectionId, boolean>;
 
 /** Overview — priority tasks selected for the user (subset of the full feed at `/feed`). */
-export const BUSINESS_FEED_V2_PRIORITY_SECTION_TITLE = "For you";
+export const BUSINESS_FEED_V2_PRIORITY_SECTION_TITLE = "Business Feed";
 
 /** Shown under the For you heading on Overview (v2). */
 export const BUSINESS_FEED_V2_PRIORITY_SECTION_LEAD =
@@ -23,7 +23,7 @@ export const BUSINESS_FEED_V2_PRIORITY_SECTION_EMPTY =
 export const BUSINESS_FEED_V2_PRIORITY_RAIL_ARIA =
   "Priority items from your business feed";
 
-export const BUSINESS_FEED_V2_VIEW_FEED_LABEL = "View work queue";
+export const BUSINESS_FEED_V2_VIEW_FEED_LABEL = "View Business Feed";
 
 export const BUSINESS_FEED_V2_PRIORITY_LOADING_ARIA =
   "Loading business feed priorities";

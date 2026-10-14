@@ -1,0 +1,9 @@
+.list-page-filter-sidebar__title {
+  margin: 0;
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-heading-s);
+}
+
+.list-page-filter-sidebar {
+  min-height: var(--spacing800);
+}

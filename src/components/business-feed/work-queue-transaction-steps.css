@@ -1,0 +1,54 @@
+.work-queue-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+  margin: 0;
+  margin-inline-start: var(--spacing100);
+  padding: 0;
+  list-style: none;
+}
+
+.work-queue-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--spacing100);
+  min-width: 0;
+}
+
+.work-queue-step__icon {
+  margin-block-start: var(--spacing025);
+  color: var(--colorsSemanticPositive500);
+}
+
+.work-queue-step--description-only {
+  align-items: center;
+}
+
+.work-queue-step--description-only .work-queue-step__icon {
+  margin-block-start: 0;
+}
+
+.work-queue-step--current .work-queue-step__icon {
+  color: var(--colorsActionMajor500);
+}
+
+/* Locked = not yet available, but copy stays readable (process icon, not padlock). */
+.work-queue-step--locked .work-queue-step__icon {
+  color: var(--colorsUtilityYin075);
+}
+
+.work-queue-step__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing075);
+  min-width: 0;
+}
+
+.work-queue-step__title[data-component="typography"] {
+  line-height: var(--lineHeights400);
+}
+
+.work-queue-step__description[data-component="typography"] {
+  line-height: var(--lineHeights400);
+}

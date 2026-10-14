@@ -7,11 +7,13 @@
   padding: var(--spacing300);
   list-style: none;
   background: var(--colorsUtilityYang100);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   border-radius: var(--borderRadius200);
 }
 
 .business-feed-task-list--embedded {
   padding: 0;
+  border: 0;
   border-radius: 0;
 }
 
@@ -72,6 +74,14 @@
   font-weight: var(--fontWeights500);
 }
 
+.business-feed-task-list__summary + .work-queue-steps {
+  margin-block-start: var(--spacing200);
+}
+
+.business-feed-task-list .work-queue-step--current .work-queue-step__icon {
+  color: var(--colorsUtilityYin090);
+}
+
 .business-feed-task-list__completed-work {
   display: flex;
   flex-direction: column;
@@ -121,6 +131,28 @@
 .business-feed-task-list__menu-button:hover,
 .business-feed-task-list__menu-button--open {
   background: var(--colorsUtilityMajor025);
+}
+
+/*
+ * ActionPopover menus portal to document.body — keep selectors on the menu row markup.
+ * Submenu items include a chevron sibling, so Carbon keeps horizontal padding on inner
+ * text; plain items do not. Reset padding so "Snooze" aligns with "Set as high priority".
+ */
+[data-element="action-popover-menu-item-inner-text"]:has(.business-feed-task-menu__submenu-label) {
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/*
+ * Snooze flyout is nested inside the portaled menu. Global agent-hub rules cap nested
+ * menus with overflow-y: auto, which can clip the flyout at the viewport edge when
+ * submenuPosition opens toward the screen edge. Open left via props; keep the flyout
+ * fully visible for this short preset list.
+ */
+[data-component="action-popover"]:has(.business-feed-task-menu__submenu-label)
+  [data-component="action-popover"] {
+  max-height: none;
+  overflow: visible;
 }
 
 .business-feed-task-list__menu-button:focus-visible {

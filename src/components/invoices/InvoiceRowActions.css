@@ -1,15 +1,5 @@
 /* Icon + label inside header action buttons (Tabler via ShellIcon) */
-.invoice-detail-page__action-label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing100);
-}
-
-.invoice-detail-page__action-label svg {
-  flex-shrink: 0;
-}
-
-.invoice-detail-page__more {
+.invoice-header-actions__menu-host {
   display: inline-flex;
   align-items: center;
 }

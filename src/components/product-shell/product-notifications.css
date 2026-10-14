@@ -42,6 +42,7 @@
   z-index: calc(var(--product-shell-header-z-index) + 50);
   min-width: unset;
   padding: 0;
+  color: var(--product-shell-sidebar-ink);
 }
 
 .product-shell-notifications__empty {
@@ -52,11 +53,35 @@
 
 .product-shell-notifications__empty-title {
   margin-bottom: var(--spacing050);
-  color: var(--colorsUtilityYin090);
+  color: var(--product-shell-sidebar-ink);
 }
 
 .product-shell-notifications__empty-body {
-  color: var(--colorsUtilityYin065);
+  color: var(--product-shell-sidebar-ink-muted);
   font-size: var(--fontSizes100);
   line-height: var(--lineHeights500);
+}
+
+.product-shell-notifications__empty-title[data-component="typography"] {
+  color: var(--product-shell-sidebar-ink);
+}
+
+.product-shell-notifications__empty-body[data-component="typography"] {
+  color: var(--product-shell-sidebar-ink-muted);
+}
+
+/* Dark header menus use the winter panel — keep shortcut/badge readable on chrome. */
+.product-shell[data-theme="dark"] .product-shell-notifications__count {
+  box-shadow: 0 0 0 var(--borderWidth100) var(--colorsUtilityYin100);
+}
+
+.product-shell[data-theme="dark"]
+  .product-shell-sidebar__org-menu.product-shell-global-create__panel
+  .product-shell-global-create__shortcut {
+  color: var(--product-shell-header-ink-muted);
+}
+
+.product-shell[data-theme="dark"]
+  .product-shell-sidebar__org-menu.product-shell-notifications__panel {
+  --product-shell-border: color-mix(in srgb, var(--colorsUtilityYang100) 14%, transparent);
 }

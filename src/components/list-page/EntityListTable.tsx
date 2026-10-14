@@ -11,6 +11,9 @@ import type {
   EntityListColumn,
   EntityListRow,
 } from "../../data/entityListPagesData";
+import SortableFlatTableHeader, {
+  type SortDirection,
+} from "./SortableFlatTableHeader";
 
 export type EntityListTableVariant = "default" | "minimal";
 
@@ -21,6 +24,9 @@ type EntityListTableProps = {
   onRowClick?: (row: EntityListRow) => void;
   /** Minimal row density — Clients list only. */
   variant?: EntityListTableVariant;
+  sortColumn?: string;
+  sortDirection?: SortDirection;
+  onSort?: (columnId: string) => void;
 };
 
 function CellContent({
@@ -77,6 +83,9 @@ export default function EntityListTable({
   rows,
   onRowClick,
   variant = "default",
+  sortColumn,
+  sortDirection,
+  onSort,
 }: EntityListTableProps) {
   const isMinimal = variant === "minimal";
 
@@ -95,11 +104,23 @@ export default function EntityListTable({
       >
         <FlatTableHead>
           <FlatTableRow>
-            {columns.map((column) => (
-              <FlatTableHeader key={column.id} align={column.align}>
-                {column.label}
-              </FlatTableHeader>
-            ))}
+            {columns.map((column) =>
+              column.sortType && onSort && sortColumn && sortDirection ? (
+                <SortableFlatTableHeader
+                  key={column.id}
+                  label={column.label}
+                  column={column.id}
+                  activeColumn={sortColumn}
+                  direction={sortDirection}
+                  align={column.align}
+                  onSort={onSort}
+                />
+              ) : (
+                <FlatTableHeader key={column.id} align={column.align}>
+                  {column.label}
+                </FlatTableHeader>
+              ),
+            )}
           </FlatTableRow>
         </FlatTableHead>
         <FlatTableBody>

@@ -1,0 +1,428 @@
+/* Customer record — identity, balance, ledger, and a quiet details rail (Sage tokens only). */
+
+.customer-detail {
+  --customer-detail-rail-width: calc(var(--spacing800) * 5);
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: clip;
+  /* Scroll lives on .product-shell__route-stack (breadcrumb + page scroll together). */
+  color: var(--colorsUtilityYin090);
+}
+
+.customer-detail__header,
+.customer-detail__layout,
+.customer-detail__not-found {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* —— Identity —— */
+
+.customer-detail__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--spacing300);
+  row-gap: var(--spacing050);
+  align-items: center;
+  margin-bottom: var(--spacing600);
+}
+
+.customer-detail__identity {
+  display: contents;
+}
+
+.customer-detail__title {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.customer-detail__meta {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.customer-detail__actions {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+}
+
+.customer-detail__back {
+  margin-bottom: var(--spacing150);
+  font: var(--global-font-static-body-s);
+}
+
+.customer-detail__back-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing050);
+}
+
+.customer-detail__title {
+  margin: 0;
+  font: var(--global-font-static-heading-l);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.customer-detail__meta {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+  min-width: 0;
+}
+
+.customer-detail__meta span + span::before {
+  padding-inline: var(--spacing100);
+  content: "·";
+}
+
+.customer-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing200);
+  flex-shrink: 0;
+}
+
+.customer-detail__menu-host {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* —— Two-column body —— */
+
+.customer-detail__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--customer-detail-rail-width);
+  align-items: start;
+  gap: var(--spacing800);
+}
+
+.customer-detail__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing600);
+  min-width: 0;
+}
+
+/* —— Balance and ageing —— */
+
+.customer-balance__label {
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-medium-s);
+}
+
+.customer-balance__amount {
+  margin: var(--spacing050) 0 var(--spacing100);
+  font-size: var(--fontSizes800);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights400);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.customer-balance__sentence {
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-m);
+}
+
+.customer-balance__overdue {
+  color: var(--colorsSemanticNegative500);
+  font-weight: var(--fontWeights500);
+}
+
+.customer-ageing {
+  margin-top: var(--spacing400);
+}
+
+.customer-ageing__bar {
+  display: flex;
+  gap: var(--spacing025);
+  height: var(--spacing100);
+  overflow: hidden;
+  border-radius: var(--borderRadius400);
+}
+
+.customer-ageing__segment {
+  flex: var(--customer-ageing-share, 1) 1 0;
+  min-width: var(--spacing050);
+  background: var(--customer-ageing-colour);
+}
+
+.customer-ageing__schedule {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--spacing300);
+  margin: var(--spacing200) 0 0;
+}
+
+.customer-ageing__bucket {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing025);
+}
+
+.customer-ageing__bucket dt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing075);
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+}
+
+.customer-ageing__bucket dt::before {
+  flex-shrink: 0;
+  width: var(--spacing100);
+  height: var(--spacing100);
+  border-radius: var(--borderRadiusCircle);
+  background: var(--customer-ageing-colour);
+  content: "";
+}
+
+.customer-ageing__bucket dd {
+  margin: 0;
+  font: var(--global-font-static-body-m);
+  font-weight: var(--fontWeights500);
+  font-variant-numeric: tabular-nums;
+}
+
+.customer-ageing__bucket--empty dd {
+  color: var(--colorsUtilityYin065);
+  font-weight: var(--fontWeights400);
+}
+
+.customer-ageing__bucket--empty dt::before {
+  background: var(--colorsUtilityMajor100);
+}
+
+.customer-ageing__segment--current,
+.customer-ageing__bucket--current {
+  --customer-ageing-colour: var(--colorsUtilityMajor200);
+}
+
+.customer-ageing__segment--1-30,
+.customer-ageing__bucket--1-30 {
+  --customer-ageing-colour: var(--colorsSemanticCaution500);
+}
+
+.customer-ageing__segment--31-60,
+.customer-ageing__bucket--31-60 {
+  --customer-ageing-colour: var(--colorsSemanticNegative500);
+}
+
+.customer-ageing__segment--61\+,
+.customer-ageing__bucket--61\+ {
+  --customer-ageing-colour: var(--colorsSemanticNegative600);
+}
+
+/* —— Invoice ledger —— */
+
+.customer-ledger__heading {
+  margin: 0 0 var(--spacing300);
+  font: var(--global-font-static-heading-s);
+}
+
+.customer-ledger__controls {
+  margin-bottom: var(--spacing200);
+}
+
+.customer-ledger__table table {
+  min-width: calc(var(--spacing800) * 10);
+}
+
+.customer-ledger__table td {
+  white-space: nowrap;
+}
+
+.customer-ledger__number {
+  font-weight: var(--fontWeights500);
+}
+
+.customer-ledger__status--overdue {
+  color: var(--colorsSemanticNegative500);
+  font-weight: var(--fontWeights500);
+}
+
+.customer-ledger__amount--settled {
+  color: var(--colorsUtilityYin065);
+}
+
+.customer-ledger__empty {
+  padding: var(--spacing600) var(--spacing300);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-bottom: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  text-align: center;
+}
+
+.customer-ledger__empty--tab {
+  padding-block: var(--spacing500);
+}
+
+/* —— Details rail —— */
+
+.customer-rail {
+  display: flex;
+  flex-direction: column;
+}
+
+.customer-rail__section + .customer-rail__section {
+  margin-top: var(--spacing300);
+  padding-top: var(--spacing300);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+}
+
+.customer-rail__heading {
+  margin: 0 0 var(--spacing200);
+  font: var(--global-font-static-body-medium-m);
+}
+
+.customer-recent-activity__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--spacing200);
+}
+
+.customer-recent-activity__heading {
+  margin: 0 0 var(--spacing300);
+  font: var(--global-font-static-heading-s);
+}
+
+.customer-detail__timeline .invoice-activity__heading[data-component="typography"] {
+  margin: 0;
+  font: var(--global-font-static-heading-s);
+}
+
+/* Main column gap is spacing600 (48px); tighten Recent activity → Activity to spacing400 (32px). */
+.customer-detail__timeline {
+  margin-top: calc(var(--spacing400) - var(--spacing600));
+}
+
+.customer-detail__timeline .invoice-activity__header {
+  margin-bottom: var(--spacing300);
+}
+
+.customer-activity-page__header {
+  margin-bottom: var(--spacing600);
+}
+
+.customer-rail__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing150);
+  margin: 0;
+}
+
+.customer-rail__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing025);
+  min-width: 0;
+}
+
+.customer-rail__row dt {
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+}
+
+.customer-rail__row dd {
+  margin: 0;
+  font: var(--global-font-static-body-m);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.customer-rail__address {
+  display: flex;
+  flex-direction: column;
+  font-style: normal;
+}
+
+.customer-rail__warning {
+  color: var(--colorsSemanticNegative500);
+  font-weight: var(--fontWeights500);
+}
+
+.customer-detail__not-found {
+  padding-block: var(--spacing600);
+}
+
+/* —— Tablet and below: rail drops beneath the ledger —— */
+
+@media (max-width: 1100px) {
+  .customer-detail__layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing600);
+  }
+
+  .customer-rail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(calc(var(--spacing800) * 3.5), 1fr));
+    gap: var(--spacing400);
+    padding-top: var(--spacing400);
+    border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  }
+
+  .customer-rail__section + .customer-rail__section {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+
+}
+
+@media (max-width: 768px) {
+  .customer-detail__header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing300);
+  }
+
+  .customer-detail__identity {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing050);
+    width: 100%;
+  }
+
+  .customer-detail__title,
+  .customer-detail__meta,
+  .customer-detail__actions {
+    grid-column: auto;
+    grid-row: auto;
+    align-self: auto;
+  }
+
+  .customer-detail__actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .customer-ageing__schedule {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Phones keep the money in view: invoice, status, and outstanding only. */
+  .customer-ledger__table table {
+    min-width: 0;
+  }
+
+  .customer-ledger__table th:nth-child(2),
+  .customer-ledger__table td:nth-child(2),
+  .customer-ledger__table th:nth-child(3),
+  .customer-ledger__table td:nth-child(3),
+  .customer-ledger__table th:nth-child(5),
+  .customer-ledger__table td:nth-child(5) {
+    display: none;
+  }
+}

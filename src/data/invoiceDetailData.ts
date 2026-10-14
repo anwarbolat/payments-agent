@@ -88,7 +88,13 @@ export function buildInvoiceDocument(invoice: InvoiceListItem): InvoiceDocument 
 
   const net = Math.round((invoice.totalGbp / 1.2) * 100) / 100;
   const vat = Math.round((invoice.totalGbp - net) * 100) / 100;
-  const description = BAKERY_LINES[invoice.id.length % BAKERY_LINES.length];
+  // Two lines so the detail page shows a realistic table; amounts must sum to the row total.
+  const firstNet = Math.round(net * 0.65 * 100) / 100;
+  const secondNet = Math.round((net - firstNet) * 100) / 100;
+  const firstVat = Math.round(firstNet * 0.2 * 100) / 100;
+  const secondVat = Math.round((vat - firstVat) * 100) / 100;
+  const firstDescription = BAKERY_LINES[invoice.id.length % BAKERY_LINES.length];
+  const secondDescription = BAKERY_LINES[(invoice.id.length + 2) % BAKERY_LINES.length];
 
   return {
     invoiceNumber: invoice.number,
@@ -110,12 +116,20 @@ export function buildInvoiceDocument(invoice: InvoiceListItem): InvoiceDocument 
     },
     lineItems: [
       {
-        description,
+        description: firstDescription,
         quantity: 1,
-        unitPrice: gbp(net),
-        amount: gbp(net),
+        unitPrice: gbp(firstNet),
+        amount: gbp(firstNet),
         vatRate: "20%",
-        vatAmount: gbp(vat),
+        vatAmount: gbp(firstVat),
+      },
+      {
+        description: secondDescription,
+        quantity: 1,
+        unitPrice: gbp(secondNet),
+        amount: gbp(secondNet),
+        vatRate: "20%",
+        vatAmount: gbp(secondVat),
       },
     ],
     subtotal: gbp(net),

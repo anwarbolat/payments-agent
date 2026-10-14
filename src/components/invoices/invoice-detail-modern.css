@@ -1,0 +1,371 @@
+/* Full-page sales invoice — identity, amount, line items, and a quiet details rail.
+ * Same frame, rhythm, and breakpoints as the Customer record (Sage tokens only). */
+
+.invoice-detail {
+  --invoice-detail-rail-width: calc(var(--spacing800) * 5);
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: clip;
+  /* Scroll lives on .product-shell__route-stack (breadcrumb + page scroll together). */
+  color: var(--colorsUtilityYin090);
+}
+
+/* —— Header —— */
+
+.invoice-detail__header {
+  margin-bottom: var(--spacing600);
+}
+
+.invoice-detail__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing200);
+  margin-bottom: var(--spacing150);
+}
+
+.invoice-detail__breadcrumbs {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.invoice-detail__pager {
+  flex-shrink: 0;
+}
+
+.invoice-detail__back {
+  font: var(--global-font-static-body-s);
+}
+
+.invoice-detail__back-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing050);
+}
+
+.invoice-detail__title-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing300);
+}
+
+.invoice-detail__identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing050);
+  min-width: 0;
+}
+
+.invoice-detail__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing150);
+}
+
+.invoice-detail__title {
+  margin: 0;
+  font: var(--global-font-static-heading-l);
+  white-space: nowrap;
+}
+
+.invoice-detail__meta {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+}
+
+.invoice-detail__meta span + span::before {
+  padding-inline: var(--spacing100);
+  content: "·";
+}
+
+.invoice-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing200);
+  flex-shrink: 0;
+}
+
+.invoice-detail-pager {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing050);
+}
+
+.invoice-detail-pager__position {
+  margin-right: var(--spacing100);
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+  font-variant-numeric: tabular-nums;
+}
+
+/* —— Two-column body —— */
+
+.invoice-detail__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--invoice-detail-rail-width);
+  align-items: start;
+  gap: var(--spacing800);
+}
+
+.invoice-detail__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing700);
+  min-width: 0;
+}
+
+/* —— Amount and status —— */
+
+.invoice-summary__label {
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-medium-s);
+}
+
+.invoice-summary__amount {
+  margin: var(--spacing050) 0 var(--spacing100);
+  font-size: var(--fontSizes800);
+  font-weight: var(--fontWeights500);
+  line-height: var(--lineHeights400);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.invoice-summary__amount--cancelled {
+  color: var(--colorsUtilityYin065);
+  text-decoration: line-through;
+  text-decoration-thickness: var(--borderWidth100);
+}
+
+.invoice-summary__sentence {
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-m);
+}
+
+.invoice-summary__lead {
+  font-weight: var(--fontWeights500);
+}
+
+.invoice-summary__lead--negative {
+  color: var(--colorsSemanticNegative500);
+}
+
+.invoice-summary__lead--positive {
+  color: var(--colorsSemanticPositive600);
+}
+
+.invoice-summary__progress {
+  max-width: var(--product-shell-content-width-sm);
+  margin-top: var(--spacing300);
+}
+
+/* —— Line items and totals —— */
+
+.invoice-detail-modern__document {
+  min-width: 0;
+}
+
+.invoice-detail-modern__section-heading {
+  margin: 0 0 var(--spacing200);
+  font: var(--global-font-static-heading-s);
+}
+
+.invoice-detail-modern__lines {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.invoice-detail-modern__lines [data-component="flat-table"] {
+  width: 100%;
+}
+
+.invoice-detail-modern__lines td {
+  font-variant-numeric: tabular-nums;
+}
+
+.invoice-detail-modern__document-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(calc(var(--spacing800) * 4), auto);
+  align-items: start;
+  gap: var(--spacing400);
+  margin-top: var(--spacing400);
+}
+
+.invoice-detail-modern__notes {
+  max-width: 65ch;
+  margin: 0;
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+}
+
+.invoice-detail-modern__totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing100);
+  margin: 0;
+}
+
+.invoice-detail-modern__totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing300);
+}
+
+.invoice-detail-modern__totals dt {
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+}
+
+.invoice-detail-modern__totals dd {
+  margin: 0;
+  font: var(--global-font-static-body-m);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.invoice-detail-modern__total {
+  margin-top: var(--spacing050);
+  padding-top: var(--spacing150);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+}
+
+.invoice-detail-modern__total dt,
+.invoice-detail-modern__total dd {
+  color: var(--colorsUtilityYin090);
+  font: var(--global-font-static-body-medium-m);
+}
+
+.invoice-detail-modern__totals--cancelled dd {
+  color: var(--colorsUtilityYin065);
+  text-decoration: line-through;
+}
+
+.invoice-detail-modern__attachments {
+  max-width: var(--product-shell-content-width-sm);
+  margin-top: var(--spacing600);
+}
+
+/* —— Details rail —— */
+
+.invoice-detail-rail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.invoice-detail-rail__section + .invoice-detail-rail__section {
+  margin-top: var(--spacing300);
+  padding-top: var(--spacing300);
+  border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+}
+
+.invoice-detail-rail__heading,
+.invoice-detail-rail .invoice-activity__heading[data-component="typography"] {
+  margin: 0 0 var(--spacing200);
+  font: var(--global-font-static-body-medium-m);
+}
+
+.invoice-detail-rail .invoice-activity__header {
+  margin-bottom: 0;
+}
+
+.invoice-detail-rail__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing150);
+  margin: 0;
+}
+
+.invoice-detail-rail__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing025);
+  min-width: 0;
+}
+
+.invoice-detail-rail__row dt {
+  color: var(--colorsUtilityYin065);
+  font: var(--global-font-static-body-s);
+}
+
+.invoice-detail-rail__row dd {
+  margin: 0;
+  font: var(--global-font-static-body-m);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.invoice-detail-rail__address {
+  display: flex;
+  flex-direction: column;
+  font-style: normal;
+}
+
+.invoice-detail__not-found {
+  padding-block: var(--spacing600);
+}
+
+/* —— Tablet and below: rail drops beneath the items —— */
+
+@media (max-width: 1100px) {
+  .invoice-detail__layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing600);
+  }
+
+  .invoice-detail-rail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(calc(var(--spacing800) * 3.5), 1fr));
+    gap: var(--spacing400);
+    padding-top: var(--spacing400);
+    border-top: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  }
+
+  .invoice-detail-rail__section + .invoice-detail-rail__section {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .invoice-detail-rail__section--activity {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 768px) {
+  .invoice-detail__title-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .invoice-detail__actions {
+    justify-content: flex-start;
+  }
+
+  .invoice-detail-modern__document-footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .invoice-detail-modern__totals {
+    order: -1;
+  }
+
+  /* Phones keep description, quantity, and amount. */
+  .invoice-detail-modern__lines th:nth-child(3),
+  .invoice-detail-modern__lines td:nth-child(3),
+  .invoice-detail-modern__lines th:nth-child(4),
+  .invoice-detail-modern__lines td:nth-child(4) {
+    display: none;
+  }
+}

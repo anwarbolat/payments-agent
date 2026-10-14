@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { IconDotsVertical } from "@tabler/icons-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ActionPopover,
@@ -15,21 +16,21 @@ import {
 } from "carbon-react/lib/components/flat-table";
 import Pager from "carbon-react/lib/components/pager";
 import Typography from "carbon-react/lib/components/typography";
-import ExpandableToolbarSearch from "../../components/toolbar/ExpandableToolbarSearch";
+import ShellIcon from "../../components/product-shell/ShellIcon";
+import ListPageToolbarIconActions from "../../components/list-page/ListPageToolbarIconActions";
+import ToolbarSearchField from "../../components/toolbar/ToolbarSearchField";
 import { APP_SHELL_FLAT_TABLE_PROPS } from "../../components/list-page/appShellFlatTableProps";
-import ListPageStatusControl from "../../components/list-page/ListPageStatusControl";
+import InvoiceListPortfolioSummary from "./invoices/InvoiceListPortfolioSummary";
 import InvoiceFilterPanel from "../../components/invoices/InvoiceFilterPanel";
 import InvoiceColumnSettings from "../../components/invoices/InvoiceColumnSettings";
 import InvoiceSortableHeader from "../../components/invoices/InvoiceSortableHeader";
 import InvoiceRowActions from "../../components/invoices/InvoiceRowActions";
-import InvoiceSplitPreview from "../../components/invoices/InvoiceSplitPreview";
 import InvoiceActionDialogs from "../../components/invoices/InvoiceActionDialogs";
 import { useInvoiceWorkspace } from "../../components/invoices/InvoiceWorkspaceContext";
 import { useInvoiceActionHandler } from "../../components/invoices/useInvoiceActionHandler";
 import usePagerTablerIcons from "../../hooks/usePagerTablerIcons";
 import {
   formatInvoiceGbp,
-  getInvoiceTabCounts,
   getInvoicesForTab,
   INVOICE_LIFECYCLE_LABELS,
   INVOICE_PAGE_SIZE_OPTIONS,
@@ -49,10 +50,9 @@ import {
   type InvoiceSortColumn,
   type InvoiceSortDirection,
 } from "../../utils/invoiceListFilters";
+import "../../components/list-page/entity-list-page.css";
 import "../../components/list-page/list-page.css";
 import "./invoices.css";
-
-const SPLIT_MIN_WIDTH = 1025;
 
 function isInvoiceTabId(value: string | null): value is InvoiceTabId {
   return INVOICE_TABS.some((tab) => tab.id === value);
@@ -62,16 +62,15 @@ export default function InvoicesPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { invoices, statusMessage, openDialog } = useInvoiceWorkspace();
-  const previewHeadingRef = useRef<HTMLHeadingElement>(null);
 
   const tabFromUrl = searchParams.get("tab");
   const invoiceFromUrl = searchParams.get("invoice");
   const searchFromUrl = searchParams.get("q") ?? "";
-  const activeTab: InvoiceTabId = isInvoiceTabId(tabFromUrl) ? tabFromUrl : "outstanding";
+  const activeFilter: InvoiceTabId | null = isInvoiceTabId(tabFromUrl) ? tabFromUrl : null;
   const [page, setPage] = useState(1);
-  const [pageTab, setPageTab] = useState(activeTab);
-  if (pageTab !== activeTab) {
-    setPageTab(activeTab);
+  const [pageTab, setPageTab] = useState(activeFilter);
+  if (pageTab !== activeFilter) {
+    setPageTab(activeFilter);
     setPage(1);
   }
   const [pageSize, setPageSize] = useState<number>(INVOICES_PAGE.pageSize);
@@ -80,24 +79,23 @@ export default function InvoicesPage() {
   const [hiddenColumns, setHiddenColumns] = useState<Set<InvoiceColumnId>>(new Set());
   const [sortColumn, setSortColumn] = useState<InvoiceSortColumn>("invoiceDate");
   const [sortDirection, setSortDirection] = useState<InvoiceSortDirection>("desc");
-  const [listPercent, setListPercent] = useState(50);
-  const [isDesktopSplit, setIsDesktopSplit] = useState(
-    () => window.matchMedia(`(min-width: ${SPLIT_MIN_WIDTH}px)`).matches,
+
+  const openInvoice = useCallback(
+    (invoice: InvoiceListItem, options?: { replace?: boolean }) => {
+      const tabQuery = activeFilter ? `?tab=${activeFilter}` : "";
+      navigate(`${PRODUCT_SHELL_ROUTES.invoices}/${invoice.id}${tabQuery}`, options);
+    },
+    [activeFilter, navigate],
   );
 
-  const counts = useMemo(() => getInvoiceTabCounts(invoices), [invoices]);
-  const selectedInvoice = invoiceFromUrl
-    ? invoices.find((invoice) => invoice.id === invoiceFromUrl || invoice.number === invoiceFromUrl)
-    : undefined;
-  const previewOpen = Boolean(selectedInvoice) && isDesktopSplit;
-
+  // Old `?invoice=` links (from the retired side panel) open the full page instead.
   useEffect(() => {
-    const media = window.matchMedia(`(min-width: ${SPLIT_MIN_WIDTH}px)`);
-    const sync = () => setIsDesktopSplit(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
+    if (!invoiceFromUrl) return;
+    const linked = invoices.find(
+      (invoice) => invoice.id === invoiceFromUrl || invoice.number === invoiceFromUrl,
+    );
+    if (linked) openInvoice(linked, { replace: true });
+  }, [invoiceFromUrl, invoices, openInvoice]);
 
   const updateParams = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(searchParams);
@@ -108,49 +106,12 @@ export default function InvoicesPage() {
     setSearchParams(next, { replace: true });
   };
 
-  const closePreview = () => {
-    const closedId = selectedInvoice?.id;
-    updateParams({ invoice: null });
-    if (closedId) {
-      window.requestAnimationFrame(() => {
-        const row = document.querySelector<HTMLElement>(`[data-invoice-id="${closedId}"]`);
-        row?.focus();
-      });
-    }
-  };
+  const handleAction = useInvoiceActionHandler(openInvoice, openInvoice);
 
-  useEffect(() => {
-    if (!selectedInvoice || isDesktopSplit) return;
-    navigate(`/invoices/${selectedInvoice.id}?tab=${activeTab}`, { replace: true });
-  }, [selectedInvoice, isDesktopSplit, activeTab, navigate]);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || !previewOpen) return;
-      event.preventDefault();
-      closePreview();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  });
-
-  const openInvoice = (invoice: InvoiceListItem) => {
-    if (isDesktopSplit) {
-      updateParams({ tab: activeTab, invoice: invoice.id });
-      return;
-    }
-    navigate(`/invoices/${invoice.id}?tab=${activeTab}`);
-  };
-
-  const handleAction = useInvoiceActionHandler(
-    openInvoice,
-    (invoice) => navigate(`/invoices/${invoice.id}?tab=${activeTab}`),
-  );
-
-  const handleTabChange = (tabId: InvoiceTabId) => {
+  const handlePortfolioFilter = (tabId: InvoiceTabId | null) => {
     setPage(1);
     setFilters(createEmptyInvoiceListFilters());
-    updateParams({ tab: tabId, invoice: previewOpen ? invoiceFromUrl : null });
+    updateParams({ tab: tabId });
   };
 
   const handleSort = (column: InvoiceSortColumn) => {
@@ -162,42 +123,33 @@ export default function InvoicesPage() {
     setSortDirection(column === "total" || column === "outstanding" ? "desc" : "asc");
   };
 
-  const statusOptions = useMemo(
-    () =>
-      INVOICE_TABS.map((tab) => ({
-        ...tab,
-        label: `${tab.label} (${counts[tab.id]})`,
-      })),
-    [counts],
-  );
-
   const filteredInvoices = useMemo(() => {
-    return getInvoicesForTab(activeTab, invoices)
+    const tabbed = activeFilter ? getInvoicesForTab(activeFilter, invoices) : invoices;
+    return tabbed
       .filter((invoice) => invoiceMatchesSearch(invoice, searchQuery))
       .filter((invoice) => invoiceMatchesFilters(invoice, filters))
       .sort((left, right) => compareInvoices(left, right, sortColumn, sortDirection));
-  }, [activeTab, invoices, searchQuery, filters, sortColumn, sortDirection]);
+  }, [activeFilter, invoices, searchQuery, filters, sortColumn, sortDirection]);
 
   const pageStart = (page - 1) * pageSize;
   const rows = filteredInvoices.slice(pageStart, pageStart + pageSize);
   const lastPage = Math.max(1, Math.ceil(filteredInvoices.length / pageSize));
   const pagerRef = useRef<HTMLDivElement>(null);
   usePagerTablerIcons(pagerRef, page, lastPage);
-  const empty = INVOICES_PAGE.empty[activeTab];
-  const tabLabel = INVOICE_TABS.find((tab) => tab.id === activeTab)?.label ?? "Invoices";
+  const empty = activeFilter
+    ? INVOICES_PAGE.empty[activeFilter]
+    : {
+        title: "No invoices yet",
+        body: "Invoices you create will appear here.",
+      };
+  const tabLabel = activeFilter
+    ? (INVOICE_TABS.find((tab) => tab.id === activeFilter)?.label ?? "Invoices")
+    : "All invoices";
   const hasSearch = searchQuery.trim().length > 0;
   const showColumn = (id: InvoiceColumnId) => !hiddenColumns.has(id);
 
   return (
-    <div
-      className={[
-        "product-shell-page--full-width invoices-page",
-        previewOpen ? "invoices-page--preview-open" : "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
-      aria-label="Invoices"
-    >
+    <div className="product-shell-page--full-width invoices-page" aria-label="Invoices">
       <div className="invoices-page__live" aria-live="polite">{statusMessage}</div>
 
       <header className="invoices-page__header">
@@ -207,7 +159,30 @@ export default function InvoicesPage() {
         </div>
         <div className="invoices-page__actions">
           <span className="invoices-page__menu-host">
-            <ActionPopover aria-label="More invoice actions">
+            <ActionPopover
+              aria-label="More invoice actions"
+              renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
+                const {
+                  "aria-expanded": ariaExpanded,
+                  "aria-haspopup": ariaHasPopup,
+                  ...restAria
+                } = ariaAttributes;
+
+                return (
+                  <button
+                    type="button"
+                    className="entity-list-page__menu-button"
+                    tabIndex={tabIndex}
+                    data-element={dataElement}
+                    aria-haspopup={ariaHasPopup as "true"}
+                    aria-expanded={ariaExpanded === "true"}
+                    {...restAria}
+                  >
+                    <ShellIcon icon={IconDotsVertical} size={16} />
+                  </button>
+                );
+              }}
+            >
               <ActionPopoverItem onClick={() => openDialog({ type: "credit-note" })}>
                 Create credit note
               </ActionPopoverItem>
@@ -239,56 +214,51 @@ export default function InvoicesPage() {
         </div>
       </header>
 
-      <div className="invoices-page__sticky-controls">
-        <div className="list-page__tabs-bar">
-          <ListPageStatusControl
-            activeId={activeTab}
-            ariaLabel="Invoice status"
-            onChange={handleTabChange}
-            options={statusOptions}
-          />
+      <div className="list-page__sticky-controls">
+        <InvoiceListPortfolioSummary
+          invoices={invoices}
+          activeFilter={activeFilter}
+          onFilterChange={handlePortfolioFilter}
+        />
+
+        <div className="list-page__tabs-bar list-page__tabs-bar--toolbar-only">
           <div className="list-page-toolbar" role="toolbar" aria-label="Invoice list controls">
-            <ExpandableToolbarSearch
-              value={searchQuery}
-              onChange={(value) => {
-                setSearchQuery(value);
-                setPage(1);
-                updateParams({ q: value });
-              }}
-              ariaLabel="Search invoices"
-            />
-            <InvoiceFilterPanel
-              tabId={activeTab}
-              invoices={getInvoicesForTab(activeTab, invoices)}
-              filters={filters}
-              onFiltersChange={(next) => {
-                setFilters(next);
-                setPage(1);
-              }}
-            />
-            <InvoiceColumnSettings
-              tabId={activeTab}
-              hiddenColumns={hiddenColumns}
-              onHiddenColumnsChange={(next) => setHiddenColumns(new Set(next))}
+            <div className="list-page-toolbar__search">
+              <ToolbarSearchField
+                value={searchQuery}
+                onChange={(value) => {
+                  setSearchQuery(value);
+                  setPage(1);
+                  updateParams({ q: value });
+                }}
+                ariaLabel="Search invoices"
+              />
+            </div>
+            <InvoiceFilterPanel filters={filters} />
+            <ListPageToolbarIconActions
+              exportTooltipLabel="Export invoices"
+              exportAriaLabel="Export invoices"
+              onExportClick={() => openDialog({ type: "export" })}
+              settings={
+                <InvoiceColumnSettings
+                  tabId={activeFilter ?? "outstanding"}
+                  hiddenColumns={hiddenColumns}
+                  onHiddenColumnsChange={(next) => setHiddenColumns(new Set(next))}
+                />
+              }
             />
           </div>
         </div>
       </div>
 
       <div
-        className={previewOpen ? "invoice-split" : undefined}
-        data-copilot-chat-row={previewOpen ? "true" : undefined}
-        style={
-          previewOpen
-            ? ({
-                "--invoice-list-size": `${listPercent}fr`,
-                "--invoice-preview-size": `${100 - listPercent}fr`,
-              } as CSSProperties)
-            : undefined
+        id={
+          activeFilter
+            ? INVOICE_TABS.find((tab) => tab.id === activeFilter)?.panelId
+            : "invoices-panel-all"
         }
+        role="tabpanel"
       >
-        <div className={previewOpen ? "invoice-split__list" : undefined}>
-          <div id={INVOICE_TABS.find((tab) => tab.id === activeTab)?.panelId} role="tabpanel">
             {filteredInvoices.length === 0 ? (
               <div className="list-page__empty">
                 <Typography variant="h3" as="h2" mb={1}>
@@ -344,7 +314,7 @@ export default function InvoicesPage() {
                         ) : null}
                         {showColumn("dueDate") ? (
                           <InvoiceSortableHeader
-                            label={activeTab === "paid" ? "Paid date" : "Due date"}
+                            label={activeFilter === "paid" ? "Paid date" : "Due date"}
                             column="dueDate"
                             activeColumn={sortColumn}
                             direction={sortDirection}
@@ -352,7 +322,7 @@ export default function InvoicesPage() {
                             onSort={handleSort}
                           />
                         ) : null}
-                        {activeTab === "overdue" && showColumn("daysOverdue") ? (
+                        {activeFilter === "overdue" && showColumn("daysOverdue") ? (
                           <FlatTableHeader align="right" data-role="invoice-column-days-overdue">
                             Days overdue
                           </FlatTableHeader>
@@ -386,13 +356,11 @@ export default function InvoicesPage() {
                     </FlatTableHead>
                     <FlatTableBody>
                       {rows.map((invoice) => {
-                        const isSelected = selectedInvoice?.id === invoice.id;
                         return (
                           <FlatTableRow
                             key={invoice.id}
                             data-element="list-page-row-clickable"
                             data-invoice-id={invoice.id}
-                            data-selected={isSelected ? "true" : undefined}
                             onClick={() => openInvoice(invoice)}
                           >
                             <FlatTableCell data-role="invoice-column-customer">
@@ -422,10 +390,12 @@ export default function InvoicesPage() {
                             ) : null}
                             {showColumn("dueDate") ? (
                               <FlatTableCell data-role="invoice-column-due-date">
-                                {activeTab === "paid" ? invoice.paidDate : invoice.dueDate}
+                                {activeFilter === "paid" || invoice.status === "paid"
+                                  ? (invoice.paidDate ?? "—")
+                                  : invoice.dueDate}
                               </FlatTableCell>
                             ) : null}
-                            {activeTab === "overdue" && showColumn("daysOverdue") ? (
+                            {activeFilter === "overdue" && showColumn("daysOverdue") ? (
                               <FlatTableCell align="right" data-role="invoice-column-days-overdue">
                                 <span className="list-page-table__amount">{invoice.daysOverdue}</span>
                               </FlatTableCell>
@@ -471,20 +441,6 @@ export default function InvoicesPage() {
                 ) : null}
               </div>
             )}
-          </div>
-        </div>
-
-        {previewOpen && selectedInvoice ? (
-          <InvoiceSplitPreview
-            invoice={selectedInvoice}
-            listPercent={listPercent}
-            onListPercentChange={setListPercent}
-            onClose={closePreview}
-            onExpand={() => navigate(`/invoices/${selectedInvoice.id}?tab=${activeTab}`)}
-            onAction={handleAction}
-            headingRef={previewHeadingRef}
-          />
-        ) : null}
       </div>
 
       <InvoiceActionDialogs invoices={invoices} />

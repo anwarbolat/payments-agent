@@ -4,7 +4,7 @@ import type { AgentHubPriorityPod } from "./agentHubPriorityPodData";
 import { getBusinessFeedV2PriorityTasks } from "./businessFeedV2PriorityTasks";
 
 export const BUSINESS_FEED_FULL_PAGE = {
-  title: "Work queue",
+  title: "Business Feed",
   intro: "Review and complete the work that needs your attention.",
 } as const;
 

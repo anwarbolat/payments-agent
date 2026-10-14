@@ -1,7 +1,7 @@
 // MOCK DATA — replace with real API responses
 
-import { formatDDMMMYYYY, mockDaysAgo } from "../utils/mockDates";
-import type { InvoiceListItem } from "./invoicesPageData";
+import { formatDDMMMYYYY, mockDaysAgo, sortActivityNewestFirst } from "../utils/mockDates";
+import { formatInvoiceGbp, type InvoiceListItem } from "./invoicesPageData";
 
 export type InvoiceActivityType = "email" | "reminder" | "payment" | "edited" | "comment" | "other";
 
@@ -11,18 +11,11 @@ export type InvoiceActivityItem = {
   title: string;
   actor: string;
   timestamp: string;
+  /** Clock time shown beside the date (e.g. 4:53 pm). Omitted in mock data is filled in the UI. */
+  time?: string;
   preview: string;
   compareVersions?: boolean;
 };
-
-export const INVOICE_ACTIVITY_FILTERS = [
-  { id: "email", label: "Emails" },
-  { id: "reminder", label: "Reminders" },
-  { id: "payment", label: "Payments" },
-  { id: "other", label: "Other" },
-] as const;
-
-export type InvoiceActivityFilterId = (typeof INVOICE_ACTIVITY_FILTERS)[number]["id"];
 
 const COMPARE_VERSION_IDS = new Set(["draft-1", "out-1", "over-4"]);
 
@@ -78,8 +71,8 @@ function activityFor(invoice: InvoiceListItem): InvoiceActivityItem[] {
       type: "payment",
       title: invoice.lifecycleStatus === "paid" ? "Payment received" : "Part payment received",
       actor: invoice.customer,
-      timestamp: invoice.paidDate ?? formatDDMMMYYYY(mockDaysAgo(3)),
-      preview: `£${paidAmount.toFixed(2)} allocated to ${invoice.number}.`,
+      timestamp: invoice.lastPaymentDate ?? invoice.paidDate ?? formatDDMMMYYYY(mockDaysAgo(3)),
+      preview: `${formatInvoiceGbp(paidAmount)} allocated to ${invoice.number}.`,
     });
   }
 
@@ -106,27 +99,16 @@ function activityFor(invoice: InvoiceListItem): InvoiceActivityItem[] {
     });
   }
 
-  return items.sort((left, right) => right.timestamp.localeCompare(left.timestamp));
+  return sortActivityNewestFirst(items);
 }
 
 const ACTIVITY_BY_INVOICE_ID: Record<string, InvoiceActivityItem[]> = {};
 
+/** Keyed by state as well as id so payments or voids recorded in-session show up. */
 export function getInvoiceActivity(invoice: InvoiceListItem): InvoiceActivityItem[] {
-  if (!ACTIVITY_BY_INVOICE_ID[invoice.id]) {
-    ACTIVITY_BY_INVOICE_ID[invoice.id] = activityFor(invoice);
+  const key = `${invoice.id}:${invoice.lifecycleStatus}:${invoice.outstandingGbp}`;
+  if (!ACTIVITY_BY_INVOICE_ID[key]) {
+    ACTIVITY_BY_INVOICE_ID[key] = activityFor(invoice);
   }
-  return ACTIVITY_BY_INVOICE_ID[invoice.id];
-}
-
-export function activityMatchesFilter(
-  item: InvoiceActivityItem,
-  selectedIds: ReadonlySet<InvoiceActivityFilterId>,
-) {
-  if (selectedIds.size === 0 || selectedIds.size === INVOICE_ACTIVITY_FILTERS.length) {
-    return true;
-  }
-  if (item.type === "email") return selectedIds.has("email");
-  if (item.type === "reminder") return selectedIds.has("reminder");
-  if (item.type === "payment") return selectedIds.has("payment");
-  return selectedIds.has("other");
+  return ACTIVITY_BY_INVOICE_ID[key];
 }

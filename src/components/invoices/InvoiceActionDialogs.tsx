@@ -103,6 +103,7 @@ function InvoiceDialogBody({
   const [paymentAmount, setPaymentAmount] = useState(
     invoice ? String(invoice.outstandingGbp.toFixed(2)) : "",
   );
+  const [paymentError, setPaymentError] = useState("");
   const [creditCustomer, setCreditCustomer] = useState(invoices[0]?.customer ?? "");
   const [creditAmount, setCreditAmount] = useState("120.00");
   const [copied, setCopied] = useState(false);
@@ -273,30 +274,38 @@ function InvoiceDialogBody({
   }
 
   if (type === "record-payment" && invoice) {
-    const submit = (event: FormEvent) => {
-      event.preventDefault();
-      const amount = Number(paymentAmount.replace(/[£,]/g, ""));
-      if (!Number.isFinite(amount) || amount <= 0) return;
-      onRecordPayment(Math.min(amount, invoice.outstandingGbp));
+    const submit = (event?: FormEvent) => {
+      event?.preventDefault();
+      const amount = Number(paymentAmount.replace(/[£,\s]/g, ""));
+      if (!Number.isFinite(amount) || amount <= 0) {
+        setPaymentError("Enter an amount greater than £0.00.");
+        return;
+      }
+      if (amount > invoice.outstandingGbp) {
+        setPaymentError(`Enter no more than ${formatInvoiceGbp(invoice.outstandingGbp)}.`);
+        return;
+      }
+      setPaymentError("");
+      onRecordPayment(amount);
     };
     return (
       <Dialog open size="medium" title={`Record payment · ${invoice.number}`} onCancel={onClose}>
-        <form onSubmit={submit}>
+        <form onSubmit={submit} noValidate>
           <Typography variant="p" as="p">
             Outstanding {formatInvoiceGbp(invoice.outstandingGbp)}.
           </Typography>
           <Textbox
             label="Amount received"
             value={paymentAmount}
-            onChange={(event) => setPaymentAmount(event.target.value)}
+            error={paymentError || undefined}
+            onChange={(event) => {
+              setPaymentAmount(event.target.value);
+              setPaymentError("");
+            }}
           />
           <div className="invoice-dialog__footer">
             <ButtonNext variantType="secondary" onClick={onClose}>Cancel</ButtonNext>
-            <ButtonNext variantType="primary" onClick={() => {
-              const amount = Number(paymentAmount.replace(/[£,]/g, ""));
-              if (!Number.isFinite(amount) || amount <= 0) return;
-              onRecordPayment(Math.min(amount, invoice.outstandingGbp));
-            }}>Record payment</ButtonNext>
+            <ButtonNext variantType="primary" type="submit">Record payment</ButtonNext>
           </div>
         </form>
       </Dialog>

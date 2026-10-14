@@ -485,6 +485,7 @@ export const PRODUCT_SHELL_ROUTES = {
   setupGuide: "/setup-guide",
   businessFeed: "/",
   businessFeedFull: "/feed",
+  businessFeedTask: "/feed/tasks/mtd-income-tax-quarterly-update",
   insights: "/insights",
   pulse: "/pulse",
   banking: "/bank/transactions",
@@ -533,6 +534,11 @@ export const PRODUCT_SHELL_ROUTES = {
   /** @deprecated Use businessFeed — kept for legacy links. */
   businessFeedLegacy: "/business-feed",
 } as const;
+
+/** Stable Business Feed task-detail route for tasks without a dedicated product page. */
+export function getBusinessFeedTaskPath(taskId: string) {
+  return `/feed/tasks/${encodeURIComponent(taskId)}`;
+}
 
 export const PRODUCT_SHELL_ASK_COPILOT = {
   label: "Ask Sage Copilot",

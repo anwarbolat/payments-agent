@@ -3,9 +3,9 @@
   width: 100%;
   padding: var(--spacing300);
   text-align: center;
-  border: var(--borderWidth100) solid var(--colorsUtilityMajor050);
+  border: var(--borderWidth100) dotted var(--colorsUtilityMajor200);
   border-radius: var(--borderRadius200);
-  background: var(--colorsUtilityYang100);
+  background: transparent;
 }
 
 .business-feed-empty-state [data-component="typography"]:last-child {

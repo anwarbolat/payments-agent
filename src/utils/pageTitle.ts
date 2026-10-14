@@ -6,6 +6,7 @@ import {
   PRODUCT_SHELL_SETTINGS_GROUPS,
 } from "../data/productShellNav";
 import { BUSINESS_FEED_FULL_PAGE } from "../data/businessFeedFullPageData";
+import { getBusinessFeedTaskPageData } from "../data/businessFeedTaskPageData";
 import { getGlobalNavigationItems } from "../data/globalNavigation";
 
 /** App name shown in the browser tab after the page title. */
@@ -41,6 +42,12 @@ export function getPageTitle(pathname: string, options: PageTitleOptions = {}): 
 
   if (pathname === "/feed") {
     return BUSINESS_FEED_FULL_PAGE.title;
+  }
+
+  const businessFeedTaskMatch = pathname.match(/^\/feed\/tasks\/([^/]+)$/);
+  if (businessFeedTaskMatch) {
+    const task = getBusinessFeedTaskPageData(decodeURIComponent(businessFeedTaskMatch[1]));
+    if (task) return task.title;
   }
 
   if (pathname === "/client-feed") {

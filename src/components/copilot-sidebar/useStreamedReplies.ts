@@ -60,6 +60,8 @@ export function useStreamedReplies(
   const queueRef = useRef<number[]>([]);
   const previousLengthRef = useRef(messages.length);
   const resetKeyRef = useRef(resetKey);
+  /** Recents / seeded threads load in one batch — show instantly until the user sends again. */
+  const suppressStreamingRef = useRef(false);
 
   useLayoutEffect(() => {
     const previousLength = previousLengthRef.current;
@@ -69,11 +71,23 @@ export function useStreamedReplies(
       resetKeyRef.current = resetKey;
       queueRef.current = [];
       setActiveReveal(null);
+      suppressStreamingRef.current = true;
       return;
     }
 
     const addedCount = messages.length - previousLength;
     if (addedCount <= 0) return;
+
+    const latestMessage = messages[messages.length - 1];
+    if (addedCount > 0 && latestMessage?.role === "user") {
+      suppressStreamingRef.current = false;
+      queueRef.current = [];
+      setActiveReveal(null);
+    }
+
+    if (suppressStreamingRef.current || addedCount > MAX_LIVE_BATCH_SIZE) {
+      return;
+    }
 
     let lastUserIndex = -1;
     for (let index = messages.length - 1; index >= previousLength; index -= 1) {
@@ -86,7 +100,6 @@ export function useStreamedReplies(
       queueRef.current = [];
       setActiveReveal(null);
     }
-    if (addedCount > MAX_LIVE_BATCH_SIZE) return;
 
     for (let index = Math.max(previousLength, lastUserIndex + 1); index < messages.length; index += 1) {
       if (isStreamableReply(messages[index])) {
