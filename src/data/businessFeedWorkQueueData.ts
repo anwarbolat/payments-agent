@@ -2,16 +2,13 @@
 
 import type { BusinessFeedOverviewTask } from "./businessFeedOverviewTasks";
 import { BUSINESS_FEED_OVERVIEW_TASKS } from "./businessFeedOverviewTasks";
+import { getBusinessFeedTaskPath, PRODUCT_SHELL_ROUTES } from "./productShellNav";
 
 export type WorkQueuePriorityTask = {
   kind: "priority";
   id: string;
-  title: string;
+  task: BusinessFeedOverviewTask;
   statusLabels: readonly string[];
-  summary: string;
-  completedWork: readonly string[];
-  primaryActionLabel: string;
-  workflowPrompt: string;
 };
 
 export type WorkQueueExpandedTask = {
@@ -38,19 +35,14 @@ const transactionReviewTask = BUSINESS_FEED_OVERVIEW_TASKS[2];
 export const WORK_QUEUE_TODO_ITEMS: readonly WorkQueueItem[] = [
   {
     kind: "priority",
-    id: "confirmation-statement-overdue",
-    title: "Confirmation statement overdue",
-    statusLabels: ["High priority", "Overdue"],
-    summary:
-      "Northbridge Design’s confirmation statement was due on 11 October and needs your approval before filing.",
-    completedWork: [
-      "Verified registered office and company details against Companies House",
-      "Drafted shareholder information ready for your review",
-      "Flagged one director detail that still needs your confirmation",
-    ],
-    primaryActionLabel: "Review statement",
-    workflowPrompt:
-      "Help me review the overdue Northbridge Design confirmation statement before filing.",
+    id: "priority-mtd-income-tax-update",
+    task: {
+      ...mtdTask,
+      id: "priority-mtd-income-tax-update",
+      primaryActionLabel: "Review 3 transactions",
+      detailsPath: PRODUCT_SHELL_ROUTES.businessFeedTask,
+    },
+    statusLabels: ["Overdue"],
   },
   {
     kind: "compact",
@@ -65,17 +57,16 @@ export const WORK_QUEUE_TODO_ITEMS: readonly WorkQueueItem[] = [
       primaryActionLabel: "Send reminder",
       workflowPrompt:
         "Draft a friendly payment reminder for Jennifer Hall about invoice INV-1184.",
+      detailsPath: getBusinessFeedTaskPath("feed-jennifer-hall-reminder"),
     },
-  },
-  {
-    kind: "expanded",
-    id: mtdTask.id,
-    task: mtdTask,
   },
   {
     kind: "compact",
     id: vatTask.id,
-    task: { ...vatTask, detailsPath: undefined },
+    task: {
+      ...vatTask,
+      detailsPath: getBusinessFeedTaskPath(vatTask.id),
+    },
   },
   {
     kind: "compact",
@@ -89,12 +80,16 @@ export const WORK_QUEUE_TODO_ITEMS: readonly WorkQueueItem[] = [
       summaryAfterEmphasis: "",
       primaryActionLabel: "Reconnect",
       workflowPrompt: "Help me reconnect my HSBC business bank feed in Sage.",
+      detailsPath: getBusinessFeedTaskPath("feed-hsbc-reconnect"),
     },
   },
   {
     kind: "compact",
     id: transactionReviewTask.id,
-    task: transactionReviewTask,
+    task: {
+      ...transactionReviewTask,
+      detailsPath: getBusinessFeedTaskPath(transactionReviewTask.id),
+    },
   },
   {
     kind: "compact",
@@ -109,6 +104,7 @@ export const WORK_QUEUE_TODO_ITEMS: readonly WorkQueueItem[] = [
       primaryActionLabel: "Review bill",
       workflowPrompt:
         "Show bill BILL-3092 from Meridian Office Supplies and help me approve it.",
+      detailsPath: getBusinessFeedTaskPath("feed-approve-supplier-bill"),
     },
   },
   {
@@ -124,6 +120,7 @@ export const WORK_QUEUE_TODO_ITEMS: readonly WorkQueueItem[] = [
       primaryActionLabel: "Send invoice",
       workflowPrompt:
         "Help me review and send invoice SI-2916 to The Corner Café.",
+      detailsPath: getBusinessFeedTaskPath("feed-send-draft-invoice"),
     },
   },
 ];
@@ -138,6 +135,7 @@ export const WORK_QUEUE_ACTIVITY_ITEMS: readonly BusinessFeedOverviewTask[] = [
     summaryAfterEmphasis: ".",
     primaryActionLabel: "View activity",
     workflowPrompt: "Show me the 42 bank transactions Copilot categorised today.",
+    detailsPath: getBusinessFeedTaskPath("activity-bank-transactions-categorised"),
   },
   {
     id: "activity-payment-reminder-sent",
@@ -148,6 +146,7 @@ export const WORK_QUEUE_ACTIVITY_ITEMS: readonly BusinessFeedOverviewTask[] = [
     summaryAfterEmphasis: ".",
     primaryActionLabel: "View activity",
     workflowPrompt: "Show me the payment reminder sent to Jennifer Hall.",
+    detailsPath: getBusinessFeedTaskPath("activity-payment-reminder-sent"),
   },
   {
     id: "activity-vat-transactions-reviewed",
@@ -158,6 +157,7 @@ export const WORK_QUEUE_ACTIVITY_ITEMS: readonly BusinessFeedOverviewTask[] = [
     summaryAfterEmphasis: " for the current return.",
     primaryActionLabel: "View activity",
     workflowPrompt: "Show me the VAT transactions Copilot reviewed.",
+    detailsPath: getBusinessFeedTaskPath("activity-vat-transactions-reviewed"),
   },
   {
     id: "activity-hsbc-reconnected",
@@ -168,6 +168,7 @@ export const WORK_QUEUE_ACTIVITY_ITEMS: readonly BusinessFeedOverviewTask[] = [
     summaryAfterEmphasis: ".",
     primaryActionLabel: "View activity",
     workflowPrompt: "Show me the HSBC reconnection activity.",
+    detailsPath: getBusinessFeedTaskPath("activity-hsbc-reconnected"),
   },
 ];
 

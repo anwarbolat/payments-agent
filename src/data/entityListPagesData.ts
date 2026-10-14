@@ -16,10 +16,15 @@ export type EntityListTab = {
   panelId: string;
 };
 
+/** How a sortable column compares rows. Numbers and dates use `sortValues`, not the visible text. */
+export type EntityListSortType = "text" | "number" | "date";
+
 export type EntityListColumn = {
   id: string;
   label: string;
   align?: "left" | "right";
+  /** When set, the header is a sort control, like the Invoices list. */
+  sortType?: EntityListSortType;
 };
 
 export type EntityListRow = {
@@ -36,6 +41,11 @@ export type EntityListRow = {
   linkCells?: Record<string, string>;
   /** When true, the row can open a detail destination like an invoice row. */
   clickable?: boolean;
+  /**
+   * Sort keys for columns whose visible text would sort badly
+   * (currency, counts, dates). `null` means "no value" and stays at the bottom.
+   */
+  sortValues?: Record<string, string | number | null>;
 };
 
 export type EntityListPageConfig = {
@@ -53,6 +63,9 @@ export type EntityListPageConfig = {
   lockedColumnIds?: string[];
   /** Columns hidden when the list first loads — still available in table settings. */
   defaultHiddenColumnIds?: string[];
+  /** Starting sort, used when any column has a `sortType`. */
+  defaultSortColumnId?: string;
+  defaultSortDirection?: "asc" | "desc";
   rows: EntityListRow[];
   primaryActionLabel: string;
   /** Optional header button — omit when the action lives in menuActions instead. */
@@ -138,6 +151,15 @@ function customerListRow(customer: CustomerRecord): EntityListRow {
       outstanding: formatPence(customer.outstandingPence),
       totalSales: formatPence(customer.lifetimeSalesPence),
     },
+    sortValues: {
+      lastInvoice:
+        customer.lastInvoiceDaysAgo === undefined
+          ? null
+          : mockDaysAgo(customer.lastInvoiceDaysAgo).getTime(),
+      openInvoices: customer.openInvoiceCount,
+      outstanding: customer.outstandingPence,
+      totalSales: customer.lifetimeSalesPence,
+    },
   };
 }
 
@@ -156,13 +178,15 @@ export const CUSTOMERS_PAGE_CONFIG: EntityListPageConfig = {
     { id: "recently-paid", label: "Recently paid", panelId: "customers-panel-recently-paid" },
   ],
   columns: [
-    { id: "customer", label: "Customer" },
-    { id: "contact", label: "Primary contact" },
-    { id: "lastInvoice", label: "Last invoice" },
-    { id: "openInvoices", label: "Open invoices", align: "right" },
-    { id: "outstanding", label: "Outstanding", align: "right" },
-    { id: "totalSales", label: "Total sales", align: "right" },
+    { id: "customer", label: "Customer", sortType: "text" },
+    { id: "contact", label: "Primary contact", sortType: "text" },
+    { id: "lastInvoice", label: "Last invoice", sortType: "date" },
+    { id: "openInvoices", label: "Open invoices", align: "right", sortType: "number" },
+    { id: "outstanding", label: "Outstanding", align: "right", sortType: "number" },
+    { id: "totalSales", label: "Total sales", align: "right", sortType: "number" },
   ],
+  defaultSortColumnId: "customer",
+  defaultSortDirection: "asc",
   rows: CUSTOMER_RECORDS.map(customerListRow),
   primaryActionLabel: "New customer",
   secondaryActionLabel: "Customer statements",

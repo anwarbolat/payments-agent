@@ -21,6 +21,10 @@ import ListPageColumnSettings from "./ListPageColumnSettings";
 import ListPageStatusControl from "./ListPageStatusControl";
 import ListPageFilterSidebar from "./ListPageFilterSidebar";
 import ListPageToolbar from "./ListPageToolbar";
+import {
+  initialSortDirection,
+  type EntityListSortDirection,
+} from "../../utils/entityListSort";
 import "./list-page.css";
 import "./entity-list-page.css";
 
@@ -82,6 +86,29 @@ export default function EntityListPage({
     () => new Set(config.defaultHiddenColumnIds ?? []),
   );
   const [filterSidebarOpen, setFilterSidebarOpen] = useState(false);
+  const sortableColumn = config.columns.find((column) => column.sortType);
+  const [sortColumn, setSortColumn] = useState<string | null>(
+    sortableColumn ? (config.defaultSortColumnId ?? sortableColumn.id) : null,
+  );
+  const [sortDirection, setSortDirection] = useState<EntityListSortDirection>(() => {
+    if (config.defaultSortDirection) return config.defaultSortDirection;
+    const starting = config.columns.find(
+      (column) => column.id === (config.defaultSortColumnId ?? sortableColumn?.id),
+    );
+    return starting?.sortType ? initialSortDirection(starting.sortType) : "asc";
+  });
+
+  const handleSort = (columnId: string) => {
+    const column = config.columns.find((item) => item.id === columnId);
+    if (!column?.sortType) return;
+    setPage(1);
+    if (sortColumn === columnId) {
+      setSortDirection((current) => (current === "asc" ? "desc" : "asc"));
+      return;
+    }
+    setSortColumn(columnId);
+    setSortDirection(initialSortDirection(column.sortType));
+  };
 
   const lockedColumnIds = useMemo(() => getEntityListLockedColumnIds(config), [config]);
   const toggleableColumns = useMemo(
@@ -271,6 +298,9 @@ export default function EntityListPage({
             onPageSizeChange={setPageSize}
             onRowClick={onRowClick}
             tableVariant={tableVariant}
+            sortColumn={sortColumn ?? undefined}
+            sortDirection={sortColumn ? sortDirection : undefined}
+            onSort={sortColumn ? handleSort : undefined}
           />
         </div>
       </div>

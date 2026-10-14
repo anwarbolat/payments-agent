@@ -7,6 +7,7 @@ import {
   type EntityListPageConfig,
 } from "../../data/entityListPagesData";
 import usePagerTablerIcons from "../../hooks/usePagerTablerIcons";
+import { compareEntityListRows, type EntityListSortDirection } from "../../utils/entityListSort";
 import EntityListTable, { type EntityListTableVariant } from "./EntityListTable";
 
 type EntityListPanelProps = {
@@ -20,6 +21,9 @@ type EntityListPanelProps = {
   onPageSizeChange: (pageSize: number) => void;
   onRowClick?: (row: EntityListPageConfig["rows"][number]) => void;
   tableVariant?: EntityListTableVariant;
+  sortColumn?: string;
+  sortDirection?: EntityListSortDirection;
+  onSort?: (columnId: string) => void;
 };
 
 function matchesSearch(row: EntityListPageConfig["rows"][number], query: string): boolean {
@@ -41,16 +45,21 @@ export default function EntityListPanel({
   onPageSizeChange,
   onRowClick,
   tableVariant,
+  sortColumn,
+  sortDirection,
+  onSort,
 }: EntityListPanelProps) {
-  const filteredRows = useMemo(
-    () =>
-      config.rows.filter(
-        (row) =>
-          (activeTabId === "all" || row.tabIds.includes(activeTabId)) &&
-          matchesSearch(row, searchQuery),
-      ),
-    [activeTabId, config.rows, searchQuery],
-  );
+  const filteredRows = useMemo(() => {
+    const matching = config.rows.filter(
+      (row) =>
+        (activeTabId === "all" || row.tabIds.includes(activeTabId)) &&
+        matchesSearch(row, searchQuery),
+    );
+    if (!sortColumn || !sortDirection) return matching;
+    return [...matching].sort((left, right) =>
+      compareEntityListRows(left, right, sortColumn, sortDirection),
+    );
+  }, [activeTabId, config.rows, searchQuery, sortColumn, sortDirection]);
 
   const lastPage = Math.max(1, Math.ceil(filteredRows.length / pageSize));
   const visiblePage = Math.min(page, lastPage);
@@ -84,6 +93,9 @@ export default function EntityListPanel({
         rows={visibleRows}
         onRowClick={onRowClick}
         variant={tableVariant}
+        sortColumn={sortColumn}
+        sortDirection={sortDirection}
+        onSort={onSort}
       />
 
       {filteredRows.length > pageSize ? (

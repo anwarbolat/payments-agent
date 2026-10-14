@@ -7,11 +7,13 @@
   padding: var(--spacing300);
   list-style: none;
   background: var(--colorsUtilityYang100);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor075);
   border-radius: var(--borderRadius200);
 }
 
 .business-feed-task-list--embedded {
   padding: 0;
+  border: 0;
   border-radius: 0;
 }
 
@@ -48,32 +50,12 @@
   min-width: 0;
 }
 
-.business-feed-task-list__title-row,
-.work-queue-title-row {
+.business-feed-task-list__title-row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing100);
   align-items: center;
   min-width: 0;
-}
-
-/* Outline vs filled Carbon pills use different borders — match box size in title rows */
-.business-feed-task-list__title-row [data-role="agent-hub-priority-pill"][data-component="pill"],
-.work-queue-title-row [data-role="agent-hub-priority-pill"][data-component="pill"] {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-width: var(--borderWidth100) !important;
-  border-style: solid !important;
-  letter-spacing: 0.4px !important;
-}
-
-.business-feed-task-list__title-row
-  [data-role="agent-hub-priority-pill"][data-component="pill"][data-visual-tone$="-fill"],
-.work-queue-title-row
-  [data-role="agent-hub-priority-pill"][data-component="pill"][data-visual-tone$="-fill"] {
-  border-color: transparent !important;
 }
 
 .business-feed-task-list h3.business-feed-task-list__title[data-component="typography"] {
@@ -92,6 +74,14 @@
   font-weight: var(--fontWeights500);
 }
 
+.business-feed-task-list__summary + .work-queue-steps {
+  margin-block-start: var(--spacing200);
+}
+
+.business-feed-task-list .work-queue-step--current .work-queue-step__icon {
+  color: var(--colorsUtilityYin090);
+}
+
 .business-feed-task-list__completed-work {
   display: flex;
   flex-direction: column;
@@ -99,14 +89,10 @@
   margin-block-start: var(--spacing100);
 }
 
-.business-feed-task-list__completed-work h4[data-component="typography"],
-.business-feed-task-list__completed-work-heading[data-component="typography"] {
+.business-feed-task-list__completed-work h4[data-component="typography"] {
   margin: 0;
   font-size: var(--fontSizes100);
   line-height: var(--lineHeights400);
-  color: var(--colorsUtilityYin065);
-  letter-spacing: 0.02em;
-  text-transform: none;
 }
 
 .business-feed-task-list__completed-work ul {

@@ -1,7 +1,9 @@
 import { useRef, useState } from "react";
 import {
   ActionPopover,
+  ActionPopoverDivider,
   ActionPopoverItem,
+  ActionPopoverMenu,
 } from "carbon-react/lib/components/action-popover";
 import { IconDotsVertical } from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
@@ -10,16 +12,18 @@ import { useAgentHubComposerContext } from "../agent-hub/agentHubComposerContext
 type BusinessFeedTaskMenuProps = {
   taskId: string;
   title: string;
-  onDetails?: () => void;
-  onDismiss: () => void;
+  onViewTask: () => void;
+  onMarkDone: () => void;
+  onDelete: () => void;
 };
 
 /** Shared overflow menu for Home and full Work queue tasks. */
 export default function BusinessFeedTaskMenu({
   taskId,
   title,
-  onDetails,
-  onDismiss,
+  onViewTask,
+  onMarkDone,
+  onDelete,
 }: BusinessFeedTaskMenuProps) {
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -38,6 +42,7 @@ export default function BusinessFeedTaskMenu({
       aria-label={`More actions for ${title}`}
       rightAlignMenu
       placement="bottom"
+      submenuPosition="right"
       onOpen={() => setIsMenuOpen(true)}
       onClose={() => setIsMenuOpen(false)}
       renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
@@ -66,13 +71,31 @@ export default function BusinessFeedTaskMenu({
         );
       }}
     >
+      <ActionPopoverItem onClick={onViewTask}>View task</ActionPopoverItem>
+      <ActionPopoverDivider />
+      <ActionPopoverItem onClick={() => undefined}>Postpone due date</ActionPopoverItem>
+      <ActionPopoverItem onClick={() => undefined}>Change status</ActionPopoverItem>
+      <ActionPopoverDivider />
+      <ActionPopoverItem onClick={() => undefined}>Edit assigned users</ActionPopoverItem>
+      <ActionPopoverItem onClick={() => undefined}>Edit task details</ActionPopoverItem>
+      <ActionPopoverItem onClick={() => undefined}>Set as high priority</ActionPopoverItem>
+      <ActionPopoverItem
+        submenu={
+          <ActionPopoverMenu>
+            <ActionPopoverItem onClick={() => undefined}>Later today</ActionPopoverItem>
+            <ActionPopoverItem onClick={() => undefined}>Tomorrow</ActionPopoverItem>
+            <ActionPopoverItem onClick={() => undefined}>Next week</ActionPopoverItem>
+            <ActionPopoverItem onClick={() => undefined}>Choose a date</ActionPopoverItem>
+          </ActionPopoverMenu>
+        }
+      >
+        Snooze
+      </ActionPopoverItem>
+      <ActionPopoverItem onClick={onMarkDone}>Mark as done</ActionPopoverItem>
       {composerContext ? (
         <ActionPopoverItem onClick={addToCopilot}>Add to Copilot</ActionPopoverItem>
       ) : null}
-      {onDetails ? (
-        <ActionPopoverItem onClick={onDetails}>View details</ActionPopoverItem>
-      ) : null}
-      <ActionPopoverItem onClick={onDismiss}>Dismiss</ActionPopoverItem>
+      <ActionPopoverItem onClick={onDelete}>Delete</ActionPopoverItem>
     </ActionPopover>
   );
 }

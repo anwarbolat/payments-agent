@@ -90,22 +90,6 @@ export default function BusinessFeedFullPage() {
     [dismissChatIfOpen, startAgentHubTask],
   );
 
-  const openPriorityTask = useCallback(
-    (task: WorkQueuePriorityTask) => {
-      dismissChatIfOpen();
-      startAgentHubTask({
-        id: task.id,
-        title: task.title,
-        timestamp: formatClockTime(9, 0),
-        daysAgo: 0,
-        lastMessage: task.summary,
-        status: "attention",
-        workflowPrompt: task.workflowPrompt,
-      });
-    },
-    [dismissChatIfOpen, startAgentHubTask],
-  );
-
   const dismissTask = useCallback((taskId: string) => {
     setDismissedTaskIds((previous) => new Set(previous).add(taskId));
   }, []);
@@ -147,6 +131,7 @@ export default function BusinessFeedFullPage() {
               <SubtleMultiActionButton
                 text="Create"
                 ariaLabel="Create new"
+                variantType="secondary"
                 actions={[
                   { label: "Agent", onClick: () => navigate(PRODUCT_SHELL_ROUTES.agents) },
                   {
@@ -159,7 +144,7 @@ export default function BusinessFeedFullPage() {
           </header>
 
           <SegmentedPageTabList
-            ariaLabel="Work queue view"
+            ariaLabel="Business Feed view"
             tabs={WORK_QUEUE_TABS}
             selectedTabId={activeView}
             onTabChange={handleViewChange}
@@ -186,7 +171,8 @@ export default function BusinessFeedFullPage() {
                   <WorkQueuePriorityTaskCard
                     key={task.id}
                     task={task}
-                    onOpen={openPriorityTask}
+                    onOpen={openTask}
+                    onDetails={openDetails}
                     onDismiss={dismissTask}
                   />
                 ))}
@@ -199,6 +185,7 @@ export default function BusinessFeedFullPage() {
                           <WorkQueueExpandedTaskCard
                             task={item.task}
                             onOpen={openTask}
+                            onDetails={openDetails}
                             onDismiss={dismissTask}
                           />
                         </div>
@@ -206,6 +193,7 @@ export default function BusinessFeedFullPage() {
                       <BusinessFeedTaskList
                         key={item.id}
                         variant="embedded"
+                        showDetailsAction={false}
                         tasks={[item.task]}
                         onDetails={openDetails}
                         onPrimaryAction={openTask}

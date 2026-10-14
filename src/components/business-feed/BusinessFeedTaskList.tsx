@@ -1,11 +1,9 @@
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Pill from "carbon-react/lib/components/pill";
 import Typography from "carbon-react/lib/components/typography";
-import {
-  BUSINESS_FEED_COPILOT_COMPLETED_WORK_HEADING,
-  type BusinessFeedOverviewTask,
-} from "../../data/businessFeedOverviewTasks";
+import type { BusinessFeedOverviewTask } from "../../data/businessFeedOverviewTasks";
 import BusinessFeedTaskMenu from "./BusinessFeedTaskMenu";
+import WorkQueueTransactionSteps from "./WorkQueueTransactionSteps";
 import "./business-feed-task-list.css";
 
 type BusinessFeedTaskListProps = {
@@ -14,6 +12,7 @@ type BusinessFeedTaskListProps = {
   onPrimaryAction: (task: BusinessFeedOverviewTask) => void;
   onDismiss: (task: BusinessFeedOverviewTask) => void;
   variant?: "surface" | "embedded";
+  showDetailsAction?: boolean;
 };
 
 type BusinessFeedTaskRowProps = Omit<BusinessFeedTaskListProps, "tasks"> & {
@@ -25,6 +24,7 @@ function BusinessFeedTaskRow({
   onDetails,
   onPrimaryAction,
   onDismiss,
+  showDetailsAction = true,
 }: BusinessFeedTaskRowProps) {
   const statusLabels = [task.statusLabel, task.secondaryStatusLabel].filter(
     (label): label is string => Boolean(label),
@@ -33,7 +33,9 @@ function BusinessFeedTaskRow({
   return (
     <li
       className={`business-feed-task-list__row${
-        task.completedWork ? " business-feed-task-list__row--with-completed-work" : ""
+        task.completedWork || task.showTransactionReviewSteps
+          ? " business-feed-task-list__row--with-completed-work"
+          : ""
       }`}
     >
       <div className="business-feed-task-list__content">
@@ -47,9 +49,10 @@ function BusinessFeedTaskRow({
             {task.title}
           </Typography>
           {statusLabels.map((label) => {
-            const isFilled = task.filledStatusLabels?.includes(label) === true;
             const colorVariant =
               label === "Overdue" ? "negative" : label === "Due soon" ? "warning" : "neutral";
+            const isFilled =
+              label === "Overdue" || task.filledStatusLabels?.includes(label) === true;
             const visualTone = isFilled ? `${colorVariant}-fill` : colorVariant;
 
             return (
@@ -77,15 +80,11 @@ function BusinessFeedTaskRow({
           <strong>{task.summaryEmphasis}</strong>
           {task.summaryAfterEmphasis}
         </Typography>
+        {task.showTransactionReviewSteps ? <WorkQueueTransactionSteps /> : null}
         {task.completedWork ? (
           <div className="business-feed-task-list__completed-work">
-            <Typography
-              className="business-feed-task-list__completed-work-heading"
-              variant="strong"
-              as="h4"
-              mb={0}
-            >
-              {BUSINESS_FEED_COPILOT_COMPLETED_WORK_HEADING}
+            <Typography variant="strong" as="h4" mb={0}>
+              What Sage has done
             </Typography>
             <ul>
               {task.completedWork.map((item) => (
@@ -97,7 +96,7 @@ function BusinessFeedTaskRow({
       </div>
 
       <div className="business-feed-task-list__actions">
-        {task.detailsPath ? (
+        {showDetailsAction && task.detailsPath && !task.hideDetailsAction ? (
           <ButtonNext
             variantType="subtle"
             size="medium"
@@ -107,7 +106,9 @@ function BusinessFeedTaskRow({
           </ButtonNext>
         ) : null}
         <ButtonNext
-          variantType={task.completedWork ? "primary" : "secondary"}
+          variantType={
+            task.primaryActionVariant ?? (task.completedWork ? "primary" : "secondary")
+          }
           size="medium"
           onClick={() => onPrimaryAction(task)}
         >
@@ -116,8 +117,11 @@ function BusinessFeedTaskRow({
         <BusinessFeedTaskMenu
           taskId={task.id}
           title={task.title}
-          onDetails={task.detailsPath ? () => onDetails(task) : undefined}
-          onDismiss={() => onDismiss(task)}
+          onViewTask={() =>
+            task.detailsPath ? onDetails(task) : onPrimaryAction(task)
+          }
+          onMarkDone={() => onDismiss(task)}
+          onDelete={() => onDismiss(task)}
         />
       </div>
     </li>
@@ -130,6 +134,7 @@ export default function BusinessFeedTaskList({
   onPrimaryAction,
   onDismiss,
   variant = "surface",
+  showDetailsAction = true,
 }: BusinessFeedTaskListProps) {
   return (
     <ul
@@ -142,6 +147,7 @@ export default function BusinessFeedTaskList({
           onDetails={onDetails}
           onPrimaryAction={onPrimaryAction}
           onDismiss={onDismiss}
+          showDetailsAction={showDetailsAction}
         />
       ))}
     </ul>

@@ -15,6 +15,7 @@ type SubtleMultiActionButtonProps = {
   text: string;
   ariaLabel: string;
   actions: readonly SubtleMultiAction[];
+  variantType?: ButtonProps["variantType"];
 };
 
 type ActionTriggerButtonProps = ButtonProps & {
@@ -33,6 +34,7 @@ export default function SubtleMultiActionButton({
   text,
   ariaLabel,
   actions,
+  variantType = "subtle",
 }: SubtleMultiActionButtonProps) {
   return (
     <ActionPopover
@@ -46,7 +48,7 @@ export default function SubtleMultiActionButton({
         } as ActionTriggerButtonProps;
 
         return (
-          <ButtonNext {...triggerProps} variantType="subtle" size="medium">
+          <ButtonNext {...triggerProps} variantType={variantType} size="medium">
             {text} <ShellIcon icon={IconChevronDown} size={16} />
           </ButtonNext>
         );

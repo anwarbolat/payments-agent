@@ -56,7 +56,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 ## Known limitations
 
 - Pay runs, Leave, Pensions, and Reporting remain placeholder destinations.
-- Customer, expense, supplier, and employee create/import/export actions are visual prototype controls; their list filtering, search, tab selection, and pagination are functional.
+- Customer, expense, supplier, and employee create/import/export actions are visual prototype controls. Customers list column sorting, and list filtering, search, tab selection, and pagination, are functional.
 - File upload on Bills is local-only (no OCR / draft creation).
 - Business feed is a standard main-nav page (same sidebar and header as other areas); chat opens when you send a prompt or pick a task.
 - The bank review conversation uses shared in-memory mock data: posting and undoing update Pending and Posted across routes, but the state resets when the page is refreshed.
@@ -64,6 +64,8 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-10-14 — Merged `home-feed-framework`: shared Business Feed task rows (transaction review steps, overflow menu, primary button variants), MTD priority pod on Home, Business Feed To do/Activity on `/feed`, and task detail/history at `/feed/tasks/:taskId`.
+- 2026-10-14 — Customers list column headers sort like Invoices. Names and dates start A–Z / oldest first; amounts start high to low. Currency and dates sort by their real values, and customers with no invoice stay at the bottom of the Last invoice column.
 - 2026-10-12 — Reused the Work queue’s “You’re all caught up” surface on Home when every visible Business Feed task has been dismissed or completed.
 - 2026-10-12 — Added a persistent completed-work summary beneath Home’s For you tasks; its View activity action opens the Work queue with the Activity tab selected.
 - 2026-10-12 — Added a Home priority-interruption rule: the overdue confirmation statement is the only Business Feed task on load; dismissing it reveals the standard three Home tasks without changing `/feed`.
