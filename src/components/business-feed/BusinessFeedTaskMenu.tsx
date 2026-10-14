@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactElement } from "react";
 import {
   ActionPopover,
   ActionPopoverDivider,
@@ -8,6 +8,30 @@ import {
 import { IconDotsVertical } from "@tabler/icons-react";
 import ShellIcon from "../product-shell/ShellIcon";
 import { useAgentHubComposerContext } from "../agent-hub/agentHubComposerContext";
+
+/** Carbon drops inner-text padding only for an only-child; submenu rows need the same reset. */
+function snoozeMenuLabel() {
+  return (
+    <span className="business-feed-task-menu__submenu-label">Snooze</span>
+  ) as unknown as string;
+}
+
+function createBusinessFeedSnoozeMenuItem(): ReactElement {
+  return (
+    <ActionPopoverItem
+      submenu={
+        <ActionPopoverMenu>
+          <ActionPopoverItem onClick={() => undefined}>Later today</ActionPopoverItem>
+          <ActionPopoverItem onClick={() => undefined}>Tomorrow</ActionPopoverItem>
+          <ActionPopoverItem onClick={() => undefined}>Next week</ActionPopoverItem>
+          <ActionPopoverItem onClick={() => undefined}>Choose a date</ActionPopoverItem>
+        </ActionPopoverMenu>
+      }
+    >
+      {snoozeMenuLabel()}
+    </ActionPopoverItem>
+  );
+}
 
 type BusinessFeedTaskMenuProps = {
   taskId: string;
@@ -79,18 +103,7 @@ export default function BusinessFeedTaskMenu({
       <ActionPopoverItem onClick={() => undefined}>Edit assigned users</ActionPopoverItem>
       <ActionPopoverItem onClick={() => undefined}>Edit task details</ActionPopoverItem>
       <ActionPopoverItem onClick={() => undefined}>Set as high priority</ActionPopoverItem>
-      <ActionPopoverItem
-        submenu={
-          <ActionPopoverMenu>
-            <ActionPopoverItem onClick={() => undefined}>Later today</ActionPopoverItem>
-            <ActionPopoverItem onClick={() => undefined}>Tomorrow</ActionPopoverItem>
-            <ActionPopoverItem onClick={() => undefined}>Next week</ActionPopoverItem>
-            <ActionPopoverItem onClick={() => undefined}>Choose a date</ActionPopoverItem>
-          </ActionPopoverMenu>
-        }
-      >
-        Snooze
-      </ActionPopoverItem>
+      {createBusinessFeedSnoozeMenuItem()}
       <ActionPopoverItem onClick={onMarkDone}>Mark as done</ActionPopoverItem>
       {composerContext ? (
         <ActionPopoverItem onClick={addToCopilot}>Add to Copilot</ActionPopoverItem>

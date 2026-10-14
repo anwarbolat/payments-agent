@@ -7,7 +7,7 @@ import Typography from "carbon-react/lib/components/typography";
 import type { AgentHubComposerSendMetadata } from "../../components/agent-hub/AgentHubComposer";
 import { AgentHubComposer } from "../../components/agent-hub/AgentHubComposer";
 import { AgentHubComposerProvider } from "../../components/agent-hub/agentHubComposerContext";
-import { AgentHubFeedForYouSkeleton } from "../../components/agent-hub/AgentHubFeedV3Skeleton";
+import BusinessFeedForYouSkeleton from "../../components/business-feed/BusinessFeedForYouSkeleton";
 import BusinessSnapshotPanel from "../../components/business-snapshot/BusinessSnapshotPanel";
 import FeedCustomizeAddMenu, {
   type FeedCustomizeAddOption,
@@ -329,13 +329,7 @@ export default function BusinessFeedV2() {
 
       <div className="business-feed-v2-layout__for-you-content">
         {isDeferredSectionsLoading ? (
-          <div className="business-feed-v2-layout__rail" aria-busy="true">
-            <AgentHubFeedForYouSkeleton
-              actionsMenuPlacement="footer"
-              hideEyebrowPills
-              loadingAriaLabel={BUSINESS_FEED_V2_PRIORITY_LOADING_ARIA}
-            />
-          </div>
+          <BusinessFeedForYouSkeleton loadingAriaLabel={BUSINESS_FEED_V2_PRIORITY_LOADING_ARIA} />
         ) : visibleOverviewTasks.length > 0 ? (
           <div aria-label={BUSINESS_FEED_V2_PRIORITY_RAIL_ARIA}>
             <BusinessFeedTaskList

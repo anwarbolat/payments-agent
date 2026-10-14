@@ -1,0 +1,27 @@
+.business-feed-for-you-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing200);
+  width: 100%;
+  min-width: 0;
+}
+
+.business-feed-for-you-skeleton__row {
+  pointer-events: none;
+}
+
+.business-feed-for-you-skeleton__steps {
+  margin-block-start: var(--spacing200);
+}
+
+.business-feed-for-you-skeleton__steps .work-queue-step {
+  align-items: flex-start;
+}
+
+.business-feed-for-you-skeleton__steps .work-queue-step--description-only {
+  align-items: center;
+}
+
+.business-feed-for-you-skeleton__activity [data-component="preview"] {
+  max-width: 100%;
+}
