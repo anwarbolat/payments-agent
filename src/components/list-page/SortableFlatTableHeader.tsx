@@ -18,6 +18,8 @@ type SortableFlatTableHeaderProps<SortColumn extends string> = {
   align?: "left" | "right";
   dataRole?: string;
   width?: number;
+  iconSize?: number;
+  iconStrokeWidth?: number;
   onSort: (column: SortColumn) => void;
 };
 
@@ -38,12 +40,19 @@ export default function SortableFlatTableHeader<SortColumn extends string>({
   align = "left",
   dataRole,
   width,
+  iconSize = 14,
+  iconStrokeWidth,
   onSort,
 }: SortableFlatTableHeaderProps<SortColumn>) {
   const isActive = activeColumn === column;
 
   return (
-    <FlatTableHeader align={align} data-role={dataRole} width={width}>
+    <FlatTableHeader
+      align={align}
+      aria-sort={isActive ? (direction === "asc" ? "ascending" : "descending") : "none"}
+      data-role={dataRole}
+      width={width}
+    >
       <button
         type="button"
         className={
@@ -63,7 +72,11 @@ export default function SortableFlatTableHeader<SortColumn extends string>({
           }
           aria-hidden="true"
         >
-          <ShellIcon icon={sortIcon(column, activeColumn, direction)} size={14} />
+          <ShellIcon
+            icon={sortIcon(column, activeColumn, direction)}
+            size={iconSize}
+            strokeWidth={iconStrokeWidth}
+          />
         </span>
       </button>
     </FlatTableHeader>
