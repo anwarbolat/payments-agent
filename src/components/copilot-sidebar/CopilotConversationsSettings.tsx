@@ -87,7 +87,10 @@ function SidebarPresentationIllustration() {
   );
 }
 
-/** Mini shell with a floating chat bubble over the page corner. */
+/**
+ * Mini shell with the centred bottom ask pill — mirrors the live floating
+ * Copilot input (mark · placeholder · send), not a corner chat bubble.
+ */
 function FloatingPresentationIllustration() {
   return (
     <div
@@ -105,9 +108,10 @@ function FloatingPresentationIllustration() {
           <span className="ask-sage__copilot-presentation-sketch__bar" />
           <span className="ask-sage__copilot-presentation-sketch__bar ask-sage__copilot-presentation-sketch__bar--short" />
           <span className="ask-sage__copilot-presentation-sketch__block" />
-          <div className="ask-sage__copilot-presentation-sketch__float">
-            <span className="ask-sage__copilot-presentation-sketch__float-chip" />
-            <span className="ask-sage__copilot-presentation-sketch__bar ask-sage__copilot-presentation-sketch__bar--float" />
+          <div className="ask-sage__copilot-presentation-sketch__float-pill">
+            <span className="ask-sage__copilot-presentation-sketch__float-mark" />
+            <span className="ask-sage__copilot-presentation-sketch__float-field" />
+            <span className="ask-sage__copilot-presentation-sketch__float-send" />
           </div>
         </div>
       </div>

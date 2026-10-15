@@ -1,11 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
-  IconAdjustmentsHorizontal,
   IconBuildingBank,
   IconEdit,
   IconFileInvoice,
-  IconHistory,
   IconMaximize,
   IconMinimize,
   IconPaperclip,
@@ -117,10 +115,6 @@ export default function AskSageChatView({
     setCopilotDockMaximized,
   } = useAskSageCopilot();
   const [showConversationsHistory, setShowConversationsHistory] = useState(false);
-  /** Maximised: Recents rail starts collapsed — expand from the chat header. */
-  const [recentsRailOpen, setRecentsRailOpen] = useState(false);
-  /** When true, expanding the rail lands on Settings (gear from chat header). */
-  const [recentsRailOpenToSettings, setRecentsRailOpenToSettings] = useState(false);
   const headerTitle = taskTitle ?? "New chat";
   const contextualPlaceholder = getCopilotContextualPlaceholder(pathname);
   // Homepage ask box has no product-context cards. When Ask Copilot attaches a
@@ -309,51 +303,8 @@ export default function AskSageChatView({
   // First-time onboarding: no prior chats exist, so hide the recents switcher.
   const showRecentsMenu =
     chat.chatScenario?.responsePreset !== WELCOME_ONBOARDING_RESPONSE_PRESET;
-  const showRecentsRail = copilotDockMaximized && showRecentsMenu && recentsRailOpen;
-  // Docked: Recents opens the overlay panel. Maximised: fixed left cluster (Recents + Settings).
-  const showDockedRecentsButton = showRecentsMenu && !copilotDockMaximized;
-  const showMaximisedChrome = showRecentsMenu && copilotDockMaximized;
-  // Active chrome: only one of Recents / Settings is pressed at a time.
-  const isRecentsPanelActive = recentsRailOpen && !recentsRailOpenToSettings;
-  const isSettingsPanelActive = recentsRailOpen && recentsRailOpenToSettings;
 
-  // When maximising, drop the overlay history; Recents stays collapsed until asked for.
-  useEffect(() => {
-    if (!copilotDockMaximized) {
-      setRecentsRailOpen(false);
-      setRecentsRailOpenToSettings(false);
-      return;
-    }
-    setShowConversationsHistory(false);
-    syncCurrentChatToRecents();
-  }, [copilotDockMaximized, syncCurrentChatToRecents]);
-
-  const openRecentsRail = (toSettings = false) => {
-    syncCurrentChatToRecents();
-    setRecentsRailOpenToSettings(toSettings);
-    setRecentsRailOpen(true);
-  };
-
-  const toggleRecentsRail = () => {
-    // Already on the list — close. On settings — switch to the list. Closed — open list.
-    if (isRecentsPanelActive) {
-      setRecentsRailOpen(false);
-      setRecentsRailOpenToSettings(false);
-      return;
-    }
-    openRecentsRail(false);
-  };
-
-  const toggleMaximisedSettings = () => {
-    // Already on settings — close. Otherwise open the rail on the settings panel.
-    if (isSettingsPanelActive) {
-      setRecentsRailOpen(false);
-      setRecentsRailOpenToSettings(false);
-      return;
-    }
-    openRecentsRail(true);
-  };
-
+  // Same Recents / Settings overlay in docked and maximised — no separate rail chrome.
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -369,46 +320,19 @@ export default function AskSageChatView({
         setShowConversationsHistory(false);
         return;
       }
-      if (recentsRailOpen) {
-        setRecentsRailOpen(false);
-        setRecentsRailOpenToSettings(false);
-        return;
-      }
       onCloseChat();
     };
 
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [chat.quickPickOpen, onCloseChat, recentsRailOpen, showConversationsHistory]);
+  }, [chat.quickPickOpen, onCloseChat, showConversationsHistory]);
 
   return (
-    <div
-      className={[
-        "ask-sage__chat-panel",
-        showRecentsRail ? "ask-sage__chat-panel--with-recents-rail" : "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    >
-      {showRecentsRail ? (
+    <div className="ask-sage__chat-panel">
+      {showConversationsHistory ? (
         <Suspense fallback={<RouteFallback />}>
           <CopilotConversationsHistory
-            key={recentsRailOpenToSettings ? "rail-settings" : "rail-history"}
-            layout="rail"
             selectedChatId={selectedId}
-            initialPanel={recentsRailOpenToSettings ? "settings" : "history"}
-            onLeaveSettings={() => setRecentsRailOpenToSettings(false)}
-            onNewChat={handleNewChat}
-            onSelectChat={(id) => {
-              openExistingChat(id);
-            }}
-          />
-        </Suspense>
-      ) : null}
-
-      {showConversationsHistory && !showRecentsRail ? (
-        <Suspense fallback={<RouteFallback />}>
-          <CopilotConversationsHistory
             onBack={() => setShowConversationsHistory(false)}
             onNewChat={handleNewChat}
             onSelectChat={(id) => {
@@ -421,7 +345,7 @@ export default function AskSageChatView({
         <div className="ask-sage__chat-main">
       <header className="ask-sage__task-header">
           <div className="ask-sage__task-header-leading">
-            {showDockedRecentsButton ? (
+            {showRecentsMenu ? (
               <Suspense
                 fallback={
                   <h2 className="ask-sage__task-header-title" title={headerTitle}>
@@ -439,41 +363,12 @@ export default function AskSageChatView({
                 />
               </Suspense>
             ) : (
-              /* Maximised (and fallback): title alone on the left — actions stay on the right. */
               <h2 className="ask-sage__task-header-title" title={headerTitle}>
                 {headerTitle}
               </h2>
             )}
           </div>
           <div className="ask-sage__task-header-actions">
-            {showMaximisedChrome ? (
-              <>
-                <button
-                  type="button"
-                  className="ask-sage__task-header-action"
-                  aria-label={
-                    isRecentsPanelActive ? "Hide recent chats" : "Show recent chats"
-                  }
-                  data-compact-label="Recents"
-                  aria-expanded={isRecentsPanelActive}
-                  aria-pressed={isRecentsPanelActive}
-                  onClick={toggleRecentsRail}
-                >
-                  <ShellIcon icon={IconHistory} size={18} />
-                </button>
-                <button
-                  type="button"
-                  className="ask-sage__task-header-action"
-                  aria-label={isSettingsPanelActive ? "Close settings" : "Settings"}
-                  data-compact-label="Settings"
-                  aria-expanded={isSettingsPanelActive}
-                  aria-pressed={isSettingsPanelActive}
-                  onClick={toggleMaximisedSettings}
-                >
-                  <ShellIcon icon={IconAdjustmentsHorizontal} size={18} />
-                </button>
-              </>
-            ) : null}
             <button
               type="button"
               className="ask-sage__task-header-action"
@@ -500,7 +395,6 @@ export default function AskSageChatView({
                     ? "Restore size"
                     : "Maximise"
               }
-              aria-pressed={isCompactSizeAction}
               onClick={() => {
                 // Home-screen full chat → dock as the right sidebar.
                 if (isFullscreenChat) {

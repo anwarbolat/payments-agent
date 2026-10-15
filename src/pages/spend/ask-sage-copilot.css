@@ -184,12 +184,6 @@
   background: var(--ask-sage-surface);
 }
 
-/* Maximised: Recents list as a left inner rail; chat stays in the remaining space */
-.ask-sage__chat-panel--with-recents-rail {
-  flex-direction: row;
-  align-items: stretch;
-}
-
 .ask-sage__chat-main {
   display: flex;
   flex-direction: column;
@@ -361,13 +355,30 @@
   color: inherit;
 }
 
-/* Full-panel Conversations history */
-.ask-sage__conversations {
+/* Full-panel Conversations history / Settings — same overlay in docked + maximised */
+.ask-sage__conversations,
+.ask-sage__conversations--settings {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
+  width: 100%;
   background: var(--ask-sage-surface, var(--colorsUtilityYang100));
+}
+
+/*
+ * Wide Copilot (maximised / fullscreen): constrain list / settings body only —
+ * header stays full-bleed like the new-chat chrome. Same token as app settings.
+ * Docked sidebar is already narrower, so this is a no-op there.
+ */
+.ask-sage--dock-maximized .ask-sage__conversations-body,
+.ask-sage--dock-maximized .ask-sage__conversations-settings-body,
+.ask-sage--fullscreen .ask-sage__conversations-body,
+.ask-sage--fullscreen .ask-sage__conversations-settings-body {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--product-shell-content-width-md);
+  margin-inline: auto;
 }
 
 /* Settings shares the same shell — clip here so the body is the scrollport */
@@ -378,41 +389,6 @@
 .ask-sage__conversations-settings-body {
   overflow-y: auto;
   overscroll-behavior: contain;
-}
-
-/* Persistent Recents column — left inner side of the maximised Copilot shell */
-.ask-sage__conversations--rail {
-  display: flex;
-  flex-direction: column;
-  flex: 0 0 17.5rem;
-  width: 17.5rem;
-  max-width: min(17.5rem, 40%);
-  min-height: 0;
-  border-right: var(--borderWidth100) solid var(--colorsUtilityMajor050);
-  background: var(--ask-sage-surface, var(--colorsUtilityYang100));
-}
-
-.ask-sage__conversations--rail.ask-sage__conversations,
-.ask-sage__conversations--rail > .ask-sage__conversations {
-  flex: 1;
-  width: 100%;
-  max-width: none;
-}
-
-/* Nested settings shell shouldn’t double the divider — keep it on the rail edge only */
-.ask-sage__conversations--rail > .ask-sage__conversations {
-  border-right: none;
-}
-
-.ask-sage__conversations--rail .ask-sage__conversations-body {
-  /* Always visible beside chat — no enter animation */
-  animation: none;
-  padding-inline: var(--spacing200);
-}
-
-.ask-sage__conversations--rail .ask-sage__conversations-header {
-  padding-inline: var(--spacing200);
-  border-bottom: none;
 }
 
 .ask-sage__conversations-body {
@@ -723,10 +699,22 @@
 }
 
 /* How to show Copilot — illustrated choice cards */
+.ask-sage__conversations-settings-section--presentation {
+  container-type: inline-size;
+  container-name: copilot-presentation;
+}
+
 .ask-sage__copilot-presentation-options {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--spacing200);
+}
+
+/* Docked Copilot is narrow — stack so each sketch has room to read */
+@container copilot-presentation (max-width: 22rem) {
+  .ask-sage__copilot-presentation-options {
+    grid-template-columns: 1fr;
+  }
 }
 
 .ask-sage__copilot-presentation-option {
@@ -856,8 +844,7 @@
   box-shadow: 0 0 0 var(--borderWidth100) var(--colorsActionMajor500, var(--colorsUtilityYin090));
 }
 
-.ask-sage__copilot-presentation-sketch__rail-chip,
-.ask-sage__copilot-presentation-sketch__float-chip {
+.ask-sage__copilot-presentation-sketch__rail-chip {
   width: 40%;
   height: var(--spacing100);
   border-radius: var(--borderRadius050);
@@ -887,11 +874,6 @@
   background: var(--colorsUtilityMajor150);
 }
 
-.ask-sage__copilot-presentation-sketch__bar--float {
-  width: 70%;
-  background: var(--colorsUtilityMajor150);
-}
-
 .ask-sage__copilot-presentation-sketch__block {
   display: block;
   flex: 1;
@@ -901,20 +883,52 @@
   background: var(--colorsUtilityMajor050);
 }
 
-.ask-sage__copilot-presentation-sketch__float {
+/*
+ * Centred bottom ask field — matches product-shell floating Copilot pill.
+ * Mostly % of the page sketch so it stays legible in the narrow docked panel.
+ */
+.ask-sage__copilot-presentation-sketch__float-pill {
   position: absolute;
-  right: var(--spacing050);
-  bottom: var(--spacing050);
+  right: 10%;
+  bottom: 6%;
+  left: 10%;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: var(--spacing050);
-  width: 42%;
-  padding: var(--spacing075);
-  border-radius: var(--borderRadius050);
+  box-sizing: border-box;
+  height: 18%;
+  min-height: var(--spacing150);
+  max-height: var(--spacing300);
+  padding-inline: var(--spacing075);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--spacing300);
   background: var(--colorsUtilityYang100);
-  box-shadow:
-    0 0 0 var(--borderWidth100) var(--colorsActionMajor500, var(--colorsUtilityYin090)),
-    var(--boxShadow100);
+  box-shadow: var(--boxShadow100);
+}
+
+.ask-sage__copilot-presentation-sketch__float-mark {
+  flex-shrink: 0;
+  width: var(--spacing150);
+  height: var(--spacing150);
+  border-radius: 50%;
+  background: var(--colorsActionMajor500, var(--colorsUtilityYin090));
+  opacity: 0.9;
+}
+
+.ask-sage__copilot-presentation-sketch__float-field {
+  flex: 1;
+  min-width: 0;
+  height: var(--spacing075);
+  border-radius: var(--borderRadius050);
+  background: var(--colorsUtilityMajor100);
+}
+
+.ask-sage__copilot-presentation-sketch__float-send {
+  flex-shrink: 0;
+  width: var(--spacing150);
+  height: var(--spacing150);
+  border-radius: 50%;
+  background: var(--colorsActionMajor500, var(--colorsUtilityYin090));
 }
 
 .ask-sage__agent-hub {
@@ -1349,17 +1363,6 @@
   min-height: 0;
   min-width: 0;
   width: 100%;
-}
-
-.ask-sage--docked.ask-sage--dock-maximized .ask-sage__chat-panel--with-recents-rail {
-  width: 100%;
-}
-
-.ask-sage--docked.ask-sage--dock-maximized
-  .ask-sage__chat-panel--with-recents-rail
-  .ask-sage__conversations--rail {
-  width: 17.5rem;
-  max-width: 17.5rem;
 }
 
 .ask-sage--docked.ask-sage--dock-maximized .ask-sage__chat-row:not(.ask-sage__chat-row--with-canvas) {

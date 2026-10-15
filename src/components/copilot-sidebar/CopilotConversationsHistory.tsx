@@ -22,17 +22,10 @@ const HISTORY_LIMIT = 20;
 type ConversationsPanel = "history" | "settings";
 
 type CopilotConversationsHistoryProps = {
-  /**
-   * `panel` — full-width replacement opened from the Recents button (docked sidebar).
-   * `rail` — persistent left list beside chat when Copilot is maximised.
-   */
-  layout?: "panel" | "rail";
-  /** Highlight the open conversation in the list (rail layout). */
+  /** Highlight the open conversation in the list. */
   selectedChatId?: string | null;
-  /** Open on settings when the rail is revealed from a header Settings control. */
+  /** Open on settings (e.g. deep-link); defaults to the Recents list. */
   initialPanel?: ConversationsPanel;
-  /** Keep the maximised header Settings active state in sync when leaving settings. */
-  onLeaveSettings?: () => void;
   onBack?: () => void;
   onNewChat: () => void;
   onSelectChat: (id: string) => void;
@@ -189,14 +182,12 @@ function ConversationRow({ item, isSelected = false, onSelect, onRename }: Conve
 }
 
 /**
- * Conversation history — either a full-panel overlay (docked Recents button)
- * or a persistent left rail beside chat when Copilot is maximised.
+ * Conversation history / Settings — full-panel overlay that replaces chat.
+ * Same interaction in docked sidebar and maximised Copilot.
  */
 export default function CopilotConversationsHistory({
-  layout = "panel",
   selectedChatId = null,
   initialPanel = "history",
-  onLeaveSettings,
   onBack,
   onNewChat,
   onSelectChat,
@@ -206,12 +197,6 @@ export default function CopilotConversationsHistory({
   const [renameDraft, setRenameDraft] = useState<RenameDraft | null>(null);
   const renameDraftRef = useRef<RenameDraft | null>(null);
   const renameInputRef = useRef<HTMLInputElement>(null);
-  const isRail = layout === "rail";
-
-  const leaveSettings = () => {
-    setPanel("history");
-    onLeaveSettings?.();
-  };
 
   // Prototype: keep the history panel to a single “Today” bucket.
   const todayChats = useMemo(
@@ -225,14 +210,7 @@ export default function CopilotConversationsHistory({
   if (panel === "settings") {
     // Settings owns the conversations flex shell. Avoid an unstyled wrapper —
     // that broke min-height:0 and stopped the settings body from scrolling.
-    if (isRail) {
-      return (
-        <div className="ask-sage__conversations--rail">
-          <CopilotConversationsSettings onBack={leaveSettings} />
-        </div>
-      );
-    }
-    return <CopilotConversationsSettings onBack={leaveSettings} />;
+    return <CopilotConversationsSettings onBack={() => setPanel("history")} />;
   }
 
   const startRename = (item: AskSageChatItem) => {
@@ -269,50 +247,40 @@ export default function CopilotConversationsHistory({
   };
 
   return (
-    <div
-      className={`ask-sage__conversations${isRail ? " ask-sage__conversations--rail" : ""}`}
-      aria-label={isRail ? "Recent chats" : undefined}
-    >
+    <div className="ask-sage__conversations" aria-label="Recent chats">
       <header className="ask-sage__task-header ask-sage__conversations-header">
         <div className="ask-sage__task-header-leading">
-          {isRail ? (
-            /* Maximised rail — Recents / Settings / New chat live on the chat header so they don’t jump. */
-            <h2 className="ask-sage__task-header-title">Recents</h2>
-          ) : (
-            /* Same labeled-action pattern as Recents: icon + title as one control */
-            <button
-              type="button"
-              className="ask-sage__task-header-action ask-sage__task-header-action--labeled"
-              title="Back to chat"
-              onClick={onBack}
-            >
-              <ShellIcon icon={IconChevronLeft} size={18} />
-              <span className="ask-sage__recents-trigger-label">Copilot chat</span>
-            </button>
-          )}
+          {/* Same labeled-action pattern as the chat Recents trigger */}
+          <button
+            type="button"
+            className="ask-sage__task-header-action ask-sage__task-header-action--labeled"
+            title="Back to chat"
+            onClick={onBack}
+          >
+            <ShellIcon icon={IconChevronLeft} size={18} />
+            <span className="ask-sage__recents-trigger-label">Copilot chat</span>
+          </button>
         </div>
-        {isRail ? null : (
-          <div className="ask-sage__task-header-actions">
-            <button
-              type="button"
-              className="ask-sage__task-header-action"
-              aria-label="Settings"
-              data-compact-label="Settings"
-              onClick={() => setPanel("settings")}
-            >
-              <ShellIcon icon={IconAdjustmentsHorizontal} size={18} />
-            </button>
-            <button
-              type="button"
-              className="ask-sage__task-header-action"
-              aria-label="New chat"
-              data-compact-label="New chat"
-              onClick={onNewChat}
-            >
-              <ShellIcon icon={IconEdit} size={18} />
-            </button>
-          </div>
-        )}
+        <div className="ask-sage__task-header-actions">
+          <button
+            type="button"
+            className="ask-sage__task-header-action"
+            aria-label="Settings"
+            data-compact-label="Settings"
+            onClick={() => setPanel("settings")}
+          >
+            <ShellIcon icon={IconAdjustmentsHorizontal} size={18} />
+          </button>
+          <button
+            type="button"
+            className="ask-sage__task-header-action"
+            aria-label="New chat"
+            data-compact-label="New chat"
+            onClick={onNewChat}
+          >
+            <ShellIcon icon={IconEdit} size={18} />
+          </button>
+        </div>
       </header>
 
       <div className="ask-sage__conversations-body">
