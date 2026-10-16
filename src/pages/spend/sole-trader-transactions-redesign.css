@@ -298,27 +298,33 @@
   align-items: center;
   width: 100%;
   min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-gutter: stable;
 }
 
 .st-transactions-redesign__controls.list-page__tabs-bar {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: var(--spacing200);
+  margin-bottom: var(--spacing200);
 }
 
 .st-transactions-redesign__toolbar {
   display: flex;
-  /* Full-width row under Draft / Completed so search is never squeezed away. */
-  flex: 1 1 100%;
-  flex-wrap: wrap;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: var(--spacing200);
-  width: 100%;
+  width: auto;
   min-width: 0;
   min-height: var(--spacing500);
 }
 
 .st-transactions-redesign__toolbar.list-page-toolbar {
-  width: 100%;
+  width: auto;
 }
 .st-transactions-redesign__status-tabs {
   flex: 0 0 auto;
@@ -333,13 +339,15 @@
 .st-transactions-redesign__search {
   flex: 0 0 auto;
   width: var(--st-control-width);
-  min-width: calc((var(--spacing800) * 3) + var(--spacing600));
+  min-width: calc((var(--spacing800) * 2) + var(--spacing400));
+  max-width: var(--st-control-width);
   height: var(--spacing500);
 }
 .st-transactions-redesign__search > * { width: 100%; }
 .st-transactions-redesign__filter-button,
 .st-transactions-redesign__filter-button [data-role="badge-wrapper"] {
   display: inline-flex;
+  flex-shrink: 0;
 }
 .st-transactions-redesign__date-range {
   display: flex;
@@ -1197,19 +1205,9 @@
   width: 100%;
 }
 
-@container transactions-content (max-width: 1022px) {
-  .st-transactions-redesign__date-range {
-    margin-inline-start: 0;
-  }
-}
-
 @container transactions-content (max-width: 1070px) {
   .st-transactions-redesign__controls {
     justify-content: flex-start;
-  }
-
-  .st-transactions-redesign__date-range {
-    margin-inline-start: 0;
   }
 }
 
@@ -1352,31 +1350,12 @@
     margin-inline-start: 0;
   }
 
-  .st-transactions-redesign__search {
-    flex-grow: 1;
-  }
-
   .st-transactions-redesign__date-range {
     min-width: 0;
   }
 }
 
 @media (max-width: 420px) {
-  .st-transactions-redesign__controls {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--spacing200);
-  }
-
-  .st-transactions-redesign__toolbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--spacing200);
-    width: 100%;
-  }
-
   .st-transactions-redesign__header {
     column-gap: var(--spacing200);
   }
@@ -1441,44 +1420,6 @@
 
   .st-transactions-redesign__copilot-progress-row progress {
     min-width: 96px;
-  }
-
-  .st-transactions-redesign__status-tabs {
-    grid-column: 1 / -1;
-    justify-self: start;
-    max-width: 100%;
-  }
-
-  .st-transactions-redesign__search {
-    grid-column: 1 / -1;
-    width: 100%;
-    max-width: none;
-  }
-
-  .st-transactions-redesign__card-sort {
-    grid-column: 1;
-    width: 100%;
-    gap: var(--spacing100);
-  }
-
-  .st-transactions-redesign__card-sort [data-component="simple-select"] {
-    flex: 1 1 auto;
-    width: auto;
-    min-width: 0;
-    max-width: 176px;
-  }
-
-  .st-transactions-redesign__filter-button {
-    grid-column: 2;
-  }
-
-  .st-transactions-redesign__date-range {
-    grid-column: 1 / -1;
-    justify-self: start;
-    width: auto;
-    min-width: 0;
-    gap: var(--spacing100);
-    margin-inline-start: 0;
   }
 
   .st-transactions-redesign__date-range-select {
