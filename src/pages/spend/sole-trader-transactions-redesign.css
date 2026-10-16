@@ -14,6 +14,9 @@
   --st-selection-width: calc(var(--spacing500) + var(--spacing150));
   --st-category-width: calc((var(--spacing800) * 4) + var(--spacing400));
   --st-actions-width: calc(var(--spacing800) + var(--spacing400) + var(--borderWidth300));
+  /* Toolbar popovers (date range) sit above the table; Copilot UI stays above those. */
+  --st-z-toolbar-popover: calc(var(--carbon-zindex-popover, 6000) + 2);
+  --st-z-copilot-top: calc(var(--carbon-zindex-popover, 6000) + 24);
 }
 
 .st-transactions-redesign__controls-chrome,
@@ -24,7 +27,13 @@
   min-width: 0;
 }
 
+.st-transactions-redesign__controls-chrome {
+  overflow: visible;
+}
+
 .st-transactions-redesign.entity-list-page {
+  /* Allow search/filter focus rings to paint outside the row (entity-list-page uses overflow-x: clip). */
+  overflow-x: visible;
   overflow-y: scroll;
   overflow-anchor: none;
   scrollbar-gutter: stable;
@@ -299,9 +308,10 @@
   width: 100%;
   min-width: 0;
   flex-wrap: nowrap;
-  overflow-x: auto;
-  overflow-y: visible;
-  scrollbar-gutter: stable;
+  overflow: visible;
+  /* Room for Carbon focus box-shadow without clipping (negative margin keeps row alignment). */
+  padding-block: var(--borderWidth300);
+  margin-block: calc(-1 * var(--borderWidth300));
 }
 
 .st-transactions-redesign__controls.list-page__tabs-bar {
@@ -341,9 +351,15 @@
   width: var(--st-control-width);
   min-width: calc((var(--spacing800) * 2) + var(--spacing400));
   max-width: var(--st-control-width);
-  height: var(--spacing500);
+  min-height: var(--spacing500);
+  overflow: visible;
 }
 .st-transactions-redesign__search > * { width: 100%; }
+
+.st-transactions-redesign__search [data-role="input-container"]:focus-within {
+  position: relative;
+  z-index: 1;
+}
 .st-transactions-redesign__filter-button,
 .st-transactions-redesign__filter-button [data-role="badge-wrapper"] {
   display: inline-flex;
@@ -367,6 +383,23 @@
   width: var(--st-date-range-select-width);
   min-width: 0;
   max-width: 100%;
+}
+
+.st-transactions-redesign__date-range-select:focus-within {
+  z-index: var(--st-z-toolbar-popover);
+}
+
+.st-transactions-redesign__date-range-select:focus-within [data-role="select-list-wrapper"],
+.st-transactions-redesign__date-range-select:focus-within [data-component="select-list-scrollable-container"],
+.st-transactions-redesign__date-range-select:focus-within [data-element="select-list"] {
+  z-index: var(--st-z-toolbar-popover);
+}
+
+.st-transactions-redesign__controls-chrome:has(
+  .st-transactions-redesign__date-range-select:focus-within
+) {
+  position: relative;
+  z-index: var(--st-z-toolbar-popover);
 }
 
 .st-transactions-redesign__date-range-select [data-component="simple-select"] {
@@ -441,9 +474,10 @@
     (var(--st-compact-expansion) * 9.25)
   );
 }
-.st-transactions-redesign__table-region:has(.st-transactions-redesign__category:focus-within) {
+.st-transactions-redesign__table-region:has(.st-transactions-redesign__category:focus-within),
+.st-transactions-redesign__table-region:has(.st-transactions-redesign__category--suggested:hover) {
   position: relative;
-  z-index: 20;
+  z-index: var(--st-z-copilot-top);
 }
 .st-transactions-redesign__visually-hidden {
   position: absolute;
@@ -506,9 +540,8 @@
   background-color: transparent !important;
 }
 
-.list-page-table--transactions tbody tr:hover td[data-role="selection-column"],
-.list-page-table--transactions tbody tr[data-selected="true"] td[data-role="selection-column"] {
-  background-color: transparent !important;
+.list-page-table--transactions tbody tr:hover td[data-role="selection-column"] {
+  background-color: var(--colorsUtilityMajor025) !important;
 }
 
 .list-page-table--transactions [data-role="selection-column"] > [data-role="flat-table-header-content"],
@@ -578,15 +611,18 @@
 
 .st-transactions-redesign__category { position: relative; display: block; width: var(--st-category-width); }
 .st-transactions-redesign__table-region tbody tr:has(.st-transactions-redesign__category:focus-within),
+.st-transactions-redesign__table-region tbody tr:has(.st-transactions-redesign__category--suggested:hover),
 .st-transactions-redesign__table-region tbody td:has(.st-transactions-redesign__category:focus-within),
-.st-transactions-redesign__category:focus-within {
+.st-transactions-redesign__table-region tbody td:has(.st-transactions-redesign__category--suggested:hover),
+.st-transactions-redesign__category:focus-within,
+.st-transactions-redesign__category--suggested:hover {
   position: relative;
-  z-index: 30;
+  z-index: var(--st-z-copilot-top);
 }
 .st-transactions-redesign__category [data-role="select-list-wrapper"],
 .st-transactions-redesign__category [data-component="select-list-scrollable-container"],
 .st-transactions-redesign__category [data-element="select-list"] {
-  z-index: 1000;
+  z-index: var(--st-z-copilot-top);
   background: var(--colorsUtilityYang100);
 }
 .st-transactions-redesign__category [data-role="select-list-wrapper"] {
@@ -597,9 +633,8 @@
 .st-transactions-redesign__category [data-element="select-text"] > span { width: calc(100% - var(--spacing050)); min-width: 0; }
 .st-transactions-redesign__category-mark {
   position: absolute;
-  /* Carbon's open Select adds a z-index: 6000 backdrop inside this same
-     stacking context. Keep the persistent Copilot mark one layer above it. */
-  z-index: calc(var(--carbon-zindex-popover, 6000) + 1);
+  /* Above Carbon select backdrops and toolbar date-range popovers. */
+  z-index: var(--st-z-copilot-top);
   /* Anchor to the medium control, not this wrapper: Carbon's non-portalled
      floating list can change the wrapper's measured block size while open. */
   top: calc(var(--sizing500) / 2);
@@ -1493,4 +1528,15 @@
   .st-transaction-comments-upgrade__content {
     gap: var(--spacing200);
   }
+}
+
+/* Copilot entry + table marks share the top layer; date range stays one step below. */
+.product-shell__route-layer:has(.st-transactions-redesign) {
+  --st-z-toolbar-popover: calc(var(--carbon-zindex-popover, 6000) + 2);
+  --st-z-copilot-top: calc(var(--carbon-zindex-popover, 6000) + 24);
+}
+
+.product-shell__route-layer:has(.st-transactions-redesign) > .product-shell-copilot-float,
+.product-shell__route-layer:has(.st-transactions-redesign) > .product-shell-floating-copilot {
+  z-index: var(--st-z-copilot-top);
 }
