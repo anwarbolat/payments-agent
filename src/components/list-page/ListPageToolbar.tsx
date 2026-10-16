@@ -8,6 +8,8 @@ import ToolbarSearchField from "../toolbar/ToolbarSearchField";
 type ListPageToolbarProps = {
   searchQuery: string;
   onSearchChange: (value: string) => void;
+  /** Search field and filter button — Customers/Invoices use medium (~40px). */
+  controlSize?: "small" | "medium";
   searchAriaLabel?: string;
   filterLabel?: string;
   /** Optional callback lets a page wire its own filter behavior. */
@@ -28,6 +30,7 @@ type ListPageToolbarProps = {
 export default function ListPageToolbar({
   searchQuery,
   onSearchChange,
+  controlSize = "small",
   searchAriaLabel = "Search list",
   filterLabel = "Filter",
   filterAriaLabel = "Filter list",
@@ -48,13 +51,14 @@ export default function ListPageToolbar({
           value={searchQuery}
           onChange={onSearchChange}
           ariaLabel={searchAriaLabel}
+          size={controlSize}
         />
       </div>
 
       <div className="list-page-toolbar__filter">
         <ButtonNext
           variantType="secondary"
-          size="small"
+          size={controlSize}
           mb={0}
           aria-label={filterAriaLabel}
           aria-pressed={filterPressed}

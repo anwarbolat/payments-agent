@@ -87,12 +87,16 @@ export default function ListPageStatusControl<TId extends string>({
   }, []);
 
   useLayoutEffect(() => {
+    if (!isHugLayout) {
+      syncEqualTrackWidth();
+    }
+  }, [isHugLayout, labelKey, syncEqualTrackWidth]);
+
+  useLayoutEffect(() => {
     if (isHugLayout) {
       syncHugThumb();
-      return;
     }
-    syncEqualTrackWidth();
-  }, [isHugLayout, labelKey, activeId, syncEqualTrackWidth, syncHugThumb]);
+  }, [isHugLayout, activeId, labelKey, syncHugThumb]);
 
   useLayoutEffect(() => {
     if (typeof ResizeObserver === "undefined") return undefined;
@@ -101,13 +105,11 @@ export default function ListPageStatusControl<TId extends string>({
     if (!observed) return undefined;
 
     const observer = new ResizeObserver(() => {
-      requestAnimationFrame(() => {
-        if (isHugLayout) {
-          syncHugThumb();
-          return;
-        }
-        syncEqualTrackWidth();
-      });
+      if (isHugLayout) {
+        syncHugThumb();
+        return;
+      }
+      syncEqualTrackWidth();
     });
     observer.observe(observed);
     return () => observer.disconnect();
@@ -152,7 +154,14 @@ export default function ListPageStatusControl<TId extends string>({
           type="button"
           aria-pressed={activeId === option.id}
           aria-controls={option.panelId}
-          onClick={() => onChange(option.id)}
+          onMouseDown={(event) => {
+            // Keep focus from scrolling the list when switching tabs (mouse).
+            event.preventDefault();
+          }}
+          onClick={(event) => {
+            onChange(option.id);
+            event.currentTarget.focus({ preventScroll: true });
+          }}
         >
           {option.label}
         </button>

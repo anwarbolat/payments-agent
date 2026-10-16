@@ -23,6 +23,7 @@ export default function CustomersPage() {
     <EntityListPage
       config={CUSTOMERS_PAGE_CONFIG}
       useFilterSidebar
+      toolbarControlSize="medium"
       tableVariant="minimal"
       onRowClick={(row) => navigate(`${PRODUCT_SHELL_ROUTES.customers}/${row.id}`)}
       onPrimaryAction={() => navigate(PRODUCT_SHELL_ROUTES.customersNew)}

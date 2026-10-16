@@ -225,6 +225,7 @@ export default function InvoicesPage() {
           <div className="list-page-toolbar" role="toolbar" aria-label="Invoice list controls">
             <div className="list-page-toolbar__search">
               <ToolbarSearchField
+                size="medium"
                 value={searchQuery}
                 onChange={(value) => {
                   setSearchQuery(value);

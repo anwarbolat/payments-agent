@@ -2,6 +2,7 @@
 
 .list-page-status-control {
   --list-page-status-count: 4;
+  --list-page-status-duration: 280ms;
   --list-page-status-ease: cubic-bezier(0.25, 1, 0.5, 1);
   /* Measured in JS from the longest label — fallback until mount */
   --list-page-status-track-width: calc(var(--spacing800) + var(--spacing600));
@@ -50,15 +51,15 @@
   top: var(--spacing050);
   bottom: var(--spacing050);
   left: var(--spacing050);
-  width: calc(
-    (100% - (var(--spacing050) * 2)) / var(--list-page-status-count)
-  );
+  width: var(--list-page-status-track-width);
   border-radius: var(--borderRadius400);
   background: var(--colorsUtilityYang100);
   box-shadow: var(--boxShadow090);
   content: "";
-  transform: translateX(calc(var(--list-page-status-index, 0) * 100%));
-  transition: transform 280ms var(--list-page-status-ease);
+  transform: translateX(
+    calc(var(--list-page-status-index, 0) * var(--list-page-status-track-width))
+  );
+  transition: transform var(--list-page-status-duration) var(--list-page-status-ease);
 }
 
 .list-page-status-control--index-0 {
@@ -133,9 +134,7 @@
   left: 0;
   width: var(--list-page-status-thumb-width, 0);
   transform: translateX(var(--list-page-status-thumb-offset, 0));
-  transition:
-    transform 280ms var(--list-page-status-ease),
-    width 280ms var(--list-page-status-ease);
+  transition: transform var(--list-page-status-duration) var(--list-page-status-ease);
 }
 
 .list-page-status-control--hug button {

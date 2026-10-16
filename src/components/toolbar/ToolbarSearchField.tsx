@@ -9,6 +9,7 @@ type ToolbarSearchFieldProps = {
   value: string;
   onChange: (value: string) => void;
   ariaLabel?: string;
+  size?: "small" | "medium";
 };
 
 /** Always-visible Carbon Search with a Tabler search icon in the trigger slot. */
@@ -16,6 +17,7 @@ export default function ToolbarSearchField({
   value,
   onChange,
   ariaLabel = "Search",
+  size = "small",
 }: ToolbarSearchFieldProps) {
   const fieldRef = useRef<HTMLDivElement>(null);
   const [iconSlot, setIconSlot] = useState<HTMLElement | null>(null);
@@ -53,7 +55,7 @@ export default function ToolbarSearchField({
     >
       <div ref={fieldRef} className="toolbar-search-field__field">
         <Search
-          size="small"
+          size={size}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           aria-label={ariaLabel}

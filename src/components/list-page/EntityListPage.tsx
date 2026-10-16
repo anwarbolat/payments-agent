@@ -50,6 +50,8 @@ type EntityListPageProps = {
   onExportClick?: () => void;
   /** When true, Filter opens a right-hand sidebar (empty prototype), like banking. */
   useFilterSidebar?: boolean;
+  /** Toolbar search + filter control size (Customers uses medium). */
+  toolbarControlSize?: "small" | "medium";
 };
 
 /**
@@ -64,6 +66,7 @@ export default function EntityListPage({
   renderStatusControl,
   onExportClick,
   useFilterSidebar = false,
+  toolbarControlSize = "small",
 }: EntityListPageProps) {
   const exportToolbarProps =
     config.exportTooltipLabel && config.exportAriaLabel
@@ -233,6 +236,7 @@ export default function EntityListPage({
             <div className="list-page__tabs-bar list-page__tabs-bar--toolbar-only">
               <ListPageToolbar
                 searchQuery={searchQuery}
+                controlSize={toolbarControlSize}
                 onSearchChange={(value) => {
                   setSearchQuery(value);
                   setPage(1);
@@ -264,6 +268,7 @@ export default function EntityListPage({
             />
             <ListPageToolbar
               searchQuery={searchQuery}
+              controlSize={toolbarControlSize}
               onSearchChange={(value) => {
                 setSearchQuery(value);
                 setPage(1);

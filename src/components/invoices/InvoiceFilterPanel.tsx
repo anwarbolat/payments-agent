@@ -30,7 +30,7 @@ export default function InvoiceFilterPanel({ filters }: InvoiceFilterPanelProps)
       >
         <ButtonNext
           variantType="secondary"
-          size="small"
+          size="medium"
           mb={0}
           className="invoice-toolbar__filter-button"
           aria-label={

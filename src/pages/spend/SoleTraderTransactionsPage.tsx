@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  IconChevronDown,
+  IconCircleCheck,
+  IconDotsVertical,
+  IconFilter2,
+  IconPaperclip,
+  IconTrash,
+} from "@tabler/icons-react";
 import { ActionPopover, ActionPopoverItem } from "carbon-react/lib/components/action-popover";
 import Badge from "carbon-react/lib/components/badge";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
@@ -14,24 +22,27 @@ import {
   FlatTableHeader,
   FlatTableRow,
 } from "carbon-react/lib/components/flat-table";
-import Icon from "carbon-react/lib/components/icon";
 import Link from "carbon-react/lib/components/link";
 import Message from "carbon-react/lib/components/message";
 import Pager from "carbon-react/lib/components/pager";
 import Pill from "carbon-react/lib/components/pill";
 import PopoverContainer from "carbon-react/lib/components/popover-container";
 import { RadioButton, RadioButtonGroup } from "carbon-react/lib/components/radio-button";
-import Search from "carbon-react/lib/components/search";
 import { MultiSelect, Option, OptionGroupHeader, Select } from "carbon-react/lib/components/select";
 import Sidebar from "carbon-react/lib/components/sidebar";
 import Switch from "carbon-react/lib/components/switch";
 import Textarea from "carbon-react/lib/components/textarea";
 import Textbox from "carbon-react/lib/components/textbox";
 import SageAiSparkle from "../../components/SageAiSparkle";
+import ShellIcon from "../../components/product-shell/ShellIcon";
 import { APP_SHELL_FLAT_TABLE_PROPS } from "../../components/list-page/appShellFlatTableProps";
+import ToolbarSearchField from "../../components/toolbar/ToolbarSearchField";
+import ListPageStatusControl from "../../components/list-page/ListPageStatusControl";
 import SortableFlatTableHeader, {
   type SortDirection,
 } from "../../components/list-page/SortableFlatTableHeader";
+import "../../components/list-page/entity-list-page.css";
+import "../../components/list-page/list-page.css";
 import "./bank-accounts.css";
 import "./sole-trader-transactions-redesign.css";
 
@@ -274,7 +285,7 @@ function BankSelector({
                 aria-expanded={ariaExpanded}
                 aria-haspopup={ariaHasPopup}
               >
-                <Icon type="chevron_down_thick" size="small" aria-hidden />
+                <ShellIcon icon={IconChevronDown} size={16} />
               </button>
               {selectedBankIds.has("barclays") ? (
                 <span className="st-transactions-redesign__header-bank-warning">
@@ -504,6 +515,53 @@ const DRAFT_TRANSACTIONS: readonly DraftTransaction[] = [
   },
 ] as const;
 
+function TransactionActionsMenu({
+  description,
+  currentTransaction,
+  onTransactionAction,
+}: {
+  description: string;
+  currentTransaction: DraftTransaction;
+  onTransactionAction?: (kind: TransactionDialogKind, transaction: DraftTransaction) => void;
+}) {
+  return (
+    <ActionPopover
+      aria-label={`Actions for ${description}`}
+      renderButton={({ tabIndex, "data-element": dataElement, ariaAttributes }) => {
+        const {
+          "aria-expanded": ariaExpanded,
+          "aria-haspopup": ariaHasPopup,
+          ...restAria
+        } = ariaAttributes;
+
+        return (
+          <button
+            type="button"
+            className="entity-list-page__menu-button"
+            tabIndex={tabIndex}
+            data-element={dataElement}
+            aria-haspopup={ariaHasPopup as "true"}
+            aria-expanded={ariaExpanded === "true"}
+            {...restAria}
+          >
+            <ShellIcon icon={IconDotsVertical} size={16} />
+          </button>
+        );
+      }}
+    >
+      <ActionPopoverItem onClick={() => onTransactionAction?.("edit", currentTransaction)}>
+        Edit
+      </ActionPopoverItem>
+      <ActionPopoverItem onClick={() => onTransactionAction?.("comments", currentTransaction)}>
+        Comments
+      </ActionPopoverItem>
+      <ActionPopoverItem onClick={() => onTransactionAction?.("delete", currentTransaction)}>
+        Delete
+      </ActionPopoverItem>
+    </ActionPopover>
+  );
+}
+
 function AddMenu() {
   return (
     <ActionPopover
@@ -512,7 +570,7 @@ function AddMenu() {
       renderButton={({ ariaAttributes }) => (
         <ButtonNext
           variantType="primary"
-          size="large"
+          size="medium"
           aria-label="Add"
           aria-haspopup="true"
           aria-expanded={ariaAttributes["aria-expanded"] === "true"}
@@ -520,7 +578,7 @@ function AddMenu() {
         >
           <span className="st-transactions-redesign__button-label">
             Add
-            <Icon type="caret_large_down" size="small" aria-hidden />
+            <ShellIcon icon={IconChevronDown} size={16} />
           </span>
         </ButtonNext>
       )}
@@ -933,7 +991,7 @@ function EditTransactionSidebar({
             onClick={() => attachmentInputRef.current?.click()}
           >
             <span className="st-transaction-panel__action-label">
-              <Icon type="attach" size="small" aria-hidden />
+              <ShellIcon icon={IconPaperclip} size={16} />
               Add attachment
             </span>
           </ButtonNext>
@@ -946,7 +1004,7 @@ function EditTransactionSidebar({
             onClick={onDelete}
           >
             <span className="st-transaction-panel__action-label">
-              <Icon type="delete" size="small" aria-hidden />
+              <ShellIcon icon={IconTrash} size={16} className="st-transaction-panel__delete-icon" />
               Delete transaction
             </span>
           </ButtonNext>
@@ -992,9 +1050,18 @@ function CommentsUpgradeDialog({ onClose }: { onClose: () => void }) {
           Upgrade for less than £2 a week. You’ll also get:
         </p>
         <ul>
-          <li><Icon type="tick_circle" size="small" aria-hidden /><span>Unlimited invoicing, auto-categorisations and multi actions</span></li>
-          <li><Icon type="tick_circle" size="small" aria-hidden /><span>Snap and scan receipts</span></li>
-          <li><Icon type="tick_circle" size="small" aria-hidden /><span>2GB attachment limit</span></li>
+          <li>
+            <ShellIcon icon={IconCircleCheck} size={16} className="st-transaction-comments-upgrade__list-icon" />
+            <span>Unlimited invoicing, auto-categorisations and multi actions</span>
+          </li>
+          <li>
+            <ShellIcon icon={IconCircleCheck} size={16} className="st-transaction-comments-upgrade__list-icon" />
+            <span>Snap and scan receipts</span>
+          </li>
+          <li>
+            <ShellIcon icon={IconCircleCheck} size={16} className="st-transaction-comments-upgrade__list-icon" />
+            <span>2GB attachment limit</span>
+          </li>
         </ul>
       </div>
     </Dialog>
@@ -1127,10 +1194,10 @@ function AttachmentsButton({ transaction }: { transaction: DraftTransaction }) {
     >
       {count ? (
         <Badge counter={count} size="medium" variant="subtle">
-          <Icon type="attach" size="small" aria-hidden />
+          <ShellIcon icon={IconPaperclip} size={16} className="st-transactions-redesign__attachment-icon" />
         </Badge>
       ) : (
-        <Icon type="attach" size="small" aria-hidden />
+        <ShellIcon icon={IconPaperclip} size={16} className="st-transactions-redesign__attachment-icon" />
       )}
     </ButtonNext>
   );
@@ -1385,38 +1452,37 @@ function TransactionsTable({
       <span id={`st-select-all-${status}-transactions-label`} className="st-transactions-redesign__visually-hidden">
         Select all {status} transactions
       </span>
-      <FlatTable
-        {...APP_SHELL_FLAT_TABLE_PROPS}
-        caption={`${status === "draft" ? "Draft" : "Completed"} transactions`}
-        width="100%"
-        overflowX="auto"
-      >
-        <FlatTableHead>
-          <FlatTableRow>
-            <FlatTableCheckbox
-              as="th"
-              data-role="selection-column"
-              id={`st-select-all-${status}-transactions`}
-              ariaLabelledBy={`st-select-all-${status}-transactions-label`}
-              checked={allSelected}
-              onChange={(event) => {
-                setSelected(
-                  event.target.checked
-                    ? new Set(pageTransactions.map((transaction) => transaction.id))
-                    : new Set(),
-                );
-              }}
-            />
-            <SortableFlatTableHeader key="date" label="Date" column="date" activeColumn={sortColumn} direction={sortDirection} iconSize={16} iconStrokeWidth={2} onSort={handleSort} />
-            <SortableFlatTableHeader key="description" label="Description" column="description" activeColumn={sortColumn} direction={sortDirection} iconSize={16} iconStrokeWidth={2} onSort={handleSort} />
-            <SortableFlatTableHeader key="account" label="Account" column="account" activeColumn={sortColumn} direction={sortDirection} iconSize={16} iconStrokeWidth={2} onSort={handleSort} />
-            <SortableFlatTableHeader key="type" label="Type" column="type" activeColumn={sortColumn} direction={sortDirection} iconSize={16} iconStrokeWidth={2} onSort={handleSort} />
-            <SortableFlatTableHeader key="amount" label="Amount" column="amount" activeColumn={sortColumn} direction={sortDirection} iconSize={16} iconStrokeWidth={2} onSort={handleSort} />
-            <SortableFlatTableHeader key="category" label="Category" column="category" activeColumn={sortColumn} direction={sortDirection} iconSize={16} iconStrokeWidth={2} onSort={handleSort} />
-            <FlatTableHeader align="center">Attachments</FlatTableHeader>
-            <FlatTableHeader>Actions</FlatTableHeader>
-          </FlatTableRow>
-        </FlatTableHead>
+      <div className="list-page-table list-page-table--transactions">
+        <FlatTable
+          {...APP_SHELL_FLAT_TABLE_PROPS}
+          caption={`${status === "draft" ? "Draft" : "Completed"} transactions`}
+        >
+          <FlatTableHead>
+            <FlatTableRow>
+              <FlatTableCheckbox
+                as="th"
+                data-role="selection-column"
+                id={`st-select-all-${status}-transactions`}
+                ariaLabelledBy={`st-select-all-${status}-transactions-label`}
+                checked={allSelected}
+                onChange={(event) => {
+                  setSelected(
+                    event.target.checked
+                      ? new Set(pageTransactions.map((transaction) => transaction.id))
+                      : new Set(),
+                  );
+                }}
+              />
+              <SortableFlatTableHeader key="date" label="Date" column="date" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+              <SortableFlatTableHeader key="description" label="Description" column="description" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+              <SortableFlatTableHeader key="account" label="Account" column="account" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+              <SortableFlatTableHeader key="type" label="Type" column="type" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+              <SortableFlatTableHeader key="amount" label="Amount" column="amount" activeColumn={sortColumn} direction={sortDirection} align="right" onSort={handleSort} />
+              <SortableFlatTableHeader key="category" label="Category" column="category" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+              <FlatTableHeader align="center">Attachments</FlatTableHeader>
+              <FlatTableHeader data-role="transactions-action-column-header">Actions</FlatTableHeader>
+            </FlatTableRow>
+          </FlatTableHead>
         <FlatTableBody>
           {pageTransactions.map((transaction) => {
             const category = categories[transaction.id] ?? "";
@@ -1451,11 +1517,15 @@ function TransactionsTable({
                   ) : null}
                 </FlatTableCell>
                 <FlatTableCell align="right">
-                  <span className="st-transactions-redesign__amount-stack">
-                    <strong className={transaction.moneyIn ? "st-transactions-redesign__amount--money-in" : undefined}>
+                  <span className="list-page-table__stacked">
+                    <span
+                      className={`list-page-table__amount${transaction.moneyIn ? " st-transactions-redesign__amount--money-in" : ""}`}
+                    >
                       {transaction.amount}
-                    </strong>
-                    {transaction.nonAllowable ? <span>{transaction.nonAllowable}</span> : null}
+                    </span>
+                    {transaction.nonAllowable ? (
+                      <span className="list-page-table__secondary">{transaction.nonAllowable}</span>
+                    ) : null}
                   </span>
                 </FlatTableCell>
                 <FlatTableCell>
@@ -1481,19 +1551,13 @@ function TransactionsTable({
                   )}
                 </FlatTableCell>
                 <FlatTableCell align="center"><AttachmentsButton transaction={transaction} /></FlatTableCell>
-                <FlatTableCell>
+                <FlatTableCell data-role="transactions-action-column">
                   <span className={`st-transactions-redesign__row-actions${status === "completed" ? " st-transactions-redesign__row-actions--completed" : ""}`}>
-                    <ActionPopover aria-label={`Actions for ${transaction.description}`}>
-                      <ActionPopoverItem onClick={() => onTransactionAction?.("edit", currentTransaction)}>
-                        Edit
-                      </ActionPopoverItem>
-                      <ActionPopoverItem onClick={() => onTransactionAction?.("comments", currentTransaction)}>
-                        Comments
-                      </ActionPopoverItem>
-                      <ActionPopoverItem onClick={() => onTransactionAction?.("delete", currentTransaction)}>
-                        Delete
-                      </ActionPopoverItem>
-                    </ActionPopover>
+                    <TransactionActionsMenu
+                      description={transaction.description}
+                      currentTransaction={currentTransaction}
+                      onTransactionAction={onTransactionAction}
+                    />
                     {status === "draft" ? (
                       <ButtonNext
                         variantType="secondary"
@@ -1510,7 +1574,8 @@ function TransactionsTable({
             );
           })}
         </FlatTableBody>
-      </FlatTable>
+        </FlatTable>
+      </div>
       <div className="st-transactions-redesign__cards" aria-label={`${status === "draft" ? "Draft" : "Completed"} transaction cards`}>
         {groupedTransactions.map(([date, dateTransactions]) => (
           <section className="st-transactions-redesign__card-group" key={date} aria-labelledby={`${status}-${date.replaceAll(" ", "-")}`}>
@@ -1566,17 +1631,11 @@ function TransactionsTable({
                     </div>
                     <div className={`st-transactions-redesign__card-actions${status === "completed" ? " st-transactions-redesign__card-actions--completed" : ""}`}>
                       <AttachmentsButton transaction={transaction} />
-                      <ActionPopover aria-label={`Actions for ${transaction.description}`}>
-                        <ActionPopoverItem onClick={() => onTransactionAction?.("edit", currentTransaction)}>
-                          Edit
-                        </ActionPopoverItem>
-                        <ActionPopoverItem onClick={() => onTransactionAction?.("comments", currentTransaction)}>
-                          Comments
-                        </ActionPopoverItem>
-                        <ActionPopoverItem onClick={() => onTransactionAction?.("delete", currentTransaction)}>
-                          Delete
-                        </ActionPopoverItem>
-                      </ActionPopover>
+                      <TransactionActionsMenu
+                        description={transaction.description}
+                        currentTransaction={currentTransaction}
+                        onTransactionAction={onTransactionAction}
+                      />
                       {status === "draft" ? (
                         <ButtonNext
                           variantType="secondary"
@@ -1595,7 +1654,7 @@ function TransactionsTable({
           </section>
         ))}
       </div>
-      <div className="st-transactions-redesign__pager">
+      <div className="list-page__pager">
         <Pager
           aria-label={`${status === "draft" ? "Draft" : "Completed"} transactions pagination`}
           currentPage={currentPage}
@@ -1616,9 +1675,18 @@ function TransactionsTable({
   );
 }
 
+const LIST_PAGE_STATUS_TRANSITION_MS = 280;
+
+function tabPanelContentDelayMs() {
+  if (typeof window === "undefined") return LIST_PAGE_STATUS_TRANSITION_MS;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : LIST_PAGE_STATUS_TRANSITION_MS;
+}
+
 /** Draft Transactions redesign from the Accounting Modernisation Figma source. */
 export default function SoleTraderTransactionsPage() {
   const [status, setStatus] = useState<TransactionStatus>("draft");
+  /** Lags `status` so list content swaps after the thumb finishes sliding (avoids mismatched flash). */
+  const [panelStatus, setPanelStatus] = useState<TransactionStatus>("draft");
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState("last-3-months");
   const [cardSort, setCardSort] = useState<CardSort>("date-newest");
@@ -1637,6 +1705,9 @@ export default function SoleTraderTransactionsPage() {
     () => new Set<BankId>(["hsbc", "monzo"]),
   );
   const [bankSelectorOpen, setBankSelectorOpen] = useState(false);
+  const pageScrollRef = useRef<HTMLDivElement>(null);
+  const tabPanelsRef = useRef<HTMLDivElement>(null);
+  const panelStatusDelayRef = useRef<number | null>(null);
 
   const filterBySelectedBank = (transactions: readonly DraftTransaction[]) =>
     transactions.filter((transaction) => {
@@ -1646,8 +1717,73 @@ export default function SoleTraderTransactionsPage() {
 
   const visibleDraftTransactions = filterBySelectedBank(draftTransactions);
   const visibleCompletedTransactions = filterBySelectedBank(completedTransactions);
+  // Shared segmented switcher: a white thumb slides between options, with a shadow.
+  const transactionStatusOptions = useMemo(
+    (): readonly { id: TransactionStatus; label: string; panelId: string }[] => [
+      {
+        id: "draft",
+        label: `Draft (${visibleDraftTransactions.length})`,
+        panelId: "st-transactions-panel-draft",
+      },
+      {
+        id: "completed",
+        label: "Completed",
+        panelId: "st-transactions-panel-completed",
+      },
+    ],
+    [visibleDraftTransactions.length],
+  );
   const accountFilterActive = selectedBankIds.size !== BANK_ACCOUNTS.length;
   const appliedFilterCount = appliedFilterCounts[status];
+
+  const handleStatusChange = (nextStatus: TransactionStatus) => {
+    if (nextStatus === status) return;
+
+    if (panelStatusDelayRef.current !== null) {
+      window.clearTimeout(panelStatusDelayRef.current);
+      panelStatusDelayRef.current = null;
+    }
+
+    const tabPanels = tabPanelsRef.current;
+    if (tabPanels) {
+      tabPanels.style.minHeight = `${tabPanels.offsetHeight}px`;
+    }
+
+    setStatus(nextStatus);
+
+    const delayMs = tabPanelContentDelayMs();
+    if (delayMs === 0) {
+      setPanelStatus(nextStatus);
+      return;
+    }
+
+    panelStatusDelayRef.current = window.setTimeout(() => {
+      setPanelStatus(nextStatus);
+      panelStatusDelayRef.current = null;
+    }, delayMs);
+  };
+
+  useEffect(
+    () => () => {
+      if (panelStatusDelayRef.current !== null) {
+        window.clearTimeout(panelStatusDelayRef.current);
+      }
+    },
+    [],
+  );
+
+  useLayoutEffect(() => {
+    const scrollHost = pageScrollRef.current;
+    const tabPanels = tabPanelsRef.current;
+    if (tabPanels) {
+      tabPanels.style.minHeight = "";
+    }
+    if (!scrollHost) return;
+    const maxScrollTop = Math.max(0, scrollHost.scrollHeight - scrollHost.clientHeight);
+    if (scrollHost.scrollTop > maxScrollTop) {
+      scrollHost.scrollTop = maxScrollTop;
+    }
+  }, [panelStatus]);
 
   const clearTransactionFilters = () => {
     setSearchTerm("");
@@ -1663,7 +1799,7 @@ export default function SoleTraderTransactionsPage() {
   const openTransactionDialog = (
     kind: TransactionDialogKind,
     transaction: DraftTransaction,
-  ) => setTransactionDialog({ kind, transaction, status });
+  ) => setTransactionDialog({ kind, transaction, status: panelStatus });
 
   const updateTransaction = (dialogState: TransactionDialogState, updated: DraftTransaction) => {
     const update = (transactions: readonly DraftTransaction[]) =>
@@ -1684,132 +1820,173 @@ export default function SoleTraderTransactionsPage() {
   };
 
   return (
-    <div className="product-shell-page product-shell-page--full-width sole-trader-transactions-page st-transactions-redesign" aria-label="Transactions">
-      <div className="st-transactions-redesign__content">
-        <header className="st-transactions-redesign__header">
-          <BankSelector
-            selectedBankIds={selectedBankIds}
-            onChange={setSelectedBankIds}
-            open={bankSelectorOpen}
-            onOpenChange={setBankSelectorOpen}
-          />
-          <div className="st-transactions-redesign__header-actions">
-            <AddMenu />
-          </div>
-        </header>
+    <div
+      ref={pageScrollRef}
+      className="product-shell-page--full-width entity-list-page st-transactions-redesign"
+      aria-label="Transactions"
+      style={
+        {
+          "--list-page-status-duration": `${LIST_PAGE_STATUS_TRANSITION_MS}ms`,
+        } as CSSProperties
+      }
+    >
+      <header className="entity-list-page__header st-transactions-redesign__header">
+        <BankSelector
+          selectedBankIds={selectedBankIds}
+          onChange={setSelectedBankIds}
+          open={bankSelectorOpen}
+          onOpenChange={setBankSelectorOpen}
+        />
+        <div className="entity-list-page__actions st-transactions-redesign__header-actions">
+          <AddMenu />
+        </div>
+      </header>
 
-        {successMessage ? (
-          <div className="st-transactions-redesign__success-message">
-            <Message
-              open
-              size="medium"
-              variant="success-subtle"
-              title={successMessage}
-              closeButtonAriaLabel="Dismiss transaction confirmation"
-              onDismiss={() => setSuccessMessage(null)}
+      {successMessage ? (
+        <div className="st-transactions-redesign__success-message">
+          <Message
+            open
+            size="medium"
+            variant="success-subtle"
+            title={successMessage}
+            closeButtonAriaLabel="Dismiss transaction confirmation"
+            onDismiss={() => setSuccessMessage(null)}
+          />
+        </div>
+      ) : null}
+
+      <CopilotUsagePanel />
+
+      <div className="entity-list-page__controls">
+        <div className="st-transactions-redesign__controls-chrome">
+        <div className="list-page__tabs-bar st-transactions-redesign__controls">
+          <div className="st-transactions-redesign__status-tabs">
+            <ListPageStatusControl
+              activeId={status}
+              ariaLabel="Transaction status"
+              onChange={handleStatusChange}
+              options={transactionStatusOptions}
             />
           </div>
-        ) : null}
 
-        <CopilotUsagePanel />
+          <div className="list-page-toolbar st-transactions-redesign__toolbar">
+            <div className="st-transactions-redesign__search">
+              <ToolbarSearchField
+                size="medium"
+                value={searchTerm}
+                onChange={setSearchTerm}
+                ariaLabel="Search transactions"
+              />
+            </div>
 
-        <div className="st-transactions-redesign__controls">
-          <div className="st-transactions-redesign__status-tabs" role="tablist" aria-label="Transaction status">
-            <button type="button" role="tab" aria-selected={status === "draft"} className={status === "draft" ? "st-transactions-redesign__status-tab st-transactions-redesign__status-tab--active" : "st-transactions-redesign__status-tab"} onClick={() => setStatus("draft")}>
-              Draft ({visibleDraftTransactions.length})
-            </button>
-            <button type="button" role="tab" aria-selected={status === "completed"} className={status === "completed" ? "st-transactions-redesign__status-tab st-transactions-redesign__status-tab--active" : "st-transactions-redesign__status-tab"} onClick={() => setStatus("completed")}>
-              Completed
-            </button>
-          </div>
+            <div className="st-transactions-redesign__card-sort">
+              <label id="transaction-sort-label" htmlFor="transaction-sort">Sort by</label>
+              <Select
+                id="transaction-sort"
+                name="transaction-sort"
+                aria-labelledby="transaction-sort-label"
+                size="small"
+                value={cardSort}
+                onChange={(event) => setCardSort(event.target.value as CardSort)}
+              >
+                <Option value="date-newest" text="Date · Newest to oldest" />
+                <Option value="date-oldest" text="Date · Oldest to newest" />
+                <Option value="amount-high" text="Amount · Highest first" />
+                <Option value="amount-low" text="Amount · Lowest first" />
+              </Select>
+            </div>
 
-          <div className="st-transactions-redesign__search">
-            <Search id="transactions-search" name="transactions-search" aria-label="Search transactions" searchButtonAriaLabel="Search transactions" size="small" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} />
-          </div>
-
-          <div className="st-transactions-redesign__card-sort">
-            <label id="transaction-sort-label" htmlFor="transaction-sort">Sort by</label>
-            <Select
-              id="transaction-sort"
-              name="transaction-sort"
-              aria-labelledby="transaction-sort-label"
-              size="small"
-              value={cardSort}
-              onChange={(event) => setCardSort(event.target.value as CardSort)}
-            >
-              <Option value="date-newest" text="Date · Newest to oldest" />
-              <Option value="date-oldest" text="Date · Oldest to newest" />
-              <Option value="amount-high" text="Amount · Highest first" />
-              <Option value="amount-low" text="Amount · Lowest first" />
-            </Select>
-          </div>
-
-          <span className="st-transactions-redesign__filter-button">
-            {appliedFilterCount > 0 ? (
-              <Badge counter={appliedFilterCount} size="medium" variant="subtle">
+            <span className="st-transactions-redesign__filter-button">
+              {appliedFilterCount > 0 ? (
+                <Badge counter={appliedFilterCount} size="medium" variant="subtle">
+                  <ButtonNext
+                    variantType="secondary"
+                    size="medium"
+                    aria-label={`Filter, ${appliedFilterCount} applied`}
+                    aria-expanded={filterOpen}
+                    aria-haspopup="dialog"
+                    onClick={() => setFilterOpen(true)}
+                  >
+                    <span className="st-transactions-redesign__button-label">
+                      <ShellIcon icon={IconFilter2} size={16} />
+                      Filter
+                    </span>
+                  </ButtonNext>
+                </Badge>
+              ) : (
                 <ButtonNext
                   variantType="secondary"
                   size="medium"
-                  aria-label={`Filter, ${appliedFilterCount} applied`}
+                  aria-label="Filter"
                   aria-expanded={filterOpen}
                   aria-haspopup="dialog"
                   onClick={() => setFilterOpen(true)}
                 >
-                  <span className="st-transactions-redesign__button-label"><Icon type="filter_new" size="small" aria-hidden />Filter</span>
+                  <span className="st-transactions-redesign__button-label">
+                    <ShellIcon icon={IconFilter2} size={16} />
+                    Filter
+                  </span>
                 </ButtonNext>
-              </Badge>
-            ) : (
-              <ButtonNext
-                variantType="secondary"
-                size="medium"
-                aria-label="Filter"
-                aria-expanded={filterOpen}
-                aria-haspopup="dialog"
-                onClick={() => setFilterOpen(true)}
-              >
-                <span className="st-transactions-redesign__button-label"><Icon type="filter_new" size="small" aria-hidden />Filter</span>
-              </ButtonNext>
-            )}
-          </span>
+              )}
+            </span>
 
-          <div className="st-transactions-redesign__date-range">
-            <label id="transaction-date-range-label" htmlFor="transaction-date-range">Date range</label>
-            <div className="st-transactions-redesign__date-range-select">
-              <Select id="transaction-date-range" name="transaction-date-range" aria-labelledby="transaction-date-range-label" size="small" value={dateRange} onChange={(event) => setDateRange(String(event.target.value))}>
-                {dateRangeOptions()}
-              </Select>
+            <div className="st-transactions-redesign__date-range">
+              <label id="transaction-date-range-label" htmlFor="transaction-date-range">Date range</label>
+              <div className="st-transactions-redesign__date-range-select">
+                <Select id="transaction-date-range" name="transaction-date-range" aria-labelledby="transaction-date-range-label" size="small" value={dateRange} onChange={(event) => setDateRange(String(event.target.value))}>
+                  {dateRangeOptions()}
+                </Select>
+              </div>
             </div>
           </div>
         </div>
+        </div>
 
-        {status === "draft" ? (
-          <TransactionsTable
-            searchTerm={searchTerm}
-            status="draft"
-            cardSort={cardSort}
-            transactions={visibleDraftTransactions}
-            onComplete={completeTransaction}
-            onTransactionAction={openTransactionDialog}
-            onClearSearch={() => setSearchTerm("")}
-            accountFilterActive={accountFilterActive}
-            onClearFilters={clearTransactionFilters}
-            noAccountsSelected={selectedBankIds.size === 0}
-            hasAnyTransactions={draftTransactions.length > 0}
-          />
-        ) : (
-          <TransactionsTable
-            searchTerm={searchTerm}
-            status="completed"
-            cardSort={cardSort}
-            transactions={visibleCompletedTransactions}
-            onTransactionAction={openTransactionDialog}
-            onClearSearch={() => setSearchTerm("")}
-            accountFilterActive={accountFilterActive}
-            onClearFilters={clearTransactionFilters}
-            noAccountsSelected={selectedBankIds.size === 0}
-            hasAnyTransactions={completedTransactions.length > 0}
-          />
-        )}
+        <div
+          ref={tabPanelsRef}
+          className="entity-list-page__table-block st-transactions-redesign__tab-panels"
+          aria-busy={panelStatus !== status}
+        >
+          <div
+            id="st-transactions-panel-draft"
+            className="st-transactions-redesign__tab-panel"
+            role="tabpanel"
+            hidden={panelStatus !== "draft"}
+          >
+            <TransactionsTable
+              searchTerm={searchTerm}
+              status="draft"
+              cardSort={cardSort}
+              transactions={visibleDraftTransactions}
+              onComplete={completeTransaction}
+              onTransactionAction={openTransactionDialog}
+              onClearSearch={() => setSearchTerm("")}
+              accountFilterActive={accountFilterActive}
+              onClearFilters={clearTransactionFilters}
+              noAccountsSelected={selectedBankIds.size === 0}
+              hasAnyTransactions={draftTransactions.length > 0}
+            />
+          </div>
+          <div
+            id="st-transactions-panel-completed"
+            className="st-transactions-redesign__tab-panel"
+            role="tabpanel"
+            hidden={panelStatus !== "completed"}
+          >
+            <TransactionsTable
+              searchTerm={searchTerm}
+              status="completed"
+              cardSort={cardSort}
+              transactions={visibleCompletedTransactions}
+              onTransactionAction={openTransactionDialog}
+              onClearSearch={() => setSearchTerm("")}
+              accountFilterActive={accountFilterActive}
+              onClearFilters={clearTransactionFilters}
+              noAccountsSelected={selectedBankIds.size === 0}
+              hasAnyTransactions={completedTransactions.length > 0}
+            />
+          </div>
+        </div>
       </div>
       <FilterSidebar
         open={filterOpen}

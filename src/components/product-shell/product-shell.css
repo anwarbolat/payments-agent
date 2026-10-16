@@ -112,7 +112,12 @@
 
 /* Light mode — Sage tokens for sidebar + header; follows prefers-color-scheme: light */
 .product-shell[data-theme="light"] {
-  --product-shell-sidebar-bg: var(--colorsUtilityMajor010);
+  /* Shell chrome (nav + global header) — #F8F9F9 via token mix */
+  --product-shell-sidebar-bg: color-mix(
+    in srgb,
+    var(--colorsUtilityMajor010) 70%,
+    var(--mode-color-generic-bg-faint, var(--colorsUtilityMajor025)) 30%
+  );
   --product-shell-surface: var(--colorsUtilityYang100);
   --product-shell-ink: var(--colorsUtilityYin090);
   --product-shell-ink-muted: var(--colorsUtilityYin065);

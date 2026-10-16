@@ -9,6 +9,8 @@
   min-height: 0;
   overflow-x: clip;
   overflow-y: auto;
+  /* Keep toolbar/table width stable when vertical scrollbar toggles. */
+  scrollbar-gutter: stable;
   color: var(--colorsUtilityYin090);
 }
 
