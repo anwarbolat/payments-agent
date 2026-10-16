@@ -151,6 +151,9 @@ function customerListRow(customer: CustomerRecord): EntityListRow {
       outstanding: formatPence(customer.outstandingPence),
       totalSales: formatPence(customer.lifetimeSalesPence),
     },
+    secondaryCells: {
+      customer: customer.reference,
+    },
     sortValues: {
       lastInvoice:
         customer.lastInvoiceDaysAgo === undefined

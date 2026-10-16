@@ -37,7 +37,7 @@ export type EntityListStatusControlContext = {
 type EntityListPageProps = {
   config: EntityListPageConfig;
   onRowClick?: (row: EntityListRow) => void;
-  /** Clients passes `minimal` for shorter rows; other entity lists use the default. */
+  /** Optional `minimal` table modifier (same row height as default; tighter stacked cell padding). */
   tableVariant?: EntityListTableVariant;
   /** Primary header action (e.g. New customer). */
   onPrimaryAction?: () => void;

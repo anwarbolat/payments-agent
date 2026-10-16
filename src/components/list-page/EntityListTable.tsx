@@ -14,6 +14,7 @@ import type {
 import SortableFlatTableHeader, {
   type SortDirection,
 } from "./SortableFlatTableHeader";
+import { APP_SHELL_FLAT_TABLE_PROPS } from "./appShellFlatTableProps";
 
 export type EntityListTableVariant = "default" | "minimal";
 
@@ -95,13 +96,7 @@ export default function EntityListTable({
         isMinimal ? "list-page-table list-page-table--minimal" : "list-page-table"
       }
     >
-      <FlatTable
-        caption={caption}
-        colorTheme="transparent-base"
-        size={isMinimal ? "small" : "medium"}
-        hasOuterVerticalBorders={false}
-        bottomBorderRadius="borderRadius000"
-      >
+      <FlatTable caption={caption} {...APP_SHELL_FLAT_TABLE_PROPS}>
         <FlatTableHead>
           <FlatTableRow>
             {columns.map((column) =>

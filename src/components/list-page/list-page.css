@@ -407,11 +407,10 @@
   height: var(--spacing800);
 }
 
-/* Compact lists (e.g. Customers) — 48px row height. */
+/* Optional compact variant — fixed row height matches standard list tables. */
 .list-page-table.list-page-table--minimal tbody tr,
 .list-page-table.list-page-table--minimal tbody td {
-  height: var(--spacing600);
-  min-height: var(--spacing600);
+  height: var(--spacing800);
 }
 
 .list-page-table--minimal .list-page-table__stacked {
