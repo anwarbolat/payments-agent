@@ -24,7 +24,10 @@ import {
   getPriyaFeedMember,
   OUTSTANDING_VAT_ASK_PRIYA_CHAT_TITLE,
 } from "../../data/vatAskPriyaHandoff";
-import { getCopilotContextualPlaceholder } from "../../data/copilotContextualPlaceholder";
+import {
+  COPILOT_DEFAULT_PLACEHOLDER,
+  getCopilotContextualPlaceholder,
+} from "../../data/copilotContextualPlaceholder";
 import { isViewingAsAccountant } from "../../data/productShellNav";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { WELCOME_ONBOARDING_RESPONSE_PRESET } from "../../components/copilot-sidebar/welcomeOnboardingChat";
@@ -117,6 +120,10 @@ export default function AskSageChatView({
   const [showConversationsHistory, setShowConversationsHistory] = useState(false);
   const headerTitle = taskTitle ?? "New chat";
   const contextualPlaceholder = getCopilotContextualPlaceholder(pathname);
+  const composerPlaceholder =
+    copilotPresentation === "docked"
+      ? COPILOT_DEFAULT_PLACEHOLDER
+      : contextualPlaceholder;
   // Homepage ask box has no product-context cards. When Ask Copilot attaches a
   // transaction, use the standard chat composer so the card shows above the field.
   const useHomepageComposer =
@@ -472,7 +479,7 @@ export default function AskSageChatView({
               onInvoiceTemplateLayoutChange={chat.setInvoiceTemplateLayout}
               onInvoiceTemplateAccentHexChange={chat.setInvoiceTemplateAccentHex}
               onUndoLastUserTurn={onUndoLastUserTurn ?? chat.undoLastUserTurn}
-              composerPlaceholder={contextualPlaceholder}
+              composerPlaceholder={composerPlaceholder}
               footerComposer={useHomepageComposer ? (
                 <div className="ask-sage__new-chat-composer">
                   <AgentHubComposer
@@ -483,8 +490,8 @@ export default function AskSageChatView({
                     variant="feed-v3"
                     defaultMultilineLayout={false}
                     composerPillsPlacement="cards"
-                    placeholder={contextualPlaceholder}
-                    ariaLabel={contextualPlaceholder}
+                    placeholder={composerPlaceholder}
+                    ariaLabel={composerPlaceholder}
                     showQuickActions={false}
                   />
                 </div>

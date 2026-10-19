@@ -1667,6 +1667,7 @@ function TransactionsTable({
             setPageSize(nextPageSize);
           }}
           showPageSizeSelection
+          showTotalRecords
           showFirstAndLastButtons
           size="small"
         />

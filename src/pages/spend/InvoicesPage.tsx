@@ -436,6 +436,7 @@ export default function InvoicesPage() {
                         setPageSize(nextPageSize);
                       }}
                       showPageSizeSelection
+                      showTotalRecords
                       size="small"
                     />
                   </div>

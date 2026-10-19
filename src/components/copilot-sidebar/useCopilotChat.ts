@@ -79,7 +79,6 @@ import {
   publishCopilotCustomerDraft,
   publishCopilotInvoiceDraft,
 } from "../../utils/copilotFormDraftEvents";
-import type { ButtonHandle } from "carbon-react/lib/components/button/__next__";
 import type { ActiveWorkflowState, CopilotChatScenario, CopilotComposerPill, CopilotMessage, CopilotQuickPickConfig, CopilotSendOptions, OpenCanvasIndex } from "./types";
 import {
   applyEmailDraftEdits,
@@ -286,7 +285,7 @@ export function useCopilotChat(
     barclaysFlowTimersRef.current = [];
   };
 
-  const latestOpenBtnRef = useRef<ButtonHandle>(null);
+  const latestOpenBtnRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   const chatScrollRef = useRef<HTMLDivElement>(null);
   const [chatScrolled, setChatScrolled] = useState(false);
   const prevWaitingRef = useRef(false);
@@ -389,7 +388,7 @@ export function useCopilotChat(
         focusCopilotTextarea();
         return;
       }
-      latestOpenBtnRef.current?.focusButton();
+      latestOpenBtnRef.current?.focus();
     }, 100);
     return () => window.clearTimeout(id);
   }, [isWaitingForResponse]);

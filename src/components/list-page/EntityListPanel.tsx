@@ -110,6 +110,7 @@ export default function EntityListPanel({
               onPageSizeChange(nextPageSize);
             }}
             showPageSizeSelection
+            showTotalRecords
             size="small"
           />
         </div>

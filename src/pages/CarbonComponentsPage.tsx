@@ -169,7 +169,7 @@ function TextareaPreview() {
       <Textarea
         label="Notes"
         value={val}
-        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+        onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
           setVal(e.target.value)
         }
       />

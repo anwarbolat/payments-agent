@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProper
 import Box from "carbon-react/lib/components/box";
 import Portrait from "carbon-react/lib/components/portrait";
 import Typography from "carbon-react/lib/components/typography";
-import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/button/__next__";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { IconArrowBackUp, IconChevronDown, IconChevronRight, IconLink } from "@tabler/icons-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ShellIcon from "../product-shell/ShellIcon";
@@ -318,7 +318,7 @@ function CanvasPreviewCard({
   msg: CopilotMessage;
   messageIndex: number;
   isCanvasOpen: boolean;
-  latestOpenBtnRef: RefObject<ButtonHandle>;
+  latestOpenBtnRef: RefObject<HTMLButtonElement | HTMLAnchorElement>;
   isLastMessage: boolean;
   onOpenCanvas?: (messageIndex: number, canvasTitle?: string) => void;
 }) {
@@ -430,7 +430,7 @@ function MessageSupportingCard({
   msg: CopilotMessage;
   messageIndex: number;
   isCanvasOpen: boolean;
-  latestOpenBtnRef: RefObject<ButtonHandle>;
+  latestOpenBtnRef: RefObject<HTMLButtonElement | HTMLAnchorElement>;
   isLastMessage: boolean;
   onOpenCanvas?: (messageIndex: number, canvasTitle?: string) => void;
   viewingAsAccountant: boolean;
@@ -1141,7 +1141,7 @@ type CopilotChatMessageListProps = {
   question: string;
   setQuestion: (value: string) => void;
   isCanvasLoading: boolean;
-  latestOpenBtnRef: RefObject<ButtonHandle>;
+  latestOpenBtnRef: RefObject<HTMLButtonElement | HTMLAnchorElement>;
   chatScrollRef: RefObject<HTMLDivElement>;
   onSend: (messageOverride?: string, sendOptions?: CopilotSendOptions) => void;
   onChatScroll: () => void;

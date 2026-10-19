@@ -111,7 +111,7 @@ export default function InvoicingSettingsPage() {
               name="invoice-default-note"
               value={defaultNote}
               rows={3}
-              onChange={(event: ChangeEvent<HTMLInputElement>) => {
+              onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
                 setDefaultNote(event.target.value);
               }}
             />

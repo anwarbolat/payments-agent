@@ -279,6 +279,7 @@ export function CopilotDataCanvas({
                       pageSize={DATA_CANVAS_PAGE_SIZE}
                       onPagination={onPagerChange}
                       showPageSizeSelection
+                      showTotalRecords
                       pageSizeSelectionOptions={[
                         { id: "15", name: 15 },
                         { id: "25", name: 25 },

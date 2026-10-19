@@ -19,6 +19,11 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
 
+      - name: Use the project's npm version
+        run: |
+          corepack enable
+          corepack prepare --activate
+
       - name: Install dependencies
         run: npm install
 

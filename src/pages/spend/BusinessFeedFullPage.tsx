@@ -219,6 +219,7 @@ export default function BusinessFeedFullPage() {
                   setPageSize(nextPageSize);
                 }}
                 showPageSizeSelection
+                showTotalRecords
                 size="small"
               />
             </div>

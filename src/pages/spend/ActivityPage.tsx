@@ -217,6 +217,7 @@ export default function ActivityPage() {
                     setPageSize(nextPageSize);
                   }}
                   showPageSizeSelection
+                  showTotalRecords
                   size="small"
                 />
               </div>

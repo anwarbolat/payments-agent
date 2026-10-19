@@ -142,6 +142,7 @@ export default function CustomerInvoicesLedger({
                 setPageSize(nextPageSize);
               }}
               showPageSizeSelection
+              showTotalRecords
               size="small"
             />
           </div>

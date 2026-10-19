@@ -2658,6 +2658,15 @@
   z-index: 0;
   margin-bottom: 0 !important;
   min-height: 0 !important;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Carbon 162: borderless composer fields have no label but still reserve label width unless inputWidth is 100%. */
+.sage-copilot-chat-composer__textarea-wrap [data-role="input-presentation-container"] {
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 100%;
 }
 
 .sage-copilot-chat-composer__field [role="presentation"],

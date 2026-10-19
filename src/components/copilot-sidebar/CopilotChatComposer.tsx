@@ -649,6 +649,7 @@ export function CopilotChatComposer({
                     rows={1}
                     expandable={false}
                     hideBorders
+                    inputWidth={100}
                     disabled={inputLocked}
                     minHeight={usesMultilineLayout ? textareaMinHeightPx : undefined}
                   />

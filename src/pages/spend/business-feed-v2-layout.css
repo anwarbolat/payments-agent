@@ -501,11 +501,15 @@
 .ask-sage--feed-v2-rail
   .business-feed-v2-layout__snapshot
   .business-snapshot-panel__section[aria-labelledby="business-snapshot-cash-title"],
-.ask-sage--feed-v2-rail
-  .business-feed-v2-layout__snapshot
-  .business-snapshot-panel__section[aria-labelledby="business-snapshot-cash-in-out-title"],
 .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__widget {
   grid-column: span 2;
+}
+
+/* Cash in / out chart — full content width on the dashboard */
+.ask-sage--feed-v2-rail
+  .business-feed-v2-layout__snapshot
+  .business-snapshot-panel__section[aria-labelledby="business-snapshot-cash-in-out-title"] {
+  grid-column: 1 / -1;
 }
 
 .ask-sage--feed-v2-rail .business-feed-v2-layout__snapshot .business-snapshot-panel__metrics {
@@ -664,6 +668,10 @@
   grid-column: span 2;
 }
 
+.business-snapshot-panel--customize .business-snapshot-panel__customize-tile--span-full {
+  grid-column: 1 / -1;
+}
+
 .business-snapshot-panel--customize .feed-customize-chrome__body {
   min-width: 0;
 }
@@ -676,7 +684,8 @@
 
 @media (max-width: 640px) {
   .business-snapshot-panel--customize .business-snapshot-panel__customize-tile,
-  .business-snapshot-panel--customize .business-snapshot-panel__customize-tile--span-2 {
+  .business-snapshot-panel--customize .business-snapshot-panel__customize-tile--span-2,
+  .business-snapshot-panel--customize .business-snapshot-panel__customize-tile--span-full {
     grid-column: span 1;
   }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IconCheck, IconLock } from "@tabler/icons-react";
-import ButtonNext, { type ButtonHandle } from "carbon-react/lib/components/button/__next__";
+import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import Typography from "carbon-react/lib/components/typography";
 import BankInstitutionLogo from "../bank-account/BankInstitutionLogo";
@@ -31,7 +31,7 @@ export default function BarclaysConnectBrowserMock({
   onCancel,
 }: BarclaysConnectBrowserMockProps) {
   const titleId = useId();
-  const connectRef = useRef<ButtonHandle>(null);
+  const connectRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   const timersRef = useRef<number[]>([]);
   const [phase, setPhase] = useState<ConnectPhase>("ready");
   const account = ROSE_AND_RYE_SUGGESTED_BANK_ACCOUNT;
@@ -52,7 +52,7 @@ export default function BarclaysConnectBrowserMock({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const frame = window.requestAnimationFrame(() => {
-      if (phase === "ready") connectRef.current?.focusButton();
+      if (phase === "ready") connectRef.current?.focus();
     });
 
     const onKeyDown = (event: KeyboardEvent) => {

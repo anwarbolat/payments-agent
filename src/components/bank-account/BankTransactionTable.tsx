@@ -761,6 +761,7 @@ export default function BankTransactionTable({
                   setPageSize(nextPageSize);
                 }}
                 showPageSizeSelection
+                showTotalRecords
                 size="small"
               />
             </div>

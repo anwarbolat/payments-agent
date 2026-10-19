@@ -149,6 +149,7 @@ export default function BillsTablePanel({
                   onPageSizeChange(nextPageSize);
                 }}
                 showPageSizeSelection
+                showTotalRecords
                 size="small"
               />
             </div>

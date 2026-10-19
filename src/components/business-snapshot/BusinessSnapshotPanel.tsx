@@ -440,11 +440,11 @@ export default function BusinessSnapshotPanel({
 
       const tileClass = [
         "business-snapshot-panel__customize-tile",
-        sectionId === "cash-forecast" ||
-          sectionId === "cash-in-out" ||
-          isWidgetSection(sectionId)
-          ? "business-snapshot-panel__customize-tile--span-2"
-          : "",
+        sectionId === "cash-in-out"
+          ? "business-snapshot-panel__customize-tile--span-full"
+          : sectionId === "cash-forecast" || isWidgetSection(sectionId)
+            ? "business-snapshot-panel__customize-tile--span-2"
+            : "",
       ]
         .filter(Boolean)
         .join(" ");

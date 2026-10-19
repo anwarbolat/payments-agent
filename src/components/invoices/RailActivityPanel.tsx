@@ -46,7 +46,7 @@ export default function RailActivityPanel({
   const canSend = Boolean(comment.trim());
   const hasFeed = items.length > 0;
 
-  const handleComposerKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+  const handleComposerKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       if (canSend) onSubmitComment();

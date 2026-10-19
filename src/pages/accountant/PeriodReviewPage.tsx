@@ -294,6 +294,7 @@ function NorthbridgePeriodReviewPage() {
                   });
                 }}
                 showPageSizeSelection
+                showTotalRecords
                 size="small"
               />
             </div>
