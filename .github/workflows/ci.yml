@@ -26,6 +26,8 @@ jobs:
 
       - name: Use the project's npm version
         run: |
+          # Node's bundled Corepack can lag npm registry signing keys (see nodejs/corepack#612).
+          npm install -g corepack@latest
           corepack enable
           corepack prepare --activate
 
