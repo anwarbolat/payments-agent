@@ -32,7 +32,11 @@ import { CopilotHelpSource } from "./CopilotHelpSource";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import { CopilotQuickPickOverlay } from "./CopilotQuickPickOverlay";
 import { linkifyMessageContent } from "./linkifyMessageContent";
-import { findChatMessageElement, scrollChatLogToMessageTopAfterLayout } from "./utils";
+import {
+  findChatMessageElement,
+  scrollChatLogToBottomAfterLayout,
+  scrollChatLogToMessageTopAfterLayout,
+} from "./utils";
 import { useStreamedReplies } from "./useStreamedReplies";
 import { StreamingText } from "./StreamingText";
 import type { CopilotChatScenario, CopilotComposerPill, CopilotMessage, CopilotMessageSpeaker, CopilotQuickPickConfig, CopilotSendOptions, OpenCanvasIndex } from "./types";
@@ -1365,14 +1369,11 @@ export function CopilotChatMessageList({
 
   useLayoutEffect(() => {
     if (supportHandoffScrollRequest === 0) return;
-    const frame = window.requestAnimationFrame(() => {
-      const container = chatScrollRef.current;
-      if (!container) return;
-      pinnedToLatestPromptRef.current = false;
-      container.scrollTo({ top: container.scrollHeight, behavior: "auto" });
-      updateJumpToLatestVisibility();
-    });
-    return () => window.cancelAnimationFrame(frame);
+    pinnedToLatestPromptRef.current = false;
+    // The article overlay and support loader enter the panel in the same render.
+    // Repeat after layout settles so the loader is visible without manual scrolling.
+    scrollChatLogToBottomAfterLayout(() => chatScrollRef.current);
+    updateJumpToLatestVisibility();
   }, [chatScrollRef, supportHandoffScrollRequest, updateJumpToLatestVisibility]);
 
   useLayoutEffect(() => {
