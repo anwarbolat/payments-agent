@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
+  IconArrowLeft,
   IconBuildingBank,
   IconEdit,
   IconFileInvoice,
@@ -40,6 +41,11 @@ import "../../components/copilot-sidebar/copilot-sidebar.css";
 const CopilotChatMessageList = lazy(async () => {
   const module = await import("../../components/copilot-sidebar/CopilotChatMessageList");
   return { default: module.CopilotChatMessageList };
+});
+
+const CopilotHelpArticle = lazy(async () => {
+  const module = await import("../../components/copilot-sidebar/CopilotHelpArticle");
+  return { default: module.CopilotHelpArticle };
 });
 
 const CopilotGettingStartedCanvas = lazy(async () => {
@@ -118,6 +124,7 @@ export default function AskSageChatView({
     setCopilotDockMaximized,
   } = useAskSageCopilot();
   const [showConversationsHistory, setShowConversationsHistory] = useState(false);
+  const [helpArticleUrl, setHelpArticleUrl] = useState<string | null>(null);
   const headerTitle = taskTitle ?? "New chat";
   const contextualPlaceholder = getCopilotContextualPlaceholder(pathname);
   const composerPlaceholder =
@@ -323,6 +330,10 @@ export default function AskSageChatView({
       if (chat.quickPickOpen) return;
 
       event.preventDefault();
+      if (helpArticleUrl) {
+        setHelpArticleUrl(null);
+        return;
+      }
       if (showConversationsHistory) {
         setShowConversationsHistory(false);
         return;
@@ -332,11 +343,115 @@ export default function AskSageChatView({
 
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [chat.quickPickOpen, onCloseChat, showConversationsHistory]);
+  }, [chat.quickPickOpen, helpArticleUrl, onCloseChat, showConversationsHistory]);
+
+  const chatPanelHeader = (
+    <header className="ask-sage__task-header">
+      <div className="ask-sage__task-header-leading">
+        {helpArticleUrl ? (
+          <button
+            type="button"
+            className="ask-sage__task-header-back"
+            onClick={() => setHelpArticleUrl(null)}
+          >
+            <ShellIcon icon={IconArrowLeft} size={18} />
+            Back to Copilot
+          </button>
+        ) : showRecentsMenu ? (
+          <Suspense
+            fallback={
+              <h2 className="ask-sage__task-header-title" title={headerTitle}>
+                {headerTitle === "New chat" ? "Recents" : headerTitle}
+              </h2>
+            }
+          >
+            <CopilotRecentsMenu
+              label={headerTitle === "New chat" ? "Recents" : headerTitle}
+              onOpenHistory={() => {
+                // Persist the open named thread so it shows under Today.
+                syncCurrentChatToRecents();
+                setShowConversationsHistory(true);
+              }}
+            />
+          </Suspense>
+        ) : (
+          <h2 className="ask-sage__task-header-title" title={headerTitle}>
+            {headerTitle}
+          </h2>
+        )}
+      </div>
+      <div className="ask-sage__task-header-actions">
+        <button
+          type="button"
+          className="ask-sage__task-header-action"
+          aria-label="New chat"
+          data-compact-label="New chat"
+          onClick={() => {
+            setHelpArticleUrl(null);
+            handleNewChat();
+          }}
+        >
+          <ShellIcon icon={IconEdit} size={18} />
+        </button>
+        <button
+          type="button"
+          className="ask-sage__task-header-action"
+          aria-label={
+            isFullscreenChat
+              ? "Minimise Copilot to sidebar"
+              : copilotDockMaximized
+                ? "Restore Copilot size"
+                : "Maximise Copilot"
+          }
+          data-compact-label={
+            isFullscreenChat
+              ? "Minimise"
+              : copilotDockMaximized
+                ? "Restore size"
+                : "Maximise"
+          }
+          onClick={() => {
+            // Home-screen full chat → dock as the right sidebar.
+            if (isFullscreenChat) {
+              setCopilotDockMaximized(false);
+              setCopilotPresentation("docked");
+              return;
+            }
+            setCopilotDockMaximized(!copilotDockMaximized);
+          }}
+        >
+          <ShellIcon
+            icon={isCompactSizeAction ? IconMinimize : IconMaximize}
+            size={18}
+          />
+        </button>
+        <button
+          type="button"
+          className="ask-sage__task-header-close"
+          aria-label="Close Copilot"
+          data-compact-label="Close"
+          onClick={onCloseChat}
+        >
+          <ShellIcon icon={IconX} size={18} />
+        </button>
+      </div>
+    </header>
+  );
 
   return (
     <div className="ask-sage__chat-panel">
-      {showConversationsHistory ? (
+      {helpArticleUrl ? (
+        <div className="ask-sage__chat-main">
+          {chatPanelHeader}
+          <Suspense fallback={<RouteFallback />}>
+            <CopilotHelpArticle
+              url={helpArticleUrl}
+              onBackToCopilot={() => setHelpArticleUrl(null)}
+              showBackButton={false}
+            />
+          </Suspense>
+        </div>
+      ) : showConversationsHistory ? (
         <Suspense fallback={<RouteFallback />}>
           <CopilotConversationsHistory
             selectedChatId={selectedId}
@@ -350,84 +465,7 @@ export default function AskSageChatView({
         </Suspense>
       ) : (
         <div className="ask-sage__chat-main">
-      <header className="ask-sage__task-header">
-          <div className="ask-sage__task-header-leading">
-            {showRecentsMenu ? (
-              <Suspense
-                fallback={
-                  <h2 className="ask-sage__task-header-title" title={headerTitle}>
-                    {headerTitle === "New chat" ? "Recents" : headerTitle}
-                  </h2>
-                }
-              >
-                <CopilotRecentsMenu
-                  label={headerTitle === "New chat" ? "Recents" : headerTitle}
-                  onOpenHistory={() => {
-                    // Persist the open named thread so it shows under Today.
-                    syncCurrentChatToRecents();
-                    setShowConversationsHistory(true);
-                  }}
-                />
-              </Suspense>
-            ) : (
-              <h2 className="ask-sage__task-header-title" title={headerTitle}>
-                {headerTitle}
-              </h2>
-            )}
-          </div>
-          <div className="ask-sage__task-header-actions">
-            <button
-              type="button"
-              className="ask-sage__task-header-action"
-              aria-label="New chat"
-              data-compact-label="New chat"
-              onClick={handleNewChat}
-            >
-              <ShellIcon icon={IconEdit} size={18} />
-            </button>
-            <button
-              type="button"
-              className="ask-sage__task-header-action"
-              aria-label={
-                isFullscreenChat
-                  ? "Minimise Copilot to sidebar"
-                  : copilotDockMaximized
-                    ? "Restore Copilot size"
-                    : "Maximise Copilot"
-              }
-              data-compact-label={
-                isFullscreenChat
-                  ? "Minimise"
-                  : copilotDockMaximized
-                    ? "Restore size"
-                    : "Maximise"
-              }
-              onClick={() => {
-                // Home-screen full chat → dock as the right sidebar.
-                if (isFullscreenChat) {
-                  setCopilotDockMaximized(false);
-                  setCopilotPresentation("docked");
-                  return;
-                }
-                setCopilotDockMaximized(!copilotDockMaximized);
-              }}
-            >
-              <ShellIcon
-                icon={isCompactSizeAction ? IconMinimize : IconMaximize}
-                size={18}
-              />
-            </button>
-            <button
-              type="button"
-              className="ask-sage__task-header-close"
-              aria-label="Close Copilot"
-              data-compact-label="Close"
-              onClick={onCloseChat}
-            >
-              <ShellIcon icon={IconX} size={18} />
-            </button>
-          </div>
-        </header>
+          {chatPanelHeader}
       <div
         className={`ask-sage__chat-row${
           chat.canvasOpen && !chat.isMobile ? " ask-sage__chat-row--with-canvas" : ""
@@ -479,6 +517,7 @@ export default function AskSageChatView({
               onInvoiceTemplateLayoutChange={chat.setInvoiceTemplateLayout}
               onInvoiceTemplateAccentHexChange={chat.setInvoiceTemplateAccentHex}
               onUndoLastUserTurn={onUndoLastUserTurn ?? chat.undoLastUserTurn}
+              onOpenHelpArticle={setHelpArticleUrl}
               composerPlaceholder={composerPlaceholder}
               footerComposer={useHomepageComposer ? (
                 <div className="ask-sage__new-chat-composer">

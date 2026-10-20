@@ -11,7 +11,7 @@ import {
   IconFileInvoice,
   IconPaperclip,
 } from "@tabler/icons-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import copilotLogo from "../../assets/copilot-logo.png";
 import { CopilotChatMessageList } from "./CopilotChatMessageList";
 import { CopilotGettingStartedCanvas } from "./CopilotGettingStartedCanvas";
@@ -22,6 +22,7 @@ import { COPILOT_CANVAS_ENABLED } from "./constants";
 import { CopilotVatReturnCanvas } from "./CopilotVatReturnCanvas";
 import { CopilotBankReviewCanvas } from "./CopilotBankReviewCanvas";
 import { CopilotInvoiceTemplateCanvas } from "./CopilotInvoiceTemplateCanvas";
+import { CopilotHelpArticle } from "./CopilotHelpArticle";
 import { useCopilotChat } from "./useCopilotChat";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
 import type { CopilotChatScenario, CopilotComposerPill } from "./types";
@@ -38,6 +39,7 @@ export function CopilotChatSidebar({
   chatScenario = null,
 }: CopilotChatSidebarProps) {
   const chat = useCopilotChat(open, chatScenario);
+  const [helpArticleUrl, setHelpArticleUrl] = useState<string | null>(null);
 
   const handleClose = () => {
     chat.closeChatSidebar();
@@ -279,6 +281,7 @@ export function CopilotChatSidebar({
               onInvoiceTemplateLayoutChange={chat.setInvoiceTemplateLayout}
               onInvoiceTemplateAccentHexChange={chat.setInvoiceTemplateAccentHex}
               onUndoLastUserTurn={chat.undoLastUserTurn}
+              onOpenHelpArticle={setHelpArticleUrl}
             />
           ) : null}
 
@@ -423,6 +426,14 @@ export function CopilotChatSidebar({
               onChatColumnWidthChange={chat.setChatColumnWidthPx}
             />
           )}
+          {helpArticleUrl ? (
+            <div className="sage-copilot-help-article__overlay">
+              <CopilotHelpArticle
+                url={helpArticleUrl}
+                onBackToCopilot={() => setHelpArticleUrl(null)}
+              />
+            </div>
+          ) : null}
         </div>
       </div>
     </Sidebar>

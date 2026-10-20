@@ -1333,9 +1333,6 @@ export function useCopilotChat(
                   introduction: partialText(2),
                   steps: streamedSteps,
                   ...(streamedNote ? { note: streamedNote } : {}),
-                  ...(isComplete && helpResponseSummary.primaryAction
-                    ? { primaryAction: helpResponseSummary.primaryAction }
-                    : {}),
                 },
                 ...(isComplete ? { helpSource: helpResponseSource } : {}),
               };

@@ -6,6 +6,26 @@ export type TransactionHelpReference = {
   transactionId?: string;
 };
 
+export const SPLIT_TRANSACTIONS_HELP_ARTICLE = {
+  title: "Split transactions",
+  lastModified: "23 March 2022",
+  summary:
+    "In Sage Sole Trader, you can split a transaction across multiple categories. This helps keep your records accurate when one payment covers different expenses.",
+  description:
+    "Use Split when one bank transaction needs to be recorded against more than one category or VAT treatment.",
+  resolution: [
+    "Select Split from the transaction you’re processing.",
+    "Choose Amount (£) or Percentage (%) to set how to split the transaction.",
+    "Enter a description for the first item.",
+    "Enter the amount or percentage.",
+    "Select a category for the item.",
+    "Select Next.",
+    "Choose Add remaining amount as Non-business, or select Add item to split the remaining balance further, or assign a different category.",
+    "Select Save changes.",
+  ],
+  closingNote: "You can view the split in the Completed transactions area.",
+} as const;
+
 /**
  * Detects split / allowable / personal-use help prompts.
  * Avoids colliding with chase "personalised" workflow choices.
@@ -58,11 +78,6 @@ export type TransactionHelpReply = {
     introduction: string;
     steps: string[];
     note?: string;
-    primaryAction: {
-      label: string;
-      actionId: "open-split-workspace";
-      transactionId?: string;
-    };
   };
   helpSource: {
     title: string;
@@ -80,7 +95,6 @@ export function buildTransactionHelpReply(
   reference?: TransactionHelpReference,
 ): TransactionHelpReply {
   const { shortName, withDetail } = formatTransactionRef(reference);
-  const transactionId = reference?.transactionId;
   const helpSource = {
     title: "Split transactions",
     domain: "gb-kb.sage.com",
@@ -100,11 +114,6 @@ export function buildTransactionHelpReply(
           "Categorise the personal line as personal / drawings (or your non-business category) so it isn’t claimed as a business cost.",
           "Check the Split total matches the original amount (Difference £0.00), then Post.",
         ],
-        primaryAction: {
-          label: "Open Split transaction",
-          actionId: "open-split-workspace",
-          transactionId,
-        },
       },
       helpSource,
     };
@@ -122,11 +131,6 @@ export function buildTransactionHelpReply(
         "Add lines if you need more parts. The Split amount must match the Original amount so the Difference is £0.00.",
         "Optionally upload a receipt, then select Post.",
       ],
-      primaryAction: {
-        label: "Open Split transaction",
-        actionId: "open-split-workspace",
-        transactionId,
-      },
     },
     helpSource,
   };

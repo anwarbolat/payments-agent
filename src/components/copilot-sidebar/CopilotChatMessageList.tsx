@@ -8,15 +8,11 @@ import { useLocation, useNavigate } from "react-router-dom";
 import ShellIcon from "../product-shell/ShellIcon";
 import { getAskBankTransactionFollowUpActions } from "../../data/bankTransactionAskCopilot";
 import { GETTING_STARTED_CANVAS_TITLE, LOADING_NAVIGATE_LABEL, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, COPILOT_CANVAS_ENABLED, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS, OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS, PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS, REVERSE_CHARGE_VAT_ACTION_FOLLOW_UP_ACTIONS, ACCOUNTANT_REPLY_REVERSE_CHARGE_FOLLOW_UP_ACTIONS, LOG_AS_NEW_INCOME_VAT_ACTION_LABEL, VAT_SCHEME_COMPARISON_FOLLOW_UP_ACTIONS, REVIEW_VAT_SCHEME_CHANGE_LABEL, KEEP_CURRENT_SCHEME_AND_FLAG_LABEL, CHASE_OVERDUE_FOLLOW_UP_ACTIONS, CHASE_PERSONALISED_FOLLOW_UP_ACTIONS, ASK_PRIYA_AWAITING_FOLLOW_UP_ACTIONS, PRIYA_RECOMMEND_VAT_ACTION_FOLLOW_UP_ACTIONS, PROFIT_TREND_FOLLOW_UP_ACTIONS, PROFIT_TREND_CUSTOMERS_FOLLOW_UP_ACTIONS, type CopilotLoadingKind } from "./constants";
-import { isViewingAsAccountant, PRODUCT_SHELL_ROUTES, PRODUCT_SHELL_USER } from "../../data/productShellNav";
+import { isViewingAsAccountant, PRODUCT_SHELL_USER } from "../../data/productShellNav";
 import { useCopilotResponseLoaderStyle } from "../../hooks/useCopilotResponseLoaderStyle";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import CopilotWaitIndicator from "./CopilotWaitIndicator";
-import {
-  OPEN_SPLIT_LOCATION_STATE_KEY,
-  requestOpenSplitWorkspace,
-} from "../../utils/openSplitWorkspace";
 import { hasVatAskPriyaResponse } from "../../data/vatAskPriyaHandoff";
 import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
@@ -68,42 +64,6 @@ function NavigationLinkPod({
         <ShellIcon icon={IconLink} size={18} />
         <Typography variant="b" display="block" className="sage-copilot-nav-link-pod__title">
           {navigationLink.title}
-        </Typography>
-      </span>
-      <ShellIcon icon={IconChevronRight} size={18} />
-    </button>
-  );
-}
-
-function OpenSplitLinkPod({
-  label,
-  transactionId,
-}: {
-  label: string;
-  transactionId?: string;
-}) {
-  const { openPageFromCopilot } = useAskSageCopilot();
-
-  return (
-    <button
-      type="button"
-      className="sage-copilot-nav-link-pod"
-      onClick={() => {
-        openPageFromCopilot(`${PRODUCT_SHELL_ROUTES.bankTransactions}?status=completed`, {
-          state: {
-            [OPEN_SPLIT_LOCATION_STATE_KEY]: transactionId ?? "auto",
-          },
-        });
-        window.setTimeout(() => {
-          requestOpenSplitWorkspace({ transactionId });
-        }, 0);
-      }}
-      aria-label={label}
-    >
-      <span className="sage-copilot-nav-link-pod__leading">
-        <ShellIcon icon={IconLink} size={18} />
-        <Typography variant="b" display="block" className="sage-copilot-nav-link-pod__title">
-          {label}
         </Typography>
       </span>
       <ShellIcon icon={IconChevronRight} size={18} />
@@ -168,11 +128,19 @@ function CopilotMessageBody({ message }: { message: CopilotMessage }) {
 }
 
 /** Copy / feedback actions + optional Help source chip on one row. */
-function CopilotMessageFooter({ message }: { message: CopilotMessage }) {
+function CopilotMessageFooter({
+  message,
+  onOpenHelpArticle,
+}: {
+  message: CopilotMessage;
+  onOpenHelpArticle?: (url: string) => void;
+}) {
   return (
     <div className="sage-copilot-message-footer">
       <CopilotMessageActions message={message} />
-      {message.helpSource ? <CopilotHelpSource {...message.helpSource} /> : null}
+      {message.helpSource ? (
+        <CopilotHelpSource {...message.helpSource} onOpenArticle={onOpenHelpArticle} />
+      ) : null}
     </div>
   );
 }
@@ -1172,6 +1140,7 @@ type CopilotChatMessageListProps = {
   onInvoiceTemplateAccentHexChange?: (hex: string) => void;
   /** PROTOTYPE: undo the latest user turn so designers can revisit prior options. */
   onUndoLastUserTurn?: () => void;
+  onOpenHelpArticle?: (url: string) => void;
 };
 
 export function CopilotChatMessageList({
@@ -1212,6 +1181,7 @@ export function CopilotChatMessageList({
   onInvoiceTemplateLayoutChange,
   onInvoiceTemplateAccentHexChange,
   onUndoLastUserTurn,
+  onOpenHelpArticle,
 }: CopilotChatMessageListProps) {
   const messages = useStreamedReplies(sourceMessages, chatScenario?.id);
   const [showJumpToLatest, setShowJumpToLatest] = useState(false);
@@ -1644,15 +1614,7 @@ export function CopilotChatMessageList({
                       </Typography>
                     ) : null}
                     {msg.helpSummary ? (
-                      <>
-                        <CopilotHelpSummary summary={msg.helpSummary} streaming={msg.streaming} />
-                        {msg.helpSummary.primaryAction?.actionId === "open-split-workspace" ? (
-                          <OpenSplitLinkPod
-                            label={msg.helpSummary.primaryAction.label}
-                            transactionId={msg.helpSummary.primaryAction.transactionId}
-                          />
-                        ) : null}
-                      </>
+                      <CopilotHelpSummary summary={msg.helpSummary} streaming={msg.streaming} />
                     ) : null}
                     {msg.companiesHouseProfile ? (
                       <CopilotCompanyProfileCard profile={msg.companiesHouseProfile} />
@@ -1682,7 +1644,9 @@ export function CopilotChatMessageList({
                   {msg.messageSources?.length ? (
                     <CopilotMessageSources sources={msg.messageSources} />
                   ) : null}
-                  {!msg.streaming ? <CopilotMessageFooter message={msg} /> : null}
+                  {!msg.streaming ? (
+                    <CopilotMessageFooter message={msg} onOpenHelpArticle={onOpenHelpArticle} />
+                  ) : null}
                   <MessageFollowUpActions
                     msg={msg}
                     messages={messages}
@@ -1729,15 +1693,7 @@ export function CopilotChatMessageList({
                     </Typography>
                   ) : null}
                   {msg.helpSummary ? (
-                    <>
-                      <CopilotHelpSummary summary={msg.helpSummary} streaming={msg.streaming} />
-                      {msg.helpSummary.primaryAction?.actionId === "open-split-workspace" ? (
-                        <OpenSplitLinkPod
-                          label={msg.helpSummary.primaryAction.label}
-                          transactionId={msg.helpSummary.primaryAction.transactionId}
-                        />
-                      ) : null}
-                    </>
+                    <CopilotHelpSummary summary={msg.helpSummary} streaming={msg.streaming} />
                   ) : null}
                   {msg.workflowStepId === "email-invoice-draft" ? (
                     <CopilotEmailDraftCard messages={messages} onSend={onSend} />
@@ -1773,7 +1729,9 @@ export function CopilotChatMessageList({
                 !hasVatAskPriyaResponse(vatAskPriyaStatus) ? (
                   <AwaitingAccountantTile />
                 ) : null}
-                {!msg.streaming ? <CopilotMessageFooter message={msg} /> : null}
+                {!msg.streaming ? (
+                  <CopilotMessageFooter message={msg} onOpenHelpArticle={onOpenHelpArticle} />
+                ) : null}
                 <MessageFollowUpActions
                   msg={msg}
                   messages={messages}

@@ -184,12 +184,6 @@ export type CopilotMessage = {
     introduction: string;
     steps: string[];
     note?: string;
-    /** Optional in-chat action — e.g. open the Split transaction workspace. */
-    primaryAction?: {
-      label: string;
-      actionId: "open-split-workspace";
-      transactionId?: string;
-    };
   };
   helpSource?: {
     title: string;
