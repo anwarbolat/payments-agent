@@ -17,6 +17,7 @@ import CopilotWaitIndicator from "./CopilotWaitIndicator";
 import { hasVatAskPriyaResponse } from "../../data/vatAskPriyaHandoff";
 import { SUPPORT_HANDOFF_LOADING_LABEL } from "../../data/copilotSupportHandoff";
 import { CopilotChatComposer } from "./CopilotChatComposer";
+import { CopilotStartWelcome } from "./CopilotStartScreen";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
 import { CopilotEmailDraftCard } from "./CopilotEmailDraftCard";
 import { CopilotCompanyProfileCard } from "./CopilotCompanyProfileCard";
@@ -1116,6 +1117,8 @@ type CopilotChatMessageListProps = {
   loadingPhase: number;
   /** reply = three-phase wait · navigate = single “Taking you there…” */
   loadingKind?: CopilotLoadingKind;
+  /** Bumped to reveal the transient Customer Support handover status. */
+  supportHandoffScrollRequest?: number;
   isMobile: boolean;
   canvasOpen: boolean;
   isFullScreen: boolean;
@@ -1163,6 +1166,7 @@ export function CopilotChatMessageList({
   isWaitingForResponse,
   loadingPhase,
   loadingKind = "reply",
+  supportHandoffScrollRequest = 0,
   isMobile,
   canvasOpen,
   isFullScreen,
@@ -1360,6 +1364,18 @@ export function CopilotChatMessageList({
   }, [messages.length, chatScenario?.id, chatScrollRef, lastUserMessageIndex]);
 
   useLayoutEffect(() => {
+    if (supportHandoffScrollRequest === 0) return;
+    const frame = window.requestAnimationFrame(() => {
+      const container = chatScrollRef.current;
+      if (!container) return;
+      pinnedToLatestPromptRef.current = false;
+      container.scrollTo({ top: container.scrollHeight, behavior: "auto" });
+      updateJumpToLatestVisibility();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [chatScrollRef, supportHandoffScrollRequest, updateJumpToLatestVisibility]);
+
+  useLayoutEffect(() => {
     const frame = window.requestAnimationFrame(updateJumpToLatestVisibility);
     return () => window.cancelAnimationFrame(frame);
   }, [messages, isStreaming, updateJumpToLatestVisibility]);
@@ -1406,33 +1422,7 @@ export function CopilotChatMessageList({
       >
         <div className={`sage-copilot-chat-log__inner${lastUserMessageIndex >= 0 ? " sage-copilot-chat-log__inner--anchored" : ""}`}>
           {messages.length === 0 && !isWaitingForResponse ? (
-            <div className="sage-copilot-chat-empty" role="status">
-              <img
-                className="sage-copilot-chat-empty__logo"
-                src="/copilot-logo.svg"
-                alt=""
-                width={48}
-                height={48}
-              />
-              <div className="sage-copilot-chat-empty__copy">
-                <Typography
-                  className="sage-copilot-chat-empty__greeting"
-                  variant="h2"
-                  as="p"
-                  mb={0}
-                >
-                  Hi {PRODUCT_SHELL_USER.name.split(" ")[0] ?? "there"}
-                </Typography>
-                <Typography
-                  className="sage-copilot-chat-empty__prompt"
-                  variant="h2"
-                  as="p"
-                  mb={0}
-                >
-                  What can I help with?
-                </Typography>
-              </div>
-            </div>
+            <CopilotStartWelcome onSend={onSend} />
           ) : null}
           {messages.map((msg, i) => {
             const isCanvasOpen =

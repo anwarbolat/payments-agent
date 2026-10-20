@@ -416,6 +416,7 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  overflow-x: hidden;
   overflow-anchor: none;
   padding: var(--global-space-layout-xs, 24px);
   /* Bottom inset = overlaid composer height + 16px breathing room above it */
@@ -436,7 +437,10 @@
 }
 
 .sage-copilot-chat-log__inner {
+  box-sizing: border-box;
+  min-width: 0;
   min-height: 100%;
+  width: 100%;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -519,11 +523,11 @@
 }
 
 .sage-copilot-chat-empty {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--spacing300);
-  box-sizing: border-box;
   width: 100%;
   max-width: var(--product-shell-content-width-sm);
   margin-inline: auto;
@@ -559,6 +563,49 @@
   color: var(--product-shell-ink-muted, var(--colorsUtilityYin065));
   font-weight: var(--fontWeights400);
 }
+
+.sage-copilot-chat-empty__ai-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing150);
+  justify-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+.sage-copilot-chat-empty__help-section {
+  display: grid;
+  gap: var(--spacing150);
+  justify-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+.sage-copilot-chat-empty__help-title {
+  white-space: nowrap;
+}
+
+.sage-copilot-chat-empty__help-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing150);
+  justify-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+.sage-copilot-start-prompt {
+  justify-self: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sage-copilot-start-prompt [data-role="button-child-container"] {
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
 
 @keyframes sage-copilot-chat-empty-enter {
   from {

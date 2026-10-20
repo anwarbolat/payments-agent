@@ -483,6 +483,7 @@ export default function AskSageChatView({
               isWaitingForResponse={chat.isWaitingForResponse}
               loadingPhase={chat.loadingPhase}
               loadingKind={chat.loadingKind}
+              supportHandoffScrollRequest={chat.supportHandoffScrollRequest}
               isMobile={chat.isMobile}
               canvasOpen={chat.canvasOpen}
               isFullScreen={chat.isFullScreen}

@@ -192,6 +192,7 @@ export function useCopilotChat(
   const [isWaitingForResponse, setIsWaitingForResponse] = useState(false);
   const [loadingPhase, setLoadingPhase] = useState(0);
   const [loadingKind, setLoadingKind] = useState<CopilotLoadingKind>("reply");
+  const [supportHandoffScrollRequest, setSupportHandoffScrollRequest] = useState(0);
   const [welcomeSuggestionsKey, setWelcomeSuggestionsKey] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const [chatPosition, setChatPosition] = useState<"left" | "right">("left");
@@ -1977,10 +1978,12 @@ export function useCopilotChat(
     setIsWaitingForResponse(true);
     setLoadingPhase(0);
     setLoadingKind("support");
+    setSupportHandoffScrollRequest((previous) => previous + 1);
     supportHandoffTimeoutRef.current = window.setTimeout(() => {
       supportHandoffTimeoutRef.current = null;
       setMessages((previous) => [...previous, buildSupportHandoffMessage()]);
       setIsWaitingForResponse(false);
+      setSupportHandoffScrollRequest((previous) => previous + 1);
     }, SUPPORT_HANDOFF_LOADING_MS);
   };
 
@@ -1998,6 +2001,7 @@ export function useCopilotChat(
     isWaitingForResponse,
     loadingPhase,
     loadingKind,
+    supportHandoffScrollRequest,
     isMobile,
     chatPosition,
     setChatPosition,
