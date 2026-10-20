@@ -62,7 +62,7 @@ export function CopilotStartWelcome({ onSend }: CopilotStartPromptProps) {
           as="p"
           margin={0}
         >
-          Help and support relating to <strong>Transactions</strong>
+          Need help with <strong>Transactions</strong>?
         </Typography>
         <div className="sage-copilot-chat-empty__help-actions" role="group" aria-label="Popular support searches">
           {COPILOT_START_SUPPORT_PROMPTS.map((prompt) => (
