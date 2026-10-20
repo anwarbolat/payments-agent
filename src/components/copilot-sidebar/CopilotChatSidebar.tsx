@@ -431,6 +431,10 @@ export function CopilotChatSidebar({
               <CopilotHelpArticle
                 url={helpArticleUrl}
                 onBackToCopilot={() => setHelpArticleUrl(null)}
+            onContactSupport={() => {
+              setHelpArticleUrl(null);
+              chat.startSupportHandoff();
+            }}
               />
             </div>
           ) : null}

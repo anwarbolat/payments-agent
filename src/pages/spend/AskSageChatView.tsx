@@ -447,6 +447,10 @@ export default function AskSageChatView({
             <CopilotHelpArticle
               url={helpArticleUrl}
               onBackToCopilot={() => setHelpArticleUrl(null)}
+              onContactSupport={() => {
+                setHelpArticleUrl(null);
+                chat.startSupportHandoff();
+              }}
               showBackButton={false}
             />
           </Suspense>

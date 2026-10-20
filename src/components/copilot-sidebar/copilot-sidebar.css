@@ -1425,6 +1425,7 @@
 
 .sage-copilot-help-article__body {
   display: grid;
+  align-content: start;
   gap: var(--spacing150);
   flex: 1;
   min-height: 0;
@@ -1441,10 +1442,18 @@
   outline-offset: var(--spacing050);
 }
 
-.sage-copilot-help-article__intro,
-.sage-copilot-help-article__accordions {
+.sage-copilot-help-article__intro {
   display: grid;
   gap: var(--spacing150);
+}
+
+.sage-copilot-help-article__accordions {
+  display: grid;
+  gap: 0;
+}
+
+.sage-copilot-help-article__accordion-content {
+  padding-bottom: var(--spacing100);
 }
 
 .sage-copilot-help-article__accordions ol {
@@ -1471,6 +1480,20 @@
   display: flex;
   gap: var(--spacing100);
   margin-top: var(--spacing150);
+}
+
+.sage-copilot-support-handoff-timestamp {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing200);
+  color: var(--colorsUtilityYin065);
+}
+
+.sage-copilot-support-handoff-timestamp > span {
+  display: block;
+  flex: 1;
+  height: var(--borderWidth100);
+  background: var(--colorsUtilityMajor200);
 }
 
 @keyframes sage-copilot-help-source-menu-pop {

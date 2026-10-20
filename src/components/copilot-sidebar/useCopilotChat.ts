@@ -7,6 +7,7 @@ import {
   REMINDER_INVOICE_IDS,
   SEND_INVOICE_REMINDERS_LABEL,
   CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX,
+  type CopilotLoadingKind,
 } from "./constants";
 import { WELCOME_PROMPT_OPTIONS } from "./mockData";
 import {
@@ -33,6 +34,7 @@ import {
   buildTransactionHelpReply,
   isTransactionHelpPrompt,
 } from "../../data/copilotTransactionHelpPrompts";
+import { buildSupportHandoffMessage } from "../../data/copilotSupportHandoff";
 import { formatTodayTime } from "../../utils/mockDates";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import {
@@ -130,6 +132,8 @@ import {
 
 /** PROTOTYPE: simulated canvas fetch — keep in sync across open paths */
 const CANVAS_LOADING_MS = 2000;
+/** PROTOTYPE: simulated wait while a Customer Support Agent joins the chat. */
+const SUPPORT_HANDOFF_LOADING_MS = 1600;
 /** PROTOTYPE: paced bank connect → import success sequence after the faux Barclays window. */
 const BANK_CONNECTED_TO_IMPORTING_MS = 1100;
 const BANK_IMPORTING_TO_IMPORTED_MS = 1800;
@@ -187,7 +191,7 @@ export function useCopilotChat(
   const [pagerPage, setPagerPage] = useState(1);
   const [isWaitingForResponse, setIsWaitingForResponse] = useState(false);
   const [loadingPhase, setLoadingPhase] = useState(0);
-  const [loadingKind, setLoadingKind] = useState<"reply" | "navigate">("reply");
+  const [loadingKind, setLoadingKind] = useState<CopilotLoadingKind>("reply");
   const [welcomeSuggestionsKey, setWelcomeSuggestionsKey] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const [chatPosition, setChatPosition] = useState<"left" | "right">("left");
@@ -216,6 +220,7 @@ export function useCopilotChat(
     DEFAULT_INVOICE_TEMPLATE_ACCENT_HEX,
   );
   const barclaysFlowTimersRef = useRef<number[]>([]);
+  const supportHandoffTimeoutRef = useRef<number | null>(null);
   /** Bumped on undo so in-flight simulated replies are ignored. */
   const sendGenerationRef = useRef(0);
   const pendingOpenAreaRef = useRef<CopilotOpenArea | null>(null);
@@ -238,6 +243,14 @@ export function useCopilotChat(
     };
     window.addEventListener(UNSAVED_FORM_RESOLVED_EVENT, clearPendingLeave);
     return () => window.removeEventListener(UNSAVED_FORM_RESOLVED_EVENT, clearPendingLeave);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (supportHandoffTimeoutRef.current != null) {
+        window.clearTimeout(supportHandoffTimeoutRef.current);
+      }
+    };
   }, []);
 
   /**
@@ -1955,6 +1968,22 @@ export function useCopilotChat(
     });
   };
 
+  const startSupportHandoff = () => {
+    if (supportHandoffTimeoutRef.current != null) {
+      window.clearTimeout(supportHandoffTimeoutRef.current);
+    }
+
+    ++sendGenerationRef.current;
+    setIsWaitingForResponse(true);
+    setLoadingPhase(0);
+    setLoadingKind("support");
+    supportHandoffTimeoutRef.current = window.setTimeout(() => {
+      supportHandoffTimeoutRef.current = null;
+      setMessages((previous) => [...previous, buildSupportHandoffMessage()]);
+      setIsWaitingForResponse(false);
+    }, SUPPORT_HANDOFF_LOADING_MS);
+  };
+
   return {
     openCanvasIndex,
     setOpenCanvasIndex,
@@ -2014,6 +2043,7 @@ export function useCopilotChat(
     barclaysConnectOpen,
     completeBarclaysConnect,
     cancelBarclaysConnect,
+    startSupportHandoff,
     invoiceTemplateLayout,
     setInvoiceTemplateLayout,
     invoiceTemplateAccentHex,

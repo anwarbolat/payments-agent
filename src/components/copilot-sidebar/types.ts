@@ -192,6 +192,8 @@ export type CopilotMessage = {
   };
   /** When set, chat shows a named speaker (portrait + name) instead of a plain bubble */
   speaker?: CopilotMessageSpeaker;
+  /** Timestamp separator shown when a human support session joins this chat. */
+  supportHandoffTimestamp?: string;
   attachmentNames?: string[];
   /** Composer context cards carried into the thread above the user turn. */
   referenceAttachments?: {

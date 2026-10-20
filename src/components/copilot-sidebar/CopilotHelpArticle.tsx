@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Accordion } from "carbon-react/lib/components/accordion";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import Typography from "carbon-react/lib/components/typography";
@@ -10,6 +10,7 @@ import "./copilot-sidebar.css";
 type CopilotHelpArticleProps = {
   url: string;
   onBackToCopilot: () => void;
+  onContactSupport: () => void;
   showBackButton?: boolean;
 };
 
@@ -20,10 +21,10 @@ type CopilotHelpArticleProps = {
 export function CopilotHelpArticle({
   url,
   onBackToCopilot,
+  onContactSupport,
   showBackButton = true,
 }: CopilotHelpArticleProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const [supportRequested, setSupportRequested] = useState(false);
 
   useEffect(() => {
     titleRef.current?.focus();
@@ -63,24 +64,30 @@ export function CopilotHelpArticle({
 
         <div className="sage-copilot-help-article__accordions">
           <Accordion title="Summary" defaultExpanded size="small">
-            <Typography variant="p" as="p" margin={0}>
-              {SPLIT_TRANSACTIONS_HELP_ARTICLE.summary}
-            </Typography>
+            <div className="sage-copilot-help-article__accordion-content">
+              <Typography variant="p" as="p" margin={0}>
+                {SPLIT_TRANSACTIONS_HELP_ARTICLE.summary}
+              </Typography>
+            </div>
           </Accordion>
           <Accordion title="Description" size="small">
-            <Typography variant="p" as="p" margin={0}>
-              {SPLIT_TRANSACTIONS_HELP_ARTICLE.description}
-            </Typography>
+            <div className="sage-copilot-help-article__accordion-content">
+              <Typography variant="p" as="p" margin={0}>
+                {SPLIT_TRANSACTIONS_HELP_ARTICLE.description}
+              </Typography>
+            </div>
           </Accordion>
           <Accordion title="Resolution" defaultExpanded size="small">
-            <ol>
-              {SPLIT_TRANSACTIONS_HELP_ARTICLE.resolution.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-            <Typography variant="p" as="p" margin={{ mt: 2, mb: 0 }}>
-              {SPLIT_TRANSACTIONS_HELP_ARTICLE.closingNote}
-            </Typography>
+            <div className="sage-copilot-help-article__accordion-content">
+              <ol>
+                {SPLIT_TRANSACTIONS_HELP_ARTICLE.resolution.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+              <Typography variant="p" as="p" margin={{ mt: 2, mb: 0 }}>
+                {SPLIT_TRANSACTIONS_HELP_ARTICLE.closingNote}
+              </Typography>
+            </div>
           </Accordion>
         </div>
 
@@ -111,15 +118,10 @@ export function CopilotHelpArticle({
         <ButtonNext
           variantType="secondary"
           fullWidth
-          onClick={() => setSupportRequested(true)}
+          onClick={onContactSupport}
         >
           Contact support
         </ButtonNext>
-        {supportRequested ? (
-          <Typography variant="small" as="p" margin={0} role="status">
-            Support options would open here in the live product.
-          </Typography>
-        ) : null}
       </div>
     </article>
   );

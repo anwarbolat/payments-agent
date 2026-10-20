@@ -1,8 +1,9 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { Fragment, useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import Box from "carbon-react/lib/components/box";
 import Portrait from "carbon-react/lib/components/portrait";
 import Typography from "carbon-react/lib/components/typography";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
+import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import { IconArrowBackUp, IconChevronDown, IconChevronRight, IconLink } from "@tabler/icons-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ShellIcon from "../product-shell/ShellIcon";
@@ -14,6 +15,7 @@ import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import CopilotWaitIndicator from "./CopilotWaitIndicator";
 import { hasVatAskPriyaResponse } from "../../data/vatAskPriyaHandoff";
+import { SUPPORT_HANDOFF_LOADING_LABEL } from "../../data/copilotSupportHandoff";
 import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
 import { CopilotEmailDraftCard } from "./CopilotEmailDraftCard";
@@ -271,6 +273,18 @@ function MessageSpeakerLabel({ speaker }: { speaker: CopilotMessageSpeaker }) {
           {speaker.name}
         </Typography>
       </div>
+    </div>
+  );
+}
+
+function SupportHandoffTimestamp({ timestamp }: { timestamp: string }) {
+  return (
+    <div className="sage-copilot-support-handoff-timestamp" role="status">
+      <span aria-hidden="true" />
+      <Typography variant="p" as="p" margin={0}>
+        {timestamp}
+      </Typography>
+      <span aria-hidden="true" />
     </div>
   );
 }
@@ -1216,6 +1230,7 @@ export function CopilotChatMessageList({
       m.role === "participant" ||
       (m.speaker != null && m.speaker.id !== "copilot"),
   );
+  const hasSupportHandoff = messages.some((message) => message.supportHandoffTimestamp);
 
   const updateJumpToLatestVisibility = useCallback(() => {
     const container = chatScrollRef.current;
@@ -1588,17 +1603,20 @@ export function CopilotChatMessageList({
             // Priya (and other named participants) + attributed Copilot replies in multi-person threads
             if (isMultiPersonThread && msg.role === "assistant" && msg.speaker) {
               return (
-                <Box
-                  key={i}
-                  data-element={`copilot-message-${i}`}
-                  display="flex"
-                  flexDirection="column"
-                  alignItems="flex-start"
-                  gap="8px"
-                  className="sage-copilot-message--participant"
-                >
-                  <MessageSpeakerLabel speaker={msg.speaker} />
-                  <div className="sage-copilot-message--assistant-bubble">
+                <Fragment key={i}>
+                  {msg.supportHandoffTimestamp ? (
+                    <SupportHandoffTimestamp timestamp={msg.supportHandoffTimestamp} />
+                  ) : null}
+                  <Box
+                    data-element={`copilot-message-${i}`}
+                    display="flex"
+                    flexDirection="column"
+                    alignItems="flex-start"
+                    gap="8px"
+                    className="sage-copilot-message--participant"
+                  >
+                    <MessageSpeakerLabel speaker={msg.speaker} />
+                    <div className="sage-copilot-message--assistant-bubble">
                     {msg.profitTrend ? (
                       <ProfitTrendResponse
                         profitTrend={msg.profitTrend}
@@ -1640,27 +1658,28 @@ export function CopilotChatMessageList({
                       viewingAsAccountant={viewingAsAccountant}
                       priyaHasReplied={priyaHasReplied}
                     />
-                  </div>
-                  {msg.messageSources?.length ? (
-                    <CopilotMessageSources sources={msg.messageSources} />
-                  ) : null}
-                  {!msg.streaming ? (
-                    <CopilotMessageFooter message={msg} onOpenHelpArticle={onOpenHelpArticle} />
-                  ) : null}
-                  <MessageFollowUpActions
-                    msg={msg}
-                    messages={messages}
-                    messageIndex={i}
-                    onSend={onSend}
-                    selectedVatTreatment={selectedVatTreatment}
-                    invoiceTemplateLayout={invoiceTemplateLayout}
-                    invoiceTemplateAccentHex={invoiceTemplateAccentHex}
-                    onInvoiceTemplateLayoutChange={onInvoiceTemplateLayoutChange}
-                    onInvoiceTemplateAccentHexChange={onInvoiceTemplateAccentHexChange}
-                    isWaitingForResponse={isWaitingForResponse}
-                    viewingAsAccountant={viewingAsAccountant}
-                  />
-                </Box>
+                    </div>
+                    {msg.messageSources?.length ? (
+                      <CopilotMessageSources sources={msg.messageSources} />
+                    ) : null}
+                    {!msg.streaming ? (
+                      <CopilotMessageFooter message={msg} onOpenHelpArticle={onOpenHelpArticle} />
+                    ) : null}
+                    <MessageFollowUpActions
+                      msg={msg}
+                      messages={messages}
+                      messageIndex={i}
+                      onSend={onSend}
+                      selectedVatTreatment={selectedVatTreatment}
+                      invoiceTemplateLayout={invoiceTemplateLayout}
+                      invoiceTemplateAccentHex={invoiceTemplateAccentHex}
+                      onInvoiceTemplateLayoutChange={onInvoiceTemplateLayoutChange}
+                      onInvoiceTemplateAccentHexChange={onInvoiceTemplateAccentHexChange}
+                      isWaitingForResponse={isWaitingForResponse}
+                      viewingAsAccountant={viewingAsAccountant}
+                    />
+                  </Box>
+                </Fragment>
               );
             }
 
@@ -1674,7 +1693,7 @@ export function CopilotChatMessageList({
                 gap="8px"
                 className="sage-copilot-message--participant"
               >
-                {isMultiPersonThread ? (
+                {isMultiPersonThread && !hasSupportHandoff ? (
                   <MessageSpeakerLabel speaker={msg.speaker ?? COPILOT_SPEAKER} />
                 ) : null}
                 <div className="sage-copilot-message--assistant-bubble">
@@ -1759,17 +1778,25 @@ export function CopilotChatMessageList({
               aria-label={
                 loadingKind === "navigate"
                   ? LOADING_NAVIGATE_LABEL
+                  : loadingKind === "support"
+                    ? SUPPORT_HANDOFF_LOADING_LABEL
                   : LOADING_PHASE_LABELS[loadingPhase]
               }
             >
-              <CopilotWaitIndicator
-                style={loaderStyle}
-                phase={loadingPhase}
-                kind={loadingKind}
-              />
+              {loadingKind === "support" ? (
+                <LoaderSpinner size="small" showSpinnerLabel={false} />
+              ) : (
+                <CopilotWaitIndicator
+                  style={loaderStyle}
+                  phase={loadingPhase}
+                  kind={loadingKind}
+                />
+              )}
               <Typography variant="p" margin={0}>
                 {loadingKind === "navigate"
                   ? LOADING_NAVIGATE_LABEL
+                  : loadingKind === "support"
+                    ? SUPPORT_HANDOFF_LOADING_LABEL
                   : LOADING_PHASE_LABELS[loadingPhase]}
               </Typography>
             </Box>
