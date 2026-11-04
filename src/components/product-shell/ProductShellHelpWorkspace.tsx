@@ -9,6 +9,7 @@ import { CopilotDisclaimer } from "../copilot-sidebar/CopilotDisclaimer";
 import HelpAccountDetailsResults from "./HelpAccountDetailsResults";
 import HelpManageAccountArticle from "./HelpManageAccountArticle";
 import HelpSplitTransactionsArticle from "./HelpSplitTransactionsArticle";
+import HelpSupportChat from "./HelpSupportChat";
 import ShellIcon from "./ShellIcon";
 import "./product-shell-help.css";
 
@@ -22,13 +23,14 @@ const HELP_TOPICS = [
 
 /** PROTOTYPE: Help topics are local content until the support service is connected. */
 export default function ProductShellHelpWorkspace() {
-  const { view, closeChat, reopenChat, setCopilotPresentation } = useAskSageCopilot();
+  const { view, closeChat } = useAskSageCopilot();
   const [isMounted, setIsMounted] = useState(false);
   const [motion, setMotion] = useState<"enter" | "exit" | null>(null);
   const [query, setQuery] = useState("");
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [isManageAccountArticleOpen, setIsManageAccountArticleOpen] = useState(false);
   const [isSplitTransactionsArticleOpen, setIsSplitTransactionsArticleOpen] = useState(false);
+  const [isHelpChatOpen, setIsHelpChatOpen] = useState(false);
   const searchRef = useRef<SearchHandle>(null);
 
   useEffect(() => {
@@ -37,6 +39,7 @@ export default function ProductShellHelpWorkspace() {
       if (view === "chat") closeChat();
       setQuery("");
       setSelectedTopic(null);
+      setIsHelpChatOpen(false);
       setIsManageAccountArticleOpen(article === "manage-account-overview");
       setIsSplitTransactionsArticleOpen(article === "split-transactions");
       setIsMounted(true);
@@ -53,8 +56,8 @@ export default function ProductShellHelpWorkspace() {
   }, []);
 
   useEffect(() => {
-    if (isMounted && motion !== "exit") searchRef.current?.focus();
-  }, [isMounted, motion]);
+    if (isMounted && motion !== "exit" && !isHelpChatOpen) searchRef.current?.focus();
+  }, [isMounted, motion, isHelpChatOpen]);
 
   const topics = useMemo(() => {
     const searchTerm = query.trim().toLowerCase();
@@ -78,11 +81,7 @@ export default function ProductShellHelpWorkspace() {
     if (motion === "enter") setMotion(null);
   };
 
-  const openChat = () => {
-    closeHelp();
-    setCopilotPresentation("docked");
-    reopenChat();
-  };
+  const openChat = () => setIsHelpChatOpen(true);
 
   return (
     <aside
@@ -104,7 +103,12 @@ export default function ProductShellHelpWorkspace() {
         </button>
       </div>
 
-      <div className="product-shell-help__content">
+      <div className={`product-shell-help__content${isHelpChatOpen ? " product-shell-help__content--chat" : ""}`}>
+        {isHelpChatOpen ? <HelpSupportChat
+          onBackToSearchResults={() => { setIsHelpChatOpen(false); setIsManageAccountArticleOpen(false); setSelectedTopic(HELP_TOPICS[0]); }}
+          onBackToArticle={() => { setIsHelpChatOpen(false); setSelectedTopic(null); setIsManageAccountArticleOpen(true); }}
+          onBackToHelpHome={() => { setIsHelpChatOpen(false); setIsManageAccountArticleOpen(false); setSelectedTopic(null); setQuery(""); }}
+        /> : <>
         <div className="product-shell-help__search">
           <Search
             ref={searchRef}
@@ -140,14 +144,15 @@ export default function ProductShellHelpWorkspace() {
             <Typography variant="small" as="p" mb={0}>No help topics match your search.</Typography>
           )}
         </section>}
+        </>}
       </div>
 
-      <footer className="product-shell-help__footer">
+      {!isHelpChatOpen ? <footer className="product-shell-help__footer">
         <ButtonNext className="product-shell-help__chat" variant="gradient" variantType="secondary" onClick={openChat}>
           <ShellIcon icon={IconSparkles} size={18} /> Chat
         </ButtonNext>
         <CopilotDisclaimer />
-      </footer>
+      </footer> : null}
     </aside>
   );
 }
