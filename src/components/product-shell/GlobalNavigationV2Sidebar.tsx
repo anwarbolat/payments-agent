@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { IconBulb, IconHelpCircle, IconLayoutSidebarLeftCollapse } from "@tabler/icons-react";
+import { IconBulb, IconLayoutSidebarLeftCollapse } from "@tabler/icons-react";
 import {
   getAppIdForPath,
   getAppLandingPath,
@@ -243,18 +243,6 @@ export default function GlobalNavigationV2Sidebar({
             activityUnreadBadgeCount={activityUnreadBadgeCount}
             enableVerticalOverflow
           />
-
-          <button
-            type="button"
-            className="global-navigation-v2__footer-action global-navigation-v2__help-action"
-            disabled={inert}
-            onClick={() => window.dispatchEvent(new Event("sage:open-help-support"))}
-          >
-            <span className="product-shell-sidebar__item-icon" aria-hidden>
-              <ShellIcon icon={IconHelpCircle} size={17} />
-            </span>
-            <span className="product-shell-sidebar__item-label">Help and support</span>
-          </button>
 
           <div className="global-navigation-v2__panel-footer">
             <button

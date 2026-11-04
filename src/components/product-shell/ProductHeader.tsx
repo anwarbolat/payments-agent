@@ -10,6 +10,7 @@ import GlobalNavigationHeaderIdentity from "./GlobalNavigationHeaderIdentity";
 import ProductGlobalCreateMenu from "./ProductGlobalCreateMenu";
 import ProductNotificationsMenu from "./ProductNotificationsMenu";
 import ProductHeaderAskCopilotButton from "./ProductHeaderAskCopilotButton";
+import ProductHeaderHelpSupportButton from "./ProductHeaderHelpSupportButton";
 import ProductProfileMenu from "./ProductProfileMenu";
 import ShellIcon from "./ShellIcon";
 
@@ -73,6 +74,7 @@ export default function ProductHeader({
       <div className="product-shell-header__actions">
         <ProductGlobalCreateMenu />
         <ProductHeaderAskCopilotButton />
+        <ProductHeaderHelpSupportButton />
         <ProductNotificationsMenu />
         <ProductProfileMenu />
       </div>
