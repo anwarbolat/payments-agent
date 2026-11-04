@@ -449,7 +449,11 @@ export default function AskSageChatView({
               onBackToCopilot={() => setHelpArticleUrl(null)}
               onContactSupport={() => {
                 setHelpArticleUrl(null);
-                chat.startSupportHandoff();
+                  window.dispatchEvent(
+                    new CustomEvent("sage:open-help-support", {
+                      detail: { view: "chat" },
+                    }),
+                  );
               }}
               showBackButton={false}
             />

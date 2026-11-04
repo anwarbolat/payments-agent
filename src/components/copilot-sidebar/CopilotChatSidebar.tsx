@@ -432,10 +432,12 @@ export function CopilotChatSidebar({
               <CopilotHelpArticle
                 url={helpArticleUrl}
                 onBackToCopilot={() => setHelpArticleUrl(null)}
-            onContactSupport={() => {
-              setHelpArticleUrl(null);
-              chat.startSupportHandoff();
-            }}
+                onContactSupport={() => {
+                  setHelpArticleUrl(null);
+                  window.dispatchEvent(new CustomEvent("sage:open-help-support", {
+                    detail: { view: "chat" },
+                  }));
+                }}
               />
             </div>
           ) : null}

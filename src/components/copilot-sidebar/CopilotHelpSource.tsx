@@ -5,7 +5,6 @@ import { IconChevronDown, IconChevronUp, IconFileText } from "@tabler/icons-reac
 import ShellIcon from "../product-shell/ShellIcon";
 import { useAnimatedMenu } from "../../hooks/useAnimatedMenu";
 import { SPLIT_TRANSACTIONS_HELP_ARTICLE_URL } from "../../data/copilotTransactionHelpPrompts";
-import { MANAGE_ACCOUNT_OVERVIEW_HELP_ARTICLE_URL } from "../../data/helpSupportData";
 
 type CopilotHelpSourceItem = {
   title: string;
@@ -47,12 +46,6 @@ export function CopilotHelpSource({ title, url, domain, sources, onOpenArticle }
     if (source.url === SPLIT_TRANSACTIONS_HELP_ARTICLE_URL) {
       window.dispatchEvent(new CustomEvent("sage:open-help-support", {
         detail: { article: "split-transactions" },
-      }));
-      return;
-    }
-    if (source.url === MANAGE_ACCOUNT_OVERVIEW_HELP_ARTICLE_URL) {
-      window.dispatchEvent(new CustomEvent("sage:open-help-support", {
-        detail: { article: "manage-account-overview" },
       }));
       return;
     }

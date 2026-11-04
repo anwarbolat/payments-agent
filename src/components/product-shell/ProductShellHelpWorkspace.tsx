@@ -36,10 +36,11 @@ export default function ProductShellHelpWorkspace() {
   useEffect(() => {
     const openHelp = (event: Event) => {
       const article = event instanceof CustomEvent ? event.detail?.article : undefined;
+      const helpView = event instanceof CustomEvent ? event.detail?.view : undefined;
       if (view === "chat") closeChat();
       setQuery("");
       setSelectedTopic(null);
-      setIsHelpChatOpen(false);
+      setIsHelpChatOpen(helpView === "chat");
       setIsManageAccountArticleOpen(article === "manage-account-overview");
       setIsSplitTransactionsArticleOpen(article === "split-transactions");
       setIsMounted(true);
