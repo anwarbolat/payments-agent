@@ -238,6 +238,7 @@ export default function CopilotFloatingPill() {
   const handleSend = () => {
     const text = draft.trim() || (pills.length > 0 ? "Help with this context." : "");
     if (!text) return;
+    window.dispatchEvent(new Event("sage:close-help-support"));
     setCopilotPresentation("docked");
     sendPrompt(text);
     setDraft("");
@@ -247,6 +248,7 @@ export default function CopilotFloatingPill() {
   };
 
   const handleOpenSidebar = () => {
+    window.dispatchEvent(new Event("sage:close-help-support"));
     const text = draft.trim();
     if (text) {
       chat.setQuestion(text);

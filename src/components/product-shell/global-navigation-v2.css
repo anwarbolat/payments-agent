@@ -270,6 +270,17 @@
   border-top: none;
 }
 
+.global-navigation-v2__footer-action.global-navigation-v2__help-action {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding-right: var(--spacing200);
+  padding-left: var(--spacing200);
+}
+
+.global-navigation-v2__help-action + .global-navigation-v2__panel-footer {
+  margin-top: 0;
+}
+
 /* Top stroke inset 16px each side. */
 .global-navigation-v2__panel-footer::before {
   content: "";

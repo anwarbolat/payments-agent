@@ -1423,7 +1423,7 @@ export function CopilotChatMessageList({
       >
         <div className={`sage-copilot-chat-log__inner${lastUserMessageIndex >= 0 ? " sage-copilot-chat-log__inner--anchored" : ""}`}>
           {messages.length === 0 && !isWaitingForResponse ? (
-            <CopilotStartWelcome onSend={onSend} />
+            <CopilotStartWelcome />
           ) : null}
           {messages.map((msg, i) => {
             const isCanvasOpen =

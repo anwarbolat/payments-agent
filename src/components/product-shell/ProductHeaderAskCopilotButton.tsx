@@ -35,6 +35,7 @@ export default function ProductHeaderAskCopilotButton() {
           closeChat();
           return;
         }
+        window.dispatchEvent(new Event("sage:close-help-support"));
         // Dock beside the current screen; leave product nav in place.
         setCopilotPresentation("docked");
         if (hasPersistedSession) {
