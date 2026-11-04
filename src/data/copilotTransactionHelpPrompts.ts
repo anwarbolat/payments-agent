@@ -26,6 +26,9 @@ export const SPLIT_TRANSACTIONS_HELP_ARTICLE = {
   closingNote: "You can view the split in the Completed transactions area.",
 } as const;
 
+export const SPLIT_TRANSACTIONS_HELP_ARTICLE_URL =
+  "https://gb-kb.sage.com/portal/app/portlets/results/viewsolution.jsp?solutionid=230315134620310";
+
 /**
  * Detects split / allowable / personal-use help prompts.
  * Avoids colliding with chase "personalised" workflow choices.
@@ -98,7 +101,7 @@ export function buildTransactionHelpReply(
   const helpSource = {
     title: "Split transactions",
     domain: "gb-kb.sage.com",
-    url: "https://gb-kb.sage.com/portal/app/portlets/results/viewsolution.jsp?solutionid=230315134620310",
+    url: SPLIT_TRANSACTIONS_HELP_ARTICLE_URL,
   } as const;
 
   if (isPersonalUseHelpPrompt(prompt)) {

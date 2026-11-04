@@ -122,6 +122,13 @@ function CopilotHelpSummary({
           </Typography>
         </Box>
       ) : null}
+      {summary.sections?.map((section) => (
+        <Box key={section.title} marginTop="12px">
+          <Typography variant="strong" as="h4" margin={{ mb: 1 }}>{section.title}</Typography>
+          {section.steps ? <ol className="sage-copilot-help-summary__steps">{section.steps.map((step) => <li key={step}><Typography variant="p" margin={0}>{step}</Typography></li>)}</ol> : null}
+          {section.points ? <ul className="sage-copilot-help-summary__steps">{section.points.map((point) => <li key={point}><Typography variant="p" margin={0}>{point}</Typography></li>)}</ul> : null}
+        </Box>
+      ))}
     </Box>
   );
 }
@@ -147,6 +154,13 @@ function CopilotMessageFooter({
       <CopilotMessageActions message={message} />
       {message.helpSource ? (
         <CopilotHelpSource {...message.helpSource} onOpenArticle={onOpenHelpArticle} />
+      ) : null}
+      {message.helpSources?.length ? (
+        <CopilotHelpSource
+          {...message.helpSources[0]}
+          sources={message.helpSources}
+          onOpenArticle={onOpenHelpArticle}
+        />
       ) : null}
     </div>
   );

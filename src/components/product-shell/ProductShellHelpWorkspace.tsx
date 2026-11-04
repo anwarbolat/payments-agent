@@ -7,6 +7,8 @@ import Typography from "carbon-react/lib/components/typography";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { CopilotDisclaimer } from "../copilot-sidebar/CopilotDisclaimer";
 import HelpAccountDetailsResults from "./HelpAccountDetailsResults";
+import HelpManageAccountArticle from "./HelpManageAccountArticle";
+import HelpSplitTransactionsArticle from "./HelpSplitTransactionsArticle";
 import ShellIcon from "./ShellIcon";
 import "./product-shell-help.css";
 
@@ -25,13 +27,18 @@ export default function ProductShellHelpWorkspace() {
   const [motion, setMotion] = useState<"enter" | "exit" | null>(null);
   const [query, setQuery] = useState("");
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
+  const [isManageAccountArticleOpen, setIsManageAccountArticleOpen] = useState(false);
+  const [isSplitTransactionsArticleOpen, setIsSplitTransactionsArticleOpen] = useState(false);
   const searchRef = useRef<SearchHandle>(null);
 
   useEffect(() => {
-    const openHelp = () => {
+    const openHelp = (event: Event) => {
+      const article = event instanceof CustomEvent ? event.detail?.article : undefined;
       if (view === "chat") closeChat();
       setQuery("");
       setSelectedTopic(null);
+      setIsManageAccountArticleOpen(article === "manage-account-overview");
+      setIsSplitTransactionsArticleOpen(article === "split-transactions");
       setIsMounted(true);
       setMotion("enter");
     };
@@ -113,7 +120,7 @@ export default function ProductShellHelpWorkspace() {
           />
         </div>
 
-        {isAccountDetailsView ? <HelpAccountDetailsResults onBack={() => { setSelectedTopic(null); setQuery(""); }} /> : <section className="product-shell-help__topics" aria-labelledby="help-topics-heading">
+        {isSplitTransactionsArticleOpen ? <HelpSplitTransactionsArticle onBack={() => setIsSplitTransactionsArticleOpen(false)} /> : isManageAccountArticleOpen ? <HelpManageAccountArticle onBack={() => { setIsManageAccountArticleOpen(false); setSelectedTopic(null); setQuery(""); }} /> : isAccountDetailsView ? <HelpAccountDetailsResults onBack={() => { setSelectedTopic(null); setQuery(""); }} onOpenArticle={() => setIsManageAccountArticleOpen(true)} /> : <section className="product-shell-help__topics" aria-labelledby="help-topics-heading">
           <Typography id="help-topics-heading" className="product-shell-help__section-heading" as="h3" mb={0}>Home</Typography>
           {topics.length ? (
             <div className="product-shell-help__topic-list">
@@ -122,8 +129,8 @@ export default function ProductShellHelpWorkspace() {
                   key={topic}
                   className="product-shell-help__topic"
                   variantType="secondary"
-                  size="small"
-                  onClick={() => topic === HELP_TOPICS[0] && setSelectedTopic(topic)}
+                  size="medium"
+                  onClick={() => { if (topic === HELP_TOPICS[0]) { setIsManageAccountArticleOpen(false); setSelectedTopic(topic); } }}
                 >
                   {topic}
                 </ButtonNext>

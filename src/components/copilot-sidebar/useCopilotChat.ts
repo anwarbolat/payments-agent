@@ -34,6 +34,11 @@ import {
   buildTransactionHelpReply,
   isTransactionHelpPrompt,
 } from "../../data/copilotTransactionHelpPrompts";
+import {
+  ACCOUNT_DETAILS_COPILOT_SOURCES,
+  ACCOUNT_DETAILS_HELP,
+  isAccountDetailsHelpPrompt,
+} from "../../data/helpSupportData";
 import { buildSupportHandoffMessage } from "../../data/copilotSupportHandoff";
 import { formatTodayTime } from "../../utils/mockDates";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
@@ -1272,6 +1277,28 @@ export function useCopilotChat(
         }
 
         applyCreateInvoiceDraft(invoiceDraft, invoiceAssistantContent);
+        setIsWaitingForResponse(false);
+        return;
+      }
+
+      if (isAccountDetailsHelpPrompt(content)) {
+        setMessages((previous) => [
+          ...previous,
+          {
+            role: "assistant",
+            content: "",
+            helpSummary: {
+              title: ACCOUNT_DETAILS_HELP.overview,
+              introduction: "",
+              steps: [],
+              sections: ACCOUNT_DETAILS_HELP.sections.map((section) => ({
+                title: section.title,
+                ...( "steps" in section ? { steps: [...section.steps] } : { points: [...section.points] }),
+              })),
+            },
+            helpSources: ACCOUNT_DETAILS_COPILOT_SOURCES.map((source) => ({ ...source })),
+          },
+        ]);
         setIsWaitingForResponse(false);
         return;
       }

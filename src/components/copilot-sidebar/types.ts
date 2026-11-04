@@ -184,12 +184,14 @@ export type CopilotMessage = {
     introduction: string;
     steps: string[];
     note?: string;
+    sections?: { title: string; steps?: string[]; points?: string[] }[];
   };
   helpSource?: {
     title: string;
     url: string;
     domain: string;
   };
+  helpSources?: { title: string; url: string; domain: string }[];
   /** When set, chat shows a named speaker (portrait + name) instead of a plain bubble */
   speaker?: CopilotMessageSpeaker;
   /** Timestamp separator shown when a human support session joins this chat. */
