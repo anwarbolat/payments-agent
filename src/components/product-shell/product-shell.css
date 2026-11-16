@@ -1293,6 +1293,25 @@ body.product-shell-copilot-dock-resizing iframe {
     0 0 0 var(--borderWidth600) var(--product-shell-focus-outer);
 }
 
+.product-shell-header__ask-copilot--support-active {
+  position: relative;
+}
+
+.product-shell-header__ask-copilot-badge {
+  position: absolute;
+  top: calc(var(--spacing050) * -1);
+  right: calc(var(--spacing050) * -1);
+  display: grid;
+  width: var(--spacing200);
+  height: var(--spacing200);
+  place-items: center;
+  border: var(--borderWidth100) solid var(--product-shell-header-bg);
+  border-radius: var(--global-radius-action-circle);
+  background: var(--colorsSemanticNegative500);
+  color: var(--colorsUtilityYang100);
+  font: var(--global-font-static-comp-medium-xs);
+}
+
 /* Header icon hints — same look as icons-only nav [data-compact-label] tooltips. */
 .product-shell-header__icon-btn[data-compact-label] {
   position: relative;
