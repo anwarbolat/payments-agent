@@ -11,6 +11,7 @@ import {
 } from "@tabler/icons-react";
 import ShellIcon from "../../components/product-shell/ShellIcon";
 import { CopilotBackToButton } from "../../components/copilot-sidebar/CopilotBackToButton";
+import CopilotSupportChatIndicator from "../../components/copilot-sidebar/CopilotSupportChatIndicator";
 import {
   AgentHubComposer,
   type AgentHubComposerSendMetadata,
@@ -382,6 +383,7 @@ export default function AskSageChatView({
             {headerTitle}
           </h2>
         )}
+        <CopilotSupportChatIndicator />
       </div>
       <div className="ask-sage__task-header-actions">
         <button

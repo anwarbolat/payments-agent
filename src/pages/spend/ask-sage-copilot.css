@@ -333,6 +333,26 @@
   color: var(--colorsUtilityYin090);
 }
 
+.ask-sage__support-chat-indicator {
+  position: relative;
+}
+
+.ask-sage__support-chat-indicator::after {
+  position: absolute;
+  top: calc(var(--spacing050) * -1);
+  right: calc(var(--spacing050) * -1);
+  display: grid;
+  width: var(--spacing200);
+  height: var(--spacing200);
+  place-items: center;
+  border: var(--borderWidth100) solid var(--colorsUtilityYang100);
+  border-radius: var(--global-radius-action-circle);
+  background: var(--colorsSemanticNegative500);
+  color: var(--colorsUtilityYang100);
+  content: "1";
+  font: var(--global-font-static-comp-medium-xs);
+}
+
 /* Recents trigger — opens full Conversations history in the panel */
 .ask-sage__recents {
   position: relative;

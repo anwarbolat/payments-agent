@@ -99,7 +99,10 @@ export default function ProductShellHelpWorkspace() {
 
   const closeHelp = () => {
     setMotion("exit");
-    if (isHelpChatOpen) window.dispatchEvent(new Event("sage:support-chat-closed"));
+    if (isHelpChatOpen) {
+      window.dispatchEvent(new Event("sage:support-chat-closed"));
+      reopenChat();
+    }
   };
 
   const handleAnimationEnd = (event: AnimationEvent<HTMLElement>) => {
@@ -139,11 +142,9 @@ export default function ProductShellHelpWorkspace() {
           onBackToArticle={() => {
             if (copilotArticleUrl) {
               closeHelp();
-              reopenChat();
               return;
             }
             closeHelp();
-            reopenChat();
           }}
           shouldConnectToAgent={shouldConnectToAgent}
           messages={supportMessages}

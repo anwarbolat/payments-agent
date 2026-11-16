@@ -64,6 +64,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-11-16 — Active Sage Assistant chats now return to Copilot with a badged chat shortcut beside the current conversation name; selecting it resumes the same support chat.
 - 2026-10-14 — Merged `home-feed-framework`: shared Business Feed task rows (transaction review steps, overflow menu, primary button variants), MTD priority pod on Home, Business Feed To do/Activity on `/feed`, and task detail/history at `/feed/tasks/:taskId`.
 - 2026-10-14 — Customers list column headers sort like Invoices. Names and dates start A–Z / oldest first; amounts start high to low. Currency and dates sort by their real values, and customers with no invoice stay at the bottom of the Last invoice column.
 - 2026-10-12 — Reused the Work queue’s “You’re all caught up” surface on Home when every visible Business Feed task has been dismissed or completed.
