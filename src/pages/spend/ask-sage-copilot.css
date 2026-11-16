@@ -230,29 +230,6 @@
   color: var(--colorsUtilityYin090);
 }
 
-.ask-sage__task-header-back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing100);
-  min-width: 0;
-  padding: var(--spacing050);
-  border: none;
-  border-radius: var(--borderRadius100);
-  background: transparent;
-  color: var(--colorsUtilityYin090);
-  cursor: pointer;
-  font: var(--global-font-static-section-heading-s);
-}
-
-.ask-sage__task-header-back:hover {
-  background: var(--colorsUtilityMajor025);
-}
-
-.ask-sage__task-header-back:focus-visible {
-  outline: transparent var(--borderWidth300) solid;
-  box-shadow: var(--focus-shadow-default);
-}
-
 /* V2 and V3 use a quieter medium weight for Copilot conversation titles. */
 .ask-sage--feed-v2 .ask-sage__task-header-title {
   font-weight: var(--fontWeights500, 500);

@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
-  IconArrowLeft,
   IconBuildingBank,
   IconEdit,
   IconFileInvoice,
@@ -11,6 +10,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import ShellIcon from "../../components/product-shell/ShellIcon";
+import { CopilotBackToButton } from "../../components/copilot-sidebar/CopilotBackToButton";
 import {
   AgentHubComposer,
   type AgentHubComposerSendMetadata,
@@ -125,6 +125,16 @@ export default function AskSageChatView({
   } = useAskSageCopilot();
   const [showConversationsHistory, setShowConversationsHistory] = useState(false);
   const [helpArticleUrl, setHelpArticleUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const restoreHelpArticle = (event: Event) => {
+      const articleUrl = event instanceof CustomEvent ? event.detail?.articleUrl : undefined;
+      if (typeof articleUrl === "string") setHelpArticleUrl(articleUrl);
+    };
+    window.addEventListener("sage:restore-copilot-help-article", restoreHelpArticle);
+    return () => window.removeEventListener("sage:restore-copilot-help-article", restoreHelpArticle);
+  }, []);
+
   const headerTitle = taskTitle ?? "New chat";
   const contextualPlaceholder = getCopilotContextualPlaceholder(pathname);
   const composerPlaceholder =
@@ -349,14 +359,7 @@ export default function AskSageChatView({
     <header className="ask-sage__task-header">
       <div className="ask-sage__task-header-leading">
         {helpArticleUrl ? (
-          <button
-            type="button"
-            className="ask-sage__task-header-back"
-            onClick={() => setHelpArticleUrl(null)}
-          >
-            <ShellIcon icon={IconArrowLeft} size={18} />
-            Back to Copilot
-          </button>
+          <CopilotBackToButton onClick={() => setHelpArticleUrl(null)} />
         ) : showRecentsMenu ? (
           <Suspense
             fallback={
@@ -451,7 +454,7 @@ export default function AskSageChatView({
                 setHelpArticleUrl(null);
                   window.dispatchEvent(
                     new CustomEvent("sage:open-help-support", {
-                      detail: { view: "chat" },
+                      detail: { view: "chat", articleUrl: helpArticleUrl },
                     }),
                   );
               }}

@@ -11,7 +11,7 @@ import {
   IconFileInvoice,
   IconPaperclip,
 } from "@tabler/icons-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import copilotLogo from "../../assets/copilot-logo.png";
 import { CopilotChatMessageList } from "./CopilotChatMessageList";
 import { CopilotGettingStartedCanvas } from "./CopilotGettingStartedCanvas";
@@ -40,6 +40,15 @@ export function CopilotChatSidebar({
 }: CopilotChatSidebarProps) {
   const chat = useCopilotChat(open, chatScenario);
   const [helpArticleUrl, setHelpArticleUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const restoreHelpArticle = (event: Event) => {
+      const articleUrl = event instanceof CustomEvent ? event.detail?.articleUrl : undefined;
+      if (typeof articleUrl === "string") setHelpArticleUrl(articleUrl);
+    };
+    window.addEventListener("sage:restore-copilot-help-article", restoreHelpArticle);
+    return () => window.removeEventListener("sage:restore-copilot-help-article", restoreHelpArticle);
+  }, []);
 
   const handleClose = () => {
     chat.closeChatSidebar();
@@ -435,7 +444,7 @@ export function CopilotChatSidebar({
                 onContactSupport={() => {
                   setHelpArticleUrl(null);
                   window.dispatchEvent(new CustomEvent("sage:open-help-support", {
-                    detail: { view: "chat" },
+                    detail: { view: "chat", articleUrl: helpArticleUrl },
                   }));
                 }}
               />

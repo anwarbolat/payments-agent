@@ -40,6 +40,11 @@ import {
   isAccountDetailsHelpPrompt,
 } from "../../data/helpSupportData";
 import { buildSupportHandoffMessage } from "../../data/copilotSupportHandoff";
+import {
+  isLiveSupportRequest,
+  LIVE_SUPPORT_OFFER,
+  LIVE_SUPPORT_PHONE_DETAILS_REQUEST,
+} from "../../data/copilotLiveSupport";
 import { formatTodayTime } from "../../utils/mockDates";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import {
@@ -1243,6 +1248,32 @@ export function useCopilotChat(
 
     window.setTimeout(() => {
       if (sendGeneration !== sendGenerationRef.current) return;
+
+      if (isLiveSupportRequest(content)) {
+        setActiveWorkflow(null);
+        setMessages((previous) => [
+          ...previous,
+          {
+            role: "assistant",
+            content: LIVE_SUPPORT_OFFER,
+            workflowStepId: "live-support-offer",
+          },
+        ]);
+        setIsWaitingForResponse(false);
+        return;
+      }
+
+      if (content === LIVE_SUPPORT_PHONE_DETAILS_REQUEST) {
+        setMessages((previous) => [
+          ...previous,
+          {
+            role: "assistant",
+            content: "Phone support details will be available here when this prototype is connected to the support service.",
+          },
+        ]);
+        setIsWaitingForResponse(false);
+        return;
+      }
 
       // PROTOTYPE: create-invoice prompt opens New invoice + lists needed fields.
       // "Duplicate my last invoice for …" copies that customer's previous goods.

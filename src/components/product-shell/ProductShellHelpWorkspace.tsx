@@ -9,7 +9,7 @@ import { CopilotDisclaimer } from "../copilot-sidebar/CopilotDisclaimer";
 import HelpAccountDetailsResults from "./HelpAccountDetailsResults";
 import HelpManageAccountArticle from "./HelpManageAccountArticle";
 import HelpSplitTransactionsArticle from "./HelpSplitTransactionsArticle";
-import HelpSupportChat from "./HelpSupportChat";
+import HelpSupportChat, { type SupportChatMessage } from "./HelpSupportChat";
 import ShellIcon from "./ShellIcon";
 import "./product-shell-help.css";
 
@@ -21,9 +21,13 @@ const HELP_TOPICS = [
   "How do I add users?",
 ] as const;
 
+// PROTOTYPE: General Help and Support remains available for future exploration,
+// but this journey only exposes the Sage Assistant live-chat handover.
+const SHOW_GENERAL_HELP_WORKSPACE = false;
+
 /** PROTOTYPE: Help topics are local content until the support service is connected. */
 export default function ProductShellHelpWorkspace() {
-  const { view, closeChat } = useAskSageCopilot();
+  const { view, closeChat, reopenChat } = useAskSageCopilot();
   const [isMounted, setIsMounted] = useState(false);
   const [motion, setMotion] = useState<"enter" | "exit" | null>(null);
   const [query, setQuery] = useState("");
@@ -31,16 +35,26 @@ export default function ProductShellHelpWorkspace() {
   const [isManageAccountArticleOpen, setIsManageAccountArticleOpen] = useState(false);
   const [isSplitTransactionsArticleOpen, setIsSplitTransactionsArticleOpen] = useState(false);
   const [isHelpChatOpen, setIsHelpChatOpen] = useState(false);
+  const [shouldConnectToAgent, setShouldConnectToAgent] = useState(false);
+  const [copilotArticleUrl, setCopilotArticleUrl] = useState<string | null>(null);
+  const [supportMessages, setSupportMessages] = useState<SupportChatMessage[]>([]);
   const searchRef = useRef<SearchHandle>(null);
 
   useEffect(() => {
     const openHelp = (event: Event) => {
       const article = event instanceof CustomEvent ? event.detail?.article : undefined;
       const helpView = event instanceof CustomEvent ? event.detail?.view : undefined;
+      const articleUrl = event instanceof CustomEvent ? event.detail?.articleUrl : undefined;
+      const isResumingChat = event instanceof CustomEvent ? event.detail?.resume === true : false;
+      const shouldConnect = event instanceof CustomEvent ? event.detail?.connectToAgent !== false : true;
+      if (helpView !== "chat" && !SHOW_GENERAL_HELP_WORKSPACE) return;
       if (view === "chat") closeChat();
+      if (!isResumingChat) setSupportMessages([]);
       setQuery("");
       setSelectedTopic(null);
       setIsHelpChatOpen(helpView === "chat");
+      setShouldConnectToAgent(helpView === "chat" && shouldConnect);
+      setCopilotArticleUrl(typeof articleUrl === "string" ? articleUrl : null);
       setIsManageAccountArticleOpen(article === "manage-account-overview");
       setIsSplitTransactionsArticleOpen(article === "split-transactions");
       setIsMounted(true);
@@ -57,6 +71,19 @@ export default function ProductShellHelpWorkspace() {
   }, []);
 
   useEffect(() => {
+    if (!copilotArticleUrl || view !== "chat") return;
+    const frame = window.requestAnimationFrame(() => {
+      window.dispatchEvent(
+        new CustomEvent("sage:restore-copilot-help-article", {
+          detail: { articleUrl: copilotArticleUrl },
+        }),
+      );
+      setCopilotArticleUrl(null);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [copilotArticleUrl, view]);
+
+  useEffect(() => {
     if (isMounted && motion !== "exit" && !isHelpChatOpen) searchRef.current?.focus();
   }, [isMounted, motion, isHelpChatOpen]);
 
@@ -70,7 +97,10 @@ export default function ProductShellHelpWorkspace() {
 
   if (!isMounted) return null;
 
-  const closeHelp = () => setMotion("exit");
+  const closeHelp = () => {
+    setMotion("exit");
+    if (isHelpChatOpen) window.dispatchEvent(new Event("sage:support-chat-closed"));
+  };
 
   const handleAnimationEnd = (event: AnimationEvent<HTMLElement>) => {
     if (event.target !== event.currentTarget) return;
@@ -93,7 +123,7 @@ export default function ProductShellHelpWorkspace() {
       onAnimationEnd={handleAnimationEnd}
     >
       <div className="product-shell-help__header">
-        <Typography variant="section-heading" as="h2" mb={0}>Help and Support</Typography>
+        <Typography variant="section-heading" as="h2" mb={0}>Sage Assistant</Typography>
         <button
           type="button"
           className="product-shell-help__close"
@@ -106,10 +136,20 @@ export default function ProductShellHelpWorkspace() {
 
       <div className={`product-shell-help__content${isHelpChatOpen ? " product-shell-help__content--chat" : ""}`}>
         {isHelpChatOpen ? <HelpSupportChat
-          onBackToSearchResults={() => { setIsHelpChatOpen(false); setIsManageAccountArticleOpen(false); setSelectedTopic(HELP_TOPICS[0]); }}
-          onBackToArticle={() => { setIsHelpChatOpen(false); setSelectedTopic(null); setIsManageAccountArticleOpen(true); }}
-          onBackToHelpHome={() => { setIsHelpChatOpen(false); setIsManageAccountArticleOpen(false); setSelectedTopic(null); setQuery(""); }}
-        /> : <>
+          onBackToArticle={() => {
+            if (copilotArticleUrl) {
+              closeHelp();
+              reopenChat();
+              return;
+            }
+            closeHelp();
+            reopenChat();
+          }}
+          shouldConnectToAgent={shouldConnectToAgent}
+          messages={supportMessages}
+          onSendMessage={(message) => setSupportMessages((currentMessages) => [...currentMessages, message])}
+          onResetMessages={() => setSupportMessages([])}
+        /> : SHOW_GENERAL_HELP_WORKSPACE ? <>
         <div className="product-shell-help__search">
           <Search
             ref={searchRef}
@@ -145,7 +185,7 @@ export default function ProductShellHelpWorkspace() {
             <Typography variant="small" as="p" mb={0}>No help topics match your search.</Typography>
           )}
         </section>}
-        </>}
+        </> : null}
       </div>
 
       {!isHelpChatOpen ? <footer className="product-shell-help__footer">

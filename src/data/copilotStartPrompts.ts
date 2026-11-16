@@ -6,6 +6,6 @@ export const COPILOT_START_AI_PROMPTS = [
 ] as const;
 
 export const COPILOT_START_SUPPORT_PROMPTS = [
-  "How do I split a transaction?",
-  "How do I add more expenses?",
+  "How do I update my account details?",
+  "How do I view activity on my account?",
 ] as const;

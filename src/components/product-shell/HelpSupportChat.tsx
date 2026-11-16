@@ -1,15 +1,14 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { IconChevronRight, IconDotsVertical } from "@tabler/icons-react";
 import ButtonNext, { type ButtonProps } from "carbon-react/lib/components/button/__next__";
 import { ActionPopover, ActionPopoverItem } from "carbon-react/lib/components/action-popover";
-import MultiActionButton, { MultiActionButtonDivider } from "carbon-react/lib/components/multi-action-button";
-import { MenuItem } from "carbon-react/lib/components/menu";
+import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import Textbox from "carbon-react/lib/components/textbox";
 import Typography from "carbon-react/lib/components/typography";
-import copilotLogo from "../../assets/copilot-logo.svg";
+import { CopilotBackToButton } from "../copilot-sidebar/CopilotBackToButton";
 import ShellIcon from "./ShellIcon";
 
-type ChatMessage = { id: number; text: string };
+export type SupportChatMessage = { id: number; text: string };
 type ActionTriggerButtonProps = ButtonProps & {
   tabIndex: number;
   "data-element": string;
@@ -20,22 +19,37 @@ type ActionTriggerButtonProps = ButtonProps & {
 
 /** PROTOTYPE: The support conversation is local until live chat is connected. */
 export default function HelpSupportChat({
-  onBackToSearchResults,
   onBackToArticle,
-  onBackToHelpHome,
+  shouldConnectToAgent,
+  messages,
+  onSendMessage,
+  onResetMessages,
 }: {
-  onBackToSearchResults: () => void;
   onBackToArticle: () => void;
-  onBackToHelpHome: () => void;
+  shouldConnectToAgent: boolean;
+  messages: SupportChatMessage[];
+  onSendMessage: (message: SupportChatMessage) => void;
+  onResetMessages: () => void;
 }) {
   const [question, setQuestion] = useState("");
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [isConnectingToAgent, setIsConnectingToAgent] = useState(shouldConnectToAgent);
+
+  useEffect(() => {
+    if (!shouldConnectToAgent) {
+      setIsConnectingToAgent(false);
+      return;
+    }
+    setIsConnectingToAgent(true);
+    // PROTOTYPE: emulate the handover until a live-support connection is available.
+    const handoffTimer = window.setTimeout(() => setIsConnectingToAgent(false), 1600);
+    return () => window.clearTimeout(handoffTimer);
+  }, [shouldConnectToAgent]);
 
   const sendQuestion = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const message = question.trim();
     if (!message) return;
-    setMessages((currentMessages) => [...currentMessages, { id: Date.now(), text: message }]);
+    onSendMessage({ id: Date.now(), text: message });
     setQuestion("");
   };
 
@@ -44,7 +58,7 @@ export default function HelpSupportChat({
     const transcript = [
       "Help and Support chat transcript",
       "Copilot: Hi Molly!",
-      "Copilot: How can I help you with Sage Accounting?",
+      "Copilot: I can see you need help with updating your account details, how can I help you?",
       ...messages.map((message) => `Molly: ${message.text}`),
     ].join("\n");
     const downloadUrl = URL.createObjectURL(new Blob([transcript], { type: "text/plain" }));
@@ -58,12 +72,7 @@ export default function HelpSupportChat({
   return (
     <section className="product-shell-help-chat" aria-label="Help and Support chat">
       <div className="product-shell-help-chat__toolbar">
-        <MultiActionButton text="Back to" buttonType="secondary" size="small" menuWidth="calc(var(--product-shell-copilot-dock-width, 24rem) - var(--spacing400))">
-          <MenuItem onClick={onBackToArticle}>Article: Manage account overview</MenuItem>
-          <MenuItem onClick={onBackToSearchResults}>Search results: How do I update my account details</MenuItem>
-          <MultiActionButtonDivider />
-          <MenuItem onClick={onBackToHelpHome}>Help Home</MenuItem>
-        </MultiActionButton>
+        <CopilotBackToButton label="Back" onClick={onBackToArticle} />
         <div className="product-shell-help-chat__actions">
           <ActionPopover
             aria-label="Help chat actions"
@@ -74,23 +83,27 @@ export default function HelpSupportChat({
             }}
           >
             <ActionPopoverItem onClick={downloadTranscript}>Download transcript</ActionPopoverItem>
-            <ActionPopoverItem onClick={() => { setMessages([]); setQuestion(""); }}>Start a new chat</ActionPopoverItem>
+            <ActionPopoverItem onClick={() => { onResetMessages(); setQuestion(""); }}>Start a new chat</ActionPopoverItem>
           </ActionPopover>
         </div>
       </div>
 
       <div className="product-shell-help-chat__messages" aria-live="polite">
-        <div className="product-shell-help-chat__assistant-message">
-          <img className="product-shell-help-chat__avatar" src={copilotLogo} alt="" />
-          <div className="product-shell-help-chat__bubble">
-            <Typography variant="small" as="p" mb={0}>Hi Molly!</Typography>
+        {isConnectingToAgent ? (
+          <div className="product-shell-help-chat__connecting" role="status">
+            <LoaderSpinner size="small" showSpinnerLabel={false} />
+            <Typography variant="p" as="p" mb={0}>Connecting you to an agent...</Typography>
           </div>
-        </div>
-        <div className="product-shell-help-chat__assistant-message product-shell-help-chat__assistant-message--prompt">
-          <div className="product-shell-help-chat__bubble">
-            <Typography variant="small" as="p" mb={0}>How can I help you with <strong>Sage Accounting?</strong></Typography>
-          </div>
-        </div>
+        ) : (
+          <>
+            <div className="product-shell-help-chat__assistant-message">
+              <span className="product-shell-help-chat__agent-avatar" aria-hidden="true">S</span>
+              <div className="product-shell-help-chat__bubble">
+                <Typography variant="small" as="p" mb={0}>Hi Molly, I'm Sarah, how can I help you?</Typography>
+              </div>
+            </div>
+          </>
+        )}
         {messages.map((message) => (
           <Typography className="product-shell-help-chat__user-message" variant="small" as="p" mb={0} key={message.id}>
             {message.text}

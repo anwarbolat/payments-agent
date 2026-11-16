@@ -1,0 +1,22 @@
+.copilot-back-to-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing100);
+  min-width: 0;
+  padding: var(--spacing050);
+  border: none;
+  border-radius: var(--borderRadius100);
+  background: transparent;
+  color: var(--colorsUtilityYin090);
+  cursor: pointer;
+  font: var(--global-font-static-section-heading-s);
+}
+
+.copilot-back-to-button:hover {
+  background: var(--colorsUtilityMajor025);
+}
+
+.copilot-back-to-button:focus-visible {
+  outline: transparent var(--borderWidth300) solid;
+  box-shadow: var(--focus-shadow-default);
+}

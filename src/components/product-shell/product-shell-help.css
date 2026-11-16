@@ -54,11 +54,11 @@
 .product-shell-help-chat__toolbar { display: flex; align-items: center; justify-content: space-between; padding: var(--spacing100) var(--spacing200); background: var(--colorsUtilityMajor025); }
 .product-shell-help-chat__actions { display: flex; align-items: center; gap: var(--spacing050); }
 .product-shell-help-chat__messages { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: var(--spacing150); min-height: 0; padding: var(--spacing200); overflow-y: auto; }
+.product-shell-help-chat__connecting { display: flex; align-items: center; gap: var(--spacing150); padding: var(--spacing200); color: var(--colorsUtilityYin080); }
 .product-shell-help-chat__assistant-message { display: flex; align-items: flex-start; gap: var(--spacing100); }
 .product-shell-help-chat__bubble, .product-shell-help-chat__user-message { max-width: 75%; margin: 0; padding: var(--spacing200); border: var(--borderWidth100) solid var(--colorsUtilityMajor075); border-radius: var(--borderRadius200); background: var(--colorsUtilityYang100); }
 .product-shell-help-chat__bubble p, .product-shell-help-chat__user-message { margin: 0; font: var(--global-font-static-body-regular-m); }
-.product-shell-help-chat__assistant-message--prompt { margin-left: calc(var(--spacing500) + var(--spacing100)); }
-.product-shell-help-chat__avatar { display: block; flex: 0 0 var(--spacing500); width: var(--spacing500); height: var(--spacing500); }
+.product-shell-help-chat__agent-avatar { display: grid; flex: 0 0 var(--spacing500); width: var(--spacing500); height: var(--spacing500); place-items: center; border-radius: 50%; background: var(--colorsUtilityMajor100); color: var(--colorsUtilityYang100); font: var(--global-font-static-body-medium-m); }
 .product-shell-help-chat__user-message { align-self: flex-end; background: var(--colorsUtilityMajor025); }
 .product-shell-help-chat__composer { flex: 0 0 auto; padding: var(--spacing200); border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075); background: var(--colorsUtilityMajor025); }
 .product-shell-help-chat__composer-field { position: relative; }

@@ -14,6 +14,7 @@ import ProductHeader from "./ProductHeader";
 import ProductSidebar from "./ProductSidebar";
 import ProductShellCopilotWorkspace from "./ProductShellCopilotWorkspace";
 import CopilotFloatingPill from "./CopilotFloatingPill";
+import ProductFloatingSupportChatButton from "./ProductFloatingSupportChatButton";
 import ProductShellHelpWorkspace from "./ProductShellHelpWorkspace";
 import DailyBriefingHost from "../copilot-sidebar/DailyBriefingHost";
 import {
@@ -271,6 +272,7 @@ export default function ProductShellLayout() {
                 </div>
                 {/* Floating: always-visible input, or click-icon pill (sibling of page content). */}
                 <CopilotFloatingPill />
+                <ProductFloatingSupportChatButton />
                 <ProductShellCopilotWorkspace />
                 <ProductShellHelpWorkspace />
               </div>

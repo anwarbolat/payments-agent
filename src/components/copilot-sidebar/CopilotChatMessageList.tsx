@@ -16,6 +16,7 @@ import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import CopilotWaitIndicator from "./CopilotWaitIndicator";
 import { hasVatAskPriyaResponse } from "../../data/vatAskPriyaHandoff";
 import { SUPPORT_HANDOFF_LOADING_LABEL } from "../../data/copilotSupportHandoff";
+import { LIVE_SUPPORT_PHONE_DETAILS_REQUEST } from "../../data/copilotLiveSupport";
 import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotStartWelcome } from "./CopilotStartScreen";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
@@ -487,6 +488,35 @@ function MessageFollowUpActions({
 }) {
   if (msg.streaming || isWaitingForResponse || messageIndex !== messages.length - 1) {
     return null;
+  }
+
+  if (msg.workflowStepId === "live-support-offer") {
+    return (
+      <Box
+        className="sage-copilot-live-support-actions"
+        role="group"
+        aria-label="Live support options"
+      >
+        <ButtonNext
+          variantType="secondary"
+          fullWidth
+          onClick={() => {
+            window.dispatchEvent(
+              new CustomEvent("sage:open-help-support", { detail: { view: "chat" } }),
+            );
+          }}
+        >
+          Start a live chat
+        </ButtonNext>
+        <ButtonNext
+          variantType="secondary"
+          fullWidth
+          onClick={() => onSend(LIVE_SUPPORT_PHONE_DETAILS_REQUEST)}
+        >
+          Show phone support details
+        </ButtonNext>
+      </Box>
+    );
   }
 
   if (
@@ -1437,7 +1467,7 @@ export function CopilotChatMessageList({
       >
         <div className={`sage-copilot-chat-log__inner${lastUserMessageIndex >= 0 ? " sage-copilot-chat-log__inner--anchored" : ""}`}>
           {messages.length === 0 && !isWaitingForResponse ? (
-            <CopilotStartWelcome />
+            <CopilotStartWelcome onSend={(prompt) => onSend(prompt)} />
           ) : null}
           {messages.map((msg, i) => {
             const isCanvasOpen =
