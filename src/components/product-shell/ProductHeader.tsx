@@ -10,13 +10,8 @@ import GlobalNavigationHeaderIdentity from "./GlobalNavigationHeaderIdentity";
 import ProductGlobalCreateMenu from "./ProductGlobalCreateMenu";
 import ProductNotificationsMenu from "./ProductNotificationsMenu";
 import ProductHeaderAskCopilotButton from "./ProductHeaderAskCopilotButton";
-import ProductHeaderHelpSupportButton from "./ProductHeaderHelpSupportButton";
 import ProductProfileMenu from "./ProductProfileMenu";
 import ShellIcon from "./ShellIcon";
-
-// PROTOTYPE: Keep the direct Help and Support entry point available for later.
-// Contact support from a Copilot article continues to open the support chat.
-const SHOW_HELP_SUPPORT_ENTRY_POINT = false;
 
 type ProductHeaderProps = {
   navId: string;
@@ -78,7 +73,6 @@ export default function ProductHeader({
       <div className="product-shell-header__actions">
         <ProductGlobalCreateMenu />
         <ProductHeaderAskCopilotButton />
-        {SHOW_HELP_SUPPORT_ENTRY_POINT ? <ProductHeaderHelpSupportButton /> : null}
         <ProductNotificationsMenu />
         <ProductProfileMenu />
       </div>
