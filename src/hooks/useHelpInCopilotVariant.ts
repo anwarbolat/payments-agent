@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 const HELP_IN_COPILOT_VARIANT_STORAGE_KEY = "uifork-component-HelpInCopilot";
 
-export type HelpInCopilotVariant = "v1" | "v2" | "v3";
+export type HelpInCopilotVariant = "v1" | "v2" | "v3" | "v4";
 
 function getSelectedVariant(): HelpInCopilotVariant {
   if (typeof window === "undefined") return "v1";
@@ -12,9 +12,13 @@ function getSelectedVariant(): HelpInCopilotVariant {
 
   try {
     const parsedValue: unknown = JSON.parse(storedValue);
-    return parsedValue === "v2" || parsedValue === "v3" ? parsedValue : "v1";
+    return parsedValue === "v2" || parsedValue === "v3" || parsedValue === "v4"
+      ? parsedValue
+      : "v1";
   } catch {
-    return storedValue === "v2" || storedValue === "v3" ? storedValue : "v1";
+    return storedValue === "v2" || storedValue === "v3" || storedValue === "v4"
+      ? storedValue
+      : "v1";
   }
 }
 

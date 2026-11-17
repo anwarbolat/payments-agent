@@ -24,6 +24,7 @@ import {
   usesFlatSettingsShell,
 } from "../../data/globalNavigation";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
+import { useHelpInCopilotVariant } from "../../hooks/useHelpInCopilotVariant";
 import "./product-shell.css";
 import "./global-navigation.css";
 import "./global-navigation-v2.css";
@@ -50,6 +51,8 @@ function isBusinessFeedRoute(pathname: string) {
  * Theme follows the user’s system light / dark preference.
  */
 export default function ProductShellLayout() {
+  const helpInCopilotVariant = useHelpInCopilotVariant();
+  const showsSageAssistantPanel = helpInCopilotVariant !== "v3" && helpInCopilotVariant !== "v4";
   const location = useLocation();
   const navigate = useNavigate();
   const { pathname } = location;
@@ -274,7 +277,7 @@ export default function ProductShellLayout() {
                 <CopilotFloatingPill />
                 <CopilotHelpVariantsRegistry />
                 <ProductShellCopilotWorkspace />
-                <ProductShellHelpWorkspace />
+                {showsSageAssistantPanel ? <ProductShellHelpWorkspace /> : null}
               </div>
             </div>
           </main>

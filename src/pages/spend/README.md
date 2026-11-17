@@ -64,6 +64,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-11-17 — Hid the separate Sage Assistant panel in **v3-Spec A** and **v3-Spec B** so their Contact support journeys remain entirely inside Copilot.
 - 2026-11-17 — Added **v3-Spec B**: the v2-Spec A design with its Contact support handover kept inside Copilot as a live-agent chat.
 - 2026-11-17 — Added **v3-Spec A** for Copilot Help: it removes the global Help entry point and keeps article follow-up in the Copilot conversation instead of handing over to live support.
 - 2026-11-17 — In the **v2-Spec B** HelpInCopilot variant, support handover now starts as a Copilot chatbot conversation; **v2-Spec A** retains the live-agent handover.
