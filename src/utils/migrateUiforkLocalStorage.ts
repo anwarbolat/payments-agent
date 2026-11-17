@@ -5,6 +5,8 @@
  */
 const BUSINESS_FEED_UIFORK_STORAGE_KEY = "uifork-component-BusinessFeed";
 const BUSINESS_FEED_UIFORK_VERSIONS = ["v1", "v2"] as const;
+const LEGACY_HELP_IN_COPILOT_UIFORK_STORAGE_KEY = "uifork-component-AskSageChatView";
+const HELP_IN_COPILOT_UIFORK_STORAGE_KEY = "uifork-component-HelpInCopilot";
 
 function readUiforkStoredValue(key: string): string | null {
   const raw = window.localStorage.getItem(key);
@@ -41,14 +43,21 @@ export function migrateUiforkLocalStorage(): void {
   const businessFeedVersion = readUiforkStoredValue(BUSINESS_FEED_UIFORK_STORAGE_KEY);
   if (!businessFeedVersion || businessFeedVersion === "v1") {
     window.localStorage.setItem(BUSINESS_FEED_UIFORK_STORAGE_KEY, JSON.stringify("v2"));
-    return;
-  }
-
-  if (
+  } else if (
     !BUSINESS_FEED_UIFORK_VERSIONS.includes(
       businessFeedVersion as (typeof BUSINESS_FEED_UIFORK_VERSIONS)[number],
     )
   ) {
     window.localStorage.setItem(BUSINESS_FEED_UIFORK_STORAGE_KEY, JSON.stringify("v2"));
+  }
+
+  // Preserve the selected Help variant after its reviewer-facing UIFork name changed.
+  const savedHelpVersion = readUiforkStoredValue(HELP_IN_COPILOT_UIFORK_STORAGE_KEY);
+  const legacyHelpVersion = readUiforkStoredValue(LEGACY_HELP_IN_COPILOT_UIFORK_STORAGE_KEY);
+  if (!savedHelpVersion && legacyHelpVersion) {
+    window.localStorage.setItem(
+      HELP_IN_COPILOT_UIFORK_STORAGE_KEY,
+      JSON.stringify(legacyHelpVersion),
+    );
   }
 }

@@ -2045,6 +2045,27 @@ export function useCopilotChat(
     }, SUPPORT_HANDOFF_LOADING_MS);
   };
 
+  /** PROTOTYPE: v3-Spec A keeps article follow-up in Copilot rather than live support. */
+  const continueSplitTransactionHelp = () => {
+    ++sendGenerationRef.current;
+    setIsWaitingForResponse(true);
+    setLoadingPhase(0);
+    setLoadingKind("reply");
+    setSupportHandoffScrollRequest((previous) => previous + 1);
+
+    window.setTimeout(() => {
+      setMessages((previous) => [
+        ...previous,
+        {
+          role: "assistant",
+          content: "I can help further with splitting a transaction. What would you like to know more about?",
+        },
+      ]);
+      setIsWaitingForResponse(false);
+      setSupportHandoffScrollRequest((previous) => previous + 1);
+    }, scaleCopilotLoadingMs(COPILOT_RESPONSE_WAIT_MS));
+  };
+
   return {
     openCanvasIndex,
     setOpenCanvasIndex,
@@ -2078,6 +2099,7 @@ export function useCopilotChat(
     openGettingStarted,
     closeChatSidebar,
     handleSend,
+    continueSplitTransactionHelp,
     activeWorkflow,
     openCanvasForMessage,
     chatScenario,

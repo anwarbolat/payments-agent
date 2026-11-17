@@ -64,6 +64,15 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-11-17 — Added **v3-Spec B**: the v2-Spec A design with its Contact support handover kept inside Copilot as a live-agent chat.
+- 2026-11-17 — Added **v3-Spec A** for Copilot Help: it removes the global Help entry point and keeps article follow-up in the Copilot conversation instead of handing over to live support.
+- 2026-11-17 — In the **v2-Spec B** HelpInCopilot variant, support handover now starts as a Copilot chatbot conversation; **v2-Spec A** retains the live-agent handover.
+- 2026-11-17 — Kept a single Copilot conversation while switching between global Help and Copilot entry points; only blank-panel prompt suggestions change.
+- 2026-11-17 — Made the global Copilot icon switch an open help-only Copilot panel directly to the standard Copilot start panel.
+- 2026-11-17 — Expanded the Help-start panel to five common Home questions and updated its heading for clearer guidance.
+- 2026-11-17 — The global Help icon now opens the shared Copilot panel with help-only start prompts; standard Copilot keeps its AI and help prompts.
+- 2026-11-17 — Renamed the Copilot Help component in UIFork to **HelpInCopilot** for clearer reviewer-facing variant selection.
+- 2026-11-17 — Kept the Copilot Help UIFork variants available while Copilot is closed, so reviewers can choose **v2-Spec A** or **v2-Spec B** before opening the chat.
 - 2026-11-17 — Added a shared Help icon beside Copilot in the global header for every prototype variant, and removed the active-support notification from the Copilot icon.
 - 2026-11-17 — Added UIFork variants for the Copilot Help screen: **v2-Spec A** preserves the current handover design and **v2-Spec B** is available for further exploration on the same route.
 - 2026-11-16 — Active Sage Assistant chats now return to Copilot with a badged chat shortcut beside the current conversation name; selecting it resumes the same support chat.

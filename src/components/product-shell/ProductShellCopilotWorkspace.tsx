@@ -18,7 +18,7 @@ import CopilotDockResizeHandle, {
 } from "./CopilotDockResizeHandle";
 import "../../pages/spend/ask-sage-copilot.css";
 
-const AskSageChatView = lazy(() => import("../../pages/spend/AskSageChatView"));
+const HelpInCopilot = lazy(() => import("../../pages/spend/HelpInCopilot"));
 
 /** Remember width for this browser session while the shell stays mounted. */
 let rememberedDockWidthPx = COPILOT_DOCK_WIDTH_DEFAULT_PX;
@@ -481,7 +481,7 @@ export default function ProductShellCopilotWorkspace() {
       {!isExiting ? (
         <section className="ask-sage__workspace" aria-label="Sage Copilot chat">
           <Suspense fallback={<RouteFallback />}>
-            <AskSageChatView chat={chat} taskTitle={taskTitle} onCloseChat={closeChat} />
+            <HelpInCopilot chat={chat} taskTitle={taskTitle} onCloseChat={closeChat} />
           </Suspense>
         </section>
       ) : null}

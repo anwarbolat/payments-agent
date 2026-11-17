@@ -600,6 +600,11 @@
   width: max-content !important;
 }
 
+/* Keep AI and Help prompt buttons on the same horizontal spacing rhythm. */
+.sage-copilot-chat-empty .sage-copilot-start-prompt {
+  padding-inline: var(--spacing150);
+}
+
 .sage-copilot-start-prompt [data-role="button-child-container"] {
   min-width: 0;
   flex-wrap: wrap;

@@ -50,7 +50,7 @@ import "../../components/agent-hub/agent-hub.css";
 import "./ask-sage-copilot.css";
 import "./business-feed-v2-layout.css";
 
-const AskSageChatView = lazy(() => import("./AskSageChatView"));
+const HelpInCopilot = lazy(() => import("./HelpInCopilot"));
 
 const FEED_V2_DEFERRED_SECTIONS_MS = 450;
 const FEED_SECTION_DRAG_GROUP = "feed-section";
@@ -414,7 +414,7 @@ export default function BusinessFeedV2() {
       >
         {showChatView ? (
           <Suspense fallback={<RouteFallback />}>
-            <AskSageChatView chat={chat} taskTitle={taskTitle} onCloseChat={closeChat} />
+            <HelpInCopilot chat={chat} taskTitle={taskTitle} onCloseChat={closeChat} />
           </Suspense>
         ) : (
           <div className="ask-sage__hub ask-sage__hub--loaded">

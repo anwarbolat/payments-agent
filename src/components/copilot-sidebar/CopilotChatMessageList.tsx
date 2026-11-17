@@ -19,6 +19,7 @@ import { SUPPORT_HANDOFF_LOADING_LABEL } from "../../data/copilotSupportHandoff"
 import { LIVE_SUPPORT_PHONE_DETAILS_REQUEST } from "../../data/copilotLiveSupport";
 import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotStartWelcome } from "./CopilotStartScreen";
+import type { AskSageStartScreen } from "../../context/AskSageCopilotContext";
 import { CopilotDisclaimer } from "./CopilotDisclaimer";
 import { CopilotEmailDraftCard } from "./CopilotEmailDraftCard";
 import { CopilotCompanyProfileCard } from "./CopilotCompanyProfileCard";
@@ -1206,6 +1207,8 @@ type CopilotChatMessageListProps = {
   /** PROTOTYPE: undo the latest user turn so designers can revisit prior options. */
   onUndoLastUserTurn?: () => void;
   onOpenHelpArticle?: (url: string) => void;
+  /** Controls whether the fresh panel shows all Copilot or help-only suggestions. */
+  startScreen?: AskSageStartScreen;
 };
 
 export function CopilotChatMessageList({
@@ -1248,6 +1251,7 @@ export function CopilotChatMessageList({
   onInvoiceTemplateAccentHexChange,
   onUndoLastUserTurn,
   onOpenHelpArticle,
+  startScreen = "copilot",
 }: CopilotChatMessageListProps) {
   const messages = useStreamedReplies(sourceMessages, chatScenario?.id);
   const [showJumpToLatest, setShowJumpToLatest] = useState(false);
@@ -1467,7 +1471,7 @@ export function CopilotChatMessageList({
       >
         <div className={`sage-copilot-chat-log__inner${lastUserMessageIndex >= 0 ? " sage-copilot-chat-log__inner--anchored" : ""}`}>
           {messages.length === 0 && !isWaitingForResponse ? (
-            <CopilotStartWelcome onSend={(prompt) => onSend(prompt)} />
+            <CopilotStartWelcome onSend={(prompt) => onSend(prompt)} startScreen={startScreen} />
           ) : null}
           {messages.map((msg, i) => {
             const isCanvasOpen =

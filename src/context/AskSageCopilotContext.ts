@@ -8,6 +8,7 @@ import type { VatAskPriyaStatus } from "../data/vatAskPriyaHandoff";
 type AskSageCopilotChat = ReturnType<typeof useCopilotChat>;
 
 export type AskSageView = "hub" | "chat";
+export type AskSageStartScreen = "copilot" | "help";
 export type VatPriorityStage = "outstanding" | "scheme" | "complete";
 /** How Copilot fills the main column: docked rail vs replacing the current page. */
 export type CopilotPresentation = "docked" | "fullscreen";
@@ -15,6 +16,10 @@ export type CopilotPresentation = "docked" | "fullscreen";
 export type AskSageCopilotContextValue = {
   chat: AskSageCopilotChat;
   view: AskSageView;
+  /** Controls the suggestions shown for a fresh Copilot conversation. */
+  startScreen: AskSageStartScreen;
+  /** Switch the suggestions shown on a blank conversation without clearing its thread. */
+  setStartScreen: (startScreen: AskSageStartScreen) => void;
   taskName: string | null;
   selectedId: string | null;
   /** Live Business feed task sections (To review / Recents). */
@@ -37,6 +42,8 @@ export type AskSageCopilotContextValue = {
   runCopilotAction: (actionId: string, prompt: string) => void;
   /** Open a fresh blank Copilot chat in the current docked / fullscreen presentation. */
   openNewChat: () => void;
+  /** Open a fresh Copilot conversation with help-only suggestions. */
+  openHelpChat: () => void;
   /**
    * Re-show the Copilot panel without clearing the thread.
    * Used when reopening after a soft close (header toggle / Close).

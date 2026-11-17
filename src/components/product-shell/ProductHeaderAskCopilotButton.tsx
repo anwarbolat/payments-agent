@@ -7,6 +7,8 @@ export default function ProductHeaderAskCopilotButton() {
   const [showMode] = useCopilotShowMode("sidebar");
   const {
     view,
+    startScreen,
+    setStartScreen,
     taskName,
     chat,
     openNewChat,
@@ -16,7 +18,7 @@ export default function ProductHeaderAskCopilotButton() {
   } = useAskSageCopilot();
   const isOpen = view === "chat";
   // Soft-close keeps the thread in memory — reopen it instead of starting blank.
-  const hasPersistedSession = taskName != null || chat.messages.length > 0;
+  const hasPersistedSession = taskName !== "New chat" && chat.messages.length > 0;
 
   // Floating mode uses the on-page pill — hide the header entry point.
   if (showMode === "floating") {
@@ -32,6 +34,11 @@ export default function ProductHeaderAskCopilotButton() {
       data-compact-label={isOpen ? "Close Copilot" : "Ask Copilot"}
       onClick={() => {
         if (isOpen) {
+          if (startScreen === "help") {
+            setCopilotPresentation("docked");
+            setStartScreen("copilot");
+            return;
+          }
           closeChat();
           return;
         }

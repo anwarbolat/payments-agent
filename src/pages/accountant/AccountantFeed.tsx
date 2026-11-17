@@ -29,7 +29,7 @@ import { formatClockTime } from "../../utils/mockDates";
 import "../../components/agent-hub/agent-hub.css";
 import "../spend/ask-sage-copilot.css";
 
-const AskSageChatView = lazy(() => import("../spend/AskSageChatView"));
+const HelpInCopilot = lazy(() => import("../spend/HelpInCopilot"));
 
 /** PROTOTYPE: simulated load for For you pods — replace with real API readiness */
 const FEED_DEFERRED_SECTIONS_MS = 450;
@@ -276,7 +276,7 @@ export default function AccountantFeed() {
       >
         {showChatView ? (
           <Suspense fallback={<RouteFallback />}>
-            <AskSageChatView chat={chat} taskTitle={taskTitle} onCloseChat={closeChat} />
+            <HelpInCopilot chat={chat} taskTitle={taskTitle} onCloseChat={closeChat} />
           </Suspense>
         ) : (
           <div className="ask-sage__hub ask-sage__hub--loaded">

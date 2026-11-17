@@ -5,6 +5,7 @@ import { ActionPopover, ActionPopoverItem } from "carbon-react/lib/components/ac
 import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import Textbox from "carbon-react/lib/components/textbox";
 import Typography from "carbon-react/lib/components/typography";
+import { useHelpInCopilotVariant } from "../../hooks/useHelpInCopilotVariant";
 import { CopilotBackToButton } from "../copilot-sidebar/CopilotBackToButton";
 import ShellIcon from "./ShellIcon";
 
@@ -31,11 +32,14 @@ export default function HelpSupportChat({
   onSendMessage: (message: SupportChatMessage) => void;
   onResetMessages: () => void;
 }) {
+  const helpInCopilotVariant = useHelpInCopilotVariant();
+  const usesCopilotChatbot = helpInCopilotVariant === "v2";
+  const shouldConnectToLiveAgent = shouldConnectToAgent && !usesCopilotChatbot;
   const [question, setQuestion] = useState("");
-  const [isConnectingToAgent, setIsConnectingToAgent] = useState(shouldConnectToAgent);
+  const [isConnectingToAgent, setIsConnectingToAgent] = useState(shouldConnectToLiveAgent);
 
   useEffect(() => {
-    if (!shouldConnectToAgent) {
+    if (!shouldConnectToLiveAgent) {
       setIsConnectingToAgent(false);
       return;
     }
@@ -43,7 +47,7 @@ export default function HelpSupportChat({
     // PROTOTYPE: emulate the handover until a live-support connection is available.
     const handoffTimer = window.setTimeout(() => setIsConnectingToAgent(false), 1600);
     return () => window.clearTimeout(handoffTimer);
-  }, [shouldConnectToAgent]);
+  }, [shouldConnectToLiveAgent]);
 
   const sendQuestion = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -57,8 +61,8 @@ export default function HelpSupportChat({
     // PROTOTYPE: create a local text file until support chat exports are connected.
     const transcript = [
       "Help and Support chat transcript",
-      "Copilot: Hi Molly!",
-      "Copilot: I can see you need help with updating your account details, how can I help you?",
+      usesCopilotChatbot ? "Copilot: Hi Molly!" : "Sage Assistant: Hi Molly, I'm Sarah, how can I help you?",
+      ...(usesCopilotChatbot ? ["Copilot: How can I help you with Sage Accounting?"] : []),
       ...messages.map((message) => `Molly: ${message.text}`),
     ].join("\n");
     const downloadUrl = URL.createObjectURL(new Blob([transcript], { type: "text/plain" }));
@@ -97,9 +101,18 @@ export default function HelpSupportChat({
         ) : (
           <>
             <div className="product-shell-help-chat__assistant-message">
-              <span className="product-shell-help-chat__agent-avatar" aria-hidden="true">S</span>
-              <div className="product-shell-help-chat__bubble">
-                <Typography variant="small" as="p" mb={0}>Hi Molly, I'm Sarah, how can I help you?</Typography>
+              {usesCopilotChatbot ? <img className="product-shell-help-chat__agent-avatar product-shell-help-chat__agent-avatar--copilot" src="/copilot-logo.svg" alt="" /> : <img className="product-shell-help-chat__agent-avatar product-shell-help-chat__agent-avatar--support" src="/avatars/live-support-agent.svg" alt="Sarah" />}
+              <div className="product-shell-help-chat__assistant-messages">
+                {usesCopilotChatbot ? <>
+                  <div className="product-shell-help-chat__bubble">
+                    <Typography variant="small" as="p" mb={0}>Hi Molly!</Typography>
+                  </div>
+                  <div className="product-shell-help-chat__bubble">
+                    <Typography variant="small" as="p" mb={0}>How can I help you with <strong>Sage Accounting?</strong></Typography>
+                  </div>
+                </> : <div className="product-shell-help-chat__bubble">
+                  <Typography variant="small" as="p" mb={0}>Hi Molly, I'm Sarah, how can I help you?</Typography>
+                </div>}
               </div>
             </div>
           </>

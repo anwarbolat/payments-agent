@@ -13,6 +13,7 @@ import ProductKeyboardShortcutHandler from "./ProductKeyboardShortcutHandler";
 import ProductHeader from "./ProductHeader";
 import ProductSidebar from "./ProductSidebar";
 import ProductShellCopilotWorkspace from "./ProductShellCopilotWorkspace";
+import CopilotHelpVariantsRegistry from "./CopilotHelpVariantsRegistry";
 import CopilotFloatingPill from "./CopilotFloatingPill";
 import ProductShellHelpWorkspace from "./ProductShellHelpWorkspace";
 import DailyBriefingHost from "../copilot-sidebar/DailyBriefingHost";
@@ -271,6 +272,7 @@ export default function ProductShellLayout() {
                 </div>
                 {/* Floating: always-visible input, or click-icon pill (sibling of page content). */}
                 <CopilotFloatingPill />
+                <CopilotHelpVariantsRegistry />
                 <ProductShellCopilotWorkspace />
                 <ProductShellHelpWorkspace />
               </div>

@@ -1,4 +1,4 @@
-import AskSageChatView from "../spend/AskSageChatView";
+import HelpInCopilot from "../spend/HelpInCopilot";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { WELCOME_ONBOARDING_RESPONSE_PRESET } from "../../components/copilot-sidebar/welcomeOnboardingChat";
 import "../../pages/spend/ask-sage-copilot.css";
@@ -34,7 +34,7 @@ export default function WelcomeCopilotWorkspace({
       }${chat.isFullScreen ? " ask-sage--fullscreen" : ""}`}
     >
       <section className="ask-sage__workspace" aria-label="Sage Copilot chat">
-        <AskSageChatView
+        <HelpInCopilot
           chat={chat}
           taskTitle={taskTitle}
           onCloseChat={closeChat}

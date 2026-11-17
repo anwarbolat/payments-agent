@@ -123,6 +123,7 @@ export default function AskSageChatView({
     setCopilotPresentation,
     copilotDockMaximized,
     setCopilotDockMaximized,
+    startScreen,
   } = useAskSageCopilot();
   const [showConversationsHistory, setShowConversationsHistory] = useState(false);
   const [helpArticleUrl, setHelpArticleUrl] = useState<string | null>(null);
@@ -454,11 +455,7 @@ export default function AskSageChatView({
               onBackToCopilot={() => setHelpArticleUrl(null)}
               onContactSupport={() => {
                 setHelpArticleUrl(null);
-                  window.dispatchEvent(
-                    new CustomEvent("sage:open-help-support", {
-                      detail: { view: "chat", articleUrl: helpArticleUrl },
-                    }),
-                  );
+                chat.startSupportHandoff();
               }}
               showBackButton={false}
             />
@@ -513,6 +510,7 @@ export default function AskSageChatView({
                       }
                     }
               }
+              startScreen={startScreen}
               chatScenario={chat.chatScenario}
               quickPickOpen={chat.quickPickOpen}
               activeQuickPick={chat.activeQuickPick}

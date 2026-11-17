@@ -10,6 +10,7 @@ import { useLocation, useNavigate, type NavigateOptions } from "react-router-dom
 import {
   AskSageCopilotContext,
   type AskSageCopilotContextValue,
+  type AskSageStartScreen,
   type AskSageView,
 } from "../../context/AskSageCopilotContext";
 import {
@@ -80,7 +81,9 @@ export function AskSageCopilotProvider({
   const { pathname } = useLocation();
   const { mode, audience } = useNavigationPreferences();
   const [view, setView] = useState<AskSageView>("hub");
+  const [startScreen, setStartScreen] = useState<AskSageStartScreen>("copilot");
   const prevActiveRef = useRef(false);
+  const pendingNewChatStartScreenRef = useRef<AskSageStartScreen>("copilot");
   const [taskName, setTaskName] = useState<string | null>(null);
   const [chatScenario, setChatScenario] = useState<CopilotChatScenario | null>(null);
   /** Seed history plus chats archived when starting a new conversation. */
@@ -347,7 +350,7 @@ export function AskSageCopilotProvider({
    * Docked sidebar stays docked; fullscreen / maximised stays full width.
    * Archives the open thread to Recents first.
    */
-  const openNewChatNow = useCallback(() => {
+  const openNewChatNow = useCallback((nextStartScreen: AskSageStartScreen = "copilot") => {
     saveActiveTaskChatSnapshot();
     archiveCurrentChatToRecents();
     completePendingTask();
@@ -360,6 +363,7 @@ export function AskSageCopilotProvider({
     setActiveTaskId(null);
     openTaskBaselineRef.current = 0;
     setTaskName("New chat");
+    setStartScreen(nextStartScreen);
     setView("chat");
     // Blank thread — drop any page-level daily briefing left from the prior chat.
     requestCloseDailyBriefing();
@@ -373,8 +377,24 @@ export function AskSageCopilotProvider({
       return;
     }
 
+    pendingNewChatStartScreenRef.current = "copilot";
     pendingNewChatRef.current = true;
   }, [active, openNewChatNow]);
+
+  const openHelpChat = useCallback(() => {
+    if (view === "chat") {
+      setStartScreen("help");
+      return;
+    }
+
+    if (active) {
+      openNewChatNow("help");
+      return;
+    }
+
+    pendingNewChatStartScreenRef.current = "help";
+    pendingNewChatRef.current = true;
+  }, [active, openNewChatNow, view]);
 
   /** Reopen the panel with the current thread intact (after soft close). */
   const reopenChat = useCallback(() => {
@@ -885,7 +905,7 @@ export function AskSageCopilotProvider({
       pendingAgentHubTaskRef.current = null;
 
       if (pendingNewChat) {
-        openNewChatNow();
+        openNewChatNow(pendingNewChatStartScreenRef.current);
       } else if (pendingChatId) {
         returnPathAfterCloseRef.current = null;
         openExistingChatNow(pendingChatId);
@@ -977,6 +997,8 @@ export function AskSageCopilotProvider({
     () => ({
       chat,
       view,
+      startScreen,
+      setStartScreen,
       taskName: displayedTaskName,
       selectedId,
       taskSections: displayTaskSections,
@@ -989,6 +1011,7 @@ export function AskSageCopilotProvider({
       sendPrompt,
       runCopilotAction,
       openNewChat,
+      openHelpChat,
       reopenChat,
       recentChats,
       syncCurrentChatToRecents,
@@ -1014,6 +1037,8 @@ export function AskSageCopilotProvider({
     [
       chat,
       view,
+      startScreen,
+      setStartScreen,
       displayedTaskName,
       selectedId,
       displayTaskSections,
@@ -1026,6 +1051,7 @@ export function AskSageCopilotProvider({
       sendPrompt,
       runCopilotAction,
       openNewChat,
+      openHelpChat,
       reopenChat,
       recentChats,
       syncCurrentChatToRecents,
