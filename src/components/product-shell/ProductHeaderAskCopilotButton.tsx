@@ -1,12 +1,10 @@
 import { IconSparkles } from "@tabler/icons-react";
-import { useActiveSageAssistantChat } from "../../hooks/useActiveSageAssistantChat";
 import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import { useCopilotShowMode } from "../../hooks/useCopilotShowMode";
 import ShellIcon from "./ShellIcon";
 
 export default function ProductHeaderAskCopilotButton() {
   const [showMode] = useCopilotShowMode("sidebar");
-  const { hasActiveSupportChat } = useActiveSageAssistantChat();
   const {
     view,
     taskName,
@@ -28,9 +26,7 @@ export default function ProductHeaderAskCopilotButton() {
   return (
     <button
       type="button"
-      className={`product-shell-header__icon-btn product-shell-header__ask-copilot${
-        hasActiveSupportChat ? " product-shell-header__ask-copilot--support-active" : ""
-      }`}
+      className="product-shell-header__icon-btn product-shell-header__ask-copilot"
       aria-label={isOpen ? "Close Copilot" : "Ask Copilot"}
       aria-pressed={isOpen}
       data-compact-label={isOpen ? "Close Copilot" : "Ask Copilot"}
@@ -50,11 +46,6 @@ export default function ProductHeaderAskCopilotButton() {
       }}
     >
       <ShellIcon icon={IconSparkles} size={18} />
-      {hasActiveSupportChat ? (
-        <span className="product-shell-header__ask-copilot-badge" aria-hidden="true">
-          1
-        </span>
-      ) : null}
     </button>
   );
 }
