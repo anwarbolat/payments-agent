@@ -13,7 +13,6 @@ import ProductHeaderAskCopilotButton from "./ProductHeaderAskCopilotButton";
 import ProductHeaderHelpSupportButton from "./ProductHeaderHelpSupportButton";
 import ProductProfileMenu from "./ProductProfileMenu";
 import ShellIcon from "./ShellIcon";
-import { useHelpInCopilotVariant } from "../../hooks/useHelpInCopilotVariant";
 
 type ProductHeaderProps = {
   navId: string;
@@ -37,9 +36,6 @@ export default function ProductHeader({
   navigationMode = "ai-accounting",
 }: ProductHeaderProps) {
   const isGlobalNavigation = navigationMode === "global";
-  const helpInCopilotVariant = useHelpInCopilotVariant();
-  const hidesGlobalHelpEntry =
-    helpInCopilotVariant === "v3" || helpInCopilotVariant === "v4";
 
   return (
     <header className="product-shell-header">
@@ -78,7 +74,7 @@ export default function ProductHeader({
       <div className="product-shell-header__actions">
         <ProductGlobalCreateMenu />
         <ProductHeaderAskCopilotButton />
-        {!hidesGlobalHelpEntry ? <ProductHeaderHelpSupportButton /> : null}
+        <ProductHeaderHelpSupportButton />
         <ProductNotificationsMenu />
         <ProductProfileMenu />
       </div>

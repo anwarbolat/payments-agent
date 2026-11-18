@@ -64,6 +64,8 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-11-18 — Restored the global Help icon in both v3 variants; it opens Copilot directly into the help-prompts start screen.
+- 2026-11-18 — In **v3-Spec A**, choosing **Start a live chat** after typing “Speak with a human” now starts the live-agent conversation inside Copilot.
 - 2026-11-18 — Hid the global Help icon in **v3-Spec B**, keeping both v3 support journeys within Copilot.
 - 2026-11-18 — Switching to a UI Fork variant now resets the Copilot and Sage Assistant state so every variant starts from its own beginning.
 - 2026-11-18 — Switching from a v3 in-Copilot live-agent chat to either v2 variant now clears that handover from Copilot, preserving the distinct Sage Assistant journey in v2.

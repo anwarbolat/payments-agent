@@ -2086,11 +2086,7 @@ export function useCopilotChat(
       return;
     }
 
-    if (helpInCopilotVariant === "v3") {
-      continueCopilotHelpWithHumanRequest();
-      return;
-    }
-
+    // PROTOTYPE: both v3 variants keep an explicit live-chat request inside Copilot.
     startSupportHandoff();
   }
 
@@ -2118,12 +2114,6 @@ export function useCopilotChat(
   function continueSplitTransactionHelp() {
     addCopilotHelpFollowUp(
       "I can help further with splitting a transaction. What would you like to know more about?",
-    );
-  }
-
-  function continueCopilotHelpWithHumanRequest() {
-    addCopilotHelpFollowUp(
-      "I can help with that here. What would you like to know more about?",
     );
   }
 
