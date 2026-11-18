@@ -42,8 +42,9 @@ import {
 import { buildSupportHandoffMessage } from "../../data/copilotSupportHandoff";
 import {
   isLiveSupportRequest,
+  LIVE_SUPPORT_CALLBACK_REQUEST,
   LIVE_SUPPORT_OFFER,
-  LIVE_SUPPORT_PHONE_DETAILS_REQUEST,
+  LIVE_SUPPORT_START_CHAT_REQUEST,
 } from "../../data/copilotLiveSupport";
 import { formatTodayTime } from "../../utils/mockDates";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
@@ -139,6 +140,7 @@ import {
   COPILOT_RESPONSE_WAIT_MS,
   scaleCopilotLoadingMs,
 } from "../../utils/copilotLoadingWait";
+import { useHelpInCopilotVariant } from "../../hooks/useHelpInCopilotVariant";
 
 /** PROTOTYPE: simulated canvas fetch — keep in sync across open paths */
 const CANVAS_LOADING_MS = 2000;
@@ -188,6 +190,7 @@ export function useCopilotChat(
   chatScenario: CopilotChatScenario | null = null,
   onWorkflowStepResolved?: (event: CopilotWorkflowStepResolvedEvent) => void,
 ) {
+  const helpInCopilotVariant = useHelpInCopilotVariant();
   const [openCanvasIndex, setOpenCanvasIndex] = useState<OpenCanvasIndex>(null);
   const [isCanvasExpanded, setIsCanvasExpanded] = useState(false);
   const [isCanvasLoading, setIsCanvasLoading] = useState(false);
@@ -232,6 +235,7 @@ export function useCopilotChat(
   );
   const barclaysFlowTimersRef = useRef<number[]>([]);
   const supportHandoffTimeoutRef = useRef<number | null>(null);
+  const previousHelpInCopilotVariantRef = useRef(helpInCopilotVariant);
   /** Bumped on undo so in-flight simulated replies are ignored. */
   const sendGenerationRef = useRef(0);
   const pendingOpenAreaRef = useRef<CopilotOpenArea | null>(null);
@@ -669,11 +673,19 @@ export function useCopilotChat(
   const clearChat = () => {
     clearCanvasLoadingTimeout();
     clearBarclaysFlowTimers();
+    if (supportHandoffTimeoutRef.current != null) {
+      window.clearTimeout(supportHandoffTimeoutRef.current);
+      supportHandoffTimeoutRef.current = null;
+    }
     sendGenerationRef.current += 1;
     pendingWorkflowCanvasTransitionRef.current = false;
     setMessages([]);
     setQuestion("");
     setActiveWorkflow(null);
+    setIsWaitingForResponse(false);
+    setLoadingPhase(0);
+    setLoadingKind("reply");
+    setSupportHandoffScrollRequest((previous) => previous + 1);
     setOpenCanvasIndex(null);
     setIsCanvasExpanded(false);
     setIsCanvasLoading(false);
@@ -693,6 +705,18 @@ export function useCopilotChat(
     prevMessageCountRef.current = 0;
     prevChatScenarioIdRef.current = null;
   };
+
+  useLayoutEffect(() => {
+    const previousVariant = previousHelpInCopilotVariantRef.current;
+    previousHelpInCopilotVariantRef.current = helpInCopilotVariant;
+
+    if (previousVariant !== helpInCopilotVariant) {
+      clearChat();
+    }
+    // The UI Fork selector dispatches its storage update after changing a variant.
+    // Clearing here gives every variant a fresh Copilot starting screen before paint.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [helpInCopilotVariant]);
 
   const openGettingStarted = () => {
     setIsCanvasExpanded(false);
@@ -880,6 +904,15 @@ export function useCopilotChat(
         : selectedIds.length === 1
         ? `Chase invoice ${selectedIds[0]}`
         : `Chase invoices ${selectedIds.join(", ")}`);
+
+    if (trimmed === LIVE_SUPPORT_START_CHAT_REQUEST) {
+      setQuestion("");
+      setComposerAttachment(null);
+      setAttachedComposerPills([]);
+      setSelectedBankTransactionIds(new Set());
+      startVariantLiveSupport();
+      return;
+    }
 
     const normalizedSend = content.trim().toLowerCase();
     const isVatReturnApprove =
@@ -1263,12 +1296,12 @@ export function useCopilotChat(
         return;
       }
 
-      if (content === LIVE_SUPPORT_PHONE_DETAILS_REQUEST) {
+      if (content === LIVE_SUPPORT_CALLBACK_REQUEST) {
         setMessages((previous) => [
           ...previous,
           {
             role: "assistant",
-            content: "Phone support details will be available here when this prototype is connected to the support service.",
+            content: "Thanks — we’ll arrange a call back and let you know when a support specialist is available.",
           },
         ]);
         setIsWaitingForResponse(false);
@@ -2027,7 +2060,7 @@ export function useCopilotChat(
     });
   };
 
-  const startSupportHandoff = () => {
+  function startSupportHandoff() {
     if (supportHandoffTimeoutRef.current != null) {
       window.clearTimeout(supportHandoffTimeoutRef.current);
     }
@@ -2043,10 +2076,25 @@ export function useCopilotChat(
       setIsWaitingForResponse(false);
       setSupportHandoffScrollRequest((previous) => previous + 1);
     }, SUPPORT_HANDOFF_LOADING_MS);
-  };
+  }
 
-  /** PROTOTYPE: v3-Spec A keeps article follow-up in Copilot rather than live support. */
-  const continueSplitTransactionHelp = () => {
+  function startVariantLiveSupport() {
+    if (helpInCopilotVariant === "v1" || helpInCopilotVariant === "v2") {
+      window.dispatchEvent(
+        new CustomEvent("sage:open-help-support", { detail: { view: "chat" } }),
+      );
+      return;
+    }
+
+    if (helpInCopilotVariant === "v3") {
+      continueCopilotHelpWithHumanRequest();
+      return;
+    }
+
+    startSupportHandoff();
+  }
+
+  function addCopilotHelpFollowUp(content: string) {
     ++sendGenerationRef.current;
     setIsWaitingForResponse(true);
     setLoadingPhase(0);
@@ -2058,13 +2106,26 @@ export function useCopilotChat(
         ...previous,
         {
           role: "assistant",
-          content: "I can help further with splitting a transaction. What would you like to know more about?",
+          content,
         },
       ]);
       setIsWaitingForResponse(false);
       setSupportHandoffScrollRequest((previous) => previous + 1);
     }, scaleCopilotLoadingMs(COPILOT_RESPONSE_WAIT_MS));
-  };
+  }
+
+  /** PROTOTYPE: v3-Spec A keeps article follow-up in Copilot rather than live support. */
+  function continueSplitTransactionHelp() {
+    addCopilotHelpFollowUp(
+      "I can help further with splitting a transaction. What would you like to know more about?",
+    );
+  }
+
+  function continueCopilotHelpWithHumanRequest() {
+    addCopilotHelpFollowUp(
+      "I can help with that here. What would you like to know more about?",
+    );
+  }
 
   return {
     openCanvasIndex,

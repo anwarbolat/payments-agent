@@ -16,7 +16,10 @@ import { useAskSageCopilot } from "../../hooks/useAskSageCopilot";
 import CopilotWaitIndicator from "./CopilotWaitIndicator";
 import { hasVatAskPriyaResponse } from "../../data/vatAskPriyaHandoff";
 import { SUPPORT_HANDOFF_LOADING_LABEL } from "../../data/copilotSupportHandoff";
-import { LIVE_SUPPORT_PHONE_DETAILS_REQUEST } from "../../data/copilotLiveSupport";
+import {
+  LIVE_SUPPORT_CALLBACK_REQUEST,
+  LIVE_SUPPORT_START_CHAT_REQUEST,
+} from "../../data/copilotLiveSupport";
 import { CopilotChatComposer } from "./CopilotChatComposer";
 import { CopilotStartWelcome } from "./CopilotStartScreen";
 import type { AskSageStartScreen } from "../../context/AskSageCopilotContext";
@@ -501,20 +504,16 @@ function MessageFollowUpActions({
         <ButtonNext
           variantType="secondary"
           fullWidth
-          onClick={() => {
-            window.dispatchEvent(
-              new CustomEvent("sage:open-help-support", { detail: { view: "chat" } }),
-            );
-          }}
+          onClick={() => onSend(LIVE_SUPPORT_START_CHAT_REQUEST)}
         >
           Start a live chat
         </ButtonNext>
         <ButtonNext
           variantType="secondary"
           fullWidth
-          onClick={() => onSend(LIVE_SUPPORT_PHONE_DETAILS_REQUEST)}
+          onClick={() => onSend(LIVE_SUPPORT_CALLBACK_REQUEST)}
         >
-          Show phone support details
+          Request a call back
         </ButtonNext>
       </Box>
     );
@@ -1603,7 +1602,11 @@ export function CopilotChatMessageList({
                   flexDirection="column"
                   alignItems="flex-start"
                   gap="8px"
-                  className="sage-copilot-message--participant"
+                  className={`sage-copilot-message--participant${
+                    msg.workflowStepId === "live-support-offer"
+                      ? " sage-copilot-message--live-support-offer"
+                      : ""
+                  }`}
                 >
                   <MessageSpeakerLabel speaker={ROSE_SPEAKER} />
                   <div className="sage-copilot-message--assistant-bubble">
@@ -1730,7 +1733,11 @@ export function CopilotChatMessageList({
                 flexDirection="column"
                 alignItems="flex-start"
                 gap="8px"
-                className="sage-copilot-message--participant"
+                className={`sage-copilot-message--participant${
+                  msg.workflowStepId === "live-support-offer"
+                    ? " sage-copilot-message--live-support-offer"
+                    : ""
+                }`}
               >
                 {isMultiPersonThread && !hasSupportHandoff ? (
                   <MessageSpeakerLabel speaker={msg.speaker ?? COPILOT_SPEAKER} />

@@ -11,6 +11,7 @@ import HelpManageAccountArticle from "./HelpManageAccountArticle";
 import HelpSplitTransactionsArticle from "./HelpSplitTransactionsArticle";
 import HelpSupportChat, { type SupportChatMessage } from "./HelpSupportChat";
 import ShellIcon from "./ShellIcon";
+import { useHelpInCopilotVariant } from "../../hooks/useHelpInCopilotVariant";
 import "./product-shell-help.css";
 
 const HELP_TOPICS = [
@@ -28,6 +29,7 @@ const SHOW_GENERAL_HELP_WORKSPACE = false;
 /** PROTOTYPE: Help topics are local content until the support service is connected. */
 export default function ProductShellHelpWorkspace() {
   const { view, closeChat, reopenChat } = useAskSageCopilot();
+  const helpInCopilotVariant = useHelpInCopilotVariant();
   const [isMounted, setIsMounted] = useState(false);
   const [motion, setMotion] = useState<"enter" | "exit" | null>(null);
   const [query, setQuery] = useState("");
@@ -39,6 +41,25 @@ export default function ProductShellHelpWorkspace() {
   const [copilotArticleUrl, setCopilotArticleUrl] = useState<string | null>(null);
   const [supportMessages, setSupportMessages] = useState<SupportChatMessage[]>([]);
   const searchRef = useRef<SearchHandle>(null);
+  const previousHelpInCopilotVariantRef = useRef(helpInCopilotVariant);
+
+  useEffect(() => {
+    const previousVariant = previousHelpInCopilotVariantRef.current;
+    previousHelpInCopilotVariantRef.current = helpInCopilotVariant;
+
+    if (previousVariant === helpInCopilotVariant) return;
+
+    setMotion(null);
+    setIsMounted(false);
+    setQuery("");
+    setSelectedTopic(null);
+    setIsManageAccountArticleOpen(false);
+    setIsSplitTransactionsArticleOpen(false);
+    setIsHelpChatOpen(false);
+    setShouldConnectToAgent(false);
+    setCopilotArticleUrl(null);
+    setSupportMessages([]);
+  }, [helpInCopilotVariant]);
 
   useEffect(() => {
     const openHelp = (event: Event) => {

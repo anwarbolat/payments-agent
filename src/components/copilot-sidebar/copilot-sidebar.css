@@ -828,6 +828,12 @@
   max-width: 85%;
 }
 
+/* The live-support choices are panel-level decisions rather than a narrow reply bubble. */
+.sage-copilot-message--live-support-offer {
+  width: 100%;
+  max-width: none;
+}
+
 /* Stretch so footer can pin actions left and source right */
 .sage-copilot-message--participant:has(.sage-copilot-message-footer) {
   width: 100%;
@@ -1555,7 +1561,9 @@
 .sage-copilot-live-support-actions {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: var(--spacing200);
+  margin-top: var(--spacing200);
   width: 100%;
 }
 

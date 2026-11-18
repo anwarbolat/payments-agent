@@ -64,6 +64,9 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-11-18 — Switching to a UI Fork variant now resets the Copilot and Sage Assistant state so every variant starts from its own beginning.
+- 2026-11-18 — Switching from a v3 in-Copilot live-agent chat to either v2 variant now clears that handover from Copilot, preserving the distinct Sage Assistant journey in v2.
+- 2026-11-18 — Typing **“Speak to a human”** now offers **Start a live chat** or **Request a call back** before following the active Copilot Help variant’s support journey.
 - 2026-11-17 — Removed the Sage Assistant resume shortcut and notification badge from both v3 Copilot variants.
 - 2026-11-17 — Hid the separate Sage Assistant panel in **v3-Spec A** and **v3-Spec B** so their Contact support journeys remain entirely inside Copilot.
 - 2026-11-17 — Added **v3-Spec B**: the v2-Spec A design with its Contact support handover kept inside Copilot as a live-agent chat.
