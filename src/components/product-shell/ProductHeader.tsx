@@ -38,7 +38,8 @@ export default function ProductHeader({
 }: ProductHeaderProps) {
   const isGlobalNavigation = navigationMode === "global";
   const helpInCopilotVariant = useHelpInCopilotVariant();
-  const hidesGlobalHelpEntry = helpInCopilotVariant === "v3";
+  const hidesGlobalHelpEntry =
+    helpInCopilotVariant === "v3" || helpInCopilotVariant === "v4";
 
   return (
     <header className="product-shell-header">
