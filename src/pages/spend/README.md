@@ -64,6 +64,8 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-11-19 — Typing **“Can you call me?”** or **“Call back”** now offers expert chat or callback support in Copilot for v3 variants and Sage Assistant for v2 variants.
+- 2026-11-19 — Added the callback-request journey after **Request a call back**: it stays in Copilot for v3 variants and opens Sage Assistant for v2 variants, with name and phone-number confirmation steps.
 - 2026-11-18 — Restored the global Help icon in both v3 variants; it opens Copilot directly into the help-prompts start screen.
 - 2026-11-18 — In **v3-Spec A**, choosing **Start a live chat** after typing “Speak with a human” now starts the live-agent conversation inside Copilot.
 - 2026-11-18 — Hid the global Help icon in **v3-Spec B**, keeping both v3 support journeys within Copilot.

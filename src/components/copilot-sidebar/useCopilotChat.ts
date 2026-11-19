@@ -42,7 +42,19 @@ import {
 import { buildSupportHandoffMessage } from "../../data/copilotSupportHandoff";
 import {
   isLiveSupportRequest,
+  isCallHelpRequest,
+  LIVE_SUPPORT_CALLBACK_CANCEL,
+  LIVE_SUPPORT_CALLBACK_INSTEAD_REQUEST,
+  LIVE_SUPPORT_CALLBACK_CONFIRMED,
+  LIVE_SUPPORT_CALLBACK_DECLINED,
+  LIVE_SUPPORT_CALLBACK_DETAILS_PROMPT,
+  LIVE_SUPPORT_CALLBACK_NAME_PROMPT,
+  LIVE_SUPPORT_CALLBACK_NO,
+  LIVE_SUPPORT_CALLBACK_OFFER,
   LIVE_SUPPORT_CALLBACK_REQUEST,
+  LIVE_SUPPORT_CALLBACK_YES,
+  LIVE_SUPPORT_CALL_HELP_RESPONSE,
+  LIVE_SUPPORT_CHAT_EXPERT_REQUEST,
   LIVE_SUPPORT_OFFER,
   LIVE_SUPPORT_START_CHAT_REQUEST,
 } from "../../data/copilotLiveSupport";
@@ -914,6 +926,33 @@ export function useCopilotChat(
       return;
     }
 
+    if (isCallHelpRequest(trimmed) && trimmed !== LIVE_SUPPORT_CALLBACK_REQUEST) {
+      if (helpInCopilotVariant === "v1" || helpInCopilotVariant === "v2") {
+        window.dispatchEvent(
+          new CustomEvent("sage:open-help-support", {
+            detail: { view: "chat", connectToAgent: false, callHelp: true },
+          }),
+        );
+        return;
+      }
+    }
+
+    if (
+      trimmed === LIVE_SUPPORT_CALLBACK_REQUEST &&
+      (helpInCopilotVariant === "v1" || helpInCopilotVariant === "v2")
+    ) {
+      setQuestion("");
+      setComposerAttachment(null);
+      setAttachedComposerPills([]);
+      setSelectedBankTransactionIds(new Set());
+      window.dispatchEvent(
+        new CustomEvent("sage:open-help-support", {
+          detail: { view: "chat", connectToAgent: false, callback: true },
+        }),
+      );
+      return;
+    }
+
     const normalizedSend = content.trim().toLowerCase();
     const isVatReturnApprove =
       fromSuggestion &&
@@ -1296,13 +1335,107 @@ export function useCopilotChat(
         return;
       }
 
+      if (
+        isCallHelpRequest(content) &&
+        content !== LIVE_SUPPORT_CALLBACK_REQUEST
+      ) {
+        setMessages((previous) => [
+          ...previous,
+          {
+            role: "assistant",
+            content: LIVE_SUPPORT_CALL_HELP_RESPONSE,
+            workflowStepId: "live-support-call-help",
+          },
+        ]);
+        setIsWaitingForResponse(false);
+        return;
+      }
+
+      if (content === LIVE_SUPPORT_CHAT_EXPERT_REQUEST) {
+        startVariantLiveSupport();
+        return;
+      }
+
+      if (content === LIVE_SUPPORT_CALLBACK_INSTEAD_REQUEST) {
+        setMessages((previous) => [
+          ...previous,
+          {
+            role: "assistant",
+            content: LIVE_SUPPORT_CALLBACK_OFFER,
+            workflowStepId: "live-support-callback-offer",
+          },
+        ]);
+        setIsWaitingForResponse(false);
+        return;
+      }
+
+      const previousAssistantMessage = [...messages]
+        .reverse()
+        .find((message) => message.role === "assistant");
+
       if (content === LIVE_SUPPORT_CALLBACK_REQUEST) {
         setMessages((previous) => [
           ...previous,
           {
             role: "assistant",
-            content: "Thanks — we’ll arrange a call back and let you know when a support specialist is available.",
+            content: LIVE_SUPPORT_CALLBACK_OFFER,
+            workflowStepId: "live-support-callback-offer",
           },
+        ]);
+        setIsWaitingForResponse(false);
+        return;
+      }
+
+      if (
+        content === LIVE_SUPPORT_CALLBACK_YES &&
+        previousAssistantMessage?.workflowStepId === "live-support-callback-offer"
+      ) {
+        setMessages((previous) => [
+          ...previous,
+          {
+            role: "assistant",
+            content: LIVE_SUPPORT_CALLBACK_NAME_PROMPT,
+            workflowStepId: "live-support-callback-name",
+          },
+        ]);
+        setIsWaitingForResponse(false);
+        return;
+      }
+
+      if (
+        previousAssistantMessage?.workflowStepId === "live-support-callback-name"
+      ) {
+        setMessages((previous) => [
+          ...previous,
+          {
+            role: "assistant",
+            content: LIVE_SUPPORT_CALLBACK_DETAILS_PROMPT,
+            workflowStepId: "live-support-callback-details",
+          },
+        ]);
+        setIsWaitingForResponse(false);
+        return;
+      }
+
+      if (
+        content === LIVE_SUPPORT_CALLBACK_YES &&
+        previousAssistantMessage?.workflowStepId === "live-support-callback-details"
+      ) {
+        setMessages((previous) => [
+          ...previous,
+          { role: "assistant", content: LIVE_SUPPORT_CALLBACK_CONFIRMED },
+        ]);
+        setIsWaitingForResponse(false);
+        return;
+      }
+
+      if (
+        content === LIVE_SUPPORT_CALLBACK_NO ||
+        content === LIVE_SUPPORT_CALLBACK_CANCEL
+      ) {
+        setMessages((previous) => [
+          ...previous,
+          { role: "assistant", content: LIVE_SUPPORT_CALLBACK_DECLINED },
         ]);
         setIsWaitingForResponse(false);
         return;

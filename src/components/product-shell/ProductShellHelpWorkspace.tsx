@@ -38,6 +38,8 @@ export default function ProductShellHelpWorkspace() {
   const [isSplitTransactionsArticleOpen, setIsSplitTransactionsArticleOpen] = useState(false);
   const [isHelpChatOpen, setIsHelpChatOpen] = useState(false);
   const [shouldConnectToAgent, setShouldConnectToAgent] = useState(false);
+  const [isCallbackChat, setIsCallbackChat] = useState(false);
+  const [isCallHelpChat, setIsCallHelpChat] = useState(false);
   const [copilotArticleUrl, setCopilotArticleUrl] = useState<string | null>(null);
   const [supportMessages, setSupportMessages] = useState<SupportChatMessage[]>([]);
   const searchRef = useRef<SearchHandle>(null);
@@ -57,6 +59,8 @@ export default function ProductShellHelpWorkspace() {
     setIsSplitTransactionsArticleOpen(false);
     setIsHelpChatOpen(false);
     setShouldConnectToAgent(false);
+    setIsCallbackChat(false);
+    setIsCallHelpChat(false);
     setCopilotArticleUrl(null);
     setSupportMessages([]);
   }, [helpInCopilotVariant]);
@@ -68,6 +72,8 @@ export default function ProductShellHelpWorkspace() {
       const articleUrl = event instanceof CustomEvent ? event.detail?.articleUrl : undefined;
       const isResumingChat = event instanceof CustomEvent ? event.detail?.resume === true : false;
       const shouldConnect = event instanceof CustomEvent ? event.detail?.connectToAgent !== false : true;
+      const isCallback = event instanceof CustomEvent ? event.detail?.callback === true : false;
+      const isCallHelp = event instanceof CustomEvent ? event.detail?.callHelp === true : false;
       if (helpView !== "chat" && !SHOW_GENERAL_HELP_WORKSPACE) return;
       if (view === "chat") closeChat();
       if (!isResumingChat) setSupportMessages([]);
@@ -75,6 +81,8 @@ export default function ProductShellHelpWorkspace() {
       setSelectedTopic(null);
       setIsHelpChatOpen(helpView === "chat");
       setShouldConnectToAgent(helpView === "chat" && shouldConnect);
+      setIsCallbackChat(helpView === "chat" && isCallback);
+      setIsCallHelpChat(helpView === "chat" && isCallHelp);
       setCopilotArticleUrl(typeof articleUrl === "string" ? articleUrl : null);
       setIsManageAccountArticleOpen(article === "manage-account-overview");
       setIsSplitTransactionsArticleOpen(article === "split-transactions");
@@ -168,6 +176,8 @@ export default function ProductShellHelpWorkspace() {
             closeHelp();
           }}
           shouldConnectToAgent={shouldConnectToAgent}
+          callbackMode={isCallbackChat}
+          callHelpMode={isCallHelpChat}
           messages={supportMessages}
           onSendMessage={(message) => setSupportMessages((currentMessages) => [...currentMessages, message])}
           onResetMessages={() => setSupportMessages([])}

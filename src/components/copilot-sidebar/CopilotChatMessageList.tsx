@@ -17,7 +17,12 @@ import CopilotWaitIndicator from "./CopilotWaitIndicator";
 import { hasVatAskPriyaResponse } from "../../data/vatAskPriyaHandoff";
 import { SUPPORT_HANDOFF_LOADING_LABEL } from "../../data/copilotSupportHandoff";
 import {
+  LIVE_SUPPORT_CALLBACK_CANCEL,
+  LIVE_SUPPORT_CALLBACK_INSTEAD_REQUEST,
+  LIVE_SUPPORT_CALLBACK_NO,
   LIVE_SUPPORT_CALLBACK_REQUEST,
+  LIVE_SUPPORT_CALLBACK_YES,
+  LIVE_SUPPORT_CHAT_EXPERT_REQUEST,
   LIVE_SUPPORT_START_CHAT_REQUEST,
 } from "../../data/copilotLiveSupport";
 import { CopilotChatComposer } from "./CopilotChatComposer";
@@ -514,6 +519,56 @@ function MessageFollowUpActions({
           onClick={() => onSend(LIVE_SUPPORT_CALLBACK_REQUEST)}
         >
           Request a call back
+        </ButtonNext>
+      </Box>
+    );
+  }
+
+  if (msg.workflowStepId === "live-support-callback-offer") {
+    return (
+      <Box
+        className="sage-copilot-live-support-actions"
+        role="group"
+        aria-label="Callback request options"
+      >
+        <ButtonNext variantType="secondary" fullWidth onClick={() => onSend(LIVE_SUPPORT_CALLBACK_YES)}>
+          Yes
+        </ButtonNext>
+        <ButtonNext variantType="secondary" fullWidth onClick={() => onSend(LIVE_SUPPORT_CALLBACK_NO)}>
+          No
+        </ButtonNext>
+      </Box>
+    );
+  }
+
+  if (msg.workflowStepId === "live-support-callback-details") {
+    return (
+      <Box
+        className="sage-copilot-live-support-actions"
+        role="group"
+        aria-label="Callback details confirmation"
+      >
+        <ButtonNext variantType="secondary" fullWidth onClick={() => onSend(LIVE_SUPPORT_CALLBACK_YES)}>
+          Yes
+        </ButtonNext>
+        <ButtonNext variantType="secondary" fullWidth onClick={() => onSend(LIVE_SUPPORT_CALLBACK_NO)}>
+          No
+        </ButtonNext>
+        <ButtonNext variantType="secondary" fullWidth onClick={() => onSend(LIVE_SUPPORT_CALLBACK_CANCEL)}>
+          Cancel callback
+        </ButtonNext>
+      </Box>
+    );
+  }
+
+  if (msg.workflowStepId === "live-support-call-help") {
+    return (
+      <Box className="sage-copilot-live-support-actions" role="group" aria-label="Expert support options">
+        <ButtonNext variantType="secondary" fullWidth onClick={() => onSend(LIVE_SUPPORT_CHAT_EXPERT_REQUEST)}>
+          Chat to an expert
+        </ButtonNext>
+        <ButtonNext variantType="secondary" fullWidth onClick={() => onSend(LIVE_SUPPORT_CALLBACK_INSTEAD_REQUEST)}>
+          Request a callback instead
         </ButtonNext>
       </Box>
     );

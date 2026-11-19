@@ -63,6 +63,7 @@
 .product-shell-help-chat__agent-avatar--copilot { background: transparent; object-fit: contain; }
 .product-shell-help-chat__agent-avatar--support { object-fit: cover; }
 .product-shell-help-chat__user-message { align-self: flex-end; background: var(--colorsUtilityMajor025); }
+.product-shell-help-chat__callback-actions { display: flex; flex-direction: column; align-self: stretch; gap: var(--spacing100); width: 100%; }
 .product-shell-help-chat__composer { flex: 0 0 auto; padding: var(--spacing200); border-top: var(--borderWidth100) solid var(--colorsUtilityMajor075); background: var(--colorsUtilityMajor025); }
 .product-shell-help-chat__composer-field { position: relative; }
 button.product-shell-help-chat__send, button.product-shell-help-chat__send:disabled { position: absolute; top: 50%; right: var(--spacing150); display: inline-flex; flex: 0 0 var(--spacing500); width: var(--spacing500); min-width: var(--spacing500); max-width: var(--spacing500); height: var(--spacing500); min-height: var(--spacing500); max-height: var(--spacing500); box-sizing: border-box; padding: 0; border: 0 !important; border-radius: 50%; outline: 0; background: transparent !important; box-shadow: none !important; color: var(--colorsUtilityMajor100); opacity: 1; transform: translateY(-50%); }

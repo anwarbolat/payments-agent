@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { IconChevronRight, IconDotsVertical } from "@tabler/icons-react";
 import ButtonNext, { type ButtonProps } from "carbon-react/lib/components/button/__next__";
 import { ActionPopover, ActionPopoverItem } from "carbon-react/lib/components/action-popover";
@@ -8,8 +8,23 @@ import Typography from "carbon-react/lib/components/typography";
 import { useHelpInCopilotVariant } from "../../hooks/useHelpInCopilotVariant";
 import { CopilotBackToButton } from "../copilot-sidebar/CopilotBackToButton";
 import ShellIcon from "./ShellIcon";
+import {
+  LIVE_SUPPORT_CALLBACK_CANCEL,
+  LIVE_SUPPORT_CALLBACK_INSTEAD_REQUEST,
+  LIVE_SUPPORT_CALLBACK_CONFIRMED,
+  LIVE_SUPPORT_CALLBACK_DETAILS_PROMPT,
+  LIVE_SUPPORT_CALLBACK_DECLINED,
+  LIVE_SUPPORT_CALLBACK_NAME_PROMPT,
+  LIVE_SUPPORT_CALLBACK_NO,
+  LIVE_SUPPORT_CALLBACK_OFFER,
+  LIVE_SUPPORT_CALLBACK_YES,
+  LIVE_SUPPORT_CALL_HELP_RESPONSE,
+  LIVE_SUPPORT_CHAT_EXPERT_REQUEST,
+  isCallHelpRequest,
+} from "../../data/copilotLiveSupport";
 
 export type SupportChatMessage = { id: number; text: string };
+type CallbackStep = "offer" | "name" | "details" | "complete" | "declined";
 type ActionTriggerButtonProps = ButtonProps & {
   tabIndex: number;
   "data-element": string;
@@ -18,24 +33,60 @@ type ActionTriggerButtonProps = ButtonProps & {
   "aria-expanded": string;
 };
 
+function SupportAssistantMessage({
+  usesCopilotChatbot,
+  children,
+}: {
+  usesCopilotChatbot: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className="product-shell-help-chat__assistant-message">
+      {usesCopilotChatbot ? (
+        <img
+          className="product-shell-help-chat__agent-avatar product-shell-help-chat__agent-avatar--copilot"
+          src="/copilot-logo.svg"
+          alt=""
+        />
+      ) : (
+        <img
+          className="product-shell-help-chat__agent-avatar product-shell-help-chat__agent-avatar--support"
+          src="/avatars/live-support-agent.svg"
+          alt="Sarah"
+        />
+      )}
+      <div className="product-shell-help-chat__assistant-messages">{children}</div>
+    </div>
+  );
+}
+
 /** PROTOTYPE: The support conversation is local until live chat is connected. */
 export default function HelpSupportChat({
   onBackToArticle,
   shouldConnectToAgent,
+  callbackMode,
+  callHelpMode,
   messages,
   onSendMessage,
   onResetMessages,
 }: {
   onBackToArticle: () => void;
   shouldConnectToAgent: boolean;
+  callbackMode: boolean;
+  callHelpMode: boolean;
   messages: SupportChatMessage[];
   onSendMessage: (message: SupportChatMessage) => void;
   onResetMessages: () => void;
 }) {
   const helpInCopilotVariant = useHelpInCopilotVariant();
-  const usesCopilotChatbot = helpInCopilotVariant === "v2";
-  const shouldConnectToLiveAgent = shouldConnectToAgent && !usesCopilotChatbot;
   const [question, setQuestion] = useState("");
+  const [callbackStep, setCallbackStep] = useState<CallbackStep>("offer");
+  const [callbackName, setCallbackName] = useState("");
+  const [isCallbackFlow, setIsCallbackFlow] = useState(callbackMode);
+  const [isCallHelpFlow, setIsCallHelpFlow] = useState(callHelpMode);
+  const usesCopilotChatbot =
+    helpInCopilotVariant === "v2" || isCallHelpFlow || isCallbackFlow;
+  const shouldConnectToLiveAgent = shouldConnectToAgent && !usesCopilotChatbot;
   const [isConnectingToAgent, setIsConnectingToAgent] = useState(shouldConnectToLiveAgent);
 
   useEffect(() => {
@@ -49,10 +100,30 @@ export default function HelpSupportChat({
     return () => window.clearTimeout(handoffTimer);
   }, [shouldConnectToLiveAgent]);
 
+  useEffect(() => {
+    setIsCallbackFlow(callbackMode);
+    setIsCallHelpFlow(callHelpMode);
+    setCallbackStep("offer");
+    setCallbackName("");
+    setQuestion("");
+  }, [callbackMode, callHelpMode]);
+
   const sendQuestion = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const message = question.trim();
     if (!message) return;
+    if (isCallbackFlow && callbackStep === "name") {
+      setCallbackName(message);
+      setCallbackStep("details");
+      setQuestion("");
+      return;
+    }
+    if (isCallHelpRequest(message)) {
+      onSendMessage({ id: Date.now(), text: message });
+      setIsCallHelpFlow(true);
+      setQuestion("");
+      return;
+    }
     onSendMessage({ id: Date.now(), text: message });
     setQuestion("");
   };
@@ -72,6 +143,8 @@ export default function HelpSupportChat({
     downloadLink.click();
     URL.revokeObjectURL(downloadUrl);
   };
+
+  const canEnterCallbackName = isCallbackFlow && callbackStep === "name";
 
   return (
     <section className="product-shell-help-chat" aria-label="Help and Support chat">
@@ -98,6 +171,91 @@ export default function HelpSupportChat({
             <LoaderSpinner size="small" showSpinnerLabel={false} />
             <Typography variant="p" as="p" mb={0}>Connecting you to an agent...</Typography>
           </div>
+        ) : isCallbackFlow ? (
+          <>
+            <SupportAssistantMessage usesCopilotChatbot={usesCopilotChatbot}>
+              <div className="product-shell-help-chat__bubble">
+                <Typography variant="small" as="p" mb={0}>{LIVE_SUPPORT_CALLBACK_OFFER}</Typography>
+              </div>
+            </SupportAssistantMessage>
+            {callbackStep === "offer" ? (
+              <div className="product-shell-help-chat__callback-actions" role="group" aria-label="Callback request options">
+                <ButtonNext variantType="secondary" fullWidth onClick={() => setCallbackStep("name")}>
+                  {LIVE_SUPPORT_CALLBACK_YES}
+                </ButtonNext>
+                <ButtonNext variantType="secondary" fullWidth onClick={() => setCallbackStep("declined")}>
+                  {LIVE_SUPPORT_CALLBACK_NO}
+                </ButtonNext>
+              </div>
+            ) : null}
+            {callbackStep === "name" || callbackStep === "details" || callbackStep === "complete" ? (
+              <SupportAssistantMessage usesCopilotChatbot={usesCopilotChatbot}>
+                <div className="product-shell-help-chat__bubble">
+                  <Typography variant="small" as="p" mb={0}>{LIVE_SUPPORT_CALLBACK_NAME_PROMPT}</Typography>
+                </div>
+              </SupportAssistantMessage>
+            ) : null}
+            {callbackName ? (
+              <Typography className="product-shell-help-chat__user-message" variant="small" as="p" mb={0}>
+                {callbackName}
+              </Typography>
+            ) : null}
+            {callbackStep === "details" || callbackStep === "complete" ? (
+              <>
+                <SupportAssistantMessage usesCopilotChatbot={usesCopilotChatbot}>
+                  <div className="product-shell-help-chat__bubble">
+                    <Typography variant="small" as="p" mb={0}>{LIVE_SUPPORT_CALLBACK_DETAILS_PROMPT}</Typography>
+                  </div>
+                </SupportAssistantMessage>
+                {callbackStep === "details" ? (
+                  <div className="product-shell-help-chat__callback-actions" role="group" aria-label="Callback details confirmation">
+                    <ButtonNext variantType="secondary" fullWidth onClick={() => setCallbackStep("complete")}>
+                      {LIVE_SUPPORT_CALLBACK_YES}
+                    </ButtonNext>
+                    <ButtonNext variantType="secondary" fullWidth onClick={() => setCallbackStep("declined")}>
+                      {LIVE_SUPPORT_CALLBACK_NO}
+                    </ButtonNext>
+                    <ButtonNext variantType="secondary" fullWidth onClick={() => setCallbackStep("declined")}>
+                      {LIVE_SUPPORT_CALLBACK_CANCEL}
+                    </ButtonNext>
+                  </div>
+                ) : null}
+              </>
+            ) : null}
+            {callbackStep === "complete" || callbackStep === "declined" ? (
+              <SupportAssistantMessage usesCopilotChatbot={usesCopilotChatbot}>
+                <div className="product-shell-help-chat__bubble">
+                  <Typography variant="small" as="p" mb={0}>
+                    {callbackStep === "complete" ? LIVE_SUPPORT_CALLBACK_CONFIRMED : LIVE_SUPPORT_CALLBACK_DECLINED}
+                  </Typography>
+                </div>
+              </SupportAssistantMessage>
+            ) : null}
+          </>
+        ) : isCallHelpFlow ? (
+          <>
+            <SupportAssistantMessage usesCopilotChatbot={usesCopilotChatbot}>
+              <div className="product-shell-help-chat__bubble">
+                <Typography variant="small" as="p" mb={0}>{LIVE_SUPPORT_CALL_HELP_RESPONSE}</Typography>
+              </div>
+            </SupportAssistantMessage>
+            <div className="product-shell-help-chat__callback-actions" role="group" aria-label="Expert support options">
+              <ButtonNext variantType="secondary" fullWidth onClick={() => {
+                setIsCallHelpFlow(false);
+                setIsConnectingToAgent(true);
+                window.setTimeout(() => setIsConnectingToAgent(false), 1600);
+              }}>
+                {LIVE_SUPPORT_CHAT_EXPERT_REQUEST}
+              </ButtonNext>
+              <ButtonNext variantType="secondary" fullWidth onClick={() => {
+                setIsCallHelpFlow(false);
+                setIsCallbackFlow(true);
+                setCallbackStep("offer");
+              }}>
+                {LIVE_SUPPORT_CALLBACK_INSTEAD_REQUEST}
+              </ButtonNext>
+            </div>
+          </>
         ) : (
           <>
             <div className="product-shell-help-chat__assistant-message">
@@ -117,14 +275,14 @@ export default function HelpSupportChat({
             </div>
           </>
         )}
-        {messages.map((message) => (
+        {!isCallbackFlow && messages.map((message) => (
           <Typography className="product-shell-help-chat__user-message" variant="small" as="p" mb={0} key={message.id}>
             {message.text}
           </Typography>
         ))}
       </div>
 
-      <form className="product-shell-help-chat__composer" onSubmit={sendQuestion}>
+      {!isCallbackFlow || canEnterCallbackName ? <form className="product-shell-help-chat__composer" onSubmit={sendQuestion}>
         <div className="product-shell-help-chat__composer-field">
           <Textbox
             id="help-support-chat-question"
@@ -140,7 +298,7 @@ export default function HelpSupportChat({
             <ShellIcon icon={IconChevronRight} size={22} />
           </ButtonNext>
         </div>
-      </form>
+      </form> : null}
     </section>
   );
 }
