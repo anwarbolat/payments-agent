@@ -1,9 +1,12 @@
 import { useEffect, useRef } from "react";
 import { Accordion } from "carbon-react/lib/components/accordion";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
+import Link from "carbon-react/lib/components/link";
 import Typography from "carbon-react/lib/components/typography";
 import { IconArrowLeft, IconInfoCircle } from "@tabler/icons-react";
+import { useNavigate } from "react-router-dom";
 import { SPLIT_TRANSACTIONS_HELP_ARTICLE } from "../../data/copilotTransactionHelpPrompts";
+import { REVIEW_DRAFT_TRANSACTIONS_HELP_ARTICLE_URL } from "../../data/helpSupportData";
 import ShellIcon from "../product-shell/ShellIcon";
 import "./copilot-sidebar.css";
 
@@ -25,6 +28,24 @@ export function CopilotHelpArticle({
   showBackButton = true,
 }: CopilotHelpArticleProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const navigate = useNavigate();
+  const isReviewDraftTransactionsArticle = url === REVIEW_DRAFT_TRANSACTIONS_HELP_ARTICLE_URL;
+  const article = isReviewDraftTransactionsArticle
+    ? {
+        title: "Review draft transactions",
+        lastModified: "19 November 2026",
+        summary: "Review draft transactions in Sage Sole Trader when Copilot can't assign a category with confidence.",
+        description: "",
+        resolution: [
+          "Open Draft transactions.",
+          "Review each transaction.",
+          "Choose the correct category.",
+          "Save the transaction to move it to Completed.",
+          "Repeat until no draft transactions remain.",
+        ],
+        closingNote: "",
+      }
+    : SPLIT_TRANSACTIONS_HELP_ARTICLE;
 
   useEffect(() => {
     titleRef.current?.focus();
@@ -54,11 +75,11 @@ export function CopilotHelpArticle({
             className="sage-copilot-help-article__title"
           >
             <Typography variant="h2" as="span" margin={0}>
-              {SPLIT_TRANSACTIONS_HELP_ARTICLE.title}
+              {article.title}
             </Typography>
           </h2>
           <Typography variant="small" as="p" margin={0}>
-            Last modified on {SPLIT_TRANSACTIONS_HELP_ARTICLE.lastModified}
+            Last modified on {article.lastModified}
           </Typography>
         </div>
 
@@ -66,27 +87,47 @@ export function CopilotHelpArticle({
           <Accordion title="Summary" defaultExpanded size="small">
             <div className="sage-copilot-help-article__accordion-content">
               <Typography variant="p" as="p" margin={0}>
-                {SPLIT_TRANSACTIONS_HELP_ARTICLE.summary}
+                {article.summary}
               </Typography>
             </div>
           </Accordion>
-          <Accordion title="Description" size="small">
-            <div className="sage-copilot-help-article__accordion-content">
-              <Typography variant="p" as="p" margin={0}>
-                {SPLIT_TRANSACTIONS_HELP_ARTICLE.description}
-              </Typography>
-            </div>
-          </Accordion>
+          {!isReviewDraftTransactionsArticle ? (
+            <Accordion title="Description" size="small">
+              <div className="sage-copilot-help-article__accordion-content">
+                <Typography variant="p" as="p" margin={0}>
+                  {article.description}
+                </Typography>
+              </div>
+            </Accordion>
+          ) : null}
           <Accordion title="Resolution" defaultExpanded size="small">
             <div className="sage-copilot-help-article__accordion-content">
               <ol>
-                {SPLIT_TRANSACTIONS_HELP_ARTICLE.resolution.map((step) => (
-                  <li key={step}>{step}</li>
+                {article.resolution.map((step) => (
+                  <li key={step}>
+                    {isReviewDraftTransactionsArticle && step === "Open Draft transactions." ? (
+                      <Link
+                        href="/bank/transactions"
+                        onClick={(event) => {
+                          event.preventDefault();
+                          navigate("/bank/transactions");
+                        }}
+                      >
+                        Open <strong>Draft</strong> transactions
+                      </Link>
+                    ) : isReviewDraftTransactionsArticle && step === "Save the transaction to move it to Completed." ? (
+                      <>Save the transaction to move it to <strong>Completed</strong>.</>
+                    ) : (
+                      step
+                    )}
+                  </li>
                 ))}
               </ol>
-              <Typography variant="p" as="p" margin={{ mt: 2, mb: 0 }}>
-                {SPLIT_TRANSACTIONS_HELP_ARTICLE.closingNote}
-              </Typography>
+              {article.closingNote ? (
+                <Typography variant="p" as="p" margin={{ mt: 2, mb: 0 }}>
+                  {article.closingNote}
+                </Typography>
+              ) : null}
             </div>
           </Accordion>
         </div>

@@ -64,6 +64,10 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-11-19 — Added the inline **Review draft transactions** article and linked its Draft-transactions action, plus the matching Copilot summary action, to Transactions without closing Copilot.
+- 2026-11-19 — Added the **How do I review a transaction?** help response with draft-review, mobile, and best-practice guidance plus Review draft transactions and Add expenses sources.
+- 2026-11-19 — Changed the second help prompt across all Copilot and Help entry points to **“How do I review a transaction?”**.
+- 2026-11-19 — Linked the Banking instruction in the help summary to Bank accounts while keeping Copilot open.
 - 2026-11-19 — Typing **“Can you call me?”** or **“Call back”** now offers expert chat or callback support in Copilot for v3 variants and Sage Assistant for v2 variants.
 - 2026-11-19 — Added the callback-request journey after **Request a call back**: it stays in Copilot for v3 variants and opens Sage Assistant for v2 variants, with name and phone-number confirmation steps.
 - 2026-11-18 — Restored the global Help icon in both v3 variants; it opens Copilot directly into the help-prompts start screen.

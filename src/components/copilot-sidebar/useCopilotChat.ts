@@ -38,6 +38,9 @@ import {
   ACCOUNT_DETAILS_COPILOT_SOURCES,
   ACCOUNT_DETAILS_HELP,
   isAccountDetailsHelpPrompt,
+  isReviewDraftTransactionsHelpPrompt,
+  REVIEW_DRAFT_TRANSACTIONS_COPILOT_SOURCES,
+  REVIEW_DRAFT_TRANSACTIONS_HELP,
 } from "../../data/helpSupportData";
 import { buildSupportHandoffMessage } from "../../data/copilotSupportHandoff";
 import {
@@ -1494,6 +1497,32 @@ export function useCopilotChat(
               })),
             },
             helpSources: ACCOUNT_DETAILS_COPILOT_SOURCES.map((source) => ({ ...source })),
+          },
+        ]);
+        setIsWaitingForResponse(false);
+        return;
+      }
+
+      if (isReviewDraftTransactionsHelpPrompt(content)) {
+        setMessages((previous) => [
+          ...previous,
+          {
+            role: "assistant",
+            content: "",
+            helpSummary: {
+              title: REVIEW_DRAFT_TRANSACTIONS_HELP.title,
+              introduction: "",
+              steps: [...REVIEW_DRAFT_TRANSACTIONS_HELP.steps],
+              sections: REVIEW_DRAFT_TRANSACTIONS_HELP.sections.map((section) => ({
+                title: section.title,
+                ...("steps" in section
+                  ? { steps: [...section.steps] }
+                  : { points: [...section.points] }),
+              })),
+            },
+            helpSources: REVIEW_DRAFT_TRANSACTIONS_COPILOT_SOURCES.map((source) => ({
+              ...source,
+            })),
           },
         ]);
         setIsWaitingForResponse(false);

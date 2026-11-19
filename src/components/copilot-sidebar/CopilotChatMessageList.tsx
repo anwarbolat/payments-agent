@@ -3,6 +3,7 @@ import Box from "carbon-react/lib/components/box";
 import Portrait from "carbon-react/lib/components/portrait";
 import Typography from "carbon-react/lib/components/typography";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
+import Link from "carbon-react/lib/components/link";
 import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import { IconArrowBackUp, IconChevronDown, IconChevronRight, IconLink } from "@tabler/icons-react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -95,7 +96,31 @@ function CopilotHelpSummary({
   summary: NonNullable<CopilotMessage["helpSummary"]>;
   streaming?: boolean;
 }) {
+  const navigate = useNavigate();
   if (!summary.title) return null;
+
+  const productLink = (label: string, path: string) => (
+    <Link
+      href={path}
+      onClick={(event) => {
+        event.preventDefault();
+        navigate(path);
+      }}
+    >
+      {label}
+    </Link>
+  );
+
+  const renderInstruction = (instruction: string) => {
+    if (instruction === "Open Draft transactions") {
+      return <>{productLink("Open Draft transactions", "/bank/transactions")}</>;
+    }
+    if (instruction.includes("Edit account details")) {
+      return <>To edit bank account details in Sage Sole Trader, go to {productLink("Banking", "/bank/accounts")} &gt; Actions &gt; Edit account details</>;
+    }
+    return instruction;
+  };
+
   return (
     <Box className="sage-copilot-help-summary" marginTop="12px">
       <Typography variant="strong" as="h3" margin={0}>
@@ -115,7 +140,7 @@ function CopilotHelpSummary({
             {summary.steps.map((step, index) => (
               <li key={index}>
                 <Typography variant="p" margin={0}>
-                  <StreamingText text={step} streaming={streaming} />
+                  {renderInstruction(step)}
                 </Typography>
               </li>
             ))}
@@ -135,8 +160,8 @@ function CopilotHelpSummary({
       {summary.sections?.map((section) => (
         <Box key={section.title} marginTop="12px">
           <Typography variant="strong" as="h4" margin={{ mb: 1 }}>{section.title}</Typography>
-          {section.steps ? <ol className="sage-copilot-help-summary__steps">{section.steps.map((step) => <li key={step}><Typography variant="p" margin={0}>{step}</Typography></li>)}</ol> : null}
-          {section.points ? <ul className="sage-copilot-help-summary__steps">{section.points.map((point) => <li key={point}><Typography variant="p" margin={0}>{point}</Typography></li>)}</ul> : null}
+          {section.steps ? <ol className="sage-copilot-help-summary__steps">{section.steps.map((step) => <li key={step}><Typography variant="p" margin={0}>{renderInstruction(step)}</Typography></li>)}</ol> : null}
+          {section.points ? <ul className="sage-copilot-help-summary__steps">{section.points.map((point) => <li key={point}><Typography variant="p" margin={0}>{renderInstruction(point)}</Typography></li>)}</ul> : null}
         </Box>
       ))}
     </Box>

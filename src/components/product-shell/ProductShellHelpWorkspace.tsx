@@ -16,7 +16,7 @@ import "./product-shell-help.css";
 
 const HELP_TOPICS = [
   "How do I update my account details?",
-  "How do I view activity on my account?",
+  "How do I review a transaction?",
   "How do I manage my subscriptions?",
   "How do I update billing details?",
   "How do I add users?",
