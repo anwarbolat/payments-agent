@@ -10,7 +10,7 @@ type CopilotBackToButtonProps = {
 /** Shared navigation control for returning from a Copilot-related sub-view. */
 export function CopilotBackToButton({
   onClick,
-  label = "Back to Copilot",
+  label = "Back",
 }: CopilotBackToButtonProps) {
   return (
     <button type="button" className="copilot-back-to-button" onClick={onClick}>

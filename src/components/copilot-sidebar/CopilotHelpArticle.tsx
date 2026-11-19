@@ -6,7 +6,10 @@ import Typography from "carbon-react/lib/components/typography";
 import { IconArrowLeft, IconInfoCircle } from "@tabler/icons-react";
 import { useNavigate } from "react-router-dom";
 import { SPLIT_TRANSACTIONS_HELP_ARTICLE } from "../../data/copilotTransactionHelpPrompts";
-import { REVIEW_DRAFT_TRANSACTIONS_HELP_ARTICLE_URL } from "../../data/helpSupportData";
+import {
+  MANAGE_ACCOUNT_OVERVIEW_HELP_ARTICLE_URL,
+  REVIEW_DRAFT_TRANSACTIONS_HELP_ARTICLE_URL,
+} from "../../data/helpSupportData";
 import ShellIcon from "../product-shell/ShellIcon";
 import "./copilot-sidebar.css";
 
@@ -30,6 +33,7 @@ export function CopilotHelpArticle({
   const titleRef = useRef<HTMLHeadingElement>(null);
   const navigate = useNavigate();
   const isReviewDraftTransactionsArticle = url === REVIEW_DRAFT_TRANSACTIONS_HELP_ARTICLE_URL;
+  const isManageAccountArticle = url === MANAGE_ACCOUNT_OVERVIEW_HELP_ARTICLE_URL;
   const article = isReviewDraftTransactionsArticle
     ? {
         title: "Review draft transactions",
@@ -45,6 +49,16 @@ export function CopilotHelpArticle({
         ],
         closingNote: "",
       }
+    : isManageAccountArticle
+      ? {
+          title: "Manage account overview",
+          lastModified: "19 November 2026",
+          summary:
+            "About the Manage account area in Sage Accounting, Payroll, HR, and Client Management. It gives subscription owners and authorised users a single place to manage account-related tasks.",
+          description: "",
+          resolution: [],
+          closingNote: "",
+        }
     : SPLIT_TRANSACTIONS_HELP_ARTICLE;
 
   useEffect(() => {
@@ -92,15 +106,41 @@ export function CopilotHelpArticle({
             </div>
           </Accordion>
           {!isReviewDraftTransactionsArticle ? (
-            <Accordion title="Description" size="small">
+            <Accordion title="Description" defaultExpanded={isManageAccountArticle} size="small">
               <div className="sage-copilot-help-article__accordion-content">
-                <Typography variant="p" as="p" margin={0}>
-                  {article.description}
-                </Typography>
+                {isManageAccountArticle ? (
+                  <>
+                    <Typography variant="p" as="p" margin={0}>
+                      <Link
+                        href="/settings/preferences"
+                        onClick={(event) => {
+                          event.preventDefault();
+                          navigate("/settings/preferences");
+                        }}
+                      >
+                        Manage account
+                      </Link>{" "}
+                      gives you a central place to manage your Sage profile, account settings, security, businesses, and subscriptions. It replaces the <strong>My profile</strong> button.
+                    </Typography>
+                    <Typography variant="p" as="p" margin={{ mt: 2, mb: 0 }}>
+                      Its design supports the shift of <Link href="/" onClick={(event) => { event.preventDefault(); navigate("/"); }}>Sage Home</Link> towards business insights and task prioritisation, while still giving you a consistent way to manage your account.
+                    </Typography>
+                    <Typography variant="p" as="p" margin={{ mt: 2, mb: 0 }}>
+                      It keeps business management outside of Sage Home, which now focuses on your business health and activity.
+                    </Typography>
+                    <Typography variant="p" as="p" margin={{ mt: 2, mb: 0 }}>
+                      You use <Link href="/settings/preferences" onClick={(event) => { event.preventDefault(); navigate("/settings/preferences"); }}>Manage account</Link> when you want to review your details, update preferences, manage user access, or work with your subscriptions. You also use it when you manage multiple businesses and need a clear view of each one.
+                    </Typography>
+                  </>
+                ) : (
+                  <Typography variant="p" as="p" margin={0}>
+                    {article.description}
+                  </Typography>
+                )}
               </div>
             </Accordion>
           ) : null}
-          <Accordion title="Resolution" defaultExpanded size="small">
+          {article.resolution.length ? <Accordion title="Resolution" defaultExpanded size="small">
             <div className="sage-copilot-help-article__accordion-content">
               <ol>
                 {article.resolution.map((step) => (
@@ -129,7 +169,7 @@ export function CopilotHelpArticle({
                 </Typography>
               ) : null}
             </div>
-          </Accordion>
+          </Accordion> : null}
         </div>
 
         <aside className="sage-copilot-help-article__feedback" aria-label="Article feedback">

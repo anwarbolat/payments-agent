@@ -1,8 +1,9 @@
 .copilot-back-to-button {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: var(--spacing100);
-  min-width: 0;
+  white-space: nowrap;
   padding: var(--spacing050);
   border: none;
   border-radius: var(--borderRadius100);

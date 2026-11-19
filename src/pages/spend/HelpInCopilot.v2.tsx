@@ -384,7 +384,6 @@ export default function AskSageChatView({
             {headerTitle}
           </h2>
         )}
-        <CopilotSupportChatIndicator />
       </div>
       <div className="ask-sage__task-header-actions">
         <button
@@ -399,6 +398,7 @@ export default function AskSageChatView({
         >
           <ShellIcon icon={IconEdit} size={18} />
         </button>
+        <CopilotSupportChatIndicator />
         <button
           type="button"
           className="ask-sage__task-header-action"

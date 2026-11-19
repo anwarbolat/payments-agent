@@ -115,6 +115,18 @@ function CopilotHelpSummary({
     if (instruction === "Open Draft transactions") {
       return <>{productLink("Open Draft transactions", "/bank/transactions")}</>;
     }
+    if (instruction === 'Select "Manage account"') {
+      return <>Select {productLink("Manage account", "/settings/preferences")}</>;
+    }
+    if (instruction === 'Choose "Manage profile settings"') {
+      return <>Choose {productLink("Manage profile settings", "/settings/preferences")}</>;
+    }
+    if (instruction === 'Click "Continue to sign in" to access your Sage account management area') {
+      return <>Click {productLink("Continue to sign in", "/settings/preferences")} to access your Sage account management area</>;
+    }
+    if (instruction.includes("Manage payment details")) {
+      return <>To manage payment details, go to your business name in the navigation bar &gt; Manage business &gt; Payment details &gt; {productLink("Manage payment details", "/settings/preferences")}</>;
+    }
     if (instruction.includes("Edit account details")) {
       return <>To edit bank account details in Sage Sole Trader, go to {productLink("Banking", "/bank/accounts")} &gt; Actions &gt; Edit account details</>;
     }

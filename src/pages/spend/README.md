@@ -64,6 +64,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-11-19 — Added the inline **Manage account overview** article with linked Manage account and Sage Home references that preserve the open Copilot panel.
 - 2026-11-19 — Added the inline **Review draft transactions** article and linked its Draft-transactions action, plus the matching Copilot summary action, to Transactions without closing Copilot.
 - 2026-11-19 — Added the **How do I review a transaction?** help response with draft-review, mobile, and best-practice guidance plus Review draft transactions and Add expenses sources.
 - 2026-11-19 — Changed the second help prompt across all Copilot and Help entry points to **“How do I review a transaction?”**.
