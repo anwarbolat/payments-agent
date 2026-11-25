@@ -3,7 +3,6 @@ import Box from "carbon-react/lib/components/box";
 import Portrait from "carbon-react/lib/components/portrait";
 import Typography from "carbon-react/lib/components/typography";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
-import Link from "carbon-react/lib/components/link";
 import { LoaderSpinner } from "carbon-react/lib/components/loader-spinner";
 import { IconArrowBackUp, IconChevronDown, IconChevronRight, IconLink } from "@tabler/icons-react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -96,42 +95,45 @@ function CopilotHelpSummary({
   summary: NonNullable<CopilotMessage["helpSummary"]>;
   streaming?: boolean;
 }) {
-  const navigate = useNavigate();
   if (!summary.title) return null;
 
-  const productLink = (label: string, path: string) => (
-    <Link
-      href={path}
-      onClick={(event) => {
-        event.preventDefault();
-        navigate(path);
-      }}
-    >
-      {label}
-    </Link>
-  );
-
-  const renderInstruction = (instruction: string) => {
+  const getInstructionDestination = (instruction: string) => {
+    let destination: CopilotMessage["navigationLink"];
     if (instruction === "Open Draft transactions") {
-      return <>{productLink("Open Draft transactions", "/bank/transactions")}</>;
+      destination = { title: "Draft transactions", path: "/bank/transactions" };
+    } else if (instruction === 'Select "Manage account"') {
+      destination = { title: "Manage account", path: "/settings/preferences" };
+    } else if (instruction === 'Choose "Manage profile settings"') {
+      destination = { title: "Manage profile settings", path: "/settings/preferences" };
+    } else if (instruction === 'Click "Continue to sign in" to access your Sage account management area') {
+      destination = { title: "Continue to sign in", path: "/settings/preferences" };
+    } else if (instruction.includes("Manage payment details")) {
+      destination = { title: "Manage payment details", path: "/settings/preferences" };
+    } else if (instruction.includes("Edit account details")) {
+      destination = { title: "Banking", path: "/bank/accounts" };
     }
-    if (instruction === 'Select "Manage account"') {
-      return <>Select {productLink("Manage account", "/settings/preferences")}</>;
-    }
-    if (instruction === 'Choose "Manage profile settings"') {
-      return <>Choose {productLink("Manage profile settings", "/settings/preferences")}</>;
-    }
-    if (instruction === 'Click "Continue to sign in" to access your Sage account management area') {
-      return <>Click {productLink("Continue to sign in", "/settings/preferences")} to access your Sage account management area</>;
-    }
-    if (instruction.includes("Manage payment details")) {
-      return <>To manage payment details, go to your business name in the navigation bar &gt; Manage business &gt; Payment details &gt; {productLink("Manage payment details", "/settings/preferences")}</>;
-    }
-    if (instruction.includes("Edit account details")) {
-      return <>To edit bank account details in Sage Sole Trader, go to {productLink("Banking", "/bank/accounts")} &gt; Actions &gt; Edit account details</>;
-    }
-    return instruction;
+
+    return destination;
   };
+  const instructions = [
+    ...summary.steps,
+    ...(summary.sections ?? []).flatMap((section) => [
+      ...(section.steps ?? []),
+      ...(section.points ?? []),
+    ]),
+  ];
+  const destinations = new Map<string, NonNullable<CopilotMessage["navigationLink"]>>();
+  for (const instruction of instructions) {
+    const destination = getInstructionDestination(instruction);
+    if (destination && !destinations.has(destination.path)) {
+      destinations.set(destination.path, destination);
+    }
+  }
+  // Product deep links are limited to five distinct destinations per response.
+  const deepLinks = [...destinations.values()].slice(0, 5);
+  const renderInstruction = (instruction: string) => (
+    <Typography variant="p" as="p" margin={0}>{instruction}</Typography>
+  );
 
   return (
     <Box className="sage-copilot-help-summary" marginTop="12px">
@@ -151,9 +153,7 @@ function CopilotHelpSummary({
           <ul className="sage-copilot-help-summary__steps">
             {summary.steps.map((step, index) => (
               <li key={index}>
-                <Typography variant="p" margin={0}>
-                  {renderInstruction(step)}
-                </Typography>
+                {renderInstruction(step)}
               </li>
             ))}
           </ul>
@@ -172,10 +172,17 @@ function CopilotHelpSummary({
       {summary.sections?.map((section) => (
         <Box key={section.title} marginTop="12px">
           <Typography variant="strong" as="h4" margin={{ mb: 1 }}>{section.title}</Typography>
-          {section.steps ? <ol className="sage-copilot-help-summary__steps">{section.steps.map((step) => <li key={step}><Typography variant="p" margin={0}>{renderInstruction(step)}</Typography></li>)}</ol> : null}
-          {section.points ? <ul className="sage-copilot-help-summary__steps">{section.points.map((point) => <li key={point}><Typography variant="p" margin={0}>{renderInstruction(point)}</Typography></li>)}</ul> : null}
+          {section.steps ? <ol className="sage-copilot-help-summary__steps">{section.steps.map((step) => <li key={step}>{renderInstruction(step)}</li>)}</ol> : null}
+          {section.points ? <ul className="sage-copilot-help-summary__steps">{section.points.map((point) => <li key={point}>{renderInstruction(point)}</li>)}</ul> : null}
         </Box>
       ))}
+      {deepLinks.length > 0 ? (
+        <div className="sage-copilot-help-summary__destinations" role="group" aria-label="Related pages">
+          {deepLinks.map((destination) => (
+            <NavigationLinkPod key={destination.path} navigationLink={destination} />
+          ))}
+        </div>
+      ) : null}
     </Box>
   );
 }

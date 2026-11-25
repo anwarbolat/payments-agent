@@ -64,6 +64,12 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-11-25 — Grouped help-response destination cards after the instructions, removed repeated destination URLs, and limited each response to five product deep links. Article citations remain in the sources popover.
+
+- 2026-11-25 — Reused the Copilot NavigationLinkPod for destination links in help replies, keeping instructions alongside the same link-icon, destination-title, and chevron cards used by “Go to Transactions”.
+
+- 2026-11-25 — Aligned help replies with the accounting-modernisation-copilot help citation pattern: a source count and chevron, with article titles, domains, and black-and-green Sage logos in a popover that avoids chat clipping. Retained article navigation across variants.
+
 - 2026-11-19 — Added the inline **Manage account overview** article with linked Manage account and Sage Home references that preserve the open Copilot panel.
 - 2026-11-19 — Added the inline **Review draft transactions** article and linked its Draft-transactions action, plus the matching Copilot summary action, to Transactions without closing Copilot.
 - 2026-11-19 — Added the **How do I review a transaction?** help response with draft-review, mobile, and best-practice guidance plus Review draft transactions and Add expenses sources.
