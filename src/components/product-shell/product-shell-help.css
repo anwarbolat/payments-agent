@@ -1,3 +1,7 @@
+.product-shell-help[hidden] {
+  display: none;
+}
+
 .product-shell-help {
   display: flex;
   flex: 0 0 var(--product-shell-copilot-dock-width, 24rem);

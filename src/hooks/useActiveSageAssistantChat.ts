@@ -1,40 +1,36 @@
 import { useEffect, useState } from "react";
 
-const SUPPORT_CHAT_STORAGE_KEY = "sage-prototype-active-support-chat";
-
-function hasStoredSupportChat() {
-  try {
-    return window.sessionStorage.getItem(SUPPORT_CHAT_STORAGE_KEY) === "true";
-  } catch {
-    // PROTOTYPE: preserve the current interaction when browser storage is unavailable.
-    return false;
-  }
-}
-
-/** Tracks the prototype's active live-support handover across Copilot surfaces. */
+/** Tracks the in-memory support session independently of the Copilot conversation. */
 export function useActiveSageAssistantChat() {
-  const [hasActiveSupportChat, setHasActiveSupportChat] = useState(hasStoredSupportChat);
+  const [hasActiveSupportChat, setHasActiveSupportChat] = useState(false);
   const [isSupportChatOpen, setIsSupportChatOpen] = useState(false);
 
   useEffect(() => {
     const handleSupportOpen = (event: Event) => {
-      const helpView = event instanceof CustomEvent ? event.detail?.view : undefined;
-      if (helpView !== "chat") return;
+      if (!(event instanceof CustomEvent) || event.detail?.view !== "chat") return;
       setHasActiveSupportChat(true);
       setIsSupportChatOpen(true);
-      try {
-        window.sessionStorage.setItem(SUPPORT_CHAT_STORAGE_KEY, "true");
-      } catch {
-        // PROTOTYPE: preserve the current interaction when browser storage is unavailable.
-      }
     };
     const handleSupportClose = () => setIsSupportChatOpen(false);
+    const handleSupportEnd = () => {
+      setHasActiveSupportChat(false);
+      setIsSupportChatOpen(false);
+    };
+    const handleVariantChange = (event: StorageEvent) => {
+      if (event.key === "uifork-component-HelpInCopilot") handleSupportEnd();
+    };
 
     window.addEventListener("sage:open-help-support", handleSupportOpen);
+    window.addEventListener("sage:close-help-support", handleSupportClose);
     window.addEventListener("sage:support-chat-closed", handleSupportClose);
+    window.addEventListener("sage:support-chat-ended", handleSupportEnd);
+    window.addEventListener("storage", handleVariantChange);
     return () => {
       window.removeEventListener("sage:open-help-support", handleSupportOpen);
+      window.removeEventListener("sage:close-help-support", handleSupportClose);
       window.removeEventListener("sage:support-chat-closed", handleSupportClose);
+      window.removeEventListener("sage:support-chat-ended", handleSupportEnd);
+      window.removeEventListener("storage", handleVariantChange);
     };
   }, []);
 

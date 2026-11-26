@@ -69,6 +69,7 @@ export default function HelpSupportChat({
   messages,
   onSendMessage,
   onResetMessages,
+  onEndChat,
 }: {
   onBackToArticle: () => void;
   shouldConnectToAgent: boolean;
@@ -77,6 +78,7 @@ export default function HelpSupportChat({
   messages: SupportChatMessage[];
   onSendMessage: (message: SupportChatMessage) => void;
   onResetMessages: () => void;
+  onEndChat: () => void;
 }) {
   const helpInCopilotVariant = useHelpInCopilotVariant();
   const [question, setQuestion] = useState("");
@@ -159,6 +161,7 @@ export default function HelpSupportChat({
               return <ButtonNext {...triggerProps} variantType="subtle" size="small">Actions <ShellIcon icon={IconDotsVertical} size={18} /></ButtonNext>;
             }}
           >
+            <ActionPopoverItem onClick={onEndChat}>End chat</ActionPopoverItem>
             <ActionPopoverItem onClick={downloadTranscript}>Download transcript</ActionPopoverItem>
             <ActionPopoverItem onClick={() => { onResetMessages(); setQuestion(""); }}>Start a new chat</ActionPopoverItem>
           </ActionPopover>

@@ -76,7 +76,12 @@ export default function ProductShellHelpWorkspace() {
       const isCallHelp = event instanceof CustomEvent ? event.detail?.callHelp === true : false;
       if (helpView !== "chat" && !SHOW_GENERAL_HELP_WORKSPACE) return;
       if (view === "chat") closeChat();
-      if (!isResumingChat) setSupportMessages([]);
+      if (isResumingChat) {
+        setIsMounted(true);
+        setMotion("enter");
+        return;
+      }
+      setSupportMessages([]);
       setQuery("");
       setSelectedTopic(null);
       setIsHelpChatOpen(helpView === "chat");
@@ -124,8 +129,6 @@ export default function ProductShellHelpWorkspace() {
   }, [query]);
   const isAccountDetailsView = selectedTopic === HELP_TOPICS[0];
 
-  if (!isMounted) return null;
-
   const closeHelp = () => {
     setMotion("exit");
     if (isHelpChatOpen) {
@@ -151,6 +154,7 @@ export default function ProductShellHelpWorkspace() {
       className={`ask-sage--external ask-sage--docked product-shell-help${
         motion === "enter" ? " ask-sage--dock-enter" : motion === "exit" ? " ask-sage--dock-exit" : ""
       }`}
+      hidden={!isMounted}
       aria-label="Help and support"
       onAnimationEnd={handleAnimationEnd}
     >
@@ -181,6 +185,12 @@ export default function ProductShellHelpWorkspace() {
           messages={supportMessages}
           onSendMessage={(message) => setSupportMessages((currentMessages) => [...currentMessages, message])}
           onResetMessages={() => setSupportMessages([])}
+          onEndChat={() => {
+            closeHelp();
+            setSupportMessages([]);
+            setIsHelpChatOpen(false);
+            window.dispatchEvent(new Event("sage:support-chat-ended"));
+          }}
         /> : SHOW_GENERAL_HELP_WORKSPACE ? <>
         <div className="product-shell-help__search">
           <Search

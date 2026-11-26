@@ -64,6 +64,8 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-11-26 — Moved the active Sage Assistant chat badge and resume entry from the Copilot header to global Help. Hiding support preserves its conversation and mode independently of Copilot; End chat clears the active badge and restores the help-led entry.
+
 - 2026-11-25 — Grouped help-response destination cards after the instructions, removed repeated destination URLs, and limited each response to five product deep links. Article citations remain in the sources popover.
 
 - 2026-11-25 — Reused the Copilot NavigationLinkPod for destination links in help replies, keeping instructions alongside the same link-icon, destination-title, and chevron cards used by “Go to Transactions”.
