@@ -28,7 +28,8 @@ describe("overdue invoice chase response", () => {
     const rows = [...host.querySelectorAll("tbody tr")];
     expect(rows).toHaveLength(3);
     expect(rows.map((row) => row.querySelector("th")?.textContent)).toEqual(["Savory Sweets", "Whisk & Whip", "The Cookie Jar"]);
-    expect(rows[0]?.textContent).toMatch(/\d{2} [A-Z][a-z]{2} \d{4}/);
+    expect([...host.querySelectorAll("tbody tr td:nth-child(3)")].every((cell) => /^\d{2} [A-Z][a-z]{2} \d{4}$/.test(cell.textContent?.trim() ?? ""))).toBe(true);
+    expect(host.querySelector("tbody")?.textContent).not.toMatch(/days overdue/);
     expect(host.textContent).toContain("£675.75");
     expect(host.textContent).not.toContain("Today, 8:20 am");
 

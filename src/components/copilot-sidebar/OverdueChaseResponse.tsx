@@ -40,7 +40,7 @@ export default function OverdueChaseResponse({ onSend }: { onSend: (message: str
                 <FlatTableRow key={invoice.invoiceId}>
                   <FlatTableRowHeader>{invoice.customer}</FlatTableRowHeader>
                   <FlatTableCell>{invoice.invoiceId}</FlatTableCell>
-                  <FlatTableCell>{formatDDMMMYYYY(mockDaysAgo(invoice.daysOverdue))}<span className="overdue-chase__days">{invoice.daysOverdue} days overdue</span></FlatTableCell>
+                  <FlatTableCell>{formatDDMMMYYYY(mockDaysAgo(invoice.daysOverdue))}</FlatTableCell>
                   <FlatTableCell align="right">{invoice.outstanding}</FlatTableCell>
                   <FlatTableCell>
                     <ButtonNext variantType="secondary" size="small" disabled={sendRequested} onClick={() => onSend(`Chase invoice ${invoice.invoiceId}`)} aria-label={`Draft chase email for ${invoice.customer}, invoice ${invoice.invoiceId}`}>
