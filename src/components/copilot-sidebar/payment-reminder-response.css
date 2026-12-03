@@ -22,12 +22,10 @@
 .payment-reminders__dialog-body p { margin: 0; }
 .payment-reminders__email-options-heading { display: grid; gap: var(--global-space-comp-s); }
 .payment-reminders__email-issue { display: grid; gap: var(--global-space-comp-s); }
-.payment-reminders__email-setup { display: grid; gap: var(--global-space-comp-l); min-width: 0; padding: var(--global-space-comp-l); border: var(--borderWidth100) solid var(--colorsUtilityMajor100); }
-.payment-reminders__email-setup legend { padding-inline: var(--global-space-comp-s); }
-.payment-reminders__available-providers { display: grid; gap: var(--global-space-comp-s); }
-.payment-reminders__provider-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--global-space-comp-s); }
-.payment-reminders__provider-row select { width: 100%; }
-.payment-reminders__provider-actions { display: grid; gap: var(--global-space-comp-s); }
+.payment-reminders__resolve-dialog { min-width: 0; }
+.payment-reminders__provider-option { padding-block: var(--global-space-comp-s); }
+.payment-reminders__provider-error { display: grid; gap: var(--global-space-comp-s); justify-items: start; margin-inline-start: var(--global-space-comp-l); padding-inline-start: var(--global-space-comp-l); border-inline-start: var(--borderWidth200) solid var(--mode-color-generic-fg-soft); }
+.payment-reminders__final-response { margin-block-start: var(--global-space-comp-l); }
 .payment-reminders__exclusions { display: grid; gap: var(--global-space-comp-xs); }
 .payment-reminders__schedule-list { display: grid; gap: var(--global-space-comp-s); }
 .payment-reminders__schedule-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--global-space-comp-l); padding: var(--global-space-comp-l); border: var(--borderWidth100) solid var(--colorsUtilityMajor100); border-radius: var(--borderRadius100); }
@@ -49,8 +47,6 @@
   .payment-reminders__response { padding: var(--global-space-comp-l); }
   .payment-reminders__schedule-row { grid-template-columns: 1fr; }
   .payment-reminders__schedule-switch { border-inline-start: 0; border-block-start: var(--borderWidth100) solid var(--mode-color-generic-bg-delicate); padding-inline-start: 0; padding-block-start: var(--global-space-comp-s); }
-  .payment-reminders__provider-row { grid-template-columns: 1fr; }
-  .payment-reminders__provider-actions { display: flex; flex-wrap: wrap; }
   .payment-reminders__suggestion { align-items: flex-start; flex-direction: column; }
   .payment-reminders__draft-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .payment-reminders__scroll-hint { display: block; }

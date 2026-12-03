@@ -94,22 +94,23 @@ describe("payment reminders prototype", () => {
 
     await act(async () => [...document.querySelectorAll("button")].filter((button) => button.textContent?.trim() === "Resolve")[1]?.click());
     const providerDialog = document.querySelector('[role="dialog"]');
-    expect(providerDialog?.textContent).toContain("Email setup");
-    expect(document.body.textContent).toContain("Default provider");
-    expect(document.body.textContent).toContain("Available providers");
+    expect(providerDialog?.textContent).toContain("Resolve");
+    expect(providerDialog?.textContent).toContain("Choose provider");
+    expect(providerDialog?.textContent).toContain("Invoice SI-3046 for Briarfield Design");
     expect(providerDialog?.textContent).not.toContain("Customer email address");
     expect(findButton("Configure")).toBeDefined();
-    await act(async () => findButton("Test")?.click());
-    expect(document.body.textContent).toContain("Connection test successful");
-    await act(async () => findButton("Save and retry")?.click());
-    expect(document.body.textContent).toContain("7 payment reminders sent successfully");
-    expect(document.body.textContent).toContain("1 email failed to send");
+    expect(findButton("Save")?.disabled).toBe(true);
+    await act(async () => providerDialog?.querySelector<HTMLInputElement>('input[type="radio"][value="MAPI"]')?.click());
+    expect(findButton("Save")?.disabled).toBe(false);
+    await act(async () => findButton("Save")?.click());
+    expect(document.body.textContent).toContain("6 payment reminders sent successfully");
+    expect(document.body.textContent).toContain("1 corrected and ready");
 
     await act(async () => findButton("Resolve")?.click());
     const addressDialog = document.querySelector('[role="dialog"]');
-    expect(addressDialog?.textContent).toContain("Add email address");
-    expect(addressDialog?.textContent).not.toContain("Default provider");
-    expect(addressDialog?.textContent).not.toContain("Available providers");
+    expect(addressDialog?.textContent).toContain("Invoice SI-3047 for West Quay Printworks");
+    expect(addressDialog?.textContent).toContain("Email is missing");
+    expect(addressDialog?.textContent).not.toContain("Choose provider");
     expect(findButton("Configure")).toBeUndefined();
     const emailLabel = [...document.querySelectorAll("label")].find((label) => label.textContent?.includes("Customer email address"));
     const emailInput = document.getElementById(emailLabel?.htmlFor ?? "") as HTMLInputElement;
@@ -118,9 +119,13 @@ describe("payment reminders prototype", () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(emailInput, "accounts@westquay.example");
       emailInput.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    await act(async () => findButton("Save and retry")?.click());
-    expect(document.body.textContent).toContain("8 payment reminders sent successfully");
-    expect(document.body.textContent).toContain("All 8 reminders have now been sent");
+    await act(async () => findButton("Save")?.click());
+    expect(document.body.textContent).toContain("Both failed reminders are ready to send");
+    expect(document.querySelectorAll(".payment-reminders__response")).toHaveLength(2);
+    await act(async () => findButton("Send 2 payment reminders")?.click());
+    expect(document.querySelectorAll(".payment-reminders__response")).toHaveLength(3);
+    expect(document.querySelector(".payment-reminders__final-response h2")?.textContent).toBe("All payment reminders sent successfully");
+    expect(document.activeElement?.textContent).toBe("All payment reminders sent successfully");
 
     expect(findButton("Manage payment reminders")).toBeDefined();
 
