@@ -17,6 +17,7 @@ type Feedback = "up" | "down" | null;
 
 type CopilotMessageActionsProps = {
   message: CopilotMessage;
+  feedbackOnly?: boolean;
 };
 
 /** How long the tick stays before the clipboard returns. */
@@ -62,7 +63,7 @@ function getCopyText(message: CopilotMessage): string {
  * Sits above suggested follow-up chips; left-aligned.
  * Hover labels match the product nav / header compact tooltip.
  */
-export function CopilotMessageActions({ message }: CopilotMessageActionsProps) {
+export function CopilotMessageActions({ message, feedbackOnly = false }: CopilotMessageActionsProps) {
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [copied, setCopied] = useState(false);
   const copiedResetRef = useRef<number | null>(null);
@@ -102,29 +103,33 @@ export function CopilotMessageActions({ message }: CopilotMessageActionsProps) {
       role="group"
       aria-label="Message actions"
     >
-      <CompactHoverLabel label={copied ? "Copied" : "Copy"} placement="top">
-        <button
-          type="button"
-          className={`sage-copilot-message-actions__btn${
-            copied ? " sage-copilot-message-actions__btn--copied" : ""
-          }`}
-          aria-label={copied ? "Copied" : "Copy response"}
-          onClick={handleCopy}
-        >
-          <span
-            key={copied ? "check" : "clipboard"}
-            className={`sage-copilot-message-actions__icon${
-              copied ? " sage-copilot-message-actions__icon--confirm" : ""
-            }`}
-            aria-hidden="true"
-          >
-            <ShellIcon icon={copied ? IconCheck : IconClipboard} size={18} />
+      {!feedbackOnly ? (
+        <>
+          <CompactHoverLabel label={copied ? "Copied" : "Copy"} placement="top">
+            <button
+              type="button"
+              className={`sage-copilot-message-actions__btn${
+                copied ? " sage-copilot-message-actions__btn--copied" : ""
+              }`}
+              aria-label={copied ? "Copied" : "Copy response"}
+              onClick={handleCopy}
+            >
+              <span
+                key={copied ? "check" : "clipboard"}
+                className={`sage-copilot-message-actions__icon${
+                  copied ? " sage-copilot-message-actions__icon--confirm" : ""
+                }`}
+                aria-hidden="true"
+              >
+                <ShellIcon icon={copied ? IconCheck : IconClipboard} size={18} />
+              </span>
+            </button>
+          </CompactHoverLabel>
+          <span className="sage-copilot-message-actions__status" aria-live="polite">
+            {copied ? "Copied to clipboard" : ""}
           </span>
-        </button>
-      </CompactHoverLabel>
-      <span className="sage-copilot-message-actions__status" aria-live="polite">
-        {copied ? "Copied to clipboard" : ""}
-      </span>
+        </>
+      ) : null}
       <CompactHoverLabel label="Good response" placement="top">
         <button
           type="button"

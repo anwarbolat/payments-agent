@@ -202,13 +202,15 @@ function CopilotMessageBody({ message }: { message: CopilotMessage }) {
 function CopilotMessageFooter({
   message,
   onOpenHelpArticle,
+  feedbackOnly = false,
 }: {
   message: CopilotMessage;
   onOpenHelpArticle?: (url: string) => void;
+  feedbackOnly?: boolean;
 }) {
   return (
     <div className="sage-copilot-message-footer">
-      <CopilotMessageActions message={message} />
+      <CopilotMessageActions message={message} feedbackOnly={feedbackOnly} />
       {message.helpSource ? (
         <CopilotHelpSource {...message.helpSource} onOpenArticle={onOpenHelpArticle} />
       ) : null}
@@ -1728,6 +1730,7 @@ export function CopilotChatMessageList({
                     onSendReminders={() => onSend(PAYMENT_REMINDER_SEND_PROMPT)}
                     onAction={onPaymentReminderAction}
                   />
+                  <CopilotMessageFooter message={msg} feedbackOnly />
                 </div>
               );
             }
@@ -1736,6 +1739,7 @@ export function CopilotChatMessageList({
               return (
                 <div key={i} data-element={`copilot-message-${i}`} className="sage-copilot-message--participant payment-reminders__chat-row">
                   <OverdueChaseResponse onSend={onSend} />
+                  <CopilotMessageFooter message={msg} feedbackOnly />
                 </div>
               );
             }
