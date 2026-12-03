@@ -24,7 +24,6 @@
 .payment-reminders__email-issue { display: grid; gap: var(--global-space-comp-s); }
 .payment-reminders__resolve-dialog { min-width: 0; }
 .payment-reminders__provider-option { padding-block: var(--global-space-comp-s); }
-.payment-reminders__exclusions { display: grid; gap: var(--global-space-comp-xs); }
 .payment-reminders__schedule-list { display: grid; gap: var(--global-space-comp-s); }
 .payment-reminders__schedule-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--global-space-comp-l); padding: var(--global-space-comp-l); border: var(--borderWidth100) solid var(--colorsUtilityMajor100); border-radius: var(--borderRadius100); }
 .payment-reminders__schedule-name { display: flex; align-items: center; gap: var(--global-space-comp-l); min-width: 0; }

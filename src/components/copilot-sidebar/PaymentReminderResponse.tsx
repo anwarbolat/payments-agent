@@ -23,16 +23,15 @@ import {
 import "./payment-reminder-response.css";
 
 type Modal = "manage" | "template" | "resolve" | "late-fees" | null;
-type ScheduleKey = "due" | "overdue" | "warning" | "legal";
+type ScheduleKey = "overdue" | "warning" | "legal";
 
 const scheduleRows: { key: ScheduleKey; title: string; timing: string }[] = [
-  { key: "due", title: "Due reminder", timing: "7 days before due" },
   { key: "overdue", title: "Overdue reminder", timing: "7 days overdue" },
   { key: "warning", title: "Warning notice", timing: "14 days overdue" },
   { key: "legal", title: "Legal action", timing: "21 days overdue" },
 ];
 
-const initialSchedules: Record<ScheduleKey, boolean> = { due: true, overdue: true, warning: true, legal: false };
+const initialSchedules: Record<ScheduleKey, boolean> = { overdue: true, warning: true, legal: false };
 const initialMessage = "Dear [Customer name],\n\nInvoice [Invoice number] for [Invoice amount] is overdue. The outstanding balance was due on [Due date]. Please arrange payment at your earliest convenience. If you have already paid, please disregard this reminder.\n\nRegards,\nNorthbridge Design";
 
 function getReminderScheduleStatus(invoice: ReminderInvoice, schedules: Record<ScheduleKey, boolean>): string {
@@ -56,11 +55,6 @@ function ReminderSettingsDialog({
     <Dialog open size="large" title="Manage payment reminders" onCancel={onCancel}>
       <div className="payment-reminders__dialog-body">
         <p>Customise each reminder template and choose when it should be sent. Enable Send on schedule to send reminders automatically.</p>
-        <p>Scheduled reminders are not sent to excluded customers or for invoices below the minimum amount.</p>
-        <div className="payment-reminders__exclusions">
-          <strong>Exclude customers from reminders</strong>
-          <p>No customers are excluded in this prototype.</p>
-        </div>
         <div className="payment-reminders__schedule-list">
           {scheduleRows.map((row) => (
             <div className="payment-reminders__schedule-row" key={row.key}>
@@ -187,8 +181,8 @@ export default function PaymentReminderResponse({
   // PROTOTYPE: schedules and templates persist only for this open chat session.
   const [schedules, setSchedules] = useState(initialSchedules);
   const [draftSchedules, setDraftSchedules] = useState(initialSchedules);
-  const [subjects, setSubjects] = useState<Record<ScheduleKey, string>>({ due: "Invoice [Invoice number] is due soon", overdue: "Overdue invoice [Invoice number]", warning: "Warning: overdue invoice [Invoice number]", legal: "Final notice: invoice [Invoice number]" });
-  const [messages, setMessages] = useState<Record<ScheduleKey, string>>({ due: initialMessage, overdue: initialMessage, warning: initialMessage, legal: initialMessage });
+  const [subjects, setSubjects] = useState<Record<ScheduleKey, string>>({ overdue: "Overdue invoice [Invoice number]", warning: "Warning: overdue invoice [Invoice number]", legal: "Final notice: invoice [Invoice number]" });
+  const [messages, setMessages] = useState<Record<ScheduleKey, string>>({ overdue: initialMessage, warning: initialMessage, legal: initialMessage });
   // PROTOTYPE: six sends and two failures are fixed; corrections and resend are held in this chat only.
   const [savedFixes, setSavedFixes] = useState<Record<string, string>>({});
   const [resent, setResent] = useState(false);
