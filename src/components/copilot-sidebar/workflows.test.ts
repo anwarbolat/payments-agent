@@ -267,6 +267,30 @@ describe("chase overdue invoices workflow", () => {
     expect(afterQuickPick?.assistantMessage?.content).toMatch(/2 invoices you selected/i);
   });
 
+  it("opens a personalised draft for a row action without asking for chase style", () => {
+    const workflow = findWorkflowForMessage("Chase overdue invoices");
+    const opening = workflow ? startWorkflow(workflow, "Chase overdue invoices") : null;
+    const draft = opening?.nextWorkflowState
+      ? resolveWorkflowStep(opening.nextWorkflowState, "Chase invoice SI-521")
+      : null;
+
+    expect(draft?.opensQuickPick).toBeUndefined();
+    expect(draft?.assistantMessage?.workflowStepId).toBe("email-invoice-draft");
+    expect(draft?.assistantMessage?.emailDraft?.recipientEmail).toBe("accounts@savorysweets.co.uk");
+    expect(draft?.nextWorkflowState?.chaseInvoiceIds).toEqual(["SI-521"]);
+
+    const sent = draft?.nextWorkflowState
+      ? resolveWorkflowStep(draft.nextWorkflowState, "Send email")
+      : null;
+    expect(sent?.assistantMessage?.content).toContain("Reminder sent to Savory Sweets");
+
+    const nextDraft = sent?.nextWorkflowState
+      ? resolveWorkflowStep(sent.nextWorkflowState, "Chase invoice SI-482")
+      : null;
+    expect(nextDraft?.opensQuickPick).toBeUndefined();
+    expect(nextDraft?.assistantMessage?.emailDraft?.recipientEmail).toBe("ellie.turner@whiskandwhip.co.uk");
+  });
+
   it("hands the daily brief chase chip into the overdue chase workflow", () => {
     const seeded = buildSeededChatForWorkflow("daily-health-brief");
 

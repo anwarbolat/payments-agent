@@ -769,9 +769,15 @@ function matchesSendThreePaymentReminders(text: string) {
 }
 
 function matchesBeginChaseDraft(text: string) {
+  const invoiceIds = parseChaseInvoiceIdsFromMessage(text);
   return (
-    matchesDraftChaseEmails(text) || parseChaseInvoiceIdsFromMessage(text) !== null
+    matchesDraftChaseEmails(text) || (invoiceIds !== null && invoiceIds.length > 1)
   );
+}
+
+function getSingleChaseCustomer(text: string) {
+  const invoiceIds = parseChaseInvoiceIdsFromMessage(text);
+  return invoiceIds?.length === 1 ? getChaseCustomers(invoiceIds)[0] : undefined;
 }
 
 function matchesGenericChaseChoice(text: string) {
@@ -1842,6 +1848,22 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
         },
       },
       {
+        id: "chase-selected-invoice-draft",
+        matchUserMessage: (text) => Boolean(getSingleChaseCustomer(text)),
+        buildAssistantMessage: (userText) => {
+          const customer = getSingleChaseCustomer(userText);
+          return customer
+            ? buildPersonalisedChaseDraftMessage(customer, "", [customer])
+            : { content: "Select an overdue invoice to draft its reminder." };
+        },
+        resolveNextWorkflowState: (_activeWorkflow, userText, stepIndex) => ({
+          workflowId: "chase-overdue-invoices",
+          stepIndex,
+          chaseInvoiceIds: parseChaseInvoiceIdsFromMessage(userText) ?? undefined,
+          personalisedChaseIndex: 0,
+        }),
+      },
+      {
         id: "chase-personalised-draft",
         matchUserMessage: matchesPersonalisedChaseChoice,
         buildAssistantMessage: (userText, workflowState) => {
@@ -2291,7 +2313,10 @@ export function resolveWorkflowStep(
   // Daily briefing follow-ups are independent — always scan from the first
   // actionable step so Pay bills still works after Chase, and vice versa.
   const scanFrom =
-    workflow.id === "daily-health-brief" ? 1 : activeWorkflow.stepIndex + 1;
+    workflow.id === "daily-health-brief" ||
+    (workflow.id === "chase-overdue-invoices" && getSingleChaseCustomer(userText))
+      ? 1
+      : activeWorkflow.stepIndex + 1;
 
   // Follow-up actions (e.g. Email invoice vs Apply discount) are not always sequential —
   // scan remaining steps and run the first one that matches the user's message.
