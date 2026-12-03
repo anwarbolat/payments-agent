@@ -75,6 +75,7 @@ The overdue-invoice chase prompt also uses the inline Copilot table pattern. It 
 
 ## Change log
 
+- 2026-12-03 — The Home composer’s Chase quick action now inserts the overdue-invoice prompt directly into the ask field and focuses it, without opening the single-item skills picker.
 - 2026-12-03 — Restored the standard Copilot Like and Dislike feedback controls beneath both invoice response cards.
 - 2026-12-03 — Kept the overdue-chase table's Due date cells to dates only.
 - 2026-12-03 — Removed the Late fee column from the unpaid-invoice table; the separate Copilot late-fee suggestion remains.

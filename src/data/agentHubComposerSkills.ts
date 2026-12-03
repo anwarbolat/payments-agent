@@ -59,14 +59,16 @@ export const AGENT_HUB_REPORT_COMPOSER_SKILLS: AgentHubComposerSkill[] = [
 ];
 
 /** v3 Chase — follow up on money customers owe */
+export const AGENT_HUB_CHASE_PROMPT =
+  "List all overdue sales invoices. Sort by amount and days late, then draft a friendly chase email for the largest balance first.";
+
 export const AGENT_HUB_CHASE_COMPOSER_SKILLS: AgentHubComposerSkill[] = [
   {
     id: "chase-overdue",
     slash: "/chase-overdue",
     label: "Chase overdue",
     description: "Prioritise overdue invoices and draft polite chasers.",
-    fullSkill:
-      "/chase-overdue List all overdue sales invoices. Sort by amount and days late, then draft a friendly chase email for the largest balance first.",
+    fullSkill: `/chase-overdue ${AGENT_HUB_CHASE_PROMPT}`,
   },
 ];
 

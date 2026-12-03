@@ -30,7 +30,7 @@ function renderQuickActionButton(
       variant="default"
       variantType="subtle"
       size="small"
-      aria-pressed={isActive}
+      aria-pressed={action.opensSkillPicker ? isActive : undefined}
       onClick={() => onActionClick(action)}
     >
       <span className="agent-hub-composer-quick-actions__label">

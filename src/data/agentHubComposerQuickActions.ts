@@ -30,6 +30,5 @@ export const AGENT_HUB_COMPOSER_QUICK_ACTIONS_V3: AgentHubComposerQuickAction[] 
     id: "chase",
     label: "Chase",
     icon: IconMailForward,
-    opensSkillPicker: true,
   },
 ];

@@ -9,6 +9,7 @@ import {
   type AgentHubComposerQuickAction,
 } from "../../data/agentHubComposerQuickActions";
 import {
+  AGENT_HUB_CHASE_PROMPT,
   AGENT_HUB_COMPOSER_SKILLS_BY_QUICK_ACTION,
   getAgentHubComposerSkillPickerListLabel,
   getAgentHubComposerSkillPrompt,
@@ -359,6 +360,17 @@ export function AgentHubComposer({
 
   const handleQuickActionClick = useCallback(
     (action: AgentHubComposerQuickAction) => {
+      if (action.id === "chase") {
+        setOpenSkillPickerActionId(null);
+        setSelectedSkillId(null);
+        setPreviewSkillId(null);
+        promptWhenSkillPickerOpenedRef.current = AGENT_HUB_CHASE_PROMPT;
+        promptBeforeSkillPreviewRef.current = AGENT_HUB_CHASE_PROMPT;
+        setTaskPrompt(AGENT_HUB_CHASE_PROMPT);
+        setFocusAtEndRequest((n) => n + 1);
+        return;
+      }
+
       if (!action.opensSkillPicker) return;
 
       if (openSkillPickerActionId === action.id) {
