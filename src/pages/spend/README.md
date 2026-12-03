@@ -62,6 +62,8 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 - The attached designs guide hierarchy. The requested six-success, two-failure outcome takes precedence over the four-success screenshot. The image's qualifying amount differs from the displayed rows, so the prototype calculates its own totals.
 - `// PROTOTYPE:` invoice records, sending, schedule changes, connection testing, retry, and late-fee application are simulated in local state. A live version would use invoice, customer, scheduler, provider, and delivery services. No email is sent and no fee is charged. Chat and unsaved dialog state reset on page reload.
 
+The overdue-invoice chase prompt also uses the inline Copilot table pattern. It shows three fabricated invoices sorted by amount, with due dates and row actions to draft a chase email. **Send 3 payment reminders** adds a user turn and a simulated Copilot delivery result in the same chat.
+
 ## Known limitations
 
 - Pay runs, Leave, Pensions, and Reporting remain placeholder destinations.
@@ -73,6 +75,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-12-03 — Replaced the overdue-invoice list and timestamped preview card with a Carbon flat table in chat, plus a Send 3 payment reminders action.
 - 2026-12-03 — Kept Resolve actions available after corrections and enabled the two-reminder retry until a successful send.
 - 2026-12-03 — Moved reminder action confirmations into Copilot conversation turns, removed provider radio error styling, and made Configure the provider recovery action.
 - 2026-12-03 — Reworked the two failed-send dialogs as compact Resolve steps. Saving fixes marks each reminder ready; sending both corrected reminders adds a final success response beneath the original result.

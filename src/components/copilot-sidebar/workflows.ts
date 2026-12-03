@@ -28,6 +28,7 @@ import {
   CHASE_OVERDUE_INVOICES_LABEL,
   CONTINUE_NEXT_CHASE_LABEL,
   DRAFT_CHASE_EMAILS_LABEL,
+  SEND_THREE_PAYMENT_REMINDERS_LABEL,
   PAY_BILLS_LABEL,
   REVIEW_PENDING_TRANSACTIONS_LABEL,
   REVIEW_VAT_RETURN_LABEL,
@@ -763,6 +764,10 @@ function matchesDraftChaseEmails(text: string) {
   return normalizeMessage(text) === normalizeMessage(DRAFT_CHASE_EMAILS_LABEL);
 }
 
+function matchesSendThreePaymentReminders(text: string) {
+  return normalizeMessage(text) === normalizeMessage(SEND_THREE_PAYMENT_REMINDERS_LABEL);
+}
+
 function matchesBeginChaseDraft(text: string) {
   return (
     matchesDraftChaseEmails(text) || parseChaseInvoiceIdsFromMessage(text) !== null
@@ -826,24 +831,9 @@ export const CHASE_OVERDUE_QUICK_PICK: CopilotQuickPickConfig = {
 };
 
 function buildChaseOverdueInvoicesMessage(): Omit<CopilotMessage, "role"> {
-  const sortedLines = OVERDUE_CHASE_CUSTOMERS.map(
-    (row) =>
-      `• ${row.customer} — ${row.invoiceId} (${row.outstanding}, ${row.daysOverdue} days overdue)`,
-  );
-
   return {
-    content: [
-      `I've listed ${OVERDUE_CHASE_CUSTOMERS.length} overdue sales invoices totalling ${OVERDUE_CHASE_TOTAL}, sorted by amount and days late.`,
-      "",
-      "Largest balances first:",
-      ...sortedLines,
-      "",
-      "Draft a chase email to send to everyone, or select which invoices you'd like to chase.",
-    ].join("\n"),
+    content: `${OVERDUE_CHASE_CUSTOMERS.length} overdue sales invoices totalling ${OVERDUE_CHASE_TOTAL}, sorted by amount and days late.`,
     speaker: COPILOT_SPEAKER,
-    cardTitle: "Overdue sales invoices",
-    cardTimestamp: formatTodayTime(8, 20),
-    canvasTitle: "Overdue sales invoices",
     invoices: buildOverdueChaseInvoiceRows(),
     totalRecords: OVERDUE_CHASE_CUSTOMERS.length,
     workflowId: "chase-overdue-invoices",
@@ -1788,8 +1778,19 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
     steps: [
       {
         id: "show-overdue-invoices",
-        opensCanvas: true,
+        opensCanvas: false,
         buildAssistantMessage: () => buildChaseOverdueInvoicesMessage(),
+      },
+      {
+        id: "send-three-payment-reminders",
+        matchUserMessage: matchesSendThreePaymentReminders,
+        buildAssistantMessage: () => ({
+          // PROTOTYPE: display the delivery outcome without sending any emails.
+          content: "3 payment reminders sent successfully. Savory Sweets, Whisk & Whip and The Cookie Jar have each received a reminder.",
+          speaker: COPILOT_SPEAKER,
+          workflowId: "chase-overdue-invoices",
+          workflowStepId: "chase-complete",
+        }),
       },
       {
         id: "choose-chase-style",
@@ -1895,7 +1896,7 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
             customers,
           );
         },
-        resolveNextWorkflowState: (activeWorkflow, _userText, _stepIndex) =>
+        resolveNextWorkflowState: (activeWorkflow) =>
           buildChaseWorkflowState(
             getWorkflowStepIndex("chase-overdue-invoices", "chase-personalised-draft"),
             activeWorkflow,
@@ -1960,7 +1961,7 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
       {
         id: "chase-overdue-invoices",
         matchUserMessage: matchesChaseOverdueInvoices,
-        opensCanvas: true,
+        opensCanvas: false,
         buildAssistantMessage: () => buildChaseOverdueInvoicesMessage(),
         handoffWorkflowState: {
           workflowId: "chase-overdue-invoices",

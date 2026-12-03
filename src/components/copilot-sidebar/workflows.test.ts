@@ -208,7 +208,7 @@ describe("focused VAT priority journey", () => {
 });
 
 describe("chase overdue invoices workflow", () => {
-  it("opens a sorted overdue invoice canvas", () => {
+  it("shows sorted overdue invoices in the chat", () => {
     const workflow = findWorkflowForMessage(
       "List all overdue sales invoices. Sort by amount and days late, then draft a friendly chase email for the largest balance first",
     );
@@ -223,13 +223,21 @@ describe("chase overdue invoices workflow", () => {
       : null;
 
     expect(opening).toMatchObject({
-      opensCanvas: true,
+      opensCanvas: false,
       assistantMessage: {
         workflowStepId: "show-overdue-invoices",
         totalRecords: 3,
       },
     });
     expect(opening?.assistantMessage?.invoices?.[0]?.customer).toBe("Savory Sweets");
+    expect(opening?.assistantMessage?.cardTitle).toBeUndefined();
+    expect(opening?.assistantMessage?.cardTimestamp).toBeUndefined();
+
+    const sent = opening?.nextWorkflowState
+      ? resolveWorkflowStep(opening.nextWorkflowState, "Send 3 payment reminders")
+      : null;
+    expect(sent?.assistantMessage?.content).toContain("3 payment reminders sent successfully");
+    expect(sent?.assistantMessage?.workflowStepId).toBe("chase-complete");
   });
 
   it("drafts a generic reminder after the chase quick pick", () => {
@@ -266,7 +274,7 @@ describe("chase overdue invoices workflow", () => {
       ? resolveWorkflowStep(seeded.activeWorkflow, "Chase overdue invoices")
       : null;
 
-    expect(chaseStep?.opensCanvas).toBe(true);
+    expect(chaseStep?.opensCanvas).toBe(false);
     expect(chaseStep?.nextWorkflowState).toEqual({
       workflowId: "chase-overdue-invoices",
       stepIndex: 0,

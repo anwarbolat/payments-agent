@@ -8,7 +8,7 @@ import { IconArrowBackUp, IconChevronDown, IconChevronRight, IconLink } from "@t
 import { useLocation, useNavigate } from "react-router-dom";
 import ShellIcon from "../product-shell/ShellIcon";
 import { getAskBankTransactionFollowUpActions } from "../../data/bankTransactionAskCopilot";
-import { GETTING_STARTED_CANVAS_TITLE, LOADING_NAVIGATE_LABEL, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, COPILOT_CANVAS_ENABLED, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS, OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS, PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS, REVERSE_CHARGE_VAT_ACTION_FOLLOW_UP_ACTIONS, ACCOUNTANT_REPLY_REVERSE_CHARGE_FOLLOW_UP_ACTIONS, LOG_AS_NEW_INCOME_VAT_ACTION_LABEL, VAT_SCHEME_COMPARISON_FOLLOW_UP_ACTIONS, REVIEW_VAT_SCHEME_CHANGE_LABEL, KEEP_CURRENT_SCHEME_AND_FLAG_LABEL, CHASE_OVERDUE_FOLLOW_UP_ACTIONS, CHASE_PERSONALISED_FOLLOW_UP_ACTIONS, ASK_PRIYA_AWAITING_FOLLOW_UP_ACTIONS, PRIYA_RECOMMEND_VAT_ACTION_FOLLOW_UP_ACTIONS, PROFIT_TREND_FOLLOW_UP_ACTIONS, PROFIT_TREND_CUSTOMERS_FOLLOW_UP_ACTIONS, type CopilotLoadingKind } from "./constants";
+import { GETTING_STARTED_CANVAS_TITLE, LOADING_NAVIGATE_LABEL, LOADING_PHASE_LABELS, COPILOT_TEXTAREA_ID, CHAT_COLUMN_WIDTH_CANVAS_OPEN_PX, COPILOT_CANVAS_ENABLED, INVOICE_FOLLOW_UP_ACTIONS, POST_DISCOUNT_FOLLOW_UP_ACTIONS, EMAIL_INVOICE_CONFIRM_ACTIONS, EMAIL_INVOICE_FOLLOW_UP_LABEL, APPLY_DISCOUNT_FOLLOW_UP_LABEL, USE_CANNY_CAKES_EMAIL_LABEL, VAT_APPROVAL_FOLLOW_UP_ACTIONS, PAYING_SUPPLIERS_FOLLOW_UP_ACTIONS, SUBMIT_VAT_LABEL, VAT_REGISTRATION_THRESHOLD_FOLLOW_UP_ACTIONS, BELMONT_QUOTE_FOLLOW_UP_ACTIONS, BANK_REVIEW_FOLLOW_UP_ACTIONS, OUTSTANDING_VAT_ACTIONS_FOLLOW_UP_ACTIONS, PRIYA_REPLY_VAT_ACTION_FOLLOW_UP_ACTIONS, REVERSE_CHARGE_VAT_ACTION_FOLLOW_UP_ACTIONS, ACCOUNTANT_REPLY_REVERSE_CHARGE_FOLLOW_UP_ACTIONS, LOG_AS_NEW_INCOME_VAT_ACTION_LABEL, VAT_SCHEME_COMPARISON_FOLLOW_UP_ACTIONS, REVIEW_VAT_SCHEME_CHANGE_LABEL, KEEP_CURRENT_SCHEME_AND_FLAG_LABEL, CHASE_PERSONALISED_FOLLOW_UP_ACTIONS, ASK_PRIYA_AWAITING_FOLLOW_UP_ACTIONS, PRIYA_RECOMMEND_VAT_ACTION_FOLLOW_UP_ACTIONS, PROFIT_TREND_FOLLOW_UP_ACTIONS, PROFIT_TREND_CUSTOMERS_FOLLOW_UP_ACTIONS, type CopilotLoadingKind } from "./constants";
 import { isViewingAsAccountant, PRODUCT_SHELL_USER } from "../../data/productShellNav";
 import { useCopilotResponseLoaderStyle } from "../../hooks/useCopilotResponseLoaderStyle";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
@@ -38,6 +38,7 @@ import { CopilotCustomerDraftCard } from "./CopilotCustomerDraftCard";
 import { CopilotInvoiceDraftCard } from "./CopilotInvoiceDraftCard";
 import { ProfitTrendResponse } from "./ProfitTrendResponse";
 import PaymentReminderResponse from "./PaymentReminderResponse";
+import OverdueChaseResponse from "./OverdueChaseResponse";
 import { PAYMENT_REMINDER_SEND_PROMPT } from "../../data/paymentReminders";
 import { CopilotMessageActions } from "./CopilotMessageActions";
 import { CopilotHelpSource } from "./CopilotHelpSource";
@@ -1088,32 +1089,6 @@ function MessageFollowUpActions({
     );
   }
 
-  if (msg.workflowStepId === "show-overdue-invoices") {
-    return (
-      <Box
-        className="sage-copilot-invoice-follow-up-actions"
-        display="flex"
-        flexWrap="wrap"
-        role="group"
-        aria-label="Overdue invoice chase actions"
-      >
-        {CHASE_OVERDUE_FOLLOW_UP_ACTIONS.map((label) => (
-          <ButtonNext
-            key={label}
-            variant="default"
-            variantType="secondary"
-            size="small"
-            className="sage-copilot-follow-up-action"
-            onClick={() => onSend(label)}
-            aria-label={label}
-          >
-            {label}
-          </ButtonNext>
-        ))}
-      </Box>
-    );
-  }
-
   const personalisedChaseActions = msg.workflowStepId
     ? CHASE_PERSONALISED_FOLLOW_UP_ACTIONS[msg.workflowStepId]
     : undefined;
@@ -1753,6 +1728,14 @@ export function CopilotChatMessageList({
                     onSendReminders={() => onSend(PAYMENT_REMINDER_SEND_PROMPT)}
                     onAction={onPaymentReminderAction}
                   />
+                </div>
+              );
+            }
+
+            if (msg.role === "assistant" && msg.workflowStepId === "show-overdue-invoices") {
+              return (
+                <div key={i} data-element={`copilot-message-${i}`} className="sage-copilot-message--participant payment-reminders__chat-row">
+                  <OverdueChaseResponse onSend={onSend} />
                 </div>
               );
             }
