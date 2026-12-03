@@ -75,6 +75,7 @@ The overdue-invoice chase prompt also uses the inline Copilot table pattern. It 
 
 ## Change log
 
+- 2026-12-03 — Removed the Late fee column from the unpaid-invoice table; the separate Copilot late-fee suggestion remains.
 - 2026-12-03 — Opened a selected invoice's chase-email draft directly from its table action, skipping the chase-style questions.
 - 2026-12-03 — Replaced the overdue-invoice list and timestamped preview card with a Carbon flat table in chat, plus a Send 3 payment reminders action.
 - 2026-12-03 — Kept Resolve actions available after corrections and enabled the two-reminder retry until a successful send.

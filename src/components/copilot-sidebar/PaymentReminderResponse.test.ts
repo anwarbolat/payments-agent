@@ -48,6 +48,11 @@ describe("payment reminders prototype", () => {
     const root = createRoot(host);
     await act(async () => root.render(createElement(CarbonProvider, null, createElement(TokensWrapper, null, createElement(TestConversation)))));
     expect(document.body.textContent).toContain("£5,019.80");
+    expect([...document.querySelectorAll(".payment-reminders__table-wrap thead th")].map((cell) => cell.textContent?.trim())).toEqual([
+      "Invoice", "Customer", "Due date", "Days overdue", "Outstanding", "Reminder", "Status",
+    ]);
+    expect([...document.querySelectorAll(".payment-reminders__table-wrap tbody tr")].every((row) => row.children.length === 7)).toBe(true);
+    expect(document.body.textContent).toContain("Consider late fees");
     expect(findButton("Manage payment reminders")).toBeDefined();
 
     await act(async () => findButton("Set up late fees")?.click());
