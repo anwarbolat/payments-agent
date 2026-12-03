@@ -100,6 +100,10 @@ describe("payment reminders prototype", () => {
     expect(document.body.textContent).toContain("6 payment reminders sent successfully");
     expect(document.body.textContent).toContain("2 emails failed to send");
     expect([...document.querySelectorAll("button")].filter((button) => button.textContent?.trim() === "Resolve")).toHaveLength(2);
+    expect(findButton("Send 2 payment reminders")?.disabled).toBe(false);
+    await act(async () => findButton("Send 2 payment reminders")?.click());
+    expect([...document.querySelectorAll('[data-test-role="assistant"]')].at(-1)?.textContent).toContain("2 email issues still need to be resolved");
+    expect(findButton("Send 2 payment reminders")?.disabled).toBe(false);
 
     await act(async () => [...document.querySelectorAll("button")].filter((button) => button.textContent?.trim() === "Resolve")[1]?.click());
     const providerDialog = document.querySelector('[role="dialog"]');
@@ -116,6 +120,11 @@ describe("payment reminders prototype", () => {
     expect(document.body.textContent).toContain("6 payment reminders sent successfully");
     expect(document.body.textContent).toContain("1 corrected and ready");
     expect([...document.querySelectorAll('[data-test-role="assistant"]')].some((message) => message.textContent === "Issue resolved. Reminder ready to send.")).toBe(true);
+    expect([...document.querySelectorAll("button")].filter((button) => button.textContent?.trim() === "Resolve")).toHaveLength(2);
+
+    await act(async () => [...document.querySelectorAll("button")].filter((button) => button.textContent?.trim() === "Resolve")[1]?.click());
+    expect(document.querySelector<HTMLInputElement>('input[type="radio"][value="MAPI"]')?.checked).toBe(true);
+    await act(async () => findButton("Cancel")?.click());
 
     await act(async () => findButton("Resolve")?.click());
     const addressDialog = document.querySelector('[role="dialog"]');
@@ -132,8 +141,13 @@ describe("payment reminders prototype", () => {
     });
     await act(async () => findButton("Save")?.click());
     expect(document.body.textContent).toContain("Both failed reminders are ready to send");
+    expect([...document.querySelectorAll("button")].filter((button) => button.textContent?.trim() === "Resolve")).toHaveLength(2);
+    expect(findButton("Send 2 payment reminders")?.disabled).toBe(false);
     expect(document.querySelectorAll(".payment-reminders__response")).toHaveLength(2);
     await act(async () => findButton("Send 2 payment reminders")?.click());
+    expect(findButton("Send 2 payment reminders")?.disabled).toBe(true);
+    expect([...document.querySelectorAll(".payment-reminders__failure-table tbody tr")].every((row) => row.textContent?.includes("Sent"))).toBe(true);
+    expect([...document.querySelectorAll("button")].filter((button) => button.textContent?.trim() === "Resolve")).toHaveLength(2);
     expect(document.querySelectorAll(".payment-reminders__response")).toHaveLength(2);
     expect([...document.querySelectorAll('[data-test-role="user"]')].at(-1)?.textContent).toBe("Send 2 payment reminders");
     expect([...document.querySelectorAll('[data-test-role="assistant"]')].at(-1)?.textContent).toContain("All payment reminders sent successfully");
