@@ -10,7 +10,7 @@ export type CopilotOpenArea = {
 
 /**
  * Areas Copilot can open from chat. These match the flat product nav the
- * prototype shows (Home, Transactions, Get paid, and so on).
+ * prototype shows (Home, Transactions, Customers, and so on).
  */
 export const COPILOT_OPEN_AREAS: readonly CopilotOpenArea[] = [
   {
@@ -27,16 +27,6 @@ export const COPILOT_OPEN_AREAS: readonly CopilotOpenArea[] = [
     title: "Invoices",
     path: PRODUCT_SHELL_ROUTES.invoices,
     aliases: ["invoices", "invoice"],
-  },
-  {
-    title: "Payment links",
-    path: "/payments",
-    aliases: ["payment links", "payment link", "payments", "payment"],
-  },
-  {
-    title: "Get paid",
-    path: PRODUCT_SHELL_ROUTES.invoices,
-    aliases: ["get paid"],
   },
   {
     title: "Customers",

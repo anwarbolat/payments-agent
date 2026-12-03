@@ -142,18 +142,18 @@ describe("flat nav universal search", () => {
     expect(flatConfig.allowLiveChats).toBe(false);
   });
 
-  it("indexes flat nav destinations including Get paid children", () => {
+  it("indexes the remaining flat nav destinations", () => {
     const pageTitles = FLAT_NAV_SEARCH_INDEX.filter((result) => result.type === "page").map(
       (result) => result.title,
     );
 
     expect(pageTitles).toContain("Home");
     expect(pageTitles).toContain("Transactions");
-    expect(pageTitles).toContain("Payment links");
-    expect(pageTitles).toContain("Invoices");
+    expect(pageTitles).not.toContain("Get paid");
+    expect(pageTitles).not.toContain("Payment links");
     expect(pageTitles).toContain("Customers");
     expect(pageTitles).toContain("Reports");
-    expect(pageTitles).toContain("Income tax");
+    expect(pageTitles).not.toContain("Income tax");
     expect(pageTitles).toContain("Settings");
     expect(pageTitles).toContain("Setup guide");
   });

@@ -1281,27 +1281,6 @@ body.product-shell-copilot-dock-resizing iframe {
   transition: background-color 150ms ease-out, color 150ms ease-out;
 }
 
-.product-shell-header__help {
-  position: relative;
-}
-
-.product-shell-header__help-badge {
-  position: absolute;
-  top: calc(var(--spacing050) * -1);
-  right: calc(var(--spacing050) * -1);
-  display: grid;
-  min-width: var(--spacing200);
-  height: var(--spacing200);
-  padding-inline: var(--spacing025);
-  place-items: center;
-  box-sizing: border-box;
-  border: var(--borderWidth100) solid var(--colorsUtilityYang100);
-  border-radius: var(--global-radius-action-circle);
-  background: var(--colorsSemanticNegative500);
-  color: var(--colorsUtilityYang100);
-  font: var(--global-font-static-comp-medium-xs);
-}
-
 .product-shell-header__icon-btn:hover {
   background: var(--product-shell-header-hover);
   color: var(--product-shell-header-ink);

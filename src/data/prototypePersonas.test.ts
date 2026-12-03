@@ -76,10 +76,8 @@ describe("prototype persona toggle", () => {
     expect(labels).toEqual([
       "Home",
       "Transactions",
-      "Get paid",
       "Customers",
       "Reports",
-      "Income tax",
       "Settings",
     ]);
   });
@@ -113,7 +111,7 @@ describe("prototype persona toggle", () => {
       "home",
     );
     expect(getAppIdForPath("/bank/transactions", "business-owner", "new-product")).toBe("home");
-    expect(getAppIdForPath("/invoices", "business-owner", "new-product")).toBe("home");
+    expect(getAppIdForPath("/invoices", "business-owner", "new-product")).toBeUndefined();
     // Sole Trader opens the full feed at `/feed`, which is also linked from the Home rail.
     expect(getAppIdForPath("/feed", "business-owner", "sole-trader")).toBe("home");
   });

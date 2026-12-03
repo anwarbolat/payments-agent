@@ -4,9 +4,7 @@ import { parseOpenAreaPrompt } from "./copilotNavigationPrompts";
 describe("parseOpenAreaPrompt", () => {
   it("maps Open phrases to the flat product nav", () => {
     expect(parseOpenAreaPrompt("Open transactions")?.path).toBe("/bank/transactions");
-    expect(parseOpenAreaPrompt("Open Get paid")?.title).toBe("Get paid");
     expect(parseOpenAreaPrompt("Open invoices")?.title).toBe("Invoices");
-    expect(parseOpenAreaPrompt("Open payment links")?.title).toBe("Payment links");
     expect(parseOpenAreaPrompt("Please open income tax.")?.path).toBe("/tax/income-tax");
   });
 
@@ -26,8 +24,8 @@ describe("parseOpenAreaPrompt", () => {
   it("navigates from a bare area name", () => {
     expect(parseOpenAreaPrompt("Reports")?.path).toBe("/reports");
     expect(parseOpenAreaPrompt("settings")?.title).toBe("Settings");
-    expect(parseOpenAreaPrompt("Get paid")?.path).toBe("/invoices");
-    expect(parseOpenAreaPrompt("Payment links")?.path).toBe("/payments");
+    expect(parseOpenAreaPrompt("Get paid")).toBeNull();
+    expect(parseOpenAreaPrompt("Payment links")).toBeNull();
     expect(parseOpenAreaPrompt("Create a customer")).toBeNull();
   });
 });

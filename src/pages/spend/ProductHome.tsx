@@ -4,9 +4,9 @@ import { isAccountantGlobalV2Home } from "../../data/globalNavigation";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
 import { isAccountantSoleTraderClientBooks } from "../../utils/soleTraderExperience";
 import ClientBooksHomePage from "../accountant/ClientBooksHomePage";
-import BusinessFeedV2 from "./BusinessFeed.v2";
+import SageCopilotHome from "./SageCopilotHome";
 
-/** Home route — practice list, client books placeholder, or business-owner feed. */
+/** Home route — practice list, client books placeholder, or Sage Copilot home. */
 export default function ProductHome() {
   const { mode, audience, selectedClientId } = useNavigationPreferences();
 
@@ -18,5 +18,5 @@ export default function ProductHome() {
     return <Navigate to={PRODUCT_SHELL_ROUTES.clients} replace />;
   }
 
-  return <BusinessFeedV2 />;
+  return <SageCopilotHome />;
 }

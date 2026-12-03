@@ -467,7 +467,6 @@ export default function App() {
               element={<Navigate to={PRODUCT_SHELL_ROUTES.bankTransactions} replace />}
             />
             {/* Destinations for prototype persona nav items with no page of their own. */}
-            <Route path="payment-links" element={<Navigate to="/payments" replace />} />
             <Route
               path="quotes"
               element={

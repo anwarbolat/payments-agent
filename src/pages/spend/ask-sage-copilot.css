@@ -192,6 +192,19 @@
   min-height: 0;
 }
 
+.ask-sage--fullscreen .sage-copilot-chat-log {
+  color-scheme: light;
+  scrollbar-color: var(--mode-color-generic-fg-soft) var(--mode-color-generic-bg-faint);
+}
+
+.ask-sage--fullscreen .sage-copilot-chat-log::-webkit-scrollbar-thumb {
+  background-color: var(--mode-color-generic-fg-soft);
+}
+
+.ask-sage--fullscreen .sage-copilot-chat-log::-webkit-scrollbar-track {
+  background-color: var(--mode-color-generic-bg-faint);
+}
+
 .ask-sage__chat-panel .ask-sage__chat-row,
 .ask-sage__chat-main .ask-sage__chat-row {
   flex: 1;

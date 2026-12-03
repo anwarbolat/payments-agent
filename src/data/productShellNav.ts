@@ -15,6 +15,7 @@ import {
   IconDatabase,
   IconFileText,
   IconHierarchy2,
+  IconHome,
   IconKeyboard,
   IconListCheck,
   IconNavigation,
@@ -23,7 +24,6 @@ import {
   IconReceipt,
   IconReceiptTax,
   IconRobot,
-  IconRss,
   IconSettings2,
   IconShieldCheck,
   IconArrowsLeftRight,
@@ -181,7 +181,7 @@ export function getProductShellUserAvatarSrc(
 }
 
 export const PRODUCT_SHELL_BUSINESS_FEED = {
-  label: "Feed",
+  label: "Home",
   recentTasksHeading: "Recent",
   viewAllChatsLabel: "View all conversations",
   searchTasksPlaceholder: "Search",
@@ -211,8 +211,7 @@ export const PRODUCT_SHELL_NAV_GROUPS: ProductShellNavGroup[] = [
         id: "business-feed",
         label: PRODUCT_SHELL_BUSINESS_FEED.label,
         path: "/",
-        icon: IconRss,
-        badge: 3,
+        icon: IconHome,
       },
       {
         id: "insights",

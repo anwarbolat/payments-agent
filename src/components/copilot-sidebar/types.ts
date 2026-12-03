@@ -171,6 +171,9 @@ export type CopilotMessageSpeaker = {
 export type CopilotMessage = {
   role: "user" | "assistant" | "participant";
   content: string;
+  /** Inline unpaid-invoice and reminder journey inside the existing chat. */
+  paymentReminderReview?: boolean;
+  paymentReminderResult?: boolean;
   /** Indicates that the message is being revealed progressively. */
   streaming?: boolean;
   /**

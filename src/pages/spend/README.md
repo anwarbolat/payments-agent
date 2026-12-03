@@ -24,6 +24,7 @@ Setup guide: `/setup-guide` (sidebar card above nav groups)
 Insights: `/insights` (sidebar **Insights**)
 Pulse: `/pulse` (sidebar **Pulse**)
 Business feed / Copilot: `/` (sidebar **Home** in v2, **Business feed** in v1; legacy `/business-feed` redirects)
+Payment reminder journey: on `/`, enter **“Look up all unpaid sales invoices and calculate the total amount due for payment.”** in the Home composer. The response stays in the full Copilot chat on the same route.
 
 Bills: `/bills` (sidebar **Expenses → Bills**)
 Listing pages: Customers `/customers`; New customer `/customers/new`; Expenses `/expenses`; Suppliers `/suppliers`; Employees `/employees`
@@ -53,6 +54,14 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 - Forwarding email uses Rose & Rye–branded AP address (`roseandrye@ap.sage.com`).
 - Page title is simply **Bills**.
 
+## Payment reminder journey
+
+- The existing Home composer opens the wide Copilot chat inside the product shell. The header, chat composer, and route stay in place. The global Help button and its separate Help workspace have been removed.
+- Eight fabricated invoices total £5,019.80. Six are more than 14 days overdue and total £3,297.00; a suggested 1.5% late fee is £49.46. The invoice table and failure table use Carbon `FlatTable`, with right-aligned amounts and text statuses. Carbon `Dialog`, NEXT buttons, `Textbox`, `Textarea`, and `Checkbox` support settings, editing, and recovery.
+- **Manage payment reminders** opens four reminder schedules. **Customise template** opens the email editor, grouping recipient and drafting fields in Carbon Fieldsets and using Carbon Select controls. Invoice review and delivery results use the same chat width and three-phase loading treatment as the overdue-invoices chase flow. **Send 8 payment reminders** adds a new response below the original invoice table, headed by the delivery result alone, with six successes and two failures. The failed-reminder table keeps its Action column visible while scrolling and gives its header the same dark colour as the other headers. The Email options dialog adapts the provider controls from the reference to both a missing customer address and a provider connection issue. Retrying each updates the count to eight successes.
+- The attached designs guide hierarchy. The requested six-success, two-failure outcome takes precedence over the four-success screenshot. The image's qualifying amount differs from the displayed rows, so the prototype calculates its own totals.
+- `// PROTOTYPE:` invoice records, sending, schedule changes, connection testing, retry, and late-fee application are simulated in local state. A live version would use invoice, customer, scheduler, provider, and delivery services. No email is sent and no fee is charged. Chat and unsaved dialog state reset on page reload.
+
 ## Known limitations
 
 - Pay runs, Leave, Pensions, and Reporting remain placeholder destinations.
@@ -63,6 +72,14 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 - Split transaction lines are interactive and balance before posting, but the current Posted table model displays only the first line’s accounting summary rather than a persisted line-item breakdown. Split attachments are local-only and are not persisted after posting.
 
 ## Change log
+
+- 2026-12-02 — Gave each failed-reminder recovery dialog an issue-specific title and fields: customer address only for missing email, or provider settings only for connection failure.
+- 2026-12-02 — Lightened the Copilot conversation and payment reminder table scrollbars using published Fusion colours.
+- 2026-12-02 — Aligned email template fields with Carbon Fieldset groups and replaced the native drafting dropdowns with Carbon Select controls.
+- 2026-12-02 — Matched the failed-reminder Action header to Carbon's dark table header, retained the sticky Action column, and removed the repeated invoice heading from the delivery result.
+- 2026-12-02 — Added staged thinking and plan feedback, kept the invoice review visible above a separate send result, tightened the Resolve actions, and adapted the Email options dialog to the reference.
+- 2026-12-02 — Aligned the payment reminder conversation width and processing feedback with the overdue-invoices chase flow.
+- 2026-12-02 — Replaced the primary Help journey with an inline unpaid-invoice and payment-reminder Copilot journey on Home. Removed the global Help entry and separate support workspace.
 
 - 2026-11-26 — Moved the active Sage Assistant chat badge and resume entry from the Copilot header to global Help. Hiding support preserves its conversation and mode independently of Copilot; End chat clears the active badge and restores the help-led entry.
 

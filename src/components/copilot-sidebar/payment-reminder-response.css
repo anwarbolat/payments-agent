@@ -1,0 +1,53 @@
+.payment-reminders { width: 100%; max-width: 1024px; min-width: 0; }
+.payment-reminders__chat-row { width: 100%; max-width: none; }
+.payment-reminders__response { box-sizing: border-box; width: 100%; min-width: 0; padding: var(--global-space-layout-xs); border: var(--borderWidth100) solid var(--colorsUtilityMajor100); border-radius: var(--borderRadius200); background: var(--colorsUtilityYang100); }
+.payment-reminders__response h2, .payment-reminders__response h3 { margin: 0 0 var(--global-space-comp-s); }
+.payment-reminders__response h2:focus-visible { outline: var(--borderWidth200) solid var(--colorsSemanticFocus500); outline-offset: var(--borderWidth200); }
+.payment-reminders__response > p { margin: 0 0 var(--global-space-comp-l); }
+.payment-reminders__suggestion-wrap { margin-block: var(--global-space-comp-l); }
+.payment-reminders__suggestion { display: flex; align-items: center; justify-content: space-between; gap: var(--global-space-comp-l); padding: var(--global-space-comp-l); }
+.payment-reminders__suggestion p { margin: var(--global-space-comp-xs) 0 0; }
+.payment-reminders__table-wrap { box-sizing: border-box; width: 100%; max-width: 100%; overflow-x: auto; color-scheme: light; scrollbar-color: var(--mode-color-generic-fg-soft) var(--mode-color-generic-bg-faint); }
+.payment-reminders__table-wrap::-webkit-scrollbar-thumb { background-color: var(--mode-color-generic-fg-soft); }
+.payment-reminders__table-wrap::-webkit-scrollbar-track { background-color: var(--mode-color-generic-bg-faint); }
+.payment-reminders__table-wrap table { min-width: 72rem; }
+.payment-reminders__failure-table th:last-child,
+.payment-reminders__failure-table td:last-child { position: sticky; right: 0; border-left: var(--borderWidth100) solid var(--colorsUtilityMajor100); }
+.payment-reminders__failure-table th:last-child { z-index: 3; background-color: var(--colorsActionMinor550); }
+.payment-reminders__failure-table td:last-child { z-index: 2; background-color: var(--colorsUtilityYang100); }
+.payment-reminders__table-wrap:focus-visible { outline: var(--borderWidth200) solid var(--colorsSemanticFocus500); outline-offset: var(--borderWidth200); }
+.payment-reminders__scroll-hint { display: none; margin: 0 0 var(--global-space-comp-s); color: var(--colorsUtilityYin065); }
+.payment-reminders__actions, .payment-reminders__dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--global-space-comp-s); margin-top: var(--global-space-comp-l); }
+.payment-reminders__dialog-body { display: grid; gap: var(--global-space-comp-l); }
+.payment-reminders__dialog-body p { margin: 0; }
+.payment-reminders__email-options-heading { display: grid; gap: var(--global-space-comp-s); }
+.payment-reminders__email-issue { display: grid; gap: var(--global-space-comp-s); }
+.payment-reminders__email-setup { display: grid; gap: var(--global-space-comp-l); min-width: 0; padding: var(--global-space-comp-l); border: var(--borderWidth100) solid var(--colorsUtilityMajor100); }
+.payment-reminders__email-setup legend { padding-inline: var(--global-space-comp-s); }
+.payment-reminders__available-providers { display: grid; gap: var(--global-space-comp-s); }
+.payment-reminders__provider-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--global-space-comp-s); }
+.payment-reminders__provider-row select { width: 100%; }
+.payment-reminders__provider-actions { display: grid; gap: var(--global-space-comp-s); }
+.payment-reminders__exclusions { display: grid; gap: var(--global-space-comp-xs); }
+.payment-reminders__schedule-list { display: grid; gap: var(--global-space-comp-s); }
+.payment-reminders__schedule-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--global-space-comp-l); padding: var(--global-space-comp-l); border: var(--borderWidth100) solid var(--colorsUtilityMajor100); border-radius: var(--borderRadius100); }
+.payment-reminders__email-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--global-space-comp-s); align-items: end; }
+.payment-reminders__email-toggles, .payment-reminders__fields, .payment-reminders__provider-test { display: flex; align-items: center; flex-wrap: wrap; gap: var(--global-space-comp-s); }
+.payment-reminders__draft-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: end; gap: var(--global-space-comp-l); padding: var(--global-space-comp-l); border: var(--borderWidth100) solid var(--colorsUtilityMajor100); border-radius: var(--borderRadius100); background: var(--colorsUtilityMajor025); }
+.payment-reminders__dialog-body label:not([class]) { display: grid; gap: var(--global-space-comp-xs); font-weight: 600; }
+.payment-reminders__dialog-body select { min-height: var(--spacing500); padding-inline: var(--global-space-comp-s); border: var(--borderWidth100) solid var(--colorsUtilityMajor200); border-radius: var(--borderRadius100); background: var(--colorsUtilityYang100); color: var(--colorsUtilityYin090); font: inherit; }
+.payment-reminders__dialog-body select:focus-visible { outline: var(--borderWidth200) solid var(--colorsSemanticFocus500); outline-offset: var(--borderWidth200); }
+.payment-reminders__counter { color: var(--colorsUtilityYin065); }
+.payment-reminders__notice { margin: 0; padding: var(--global-space-comp-s) var(--global-space-comp-l); border: var(--borderWidth100) solid var(--colorsActionMajor500); border-radius: var(--borderRadius100); background: var(--colorsUtilityMajor025); }
+@media (max-width: 900px) {
+  .payment-reminders__response { padding: var(--global-space-comp-l); }
+  .payment-reminders__schedule-row { grid-template-columns: 1fr; }
+  .payment-reminders__provider-row { grid-template-columns: 1fr; }
+  .payment-reminders__provider-actions { display: flex; flex-wrap: wrap; }
+  .payment-reminders__suggestion { align-items: flex-start; flex-direction: column; }
+  .payment-reminders__draft-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .payment-reminders__scroll-hint { display: block; }
+}
+@media (max-width: 600px) {
+  .payment-reminders__draft-controls { grid-template-columns: minmax(0, 1fr); }
+}

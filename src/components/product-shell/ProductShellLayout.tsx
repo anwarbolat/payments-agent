@@ -13,9 +13,7 @@ import ProductKeyboardShortcutHandler from "./ProductKeyboardShortcutHandler";
 import ProductHeader from "./ProductHeader";
 import ProductSidebar from "./ProductSidebar";
 import ProductShellCopilotWorkspace from "./ProductShellCopilotWorkspace";
-import CopilotHelpVariantsRegistry from "./CopilotHelpVariantsRegistry";
 import CopilotFloatingPill from "./CopilotFloatingPill";
-import ProductShellHelpWorkspace from "./ProductShellHelpWorkspace";
 import DailyBriefingHost from "../copilot-sidebar/DailyBriefingHost";
 import {
   isAccountantGlobalV2Home,
@@ -24,7 +22,6 @@ import {
   usesFlatSettingsShell,
 } from "../../data/globalNavigation";
 import { useNavigationPreferences } from "../../hooks/useNavigationPreferences";
-import { useHelpInCopilotVariant } from "../../hooks/useHelpInCopilotVariant";
 import "./product-shell.css";
 import "./global-navigation.css";
 import "./global-navigation-v2.css";
@@ -51,8 +48,6 @@ function isBusinessFeedRoute(pathname: string) {
  * Theme follows the user’s system light / dark preference.
  */
 export default function ProductShellLayout() {
-  const helpInCopilotVariant = useHelpInCopilotVariant();
-  const showsSageAssistantPanel = helpInCopilotVariant !== "v3" && helpInCopilotVariant !== "v4";
   const location = useLocation();
   const navigate = useNavigate();
   const { pathname } = location;
@@ -275,9 +270,7 @@ export default function ProductShellLayout() {
                 </div>
                 {/* Floating: always-visible input, or click-icon pill (sibling of page content). */}
                 <CopilotFloatingPill />
-                <CopilotHelpVariantsRegistry />
                 <ProductShellCopilotWorkspace />
-                {showsSageAssistantPanel ? <ProductShellHelpWorkspace /> : null}
               </div>
             </div>
           </main>

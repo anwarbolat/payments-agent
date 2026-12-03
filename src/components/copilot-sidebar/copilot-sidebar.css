@@ -2184,6 +2184,7 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 0 var(--global-space-comp-l) var(--global-space-comp-l);
+  border-radius: var(--global-radius-container-xl) var(--global-radius-container-xl) 0 0;
   background-color: var(--mode-color-generic-bg-faint);
 }
 

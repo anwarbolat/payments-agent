@@ -57,7 +57,6 @@ describe("accountant client tools data", () => {
     expect(soleTraderLabels).toEqual([
       "Home",
       "Transactions",
-      "Get paid",
       "Customers",
       "Reports",
       "Income tax",
@@ -65,12 +64,11 @@ describe("accountant client tools data", () => {
     ]);
   });
 
-  it("lists Get paid children for sole trader clients", () => {
-    const getPaid = getClientAccountActions("sole-trader")
+  it("omits the Get paid group for sole trader clients", () => {
+    const ids = getClientAccountActions("sole-trader")
       .flatMap((group) => group.items)
-      .find((item) => item.id === "get-paid");
-    const childLabels = getPaid?.children?.map((child) => child.label) ?? [];
-    expect(childLabels).toEqual(["Payment links", "Invoices"]);
+      .map((item) => item.id);
+    expect(ids).not.toContain("get-paid");
   });
 
   it("shows only Period review and Chart of Accounts under accountant tools for sole traders", () => {

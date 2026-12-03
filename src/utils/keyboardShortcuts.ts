@@ -280,8 +280,6 @@ const NAV_ITEM_ID_SHORTCUT_IDS: Partial<Record<string, ShortcutCommandId>> = {
   "client-home-feed": "go-home",
   transactions: "go-transactions",
   accounts: "go-bank-accounts",
-  "get-paid": "go-invoices",
-  "payment-links": "go-payments",
   sales: "go-invoices",
   purchases: "go-bills",
   contacts: "go-customers",

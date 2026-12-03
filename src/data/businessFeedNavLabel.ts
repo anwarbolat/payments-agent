@@ -2,7 +2,7 @@
 export const BUSINESS_FEED_UIFORK_STORAGE_KEY = "uifork-component-BusinessFeed";
 
 export const BUSINESS_FEED_NAV_LABEL_V1 = "Feed";
-export const BUSINESS_FEED_NAV_LABEL_V2 = "Overview";
+export const BUSINESS_FEED_NAV_LABEL_V2 = "Home";
 
 export function getBusinessFeedNavLabelForVersion(version: string | null | undefined): string {
   return version === "v1" ? BUSINESS_FEED_NAV_LABEL_V1 : BUSINESS_FEED_NAV_LABEL_V2;

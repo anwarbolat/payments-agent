@@ -63,6 +63,7 @@ import {
 } from "../../data/copilotLiveSupport";
 import { formatTodayTime } from "../../utils/mockDates";
 import { PRODUCT_SHELL_ROUTES } from "../../data/productShellNav";
+import { PAYMENT_REMINDER_SEND_PROMPT, isPaymentReviewPrompt } from "../../data/paymentReminders";
 import {
   buildCreateCustomerAssistantContent,
   formatNewCustomerDisplayName,
@@ -1033,6 +1034,14 @@ export function useCopilotChat(
       scrollChatLogToMessageTopAfterLayout(() => chatScrollRef.current, messages.length, 16);
     }
 
+    const normalisedPaymentPrompt = content.trim().replace(/[.\s]+$/, "").toLowerCase();
+    const paymentAction = isPaymentReviewPrompt(content)
+      ? "review"
+      : normalisedPaymentPrompt === PAYMENT_REMINDER_SEND_PROMPT.toLowerCase()
+        && messages.some((message) => message.paymentReminderReview)
+        ? "send"
+        : null;
+
     setIsWaitingForResponse(true);
     setLoadingPhase(0);
     // Open / Go to uses a single “Taking you there…” wait — no analysing→preparing cycle.
@@ -1055,6 +1064,20 @@ export function useCopilotChat(
         if (sendGeneration !== sendGenerationRef.current) return;
         setLoadingPhase(2);
       }, phase2Ms);
+    }
+
+    if (paymentAction) {
+      // PROTOTYPE: use the same staged Copilot wait as other workflows before showing fabricated results.
+      setActiveWorkflow(null);
+      window.setTimeout(() => {
+        if (sendGeneration !== sendGenerationRef.current) return;
+        setMessages((previous) => [...previous, paymentAction === "review"
+          ? { role: "assistant", content: "", paymentReminderReview: true }
+          : { role: "assistant", content: "", paymentReminderResult: true },
+        ]);
+        setIsWaitingForResponse(false);
+      }, responseWaitMs);
+      return;
     }
 
     const askBankTransactionActionLabels = new Set([

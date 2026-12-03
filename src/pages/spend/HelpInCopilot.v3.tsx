@@ -337,6 +337,7 @@ export default function AskSageChatView({
       // Nested menus, modals, and the page-level daily briefing close themselves.
       if (document.querySelector(".barclays-connect-mock")) return;
       if (document.querySelector(".product-shell-card-dialog__overlay")) return;
+      if (document.querySelector('[role="dialog"]')) return;
       if (document.querySelector(".bank-match-workspace--briefing")) return;
       if (chat.quickPickOpen) return;
 

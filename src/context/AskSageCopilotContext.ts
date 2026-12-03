@@ -42,8 +42,6 @@ export type AskSageCopilotContextValue = {
   runCopilotAction: (actionId: string, prompt: string) => void;
   /** Open a fresh blank Copilot chat in the current docked / fullscreen presentation. */
   openNewChat: () => void;
-  /** Open a fresh Copilot conversation with help-only suggestions. */
-  openHelpChat: () => void;
   /**
    * Re-show the Copilot panel without clearing the thread.
    * Used when reopening after a soft close (header toggle / Close).

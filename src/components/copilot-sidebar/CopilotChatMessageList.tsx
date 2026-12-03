@@ -37,6 +37,8 @@ import { CopilotSuggestedBankCard } from "./CopilotSuggestedBankCard";
 import { CopilotCustomerDraftCard } from "./CopilotCustomerDraftCard";
 import { CopilotInvoiceDraftCard } from "./CopilotInvoiceDraftCard";
 import { ProfitTrendResponse } from "./ProfitTrendResponse";
+import PaymentReminderResponse from "./PaymentReminderResponse";
+import { PAYMENT_REMINDER_SEND_PROMPT } from "../../data/paymentReminders";
 import { CopilotMessageActions } from "./CopilotMessageActions";
 import { CopilotHelpSource } from "./CopilotHelpSource";
 import { hasPendingEmailDraft } from "./invoiceEmailDraft";
@@ -1738,6 +1740,17 @@ export function CopilotChatMessageList({
                     ) : null}
                   </div>
                 </Box>
+              );
+            }
+
+            if (msg.role === "assistant" && (msg.paymentReminderReview || msg.paymentReminderResult)) {
+              return (
+                <div key={i} data-element={`copilot-message-${i}`} className="sage-copilot-message--participant payment-reminders__chat-row">
+                  <PaymentReminderResponse
+                    mode={msg.paymentReminderResult ? "result" : "review"}
+                    onSendReminders={() => onSend(PAYMENT_REMINDER_SEND_PROMPT)}
+                  />
+                </div>
               );
             }
 

@@ -13,7 +13,6 @@ import {
   IconCircleCheck,
   IconClipboardList,
   IconClock,
-  IconCreditCard,
   IconFileText,
   IconFolder,
   IconHeart,
@@ -558,22 +557,6 @@ const CLIENT_HOME_FEED_NAV_ITEM: GlobalNavigationItem = {
  * live on the destination pages, not in the nav.
  */
 /** Rose & Rye flat nav — single column, no Home / Accounts / Payroll / HR rail. */
-const GET_PAID_NAV_ITEM_V2: GlobalNavigationItem = {
-  id: "get-paid",
-  label: "Get paid",
-  path: "/invoices",
-  icon: IconCashBanknote,
-  children: [
-    {
-      id: "payment-links",
-      label: "Payment links",
-      path: "/payments",
-      icon: IconCreditCard,
-    },
-    { id: "get-paid-invoices", label: "Invoices", path: "/invoices", icon: IconFileText },
-  ],
-};
-
 export const NEW_PRODUCT_FLAT_NAV_GROUPS: GlobalNavigationGroup[] = [
   {
     id: "new-product-flat-nav",
@@ -591,15 +574,8 @@ export const NEW_PRODUCT_FLAT_NAV_GROUPS: GlobalNavigationGroup[] = [
         path: "/bank/transactions",
         icon: IconArrowsLeftRight,
       },
-      GET_PAID_NAV_ITEM_V2,
       { id: "customers", label: "Customers", path: "/customers", icon: IconUsers },
       { id: "reports", label: "Reports", path: "/reports", icon: IconChartBar },
-      {
-        id: "income-tax",
-        label: "Income tax",
-        path: "/tax/income-tax",
-        icon: IconReceiptTax,
-      },
       {
         id: "settings",
         label: "Settings",

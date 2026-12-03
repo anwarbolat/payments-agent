@@ -381,21 +381,6 @@ export function AskSageCopilotProvider({
     pendingNewChatRef.current = true;
   }, [active, openNewChatNow]);
 
-  const openHelpChat = useCallback(() => {
-    if (view === "chat") {
-      setStartScreen("help");
-      return;
-    }
-
-    if (active) {
-      openNewChatNow("help");
-      return;
-    }
-
-    pendingNewChatStartScreenRef.current = "help";
-    pendingNewChatRef.current = true;
-  }, [active, openNewChatNow, view]);
-
   /** Reopen the panel with the current thread intact (after soft close). */
   const reopenChat = useCallback(() => {
     setView("chat");
@@ -874,6 +859,7 @@ export function AskSageCopilotProvider({
       if (document.querySelector(".barclays-connect-mock")) return;
       if (document.querySelector(".product-shell-card-dialog__overlay")) return;
       if (document.querySelector(".keyboard-shortcuts__overlay")) return;
+      if (document.querySelector('[role="dialog"]')) return;
       if (chat.quickPickOpen) return;
 
       event.preventDefault();
@@ -1011,7 +997,6 @@ export function AskSageCopilotProvider({
       sendPrompt,
       runCopilotAction,
       openNewChat,
-      openHelpChat,
       reopenChat,
       recentChats,
       syncCurrentChatToRecents,
@@ -1051,7 +1036,6 @@ export function AskSageCopilotProvider({
       sendPrompt,
       runCopilotAction,
       openNewChat,
-      openHelpChat,
       reopenChat,
       recentChats,
       syncCurrentChatToRecents,
