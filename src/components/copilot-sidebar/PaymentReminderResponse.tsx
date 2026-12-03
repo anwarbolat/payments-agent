@@ -35,6 +35,14 @@ const scheduleRows: { key: ScheduleKey; title: string; timing: string }[] = [
 const initialSchedules: Record<ScheduleKey, boolean> = { due: true, overdue: true, warning: true, legal: false };
 const initialMessage = "Dear [Customer name],\n\nInvoice [Invoice number] for [Invoice amount] is overdue. The outstanding balance was due on [Due date]. Please arrange payment at your earliest convenience. If you have already paid, please disregard this reminder.\n\nRegards,\nNorthbridge Design";
 
+function getReminderScheduleStatus(invoice: ReminderInvoice, schedules: Record<ScheduleKey, boolean>): string {
+  const scheduleKey: ScheduleKey = invoice.reminder === "Legal notice"
+    ? "legal"
+    : invoice.reminder === "Warning notice" ? "warning" : "overdue";
+  if (!schedules[scheduleKey]) return "Automatic reminders off";
+  return `Reminder scheduled in ${invoice.nextScheduledSendInDays} ${invoice.nextScheduledSendInDays === 1 ? "day" : "days"}`;
+}
+
 function ReminderSettingsDialog({
   draft, onDraftChange, onSave, onCancel, onTemplate,
 }: {
@@ -228,7 +236,7 @@ export default function PaymentReminderResponse({
               <div className="payment-reminders__table-wrap" role="region" aria-label="Unpaid invoice table, scroll horizontally for all columns" tabIndex={0}>
                 <FlatTable caption="Eight unpaid sales invoices" size="small" overflowX="auto">
                   <FlatTableHead><FlatTableRow><FlatTableHeader>Invoice</FlatTableHeader><FlatTableHeader>Customer</FlatTableHeader><FlatTableHeader>Due date</FlatTableHeader><FlatTableHeader align="right">Days overdue</FlatTableHeader><FlatTableHeader align="right">Outstanding</FlatTableHeader><FlatTableHeader>Reminder</FlatTableHeader><FlatTableHeader>Status</FlatTableHeader></FlatTableRow></FlatTableHead>
-                  <FlatTableBody>{reminderInvoices.map((invoice) => <FlatTableRow key={invoice.id}><FlatTableRowHeader>{invoice.id}</FlatTableRowHeader><FlatTableCell>{invoice.customer}</FlatTableCell><FlatTableCell>{invoice.dueDate}</FlatTableCell><FlatTableCell align="right">{invoice.daysOverdue}</FlatTableCell><FlatTableCell align="right">{formatReminderMoney(invoice.amountPence)}</FlatTableCell><FlatTableCell>{invoice.reminder}</FlatTableCell><FlatTableCell>Ready to send</FlatTableCell></FlatTableRow>)}</FlatTableBody>
+                  <FlatTableBody>{reminderInvoices.map((invoice) => <FlatTableRow key={invoice.id}><FlatTableRowHeader>{invoice.id}</FlatTableRowHeader><FlatTableCell>{invoice.customer}</FlatTableCell><FlatTableCell>{invoice.dueDate}</FlatTableCell><FlatTableCell align="right">{invoice.daysOverdue}</FlatTableCell><FlatTableCell align="right">{formatReminderMoney(invoice.amountPence)}</FlatTableCell><FlatTableCell>{invoice.reminder}</FlatTableCell><FlatTableCell>{getReminderScheduleStatus(invoice, schedules)}</FlatTableCell></FlatTableRow>)}</FlatTableBody>
                 </FlatTable>
               </div>
               <div className="payment-reminders__actions"><ButtonNext variantType="secondary" onClick={(event) => { returnFocusRef.current = event.currentTarget; setDraftSchedules(schedules); setModal("manage"); onAction?.("Manage payment reminders", "Reminder settings are open. Choose which notices to send on schedule, or customise a template."); }}>Manage payment reminders</ButtonNext><ButtonNext variantType="primary" disabled={sendRequested} onClick={() => { setSendRequested(true); onSendReminders?.(); }}>Send 8 payment reminders</ButtonNext></div>

@@ -52,6 +52,11 @@ describe("payment reminders prototype", () => {
       "Invoice", "Customer", "Due date", "Days overdue", "Outstanding", "Reminder", "Status",
     ]);
     expect([...document.querySelectorAll(".payment-reminders__table-wrap tbody tr")].every((row) => row.children.length === 7)).toBe(true);
+    const reviewStatus = (invoiceId: string) => [...document.querySelectorAll(".payment-reminders__table-wrap tbody tr")]
+      .find((row) => row.textContent?.includes(invoiceId))?.lastElementChild?.textContent;
+    expect(reviewStatus("SI-3048")).toBe("Reminder scheduled in 1 day");
+    expect(reviewStatus("SI-3047")).toBe("Reminder scheduled in 2 days");
+    expect(reviewStatus("SI-3042")).toBe("Automatic reminders off");
     expect(document.body.textContent).toContain("Consider late fees");
     expect(findButton("Manage payment reminders")).toBeDefined();
 
@@ -68,6 +73,10 @@ describe("payment reminders prototype", () => {
     expect(dueSchedule?.checked).toBe(true);
     await act(async () => dueSchedule?.click());
     expect(dueSchedule?.checked).toBe(false);
+    const legalSchedule = [...document.querySelectorAll<HTMLInputElement>('.payment-reminders__schedule-row input[type="checkbox"]')].at(-1);
+    expect(legalSchedule?.checked).toBe(false);
+    await act(async () => legalSchedule?.click());
+    expect(legalSchedule?.checked).toBe(true);
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(document.querySelector('[role="dialog"]')?.contains(document.activeElement)).toBe(true);
     await act(async () => [...document.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Customise template")?.click());
@@ -87,6 +96,7 @@ describe("payment reminders prototype", () => {
     expect([...document.querySelectorAll('[data-test-role="assistant"]')].some((message) => message.textContent === "Reminder template saved.")).toBe(true);
     await act(async () => findButton("Save")?.click());
     expect([...document.querySelectorAll('[data-test-role="assistant"]')].some((message) => message.textContent === "Reminder schedule saved.")).toBe(true);
+    expect(reviewStatus("SI-3042")).toBe("Reminder scheduled in 4 days");
     await act(async () => findButton("Manage payment reminders")?.click());
     expect(document.querySelector<HTMLInputElement>('.payment-reminders__schedule-row input[type="checkbox"]')?.checked).toBe(false);
     await act(async () => [...document.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Customise template")?.click());
