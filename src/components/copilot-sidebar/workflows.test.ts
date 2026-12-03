@@ -233,18 +233,23 @@ describe("chase overdue invoices workflow", () => {
     expect(opening?.assistantMessage?.cardTitle).toBeUndefined();
     expect(opening?.assistantMessage?.cardTimestamp).toBeUndefined();
 
-    const sent = opening?.nextWorkflowState
+    const drafted = opening?.nextWorkflowState
       ? resolveWorkflowStep(opening.nextWorkflowState, "Draft payment reminder template")
       : null;
-    expect(sent?.assistantMessage?.workflowStepId).toBe("email-invoice-draft");
-    expect(sent?.assistantMessage?.emailDraft?.recipientEmail).toBe("accounts@savorysweets.co.uk");
-    expect(sent?.nextWorkflowState?.chaseInvoiceIds).toEqual(["SI-521", "SI-482", "SI-193"]);
+    expect(drafted?.assistantMessage?.workflowStepId).toBe("email-invoice-draft");
+    expect(drafted?.assistantMessage?.content).toContain("Payment reminder template drafted");
+    expect(drafted?.assistantMessage?.emailDraft).toMatchObject({
+      kind: "template",
+      subject: "Overdue invoice [Invoice number]",
+      body: "Dear [Customer name],\n\nInvoice [Invoice number] for [Invoice amount] is overdue. The outstanding balance was due on [Due date]. Please arrange payment at your earliest convenience. If you have already paid, please disregard this reminder.\n\nRegards,\nNorthbridge Design",
+    });
+    expect(drafted?.assistantMessage?.emailDraft?.attachmentName).toBeUndefined();
 
-    const firstReminder = sent?.nextWorkflowState
-      ? resolveWorkflowStep(sent.nextWorkflowState, "Send email")
+    const saved = drafted?.nextWorkflowState
+      ? resolveWorkflowStep(drafted.nextWorkflowState, "Save template")
       : null;
-    expect(firstReminder?.assistantMessage?.content).toContain("Reminder sent to Savory Sweets");
-    expect(firstReminder?.assistantMessage?.content).toContain("Whisk & Whip is next");
+    expect(saved?.assistantMessage?.content).toBe("Payment reminder template saved for this conversation.");
+    expect(saved?.assistantMessage?.workflowStepId).toBe("payment-reminder-template-saved");
   });
 
   it("drafts a generic reminder after the chase quick pick", () => {

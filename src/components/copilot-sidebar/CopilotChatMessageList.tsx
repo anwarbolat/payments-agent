@@ -1839,12 +1839,16 @@ export function CopilotChatMessageList({
                   msg.workflowStepId === "live-support-offer"
                     ? " sage-copilot-message--live-support-offer"
                     : ""
+                }${
+                  msg.emailDraft?.kind === "template"
+                    ? " sage-copilot-message--template"
+                    : ""
                 }`}
               >
                 {isMultiPersonThread && !hasSupportHandoff ? (
                   <MessageSpeakerLabel speaker={msg.speaker ?? COPILOT_SPEAKER} />
                 ) : null}
-                <div className="sage-copilot-message--assistant-bubble" tabIndex={-1}>
+                <div className={`sage-copilot-message--assistant-bubble${msg.emailDraft?.kind === "template" ? " sage-copilot-message--assistant-bubble--template" : ""}`} tabIndex={-1}>
                   {msg.profitTrend ? (
                     <ProfitTrendResponse
                       profitTrend={msg.profitTrend}
@@ -1863,7 +1867,7 @@ export function CopilotChatMessageList({
                     <CopilotHelpSummary summary={msg.helpSummary} streaming={msg.streaming} />
                   ) : null}
                   {msg.workflowStepId === "email-invoice-draft" ? (
-                    <CopilotEmailDraftCard messages={messages} onSend={onSend} />
+                    <CopilotEmailDraftCard messages={messages} messageIndex={i} onSend={onSend} />
                   ) : null}
                   {msg.companiesHouseProfile ? (
                     <CopilotCompanyProfileCard profile={msg.companiesHouseProfile} />

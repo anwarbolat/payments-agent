@@ -8,15 +8,32 @@ import {
   formatChaseTotal,
 } from "../../data/overdueInvoicesChaseData";
 
-export type InvoiceEmailDraft = {
+type EmailDraftContent = {
   subject: string;
   body: string;
-  attachmentName: string;
-  attachmentNames?: string[];
-  recipientEmail: string;
 };
 
+export type InvoiceEmailDraft = EmailDraftContent & (
+  | { kind: "template"; attachmentName?: never; attachmentNames?: never; recipientEmail?: never }
+  | { kind?: "email"; attachmentName: string; attachmentNames?: string[]; recipientEmail: string }
+);
+
 const REMINDER_SENDER_NAME = "Rose & Rye Bakery Ltd";
+
+export function buildPaymentReminderTemplateDraft(): InvoiceEmailDraft {
+  return {
+    kind: "template",
+    subject: "Overdue invoice [Invoice number]",
+    body: [
+      "Dear [Customer name],",
+      "",
+      "Invoice [Invoice number] for [Invoice amount] is overdue. The outstanding balance was due on [Due date]. Please arrange payment at your earliest convenience. If you have already paid, please disregard this reminder.",
+      "",
+      "Regards,",
+      "Northbridge Design",
+    ].join("\n"),
+  };
+}
 
 type ReminderInvoiceDetail = {
   id: string;

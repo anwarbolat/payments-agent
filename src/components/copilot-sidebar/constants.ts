@@ -115,6 +115,7 @@ export const CHASE_OVERDUE_INVOICES_LABEL = "Chase overdue invoices";
 /** Overdue chase workflow — canvas review and email drafting */
 export const DRAFT_CHASE_EMAILS_LABEL = "Draft chase emails";
 export const DRAFT_PAYMENT_REMINDER_TEMPLATE_LABEL = "Draft payment reminder template";
+export const SAVE_PAYMENT_REMINDER_TEMPLATE_LABEL = "Save template";
 export const CONTINUE_NEXT_CHASE_LABEL = "Review next reminder";
 
 export const CHASE_PERSONALISED_FOLLOW_UP_ACTIONS: Record<string, readonly string[]> = {

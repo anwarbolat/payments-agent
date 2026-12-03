@@ -29,6 +29,7 @@ import {
   CONTINUE_NEXT_CHASE_LABEL,
   DRAFT_CHASE_EMAILS_LABEL,
   DRAFT_PAYMENT_REMINDER_TEMPLATE_LABEL,
+  SAVE_PAYMENT_REMINDER_TEMPLATE_LABEL,
   PAY_BILLS_LABEL,
   REVIEW_PENDING_TRANSACTIONS_LABEL,
   REVIEW_VAT_RETURN_LABEL,
@@ -68,6 +69,7 @@ import {
   buildGenericOverdueChaseEmailDraft,
   buildInvoiceReminderEmailDraft,
   buildPersonalisedOverdueChaseEmailDraft,
+  buildPaymentReminderTemplateDraft,
 } from "./invoiceEmailDraft";
 import { AGENT_HUB_FEED_ACCESS } from "../../data/agentHubData";
 import {
@@ -766,6 +768,10 @@ function matchesDraftChaseEmails(text: string) {
 
 function matchesDraftPaymentReminderTemplate(text: string) {
   return normalizeMessage(text) === normalizeMessage(DRAFT_PAYMENT_REMINDER_TEMPLATE_LABEL);
+}
+
+function matchesSavePaymentReminderTemplate(text: string) {
+  return normalizeMessage(text) === normalizeMessage(SAVE_PAYMENT_REMINDER_TEMPLATE_LABEL);
 }
 
 function matchesBeginChaseDraft(text: string) {
@@ -1790,16 +1796,27 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
       {
         id: "draft-payment-reminder-template",
         matchUserMessage: matchesDraftPaymentReminderTemplate,
-        buildAssistantMessage: () => buildPersonalisedChaseDraftMessage(
-          OVERDUE_CHASE_CUSTOMERS[0],
-          "",
-          OVERDUE_CHASE_CUSTOMERS,
-        ),
+        buildAssistantMessage: () => ({
+          content: "Payment reminder template drafted. Review the subject and message below, then save the template.",
+          speaker: COPILOT_SPEAKER,
+          workflowId: "chase-overdue-invoices",
+          workflowStepId: "email-invoice-draft",
+          emailDraft: buildPaymentReminderTemplateDraft(),
+        }),
+      },
+      {
+        id: "save-payment-reminder-template",
+        matchUserMessage: matchesSavePaymentReminderTemplate,
+        buildAssistantMessage: () => ({
+          // PROTOTYPE: the edited template is retained in the chat only; no scheduler is updated.
+          content: "Payment reminder template saved for this conversation.",
+          speaker: COPILOT_SPEAKER,
+          workflowId: "chase-overdue-invoices",
+          workflowStepId: "payment-reminder-template-saved",
+        }),
         resolveNextWorkflowState: () => ({
           workflowId: "chase-overdue-invoices",
-          stepIndex: getWorkflowStepIndex("chase-overdue-invoices", "chase-personalised-draft"),
-          chaseInvoiceIds: OVERDUE_CHASE_CUSTOMERS.map((customer) => customer.invoiceId),
-          personalisedChaseIndex: 0,
+          stepIndex: getWorkflowStepIndex("chase-overdue-invoices", "chase-personalised-continue"),
         }),
       },
       {

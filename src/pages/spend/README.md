@@ -63,7 +63,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 - The attached designs guide hierarchy. The requested six-success, two-failure outcome takes precedence over the four-success screenshot. The image's qualifying amount differs from the displayed rows, so the prototype calculates its own totals.
 - `// PROTOTYPE:` invoice records, sending, schedule changes, connection testing, retry, and late-fee application are simulated in local state. A live version would use invoice, customer, scheduler, provider, and delivery services. No email is sent and no fee is charged. Chat and unsaved dialog state reset on page reload.
 
-The overdue-invoice chase prompt also uses the inline Copilot table pattern. It shows three fabricated invoices sorted by amount, with due dates and days overdue. **Draft payment reminder template** adds a user turn and opens the existing editable email draft for the largest balance inside the next Copilot response bubble. Sending that draft advances to the next customer in the same chat. The multi-invoice chase command still offers style choices.
+The overdue-invoice chase prompt also uses the inline Copilot table pattern. It shows three fabricated invoices sorted by amount, with due dates and days overdue. **Draft payment reminder template** adds a user turn and opens a reusable template with customer and invoice placeholders inside the next Copilot response bubble. The template has no recipient or attachment; **Save template** retains edits in this conversation and adds a confirmation reply. The multi-invoice chase command still offers style choices.
 
 ## Known limitations
 
@@ -76,6 +76,7 @@ The overdue-invoice chase prompt also uses the inline Copilot table pattern. It 
 
 ## Change log
 
+- 2026-12-03 — Made the overdue-invoice draft a reusable payment reminder template: generic placeholder copy, no recipient or attachment, Save template action, and one bordered Copilot response bubble around the reply and editor.
 - 2026-12-03 — Removed per-row draft actions from the three-invoice table, added Days overdue, and made Draft payment reminder template open the first editable email draft inside a Copilot reply.
 - 2026-12-03 — Simplified Manage payment reminders to overdue, warning, and legal schedules; removed the exclusions copy and the due reminder row.
 - 2026-12-03 — Replaced the invoice review table's generic "Ready to send" status with each reminder's next scheduled send interval, reflecting schedule toggles in reminder settings.

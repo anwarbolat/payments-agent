@@ -859,6 +859,19 @@
   word-break: break-word;
 }
 
+.sage-copilot-message--template {
+  width: 100%;
+  max-width: none;
+}
+
+.sage-copilot-message--assistant-bubble--template {
+  box-sizing: border-box;
+  max-width: 1024px;
+  padding: var(--global-space-layout-xs);
+  border: var(--borderWidth100) solid var(--colorsUtilityMajor100);
+  border-radius: var(--borderRadius200);
+}
+
 /* Speaker label + parent gap already provide 8px — avoid doubling with bubble padding */
 .sage-copilot-message--participant:has(.sage-copilot-message-speaker)
   .sage-copilot-message--assistant-bubble {
@@ -1723,6 +1736,7 @@
 }
 
 .sage-copilot-email-draft {
+  margin-top: var(--global-space-comp-m);
   border: 1px solid var(--colorsUtilityMajor100);
   border-radius: var(--borderRadius100, 8px);
   background: var(--colorsUtilityMajor025);
