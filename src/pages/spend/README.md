@@ -73,6 +73,7 @@ Every sidebar area has at least one destination. Overview shortcuts (Business fe
 
 ## Change log
 
+- 2026-12-03 — Matched reminder settings rows to the reference with Tabler status icons, Carbon scheduling switches, tertiary template actions, and light dividers.
 - 2026-12-02 — Gave each failed-reminder recovery dialog an issue-specific title and fields: customer address only for missing email, or provider settings only for connection failure.
 - 2026-12-02 — Lightened the Copilot conversation and payment reminder table scrollbars using published Fusion colours.
 - 2026-12-02 — Aligned email template fields with Carbon Fieldset groups and replaced the native drafting dropdowns with Carbon Select controls.

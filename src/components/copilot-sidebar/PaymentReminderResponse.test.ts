@@ -52,9 +52,9 @@ describe("payment reminders prototype", () => {
     expect(document.body.textContent).toContain("Due reminder");
     expect(findButton("Save")).toBeDefined();
     const dueSchedule = document.querySelector<HTMLInputElement>('.payment-reminders__schedule-row input[type="checkbox"]');
-    expect(dueSchedule?.checked).toBe(false);
-    await act(async () => dueSchedule?.click());
     expect(dueSchedule?.checked).toBe(true);
+    await act(async () => dueSchedule?.click());
+    expect(dueSchedule?.checked).toBe(false);
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(document.querySelector('[role="dialog"]')?.contains(document.activeElement)).toBe(true);
     await act(async () => [...document.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Customise template")?.click());
@@ -74,7 +74,7 @@ describe("payment reminders prototype", () => {
     expect(document.body.textContent).toContain("Reminder template saved");
     await act(async () => findButton("Save")?.click());
     await act(async () => findButton("Manage payment reminders")?.click());
-    expect(document.querySelector<HTMLInputElement>('.payment-reminders__schedule-row input[type="checkbox"]')?.checked).toBe(true);
+    expect(document.querySelector<HTMLInputElement>('.payment-reminders__schedule-row input[type="checkbox"]')?.checked).toBe(false);
     await act(async () => [...document.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Customise template")?.click());
     const savedSubjectLabel = [...document.querySelectorAll("label")].find((label) => label.textContent?.includes("Subject line"));
     expect((document.getElementById(savedSubjectLabel?.htmlFor ?? "") as HTMLInputElement).value).toBe("Invoice [Invoice number] reminder");

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { IconAlertCircleFilled, IconAlertTriangleFilled, IconMailFilled } from "@tabler/icons-react";
 import ButtonNext from "carbon-react/lib/components/button/__next__";
 import { Checkbox } from "carbon-react/lib/components/checkbox";
+import Switch from "carbon-react/lib/components/switch";
 import Dialog from "carbon-react/lib/components/dialog";
 import Fieldset from "carbon-react/lib/components/fieldset";
 import { Option, Select } from "carbon-react/lib/components/select";
@@ -28,7 +30,7 @@ const scheduleRows: { key: ScheduleKey; title: string; timing: string }[] = [
   { key: "legal", title: "Legal action", timing: "21 days overdue" },
 ];
 
-const initialSchedules: Record<ScheduleKey, boolean> = { due: false, overdue: false, warning: false, legal: false };
+const initialSchedules: Record<ScheduleKey, boolean> = { due: true, overdue: true, warning: true, legal: false };
 const initialMessage = "Dear [Customer name],\n\nInvoice [Invoice number] for [Invoice amount] is overdue. The outstanding balance was due on [Due date]. Please arrange payment at your earliest convenience. If you have already paid, please disregard this reminder.\n\nRegards,\nNorthbridge Design";
 
 function ReminderSettingsDialog({
@@ -52,9 +54,14 @@ function ReminderSettingsDialog({
         <div className="payment-reminders__schedule-list">
           {scheduleRows.map((row) => (
             <div className="payment-reminders__schedule-row" key={row.key}>
-              <span><strong>{row.title}</strong> <span>({row.timing})</span></span>
-              <ButtonNext variantType="subtle" onClick={() => onTemplate(row.key)} aria-label={`Customise ${row.title} template`}>Customise template</ButtonNext>
-              <Checkbox label={`Send ${row.title.toLowerCase()} on schedule`} checked={draft[row.key]} onChange={(event) => onDraftChange({ ...draft, [row.key]: event.target.checked })} />
+              <span className="payment-reminders__schedule-name">
+                {row.key === "warning" ? <IconAlertCircleFilled size={20} className="payment-reminders__schedule-icon payment-reminders__schedule-icon--warning" aria-hidden="true" /> : row.key === "legal" ? <IconAlertTriangleFilled size={20} className="payment-reminders__schedule-icon payment-reminders__schedule-icon--legal" aria-hidden="true" /> : <IconMailFilled size={20} className="payment-reminders__schedule-icon" aria-hidden="true" />}
+                <span><strong>{row.title}</strong> <span>({row.timing})</span></span>
+              </span>
+              <ButtonNext variantType="tertiary" onClick={() => onTemplate(row.key)} aria-label={`Customise ${row.title} template`}>Customise template</ButtonNext>
+              <span className="payment-reminders__schedule-switch">
+                <Switch id={`payment-reminder-schedule-${row.key}`} label={<span>Send on schedule<span className="payment-reminders__sr-only"> for {row.title}</span></span>} labelInline size="small" checked={draft[row.key]} onChange={(event) => onDraftChange({ ...draft, [row.key]: event.target.checked })} />
+              </span>
             </div>
           ))}
         </div>
