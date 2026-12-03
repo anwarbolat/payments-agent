@@ -1,5 +1,1 @@
 .overdue-chase__table table { min-width: 48rem; }
-.overdue-chase__table th:last-child,
-.overdue-chase__table td:last-child { position: sticky; right: 0; border-left: var(--borderWidth100) solid var(--colorsUtilityMajor100); }
-.overdue-chase__table th:last-child { z-index: 3; background-color: var(--colorsActionMinor550); }
-.overdue-chase__table td:last-child { z-index: 2; background-color: var(--colorsUtilityYang100); }

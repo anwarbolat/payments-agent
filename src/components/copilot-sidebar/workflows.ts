@@ -28,7 +28,7 @@ import {
   CHASE_OVERDUE_INVOICES_LABEL,
   CONTINUE_NEXT_CHASE_LABEL,
   DRAFT_CHASE_EMAILS_LABEL,
-  SEND_THREE_PAYMENT_REMINDERS_LABEL,
+  DRAFT_PAYMENT_REMINDER_TEMPLATE_LABEL,
   PAY_BILLS_LABEL,
   REVIEW_PENDING_TRANSACTIONS_LABEL,
   REVIEW_VAT_RETURN_LABEL,
@@ -764,8 +764,8 @@ function matchesDraftChaseEmails(text: string) {
   return normalizeMessage(text) === normalizeMessage(DRAFT_CHASE_EMAILS_LABEL);
 }
 
-function matchesSendThreePaymentReminders(text: string) {
-  return normalizeMessage(text) === normalizeMessage(SEND_THREE_PAYMENT_REMINDERS_LABEL);
+function matchesDraftPaymentReminderTemplate(text: string) {
+  return normalizeMessage(text) === normalizeMessage(DRAFT_PAYMENT_REMINDER_TEMPLATE_LABEL);
 }
 
 function matchesBeginChaseDraft(text: string) {
@@ -1788,14 +1788,18 @@ export const COPILOT_WORKFLOWS: CopilotWorkflowDefinition[] = [
         buildAssistantMessage: () => buildChaseOverdueInvoicesMessage(),
       },
       {
-        id: "send-three-payment-reminders",
-        matchUserMessage: matchesSendThreePaymentReminders,
-        buildAssistantMessage: () => ({
-          // PROTOTYPE: display the delivery outcome without sending any emails.
-          content: "3 payment reminders sent successfully. Savory Sweets, Whisk & Whip and The Cookie Jar have each received a reminder.",
-          speaker: COPILOT_SPEAKER,
+        id: "draft-payment-reminder-template",
+        matchUserMessage: matchesDraftPaymentReminderTemplate,
+        buildAssistantMessage: () => buildPersonalisedChaseDraftMessage(
+          OVERDUE_CHASE_CUSTOMERS[0],
+          "",
+          OVERDUE_CHASE_CUSTOMERS,
+        ),
+        resolveNextWorkflowState: () => ({
           workflowId: "chase-overdue-invoices",
-          workflowStepId: "chase-complete",
+          stepIndex: getWorkflowStepIndex("chase-overdue-invoices", "chase-personalised-draft"),
+          chaseInvoiceIds: OVERDUE_CHASE_CUSTOMERS.map((customer) => customer.invoiceId),
+          personalisedChaseIndex: 0,
         }),
       },
       {

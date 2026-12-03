@@ -8,12 +8,12 @@ import {
   OVERDUE_CHASE_CUSTOMERS, OVERDUE_CHASE_TOTAL,
 } from "../../data/overdueInvoicesChaseData";
 import { formatDDMMMYYYY, mockDaysAgo } from "../../utils/mockDates";
-import { SEND_THREE_PAYMENT_REMINDERS_LABEL } from "./constants";
+import { DRAFT_PAYMENT_REMINDER_TEMPLATE_LABEL } from "./constants";
 import "./payment-reminder-response.css";
 import "./overdue-chase-response.css";
 
 export default function OverdueChaseResponse({ onSend }: { onSend: (message: string) => void }) {
-  const [sendRequested, setSendRequested] = useState(false);
+  const [draftRequested, setDraftRequested] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => { headingRef.current?.focus(); }, []);
@@ -31,8 +31,8 @@ export default function OverdueChaseResponse({ onSend }: { onSend: (message: str
                 <FlatTableHeader>Customer</FlatTableHeader>
                 <FlatTableHeader>Invoice number</FlatTableHeader>
                 <FlatTableHeader>Due date</FlatTableHeader>
+                <FlatTableHeader align="right">Days overdue</FlatTableHeader>
                 <FlatTableHeader align="right">Amount</FlatTableHeader>
-                <FlatTableHeader>Actions</FlatTableHeader>
               </FlatTableRow>
             </FlatTableHead>
             <FlatTableBody>
@@ -41,20 +41,16 @@ export default function OverdueChaseResponse({ onSend }: { onSend: (message: str
                   <FlatTableRowHeader>{invoice.customer}</FlatTableRowHeader>
                   <FlatTableCell>{invoice.invoiceId}</FlatTableCell>
                   <FlatTableCell>{formatDDMMMYYYY(mockDaysAgo(invoice.daysOverdue))}</FlatTableCell>
+                  <FlatTableCell align="right">{invoice.daysOverdue}</FlatTableCell>
                   <FlatTableCell align="right">{invoice.outstanding}</FlatTableCell>
-                  <FlatTableCell>
-                    <ButtonNext variantType="secondary" size="small" disabled={sendRequested} onClick={() => onSend(`Chase invoice ${invoice.invoiceId}`)} aria-label={`Draft chase email for ${invoice.customer}, invoice ${invoice.invoiceId}`}>
-                      Draft chase email
-                    </ButtonNext>
-                  </FlatTableCell>
                 </FlatTableRow>
               ))}
             </FlatTableBody>
           </FlatTable>
         </div>
         <div className="payment-reminders__actions">
-          <ButtonNext variantType="primary" disabled={sendRequested} onClick={() => { setSendRequested(true); onSend(SEND_THREE_PAYMENT_REMINDERS_LABEL); }}>
-            {SEND_THREE_PAYMENT_REMINDERS_LABEL}
+          <ButtonNext variantType="primary" disabled={draftRequested} onClick={() => { setDraftRequested(true); onSend(DRAFT_PAYMENT_REMINDER_TEMPLATE_LABEL); }}>
+            {DRAFT_PAYMENT_REMINDER_TEMPLATE_LABEL}
           </ButtonNext>
         </div>
       </article>

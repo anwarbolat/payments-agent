@@ -234,10 +234,17 @@ describe("chase overdue invoices workflow", () => {
     expect(opening?.assistantMessage?.cardTimestamp).toBeUndefined();
 
     const sent = opening?.nextWorkflowState
-      ? resolveWorkflowStep(opening.nextWorkflowState, "Send 3 payment reminders")
+      ? resolveWorkflowStep(opening.nextWorkflowState, "Draft payment reminder template")
       : null;
-    expect(sent?.assistantMessage?.content).toContain("3 payment reminders sent successfully");
-    expect(sent?.assistantMessage?.workflowStepId).toBe("chase-complete");
+    expect(sent?.assistantMessage?.workflowStepId).toBe("email-invoice-draft");
+    expect(sent?.assistantMessage?.emailDraft?.recipientEmail).toBe("accounts@savorysweets.co.uk");
+    expect(sent?.nextWorkflowState?.chaseInvoiceIds).toEqual(["SI-521", "SI-482", "SI-193"]);
+
+    const firstReminder = sent?.nextWorkflowState
+      ? resolveWorkflowStep(sent.nextWorkflowState, "Send email")
+      : null;
+    expect(firstReminder?.assistantMessage?.content).toContain("Reminder sent to Savory Sweets");
+    expect(firstReminder?.assistantMessage?.content).toContain("Whisk & Whip is next");
   });
 
   it("drafts a generic reminder after the chase quick pick", () => {

@@ -9,7 +9,7 @@ import OverdueChaseResponse from "./OverdueChaseResponse";
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 describe("overdue invoice chase response", () => {
-  it("shows the three invoices in a Carbon table and sends the selected action", async () => {
+  it("shows overdue days without row actions and drafts a reminder template", async () => {
     const host = document.createElement("div");
     document.body.append(host);
     const root = createRoot(host);
@@ -23,25 +23,22 @@ describe("overdue invoice chase response", () => {
 
     expect(host.querySelector(".overdue-chase__table [data-component='flat-table']")).not.toBeNull();
     expect([...host.querySelectorAll("thead th")].map((cell) => cell.textContent?.trim())).toEqual([
-      "Customer", "Invoice number", "Due date", "Amount", "Actions",
+      "Customer", "Invoice number", "Due date", "Days overdue", "Amount",
     ]);
     const rows = [...host.querySelectorAll("tbody tr")];
     expect(rows).toHaveLength(3);
     expect(rows.map((row) => row.querySelector("th")?.textContent)).toEqual(["Savory Sweets", "Whisk & Whip", "The Cookie Jar"]);
     expect([...host.querySelectorAll("tbody tr td:nth-child(3)")].every((cell) => /^\d{2} [A-Z][a-z]{2} \d{4}$/.test(cell.textContent?.trim() ?? ""))).toBe(true);
-    expect(host.querySelector("tbody")?.textContent).not.toMatch(/days overdue/);
+    expect([...host.querySelectorAll("tbody tr td:nth-child(4)")].map((cell) => cell.textContent?.trim())).toEqual(["5", "12", "9"]);
+    expect(host.querySelectorAll("tbody button")).toHaveLength(0);
     expect(host.textContent).toContain("£675.75");
     expect(host.textContent).not.toContain("Today, 8:20 am");
 
-    const rowAction = [...host.querySelectorAll("button")].find((button) => button.getAttribute("aria-label")?.includes("Savory Sweets"));
-    await act(async () => rowAction?.click());
-    expect(sent).toEqual(["Chase invoice SI-521"]);
-
-    const batchAction = [...host.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Send 3 payment reminders");
-    expect(batchAction?.disabled).toBe(false);
-    await act(async () => batchAction?.click());
-    expect(sent).toEqual(["Chase invoice SI-521", "Send 3 payment reminders"]);
-    expect(batchAction?.disabled).toBe(true);
+    const draftAction = [...host.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Draft payment reminder template");
+    expect(draftAction?.disabled).toBe(false);
+    await act(async () => draftAction?.click());
+    expect(sent).toEqual(["Draft payment reminder template"]);
+    expect(draftAction?.disabled).toBe(true);
 
     await act(async () => root.unmount());
     host.remove();
