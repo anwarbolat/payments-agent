@@ -15,9 +15,15 @@ function findButton(label: string) {
 
 function TestConversation() {
   const [sent, setSent] = useState(false);
+  const [exchanges, setExchanges] = useState<{ user: string; assistant: string }[]>([]);
+  const onAction = (user: string, assistant: string) => setExchanges((previous) => [...previous, { user, assistant }]);
   return createElement("div", null,
-    createElement(PaymentReminderResponse, { onSendReminders: () => setSent(true) }),
-    sent ? createElement(PaymentReminderResponse, { mode: "result" }) : null,
+    createElement(PaymentReminderResponse, { onSendReminders: () => setSent(true), onAction }),
+    sent ? createElement(PaymentReminderResponse, { mode: "result", onAction }) : null,
+    ...exchanges.flatMap((exchange, index) => [
+      createElement("p", { key: `user-${index}`, "data-test-role": "user" }, exchange.user),
+      createElement("p", { key: `assistant-${index}`, "data-test-role": "assistant" }, exchange.assistant),
+    ]),
   );
 }
 
@@ -47,6 +53,8 @@ describe("payment reminders prototype", () => {
     await act(async () => findButton("Set up late fees")?.click());
     await act(async () => findButton("Apply in prototype")?.click());
     expect(document.body.textContent).toContain("£5,069.26");
+    expect(document.querySelector('[data-test-role="user"]')?.textContent).toBe("Set up late fees");
+    expect(document.querySelector('[data-test-role="assistant"]')?.textContent).toBe("The proposed late fee is ready to review.");
 
     await act(async () => findButton("Manage payment reminders")?.click());
     expect(document.body.textContent).toContain("Due reminder");
@@ -71,8 +79,9 @@ describe("payment reminders prototype", () => {
       subjectInput.dispatchEvent(new Event("input", { bubbles: true }));
     });
     await act(async () => findButton("Save template")?.click());
-    expect(document.body.textContent).toContain("Reminder template saved");
+    expect([...document.querySelectorAll('[data-test-role="assistant"]')].some((message) => message.textContent === "Reminder template saved.")).toBe(true);
     await act(async () => findButton("Save")?.click());
+    expect([...document.querySelectorAll('[data-test-role="assistant"]')].some((message) => message.textContent === "Reminder schedule saved.")).toBe(true);
     await act(async () => findButton("Manage payment reminders")?.click());
     expect(document.querySelector<HTMLInputElement>('.payment-reminders__schedule-row input[type="checkbox"]')?.checked).toBe(false);
     await act(async () => [...document.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Customise template")?.click());
@@ -99,12 +108,14 @@ describe("payment reminders prototype", () => {
     expect(providerDialog?.textContent).toContain("Invoice SI-3046 for Briarfield Design");
     expect(providerDialog?.textContent).not.toContain("Customer email address");
     expect(findButton("Configure")).toBeDefined();
-    expect(findButton("Save")?.disabled).toBe(true);
+    expect(providerDialog?.querySelector('[aria-invalid="true"]')).toBeNull();
+    expect(findButton("Configure")?.disabled).toBe(true);
     await act(async () => providerDialog?.querySelector<HTMLInputElement>('input[type="radio"][value="MAPI"]')?.click());
-    expect(findButton("Save")?.disabled).toBe(false);
-    await act(async () => findButton("Save")?.click());
+    expect(findButton("Configure")?.disabled).toBe(false);
+    await act(async () => findButton("Configure")?.click());
     expect(document.body.textContent).toContain("6 payment reminders sent successfully");
     expect(document.body.textContent).toContain("1 corrected and ready");
+    expect([...document.querySelectorAll('[data-test-role="assistant"]')].some((message) => message.textContent === "Issue resolved. Reminder ready to send.")).toBe(true);
 
     await act(async () => findButton("Resolve")?.click());
     const addressDialog = document.querySelector('[role="dialog"]');
@@ -123,9 +134,9 @@ describe("payment reminders prototype", () => {
     expect(document.body.textContent).toContain("Both failed reminders are ready to send");
     expect(document.querySelectorAll(".payment-reminders__response")).toHaveLength(2);
     await act(async () => findButton("Send 2 payment reminders")?.click());
-    expect(document.querySelectorAll(".payment-reminders__response")).toHaveLength(3);
-    expect(document.querySelector(".payment-reminders__final-response h2")?.textContent).toBe("All payment reminders sent successfully");
-    expect(document.activeElement?.textContent).toBe("All payment reminders sent successfully");
+    expect(document.querySelectorAll(".payment-reminders__response")).toHaveLength(2);
+    expect([...document.querySelectorAll('[data-test-role="user"]')].at(-1)?.textContent).toBe("Send 2 payment reminders");
+    expect([...document.querySelectorAll('[data-test-role="assistant"]')].at(-1)?.textContent).toContain("All payment reminders sent successfully");
 
     expect(findButton("Manage payment reminders")).toBeDefined();
 

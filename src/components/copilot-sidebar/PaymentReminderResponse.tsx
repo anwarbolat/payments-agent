@@ -136,10 +136,7 @@ function ResolveDialog({ invoice, onSave, onCancel }: { invoice: ReminderInvoice
   const missingEmail = !invoice.email.trim();
   const [email, setEmail] = useState("");
   const [provider, setProvider] = useState("Internet Mail (SMTP)");
-  const [showConfiguration, setShowConfiguration] = useState(false);
-  const [senderEmail, setSenderEmail] = useState("");
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const validSenderEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail);
   const providers = ["Internet Mail (SMTP)", "Microsoft Outlook", "MAPI"];
   return (
     <Dialog open size="small" title="Resolve" onCancel={onCancel}>
@@ -152,22 +149,17 @@ function ResolveDialog({ invoice, onSave, onCancel }: { invoice: ReminderInvoice
             <Textbox label="Customer email address" value={email} onChange={(event) => setEmail(event.target.value)} error={email ? !validEmail ? "Enter a valid email address" : undefined : "Email is missing"} />
           </div>
         ) : <>
-          <RadioButtonGroup name={`reminder-provider-${invoice.id}`} legend="Choose provider" value={provider} error={provider === "Internet Mail (SMTP)" ? "Provider connection error" : undefined} onChange={(event) => { setProvider(event.target.value); setShowConfiguration(false); }}>
+          <RadioButtonGroup name={`reminder-provider-${invoice.id}`} legend="Choose provider" value={provider} onChange={(event) => setProvider(event.target.value)}>
             {providers.map((name) => (
               <div className="payment-reminders__provider-option" key={name}>
                 <RadioButton id={`reminder-provider-${invoice.id}-${name.replace(/\W+/g, "-")}`} value={name} label={name} />
-                {name === provider && name === "Internet Mail (SMTP)" ? <div className="payment-reminders__provider-error">
-                  <ButtonNext variantType="secondary" size="small" aria-expanded={showConfiguration} onClick={() => setShowConfiguration((value) => !value)}>Configure</ButtonNext>
-                  {showConfiguration ? <Textbox label="Sender email address" value={senderEmail} onChange={(event) => setSenderEmail(event.target.value)} error={senderEmail && !validSenderEmail ? "Enter a valid email address" : undefined} /> : null}
-                </div>
-                : null}
               </div>
             ))}
           </RadioButtonGroup>
         </>}
         <div className="payment-reminders__dialog-actions">
           <ButtonNext variantType="secondary" onClick={onCancel}>Cancel</ButtonNext>
-          <ButtonNext variantType="primary" disabled={missingEmail ? !validEmail : provider === "Internet Mail (SMTP)" && !validSenderEmail} onClick={() => onSave(missingEmail ? email : provider)}>Save</ButtonNext>
+          <ButtonNext variantType="primary" disabled={missingEmail ? !validEmail : provider === "Internet Mail (SMTP)"} onClick={() => onSave(missingEmail ? email : provider)}>{missingEmail ? "Save" : "Configure"}</ButtonNext>
         </div>
       </div>
     </Dialog>
@@ -175,10 +167,11 @@ function ResolveDialog({ invoice, onSave, onCancel }: { invoice: ReminderInvoice
 }
 
 export default function PaymentReminderResponse({
-  mode = "review", onSendReminders,
+  mode = "review", onSendReminders, onAction,
 }: {
   mode?: "review" | "result";
   onSendReminders?: () => void;
+  onAction?: (userReply: string, assistantReply: string, focusReply?: boolean) => void;
 }) {
   const [sendRequested, setSendRequested] = useState(false);
   const [modal, setModal] = useState<Modal>(null);
@@ -193,13 +186,11 @@ export default function PaymentReminderResponse({
   const [resent, setResent] = useState(false);
   // PROTOTYPE: applying late fees only changes this preview; no invoice is amended.
   const [lateFeesApplied, setLateFeesApplied] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const finalHeadingRef = useRef<HTMLHeadingElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => { headingRef.current?.focus(); }, []);
-  useEffect(() => { if (resent) finalHeadingRef.current?.focus(); }, [resent]);
   useEffect(() => {
     if (modal || !returnFocusRef.current) return;
     const timer = window.setTimeout(() => {
@@ -217,8 +208,7 @@ export default function PaymentReminderResponse({
   const failedInvoices = reminderInvoices.filter((invoice) => failedReminderIds.some((id) => id === invoice.id));
   const readyCount = failedInvoices.filter((invoice) => Boolean(savedFixes[invoice.id])).length;
   const allReady = readyCount === failedInvoices.length;
-  const selectedInvoice = failedInvoices.find((invoice) => invoice.id === notice.split("|")[0]);
-  const statusMessage = notice.includes("|") ? notice.split("|")[1] : notice;
+  const selectedInvoice = failedInvoices.find((invoice) => invoice.id === selectedInvoiceId);
 
   return (
     <div className="payment-reminders">
@@ -230,7 +220,7 @@ export default function PaymentReminderResponse({
                 <Tile statusKeyline="ai" roundness="moderate" p={0}>
                   <aside className="payment-reminders__suggestion">
                     <div><strong>Consider late fees</strong><p>{lateFeeInvoices.length} invoices totalling {formatReminderMoney(lateFeeBasePence)} are more than 14 days overdue. A 1.5% fee would be {formatReminderMoney(suggestedLateFeePence)}.</p></div>
-                    <ButtonNext variant="gradient" variantType="secondary" onClick={(event) => { returnFocusRef.current = event.currentTarget; setModal("late-fees"); }}>{lateFeesApplied ? "View late fees" : "Set up late fees"}</ButtonNext>
+                    <ButtonNext variant="gradient" variantType="secondary" onClick={(event) => { returnFocusRef.current = event.currentTarget; setModal("late-fees"); onAction?.(lateFeesApplied ? "View late fees" : "Set up late fees", "The proposed late fee is ready to review."); }}>{lateFeesApplied ? "View late fees" : "Set up late fees"}</ButtonNext>
                   </aside>
                 </Tile>
               </div>
@@ -241,22 +231,20 @@ export default function PaymentReminderResponse({
                   <FlatTableBody>{reminderInvoices.map((invoice) => <FlatTableRow key={invoice.id}><FlatTableRowHeader>{invoice.id}</FlatTableRowHeader><FlatTableCell>{invoice.customer}</FlatTableCell><FlatTableCell>{invoice.dueDate}</FlatTableCell><FlatTableCell align="right">{invoice.daysOverdue}</FlatTableCell><FlatTableCell align="right">{formatReminderMoney(invoice.amountPence)}</FlatTableCell><FlatTableCell>{invoice.reminder}</FlatTableCell><FlatTableCell>Ready to send</FlatTableCell><FlatTableCell>{invoice.daysOverdue > 14 ? "Eligible" : "Not eligible"}</FlatTableCell></FlatTableRow>)}</FlatTableBody>
                 </FlatTable>
               </div>
-              <div className="payment-reminders__actions"><ButtonNext variantType="secondary" onClick={(event) => { returnFocusRef.current = event.currentTarget; setDraftSchedules(schedules); setModal("manage"); }}>Manage payment reminders</ButtonNext><ButtonNext variantType="primary" disabled={sendRequested} onClick={() => { setSendRequested(true); setNotice(""); onSendReminders?.(); }}>Send 8 payment reminders</ButtonNext></div>
+              <div className="payment-reminders__actions"><ButtonNext variantType="secondary" onClick={(event) => { returnFocusRef.current = event.currentTarget; setDraftSchedules(schedules); setModal("manage"); onAction?.("Manage payment reminders", "Reminder settings are open. Choose which notices to send on schedule, or customise a template."); }}>Manage payment reminders</ButtonNext><ButtonNext variantType="primary" disabled={sendRequested} onClick={() => { setSendRequested(true); onSendReminders?.(); }}>Send 8 payment reminders</ButtonNext></div>
             </> : <>
               <section className="payment-reminders__result" aria-label="Reminder delivery results">
                 <h2 ref={headingRef} tabIndex={-1}>6 payment reminders sent successfully</h2>
                 <p>{allReady ? "Both failed reminders are ready to send." : `2 emails failed to send. ${readyCount ? `${readyCount} corrected and ready. ` : ""}Resolve each issue, then send the two reminders.`}</p>
-                <p className="payment-reminders__scroll-hint">Scroll the table horizontally to see all columns.</p><div className="payment-reminders__table-wrap payment-reminders__failure-table" role="region" aria-label="Failed reminder table, scroll horizontally for all columns; Resolve actions remain visible" tabIndex={0}><FlatTable caption="Failed payment reminders" size="small" overflowX="auto"><FlatTableHead><FlatTableRow><FlatTableHeader>Invoice</FlatTableHeader><FlatTableHeader>Customer</FlatTableHeader><FlatTableHeader>Email address</FlatTableHeader><FlatTableHeader align="right">Outstanding</FlatTableHeader><FlatTableHeader>Failure reason</FlatTableHeader><FlatTableHeader>Status</FlatTableHeader><FlatTableHeader>Action</FlatTableHeader></FlatTableRow></FlatTableHead><FlatTableBody>{failedInvoices.map((invoice) => <FlatTableRow key={invoice.id}><FlatTableRowHeader>{invoice.id}</FlatTableRowHeader><FlatTableCell>{invoice.customer}</FlatTableCell><FlatTableCell>{!invoice.email && savedFixes[invoice.id] ? savedFixes[invoice.id] : invoice.email || "Missing"}</FlatTableCell><FlatTableCell align="right">{formatReminderMoney(invoice.amountPence)}</FlatTableCell><FlatTableCell>{savedFixes[invoice.id] ? invoice.email ? `Provider changed to ${savedFixes[invoice.id]}` : "Customer email address added" : invoice.email ? "SMTP provider could not save the email" : "Customer email address is missing"}</FlatTableCell><FlatTableCell>{savedFixes[invoice.id] ? "Ready to send" : "Failed"}</FlatTableCell><FlatTableCell>{savedFixes[invoice.id] ? "Ready" : <ButtonNext variantType="secondary" size="small" onClick={(event) => { returnFocusRef.current = event.currentTarget; setNotice(`${invoice.id}|`); setModal("resolve"); }} aria-label={`Resolve failed reminder for ${invoice.customer}`}>Resolve</ButtonNext>}</FlatTableCell></FlatTableRow>)}</FlatTableBody></FlatTable></div>
-                <div className="payment-reminders__actions"><ButtonNext variantType="primary" disabled={!allReady || resent} onClick={() => setResent(true)}>Send 2 payment reminders</ButtonNext></div>
+                <p className="payment-reminders__scroll-hint">Scroll the table horizontally to see all columns.</p><div className="payment-reminders__table-wrap payment-reminders__failure-table" role="region" aria-label="Failed reminder table, scroll horizontally for all columns; Resolve actions remain visible" tabIndex={0}><FlatTable caption="Failed payment reminders" size="small" overflowX="auto"><FlatTableHead><FlatTableRow><FlatTableHeader>Invoice</FlatTableHeader><FlatTableHeader>Customer</FlatTableHeader><FlatTableHeader>Email address</FlatTableHeader><FlatTableHeader align="right">Outstanding</FlatTableHeader><FlatTableHeader>Failure reason</FlatTableHeader><FlatTableHeader>Status</FlatTableHeader><FlatTableHeader>Action</FlatTableHeader></FlatTableRow></FlatTableHead><FlatTableBody>{failedInvoices.map((invoice) => <FlatTableRow key={invoice.id}><FlatTableRowHeader>{invoice.id}</FlatTableRowHeader><FlatTableCell>{invoice.customer}</FlatTableCell><FlatTableCell>{!invoice.email && savedFixes[invoice.id] ? savedFixes[invoice.id] : invoice.email || "Missing"}</FlatTableCell><FlatTableCell align="right">{formatReminderMoney(invoice.amountPence)}</FlatTableCell><FlatTableCell>{savedFixes[invoice.id] ? invoice.email ? `Provider changed to ${savedFixes[invoice.id]}` : "Customer email address added" : invoice.email ? "SMTP provider could not save the email" : "Customer email address is missing"}</FlatTableCell><FlatTableCell>{savedFixes[invoice.id] ? "Ready to send" : "Failed"}</FlatTableCell><FlatTableCell>{savedFixes[invoice.id] ? "Ready" : <ButtonNext variantType="secondary" size="small" onClick={(event) => { returnFocusRef.current = event.currentTarget; setSelectedInvoiceId(invoice.id); setModal("resolve"); onAction?.(`Resolve email issue for ${invoice.id}`, invoice.email ? "Choose a working email provider to make this reminder ready to send." : "Add the customer's email address to make this reminder ready to send."); }} aria-label={`Resolve failed reminder for ${invoice.customer}`}>Resolve</ButtonNext>}</FlatTableCell></FlatTableRow>)}</FlatTableBody></FlatTable></div>
+                <div className="payment-reminders__actions"><ButtonNext variantType="primary" disabled={!allReady || resent} onClick={() => { setResent(true); onAction?.("Send 2 payment reminders", "All payment reminders sent successfully. Both corrected reminders were sent; all 8 have now been sent.", true); }}>Send 2 payment reminders</ButtonNext></div>
               </section>
             </>}
           </article>
-          {mode === "result" && resent ? <article className="payment-reminders__response payment-reminders__final-response" aria-live="polite"><h2 ref={finalHeadingRef} tabIndex={-1}>All payment reminders sent successfully</h2><p>Both corrected reminders were sent. All 8 payment reminders have now been sent.</p></article> : null}
-          {statusMessage ? <p className="payment-reminders__notice" role="status">{statusMessage}</p> : null}
-      {modal === "manage" ? <ReminderSettingsDialog draft={draftSchedules} onDraftChange={setDraftSchedules} onCancel={() => setModal(null)} onSave={(next) => { setSchedules(next); setModal(null); setNotice("Reminder schedule saved"); }} onTemplate={(key) => { setTemplateKey(key); setModal("template"); }} /> : null}
-      {modal === "template" ? <TemplateDialog key={templateKey} title={scheduleRows.find((row) => row.key === templateKey)?.title ?? "Overdue reminder"} subject={subjects[templateKey]} message={messages[templateKey]} onCancel={() => setModal("manage")} onSave={(subject, message) => { setSubjects({ ...subjects, [templateKey]: subject }); setMessages({ ...messages, [templateKey]: message }); setModal("manage"); setNotice("Reminder template saved"); }} /> : null}
-      {modal === "resolve" && selectedInvoice ? <ResolveDialog key={selectedInvoice.id} invoice={selectedInvoice} onCancel={() => setModal(null)} onSave={(value) => { returnFocusRef.current = headingRef.current; setSavedFixes((fixes) => ({ ...fixes, [selectedInvoice.id]: value })); setModal(null); setNotice(`${selectedInvoice.id}|Issue resolved. Reminder ready to send.`); }} /> : null}
-      {modal === "late-fees" ? <Dialog open size="small" title="Set up late fees" onCancel={() => setModal(null)}><div className="payment-reminders__dialog-body"><p>Apply a 1.5% late fee to the {lateFeeInvoices.length} invoices more than 14 days overdue?</p><p>Estimated fees: <strong>{formatReminderMoney(suggestedLateFeePence)}</strong>. Review customer terms before applying fees in a live service.</p><div className="payment-reminders__dialog-actions"><ButtonNext variantType="secondary" onClick={() => setModal(null)}>Cancel</ButtonNext><ButtonNext variantType="primary" onClick={() => { setLateFeesApplied(true); setModal(null); setNotice("Late fees applied in this prototype"); }}>Apply in prototype</ButtonNext></div></div></Dialog> : null}
+      {modal === "manage" ? <ReminderSettingsDialog draft={draftSchedules} onDraftChange={setDraftSchedules} onCancel={() => setModal(null)} onSave={(next) => { setSchedules(next); setModal(null); onAction?.("Save reminder schedule", "Reminder schedule saved."); }} onTemplate={(key) => { setTemplateKey(key); setModal("template"); onAction?.(`Customise ${scheduleRows.find((row) => row.key === key)?.title.toLowerCase()} template`, "The payment reminder email template is open for editing."); }} /> : null}
+      {modal === "template" ? <TemplateDialog key={templateKey} title={scheduleRows.find((row) => row.key === templateKey)?.title ?? "Overdue reminder"} subject={subjects[templateKey]} message={messages[templateKey]} onCancel={() => setModal("manage")} onSave={(subject, message) => { setSubjects({ ...subjects, [templateKey]: subject }); setMessages({ ...messages, [templateKey]: message }); setModal("manage"); onAction?.(`Save ${scheduleRows.find((row) => row.key === templateKey)?.title.toLowerCase()} template`, "Reminder template saved."); }} /> : null}
+      {modal === "resolve" && selectedInvoice ? <ResolveDialog key={selectedInvoice.id} invoice={selectedInvoice} onCancel={() => setModal(null)} onSave={(value) => { returnFocusRef.current = headingRef.current; setSavedFixes((fixes) => ({ ...fixes, [selectedInvoice.id]: value })); setModal(null); onAction?.(selectedInvoice.email ? `Configure ${value} for ${selectedInvoice.id}` : `Save email address for ${selectedInvoice.id}`, "Issue resolved. Reminder ready to send."); }} /> : null}
+      {modal === "late-fees" ? <Dialog open size="small" title="Set up late fees" onCancel={() => setModal(null)}><div className="payment-reminders__dialog-body"><p>Apply a 1.5% late fee to the {lateFeeInvoices.length} invoices more than 14 days overdue?</p><p>Estimated fees: <strong>{formatReminderMoney(suggestedLateFeePence)}</strong>. Review customer terms before applying fees in a live service.</p><div className="payment-reminders__dialog-actions"><ButtonNext variantType="secondary" onClick={() => setModal(null)}>Cancel</ButtonNext><ButtonNext variantType="primary" onClick={() => { setLateFeesApplied(true); setModal(null); onAction?.("Apply 1.5% late fees", `Late fees applied to ${lateFeeInvoices.length} invoices in this prototype. The suggested fee is ${formatReminderMoney(suggestedLateFeePence)}.`); }}>Apply in prototype</ButtonNext></div></div></Dialog> : null}
     </div>
   );
 }

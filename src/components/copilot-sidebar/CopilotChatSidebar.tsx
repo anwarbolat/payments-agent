@@ -270,6 +270,7 @@ export function CopilotChatSidebar({
               activeQuickPick={chat.activeQuickPick}
               isComposerInert={chat.isComposerInert}
               onQuickPickExchange={chat.handleQuickPickExchange}
+              onPaymentReminderAction={chat.recordPaymentReminderAction}
               composerPills={composerPills}
               onRemoveComposerPill={chat.removeComposerPill}
               composerPillsPlacement={

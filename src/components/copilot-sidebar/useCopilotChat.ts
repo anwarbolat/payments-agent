@@ -2106,6 +2106,22 @@ export function useCopilotChat(
     window.setTimeout(focusCopilotTextarea, 0);
   };
 
+  // PROTOTYPE: reminder actions become conversational turns without sending a real request.
+  // Keep dialog focus in place; quick-pick exchanges move focus back to the composer.
+  const recordPaymentReminderAction = (userReply: string, assistantReply: string, focusReply = false) => {
+    setMessages((previous) => [
+      ...previous,
+      { role: "user", content: userReply },
+      { role: "assistant", content: assistantReply },
+    ]);
+    if (focusReply) {
+      window.setTimeout(() => {
+        const replies = chatScrollRef.current?.querySelectorAll<HTMLElement>(".sage-copilot-message--assistant-bubble");
+        replies?.[replies.length - 1]?.focus();
+      }, 0);
+    }
+  };
+
   const isComposerInert =
     quickPickOpen && (isQuickPickScenario || activeQuickPick != null);
 
@@ -2343,6 +2359,7 @@ export function useCopilotChat(
     activeQuickPick,
     isComposerInert,
     handleQuickPickExchange,
+    recordPaymentReminderAction,
     selectedInvoiceIds,
     toggleInvoiceSelection,
     toggleAllInvoiceSelection,

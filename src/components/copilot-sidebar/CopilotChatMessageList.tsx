@@ -1285,6 +1285,7 @@ type CopilotChatMessageListProps = {
   activeQuickPick?: CopilotQuickPickConfig | null;
   isComposerInert?: boolean;
   onQuickPickExchange?: (userBlock: string, assistantReply: string) => void;
+  onPaymentReminderAction?: (userReply: string, assistantReply: string, focusReply?: boolean) => void;
   composerPills?: CopilotComposerPill[];
   onRemoveComposerPill?: (pillId: string) => void;
   composerPillsPlacement?: "drawer" | "inline" | "cards";
@@ -1335,6 +1336,7 @@ export function CopilotChatMessageList({
   activeQuickPick = null,
   isComposerInert = false,
   onQuickPickExchange,
+  onPaymentReminderAction,
   composerPills = [],
   onRemoveComposerPill,
   composerPillsPlacement = "drawer",
@@ -1749,6 +1751,7 @@ export function CopilotChatMessageList({
                   <PaymentReminderResponse
                     mode={msg.paymentReminderResult ? "result" : "review"}
                     onSendReminders={() => onSend(PAYMENT_REMINDER_SEND_PROMPT)}
+                    onAction={onPaymentReminderAction}
                   />
                 </div>
               );
@@ -1854,7 +1857,7 @@ export function CopilotChatMessageList({
                 {isMultiPersonThread && !hasSupportHandoff ? (
                   <MessageSpeakerLabel speaker={msg.speaker ?? COPILOT_SPEAKER} />
                 ) : null}
-                <div className="sage-copilot-message--assistant-bubble">
+                <div className="sage-copilot-message--assistant-bubble" tabIndex={-1}>
                   {msg.profitTrend ? (
                     <ProfitTrendResponse
                       profitTrend={msg.profitTrend}
